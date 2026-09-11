@@ -1,0 +1,138 @@
+export type PowerupType =
+  | "1/4"
+  | "double_damage"
+  | "shield"
+  | "deflect"
+  | "medkit"
+  | "critical_hit"
+  | "healing_potion"
+  | "step_up"
+
+export type QuestionLiveStatus = "idle" | "open" | "revealed"
+
+export type GamePhase = "lobby" | "store" | "playing" | "battle_royale"
+export type TeamFormationState = "idle" | "setup" | "open"
+export type BattlePhase =
+  | "target_selection"
+  | "question_active"
+  | "results"
+  | "battle_log"
+  | "podium"
+
+export interface DeckSlideItem {
+  id: string
+  title: string
+  body: string
+}
+
+export interface DeckDoc {
+  id: string
+  title: string
+  updatedAt: string
+  slides: DeckSlideItem[]
+}
+
+export interface DeckListItem {
+  id: string
+  title: string
+  updated_at: string
+}
+
+export interface LiveSessionDoc {
+  id: string
+  deckTitle: string
+  markdown: string
+  activeSlideIndex: number
+  status: "live" | "ended"
+  isLobbyVisible: boolean
+  presenterUid: string
+  closedPollKeys: string[]
+  teamFormationState: TeamFormationState
+  gamePhase: GamePhase
+  battlePhase?: BattlePhase
+  battleQuestionKey?: string
+  joinCode: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PlayerDoc {
+  id: string
+  uid: string
+  name: string
+  playPoints: number
+  teamId?: string
+}
+
+export interface PollVoteDoc {
+  id: string
+  uid: string
+  pollKey: string
+  optionIndex: number
+}
+
+export interface QuestionSubmissionDoc {
+  id: string
+  uid: string
+  questionKey: string
+  optionIndex: number
+}
+
+export interface QuestionStateDoc {
+  id: string
+  questionKey: string
+  status: QuestionLiveStatus
+}
+
+export interface TeamDoc {
+  id: string
+  teamId: string
+  name: string
+  color: string
+  leaderUid?: string
+  hp: number
+  status: "active" | "downed"
+  bankedPlayPoints: number
+}
+
+export interface PowerupDoc {
+  id: string
+  type: PowerupType
+  ownerUid: string
+  isUsed: boolean
+}
+
+export interface TeamPrepDoc {
+  id: string
+  teamId: string
+  targetTeamId?: string
+  locked?: boolean
+}
+
+export interface PowerupSelectionDoc {
+  id: string
+  teamId: string
+  powerupType: PowerupType
+  pickerUid: string
+  status: "pending" | "confirmed"
+  healingTargetTeamId?: string
+}
+
+export interface BattleRoundEntryDoc {
+  attackerTeamId: string
+  targetTeamId: string
+  attackerName: string
+  targetName: string
+  wasCorrect: boolean
+  attackerCorrectPercentage?: number
+  damage: number
+  targetHpBefore: number
+  targetHpAfter: number
+  targetDowned: boolean
+}
+
+export interface BattleRoundSummaryDoc {
+  id: string
+  questionKey: string
+  entries: BattleRoundEntryDoc[]
+}

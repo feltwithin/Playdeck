@@ -1,0 +1,208 @@
+import type {
+  PlayerDoc,
+  PollVoteDoc,
+  PowerupSelectionDoc,
+  PowerupType,
+  QuestionLiveStatus,
+  QuestionStateDoc,
+  QuestionSubmissionDoc,
+  TeamPrepDoc,
+} from "@/features/firestore/types"
+
+// ---------------------------------------------------------------------------
+// Polls
+// ---------------------------------------------------------------------------
+
+export function isPollClosed(
+  closedKeys: string[] | undefined | null,
+  pollKey: string,
+): boolean {
+  if (!closedKeys) return false
+  return closedKeys.includes(pollKey)
+}
+
+export function aggregatePollCounts(
+  votes: Pick<PollVoteDoc, "pollKey" | "optionIndex">[] | undefined | null,
+  pollKey: string,
+  optionCount: number,
+): number[] {
+  const counts = Array.from({ length: optionCount }, () => 0)
+  if (!votes) return counts
+  for (const v of votes) {
+    if (v.pollKey !== pollKey) continue
+    if (v.optionIndex >= 0 && v.optionIndex < optionCount) counts[v.optionIndex]++
+  }
+  return counts
+}
+
+export function myPollVote(
+  votes: Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
+  uid: string,
+  pollKey: string,
+): number | null {
+  if (!votes) return null
+  for (const v of votes) {
+    if (v.uid === uid && v.pollKey === pollKey) return v.optionIndex
+  }
+  return null
+}
+
+export function validatePollVote(args: {
+  optionIndex: number
+  optionCount: number
+}): { ok: true } | { ok: false; error: string } {
+  if (
+    !Number.isInteger(args.optionIndex) ||
+    args.optionIndex < 0 ||
+    args.optionIndex >= args.optionCount
+  ) {
+    return { ok: false, error: "Invalid option." }
+  }
+  return { ok: true }
+}
+
+// ---------------------------------------------------------------------------
+// Questions
+// ---------------------------------------------------------------------------
+
+export function questionStatus(
+  states: Pick<QuestionStateDoc, "questionKey" | "status">[] | undefined | null,
+  questionKey: string,
+): QuestionLiveStatus {
+  if (!states) return "idle"
+  for (const s of states) {
+    if (s.questionKey === questionKey) return s.status
+  }
+  return "idle"
+}
+
+export function hasAnotherOpenQuestion(
+  states: Pick<QuestionStateDoc, "questionKey" | "status">[] | undefined | null,
+  questionKey?: string,
+): boolean {
+  if (!states) return false
+  for (const s of states) {
+    if (s.status !== "open") continue
+    if (questionKey && s.questionKey === questionKey) continue
+    return true
+  }
+  return false
+}
+
+export function myQuestionAnswer(
+  subs:
+    | Pick<QuestionSubmissionDoc, "uid" | "questionKey" | "optionIndex">[]
+    | undefined
+    | null,
+  uid: string,
+  questionKey: string,
+): number | null {
+  if (!subs) return null
+  for (const s of subs) {
+    if (s.uid === uid && s.questionKey === questionKey) return s.optionIndex
+  }
+  return null
+}
+
+export function countQuestionAnswers(
+  subs: Pick<QuestionSubmissionDoc, "uid" | "questionKey">[] | undefined | null,
+  questionKey: string,
+): number {
+  if (!subs) return 0
+  const users = new Set<string>()
+  for (const s of subs) {
+    if (s.questionKey === questionKey) users.add(s.uid)
+  }
+  return users.size
+}
+
+export function aggregateQuestionCounts(
+  subs:
+    | Pick<QuestionSubmissionDoc, "questionKey" | "optionIndex">[]
+    | undefined
+    | null,
+  questionKey: string,
+  optionCount: number,
+): number[] {
+  const counts = Array.from({ length: optionCount }, () => 0)
+  if (!subs) return counts
+  for (const s of subs) {
+    if (s.questionKey !== questionKey) continue
+    if (s.optionIndex >= 0 && s.optionIndex < optionCount)
+      counts[s.optionIndex]++
+  }
+  return counts
+}
+
+// ---------------------------------------------------------------------------
+// Teams / battle prep (replaces battle-state-targets.ts)
+// ---------------------------------------------------------------------------
+
+export function getBattleTargetsMap(
+  prep: Pick<TeamPrepDoc, "teamId" | "targetTeamId">[] | undefined | null,
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (!prep) return out
+  for (const row of prep) {
+    if (row.targetTeamId) out[row.teamId] = row.targetTeamId
+  }
+  return out
+}
+
+export function getBattleLockedMap(
+  prep: Pick<TeamPrepDoc, "teamId" | "locked">[] | undefined | null,
+): Record<string, boolean> {
+  const out: Record<string, boolean> = {}
+  if (!prep) return out
+  for (const row of prep) {
+    if (row.locked !== undefined) out[row.teamId] = row.locked
+  }
+  return out
+}
+
+export function findPlayerTeamId(
+  players: Pick<PlayerDoc, "uid" | "teamId">[] | undefined | null,
+  uid: string,
+): string | null {
+  if (!players) return null
+  for (const p of players) {
+    if (p.uid === uid) return p.teamId ?? null
+  }
+  return null
+}
+
+export const STACKABLE_POWERUP_TYPES: ReadonlySet<PowerupType> = new Set([
+  "healing_potion",
+  "step_up",
+])
+
+export function isPowerupTypeTakenByTeammate(
+  selections: Pick<
+    PowerupSelectionDoc,
+    "teamId" | "powerupType" | "pickerUid"
+  >[],
+  powerupType: PowerupType,
+  teamId: string,
+  excludePickerUid: string,
+): boolean {
+  if (STACKABLE_POWERUP_TYPES.has(powerupType)) return false
+  for (const s of selections) {
+    if (s.teamId !== teamId) continue
+    if (s.pickerUid === excludePickerUid) continue
+    if (s.powerupType === powerupType) return true
+  }
+  return false
+}
+
+export function teamJoinLimit(
+  activePlayerCount: number,
+  numTeams: number,
+): number {
+  if (numTeams <= 0) return activePlayerCount
+  return Math.ceil(activePlayerCount / numTeams)
+}
+
+export function clampSlideIndex(index: number, slideCount: number): number {
+  if (slideCount < 1) return 0
+  return Math.min(Math.max(0, index), slideCount - 1)
+}

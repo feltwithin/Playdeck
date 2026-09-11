@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+      match /decks/{deckId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /liveSessions/{sessionId} {
+      // Session IDs are unguessable; anyone signed in (incl. anonymous
+      // audience) with the ID may read. Writes to control fields are
+      // restricted to the presenter below.
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.presenterUid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.presenterUid == request.auth.uid;
+      allow delete: if signedIn()
+        && resource.data.presenterUid == request.auth.uid;
+
+      match /players/{playerId} {
+        allow read: if signedIn();
+        // Players own their doc (id == uid); presenter manages roster.
+        allow create: if signedIn()
+          && (request.resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+        allow update: if signedIn()
+          && (resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+        allow delete: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+      }
+
+      match /pollVotes/{voteId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn()
+          && (resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+        allow update: if false;
+      }
+
+      match /questionStates/{stateId} {
+        allow read: if signedIn();
+        allow write: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+      }
+
+      match /questionSubmissions/{subId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        allow update: if false;
+      }
+
+      match /teams/{teamId} {
+        allow read: if signedIn();
+        allow write: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        match /powerups/{powerupId} {
+          allow read: if signedIn();
+          // Purchases are created by team members; presenter resolves usage.
+          allow create: if signedIn();
+          allow update, delete: if signedIn()
+            && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        }
+      }
+
+      match /teamPrep/{prepId} {
+        allow read: if signedIn();
+        // Leaders write their own team's prep row; presenter resets.
+        allow create, update: if signedIn();
+        allow delete: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+      }
+
+      match /powerupSelections/{selId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.resource.data.pickerUid == request.auth.uid;
+        allow delete: if signedIn()
+          && (resource.data.pickerUid == request.auth.uid
+            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+      }
+
+      match /roundSummaries/{summaryId} {
+        allow read: if signedIn();
+        allow write: if signedIn()
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+      }
+    }
+
+    match /joinCodes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if signedIn();
+    }
+  }
+}
