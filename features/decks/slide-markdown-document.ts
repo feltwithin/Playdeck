@@ -175,9 +175,11 @@ export function deckSlidesToRevealModels(
 
     const raw = tryParsePollFromSlideBody(s.body)
     if (!raw) {
+      const t = s.title.trim()
+      const md = t !== "" ? `# ${t}\n\n${s.body}` : s.body
       return {
         title: s.title,
-        html: slideMarkdownToSafeHtml(s.body),
+        html: slideMarkdownToSafeHtml(md),
         importedImage: null,
         poll: null,
         question: null,

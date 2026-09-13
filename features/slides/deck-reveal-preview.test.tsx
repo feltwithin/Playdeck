@@ -1,6 +1,7 @@
-import { render, waitFor } from "@testing-library/react"
+import { fireEvent, render, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi, beforeEach } from "vitest"
 
+import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 
 const revealMock = {
@@ -60,6 +61,70 @@ describe("DeckRevealPreview", () => {
     await waitFor(() => {
       expect(revealMock.initialize).toHaveBeenCalledTimes(1)
       expect(revealMock.layout).toHaveBeenCalled()
+    })
+  })
+
+  const textSlide = (title: string): RevealSlideModel => ({
+    title,
+    html: `<h1>${title}</h1>`,
+    importedImage: null,
+    poll: null,
+    question: null,
+    code: null,
+    interactiveError: null,
+  })
+
+  it("starts on the controlled outline index instead of slide 0", async () => {
+    render(
+      <DeckRevealPreview
+        slides={[textSlide("A"), textSlide("B"), textSlide("C")]}
+        slidesContentKey="controlled-start"
+        activeSlideIndex={2}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(revealMock.slide).toHaveBeenCalledWith(2, 0)
+    })
+  })
+
+  it("follows external index changes and reports in-deck navigation", async () => {
+    const onActiveSlideChange = vi.fn()
+    const { container, rerender } = render(
+      <DeckRevealPreview
+        slides={[textSlide("A"), textSlide("B"), textSlide("C")]}
+        slidesContentKey="controlled-follow"
+        activeSlideIndex={0}
+        onActiveSlideChange={onActiveSlideChange}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(revealMock.initialize).toHaveBeenCalledTimes(1)
+    })
+
+    // Outline click while in preview navigates the deck.
+    rerender(
+      <DeckRevealPreview
+        slides={[textSlide("A"), textSlide("B"), textSlide("C")]}
+        slidesContentKey="controlled-follow"
+        activeSlideIndex={1}
+        onActiveSlideChange={onActiveSlideChange}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(revealMock.slide).toHaveBeenCalledWith(1, 0)
+    })
+
+    // Arrow navigation inside the deck reports back to the outline.
+    revealMock.getIndices.mockReturnValue({ h: 2 })
+    const revealEl = container.querySelector(".reveal")
+    expect(revealEl).not.toBeNull()
+    if (revealEl) fireEvent(revealEl, new Event("slidechanged"))
+
+    await waitFor(() => {
+      expect(onActiveSlideChange).toHaveBeenCalledWith(2)
     })
   })
 })

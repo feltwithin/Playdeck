@@ -45,10 +45,11 @@ import { BattleRoyaleAudience } from "@/features/slides/battle-royale-audience"
 import { InventoryOverlayWindow } from "@/features/slides/inventory-overlay-window"
 import { ShopOverlayWindow, PowerupStoreCatalog } from "@/features/slides/shop-overlay-window"
 import { formatPowerupLabel } from "@/features/slides/powerup-meta"
+import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 
 import "reveal.js/reveal.css"
-import "reveal.js/theme/black.css"
+import "reveal.js/theme/white.css"
 
 export type LiveRevealFollowerProps = {
   /** Keys the Reveal subtree so Strict Mode / destroy() get a fresh DOM per session. */
@@ -411,7 +412,7 @@ export function LiveRevealFollower({
                             "flex items-center justify-center",
                             slide.importedImage ? "!p-0" : "!p-4",
                           )}
-                          data-background-color="#0d1117"
+                          data-background-color={SLIDE_PAPER}
                           {...(importedBgUrl
                             ? {
                                 "data-background-image": importedBgUrl,

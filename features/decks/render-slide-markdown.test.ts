@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 
 describe("slideMarkdownToSafeHtml — jazz: images", () => {
+  it("returns empty string for blank markdown", () => {
+    expect(slideMarkdownToSafeHtml("")).toBe("")
+    expect(slideMarkdownToSafeHtml("   \n  ")).toBe("")
+  })
+
   it("converts jazz: image to data-jazz-id img", () => {
     const html = slideMarkdownToSafeHtml("![a diagram](jazz:co_z1abc)")
     expect(html).toContain('data-jazz-id="co_z1abc"')

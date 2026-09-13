@@ -23,6 +23,8 @@ import {
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
+import { GridSlideThumbnail } from "@/features/slides/grid-slide-thumbnail"
+import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
@@ -44,7 +46,7 @@ import Reveal from "reveal.js"
 import type { RevealApi } from "reveal.js"
 
 import "reveal.js/reveal.css"
-import "reveal.js/theme/black.css"
+import "reveal.js/theme/white.css"
 
 export type DeckLiveControls = {
   isActive: boolean
@@ -85,9 +87,6 @@ export type DeckRevealPresenterProps = {
 }
 
 const LAZY_RADIUS = 2
-
-const REVEAL_WIDTH = 960
-const REVEAL_HEIGHT = 700
 
 const BATTLE_ROYALE_TITLE_LC = "battle royale"
 
@@ -210,205 +209,15 @@ export function RevealSlideBody({
 
   const inner =
     slide.html.trim() === ""
-      ? '<p class="text-muted-foreground">Empty slide</p>'
+      ? "<p>Empty slide</p>"
       : slide.html
 
   return (
     <div
       ref={containerRef}
-      className="slide-markdown-prose prose prose-invert w-full max-w-4xl px-2 text-left prose-headings:font-semibold prose-p:leading-relaxed"
+      className="w-full"
       dangerouslySetInnerHTML={{ __html: inner }}
     />
-  )
-}
-
-function GridSlideThumbnail({
-  slide,
-  index,
-  live,
-}: {
-  slide: RevealSlideModel
-  index: number
-  live?: DeckLiveControls
-}) {
-  if (slide.interactiveError) {
-    return (
-      <div
-        className="@container relative w-full overflow-hidden rounded-md border border-border bg-background"
-        style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-      >
-        <div
-          className="pointer-events-none absolute left-0 top-0 origin-top-left"
-          style={{
-            width: REVEAL_WIDTH,
-            height: REVEAL_HEIGHT,
-            transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-          }}
-        >
-          <div className="h-full w-full overflow-hidden p-2">
-            <InteractiveErrorCard
-              layout="card"
-              title={slide.title}
-              message={slide.interactiveError.message}
-            />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (slide.importedImage) {
-    return (
-      <div
-        className="@container relative w-full overflow-hidden rounded-md border border-border bg-[#0d1117]"
-        style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-      >
-        <div
-          className="absolute left-0 top-0 origin-top-left"
-          style={{
-            width: REVEAL_WIDTH,
-            height: REVEAL_HEIGHT,
-            transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-          }}
-        >
-          <ImportedSlideFrame
-            source={slide.importedImage.src}
-            title={slide.title}
-            className="h-full w-full rounded-none"
-          />
-        </div>
-      </div>
-    )
-  }
-
-  if (slide.question) {
-    const liveBundle =
-      live?.isActive && live.liveSession ? live.liveSession : null
-    const status = liveBundle
-      ? questionStatus(liveBundle.questionStates, slide.question.questionKey)
-      : "idle"
-    const answeredCount = liveBundle
-      ? countQuestionAnswers(liveBundle.questionSubmissions, slide.question.questionKey)
-      : 0
-    const counts =
-      liveBundle && status === "revealed"
-        ? aggregateQuestionCounts(
-          liveBundle.questionSubmissions,
-          slide.question.questionKey,
-          slide.question.options.length,
-        )
-        : Array.from({ length: slide.question.options.length }, () => 0)
-
-    return (
-      <div
-        className="@container relative w-full overflow-hidden rounded-md border border-border bg-background"
-        style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-      >
-        <div
-          className="pointer-events-none absolute left-0 top-0 origin-top-left"
-          style={{
-            width: REVEAL_WIDTH,
-            height: REVEAL_HEIGHT,
-            transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-          }}
-        >
-          <div className="h-full w-full overflow-hidden p-2">
-            <QuestionSlideCard
-              layout="card"
-              block={slide.question}
-              variant={liveBundle ? "presenter" : "preview"}
-              state={status}
-              counts={counts}
-              answeredCount={answeredCount}
-              myAnswer={null}
-            />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const poll = slide.poll
-  if (poll) {
-    const liveBundle =
-      live?.isActive && live.liveSession ? live.liveSession : null
-    const counts = liveBundle
-      ? aggregatePollCounts(liveBundle.pollVotes, poll.pollKey, poll.options.length)
-      : Array.from({ length: poll.options.length }, () => 0)
-    const pollClosed = liveBundle
-      ? isPollClosed(liveBundle.session?.closedPollKeys, poll.pollKey)
-      : false
-    return (
-      <div
-        className="@container relative w-full overflow-hidden rounded-md border border-border bg-background"
-        style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-      >
-        <div
-          className="pointer-events-none absolute left-0 top-0 origin-top-left"
-          style={{
-            width: REVEAL_WIDTH,
-            height: REVEAL_HEIGHT,
-            transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-          }}
-        >
-          <div className="h-full w-full overflow-hidden p-2">
-            <PollSlideCard
-              layout="card"
-              block={poll}
-              variant={liveBundle ? "presenter" : "preview"}
-              counts={counts}
-              myVote={null}
-              name={`grid-poll-${index}`}
-              pollClosed={pollClosed}
-            />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (slide.code) {
-    return (
-      <div
-        className="@container relative w-full overflow-hidden rounded-md border border-border bg-background"
-        style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-      >
-        <div
-          className="pointer-events-none absolute left-0 top-0 origin-top-left"
-          style={{
-            width: REVEAL_WIDTH,
-            height: REVEAL_HEIGHT,
-            transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-          }}
-        >
-          <div className="flex h-full w-full flex-col justify-center overflow-hidden p-2">
-            <CodeSlideCard block={slide.code} layout="card" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div
-      className="@container relative w-full overflow-hidden rounded-md border border-border bg-[#0d1117]"
-      style={{ aspectRatio: `${REVEAL_WIDTH} / ${REVEAL_HEIGHT}` }}
-    >
-      <div
-        className="pointer-events-none absolute left-0 top-0 origin-top-left"
-        style={{
-          width: REVEAL_WIDTH,
-          height: REVEAL_HEIGHT,
-          transform: `scale(calc(100cqw / ${REVEAL_WIDTH}px))`,
-        }}
-      >
-        <RevealSlideBody
-          slide={{ ...slide, poll: null, question: null, interactiveError: null }}
-          slideIndex={index}
-          activeIndex={index}
-        />
-      </div>
-    </div>
   )
 }
 
@@ -733,7 +542,7 @@ export function DeckRevealPresenter({
                             "flex items-center justify-center",
                             slide.importedImage ? "!p-0" : "!p-4",
                           )}
-                          data-background-color="#0d1117"
+                          data-background-color={SLIDE_PAPER}
                           {...(importedBgUrl
                             ? {
                                 "data-background-image": importedBgUrl,

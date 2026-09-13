@@ -112,8 +112,8 @@ marked.use({
 })
 
 export function slideMarkdownToSafeHtml(markdown: string): string {
-  const src = markdown.trim() === "" ? "<p></p>" : markdown
-  const html = marked.parse(src, { async: false }) as string
+  if (markdown.trim() === "") return ""
+  const html = marked.parse(markdown, { async: false }) as string
   return DOMPurify.sanitize(html, {
     ADD_ATTR: ["data-jazz-id", "data-language", "data-line-numbers"],
   })

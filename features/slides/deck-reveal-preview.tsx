@@ -12,6 +12,7 @@ import {
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
+import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { Button, cn } from "@/design-system"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
@@ -19,15 +20,23 @@ import Reveal from "reveal.js"
 import type { RevealApi, RevealConfig } from "reveal.js"
 
 import "reveal.js/reveal.css"
-import "reveal.js/theme/black.css"
+import "reveal.js/theme/white.css"
 
 const LAZY_RADIUS = 2
+
+function clampSlideIndex(index: number, count: number): number {
+  if (count < 1) return 0
+  return Math.min(Math.max(0, index), count - 1)
+}
 
 export type DeckRevealPreviewProps = {
   slides: RevealSlideModel[]
   /** Stable serialized slide content for sync (e.g. JSON of html strings). */
   slidesContentKey: string
   className?: string
+  /** Controlled slide index (e.g. outline selection). Uncontrolled when omitted. */
+  activeSlideIndex?: number
+  onActiveSlideChange?: (index: number) => void
 }
 
 /** Memoized slide body to prevent re-renders when other slides change */
@@ -91,13 +100,13 @@ const SlideBody = memo(function SlideBody({
 
   const inner =
     slide.html.trim() === ""
-      ? '<p class="text-muted-foreground">Empty slide</p>'
+      ? "<p>Empty slide</p>"
       : slide.html
 
   return (
     <div
       ref={containerRef}
-      className="slide-markdown-prose prose prose-invert w-full max-w-4xl px-2 text-left prose-headings:font-semibold prose-p:leading-relaxed"
+      className="w-full"
       dangerouslySetInnerHTML={{ __html: inner }}
     />
   )
@@ -107,8 +116,12 @@ export function DeckRevealPreview({
   slides,
   slidesContentKey,
   className,
+  activeSlideIndex: controlledIndex,
+  onActiveSlideChange,
 }: DeckRevealPreviewProps) {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeIndex, setActiveIndex] = useState(() =>
+    clampSlideIndex(controlledIndex ?? 0, slides.length),
+  )
   const [loadError, setLoadError] = useState<string | null>(null)
   const [revealReady, setRevealReady] = useState(false)
 
@@ -117,7 +130,12 @@ export function DeckRevealPreview({
   const deckApiRef = useRef<RevealApi | null>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const onSlideChangedHandlerRef = useRef<() => void>(() => {})
-  const activeIndexRef = useRef(0)
+  const activeIndexRef = useRef(activeIndex)
+  const onActiveSlideChangeRef = useRef(onActiveSlideChange)
+
+  useEffect(() => {
+    onActiveSlideChangeRef.current = onActiveSlideChange
+  }, [onActiveSlideChange])
 
   const numSlides = slides.length
 
@@ -126,6 +144,7 @@ export function DeckRevealPreview({
     const h = deck?.getIndices?.().h
     if (typeof h !== "number" || Number.isNaN(h)) return
     setActiveIndex(h)
+    onActiveSlideChangeRef.current?.(h)
   }, [])
 
   useEffect(() => {
@@ -135,6 +154,19 @@ export function DeckRevealPreview({
   useEffect(() => {
     activeIndexRef.current = activeIndex
   }, [activeIndex])
+
+  // Controlled mode: outline selection drives the deck (e.g. clicking a
+  // thumbnail while in preview navigates instead of being ignored).
+  useEffect(() => {
+    if (!revealReady) return
+    if (controlledIndex == null) return
+    const deck = deckApiRef.current
+    if (!deck) return
+    const target = clampSlideIndex(controlledIndex, numSlides)
+    if (target !== activeIndexRef.current) {
+      deck.slide(target, 0)
+    }
+  }, [controlledIndex, revealReady, numSlides])
 
   const requestRevealLayout = useCallback(() => {
     const deck = deckApiRef.current
@@ -177,9 +209,9 @@ export function DeckRevealPreview({
       .initialize()
       .then(() => {
         if (cancelled) return
-        const start = Math.min(
-          Math.max(0, activeIndexRef.current),
-          Math.max(0, numSlides - 1),
+        const start = clampSlideIndex(
+          controlledIndex ?? activeIndexRef.current,
+          numSlides,
         )
         deck.slide(start, 0)
         deckApiRef.current = deck
@@ -210,6 +242,9 @@ export function DeckRevealPreview({
       deck.destroy()
       deckApiRef.current = null
     }
+    // Mount-time init only: post-mount controlledIndex changes go through the
+    // sync effect above (re-init would destroy Reveal on every outline click).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slidesContentKey, numSlides])
 
   const goPrev = useCallback(() => {
@@ -290,7 +325,7 @@ export function DeckRevealPreview({
                           "flex items-center justify-center",
                           slide.importedImage ? "!p-0" : "!p-4",
                         )}
-                        data-background-color="#0d1117"
+                        data-background-color={SLIDE_PAPER}
                         {...(importedBgUrl
                           ? {
                               "data-background-image": importedBgUrl,

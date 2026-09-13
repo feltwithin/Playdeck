@@ -208,6 +208,10 @@ export function DeckEditorWorkspace({
     () => deckSlidesToRevealModels(nonEmptyParsed),
     [nonEmptyParsed],
   )
+  const outlineModels = useMemo(
+    () => deckSlidesToRevealModels(parsed),
+    [parsed],
+  )
   const slidesContentKey = useMemo(
     () =>
       JSON.stringify(
@@ -303,6 +307,34 @@ export function DeckEditorWorkspace({
   const clampedActive =
     parsed.length === 0 ? 0 : Math.min(Math.max(0, activeSlide), parsed.length - 1)
 
+  // Outline space (`parsed`, empties included) -> preview space
+  // (`revealModels`, empties filtered) for the controlled preview index.
+  const previewActiveIndex = useMemo(() => {
+    let count = 0
+    for (let i = 0; i < clampedActive && i < parsed.length; i++) {
+      const s = parsed[i]
+      if (s.title.trim() !== "" || s.body.trim() !== "") count++
+    }
+    return Math.min(count, Math.max(0, revealModels.length - 1))
+  }, [clampedActive, parsed, revealModels.length])
+
+  // Preview space -> outline space, so in-preview navigation (arrows,
+  // slidechanged) keeps the outline highlight and status bar in sync.
+  const handlePreviewSlideChange = useCallback(
+    (previewIndex: number) => {
+      let seen = -1
+      for (let i = 0; i < parsed.length; i++) {
+        const s = parsed[i]
+        if (s.title.trim() !== "" || s.body.trim() !== "") seen++
+        if (seen === previewIndex) {
+          setActiveSlide(i)
+          return
+        }
+      }
+    },
+    [parsed],
+  )
+
   const addSlide = useCallback(() => {
     const api = editorApiRef.current
     if (api) {
@@ -317,8 +349,9 @@ export function DeckEditorWorkspace({
   }, [])
 
   const handleOutlineSelect = useCallback((index: number) => {
+    // No forced setMode("write"): in preview mode the controlled preview
+    // follows the selection instead of being torn down.
     setActiveSlide(index)
-    setMode("write")
     setJumpTo({ index, nonce: Date.now() })
   }, [])
 
@@ -443,7 +476,7 @@ export function DeckEditorWorkspace({
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left: iA-style slide thumbnails */}
         <DeckSlideOutlinePanel
-          slides={parsed}
+          slides={outlineModels}
           activeIndex={clampedActive}
           onSelect={handleOutlineSelect}
           onAddSlide={addSlide}
@@ -490,10 +523,13 @@ export function DeckEditorWorkspace({
                 onReady={handleReady}
               />
             ) : (
-              <div className="h-full min-h-0 overflow-auto bg-[#101418]">
+              <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f5f4f0]">
                 <DeckRevealPreview
+                  className="h-full"
                   slides={revealModels}
                   slidesContentKey={slidesContentKey}
+                  activeSlideIndex={previewActiveIndex}
+                  onActiveSlideChange={handlePreviewSlideChange}
                 />
               </div>
             )}

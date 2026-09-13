@@ -213,11 +213,20 @@ describe("deckSlidesToRevealModels + poll", () => {
     )
   })
 
-  it("leaves html for non-poll slides", () => {
+  it("leaves html for non-poll slides with title heading and emphasis", () => {
     const md = `# Hi\n\nSome **text**.\n`
     const models = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
     expect(models[0].poll).toBeNull()
-    expect(models[0].html).toContain("text")
+    expect(models[0].html).toMatch(/<h1[^>]*>Hi<\/h1>/)
+    expect(models[0].html).toMatch(/<(strong|b)>text<\/(strong|b)>/)
+  })
+
+  it("renders title-only slides as a heading, not empty html", () => {
+    const md = `# Only\n`
+    const models = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
+    expect(models[0].html).toMatch(/<h1[^>]*>Only<\/h1>/)
+    expect(models[0].html).not.toBe("")
+    expect(models[0].html).not.toBe("<p></p>")
   })
 })
 
