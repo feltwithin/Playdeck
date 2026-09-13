@@ -38,15 +38,12 @@ export function DeckDetailClient({ deckId }: { deckId: string }) {
   }
 
   const slides = deckSlidesToViews(deck)
-  const displayName =
-    user?.displayName?.trim() || user?.email || "Presenter"
 
   return (
     <DeckMarkdownWorkspace
       deckId={deckId}
       initialTitle={deck.title}
       slides={slides}
-      displayName={displayName}
     />
   )
 }

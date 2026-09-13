@@ -26,11 +26,6 @@ import {
 } from "@/features/decks/parse-slide-import"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 import { uploadSlideImage } from "@/features/decks/uploadthing-image-upload"
-import { appendPollSlideMarkdown } from "@/features/decks/parse-slide-poll"
-import {
-  appendQuestionSlideMarkdown,
-  appendBattleRoyaleMarkdown,
-} from "@/features/decks/parse-slide-question"
 import type { ImageUploadFn } from "@/features/decks/codemirror-image-paste"
 import { hasPendingImageUpload } from "@/features/decks/codemirror-image-paste"
 import {
@@ -39,10 +34,18 @@ import {
   parseMarkdownDocumentToSlides,
   slidesToMarkdownDocument,
 } from "@/features/decks/slide-markdown-document"
-import { DeckMarkdownEditor } from "@/features/decks/components/deck-markdown-editor"
+import {
+  DeckMarkdownEditor,
+  type DeckEditorApi,
+} from "@/features/decks/components/deck-markdown-editor"
+import { DeckSlideOutlinePanel } from "@/features/decks/components/deck-slide-outline-panel"
+import {
+  DeckSyntaxHelpPanel,
+  type SyntaxInsert,
+} from "@/features/decks/components/deck-syntax-help-panel"
 import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
-import { Button } from "@/design-system"
+import { cn } from "@/design-system"
 
 const AUTOSAVE_MS = 600
 
@@ -74,6 +77,14 @@ export function DeckEditorWorkspace({
   const [error, setError] = useState<string | undefined>()
   const [pendingImportedUploads, setPendingImportedUploads] = useState(0)
   const [pending, startSaveTransition] = useTransition()
+
+  // iA layout state: thumbnails-first, preview on demand
+  const [mode, setMode] = useState<"write" | "preview">("write")
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [jumpTo, setJumpTo] = useState<{ index: number; nonce: number } | null>(
+    null,
+  )
+  const editorApiRef = useRef<DeckEditorApi | null>(null)
 
   const markdownRef = useRef(markdown)
   const lastSavedRef = useRef(lastSavedMarkdown)
@@ -288,13 +299,107 @@ export function DeckEditorWorkspace({
     })
   }, [hasPendingUploads, isDirty, onEditorStateChange, pending])
 
-  const addSlide = () => {
+  // Derived clamped index — avoids setState-in-effect when doc shrinks
+  const clampedActive =
+    parsed.length === 0 ? 0 : Math.min(Math.max(0, activeSlide), parsed.length - 1)
+
+  const addSlide = useCallback(() => {
+    const api = editorApiRef.current
+    if (api) {
+      api.appendSlideChunk("# New slide\n")
+      return
+    }
     setMarkdown((m) => {
       const t = m.trim()
       if (t === "") return "# New slide\n\n"
       return `${m.replace(/\s+$/, "")}\n---\n\n# New slide\n\n`
     })
-  }
+  }, [])
+
+  const handleOutlineSelect = useCallback((index: number) => {
+    setActiveSlide(index)
+    setMode("write")
+    setJumpTo({ index, nonce: Date.now() })
+  }, [])
+
+  const handleActiveSlideChange = useCallback(
+    (index: number) => {
+      setActiveSlide((prev) => {
+        const clamped = Math.min(index, Math.max(0, parsed.length - 1))
+        return prev === clamped ? prev : Math.max(0, clamped)
+      })
+    },
+    [parsed.length],
+  )
+
+  const handleReady = useCallback((api: DeckEditorApi) => {
+    editorApiRef.current = api
+  }, [])
+
+  const handleSyntaxAction = useCallback(
+    (insert: SyntaxInsert) => {
+      const api = editorApiRef.current
+      setMode("write")
+      switch (insert.kind) {
+        case "new-slide":
+        case "append-slide":
+          if (api) {
+            api.appendSlideChunk(insert.chunk)
+          } else {
+            setMarkdown((m) => {
+              const t = m.trimEnd()
+              if (!t) return insert.chunk
+              return `${t}\n---\n\n${insert.chunk}`
+            })
+          }
+          break
+        case "insert-text":
+          if (api) api.insertTextAtCursor(insert.text)
+          else setMarkdown((m) => `${m}${insert.text}`)
+          break
+        case "wrap":
+          if (api)
+            api.wrapSelection(insert.before, insert.after, insert.placeholder ?? "")
+          break
+      }
+    },
+    [],
+  )
+
+  // Top-bar "+" menu (iA style) dispatches window events; listen here so the
+  // chrome component stays decoupled from the editor API.
+  useEffect(() => {
+    const onAdd = (e: Event) => {
+      const kind = (e as CustomEvent<string>).detail
+      if (kind === "poll") {
+        handleSyntaxAction({
+          kind: "append-slide",
+          chunk: "# Poll\n\n? Your question here?\n\n1. First choice\n2. Second choice\n",
+        })
+      } else if (kind === "question") {
+        handleSyntaxAction({
+          kind: "append-slide",
+          chunk:
+            "# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n",
+        })
+      } else if (kind === "code") {
+        handleSyntaxAction({
+          kind: "append-slide",
+          chunk: '# Code\n\n```python\nprint("hello")\n```\n',
+        })
+      } else if (kind === "battle") {
+        handleSyntaxAction({
+          kind: "append-slide",
+          chunk:
+            "# Battle Royale\n\n---\n\n# Question\n? What React hook triggers a side effect?\n1. useEffect {correct}\n2. useState\n3. useMemo\n4. useCallback\n",
+        })
+      } else {
+        addSlide()
+      }
+    }
+    window.addEventListener("playdeck:add-slide", onAdd as EventListener)
+    return () => window.removeEventListener("playdeck:add-slide", onAdd as EventListener)
+  }, [addSlide, handleSyntaxAction])
 
   const handleImageUpload: ImageUploadFn = useCallback(
     async (blob, options) => {
@@ -334,61 +439,86 @@ export function DeckEditorWorkspace({
         : "Changes saved"
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col border-b border-border lg:border-b-0 lg:border-r">
-          <div className="min-h-0 min-w-0 flex-1">
-            <DeckMarkdownEditor
-              className="h-full min-h-[200px]"
-              value={markdown}
-              onChange={setMarkdown}
-              onImageUpload={handleImageUpload}
-            />
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f5f4f0]">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {/* Left: iA-style slide thumbnails */}
+        <DeckSlideOutlinePanel
+          slides={parsed}
+          activeIndex={clampedActive}
+          onSelect={handleOutlineSelect}
+          onAddSlide={addSlide}
+          className="hidden w-[228px] shrink-0 border-r border-black/[0.07] md:flex"
+        />
+
+        {/* Center: Write / Preview */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-center border-b border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
+            <div
+              role="tablist"
+              aria-label="Editor mode"
+              className="flex rounded-full bg-black/[0.06] p-0.5"
+            >
+              {(["write", "preview"] as const).map((m) => (
+                <button
+                  key={m}
+                  role="tab"
+                  aria-selected={mode === m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-[12px] font-medium capitalize transition-colors",
+                    mode === m
+                      ? "bg-white text-neutral-900 shadow-sm"
+                      : "text-neutral-500 hover:text-neutral-700",
+                  )}
+                >
+                  {m === "write" ? "Write" : `Preview · ${revealModels.length}`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
+            {mode === "write" ? (
+              <DeckMarkdownEditor
+                className="h-full min-h-[200px]"
+                value={markdown}
+                onChange={setMarkdown}
+                onImageUpload={handleImageUpload}
+                onActiveSlideChange={handleActiveSlideChange}
+                jumpTo={jumpTo}
+                onReady={handleReady}
+              />
+            ) : (
+              <div className="h-full min-h-0 overflow-auto bg-[#101418]">
+                <DeckRevealPreview
+                  slides={revealModels}
+                  slidesContentKey={slidesContentKey}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Slim status bar (replaces bottom action bar) */}
+          <div className="flex shrink-0 items-center justify-between border-t border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
+            {error ? (
+              <p className="text-[12px] text-destructive">{error}</p>
+            ) : (
+              <p className="text-[12px] text-neutral-500">{statusMessage}</p>
+            )}
+            <p className="text-[11px] text-neutral-400 tabular-nums">
+              {parsed.length > 0
+                ? `Slide ${clampedActive + 1} / ${parsed.length}`
+                : "No slides"}
+            </p>
           </div>
         </div>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <DeckRevealPreview
-            slides={revealModels}
-            slidesContentKey={slidesContentKey}
-          />
-        </div>
-      </div>
 
-      <div className="flex shrink-0 flex-col gap-1.5 border-t border-border bg-muted/15 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
-        {error ? (
-          <p className="text-sm text-destructive">{error}</p>
-        ) : (
-          <p className="text-sm text-muted-foreground">{statusMessage}</p>
-        )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setMarkdown((m) => appendQuestionSlideMarkdown(m))}
-          >
-            New Question (MCQ)
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setMarkdown((m) => appendPollSlideMarkdown(m))}
-          >
-            New Poll
-          </Button>
-          <Button
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={() => setMarkdown((m) => appendBattleRoyaleMarkdown(m))}
-          >
-            Add Battle Royale
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={addSlide}>
-            Add slide
-          </Button>
-        </div>
+        {/* Right: iA-style syntax help with PlayDeck inserts */}
+        <DeckSyntaxHelpPanel
+          onAction={handleSyntaxAction}
+          className="hidden w-[248px] shrink-0 border-l border-black/[0.07] lg:flex"
+        />
       </div>
     </div>
   )
