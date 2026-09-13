@@ -335,19 +335,6 @@ export function DeckEditorWorkspace({
     [parsed],
   )
 
-  const addSlide = useCallback(() => {
-    const api = editorApiRef.current
-    if (api) {
-      api.appendSlideChunk("# New slide\n")
-      return
-    }
-    setMarkdown((m) => {
-      const t = m.trim()
-      if (t === "") return "# New slide\n\n"
-      return `${m.replace(/\s+$/, "")}\n---\n\n# New slide\n\n`
-    })
-  }, [])
-
   const handleOutlineSelect = useCallback((index: number) => {
     // No forced setMode("write"): in preview mode the controlled preview
     // follows the selection instead of being torn down.
@@ -399,41 +386,6 @@ export function DeckEditorWorkspace({
     [],
   )
 
-  // Top-bar "+" menu (iA style) dispatches window events; listen here so the
-  // chrome component stays decoupled from the editor API.
-  useEffect(() => {
-    const onAdd = (e: Event) => {
-      const kind = (e as CustomEvent<string>).detail
-      if (kind === "poll") {
-        handleSyntaxAction({
-          kind: "append-slide",
-          chunk: "# Poll\n\n? Your question here?\n\n1. First choice\n2. Second choice\n",
-        })
-      } else if (kind === "question") {
-        handleSyntaxAction({
-          kind: "append-slide",
-          chunk:
-            "# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n",
-        })
-      } else if (kind === "code") {
-        handleSyntaxAction({
-          kind: "append-slide",
-          chunk: '# Code\n\n```python\nprint("hello")\n```\n',
-        })
-      } else if (kind === "battle") {
-        handleSyntaxAction({
-          kind: "append-slide",
-          chunk:
-            "# Battle Royale\n\n---\n\n# Question\n? What React hook triggers a side effect?\n1. useEffect {correct}\n2. useState\n3. useMemo\n4. useCallback\n",
-        })
-      } else {
-        addSlide()
-      }
-    }
-    window.addEventListener("playdeck:add-slide", onAdd as EventListener)
-    return () => window.removeEventListener("playdeck:add-slide", onAdd as EventListener)
-  }, [addSlide, handleSyntaxAction])
-
   const handleImageUpload: ImageUploadFn = useCallback(
     async (blob, options) => {
       try {
@@ -479,7 +431,6 @@ export function DeckEditorWorkspace({
           slides={outlineModels}
           activeIndex={clampedActive}
           onSelect={handleOutlineSelect}
-          onAddSlide={addSlide}
           className="hidden w-[228px] shrink-0 border-r border-black/[0.07] md:flex"
         />
 
@@ -505,7 +456,7 @@ export function DeckEditorWorkspace({
                       : "text-neutral-500 hover:text-neutral-700",
                   )}
                 >
-                  {m === "write" ? "Write" : `Preview · ${revealModels.length}`}
+                  {m === "write" ? "Write" : "Preview"}
                 </button>
               ))}
             </div>
@@ -536,17 +487,12 @@ export function DeckEditorWorkspace({
           </div>
 
           {/* Slim status bar (replaces bottom action bar) */}
-          <div className="flex shrink-0 items-center justify-between border-t border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
+          <div className="flex shrink-0 items-center justify-start border-t border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
             {error ? (
               <p className="text-[12px] text-destructive">{error}</p>
             ) : (
               <p className="text-[12px] text-neutral-500">{statusMessage}</p>
             )}
-            <p className="text-[11px] text-neutral-400 tabular-nums">
-              {parsed.length > 0
-                ? `Slide ${clampedActive + 1} / ${parsed.length}`
-                : "No slides"}
-            </p>
           </div>
         </div>
 

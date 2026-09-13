@@ -8,7 +8,6 @@ type Props = {
   slides: RevealSlideModel[]
   activeIndex: number
   onSelect: (index: number) => void
-  onAddSlide: () => void
   className?: string
 }
 
@@ -16,24 +15,14 @@ export function DeckSlideOutlinePanel({
   slides,
   activeIndex,
   onSelect,
-  onAddSlide,
   className,
 }: Props) {
   return (
     <div className={cn("flex min-h-0 flex-col bg-[#ececea]/60", className)}>
       <div className="flex shrink-0 items-center justify-between px-3 pt-3 pb-2">
         <p className="text-[11px] font-medium tracking-wide text-neutral-500 uppercase">
-          Slides · {slides.length}
+          Slides
         </p>
-        <button
-          type="button"
-          onClick={onAddSlide}
-          className="rounded-md px-1.5 py-0.5 text-[12px] font-medium text-neutral-500 hover:bg-black/5 hover:text-neutral-800"
-          aria-label="Add slide"
-          title="Add slide"
-        >
-          +
-        </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         {slides.length === 0 ? (
