@@ -19,9 +19,11 @@ import {
 import { imageDropExtension } from "@/features/decks/codemirror-image-drop"
 import { imageCommandExtension } from "@/features/decks/codemirror-image-command"
 import {
+  findBadgeLineNumber,
   getSlideRanges,
   iaPaperTheme,
   slideActiveHighlight,
+  slideNumberGutter,
 } from "@/features/decks/codemirror-ia-theme"
 import {
   isImportSlideAtPosition,
@@ -91,6 +93,7 @@ export function DeckMarkdownEditor({
       markdown(),
       EditorView.lineWrapping,
       iaPaperTheme,
+      slideNumberGutter,
       slideActiveHighlight(stableOnActiveSlideChange),
       markdownFormattingKeymap,
       imagePasteExtension(stableOnImageUpload, syncParentFromView),
@@ -190,9 +193,17 @@ export function DeckMarkdownEditor({
       const r = ranges[Math.min(Math.max(0, index), Math.max(0, ranges.length - 1))]
       if (!r) return
       if (view) {
+        const doc = view.state.doc
+        let target = Math.min(r.from, doc.length)
+        try {
+          const badgeLine = findBadgeLineNumber(doc, r.from, r.to)
+          target = Math.min(doc.line(badgeLine).from, doc.length)
+        } catch {
+          // fall back to range start
+        }
         view.dispatch({
-          selection: EditorSelection.cursor(Math.min(r.from, view.state.doc.length)),
-          effects: EditorView.scrollIntoView(r.from, { y: "start" }),
+          selection: EditorSelection.cursor(target),
+          effects: EditorView.scrollIntoView(target, { y: "start" }),
         })
         view.focus()
       }
@@ -357,6 +368,7 @@ export function DeckMarkdownEditor({
           dropCursor: true,
           allowMultipleSelections: false,
           highlightActiveLine: false,
+          highlightActiveLineGutter: false,
           highlightSelectionMatches: false,
           searchKeymap: false,
         }}

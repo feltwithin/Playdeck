@@ -2,6 +2,8 @@ import DOMPurify from "isomorphic-dompurify"
 import { marked } from "marked"
 import type { Tokens } from "marked"
 
+import { extractSlideMath, restoreSlideMath } from "@/features/decks/render-slide-math"
+
 marked.setOptions({ gfm: true, breaks: true })
 
 // 1x1 transparent GIF placeholder to prevent broken image icon before Jazz loads
@@ -113,8 +115,10 @@ marked.use({
 
 export function slideMarkdownToSafeHtml(markdown: string): string {
   if (markdown.trim() === "") return ""
-  const html = marked.parse(markdown, { async: false }) as string
-  return DOMPurify.sanitize(html, {
+  const { text, maths } = extractSlideMath(markdown)
+  const html = marked.parse(text, { async: false }) as string
+  const withMath = maths.length > 0 ? restoreSlideMath(html, maths) : html
+  return DOMPurify.sanitize(withMath, {
     ADD_ATTR: ["data-jazz-id", "data-language", "data-line-numbers"],
   })
 }

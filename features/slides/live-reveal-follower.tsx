@@ -46,6 +46,7 @@ import { InventoryOverlayWindow } from "@/features/slides/inventory-overlay-wind
 import { ShopOverlayWindow, PowerupStoreCatalog } from "@/features/slides/shop-overlay-window"
 import { formatPowerupLabel } from "@/features/slides/powerup-meta"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
+import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 
 import "reveal.js/reveal.css"
@@ -102,28 +103,62 @@ export function LiveRevealFollower({
   const teams = bundle.teams
 
   const [isKicked, setIsKicked] = useState(false)
-  const hasJoinedRef = useRef(false)
+  // True once we have observed our own player doc for this session+uid.
+  // Kicks are only reported on a present -> absent transition, so initial
+  // snapshot lag or a slow join can never read as a removal.
+  const seenPresentRef = useRef(false)
+  const joinInFlightRef = useRef(false)
+  const kickedRef = useRef(false)
+
+  // Fresh identity (session or user) gets a fresh join/kick lifecycle.
+  useEffect(() => {
+    seenPresentRef.current = false
+    joinInFlightRef.current = false
+    kickedRef.current = false
+    queueMicrotask(() => {
+      setIsKicked(false)
+    })
+  }, [sessionId, uid])
 
   useEffect(() => {
-    if (bundle.loading) return
-    if (!uid) return
-    const db = getFirebaseDb()
-    if (!db) return
+    const action = liveFollowerPresenceAction({
+      loading: bundle.loading,
+      uid,
+      isCurrentlyIn: players.some((p) => p.uid === uid),
+      seenPresent: seenPresentRef.current,
+      joinInFlight: joinInFlightRef.current,
+      kicked: kickedRef.current,
+      displayName,
+    })
+    if (action === "noop") return
 
-    const isCurrentlyIn = players.some((p) => p.uid === uid)
-
-    if (!hasJoinedRef.current) {
-      if (!isCurrentlyIn) {
-        void joinLiveSession(db, sessionId, uid, displayName)
-      }
-      hasJoinedRef.current = true
-    } else {
-      if (!isCurrentlyIn) {
+    if (action === "mark-present") {
+      seenPresentRef.current = true
+      joinInFlightRef.current = false
+      if (kickedRef.current) {
+        kickedRef.current = false
         queueMicrotask(() => {
-          setIsKicked(true)
+          setIsKicked(false)
         })
       }
+      return
     }
+
+    if (action === "mark-kicked") {
+      seenPresentRef.current = false
+      kickedRef.current = true
+      queueMicrotask(() => {
+        setIsKicked(true)
+      })
+      return
+    }
+
+    const db = getFirebaseDb()
+    if (!db) return
+    joinInFlightRef.current = true
+    void joinLiveSession(db, sessionId, uid, displayName).finally(() => {
+      joinInFlightRef.current = false
+    })
   }, [bundle.loading, players, sessionId, uid, displayName])
 
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null
@@ -410,7 +445,7 @@ export function LiveRevealFollower({
                           key={i}
                           className={cn(
                             "flex items-center justify-center",
-                            slide.importedImage ? "!p-0" : "!p-4",
+                            slide.importedImage ? "p-0!" : "p-4!",
                           )}
                           data-background-color={SLIDE_PAPER}
                           {...(importedBgUrl

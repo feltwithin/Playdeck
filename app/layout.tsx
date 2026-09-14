@@ -1,4 +1,5 @@
 import "./globals.css"
+import "katex/dist/katex.min.css"
 import { fontDisplay, fontMono, fontSans } from "@/design-system/fonts/next"
 import { ThemeProvider } from "@/design-system"
 

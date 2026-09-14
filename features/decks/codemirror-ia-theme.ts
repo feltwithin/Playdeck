@@ -1,12 +1,19 @@
 "use client"
 
-import { EditorView, Decoration, WidgetType, type DecorationSet } from "@codemirror/view"
-import { RangeSetBuilder, type Extension } from "@codemirror/state"
+import {
+  EditorView,
+  Decoration,
+  GutterMarker,
+  gutter,
+  type DecorationSet,
+} from "@codemirror/view"
+import { RangeSetBuilder, type Extension, type Text } from "@codemirror/state"
 import { ViewPlugin, type ViewUpdate } from "@codemirror/view"
 
 /**
  * iA Presenter-inspired paper theme for the deck markdown editor.
- * Warm paper background, mono prose, no gutters, subtle active-slide wash.
+ * Warm paper background, mono prose, gutter badges on the side.
+ * Cream theme is kept intentionally. No active-slide highlighting.
  */
 export const iaPaperTheme = EditorView.theme(
   {
@@ -20,9 +27,10 @@ export const iaPaperTheme = EditorView.theme(
       fontFamily:
         'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
       caretColor: "#2563eb",
-      padding: "28px 12px 120px 12px",
+      padding: "28px 12px 120px 8px",
       maxWidth: "700px",
       margin: "0 auto",
+      tabSize: "2",
     },
     ".cm-line": {
       padding: "1px 12px",
@@ -30,11 +38,23 @@ export const iaPaperTheme = EditorView.theme(
     ".cm-activeLine": {
       backgroundColor: "transparent",
     },
+    ".cm-activeLineGutter": {
+      backgroundColor: "transparent",
+    },
     ".cm-selectionBackground, ::selection": {
       backgroundColor: "#d7e5fb !important",
     },
     ".cm-gutters": {
-      display: "none",
+      backgroundColor: "transparent",
+      border: "none",
+    },
+    ".cm-slide-gutter": {
+      width: "36px",
+    },
+    ".cm-slide-gutter .cm-gutterElement": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
     },
     "&.cm-focused": {
       outline: "none",
@@ -42,35 +62,15 @@ export const iaPaperTheme = EditorView.theme(
     ".cm-scroller": {
       fontVariantLigatures: "none",
     },
-    // Slide block wash (active slide)
-    ".ia-slide-active": {
-      backgroundColor: "#e9effc",
-      borderRadius: "10px",
-    },
     // Dim slide-break lines
     ".ia-slide-break": {
       color: "#a8a29a",
       letterSpacing: "0.2em",
     },
-    // Heading markers in iA blue-grey
+    // Headings
     ".ia-heading": {
       color: "#1f2937",
       fontWeight: "700",
-    },
-    ".ia-slide-badge": {
-      display: "inline-flex",
-      alignItems: "center",
-      justifyContent: "center",
-      width: "22px",
-      height: "22px",
-      borderRadius: "9999px",
-      backgroundColor: "#e3e9f7",
-      color: "#5b6b8c",
-      fontSize: "12px",
-      fontWeight: "600",
-      marginRight: "8px",
-      verticalAlign: "2px",
-      userSelect: "none",
     },
   },
   { dark: false },
@@ -132,113 +132,148 @@ export function findSlideIndexForOffset(ranges: SlideRange[], offset: number): n
   return ranges.length - 1
 }
 
-class SlideBadgeWidget extends WidgetType {
-  constructor(readonly slideIndex: number) {
+// --- Gutter badges (side, never inline, never disappear while editing) ---
+
+class SlideNumberMarker extends GutterMarker {
+  constructor(readonly label: string) {
     super()
   }
-  toDOM() {
-    const span = document.createElement("span")
-    span.className = "ia-slide-badge"
-    span.textContent = String(this.slideIndex + 1)
-    span.setAttribute("aria-hidden", "true")
-    return span
+  eq(other: SlideNumberMarker): boolean {
+    return other instanceof SlideNumberMarker && other.label === this.label
   }
-  ignoreEvent() {
-    return true
+  toDOM() {
+    const div = document.createElement("div")
+    div.className = "ia-gutter-badge"
+    div.style.display = "inline-flex"
+    div.style.alignItems = "center"
+    div.style.justifyContent = "center"
+    div.style.width = "22px"
+    div.style.height = "22px"
+    div.style.borderRadius = "9999px"
+    div.style.backgroundColor = "#e3e9f7"
+    div.style.color = "#5b6b8c"
+    div.style.fontSize = "12px"
+    div.style.fontWeight = "600"
+    div.style.userSelect = "none"
+    div.textContent = this.label
+    div.setAttribute("aria-hidden", "true")
+    return div
   }
 }
 
-function buildSlideDecos(view: EditorView): DecorationSet {
-  const builder = new RangeSetBuilder<Decoration>()
+/**
+ * Badge line for a slide: first non-blank line within [from, to].
+ * `getSlideRanges` leaves a leading blank line when the doc uses
+ * "\n---\n\n", so badging `r.from` directly puts the number on an empty
+ * line above the title. Falls back to the start line so empty slides
+ * still get a badge instead of disappearing.
+ */
+export function findBadgeLineNumber(
+  doc: Text,
+  from: number,
+  to: number,
+): number {
+  const startLine = doc.lineAt(Math.min(from, doc.length)).number
+  const endLine = doc.lineAt(Math.min(Math.max(to, 0), doc.length)).number
+  for (let n = startLine; n <= endLine; n++) {
+    const line = doc.line(n)
+    if (line.from < from) continue
+    if (line.text.trim() !== "") return n
+  }
+  return startLine
+}
+
+function buildSlideMarkers(view: EditorView) {
+  const builder = new RangeSetBuilder<GutterMarker>()
   const text = view.state.doc.toString()
   const ranges = getSlideRanges(text)
   if (ranges.length === 0) return builder.finish()
 
-  const head = view.state.selection.main.head
-  const active = findSlideIndexForOffset(ranges, head)
-
+  // Badge on first non-blank line of each slide (not on the blank line
+  // left by "\n---\n\n"), deduped by line.
+  const byLine = new Map<number, string>()
   for (const r of ranges) {
-    const from = Math.min(r.from, view.state.doc.length)
-    const to = Math.min(Math.max(r.to, from), view.state.doc.length)
-    if (r.index === active && to > from) {
-      builder.add(
-        from,
-        to,
-        Decoration.mark({ class: "ia-slide-active" }),
-      )
-    }
-    // Badge at slide start (line-wise). Only decorate if non-empty doc.
     try {
-      const line = view.state.doc.lineAt(from)
-      builder.add(
-        line.from,
-        line.from,
-        Decoration.widget({
-          widget: new SlideBadgeWidget(r.index),
-          side: -1,
-        }),
-      )
+      const lineNumber = findBadgeLineNumber(view.state.doc, r.from, r.to)
+      if (!byLine.has(lineNumber)) byLine.set(lineNumber, String(r.index + 1))
     } catch {
       // doc may be empty; ignore
+    }
+  }
+  const sorted = [...byLine.entries()].sort((a, b) => a[0] - b[0])
+  for (const [lineNumber, label] of sorted) {
+    try {
+      const line = view.state.doc.line(lineNumber)
+      builder.add(line.from, line.from, new SlideNumberMarker(label))
+    } catch {
+      // line vanished mid-update; ignore
     }
   }
   return builder.finish()
 }
 
-const slideBlockPlugin = ViewPlugin.fromClass(
+/**
+ * Gutter showing one muted-circle slide number per slide-start line.
+ * Markers depend only on the document (not selection), so the badge for
+ * the slide being edited never disappears.
+ */
+export const slideNumberGutter: Extension = gutter({
+  class: "cm-slide-gutter",
+  markers: (view) => buildSlideMarkers(view),
+  initialSpacer: () => new SlideNumberMarker("00"),
+})
+
+// --- Syntax lines: headings / breaks (line-only plugin) ---
+
+const HEADING_LINE_RE = /^#{1,6}\s+\S/
+const BREAK_LINE_RE = /^---\s*$/
+
+function buildSyntaxDecos(view: EditorView): DecorationSet {
+  const builder = new RangeSetBuilder<Decoration>()
+  const doc = view.state.doc
+  for (let n = 1; n <= doc.lines; n++) {
+    const line = doc.line(n)
+    const text = line.text
+    if (text.trim() === "") continue
+    if (BREAK_LINE_RE.test(text.trim())) {
+      builder.add(line.from, line.from, Decoration.line({ class: "ia-slide-break" }))
+      continue
+    }
+    if (HEADING_LINE_RE.test(text)) {
+      builder.add(line.from, line.from, Decoration.line({ class: "ia-heading" }))
+    }
+  }
+  return builder.finish()
+}
+
+const syntaxPlugin = ViewPlugin.fromClass(
   class {
     decorations: DecorationSet
-    lastActive: number = -1
-    onActiveChange: ((index: number) => void) | null = null
     constructor(view: EditorView) {
-      this.decorations = buildSlideDecos(view)
-      const text = view.state.doc.toString()
-      this.lastActive = findSlideIndexForOffset(
-        getSlideRanges(text),
-        view.state.selection.main.head,
-      )
+      this.decorations = buildSyntaxDecos(view)
     }
     update(update: ViewUpdate) {
-      if (update.docChanged || update.selectionSet || update.viewportChanged) {
-        this.decorations = buildSlideDecos(update.view)
-        const text = update.view.state.doc.toString()
-        const active = findSlideIndexForOffset(
-          getSlideRanges(text),
-          update.view.state.selection.main.head,
-        )
-        if (active !== this.lastActive) {
-          this.lastActive = active
-          this.onActiveChange?.(active)
-        }
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = buildSyntaxDecos(update.view)
       }
     }
   },
-  {
-    decorations: (v) => v.decorations,
-    provide: (plugin) =>
-      EditorView.updateListener.of((update) => {
-        // forward active-slide changes via facet stored on plugin value
-        const val = update.view.plugin(plugin)
-        if (!val) return
-        // no-op: actual callback wired via `slideActiveListener` below
-        void val
-      }),
-  },
+  { decorations: (v) => v.decorations },
 )
 
 /**
- * Extension that highlights the active slide block and reports
+ * Extension that tracks the active slide and reports
  * active-slide changes. `onActiveChange` is called only when index changes.
+ * No visual highlighting — badges in `slideNumberGutter` stay uniform
+ * and the editor content has no active-slide wash.
  */
 export function slideActiveHighlight(
   onActiveChange?: (index: number) => void,
 ): Extension {
   const plugin = ViewPlugin.fromClass(
     class {
-      decorations: DecorationSet
       lastActive: number
       constructor(view: EditorView) {
-        this.decorations = buildSlideDecos(view)
         const text = view.state.doc.toString()
         this.lastActive = findSlideIndexForOffset(
           getSlideRanges(text),
@@ -252,7 +287,6 @@ export function slideActiveHighlight(
       }
       update(update: ViewUpdate) {
         if (update.docChanged || update.selectionSet || update.viewportChanged) {
-          this.decorations = buildSlideDecos(update.view)
           const text = update.view.state.doc.toString()
           const active = findSlideIndexForOffset(
             getSlideRanges(text),
@@ -265,9 +299,6 @@ export function slideActiveHighlight(
         }
       }
     },
-    { decorations: (v) => v.decorations },
   )
-  // Keep base plugin import referenced to avoid dead-code elimination confusion
-  void slideBlockPlugin
-  return plugin
+  return [plugin, syntaxPlugin]
 }

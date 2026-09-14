@@ -93,3 +93,73 @@ describe("slideMarkdownToSafeHtml — fenced code", () => {
     expect(html).toContain('data-line-numbers="1|2"')
   })
 })
+
+describe("slideMarkdownToSafeHtml — KaTeX math", () => {
+  it("renders inline $...$ math", () => {
+    const html = slideMarkdownToSafeHtml("Einstein: $E=mc^2$")
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain("$E=mc^2$")
+    expect(html).not.toContain("PLAYDECKMATH")
+  })
+
+  it("does not parse markdown emphasis inside math", () => {
+    const html = slideMarkdownToSafeHtml("$\\alpha_b$")
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain("<em>")
+  })
+
+  it("renders $$...$$ display math in a scrollable block", () => {
+    const html = slideMarkdownToSafeHtml("$$\n\\frac{a}{b}\n$$")
+    expect(html).toContain('class="slide-math-display"')
+    expect(html).toContain("katex-display")
+    expect(html).not.toContain("PLAYDECKMATH")
+    expect(html).not.toContain("<p><div")
+  })
+
+  it("keeps MathML output through sanitization", () => {
+    const html = slideMarkdownToSafeHtml("$x^2$")
+    expect(html).toContain("<math")
+  })
+
+  it("leaves currency amounts alone", () => {
+    const html = slideMarkdownToSafeHtml("It costs $20 and $100")
+    expect(html).not.toContain("katex")
+    expect(html).toContain("$20")
+    expect(html).toContain("$100")
+  })
+
+  it("leaves spaced and unclosed dollars literal", () => {
+    expect(slideMarkdownToSafeHtml("$ x$")).not.toContain("katex")
+    expect(slideMarkdownToSafeHtml("$x $ and more")).not.toContain("katex")
+    expect(slideMarkdownToSafeHtml("open $x and more")).not.toContain("katex")
+  })
+
+  it("supports \\$ escapes as literal dollars", () => {
+    const html = slideMarkdownToSafeHtml("\\$x$")
+    expect(html).not.toContain("katex")
+    expect(html).toContain("$x$")
+  })
+
+  it("skips math inside inline code spans", () => {
+    const html = slideMarkdownToSafeHtml("`$x$`")
+    expect(html).not.toContain("katex")
+    expect(html).toContain("<code>")
+  })
+
+  it("skips math inside fenced code blocks", () => {
+    const html = slideMarkdownToSafeHtml("```\n$x$\n$$y$$\n```")
+    expect(html).not.toContain("katex")
+    expect(html).toContain("slide-codeblock")
+  })
+
+  it("renders invalid LaTeX as a red error instead of throwing", () => {
+    const html = slideMarkdownToSafeHtml("$\\frac{1}{2$")
+    expect(html).toContain("katex-error")
+  })
+
+  it("renders math alongside surrounding markdown", () => {
+    const html = slideMarkdownToSafeHtml("**Bold** and $x^2$")
+    expect(html).toContain("<strong>Bold</strong>")
+    expect(html).toContain('class="katex"')
+  })
+})

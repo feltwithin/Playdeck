@@ -338,12 +338,13 @@ export async function joinLiveSession(
   const snap = await getDoc(ref)
   if (snap.exists()) {
     const existing = snap.data() as Record<string, unknown>
-    if (existing.name !== name) {
-      await updateDoc(ref, { name })
+    const trimmed = name.trim()
+    if (trimmed && existing.name !== trimmed) {
+      await updateDoc(ref, { name: trimmed })
     }
     return
   }
-  await setDoc(ref, { uid, name, playPoints: 0, joinedAt: serverTimestamp() })
+  await setDoc(ref, { uid, name: name.trim() || "Player", playPoints: 0, joinedAt: serverTimestamp() })
 }
 
 export async function kickPlayer(

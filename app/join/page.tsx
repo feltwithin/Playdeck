@@ -25,6 +25,7 @@ import {
   clearJoinViewerSessionStorage,
   isJoinSessionExpired,
   readJoinSessionStartedAt,
+  readStoredJoinDisplayName,
   readStoredJoinSessionId,
   saveJoinViewerSessionResume,
 } from "@/features/firestore/join-session-storage"
@@ -164,6 +165,8 @@ export default function JoinPage() {
     const started = readJoinSessionStartedAt()
 
     if (sid && started != null && !isJoinSessionExpired(started)) {
+      const storedName = readStoredJoinDisplayName()
+      if (storedName) setDisplayName(storedName)
       setSessionId(sid)
       return
     }
@@ -278,7 +281,7 @@ export default function JoinPage() {
 
     setBusy(true)
     try {
-      saveJoinViewerSessionResume(resolvedSessionId)
+      saveJoinViewerSessionResume(resolvedSessionId, trimmedName)
       setSessionId(resolvedSessionId)
     } finally {
       setBusy(false)

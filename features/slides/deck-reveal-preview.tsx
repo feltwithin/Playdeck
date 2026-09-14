@@ -259,7 +259,7 @@ export function DeckRevealPreview({
     return (
       <div
         className={cn(
-          "flex min-h-[280px] flex-1 items-center justify-center bg-muted/30 px-4 text-center text-sm text-muted-foreground",
+          "flex min-h-70 flex-1 items-center justify-center bg-muted/30 px-4 text-center text-sm text-muted-foreground",
           className,
         )}
       >
@@ -323,7 +323,7 @@ export function DeckRevealPreview({
                         key={i}
                         className={cn(
                           "flex items-center justify-center",
-                          slide.importedImage ? "!p-0" : "!p-4",
+                          slide.importedImage ? "p-0!" : "p-4!",
                         )}
                         data-background-color={SLIDE_PAPER}
                         {...(importedBgUrl

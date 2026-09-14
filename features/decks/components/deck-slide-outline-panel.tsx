@@ -45,7 +45,7 @@ export function DeckSlideOutlinePanel({
                       "group relative w-full overflow-hidden rounded-lg border text-left transition-colors",
                       isActive
                         ? "border-blue-200 shadow-sm ring-2 ring-blue-100"
-                        : "border-black/[0.06] hover:border-black/10",
+                        : "border-black/6 hover:border-black/10",
                     )}
                   >
                     <GridSlideThumbnail slide={slide} index={i} />

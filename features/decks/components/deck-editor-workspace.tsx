@@ -431,16 +431,16 @@ export function DeckEditorWorkspace({
           slides={outlineModels}
           activeIndex={clampedActive}
           onSelect={handleOutlineSelect}
-          className="hidden w-[228px] shrink-0 border-r border-black/[0.07] md:flex"
+          className="hidden w-57 shrink-0 border-r border-black/[0.07] md:flex"
         />
 
         {/* Center: Write / Preview */}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-center border-b border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
+          <div className="flex shrink-0 items-center justify-center border-b border-black/6 bg-[#f5f4f0] px-3 py-1.5">
             <div
               role="tablist"
               aria-label="Editor mode"
-              className="flex rounded-full bg-black/[0.06] p-0.5"
+              className="flex rounded-full bg-black/6 p-0.5"
             >
               {(["write", "preview"] as const).map((m) => (
                 <button
@@ -465,7 +465,7 @@ export function DeckEditorWorkspace({
           <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
             {mode === "write" ? (
               <DeckMarkdownEditor
-                className="h-full min-h-[200px]"
+                className="h-full min-h-50"
                 value={markdown}
                 onChange={setMarkdown}
                 onImageUpload={handleImageUpload}
@@ -487,7 +487,7 @@ export function DeckEditorWorkspace({
           </div>
 
           {/* Slim status bar (replaces bottom action bar) */}
-          <div className="flex shrink-0 items-center justify-start border-t border-black/[0.06] bg-[#f5f4f0] px-3 py-1.5">
+          <div className="flex shrink-0 items-center justify-start border-t border-black/6 bg-[#f5f4f0] px-3 py-1.5">
             {error ? (
               <p className="text-[12px] text-destructive">{error}</p>
             ) : (
@@ -499,7 +499,7 @@ export function DeckEditorWorkspace({
         {/* Right: iA-style syntax help with PlayDeck inserts */}
         <DeckSyntaxHelpPanel
           onAction={handleSyntaxAction}
-          className="hidden w-[248px] shrink-0 border-l border-black/[0.07] lg:flex"
+          className="hidden w-62 shrink-0 border-l border-black/[0.07] lg:flex"
         />
       </div>
     </div>

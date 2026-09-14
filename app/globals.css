@@ -88,6 +88,20 @@
   }
 }
 
+/* Slide math (KaTeX): display blocks scroll instead of overflowing the slide,
+   KaTeX's own .katex-display margins are kept. Inline math inherits text. */
+.slide-math-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: clamp(0.75rem, 2vw, 1.25rem) auto;
+}
+
+.question-theater-prompt .katex,
+.question-overlay-prompt .katex {
+  color: inherit;
+}
+
 /* Playdeck-owned fenced code blocks (Reveal theme owns slide typography) */
 .slide-codeblock {
   --slide-codeblock-bg: #0d1117;

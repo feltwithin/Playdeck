@@ -468,7 +468,7 @@ export function DeckRevealPresenter({
                 <>
                   {live.liveSession?.session?.gamePhase === "lobby" && (
                     <span
-                      className="max-w-[9rem] truncate rounded-md border border-border bg-muted/40 px-2 py-1 font-mono text-xs tabular-nums sm:max-w-[10rem]"
+                      className="max-w-36 truncate rounded-md border border-border bg-muted/40 px-2 py-1 font-mono text-xs tabular-nums sm:max-w-40"
                       title="Share this code with viewers"
                     >
                       {live.joinCode ?? "—"}
@@ -540,7 +540,7 @@ export function DeckRevealPresenter({
                           key={i}
                           className={cn(
                             "flex items-center justify-center",
-                            slide.importedImage ? "!p-0" : "!p-4",
+                            slide.importedImage ? "p-0!" : "p-4!",
                           )}
                           data-background-color={SLIDE_PAPER}
                           {...(importedBgUrl
@@ -833,7 +833,7 @@ export function DeckRevealPresenter({
                        return (
                           <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
                              <div className="mb-8 flex flex-col items-center gap-4 text-center">
-                                <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-600">Powerup Store</h2>
+                                <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
                                 <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
                              </div>
                              
@@ -856,10 +856,10 @@ export function DeckRevealPresenter({
                                              </div>
                                           </div>
                                           
-                                          <div className="flex-1 bg-background/60 rounded-xl p-4 min-h-[120px]">
-                                             <p className="text-xs font-semibold mb-3 opacity-70 uppercase tracking-wider text-[var(--tw-prose-body)]">Acquired Items</p>
+                                          <div className="flex-1 bg-background/60 rounded-xl p-4 min-h-30">
+                                             <p className="text-xs font-semibold mb-3 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Acquired Items</p>
                                              {teamPowerups.length === 0 ? (
-                                                <p className="text-sm italic opacity-50 text-[var(--tw-prose-body)] flex items-center justify-center h-full">Waiting for leader...</p>
+                                                <p className="text-sm italic opacity-50 text-(--tw-prose-body) flex items-center justify-center h-full">Waiting for leader...</p>
                                              ) : (
                                                  <div className="flex flex-wrap gap-2">
                                                     {teamPowerups.map((pu, i) => {
@@ -870,7 +870,7 @@ export function DeckRevealPresenter({
                                                             <span className="capitalize">{puName}</span>
                                                             <span className="opacity-50 mx-1">→</span>
                                                             <Users className="h-3 w-3 opacity-70" />
-                                                            <span className="max-w-[80px] truncate">{member ? member.name : "Member"}</span>
+                                                            <span className="max-w-20 truncate">{member ? member.name : "Member"}</span>
                                                          </div>
                                                       )
                                                    })}
@@ -991,7 +991,7 @@ export function DeckRevealPresenter({
                                      Start Game
                                    </Button>
                                    {assignedCount === 0 && (
-                                     <div className="pointer-events-none absolute -top-12 left-1/2 -z-0 -translate-x-1/2 whitespace-nowrap rounded-lg bg-popover px-4 py-2 text-sm font-medium text-popover-foreground opacity-0 shadow-lg ring-1 ring-border transition-all duration-200 group-hover:-top-14 group-hover:opacity-100">
+                                     <div className="pointer-events-none absolute -top-12 left-1/2 z-0 -translate-x-1/2 whitespace-nowrap rounded-lg bg-popover px-4 py-2 text-sm font-medium text-popover-foreground opacity-0 shadow-lg ring-1 ring-border transition-all duration-200 group-hover:-top-14 group-hover:opacity-100">
                                        Waiting for players to join teams...
                                        <div className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 rounded-sm bg-popover ring-1 ring-border" style={{ clipPath: 'polygon(100% 100%, 0 100%, 100% 0)' }} />
                                      </div>
@@ -1062,7 +1062,7 @@ export function DeckRevealPresenter({
                                         
                                         {formationState === "setup" ? (
                                            <div className="bg-background/80 p-3 rounded-lg border border-border/50">
-                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-[var(--tw-prose-body)]">Assign Leader</p>
+                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Assign Leader</p>
                                                <select 
                                                   className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
                                                   value={t.leaderUid || ""}
@@ -1079,7 +1079,7 @@ export function DeckRevealPresenter({
                                            </div>
                                         ) : (
                                            <div className="bg-background/80 p-3 rounded-lg border border-border/50">
-                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-[var(--tw-prose-body)]">Leader</p>
+                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Leader</p>
                                               <div className="font-medium text-sm flex items-center gap-2">
                                                 <Star className="h-4 w-4 fill-amber-500 text-amber-500" /> 
                                                 <span className="text-foreground">{leader ? leader.name : "None assigned"}</span>
@@ -1088,13 +1088,13 @@ export function DeckRevealPresenter({
                                         )}
                                         
                                         <div className="flex-1 mt-2">
-                                           <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-[var(--tw-prose-body)]">Roster</p>
+                                           <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Roster</p>
                                             <div className="flex flex-wrap gap-2">
                                                {teamPlayers.filter(p => !leader || (p.uid !== leader.uid)).map(p => {
                                                   return <span key={p.uid} className="text-sm bg-background/80 text-foreground px-2 py-1 rounded-md border border-border/40">{p.name}</span>
                                                })}
-                                              {teamPlayers.length === 0 && <span className="text-sm italic opacity-50 text-[var(--tw-prose-body)]">Empty</span>}
-                                              {teamPlayers.length === 1 && leader && <span className="text-sm italic opacity-50 text-[var(--tw-prose-body)]">No regular members yet</span>}
+                                              {teamPlayers.length === 0 && <span className="text-sm italic opacity-50 text-(--tw-prose-body)">Empty</span>}
+                                              {teamPlayers.length === 1 && leader && <span className="text-sm italic opacity-50 text-(--tw-prose-body)">No regular members yet</span>}
                                            </div>
                                         </div>
                                      </div>
