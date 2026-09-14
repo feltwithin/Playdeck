@@ -85,6 +85,20 @@
     line-height: 1.1;
   }
 
+  /* Big centered Kahoot-style stage for presenter overlays.
+     Parent supplies the clamp via Tailwind; these ensure markdown
+     headings/paragraphs inherit it instead of the compact 1.5-2.25rem
+     overlay sizes above. */
+  .question-overlay-prompt-center :is(p, h1, h2, h3),
+  .poll-overlay-prompt-center :is(p, h1, h2, h3) {
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    font-size: inherit;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
   .question-theater-prompt :is(p, h1, h2, h3) {
     margin: 0;
     text-wrap: balance;
@@ -329,6 +343,35 @@
   }
   50% {
     opacity: 0.7;
+  }
+}
+
+@keyframes lobby-block-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.lobby-block-shake {
+  animation: lobby-block-shake 0.4s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-block-shake {
+    animation: none;
   }
 }
 

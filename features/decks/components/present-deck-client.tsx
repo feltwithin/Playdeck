@@ -73,11 +73,13 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
 
   const [joinCode, setJoinCode] = useState<string | null>(null)
   const [liveSessionId, setLiveSessionId] = useState<string | null>(null)
+  const [isStartingLive, setIsStartingLive] = useState(false)
   const sessionState = useLiveSession(liveSessionId)
   const cols = useLiveSessionCollections(liveSessionId)
 
   const joinCodeRef = useRef<string | null>(null)
   const liveSessionIdRef = useRef<string | null>(null)
+  const isStartingLiveRef = useRef(false)
 
   useEffect(() => {
     joinCodeRef.current = joinCode
@@ -155,6 +157,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
   const handleGoLive = useCallback(
     async (currentSlideIndex: number) => {
       if (!db || !user || !deck) return
+      if (isStartingLiveRef.current || joinCodeRef.current) return
 
       const markdown = slidesToMarkdownDocument(views)
       const pendingImportedIds = extractLocalImportedSlideIds(markdown)
@@ -169,39 +172,46 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         }
       }
 
-      const created = await startLiveSession(
-        db,
-        user.uid,
-        deck.title,
-        markdown,
-        views.length,
-        currentSlideIndex,
-      )
-      if (!created.ok) {
-        window.alert(created.error)
-        return
-      }
-
-      const reg = await registerJoinCode(db, created.sessionId, user.uid)
-      if (!reg.ok) {
-        try {
-          await endLiveSession(db, created.sessionId)
-        } catch {
-          // best-effort cleanup
-        }
-        window.alert(reg.error)
-        return
-      }
-
+      isStartingLiveRef.current = true
+      setIsStartingLive(true)
       try {
-        await setSessionJoinCode(db, created.sessionId, reg.code)
-      } catch {
-        // best-effort: the join-code doc is the source of truth for joining
+        const created = await startLiveSession(
+          db,
+          user.uid,
+          deck.title,
+          markdown,
+          views.length,
+          currentSlideIndex,
+        )
+        if (!created.ok) {
+          window.alert(created.error)
+          return
+        }
+
+        const reg = await registerJoinCode(db, created.sessionId, user.uid)
+        if (!reg.ok) {
+          try {
+            await endLiveSession(db, created.sessionId)
+          } catch {
+            // best-effort cleanup
+          }
+          window.alert(reg.error)
+          return
+        }
+
+        try {
+          await setSessionJoinCode(db, created.sessionId, reg.code)
+        } catch {
+          // best-effort: the join-code doc is the source of truth for joining
+        }
+        joinCodeRef.current = reg.code
+        liveSessionIdRef.current = created.sessionId
+        setJoinCode(reg.code)
+        setLiveSessionId(created.sessionId)
+      } finally {
+        isStartingLiveRef.current = false
+        setIsStartingLive(false)
       }
-      joinCodeRef.current = reg.code
-      liveSessionIdRef.current = created.sessionId
-      setJoinCode(reg.code)
-      setLiveSessionId(created.sessionId)
     },
     [db, user, deck, views],
   )
@@ -486,6 +496,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
       live={{
         isActive: joinCode !== null,
         joinCode,
+        isStartingLive,
         onGoLive: handleGoLive,
         onEndLive: handleEndLive,
         onSlideIndexSync: handleSlideIndexSync,

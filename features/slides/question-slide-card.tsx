@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useMemo, useRef } from "react"
 
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { Button, cn } from "@/design-system"
+import { Check, Trophy } from "lucide-react"
 
 export type QuestionSlideVariant = "preview" | "audience" | "presenter"
 export type QuestionSlideLayout = "card" | "overlay"
@@ -24,13 +25,13 @@ const questionResultToneClasses: Record<
 > = {
   correct: {
     container:
-      "border-emerald-600/50 bg-emerald-500/12 dark:border-emerald-500/45 dark:bg-emerald-500/18",
-    fill: "bg-emerald-600/30 dark:bg-emerald-500/35",
+      "border-emerald-500/60 bg-emerald-500/10 shadow-[0_12px_40px_-12px_rgba(16,185,129,0.5)] dark:border-emerald-400/50 dark:bg-emerald-500/15",
+    fill: "bg-gradient-to-r from-emerald-500/40 to-emerald-400/30 dark:from-emerald-500/40 dark:to-emerald-400/30",
   },
   wrong: {
     container:
-      "border-red-500/45 bg-red-500/12 dark:border-red-500/45 dark:bg-red-500/18",
-    fill: "bg-red-500/35 dark:bg-red-500/35",
+      "border-border/70 bg-muted/30 dark:border-border/60 dark:bg-muted/20",
+    fill: "bg-foreground/[0.07] dark:bg-foreground/[0.08]",
   },
 }
 
@@ -107,44 +108,81 @@ function QuestionResultsRow({
   const frac = totalAnswers > 0 ? count / totalAnswers : 0
   const tone: QuestionResultTone = row.isCorrect ? "correct" : "wrong"
   const toneClasses = questionResultToneClasses[tone]
+  const isWinner = row.isCorrect && totalAnswers > 0
 
   return (
     <div
       data-question-result-tone={tone}
       className={cn(
-        "relative overflow-hidden rounded-none border transition-colors",
+        "relative overflow-hidden rounded-md border-2 transition-all duration-500",
         toneClasses.container,
-        myPick && "ring-2 ring-amber-500/50 dark:ring-amber-400/45",
+        isWinner && "scale-[1.01]",
+        !isWinner && "opacity-90",
+        myPick && "ring-2 ring-amber-500/50 ring-offset-2 ring-offset-background dark:ring-amber-400/45",
       )}
     >
       <div
         data-question-result-fill={tone}
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-500 ease-out",
-          "rounded-none",
+          "pointer-events-none absolute inset-y-0 left-0 transition-[width] duration-700 ease-out",
           toneClasses.fill,
         )}
         style={{ width: `${frac * 100}%` }}
         aria-hidden
       />
-      <div className="relative z-10 flex gap-3 px-4 py-4">
-        <span className="mt-0.5 w-4 shrink-0 text-center text-xs font-medium tabular-nums text-muted-foreground">
-          {indexLabel}
+      <div className="relative z-10 flex items-center gap-4 px-5 py-5 md:gap-5 md:px-7 md:py-6">
+        <span
+          className={cn(
+            "flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-bold tabular-nums md:size-11 md:text-base",
+            isWinner
+              ? "border-emerald-600/30 bg-emerald-500 text-white shadow-lg dark:border-emerald-400/30"
+              : "border-border/70 bg-background/80 text-muted-foreground",
+          )}
+        >
+          {isWinner ? (
+            <Trophy className="size-4 md:size-5" aria-label="Correct answer" />
+          ) : (
+            indexLabel
+          )}
         </span>
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="text-base leading-snug" data-question-option-text>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div
+            className={cn(
+              "leading-snug text-lg md:text-2xl",
+              isWinner ? "font-bold text-foreground" : "font-medium text-foreground/90",
+            )}
+            data-question-option-text
+          >
             <InlineMd markdown={row.text} className="[&_p]:mb-0 [&_p]:inline" />
           </div>
-          {myPick ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-muted/80 px-2 py-1 font-medium text-foreground">
+          <div className="flex flex-wrap items-center gap-2">
+            {isWinner ? (
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-sm">
+                <Check className="size-3.5" />
+                Correct
+              </span>
+            ) : null}
+            {myPick ? (
+              <span className="rounded-md bg-muted/80 px-2.5 py-1 text-xs font-medium text-foreground">
                 Your choice
               </span>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="tabular-nums text-sm text-muted-foreground">{formatPercent(frac)}</p>
+        <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+          <p
+            className={cn(
+              "tabular-nums leading-none",
+              isWinner
+                ? "text-2xl font-black text-emerald-700 md:text-3xl dark:text-emerald-300"
+                : "text-xl font-bold text-muted-foreground md:text-2xl",
+            )}
+          >
+            {formatPercent(frac)}
+          </p>
+          <p className="tabular-nums text-xs text-muted-foreground md:text-sm">
+            {count} {count === 1 ? "vote" : "votes"}
+          </p>
         </div>
       </div>
     </div>
@@ -283,8 +321,11 @@ export function QuestionSlideCard({
   onPresenterNextQuestion,
   presenterNextQuestionLabel = "Next question",
 }: QuestionSlideCardProps) {
+  void onStart
+  void onStop
   const overlay = layout === "overlay"
   const audienceTheater = overlay && variant === "audience"
+  const isPresenterOverlay = overlay && variant === "presenter"
   const articleRef = useRef<HTMLElement>(null)
   const orderedRows = useMemo(
     () => shuffledQuestionRows(block, audienceAccountId, variant),
@@ -337,29 +378,6 @@ export function QuestionSlideCard({
   const canSubmit =
     Boolean(onSubmit) && accountReady && !submitPending
 
-  const [countdownEnd, setCountdownEnd] = useState<number | null>(null)
-  const [timeLeft, setTimeLeft] = useState<number | null>(null)
-
-  const latestOnStop = useRef(onStop)
-  useEffect(() => {
-    latestOnStop.current = onStop
-  }, [onStop])
-
-  useEffect(() => {
-    if (countdownEnd === null) return
-    const interval = setInterval(() => {
-      const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
-      if (remaining <= 0) {
-        setTimeLeft(0)
-        setCountdownEnd(null)
-        latestOnStop.current?.()
-      } else {
-        setTimeLeft(remaining)
-      }
-    }, 100)
-    return () => clearInterval(interval)
-  }, [countdownEnd])
-
   if (audienceTheater) {
     const gridCols = audienceGridColsClass(audienceAnswerRows.length)
     const submitDisabled = !canSubmit
@@ -378,7 +396,7 @@ export function QuestionSlideCard({
         {showAudienceSubmitted ? (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <p className="text-2xl font-bold text-foreground">Got your answer!</p>
-            <div className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
+            <div className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
               +10 PlayPoints
             </div>
             <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
@@ -463,124 +481,112 @@ export function QuestionSlideCard({
       ref={articleRef}
       className={cn(
         "w-full",
-        overlay
-          ? "max-w-lg px-0 py-0"
-          : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4",
+        isPresenterOverlay
+          ? "max-w-none px-0 py-0"
+          : overlay
+            ? "max-w-lg px-0 py-0"
+            : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4",
       )}
     >
-      <div
-        className={cn(
-          "flex items-start justify-between gap-3"
-        )}
-      >
-        <div className="min-w-0 space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Question
-          </p>
-          {block.kicker ? (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/90">
-              {block.kicker}
+      {isPresenterOverlay ? null : (
+        <div className={cn("flex items-start justify-between gap-3")}>
+          <div className="min-w-0 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Question
             </p>
+            {block.kicker ? (
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/90">
+                {block.kicker}
+              </p>
+            ) : null}
+          </div>
+          {variant === "presenter" && overlay ? (
+            showPresenterOpen ? (
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col items-end gap-1.5 text-[11px] text-muted-foreground">
+                  {viewerCount !== undefined && viewerCount > 0 ? (
+                    <>
+                      <div className="flex items-center gap-2">
+                         <span className="tabular-nums font-semibold">{answeredCount} / {viewerCount} responses</span>
+                         <div className="flex h-1.5 w-16 overflow-hidden rounded-sm bg-border shadow-inner">
+                           <div className="h-full bg-primary transition-all duration-300" style={{ width: `${Math.min(100, (answeredCount / viewerCount) * 100)}%` }} />
+                         </div>
+                      </div>
+                    </>
+                  ) : (
+                    <span className="tabular-nums font-semibold">{answeredCount} responses</span>
+                  )}
+                </div>
+              </div>
+            ) : state === "revealed" ? (
+              <span className="text-xs text-muted-foreground">
+                {showResults ? "Final results" : "Question closed"}
+              </span>
+            ) : null
           ) : null}
         </div>
-        {variant === "presenter" && overlay ? (
-          showIdle ? (
-            onStart ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-none"
-                onClick={onStart}
-              >
-                Launch Question
-              </Button>
-            ) : null
-          ) : showPresenterOpen ? (
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-end gap-1.5 text-[11px] text-muted-foreground">
-                {viewerCount !== undefined && viewerCount > 0 ? (
-                  <>
-                    <div className="flex items-center gap-2">
-                       <span className="tabular-nums font-semibold">{answeredCount} / {viewerCount} responses</span>
-                       <div className="flex h-1.5 w-16 overflow-hidden rounded-full bg-border shadow-inner">
-                         <div className="h-full bg-primary transition-all duration-300" style={{ width: `${Math.min(100, (answeredCount / viewerCount) * 100)}%` }} />
-                       </div>
-                    </div>
-                  </>
-                ) : (
-                  <span className="tabular-nums font-semibold">{answeredCount} responses</span>
-                )}
-              </div>
-              {onStop ? (
-                <>
-                  {countdownEnd ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="rounded-none border-amber-500/50 text-amber-500"
-                      onClick={() => setCountdownEnd(null)}
-                    >
-                      {timeLeft}s remaining
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="rounded-none"
-                      onClick={() => {
-                        setCountdownEnd(Date.now() + 27 * 1000)
-                        setTimeLeft(27)
-                      }}
-                    >
-                      Countdown
-                    </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-none"
-                    onClick={onStop}
-                  >
-                    End & Reveal
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          ) : state === "revealed" ? (
-            <span className="text-xs text-muted-foreground">
-              {showResults ? "Final results" : "Question closed"}
-            </span>
-          ) : null
-        ) : null}
-      </div>
+      )}
 
       {showPreview || showResults || showPresenterQuestion ? (
-        <div className="space-y-3">
+        <div className={cn(isPresenterOverlay ? "space-y-6 md:space-y-8" : "space-y-3")}>
           <div
             className={cn(
-              "leading-relaxed",
-              overlay
-                ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
-                : "text-sm",
+              isPresenterOverlay && "mx-auto flex w-full max-w-4xl flex-col items-center text-center",
             )}
           >
+            {isPresenterOverlay && block.kicker ? (
+              <p className="mb-5 font-sans text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground md:mb-6 md:text-sm">
+                {block.kicker}
+              </p>
+            ) : null}
             <div
               className={cn(
-                "question-overlay-prompt max-w-none",
-                !overlay && "text-sm leading-relaxed",
+                "leading-relaxed",
+                isPresenterOverlay
+                  ? "w-full text-center font-display text-4xl font-medium tracking-[-0.03em] leading-[1.05] text-balance sm:text-5xl lg:text-6xl [&_.prose]:text-foreground"
+                  : overlay
+                    ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
+                    : "text-sm",
               )}
-              dangerouslySetInnerHTML={{
-                __html: slideMarkdownToSafeHtml(block.prompt),
-              }}
-            />
+            >
+              <div
+                className={cn(
+                  "question-overlay-prompt max-w-none",
+                  isPresenterOverlay && "question-overlay-prompt-center text-center",
+                  !overlay && "text-sm leading-relaxed",
+                )}
+                dangerouslySetInnerHTML={{
+                  __html: slideMarkdownToSafeHtml(block.prompt),
+                }}
+              />
+            </div>
+            {isPresenterOverlay && showPresenterOpen ? (
+              <p className="mt-8 font-sans text-base tracking-normal text-muted-foreground md:mt-10 md:text-lg">
+                <span className="tabular-nums font-medium text-foreground">
+                  {viewerCount !== undefined && viewerCount > 0
+                    ? `${answeredCount} / ${viewerCount}`
+                    : answeredCount}
+                </span>
+                {answeredCount === 1 ? " answer" : " answers"}
+              </p>
+            ) : null}
+            {isPresenterOverlay && showIdle ? (
+              <p className="mt-8 max-w-md font-sans text-sm leading-relaxed tracking-normal text-muted-foreground md:mt-10 md:text-base">
+                Use Launch Question in the top bar when you want the audience to participate.
+              </p>
+            ) : null}
           </div>
 
           {hideOptionRowsUntilReveal ? null : (
-            <ul className={cn(overlay ? "mb-8 space-y-3" : "mb-4 space-y-3")}>
+            <ul
+              className={cn(
+                isPresenterOverlay
+                  ? "mx-auto mb-10 w-full max-w-4xl space-y-4 text-left md:space-y-5"
+                  : overlay
+                    ? "mb-8 space-y-3"
+                    : "mb-4 space-y-3",
+              )}
+            >
               {orderedRows.map((row, displayIndex) => {
                 const count = counts[row.canonicalIndex] ?? 0
                 const myPick = myAnswer === row.canonicalIndex
@@ -595,14 +601,38 @@ export function QuestionSlideCard({
                         myPick={myPick}
                       />
                     ) : overlay ? (
-                      <div className="relative overflow-hidden rounded-none border border-border/90 bg-card">
-                        <div className="relative z-10 flex gap-3 px-4 py-4">
-                          <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium tabular-nums text-muted-foreground">
+                      <div
+                        className={cn(
+                          "relative overflow-hidden border bg-card",
+                          isPresenterOverlay
+                            ? "rounded-md border-border/70 px-6 py-5 shadow-sm md:px-7 md:py-6"
+                            : "rounded-none border-border/90",
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "relative z-10 flex gap-4",
+                            isPresenterOverlay ? "items-center" : "gap-3 px-4 py-4",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "shrink-0 text-center tabular-nums",
+                              isPresenterOverlay
+                                ? "flex size-9 items-center justify-center rounded-md border border-border/70 bg-muted/50 text-sm font-bold text-muted-foreground md:size-11 md:text-base"
+                                : "mt-1 w-4 text-xs font-medium text-muted-foreground",
+                            )}
+                          >
                             {displayIndex + 1}
                           </span>
                           <div className="min-w-0 flex-1">
                             <div
-                              className="text-base leading-snug"
+                              className={cn(
+                                "leading-snug",
+                                isPresenterOverlay
+                                  ? "text-lg font-medium md:text-2xl"
+                                  : "text-base",
+                              )}
                               data-question-option-text
                             >
                               <InlineMd
@@ -611,7 +641,14 @@ export function QuestionSlideCard({
                               />
                             </div>
                           </div>
-                          <span className="shrink-0 tabular-nums text-sm text-muted-foreground">
+                          <span
+                            className={cn(
+                              "shrink-0 tabular-nums text-muted-foreground",
+                              isPresenterOverlay
+                                ? "text-lg font-bold md:text-xl"
+                                : "text-sm",
+                            )}
+                          >
                             {formatPercent(0)}
                           </span>
                         </div>
@@ -640,25 +677,25 @@ export function QuestionSlideCard({
         </div>
       ) : null}
 
-      {showIdle && variant === "presenter" ? (
+      {showIdle && variant === "presenter" && !isPresenterOverlay ? (
         <p
           className={cn(
             "text-muted-foreground",
             overlay ? "text-center text-xs" : "mb-2 text-xs",
           )}
         >
-          Preview mode — Launch the question when you want the audience to participate.
+          Use Launch Question in the top bar when you want the audience to participate.
         </p>
       ) : null}
 
-      {showPresenterOpen ? (
+      {showPresenterOpen && !isPresenterOverlay ? (
         <p
           className={cn(
             "text-muted-foreground",
             overlay ? "text-center text-xs" : "mb-2 text-xs",
           )}
         >
-          Responses are coming in live. End the question to reveal results and the correct answer.
+          End the question to reveal results and the correct answer.
         </p>
       ) : null}
 
@@ -676,15 +713,29 @@ export function QuestionSlideCard({
       {showResults ? (
         <div
           className={cn(
-            "flex flex-wrap items-center gap-2 text-xs text-muted-foreground",
-            overlay && "justify-between",
+            "flex flex-wrap items-center gap-2 text-muted-foreground",
+            isPresenterOverlay
+              ? "mx-auto mt-8 w-full max-w-4xl justify-center text-sm md:text-base"
+              : "text-xs",
+            overlay && !isPresenterOverlay && "justify-between",
           )}
         >
-          <span>
-            {viewerCount !== undefined && viewerCount > 0
-              ? `${answeredCount} / ${viewerCount} responses`
-              : `${answeredCount} responses`}
-          </span>
+          {isPresenterOverlay ? (
+            <span className="inline-flex items-center gap-2.5">
+              <span className="tabular-nums font-bold text-foreground">
+                {viewerCount !== undefined && viewerCount > 0
+                  ? `${answeredCount} / ${viewerCount}`
+                  : `${answeredCount}`}
+              </span>
+              {answeredCount === 1 ? "answer" : "answers"}
+            </span>
+          ) : (
+            <span>
+              {viewerCount !== undefined && viewerCount > 0
+                ? `${answeredCount} / ${viewerCount} responses`
+                : `${answeredCount} responses`}
+            </span>
+          )}
         </div>
       ) : null}
 
@@ -702,7 +753,11 @@ export function QuestionSlideCard({
             type="button"
             variant="default"
             size="lg"
-            className={cn(overlay && "rounded-none px-8")}
+            className={cn(
+              isPresenterOverlay
+                ? "px-10 py-6 text-lg font-bold shadow-lg"
+                : overlay && "rounded-none px-8",
+            )}
             onClick={onPresenterNextQuestion}
           >
             {presenterNextQuestionLabel}

@@ -29,6 +29,10 @@ import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
+import {
+  getLobbyBlockReason,
+  type LobbyBlockReason,
+} from "@/features/slides/lobby-navigation-guard"
 import { Button, buttonVariants, cn } from "@/design-system"
 import {
   ChevronLeft,
@@ -36,8 +40,11 @@ import {
   LayoutGrid,
   Loader2,
   Minimize2,
+  Play,
   Radio,
+  Square,
   Star,
+  Timer,
   Users,
   X,
 } from "lucide-react"
@@ -51,6 +58,8 @@ import "reveal.js/theme/white.css"
 export type DeckLiveControls = {
   isActive: boolean
   joinCode: string | null
+  /** True while handleGoLive's Firestore writes are in flight. */
+  isStartingLive?: boolean
   onGoLive: (currentSlideIndex: number) => void | Promise<void>
   onEndLive: () => void | Promise<void>
   onChangeCode?: (newCode: string) => unknown
@@ -221,6 +230,206 @@ export function RevealSlideBody({
   )
 }
 
+const HEADER_QUESTION_COUNTDOWN_SECONDS = 27
+
+function QuestionHeaderControls({
+  questionKey,
+  correctOptionIndex,
+  state,
+  onStart,
+  onStop,
+  disabled,
+  disabledTitle,
+}: {
+  questionKey: string
+  correctOptionIndex?: number
+  state: "idle" | "open" | "revealed"
+  onStart?: () => void
+  onStop?: () => void
+  disabled?: boolean
+  disabledTitle?: string
+}) {
+  const [countdownEnd, setCountdownEnd] = useState<number | null>(null)
+  const [timeLeft, setTimeLeft] = useState<number | null>(null)
+  const latestOnStop = useRef(onStop)
+  useEffect(() => {
+    latestOnStop.current = onStop
+  }, [onStop])
+
+  useEffect(() => {
+    setCountdownEnd(null)
+    setTimeLeft(null)
+  }, [questionKey, state])
+
+  useEffect(() => {
+    if (countdownEnd === null) return
+    const interval = setInterval(() => {
+      const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
+      if (remaining <= 0) {
+        setTimeLeft(0)
+        setCountdownEnd(null)
+        latestOnStop.current?.()
+      } else {
+        setTimeLeft(remaining)
+      }
+    }, 100)
+    return () => clearInterval(interval)
+  }, [countdownEnd])
+
+  void correctOptionIndex
+
+  if (state === "idle") {
+    if (!onStart) return null
+    return (
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        className="ml-1"
+        disabled={disabled}
+        title={disabled ? disabledTitle : undefined}
+        onClick={() => void onStart()}
+      >
+        <Play className="mr-1.5 h-3.5 w-3.5" />
+        Launch Question
+      </Button>
+    )
+  }
+
+  if (state === "open") {
+    if (!onStop) return null
+    return (
+      <>
+        {countdownEnd ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-1 border-amber-500/50 text-amber-600"
+            onClick={() => setCountdownEnd(null)}
+          >
+            {timeLeft}s
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-1"
+            disabled={disabled}
+            title={disabled ? disabledTitle : undefined}
+            onClick={() => {
+              setCountdownEnd(Date.now() + HEADER_QUESTION_COUNTDOWN_SECONDS * 1000)
+              setTimeLeft(HEADER_QUESTION_COUNTDOWN_SECONDS)
+            }}
+          >
+            <Timer className="mr-1.5 h-3.5 w-3.5" />
+            Countdown
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="ml-1"
+          disabled={disabled}
+          title={disabled ? disabledTitle : undefined}
+          onClick={() => void onStop()}
+        >
+          <Square className="mr-1.5 h-3.5 w-3.5" />
+          End &amp; Reveal
+        </Button>
+      </>
+    )
+  }
+
+  return null
+}
+
+function PollHeaderControls({
+  pollKey,
+  onClosePoll,
+  disabled,
+  disabledTitle,
+}: {
+  pollKey: string
+  onClosePoll?: () => void
+  disabled?: boolean
+  disabledTitle?: string
+}) {
+  const [countdownEnd, setCountdownEnd] = useState<number | null>(null)
+  const [timeLeft, setTimeLeft] = useState<number | null>(null)
+  const latestOnClose = useRef(onClosePoll)
+  useEffect(() => {
+    latestOnClose.current = onClosePoll
+  }, [onClosePoll])
+
+  useEffect(() => {
+    setCountdownEnd(null)
+    setTimeLeft(null)
+  }, [pollKey])
+
+  useEffect(() => {
+    if (countdownEnd === null) return
+    const interval = setInterval(() => {
+      const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
+      if (remaining <= 0) {
+        setTimeLeft(0)
+        setCountdownEnd(null)
+        latestOnClose.current?.()
+      } else {
+        setTimeLeft(remaining)
+      }
+    }, 100)
+    return () => clearInterval(interval)
+  }, [countdownEnd])
+
+  if (!onClosePoll) return null
+  return (
+    <>
+      {countdownEnd ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="ml-1 border-amber-500/50 text-amber-600"
+          onClick={() => setCountdownEnd(null)}
+        >
+          {timeLeft}s
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="ml-1"
+          disabled={disabled}
+          title={disabled ? disabledTitle : undefined}
+          onClick={() => {
+            setCountdownEnd(Date.now() + HEADER_QUESTION_COUNTDOWN_SECONDS * 1000)
+            setTimeLeft(HEADER_QUESTION_COUNTDOWN_SECONDS)
+          }}
+        >
+          <Timer className="mr-1.5 h-3.5 w-3.5" />
+          Countdown
+        </Button>
+      )}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="ml-1"
+        disabled={disabled}
+        title={disabled ? disabledTitle : undefined}
+        onClick={() => void onClosePoll()}
+      >
+        <Square className="mr-1.5 h-3.5 w-3.5" />
+        End Poll
+      </Button>
+    </>
+  )
+}
+
 export function DeckRevealPresenter({
   deckTitle,
   slides,
@@ -234,6 +443,8 @@ export function DeckRevealPresenter({
   const [view, setView] = useState<"slide" | "grid">("slide")
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [lobbyBlockNotice, setLobbyBlockNotice] =
+    useState<(LobbyBlockReason & { id: number }) | null>(null)
 
   const revealRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -393,6 +604,115 @@ export function DeckRevealPresenter({
     [goToSlide],
   )
 
+  const activeSlideForHeader = view === "slide" ? slides[activeIndex] : undefined
+  const activeQuestionForHeader = activeSlideForHeader?.question
+  const activePollForHeader = activeSlideForHeader?.poll
+  const headerQuestionState =
+    activeQuestionForHeader && live?.isActive && live.liveSession
+      ? questionStatus(
+          live.liveSession.questionStates,
+          activeQuestionForHeader.questionKey,
+        )
+      : null
+  const headerPollClosed =
+    activePollForHeader && live?.isActive && live.liveSession
+      ? isPollClosed(
+          live.liveSession.session?.closedPollKeys,
+          activePollForHeader.pollKey,
+        )
+      : null
+  const isLobbyOverlayVisible = Boolean(
+    live?.isActive && live.liveSession?.session?.isLobbyVisible,
+  )
+  const isBattleTargetSelection =
+    live?.isActive &&
+    live.liveSession?.session?.gamePhase === "battle_royale" &&
+    (live.liveSession.session?.battlePhase ?? "target_selection") ===
+      "target_selection" &&
+    Boolean(activeQuestionForHeader)
+  const headerControlsDisabled = isLobbyOverlayVisible
+  const headerControlsDisabledTitle = isLobbyOverlayVisible
+    ? "Close the lobby to control questions"
+    : undefined
+  const lobbyPlayers = live?.liveSession?.players ?? []
+  const lobbyFormationState =
+    live?.liveSession?.session?.teamFormationState ?? "idle"
+  const lobbyGamePhase = live?.liveSession?.session?.gamePhase ?? "lobby"
+  const lobbyAssignedCount = lobbyPlayers.filter((p) => Boolean(p.teamId)).length
+  const lobbyBlockReason = getLobbyBlockReason({
+    isLobbyVisible: isLobbyOverlayVisible,
+    gamePhase: lobbyGamePhase,
+    formationState: lobbyFormationState,
+    playerCount: lobbyPlayers.length,
+    assignedCount: lobbyAssignedCount,
+    joinCode: live?.joinCode ?? null,
+  })
+
+  const showLobbyBlockFeedback = useCallback(() => {
+    if (!lobbyBlockReason) return
+    setLobbyBlockNotice({ ...lobbyBlockReason, id: Date.now() })
+  }, [lobbyBlockReason])
+
+  const handleLobbyPrev = useCallback(() => {
+    if (isLobbyOverlayVisible && lobbyBlockReason) {
+      // Blocked lobby: Back pops out of the Lobby and goes to the previous slide.
+      void live?.onSetLobbyVisible?.(false)
+      setLobbyBlockNotice(null)
+      goPrev()
+      return
+    }
+    goPrev()
+  }, [isLobbyOverlayVisible, lobbyBlockReason, live, goPrev])
+
+  const handleLobbyNext = useCallback(() => {
+    if (isLobbyOverlayVisible && lobbyBlockReason) {
+      // Blocked lobby: stay put and explain why we can't proceed.
+      showLobbyBlockFeedback()
+      return
+    }
+    goNext()
+  }, [isLobbyOverlayVisible, lobbyBlockReason, showLobbyBlockFeedback, goNext])
+
+  const visibleLobbyBlockNotice =
+    lobbyBlockReason &&
+    lobbyBlockNotice &&
+    lobbyBlockNotice.kind === lobbyBlockReason.kind
+      ? lobbyBlockNotice
+      : null
+
+  useEffect(() => {
+    if (!lobbyBlockNotice) return
+    const t = window.setTimeout(() => setLobbyBlockNotice(null), 5000)
+    return () => window.clearTimeout(t)
+  }, [lobbyBlockNotice])
+
+  useEffect(() => {
+    if (!isLobbyOverlayVisible || !lobbyBlockReason) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault()
+        e.stopPropagation()
+        handleLobbyPrev()
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault()
+        e.stopPropagation()
+        handleLobbyNext()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown, true)
+    return () => window.removeEventListener("keydown", onKeyDown, true)
+  }, [isLobbyOverlayVisible, lobbyBlockReason, handleLobbyPrev, handleLobbyNext])
+
   if (numSlides < 1) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center">
@@ -424,8 +744,16 @@ export function DeckRevealPresenter({
             variant="ghost"
             size="icon-sm"
             aria-label="Previous slide"
-            disabled={view === "grid" || activeIndex <= 0}
-            onClick={goPrev}
+            title={
+              isLobbyOverlayVisible && lobbyBlockReason
+                ? "Back: exit lobby"
+                : undefined
+            }
+            disabled={
+              view === "grid" ||
+              (activeIndex <= 0 && !lobbyBlockReason)
+            }
+            onClick={handleLobbyPrev}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -434,10 +762,16 @@ export function DeckRevealPresenter({
             variant="ghost"
             size="icon-sm"
             aria-label="Next slide"
-            disabled={
-              view === "grid" || activeIndex >= numSlides - 1
+            title={
+              isLobbyOverlayVisible && lobbyBlockReason
+                ? lobbyBlockReason.message
+                : undefined
             }
-            onClick={goNext}
+            disabled={
+              view === "grid" ||
+              (activeIndex >= numSlides - 1 && !lobbyBlockReason)
+            }
+            onClick={handleLobbyNext}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -459,10 +793,16 @@ export function DeckRevealPresenter({
                   variant="secondary"
                   size="sm"
                   className="ml-1"
+                  disabled={live.isStartingLive}
+                  aria-busy={live.isStartingLive || undefined}
                   onClick={() => void live.onGoLive(activeIndex)}
                 >
-                  <Radio className="mr-1.5 h-3.5 w-3.5" />
-                  Go Live
+                  {live.isStartingLive ? (
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Radio className="mr-1.5 h-3.5 w-3.5" />
+                  )}
+                  {live.isStartingLive ? "Starting…" : "Go Live"}
                 </Button>
               ) : (
                 <>
@@ -474,6 +814,47 @@ export function DeckRevealPresenter({
                       {live.joinCode ?? "—"}
                     </span>
                   )}
+                  {activeQuestionForHeader && headerQuestionState && !isBattleTargetSelection ? (
+                    <QuestionHeaderControls
+                      questionKey={activeQuestionForHeader.questionKey}
+                      correctOptionIndex={activeQuestionForHeader.correctOptionIndex}
+                      state={headerQuestionState}
+                      onStart={
+                        live.onStartQuestion
+                          ? () =>
+                              void live.onStartQuestion?.(
+                                activeQuestionForHeader.questionKey,
+                              )
+                          : undefined
+                      }
+                      onStop={
+                        live.onStopQuestion
+                          ? () =>
+                              void live.onStopQuestion?.(
+                                activeQuestionForHeader.questionKey,
+                                activeQuestionForHeader.correctOptionIndex,
+                              )
+                          : undefined
+                      }
+                      disabled={headerControlsDisabled}
+                      disabledTitle={headerControlsDisabledTitle}
+                    />
+                  ) : null}
+                  {activePollForHeader && headerPollClosed === false ? (
+                    <PollHeaderControls
+                      pollKey={activePollForHeader.pollKey}
+                      onClosePoll={
+                        live.onClosePoll
+                          ? () =>
+                              void live.onClosePoll?.(
+                                activePollForHeader.pollKey,
+                              )
+                          : undefined
+                      }
+                      disabled={headerControlsDisabled}
+                      disabledTitle={headerControlsDisabledTitle}
+                    />
+                  ) : null}
                   <Button
                     type="button"
                     variant={live.liveSession?.session?.isLobbyVisible ? "default" : "secondary"}
@@ -587,8 +968,8 @@ export function DeckRevealPresenter({
                 className="absolute inset-0 z-10 flex flex-col bg-background"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
-                  <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-10 md:px-12 md:py-14">
+                  <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
                     {live?.isActive && live.liveSession ? (
                       <PollSlideCard
                         layout="overlay"
@@ -641,8 +1022,8 @@ export function DeckRevealPresenter({
                 className="absolute inset-0 z-10 flex flex-col bg-background"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
-                  <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-10 md:px-12 md:py-14">
+                  <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
                     {live?.isActive && live.liveSession ? (
                       (() => {
                         const question = slides[activeIndex].question!
@@ -693,32 +1074,40 @@ export function DeckRevealPresenter({
                           }
 
                           if (battlePhase === "battle_log") {
-                            return (
-                              <BattleLog
-                                teams={bundle.teams}
-                                entries={latestRoundEntries(bundle.roundSummaries, bundle.session?.battleQuestionKey)}
-                                variant="presenter"
-                                onNextQuestion={
-                                  live.onResetBattleRound
-                                    ? () => {
-                                        const lastBattle =
-                                          findLastBattleQuestionSlideIndex(slides)
-                                        if (
-                                          live.onShowPodium &&
-                                          lastBattle !== null &&
-                                          activeIndex === lastBattle
-                                        ) {
-                                          void live.onShowPodium()
-                                        } else {
-                                          void live.onResetBattleRound?.()
-                                          // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
-                                          goNext()
+                            // battlePhase is global and can lag a plain slide
+                            // advance — only pin the slide that produced the log.
+                            if (
+                              bundle.session?.battleQuestionKey &&
+                              bundle.session.battleQuestionKey ===
+                                question.questionKey
+                            ) {
+                              return (
+                                <BattleLog
+                                  teams={bundle.teams}
+                                  entries={latestRoundEntries(bundle.roundSummaries, bundle.session?.battleQuestionKey)}
+                                  variant="presenter"
+                                  onNextQuestion={
+                                    live.onResetBattleRound
+                                      ? () => {
+                                          const lastBattle =
+                                            findLastBattleQuestionSlideIndex(slides)
+                                          if (
+                                            live.onShowPodium &&
+                                            lastBattle !== null &&
+                                            activeIndex === lastBattle
+                                          ) {
+                                            void live.onShowPodium()
+                                          } else {
+                                            void live.onResetBattleRound?.()
+                                            // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
+                                            goNext()
+                                          }
                                         }
-                                      }
-                                    : undefined
-                                }
-                              />
-                            )
+                                      : undefined
+                                  }
+                                />
+                              )
+                            }
                           }
 
                           if (battlePhase === "podium") {
@@ -807,6 +1196,22 @@ export function DeckRevealPresenter({
             {live?.isActive && live.liveSession?.session?.isLobbyVisible ? (
               <div className="absolute inset-0 z-50 flex flex-col bg-background">
                 <div className="flex min-h-0 flex-1 flex-col items-center justify-start overflow-auto p-6 pt-12 md:p-12 md:pt-20">
+                  {visibleLobbyBlockNotice ? (
+                    <div
+                      key={visibleLobbyBlockNotice.id}
+                      role="alert"
+                      aria-live="polite"
+                      className="lobby-block-shake mb-6 w-full max-w-4xl rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-center shadow-sm"
+                    >
+                      <p className="text-sm font-semibold text-destructive">
+                        {visibleLobbyBlockNotice.message}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Press Back (←) to exit the lobby, or fix the above to
+                        continue.
+                      </p>
+                    </div>
+                  ) : null}
                   {(() => {
                     const gamePhase = live.liveSession?.session?.gamePhase ?? "lobby"
                     const formationState = live.liveSession?.session?.teamFormationState ?? "idle"
@@ -828,7 +1233,9 @@ export function DeckRevealPresenter({
                     const gamePhase = live.liveSession?.session?.gamePhase ?? "lobby"
                     
                     if (gamePhase === "store") {
-                       const teams = live.liveSession?.teams ?? []
+                    const teams = [...(live.liveSession?.teams ?? [])].sort((a, b) =>
+                      a.teamId.localeCompare(b.teamId),
+                    )
                           
                        return (
                           <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
@@ -947,7 +1354,9 @@ export function DeckRevealPresenter({
                       )
                     }
 
-                    const teams = live.liveSession?.teams ?? []
+                    const teams = [...(live.liveSession?.teams ?? [])].sort((a, b) =>
+                      a.teamId.localeCompare(b.teamId),
+                    )
                     
                     const unassignedPlayers = players.filter((p) => !p.teamId)
                     const assignedCount = players.length - unassignedPlayers.length

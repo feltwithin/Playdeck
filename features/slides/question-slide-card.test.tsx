@@ -33,8 +33,15 @@ describe("QuestionSlideCard", () => {
       />,
     )
 
-    expect(screen.getByText("18 responses")).toBeInTheDocument()
+    expect(screen.getByText("18")).toBeInTheDocument()
+    expect(screen.getByText("answers")).toBeInTheDocument()
+    expect(screen.getByText("Warm-up")).toBeInTheDocument()
     expect(screen.getByText("What is the capital of Vietnam?")).toBeInTheDocument()
+    expect(screen.queryByText("Live")).not.toBeInTheDocument()
+    expect(screen.queryByText("Question")).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/Responses are coming in live/),
+    ).not.toBeInTheDocument()
     expect(screen.queryByText("Hanoi")).not.toBeInTheDocument()
     expect(screen.queryByText("Correct answer")).not.toBeInTheDocument()
   })
@@ -103,5 +110,8 @@ describe("QuestionSlideCard", () => {
     expect(fillTones.length).toBe(baseQuestion.options.length)
     expect(new Set(rowTones)).toEqual(new Set(["correct", "wrong"]))
     expect(new Set(fillTones)).toEqual(new Set(["correct", "wrong"]))
+    expect(screen.getByText("11")).toBeInTheDocument()
+    expect(screen.getByText("answers")).toBeInTheDocument()
+    expect(screen.queryByText("11 responses")).not.toBeInTheDocument()
   })
 })

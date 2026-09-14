@@ -272,6 +272,12 @@ export function LiveRevealFollower({
     })
 
     let cancelled = false
+    const onRevealSlideChanged = () => {
+      const h = deck.getIndices?.().h
+      if (typeof h === "number" && !Number.isNaN(h)) {
+        setRevealIndex(h)
+      }
+    }
     deck
       .initialize()
       .then(() => {
@@ -296,6 +302,10 @@ export function LiveRevealFollower({
           ro.observe(viewportEl)
           resizeObserverRef.current = ro
         }
+        // Converge React overlay index with Reveal truth. Without this,
+        // a fast host advance can leave `revealIndex` pointing at the old
+        // question, whose `revealed` overlay covers the new slide.
+        el.addEventListener("slidechanged", onRevealSlideChanged)
         requestAnimationFrame(() => {
           if (cancelled) return
           deck.layout()
@@ -310,6 +320,7 @@ export function LiveRevealFollower({
       cancelled = true
       resizeObserverRef.current?.disconnect()
       resizeObserverRef.current = null
+      el.removeEventListener("slidechanged", onRevealSlideChanged)
       deck.destroy()
       deckApiRef.current = null
     }
@@ -320,11 +331,21 @@ export function LiveRevealFollower({
     if (!deck || numSlides < 1) return
     const h = Math.min(Math.max(0, activeSlideIndex), numSlides - 1)
     const cur = deck.getIndices?.().h
-    if (cur === h) return
-    deck.slide(h, 0)
-    setRevealIndex(deck.getIndices().h)
-    deck.layout()
-  }, [activeSlideIndex, numSlides])
+    if (cur !== h) {
+      deck.slide(h, 0)
+      deck.layout()
+    }
+    // Repair stale overlay index even when Reveal already caught up —
+    // otherwise the old question's results overlay keeps covering the deck.
+    // Reveal moves asynchronously, so trust the clamped host index, not a
+    // synchronous getIndices() read (still the old slide here).
+    // Deferred via microtask so this stays an external-system sync effect.
+    if (revealIndex !== h) {
+      queueMicrotask(() => {
+        setRevealIndex(h)
+      })
+    }
+  }, [activeSlideIndex, numSlides, revealIndex])
 
   useEffect(() => {
     deckApiRef.current?.layout()
@@ -691,16 +712,25 @@ export function LiveRevealFollower({
                       }
 
                       if (phase === "battle_log") {
-                        return (
-                          <BattleLog
-                            teams={teams}
-                            entries={latestRoundEntries(
-                              bundle.roundSummaries,
-                              session?.battleQuestionKey,
-                            )}
-                            variant="audience"
-                          />
-                        )
+                        // Only cover the slide whose round produced this log.
+                        // After the host advances, battlePhase can lag behind
+                        // activeSlideIndex — fall through to the new question
+                        // instead of pinning its (empty) slide to old results.
+                        if (
+                          session?.battleQuestionKey &&
+                          session.battleQuestionKey === question.questionKey
+                        ) {
+                          return (
+                            <BattleLog
+                              teams={teams}
+                              entries={latestRoundEntries(
+                                bundle.roundSummaries,
+                                session?.battleQuestionKey,
+                              )}
+                              variant="audience"
+                            />
+                          )
+                        }
                       }
 
                       if (phase === "podium") {

@@ -202,6 +202,35 @@ export function teamJoinLimit(
   return Math.ceil(activePlayerCount / numTeams)
 }
 
+export const MIN_TEAM_COUNT = 2
+export const MAX_TEAM_COUNT = 6
+
+export function clampTeamCount(numTeams: number, maxTeams = MAX_TEAM_COUNT): number {
+  return Math.min(Math.max(MIN_TEAM_COUNT, numTeams), maxTeams)
+}
+
+export function desiredTeamIds(count: number): string[] {
+  const clamped = clampTeamCount(count)
+  return Array.from({ length: clamped }, (_, i) => `team_${i + 1}`)
+}
+
+export function removedTeamIds(existingIds: string[], count: number): string[] {
+  const desired = new Set(desiredTeamIds(count))
+  return existingIds.filter((id) => !desired.has(id))
+}
+
+export function findOrphanedPlayerUids(
+  players: Pick<PlayerDoc, "uid" | "teamId">[],
+  count: number,
+): string[] {
+  const desired = new Set(desiredTeamIds(count))
+  const out: string[] = []
+  for (const p of players) {
+    if (p.teamId && !desired.has(p.teamId)) out.push(p.uid)
+  }
+  return out
+}
+
 export function clampSlideIndex(index: number, slideCount: number): number {
   if (slideCount < 1) return 0
   return Math.min(Math.max(0, index), slideCount - 1)

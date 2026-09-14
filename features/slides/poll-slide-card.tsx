@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useMemo, useRef, useState, type CSSProperties } from "react"
 
 import type { PollBlock } from "@/features/decks/parse-slide-poll"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { Button, cn } from "@/design-system"
+import { Check, Trophy } from "lucide-react"
 
 function InlineMd({ markdown, className }: { markdown: string; className?: string }) {
   const html = slideMarkdownToSafeHtml(markdown)
@@ -102,6 +103,8 @@ function OverlayPollOptionRow({
   frac,
   isWinner,
   myPick,
+  large = false,
+  count,
 }: {
   id: string
   name: string
@@ -113,22 +116,36 @@ function OverlayPollOptionRow({
   frac: number
   isWinner: boolean
   myPick: boolean
+  large?: boolean
+  count?: number
 }) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-none border border-border/90 transition-colors",
+        "overflow-hidden border transition-all duration-500",
+        large ? "rounded-md border-2" : "rounded-md border-border/90",
         mode === "selecting" &&
-        "bg-card/70 hover:border-ring/50 hover:bg-muted/25",
+        "bg-card hover:border-ring/50 hover:bg-muted/25",
         mode === "selecting" &&
         selected &&
         "border-primary ring-2 ring-primary/35 bg-muted/20",
-        mode === "results" && "bg-card",
-        mode === "results" && myPick && "border-primary ring-2 ring-primary/40",
+        mode === "results" && !large && "bg-card",
+        mode === "results" &&
+        large &&
+        (isWinner
+          ? "border-primary/60 bg-primary/[0.08] shadow-[0_12px_40px_-12px_var(--primary)] scale-[1.01]"
+          : "border-border/70 bg-card opacity-90"),
+        mode === "results" && myPick && "ring-2 ring-primary/40",
       )}
     >
       {mode === "selecting" ? (
-        <label htmlFor={id} className="flex cursor-pointer gap-3 px-4 py-4">
+        <label
+          htmlFor={id}
+          className={cn(
+            "flex cursor-pointer gap-4",
+            large ? "px-6 py-5 md:px-7 md:py-6" : "gap-3 px-4 py-4",
+          )}
+        >
           <input
             type="radio"
             id={id}
@@ -137,26 +154,48 @@ function OverlayPollOptionRow({
             onChange={onSelect}
             className="mt-1 size-4 shrink-0 accent-primary"
           />
-          <div className="min-w-0 flex-1 text-base leading-snug">
+          <div
+            className={cn(
+              "min-w-0 flex-1 leading-snug",
+              large ? "text-lg font-medium md:text-2xl" : "text-base",
+            )}
+          >
             <InlineMd markdown={optionMarkdown} className="[&_p]:mb-0 [&_p]:inline" />
           </div>
         </label>
       ) : (
-        <div className="px-4 py-4" style={ratioGradientStyle(frac)}>
-          <div className="flex gap-3">
+        <div
+          className={cn(large ? "px-5 py-5 md:px-7 md:py-6" : "px-4 py-4")}
+          style={ratioGradientStyle(frac)}
+        >
+          <div className={cn("flex", large ? "items-center gap-4 md:gap-5" : "gap-3")}>
             <span
               className={cn(
-                "mt-1 w-4 shrink-0 text-center text-xs font-medium tabular-nums text-muted-foreground",
-                isWinner && "font-semibold text-foreground",
+                "shrink-0 text-center tabular-nums",
+                large
+                  ? isWinner
+                    ? "flex size-9 items-center justify-center rounded-md bg-primary text-white shadow-lg md:size-11"
+                    : "flex size-9 items-center justify-center rounded-md border border-border/70 bg-background/80 text-sm font-bold text-muted-foreground md:size-11 md:text-base"
+                  : "mt-1 w-4 text-xs font-medium text-muted-foreground",
+                !large && isWinner && "font-semibold text-foreground",
               )}
             >
-              {optionIndex + 1}
+              {large && isWinner ? (
+                <Trophy className="size-4 md:size-5" aria-label="Leading option" />
+              ) : (
+                optionIndex + 1
+              )}
             </span>
             <div className="min-w-0 flex-1">
               <div
                 className={cn(
-                  "text-base leading-snug",
-                  isWinner && "font-semibold",
+                  "leading-snug",
+                  large
+                    ? isWinner
+                      ? "text-lg font-bold text-foreground md:text-2xl"
+                      : "text-lg font-medium text-foreground/90 md:text-2xl"
+                    : "text-base leading-snug",
+                  !large && isWinner && "font-semibold",
                 )}
               >
                 <InlineMd
@@ -164,14 +203,36 @@ function OverlayPollOptionRow({
                   className="[&_p]:mb-0 [&_p]:inline"
                 />
               </div>
+              {large && isWinner ? (
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-sm">
+                  <Check className="size-3.5" />
+                  Leading
+                </span>
+              ) : null}
             </div>
             <span
               className={cn(
-                "shrink-0 self-start tabular-nums text-sm text-muted-foreground",
-                isWinner && "font-semibold text-foreground",
+                "flex shrink-0 flex-col items-end gap-1 self-start tabular-nums",
+                !large && "text-sm text-muted-foreground",
+                !large && isWinner && "font-semibold text-foreground",
               )}
             >
-              {formatPollPercent(frac)}
+              <span
+                className={
+                  large
+                    ? isWinner
+                      ? "text-2xl font-black text-foreground md:text-3xl"
+                      : "text-xl font-bold text-muted-foreground md:text-2xl"
+                    : undefined
+                }
+              >
+                {formatPollPercent(frac)}
+              </span>
+              {large && count !== undefined ? (
+                <span className="text-xs text-muted-foreground md:text-sm">
+                  {count} {count === 1 ? "vote" : "votes"}
+                </span>
+              ) : null}
             </span>
           </div>
         </div>
@@ -227,31 +288,11 @@ export function PollSlideCard({
   const showVoteButton = showPollRadios && selected != null
   const overlay = layout === "overlay"
   const audienceTheater = overlay && variant === "audience"
+  const isPresenterOverlay = overlay && variant === "presenter"
   const maxCount = counts.length > 0 ? Math.max(...counts) : 0
   const overlayMode: OverlayOptionMode = showPollRadios ? "selecting" : "results"
 
-  const [countdownEnd, setCountdownEnd] = useState<number | null>(null)
-  const [timeLeft, setTimeLeft] = useState<number | null>(null)
-
-  const latestOnClosePoll = useRef(onClosePoll)
-  useEffect(() => {
-    latestOnClosePoll.current = onClosePoll
-  }, [onClosePoll])
-
-  useEffect(() => {
-    if (countdownEnd === null) return
-    const interval = setInterval(() => {
-      const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
-      if (remaining <= 0) {
-        setTimeLeft(0)
-        setCountdownEnd(null)
-        latestOnClosePoll.current?.()
-      } else {
-        setTimeLeft(remaining)
-      }
-    }, 100)
-    return () => clearInterval(interval)
-  }, [countdownEnd])
+  void onClosePoll
 
   if (audienceTheater) {
     const orderedOptions = block.options.map((opt, index) => ({ opt, index }))
@@ -267,7 +308,7 @@ export function PollSlideCard({
         {showAudienceSubmitted ? (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
             <p className="text-2xl font-bold text-foreground">Got your vote!</p>
-            <div className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
+            <div className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
               +10 PlayPoints
             </div>
             <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
@@ -343,106 +384,101 @@ export function PollSlideCard({
     <article
       className={cn(
         "w-full",
-        overlay
-          ? "max-w-lg px-0 py-0"
-          : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4",
+        isPresenterOverlay
+          ? "max-w-none px-0 py-0"
+          : overlay
+            ? "max-w-lg px-0 py-0"
+            : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4",
       )}
     >
-      <div
-        className={cn(
-          "flex items-start justify-between gap-3"
-        )}
-      >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Live Poll
-        </p>
-        {variant === "presenter" && overlay ? (
-          pollClosed ? (
-            <div className="flex flex-col items-end gap-0.5 text-xs">
-              <span className="text-muted-foreground">Final results</span>
-              {viewerCount !== undefined && viewerCount > 0 ? (
-                <span className="tabular-nums text-[10px] text-muted-foreground/70">{totalVotes} / {viewerCount} responses</span>
-              ) : (
-                <span className="tabular-nums text-[10px] text-muted-foreground/70">{totalVotes} responses</span>
-              )}
-            </div>
-          ) : onClosePoll ? (
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-end gap-1.5 text-[11px] text-muted-foreground">
+      {isPresenterOverlay ? null : (
+        <div className={cn("flex items-start justify-between gap-3")}>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Live Poll
+          </p>
+          {variant === "presenter" && overlay ? (
+            pollClosed ? (
+              <div className="flex flex-col items-end gap-0.5 text-xs">
+                <span className="text-muted-foreground">Final results</span>
                 {viewerCount !== undefined && viewerCount > 0 ? (
-                  <>
-                    <div className="flex items-center gap-2">
-                       <span className="tabular-nums font-semibold">{totalVotes} / {viewerCount} responses</span>
-                       <div className="flex h-1.5 w-16 overflow-hidden rounded-full bg-border shadow-inner">
-                         <div className="h-full bg-primary transition-all duration-300" style={{ width: `${Math.min(100, (totalVotes / viewerCount) * 100)}%` }} />
-                       </div>
-                    </div>
-                  </>
+                  <span className="tabular-nums text-[10px] text-muted-foreground/70">{totalVotes} / {viewerCount} responses</span>
                 ) : (
-                  <span className="tabular-nums font-semibold">{totalVotes} responses</span>
+                  <span className="tabular-nums text-[10px] text-muted-foreground/70">{totalVotes} responses</span>
                 )}
               </div>
-              {countdownEnd ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="rounded-none bg-background/50 shadow-sm border-amber-500/50 text-amber-500"
-                  onClick={() => setCountdownEnd(null)}
-                >
-                  {timeLeft}s remaining
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="rounded-none bg-background/50 shadow-sm"
-                  onClick={() => {
-                    setCountdownEnd(Date.now() + 27 * 1000)
-                    setTimeLeft(27)
-                  }}
-                >
-                  Countdown
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="rounded-none bg-background/50 shadow-sm"
-                onClick={onClosePoll}
-              >
-                End Poll
-              </Button>
-            </div>
-          ) : null
-        ) : null}
-      </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col items-end gap-1.5 text-[11px] text-muted-foreground">
+                  {viewerCount !== undefined && viewerCount > 0 ? (
+                    <>
+                      <div className="flex items-center gap-2">
+                         <span className="tabular-nums font-semibold">{totalVotes} / {viewerCount} responses</span>
+                         <div className="flex h-1.5 w-16 overflow-hidden rounded-sm bg-border shadow-inner">
+                           <div className="h-full bg-primary transition-all duration-300" style={{ width: `${Math.min(100, (totalVotes / viewerCount) * 100)}%` }} />
+                         </div>
+                      </div>
+                    </>
+                  ) : (
+                    <span className="tabular-nums font-semibold">{totalVotes} responses</span>
+                  )}
+                </div>
+              </div>
+            )
+          ) : null}
+        </div>
+      )}
 
-      <div className="space-y-3">
+      <div className={cn(isPresenterOverlay ? "space-y-6 md:space-y-8" : "space-y-3")}>
         <div
           className={cn(
-            "leading-relaxed",
-            overlay
-              ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
-              : "text-sm",
+            isPresenterOverlay && "mx-auto flex w-full max-w-4xl flex-col items-center text-center",
           )}
         >
           <div
-            ref={promptRef}
             className={cn(
-              "prose prose-invert max-w-none prose-p:leading-relaxed",
-              overlay &&
-                "poll-overlay-prompt prose-p:text-2xl prose-p:font-medium md:prose-p:text-3xl",
+              "leading-relaxed",
+              isPresenterOverlay
+                ? "w-full text-center font-display text-4xl font-medium tracking-[-0.03em] leading-[1.05] text-balance sm:text-5xl lg:text-6xl [&_.prose]:text-foreground"
+                : overlay
+                  ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
+                  : "text-sm",
             )}
-            dangerouslySetInnerHTML={{
-              __html: slideMarkdownToSafeHtml(block.prompt),
-            }}
-          />
+          >
+            <div
+              ref={promptRef}
+              className={cn(
+                "prose prose-invert max-w-none prose-p:leading-relaxed",
+                isPresenterOverlay
+                  ? "poll-overlay-prompt-center text-center prose-p:text-4xl prose-p:font-medium sm:prose-p:text-5xl lg:prose-p:text-6xl"
+                  : overlay &&
+                      "poll-overlay-prompt prose-p:text-2xl prose-p:font-medium md:prose-p:text-3xl",
+              )}
+              dangerouslySetInnerHTML={{
+                __html: slideMarkdownToSafeHtml(block.prompt),
+              }}
+            />
+          </div>
+          {isPresenterOverlay ? (
+            <p className="mt-8 font-sans text-base tracking-normal text-muted-foreground md:mt-10 md:text-lg">
+              <span className="tabular-nums font-medium text-foreground">
+                {viewerCount !== undefined && viewerCount > 0
+                  ? `${totalVotes} / ${viewerCount}`
+                  : totalVotes}
+              </span>
+              {totalVotes === 1 ? " answer" : " answers"}
+            </p>
+          ) : null}
         </div>
 
-        <ul className={cn(overlay ? "mb-8 space-y-3" : "mb-4 space-y-3")}>
+        <ul
+          className={cn(
+            isPresenterOverlay
+              ? "mx-auto mb-10 w-full max-w-4xl space-y-4 text-left md:space-y-5"
+              : overlay
+                ? "mb-8 space-y-3"
+                : "mb-4 space-y-3",
+          )}
+        >
           {block.options.map((opt, i) => {
             const id = `${name}-opt-${i}`
             const n = counts[i] ?? 0
@@ -471,6 +507,8 @@ export function PollSlideCard({
                     frac={frac}
                     isWinner={isWinner}
                     myPick={myPick}
+                    large={isPresenterOverlay}
+                    count={n}
                   />
                 ) : showPollRadios ? (
                   <div

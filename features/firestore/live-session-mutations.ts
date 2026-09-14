@@ -33,6 +33,8 @@ import {
   teamsRef,
 } from "@/features/firestore/refs"
 import {
+  clampTeamCount,
+  desiredTeamIds,
   hasAnotherOpenQuestion,
   isPowerupTypeTakenByTeammate,
   STACKABLE_POWERUP_TYPES,
@@ -581,18 +583,54 @@ export async function startTeamFormation(
 ): Promise<void> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return
-  const count = Math.min(Math.max(2, numTeams), TEAM_NAMES.length)
+  const count = clampTeamCount(numTeams, TEAM_NAMES.length)
+  const wanted = desiredTeamIds(count)
+  const wantedSet = new Set(wanted)
+
+  const [teamsSnap, playersSnap, prepSnap] = await Promise.all([
+    getDocs(teamsRef(db, sessionId)),
+    getDocs(playersRef(db, sessionId)),
+    getDocs(teamPrepRef(db, sessionId)),
+  ])
+
   const batch = writeBatch(db)
   for (let i = 0; i < count; i++) {
-    const teamId = `team_${i + 1}`
-    batch.set(teamDocRef(db, sessionId, teamId), {
-      teamId,
-      name: TEAM_NAMES[i],
-      color: TEAM_COLORS[i],
-      hp: 10,
-      status: "active",
-      bankedPlayPoints: 0,
-    })
+    const teamId = wanted[i]!
+    batch.set(
+      teamDocRef(db, sessionId, teamId),
+      {
+        teamId,
+        name: TEAM_NAMES[i],
+        color: TEAM_COLORS[i],
+        hp: 10,
+        status: "active",
+        bankedPlayPoints: 0,
+      },
+      { merge: true },
+    )
+  }
+  for (const d of teamsSnap.docs) {
+    if (!wantedSet.has(d.id)) {
+      batch.delete(d.ref)
+    }
+  }
+  for (const d of playersSnap.docs) {
+    const data = d.data() as Record<string, unknown>
+    const teamId = typeof data.teamId === "string" ? data.teamId : undefined
+    if (teamId && !wantedSet.has(teamId)) {
+      batch.update(d.ref, { teamId: null })
+    }
+  }
+  for (const d of prepSnap.docs) {
+    const data = d.data() as Record<string, unknown>
+    const teamId = typeof data.teamId === "string" ? data.teamId : d.id
+    const targetTeamId =
+      typeof data.targetTeamId === "string" ? data.targetTeamId : undefined
+    if (!wantedSet.has(teamId)) {
+      batch.delete(d.ref)
+    } else if (targetTeamId && !wantedSet.has(targetTeamId)) {
+      batch.update(d.ref, { targetTeamId: null })
+    }
   }
   batch.update(liveSessionRef(db, sessionId), { teamFormationState: "setup" })
   await batch.commit()

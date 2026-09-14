@@ -31,7 +31,10 @@ export function latestRoundEntries(
   if (summaries.length === 0) return []
   if (questionKey) {
     const match = summaries.find((s) => s.questionKey === questionKey)
+    // A new question has no summary yet — return empty instead of leaking
+    // the previous question's entries into its Battle Log.
     if (match) return match.entries
+    return []
   }
   return summaries[summaries.length - 1]?.entries ?? []
 }
