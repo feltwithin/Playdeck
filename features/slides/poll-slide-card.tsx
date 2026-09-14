@@ -68,7 +68,7 @@ function audienceGridColsClass(optionCount: number): string {
 }
 
 const theaterPromptProseClass =
-  "question-theater-prompt w-full max-w-none px-5 text-center text-primary-foreground sm:px-8"
+  "question-theater-prompt font-display w-full max-w-none px-5 text-center tracking-[-0.02em] text-primary-foreground sm:px-8"
 
 function AudienceTheaterPollPrompt({ block }: { block: PollBlock }) {
   const html = slideMarkdownToSafeHtml(block.prompt)
@@ -425,7 +425,7 @@ export function PollSlideCard({
           className={cn(
             "leading-relaxed",
             overlay
-              ? "text-2xl font-medium md:text-3xl [&_.prose]:text-foreground"
+              ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
               : "text-sm",
           )}
         >
@@ -433,7 +433,8 @@ export function PollSlideCard({
             ref={promptRef}
             className={cn(
               "prose prose-invert max-w-none prose-p:leading-relaxed",
-              overlay && "prose-p:text-2xl prose-p:font-medium md:prose-p:text-3xl",
+              overlay &&
+                "poll-overlay-prompt prose-p:text-2xl prose-p:font-medium md:prose-p:text-3xl",
             )}
             dangerouslySetInnerHTML={{
               __html: slideMarkdownToSafeHtml(block.prompt),

@@ -162,7 +162,7 @@ function audienceGridColsClass(optionCount: number): string {
 
 /** Shared Kahoot/Gimkit-style prompt typography for the colored question band. */
 const theaterPromptProseClass =
-  "question-theater-prompt w-full max-w-none px-5 text-center text-primary-foreground sm:px-8"
+  "question-theater-prompt font-display w-full max-w-none px-5 text-center tracking-[-0.02em] text-primary-foreground sm:px-8"
 
 function AudienceTheaterQuestionStrip({ block }: { block: QuestionBlock }) {
   const html = slideMarkdownToSafeHtml(block.prompt)
@@ -564,7 +564,7 @@ export function QuestionSlideCard({
             className={cn(
               "leading-relaxed",
               overlay
-                ? "text-2xl font-medium md:text-3xl [&_.prose]:text-foreground"
+                ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl [&_.prose]:text-foreground"
                 : "text-sm",
             )}
           >
