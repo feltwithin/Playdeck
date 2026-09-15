@@ -3,14 +3,23 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 // In-memory fake for "firebase/firestore".
 //
-// Mirrors the real SDK constraints that matter for Phase 1.2:
+// Approximates the real SDK constraints that matter for Phase 1.2, with
+// documented gaps:
 // - Transaction.get() accepts DocumentReference only (queries throw), matching
 //   Firebase 11 types + server semantics.
-// - Transactions are atomic: concurrent transactions serialize, so reads
-//   performed inside runTransaction observe the latest committed state while
-//   reads performed outside race (which is exactly what the tests prove).
+// - Transactions serialize via a mutex (txChain below), NOT via Firestore's
+//   optimistic concurrency + SDK retry: the fake never aborts/retries a tx.
+//   Production tx callbacks must therefore stay side-effect-free (they may run
+//   multiple times); the fake does not enforce this — a side-effecting
+//   callback runs once here but could run repeatedly in prod.
 // - Every async op yields to the event loop so Promise.all() callers
 //   interleave the way concurrent clients do over the network.
+// - Failure-injection limits: tx.set ignores failNextSetDoc and tx.get fires
+//   no read hooks (only top-level getDoc/getDocs fire them). In particular the
+//   gap-1 test below does NOT prove commit-time atomicity: it guards against
+//   regression to the old split pattern (tx delete + top-level setDoc —
+//   arming failNextSetDoc only fails a top-level setDoc), while a true
+//   commit-time failure is uninjectable in this fake.
 // ---------------------------------------------------------------------------
 
 const fake = vi.hoisted(() => {
@@ -759,9 +768,12 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
     await seedPlayer("u");
     await upsertPollVote(db, SID, "u", { pollKey: "p1", optionIndex: 0, optionCount: 3 });
 
-    // Crash-window probe: fail the replacement write. An atomic delete+set
-    // inside one tx keeps exactly one vote; the old split (tx delete, then a
-    // top-level setDoc) committed the delete and lost the vote.
+    // Regression guard for the old split pattern (tx delete, then a top-level
+    // setDoc): arming failNextSetDoc only fails a top-level setDoc, so an
+    // atomic delete+set inside one tx is unaffected and keeps exactly one
+    // vote, while the old split would commit the delete and lose the vote. A
+    // true commit-time failure is uninjectable in this fake (tx.set ignores
+    // the flag; txs never abort/retry).
     fake.armFailNextSetDoc();
     const r = await upsertPollVote(db, SID, "u", {
       pollKey: "p1",

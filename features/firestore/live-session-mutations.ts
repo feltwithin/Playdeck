@@ -606,7 +606,10 @@ export async function stopQuestion(
   actorUid: string,
   questionKey: string,
   correctOptionIndex?: number,
-): Promise<{ ok: true; awardedCount: number } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; awardedCount: number; warnings?: string[]; resolveError?: string }
+  | { ok: false; error: string }
+> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return r
   // Candidate submission refs for the award: deterministic ids for every
@@ -636,6 +639,12 @@ export async function stopQuestion(
   }
   const subRefs = [...subRefsById.values()]
   let awardedCount = 0
+  // Authoritative gamePhase for the post-commit resolve decision: captured
+  // from the fresh in-tx session read below, not the stale pre-tx
+  // requirePresenter snapshot (which may predate a concurrent phase change).
+  // Falls back to the pre-tx value on the idempotent early-return path, where
+  // the tx returns before reading the session doc.
+  let inTxGamePhase: string | undefined
   try {
     awardedCount = await runTransaction(db, async (tx): Promise<number> => {
       const stateRef = questionStateDocRef(db, sessionId, questionKey)
@@ -666,6 +675,8 @@ export async function stopQuestion(
       tx.update(stateRef, { status: "revealed" })
       if (sessionSnap.exists()) {
         const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+        const freshGamePhase = sessionData["gamePhase"]
+        if (typeof freshGamePhase === "string") inTxGamePhase = freshGamePhase
         if (readOpenQuestionKey(sessionData) === questionKey) {
           tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
         }
@@ -684,9 +695,22 @@ export async function stopQuestion(
   }
 
   if (correctOptionIndex != null) {
-    if (r.session.gamePhase === "battle_royale") {
+    const gamePhaseForResolve = inTxGamePhase ?? r.session.gamePhase
+    if (gamePhaseForResolve === "battle_royale") {
       const rr = await resolveBattleRound(db, sessionId, questionKey, correctOptionIndex)
-      if (!rr.ok) return rr
+      if (!rr.ok) {
+        // tx1 already committed awards + reveal above, so preserve that
+        // success and surface the follow-up resolve failure additively —
+        // same pattern as upsertPollVote's best-effort cleanup warnings.
+        // Callers only branch on !ok, so these extra fields are safe.
+        const resolveError = rr.error
+        return {
+          ok: true,
+          awardedCount,
+          warnings: [`Battle resolve failed: ${resolveError}`],
+          resolveError,
+        }
+      }
     }
   }
   return { ok: true, awardedCount }
