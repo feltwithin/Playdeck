@@ -1,11 +1,14 @@
 import {
   addDoc,
   arrayUnion,
+  collection,
   deleteDoc,
+  doc,
   getDoc,
   getDocs,
   increment,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -225,6 +228,38 @@ async function requirePresenter(
 }
 
 // ---------------------------------------------------------------------------
+// Transaction helpers (Phase 1.2: no swallowed errors, no read-then-batch)
+// ---------------------------------------------------------------------------
+
+function txError(e: unknown, fallback: string): { ok: false; error: string } {
+  return { ok: false, error: e instanceof Error && e.message ? e.message : fallback }
+}
+
+function safeDocSegment(s: string): string {
+  return s.replace(/\//g, "_")
+}
+
+// Deterministic doc IDs let concurrent writers contend on the SAME document,
+// so Firestore's optimistic concurrency serializes them: the loser retries,
+// re-reads, and takes the idempotent path. Random IDs would let duplicates
+// slip through because transactions cannot run queries (doc reads only).
+function pollVoteDocId(uid: string, pollKey: string): string {
+  return `vote_${safeDocSegment(uid)}__${safeDocSegment(pollKey)}`
+}
+
+function submissionDocId(uid: string, questionKey: string): string {
+  return `sub_${safeDocSegment(uid)}__${safeDocSegment(questionKey)}`
+}
+
+// Single-document compare-and-set guard for "exactly one open question".
+// Stored on the session doc (presenter-writable, ignored by readers) so the
+// check and the state change commit atomically inside one transaction.
+function readOpenQuestionKey(data: Record<string, unknown> | undefined): string | null {
+  const v = data?.["openQuestionKey"]
+  return typeof v === "string" && v.length > 0 ? v : null
+}
+
+// ---------------------------------------------------------------------------
 // Session lifecycle
 // ---------------------------------------------------------------------------
 
@@ -399,40 +434,75 @@ export async function upsertPollVote(
   uid: string,
   args: { pollKey: string; optionIndex: number; optionCount: number },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const session = await readSession(db, sessionId)
-  if (!session) return { ok: false, error: "Session not found." }
-  if (session.presenterUid === uid) {
-    return { ok: false, error: "Presenters cannot vote on their own polls." }
-  }
-  if (session.closedPollKeys.includes(args.pollKey)) {
-    return { ok: false, error: "This poll is closed." }
-  }
   const v = validatePollVote(args)
   if (!v.ok) return v
-
-  const existing = await getDocs(
-    query(
-      pollVotesRef(db, sessionId),
-      where("uid", "==", uid),
-      where("pollKey", "==", args.pollKey),
-    ),
-  )
-  const batch = writeBatch(db)
-  const didVote = !existing.empty
-  for (const d of existing.docs) {
-    batch.delete(d.ref)
+  // Deterministic ID: concurrent votes for the same uid+pollKey contend on
+  // one document, so the loser retries and overwrites instead of duplicating.
+  // pollVotes rules forbid updates, so overwrite is delete (in tx) + create.
+  const voteRef = doc(pollVotesRef(db, sessionId), pollVoteDocId(uid, args.pollKey))
+  let cleared = false
+  try {
+    const outcome = await runTransaction(db, async (tx): Promise<{ cleared: boolean }> => {
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const session = mapLiveSessionDoc(sessionSnap.id, (sessionSnap.data() as Record<string, unknown>) ?? {})
+      if (session.presenterUid === uid) {
+        throw new Error("Presenters cannot vote on their own polls.")
+      }
+      if (session.closedPollKeys.includes(args.pollKey)) {
+        throw new Error("This poll is closed.")
+      }
+      if ((await tx.get(voteRef)).exists()) {
+        tx.delete(voteRef)
+        return { cleared: true }
+      }
+      // Read the player before any write: transactions require all reads
+      // to precede writes.
+      const playerRef = playerDocRef(db, sessionId, uid)
+      const playerSnap = await tx.get(playerRef)
+      tx.set(voteRef, {
+        uid,
+        pollKey: args.pollKey,
+        optionIndex: args.optionIndex,
+        createdAt: serverTimestamp(),
+      })
+      if (playerSnap.exists()) {
+        const points = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>).playPoints
+        tx.update(playerRef, { playPoints: points + 10 })
+      }
+      return { cleared: false }
+    })
+    cleared = outcome.cleared
+  } catch (e) {
+    return txError(e, "Could not record your vote.")
   }
-  const { collection: col } = await import("firebase/firestore")
-  const newRef = (await import("firebase/firestore")).doc(col(db, `liveSessions/${sessionId}/pollVotes`))
-  batch.set(newRef, {
-    uid,
-    pollKey: args.pollKey,
-    optionIndex: args.optionIndex,
-    createdAt: serverTimestamp(),
-  })
-  await batch.commit()
-  if (!didVote) {
-    await awardPlayPoints(db, sessionId, uid, 10).catch(() => {})
+  if (cleared) {
+    try {
+      await setDoc(voteRef, {
+        uid,
+        pollKey: args.pollKey,
+        optionIndex: args.optionIndex,
+        createdAt: serverTimestamp(),
+      })
+    } catch (e) {
+      return txError(e, "Vote cleared but replacement failed. Please vote again.")
+    }
+  }
+  try {
+    // Hygiene for pre-transaction random-ID duplicates: the canonical vote is
+    // already committed above, so extra rows can only be legacy leftovers.
+    const dupes = await getDocs(
+      query(
+        pollVotesRef(db, sessionId),
+        where("uid", "==", uid),
+        where("pollKey", "==", args.pollKey),
+      ),
+    )
+    for (const d of dupes.docs) {
+      if (d.id !== voteRef.id) await deleteDoc(d.ref)
+    }
+  } catch {
+    // Best-effort only; converges on the next vote. The vote itself counted.
   }
   return { ok: true }
 }
@@ -449,6 +519,8 @@ export async function startQuestion(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return r
+  // Fast-path (also covers sessions created before openQuestionKey existed).
+  // Authoritative check runs inside the transaction below.
   const statesSnap = await getDocs(questionStatesRef(db, sessionId))
   const states = statesSnap.docs.map((d) =>
     mapQuestionStateDoc(d.id, d.data() as Record<string, unknown>),
@@ -463,16 +535,45 @@ export async function startQuestion(
   if (existing?.status === "revealed") {
     return { ok: false, error: "This question has already been revealed." }
   }
-  await setDoc(
-    questionStateDocRef(db, sessionId, questionKey),
-    { questionKey, status: "open", updatedAt: serverTimestamp() },
-    { merge: true },
-  )
-  if (r.session.gamePhase === "battle_royale") {
-    await updateDoc(liveSessionRef(db, sessionId), {
-      battlePhase: "question_active",
-      battleQuestionKey: questionKey,
+  try {
+    await runTransaction(db, async (tx) => {
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+      const session = mapLiveSessionDoc(sessionSnap.id, sessionData)
+      if (session.presenterUid !== actorUid) {
+        throw new Error("Only the presenter can do that.")
+      }
+      const openKey = readOpenQuestionKey(sessionData)
+      if (openKey && openKey !== questionKey) {
+        throw new Error("Another question is already open. Stop it before starting a new one.")
+      }
+      const stateRef = questionStateDocRef(db, sessionId, questionKey)
+      const stateSnap = await tx.get(stateRef)
+      const status = stateSnap.exists()
+        ? ((stateSnap.data() as Record<string, unknown>).status as string)
+        : "idle"
+      if (status === "revealed") {
+        throw new Error("This question has already been revealed.")
+      }
+      if (status === "open" && openKey === questionKey) return
+      tx.set(
+        stateRef,
+        { questionKey, status: "open", updatedAt: serverTimestamp() },
+        { merge: true },
+      )
+      if (session.gamePhase === "battle_royale") {
+        tx.update(liveSessionRef(db, sessionId), {
+          openQuestionKey: questionKey,
+          battlePhase: "question_active",
+          battleQuestionKey: questionKey,
+        })
+      } else {
+        tx.update(liveSessionRef(db, sessionId), { openQuestionKey: questionKey })
+      }
     })
+  } catch (e) {
+    return txError(e, "Could not start the question.")
   }
   return { ok: true }
 }
@@ -486,35 +587,55 @@ export async function stopQuestion(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return r
-  const stateSnap = await getDoc(questionStateDocRef(db, sessionId, questionKey))
-  if (!stateSnap.exists()) {
-    return { ok: false, error: "This question has not been started yet." }
+  // Read-only input for the transaction; staleness here only risks missing a
+  // last-millisecond answer, same as before. Awards apply inside the tx.
+  const subsSnap =
+    correctOptionIndex != null
+      ? await getDocs(
+          query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
+        )
+      : null
+  const correctUids =
+    subsSnap == null || correctOptionIndex == null
+      ? []
+      : subsSnap.docs
+          .map((d) => mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>))
+          .filter((s) => s.optionIndex === correctOptionIndex)
+          .map((s) => s.uid)
+  try {
+    await runTransaction(db, async (tx) => {
+      const stateRef = questionStateDocRef(db, sessionId, questionKey)
+      const stateSnap = await tx.get(stateRef)
+      if (!stateSnap.exists()) {
+        throw new Error("This question has not been started yet.")
+      }
+      const current = (stateSnap.data() as Record<string, unknown>).status
+      if (current === "revealed") return
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      const playerSnaps = await Promise.all(
+        correctUids.map((uid) => tx.get(playerDocRef(db, sessionId, uid))),
+      )
+      tx.update(stateRef, { status: "revealed" })
+      if (sessionSnap.exists()) {
+        const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+        if (readOpenQuestionKey(sessionData) === questionKey) {
+          tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
+        }
+      }
+      for (const pSnap of playerSnaps) {
+        if (!pSnap.exists()) continue
+        const points = mapPlayerDoc(pSnap.id, pSnap.data() as Record<string, unknown>).playPoints
+        tx.update(playerDocRef(db, sessionId, pSnap.id), { playPoints: points + 20 })
+      }
+    })
+  } catch (e) {
+    return txError(e, "Could not stop the question.")
   }
-  const current = (stateSnap.data() as Record<string, unknown>).status
-  if (current === "revealed") return { ok: true }
-  await updateDoc(questionStateDocRef(db, sessionId, questionKey), {
-    status: "revealed",
-  })
 
   if (correctOptionIndex != null) {
-    const subsSnap = await getDocs(
-      query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
-    )
-    const subs = subsSnap.docs.map((d) =>
-      mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>),
-    )
-    const batch = writeBatch(db)
-    for (const s of subs) {
-      if (s.optionIndex === correctOptionIndex) {
-        batch.update(playerDocRef(db, sessionId, s.uid), {
-          playPoints: increment(20),
-        })
-      }
-    }
-    await batch.commit().catch(() => {})
-
     if (r.session.gamePhase === "battle_royale") {
-      await resolveBattleRound(db, sessionId, questionKey, correctOptionIndex).catch(() => {})
+      const rr = await resolveBattleRound(db, sessionId, questionKey, correctOptionIndex)
+      if (!rr.ok) return rr
     }
   }
   return { ok: true }
@@ -526,37 +647,47 @@ export async function submitQuestionAnswer(
   uid: string,
   args: { questionKey: string; optionIndex: number; optionCount: number },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const session = await readSession(db, sessionId)
-  if (!session) return { ok: false, error: "Session not found." }
-  if (session.presenterUid === uid) {
-    return { ok: false, error: "Presenters cannot answer their own questions." }
-  }
-  const stateSnap = await getDoc(questionStateDocRef(db, sessionId, args.questionKey))
-  const status = stateSnap.exists()
-    ? ((stateSnap.data() as Record<string, unknown>).status as string)
-    : "idle"
-  if (status !== "open") {
-    return { ok: false, error: "This question is not accepting answers right now." }
-  }
   const v = validatePollVote({ optionIndex: args.optionIndex, optionCount: args.optionCount })
   if (!v.ok) return v
-  const existing = await getDocs(
-    query(
-      questionSubmissionsRef(db, sessionId),
-      where("uid", "==", uid),
-      where("questionKey", "==", args.questionKey),
-    ),
-  )
-  if (!existing.empty) {
-    return { ok: false, error: "You have already answered this question." }
+  // Deterministic ID: concurrent double-submits contend on one document, so
+  // the loser retries, sees the existing answer, and fails typed.
+  const subRef = doc(questionSubmissionsRef(db, sessionId), submissionDocId(uid, args.questionKey))
+  try {
+    await runTransaction(db, async (tx) => {
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const session = mapLiveSessionDoc(sessionSnap.id, (sessionSnap.data() as Record<string, unknown>) ?? {})
+      if (session.presenterUid === uid) {
+        throw new Error("Presenters cannot answer their own questions.")
+      }
+      const stateSnap = await tx.get(questionStateDocRef(db, sessionId, args.questionKey))
+      const status = stateSnap.exists()
+        ? ((stateSnap.data() as Record<string, unknown>).status as string)
+        : "idle"
+      if (status !== "open") {
+        throw new Error("This question is not accepting answers right now.")
+      }
+      if ((await tx.get(subRef)).exists()) {
+        throw new Error("You have already answered this question.")
+      }
+      // Read the player before any write: transactions require all reads
+      // to precede writes.
+      const playerRef = playerDocRef(db, sessionId, uid)
+      const playerSnap = await tx.get(playerRef)
+      tx.set(subRef, {
+        uid,
+        questionKey: args.questionKey,
+        optionIndex: args.optionIndex,
+        createdAt: serverTimestamp(),
+      })
+      if (playerSnap.exists()) {
+        const points = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>).playPoints
+        tx.update(playerRef, { playPoints: points + 10 })
+      }
+    })
+  } catch (e) {
+    return txError(e, "Could not submit your answer.")
   }
-  await addDoc(questionSubmissionsRef(db, sessionId), {
-    uid,
-    questionKey: args.questionKey,
-    optionIndex: args.optionIndex,
-    createdAt: serverTimestamp(),
-  })
-  await awardPlayPoints(db, sessionId, uid, 10).catch(() => {})
   return { ok: true }
 }
 
@@ -678,6 +809,8 @@ export async function joinTeam(
   uid: string,
   teamId: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Fast-path reads (fail fast without transaction cost). Membership and the
+  // team-size limit are rechecked authoritatively inside the transaction.
   const playersSnap = await getDocs(playersRef(db, sessionId))
   const players = playersSnap.docs.map((d) =>
     mapPlayerDoc(d.id, d.data() as Record<string, unknown>),
@@ -693,7 +826,43 @@ export async function joinTeam(
   if (currentCount >= limit) {
     return { ok: false, error: "This team is currently full! Try another." }
   }
-  await updateDoc(playerDocRef(db, sessionId, uid), { teamId })
+  try {
+    await runTransaction(db, async (tx) => {
+      // Freshness anchor: any concurrent session write aborts and retries us.
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      // Re-read every known player + team inside the tx. A concurrent joiner
+      // writes a document in this read set, so the loser aborts, retries, and
+      // observes the updated count instead of overfilling.
+      const playerSnaps = await Promise.all(
+        players.map((p) => tx.get(playerDocRef(db, sessionId, p.uid))),
+      )
+      const teamSnaps = await Promise.all(
+        teamsSnap.docs.map((d) => tx.get(teamDocRef(db, sessionId, d.id))),
+      )
+      const fresh = playerSnaps
+        .filter((s) => s.exists())
+        .map((s) => mapPlayerDoc(s.id, s.data() as Record<string, unknown>))
+      const freshTeamCount = teamSnaps.filter((s) => s.exists()).length
+      if (freshTeamCount === 0) throw new Error("No teams available")
+      if (!teamSnaps.some((s) => s.exists() && s.id === teamId)) {
+        throw new Error("Team not found.")
+      }
+      const freshLimit = teamJoinLimit(fresh.length, freshTeamCount)
+      const freshMine = fresh.find((p) => p.uid === uid)
+      if (!freshMine) {
+        throw new Error("You must join the session before joining a team.")
+      }
+      if (freshMine.teamId === teamId) return
+      const freshCount = fresh.filter((p) => p.teamId === teamId).length
+      if (freshCount >= freshLimit) {
+        throw new Error("This team is currently full! Try another.")
+      }
+      tx.update(playerDocRef(db, sessionId, uid), { teamId })
+    })
+  } catch (e) {
+    return txError(e, "Could not join the team.")
+  }
   return { ok: true }
 }
 
@@ -797,27 +966,34 @@ export async function purchasePowerup(
   powerupType: PowerupType,
   cost: number,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const session = await readSession(db, sessionId)
-  if (!session) return { ok: false, error: "Session not found." }
-  if (session.gamePhase !== "store" && session.gamePhase !== "playing" && session.gamePhase !== "battle_royale") {
-    return { ok: false, error: "Purchases are not available right now." }
+  try {
+    await runTransaction(db, async (tx) => {
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const session = mapLiveSessionDoc(sessionSnap.id, (sessionSnap.data() as Record<string, unknown>) ?? {})
+      if (session.gamePhase !== "store" && session.gamePhase !== "playing" && session.gamePhase !== "battle_royale") {
+        throw new Error("Purchases are not available right now.")
+      }
+      const playerRef = playerDocRef(db, sessionId, uid)
+      const playerSnap = await tx.get(playerRef)
+      if (!playerSnap.exists()) throw new Error("Join the session first.")
+      const player = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>)
+      if (player.teamId !== teamId) throw new Error("That is not your team.")
+      if (player.playPoints < cost) throw new Error("Not enough PlayPoints.")
+      // Debit and mint commit together; concurrent spends contend on the
+      // player doc, so the loser retries and sees the reduced balance.
+      tx.update(playerRef, { playPoints: player.playPoints - cost })
+      const powerupRef = doc(collection(db, `liveSessions/${sessionId}/teams/${teamId}/powerups`))
+      tx.set(powerupRef, {
+        type: powerupType,
+        ownerUid: uid,
+        isUsed: false,
+        createdAt: serverTimestamp(),
+      })
+    })
+  } catch (e) {
+    return txError(e, "Could not complete the purchase.")
   }
-  const playerSnap = await getDoc(playerDocRef(db, sessionId, uid))
-  if (!playerSnap.exists()) return { ok: false, error: "Join the session first." }
-  const player = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>)
-  if (player.teamId !== teamId) return { ok: false, error: "That is not your team." }
-  if (player.playPoints < cost) return { ok: false, error: "Not enough PlayPoints." }
-  const batch = writeBatch(db)
-  batch.update(playerDocRef(db, sessionId, uid), { playPoints: increment(-cost) })
-  const { collection: col, doc: docFn } = await import("firebase/firestore")
-  const powerupRef = docFn(col(db, `liveSessions/${sessionId}/teams/${teamId}/powerups`))
-  batch.set(powerupRef, {
-    type: powerupType,
-    ownerUid: uid,
-    isUsed: false,
-    createdAt: serverTimestamp(),
-  })
-  await batch.commit()
   return { ok: true }
 }
 
@@ -972,7 +1148,11 @@ export async function clearBattlePowerupClaim(
   const session = await readSession(db, sessionId)
   if (!session) return { ok: false, error: "Session not found." }
   if (session.gamePhase !== "battle_royale") return { ok: false, error: "Not in battle royale phase." }
-  await deleteDoc(powerupSelectionDocRef(db, sessionId, uid)).catch(() => {})
+  try {
+    await deleteDoc(powerupSelectionDocRef(db, sessionId, uid))
+  } catch (e) {
+    return txError(e, "Could not clear your power-up choice.")
+  }
   return { ok: true }
 }
 
@@ -1025,12 +1205,12 @@ export async function lockBattleTeam(
 // Battle resolution (presenter, on stopQuestion)
 // ---------------------------------------------------------------------------
 
-async function resolveBattleRound(
+export async function resolveBattleRound(
   db: Firestore,
   sessionId: string,
   questionKey: string,
   correctOptionIndex: number,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const [teamsSnap, playersSnap, subsSnap, prepSnap, selSnap] = await Promise.all([
     getDocs(teamsRef(db, sessionId)),
     getDocs(playersRef(db, sessionId)),
@@ -1150,16 +1330,9 @@ async function resolveBattleRound(
   }
 
   const teamById = new Map(teams.map((t) => [t.teamId, t]))
-  const batch = writeBatch(db)
-  for (const t of teams) {
-    const after = hpAfter.get(t.teamId) ?? t.hp
-    if (after !== t.hp) {
-      batch.update(t.ref, { hp: after, status: after === 0 ? "downed" : "active" })
-    } else if (after === 0 && t.status !== "downed") {
-      batch.update(t.ref, { status: "downed" })
-    }
-  }
-  // Mark used powerups
+  // Resolve powerup doc refs outside the tx (transactions cannot run
+  // queries); existence/re-use is rechecked inside before marking used.
+  const markRefs: Array<(typeof teamsSnap.docs)[number]["ref"]> = []
   for (const r of rows) {
     const powerupsSnap = await getDocs(
       query(
@@ -1170,9 +1343,8 @@ async function resolveBattleRound(
       ),
     )
     const first = powerupsSnap.docs[0]
-    if (first) batch.update(first.ref, { isUsed: true })
+    if (first) markRefs.push(first.ref)
   }
-  batch.update(liveSessionRef(db, sessionId), { battlePhase: "results", battleQuestionKey: questionKey })
 
   const entries = teams
     .filter((t) => (hpBefore.get(t.teamId) ?? 0) > 0)
@@ -1192,10 +1364,51 @@ async function resolveBattleRound(
         targetDowned: targetId ? (hpAfter.get(targetId) ?? 0) === 0 : false,
       }
     })
-  const { collection: col, doc: docFn } = await import("firebase/firestore")
-  const summaryRef = docFn(col(db, `liveSessions/${sessionId}/roundSummaries`))
-  batch.set(summaryRef, { questionKey, entries, createdAt: serverTimestamp() })
-  await batch.commit()
+  const summaryRef = doc(collection(db, `liveSessions/${sessionId}/roundSummaries`))
+  const summaryData = { questionKey, entries, createdAt: serverTimestamp() }
+  try {
+    await runTransaction(db, async (tx) => {
+      // All reads first: transactions reject reads issued after writes.
+      const sessionRef = liveSessionRef(db, sessionId)
+      const [sessionSnap, teamSnaps, powerSnaps] = await Promise.all([
+        tx.get(sessionRef),
+        Promise.all(teams.map((t) => tx.get(t.ref))),
+        Promise.all(markRefs.map((ref) => tx.get(ref))),
+      ])
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+      // Compare-and-set: a concurrent resolve already flipped battlePhase to
+      // results for this question, so this call is a no-op (idempotent).
+      if (
+        sessionData["battlePhase"] === "results" &&
+        sessionData["battleQuestionKey"] === questionKey
+      ) {
+        return
+      }
+      for (let i = 0; i < teams.length; i++) {
+        const t = teams[i]!
+        const tSnap = teamSnaps[i]!
+        if (!tSnap.exists()) continue
+        const after = hpAfter.get(t.teamId) ?? t.hp
+        if (after !== t.hp) {
+          tx.update(t.ref, { hp: after, status: after === 0 ? "downed" : "active" })
+        } else if (after === 0 && t.status !== "downed") {
+          tx.update(t.ref, { status: "downed" })
+        }
+      }
+      for (let i = 0; i < markRefs.length; i++) {
+        const pSnap = powerSnaps[i]!
+        if (!pSnap.exists()) continue
+        if ((pSnap.data() as Record<string, unknown>).isUsed === true) continue
+        tx.update(markRefs[i]!, { isUsed: true })
+      }
+      tx.update(sessionRef, { battlePhase: "results", battleQuestionKey: questionKey })
+      tx.set(summaryRef, summaryData)
+    })
+  } catch (e) {
+    return txError(e, "Could not resolve the battle round.")
+  }
+  return { ok: true }
 
   void questionStatesRef
   void roundSummariesRef
