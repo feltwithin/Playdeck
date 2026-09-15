@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { EditorState } from "@codemirror/state"
 
 import {
   findBadgeLineNumber,
+  findSlideIndexForOffset,
   getSlideRanges,
-} from "@/features/decks/codemirror-ia-theme"
+} from "@/features/decks/slide-marker-utils"
 
 function badgeLines(docText: string): number[] {
-  const state = EditorState.create({ doc: docText })
-  const doc = state.doc
   return getSlideRanges(docText).map((r) =>
-    findBadgeLineNumber(doc, r.from, r.to),
+    findBadgeLineNumber(docText, r.from, r.to),
   )
 }
 
@@ -52,5 +50,21 @@ describe("slide gutter badge lines", () => {
 
   it("returns no badges for empty doc", () => {
     expect(getSlideRanges("   \n  \n")).toEqual([])
+  })
+})
+
+describe("findSlideIndexForOffset", () => {
+  it("maps offsets to slide indexes", () => {
+    const md = "# One\n\nalpha\n\n---\n\n# Two\n\nbeta\n"
+    const ranges = getSlideRanges(md)
+    expect(ranges.length).toBe(2)
+    expect(findSlideIndexForOffset(ranges, 0)).toBe(0)
+    expect(findSlideIndexForOffset(ranges, ranges[0]!.to)).toBe(0)
+    expect(findSlideIndexForOffset(ranges, ranges[1]!.from)).toBe(1)
+    expect(findSlideIndexForOffset(ranges, Number.MAX_SAFE_INTEGER)).toBe(1)
+  })
+
+  it("returns 0 for empty ranges", () => {
+    expect(findSlideIndexForOffset([], 10)).toBe(0)
   })
 })

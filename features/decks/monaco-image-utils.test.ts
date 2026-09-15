@@ -3,7 +3,7 @@ import {
   replaceToken,
   deleteToken,
   hasPendingImageUpload,
-} from "@/features/decks/codemirror-image-paste"
+} from "@/features/decks/monaco-image-utils"
 
 describe("hasPendingImageUpload", () => {
   it("detects uploading placeholder markdown", () => {

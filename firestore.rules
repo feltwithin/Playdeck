@@ -7,6 +7,16 @@ service cloud.firestore {
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
+    function sessionDoc(sessionId) {
+      return get(/databases/$(database)/documents/liveSessions/$(sessionId)).data;
+    }
+    function isPresenter(sessionId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+    }
+    function validPowerupType(t) {
+      return t in ["1/4", "double_damage", "shield", "deflect", "medkit", "critical_hit", "healing_potion", "step_up"];
+    }
 
     match /users/{uid} {
       allow read, write: if isOwner(uid);
@@ -23,86 +33,171 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.presenterUid == request.auth.uid;
       allow update: if signedIn()
-        && resource.data.presenterUid == request.auth.uid;
+        && resource.data.presenterUid == request.auth.uid
+        && request.resource.data.presenterUid == resource.data.presenterUid;
       allow delete: if signedIn()
         && resource.data.presenterUid == request.auth.uid;
 
       match /players/{playerId} {
         allow read: if signedIn();
-        // Players own their doc (id == uid); presenter manages roster.
+        // Doc id must equal uid field; presenter may manage roster.
+        // Schema-guarded to prevent playPoints minting.
         allow create: if signedIn()
-          && (request.resource.data.uid == request.auth.uid
-            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+          && playerId == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.playPoints == 0
+          && (!("teamId" in request.resource.data)
+            || request.resource.data.teamId == null
+            || request.resource.data.teamId is string);
+        allow create: if isPresenter(sessionId)
+          && request.resource.data.uid is string
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.playPoints == 0;
+        allow update: if isPresenter(sessionId);
+        // Owner may update name/team, and take small point increments
+        // (10 vote/answer, 20 correct). Large mints blocked; decrements
+        // allowed for purchases but never below zero.
         allow update: if signedIn()
-          && (resource.data.uid == request.auth.uid
-            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
-        allow delete: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.playPoints is int
+          && request.resource.data.playPoints >= 0
+          && request.resource.data.playPoints <= resource.data.playPoints + 20;
+        allow delete: if isPresenter(sessionId);
       }
 
       match /pollVotes/{voteId} {
         allow read: if signedIn();
-        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.pollKey is string
+          && request.resource.data.pollKey.size() >= 1
+          && request.resource.data.pollKey.size() <= 200
+          && request.resource.data.optionIndex is int
+          && request.resource.data.optionIndex >= 0
+          && request.resource.data.optionIndex <= 20;
         allow delete: if signedIn()
           && (resource.data.uid == request.auth.uid
-            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+            || isPresenter(sessionId));
         allow update: if false;
       }
 
       match /questionStates/{stateId} {
         allow read: if signedIn();
-        allow write: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        allow write: if isPresenter(sessionId);
       }
 
       match /questionSubmissions/{subId} {
         allow read: if signedIn();
-        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-        allow delete: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.questionKey is string
+          && request.resource.data.questionKey.size() >= 1
+          && request.resource.data.questionKey.size() <= 200
+          && request.resource.data.optionIndex is int
+          && request.resource.data.optionIndex >= 0
+          && request.resource.data.optionIndex <= 20;
+        allow delete: if isPresenter(sessionId);
         allow update: if false;
       }
 
       match /teams/{teamId} {
         allow read: if signedIn();
-        allow write: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        allow write: if isPresenter(sessionId);
         match /powerups/{powerupId} {
           allow read: if signedIn();
-          // Purchases are created by team members; presenter resolves usage.
-          allow create: if signedIn();
-          allow update, delete: if signedIn()
-            && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+          // Purchases are created by members of that team only; type
+          // allow-listed, owner must be caller, fresh unused doc.
+          // Presenter may also seed for tests/recovery.
+          allow create: if isPresenter(sessionId)
+            && request.resource.data.ownerUid is string
+            && request.resource.data.type is string
+            && validPowerupType(request.resource.data.type)
+            && request.resource.data.isUsed == false;
+          allow create: if signedIn()
+            && request.resource.data.ownerUid == request.auth.uid
+            && request.resource.data.type is string
+            && validPowerupType(request.resource.data.type)
+            && request.resource.data.isUsed == false
+            && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == teamId;
+          allow update, delete: if isPresenter(sessionId);
         }
       }
 
       match /teamPrep/{prepId} {
         allow read: if signedIn();
-        // Leaders write their own team's prep row; presenter resets.
-        allow create, update: if signedIn();
-        allow delete: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        // Doc id must equal teamId field. Presenter or member of that team.
+        allow create, update: if isPresenter(sessionId)
+          && request.resource.data.teamId == prepId
+          && (!("targetTeamId" in request.resource.data)
+            || request.resource.data.targetTeamId == null
+            || request.resource.data.targetTeamId is string)
+          && (!("locked" in request.resource.data)
+            || request.resource.data.locked == null
+            || request.resource.data.locked is bool);
+        allow create, update: if signedIn()
+          && prepId == request.resource.data.teamId
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == prepId
+          && (!("targetTeamId" in request.resource.data)
+            || request.resource.data.targetTeamId == null
+            || request.resource.data.targetTeamId is string)
+          && (!("locked" in request.resource.data)
+            || request.resource.data.locked == null
+            || request.resource.data.locked is bool);
+        allow delete: if isPresenter(sessionId);
       }
 
       match /powerupSelections/{selId} {
         allow read: if signedIn();
-        allow create, update: if signedIn() && request.resource.data.pickerUid == request.auth.uid;
+        // Doc id == pickerUid == caller; teamId must match caller's team.
+        allow create, update: if signedIn()
+          && selId == request.auth.uid
+          && request.resource.data.pickerUid == request.auth.uid
+          && request.resource.data.teamId is string
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == request.resource.data.teamId
+          && request.resource.data.powerupType is string
+          && validPowerupType(request.resource.data.powerupType)
+          && (!("healingTargetTeamId" in request.resource.data)
+            || request.resource.data.healingTargetTeamId == null
+            || request.resource.data.healingTargetTeamId is string);
         allow delete: if signedIn()
           && (resource.data.pickerUid == request.auth.uid
-            || get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid);
+            || isPresenter(sessionId));
       }
 
       match /roundSummaries/{summaryId} {
         allow read: if signedIn();
-        allow write: if signedIn()
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        allow write: if isPresenter(sessionId);
       }
     }
 
     match /joinCodes/{code} {
       allow read: if signedIn();
-      allow create: if signedIn();
-      allow update, delete: if signedIn();
+      // Only the owning presenter may mint/rotate/delete a code.
+      // sessionId must be non-empty, presenterUid must equal caller,
+      // expiresAt must be a future timestamp.
+      allow create: if signedIn()
+        && request.resource.data.presenterUid == request.auth.uid
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 1
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time;
+      allow update: if signedIn()
+        && resource.data.presenterUid == request.auth.uid
+        && request.resource.data.presenterUid == request.auth.uid
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 1
+        && request.resource.data.expiresAt is timestamp;
+      allow delete: if signedIn()
+        && resource.data.presenterUid == request.auth.uid;
     }
   }
 }

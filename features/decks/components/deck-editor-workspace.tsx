@@ -10,6 +10,8 @@ import {
   useTransition,
 } from "react"
 
+import dynamic from "next/dynamic"
+
 import { replaceSlidesFromMarkdown } from "@/features/firestore/deck-mutations"
 import { useAuthUser } from "@/features/firestore/auth-provider"
 import { getFirebaseDb } from "@/features/firestore/firebase-app"
@@ -26,18 +28,15 @@ import {
 } from "@/features/decks/parse-slide-import"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 import { uploadSlideImage } from "@/features/decks/uploadthing-image-upload"
-import type { ImageUploadFn } from "@/features/decks/codemirror-image-paste"
-import { hasPendingImageUpload } from "@/features/decks/codemirror-image-paste"
+import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
+import { hasPendingImageUpload } from "@/features/decks/monaco-image-utils"
 import {
   deckSlidesToRevealModels,
   markdownMatchesSlides,
   parseMarkdownDocumentToSlides,
   slidesToMarkdownDocument,
 } from "@/features/decks/slide-markdown-document"
-import {
-  DeckMarkdownEditor,
-  type DeckEditorApi,
-} from "@/features/decks/components/deck-markdown-editor"
+import type { DeckEditorApi } from "@/features/decks/components/deck-markdown-editor"
 import { DeckSlideOutlinePanel } from "@/features/decks/components/deck-slide-outline-panel"
 import {
   DeckSyntaxHelpPanel,
@@ -48,6 +47,27 @@ import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 import { cn } from "@/design-system"
 
 const AUTOSAVE_MS = 600
+
+// Monaco pulls in a ~2MB client-only bundle; split it off the initial
+// chunk and skip SSR (it touches window on import).
+const DeckMarkdownEditor = dynamic(
+  () =>
+    import("@/features/decks/components/deck-markdown-editor").then(
+      (m) => m.DeckMarkdownEditor,
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        aria-label="Loading editor"
+        className="flex h-full min-h-50 items-center justify-center bg-[#f5f4f0] text-sm text-neutral-500"
+      >
+        Loading editor…
+      </div>
+    ),
+  },
+)
 
 function initialMarkdown(slides: DeckSlideView[]): string {
   if (slides.length === 0) return "# Slide\n\n"
