@@ -19,6 +19,27 @@ const fake = vi.hoisted(() => {
   let autoId = 0;
   let txChain: Promise<void> = Promise.resolve();
 
+  // Failure-injection + observability hooks for regression tests. Armed
+  // per-test; one-shot unless noted otherwise.
+  let failNextSetDoc = false;
+  let failNextDeleteDoc = false;
+  interface ReadHook {
+    match: (label: string) => boolean;
+    fn: () => void;
+  }
+  let readHooks: ReadHook[] = [];
+  const txGetPaths: string[] = [];
+
+  function fireReadHooks(label: string): void {
+    for (let i = readHooks.length - 1; i >= 0; i--) {
+      const h = readHooks[i]!;
+      if (h.match(label)) {
+        readHooks.splice(i, 1);
+        h.fn();
+      }
+    }
+  }
+
   const tick = () =>
     new Promise<void>((resolve) => {
       setTimeout(resolve, 0);
@@ -180,7 +201,9 @@ const fake = vi.hoisted(() => {
 
   async function getDoc(ref: DocRef): Promise<FakeDocSnap> {
     await tick();
-    return snapOf(ref, store.get(ref.path));
+    const snap = snapOf(ref, store.get(ref.path));
+    fireReadHooks(`getDoc:${ref.path}`);
+    return snap;
   }
 
   async function setDoc(
@@ -189,6 +212,10 @@ const fake = vi.hoisted(() => {
     opts?: { merge?: boolean },
   ): Promise<void> {
     await tick();
+    if (failNextSetDoc) {
+      failNextSetDoc = false;
+      throw new Error("injected setDoc failure");
+    }
     store.set(ref.path, applyWrite(store.get(ref.path), data, Boolean(opts?.merge)));
   }
 
@@ -201,6 +228,10 @@ const fake = vi.hoisted(() => {
 
   async function deleteDoc(ref: DocRef): Promise<void> {
     await tick();
+    if (failNextDeleteDoc) {
+      failNextDeleteDoc = false;
+      throw new Error("injected deleteDoc failure");
+    }
     store.delete(ref.path);
   }
 
@@ -223,7 +254,9 @@ const fake = vi.hoisted(() => {
     await tick();
     const colPath = target.__kind === "col" ? target.path : target.colPath;
     const filters = target.__kind === "query" ? target.filters : [];
-    return queryDocs(colPath, filters, (p) => store.get(p), store.keys());
+    const snap = queryDocs(colPath, filters, (p) => store.get(p), store.keys());
+    fireReadHooks(`getDocs:${colPath}`);
+    return snap;
   }
 
   function writeBatch(): {
@@ -294,6 +327,7 @@ const fake = vi.hoisted(() => {
           if (wrote) {
             throw new Error("Transaction reads must precede writes");
           }
+          txGetPaths.push(ref.path);
           return snapOf(ref, read(ref.path));
         },
         set: (ref: DocRef, data: DocData, opts?: { merge?: boolean }) => {
@@ -329,11 +363,25 @@ const fake = vi.hoisted(() => {
     store.clear();
     autoId = 0;
     txChain = Promise.resolve();
+    failNextSetDoc = false;
+    failNextDeleteDoc = false;
+    readHooks = [];
+    txGetPaths.length = 0;
   }
 
   return {
     store,
     reset,
+    txGetPaths,
+    armFailNextSetDoc: (): void => {
+      failNextSetDoc = true;
+    },
+    armFailNextDeleteDoc: (): void => {
+      failNextDeleteDoc = true;
+    },
+    afterReadOnce: (match: (label: string) => boolean, fn: () => void): void => {
+      readHooks.push({ match, fn });
+    },
     fns: {
       addDoc,
       arrayUnion,
@@ -421,6 +469,65 @@ async function seedTeam(teamId: string, fields: Row = {}): Promise<void> {
     bankedPlayPoints: 0,
     ...fields,
   });
+}
+
+async function seedBattleRound(): Promise<void> {
+  await seedSession({
+    gamePhase: "battle_royale",
+    battlePhase: "question_active",
+    battleQuestionKey: "q1",
+  });
+  await seedTeam("team_1");
+  await seedTeam("team_2");
+  await seedPlayer("u1", { teamId: "team_1" });
+  await seedPlayer("u2", { teamId: "team_1" });
+  await seedPlayer("u3", { teamId: "team_2" });
+  await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+    questionKey: "q1",
+    status: "open",
+  });
+  await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u1"), {
+    uid: "u1",
+    questionKey: "q1",
+    optionIndex: 0,
+  });
+  await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u2"), {
+    uid: "u2",
+    questionKey: "q1",
+    optionIndex: 0,
+  });
+  await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u3"), {
+    uid: "u3",
+    questionKey: "q1",
+    optionIndex: 1,
+  });
+  await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_1"), {
+    teamId: "team_1",
+    targetTeamId: "team_2",
+  });
+  await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_2"), {
+    teamId: "team_2",
+    targetTeamId: "team_1",
+  });
+}
+
+// Lenient accessors for additive success fields introduced by the atomicity
+// fixes: they compile against both pre-fix shapes (field absent) and post-fix
+// shapes, so the regression tests below fail on behavior, not on types.
+function warningsOf(r: unknown): string[] {
+  if (typeof r === "object" && r !== null && "warnings" in r) {
+    const w = (r as { warnings?: unknown }).warnings;
+    return Array.isArray(w) ? (w as string[]) : [];
+  }
+  return [];
+}
+
+function awardedOf(r: unknown): number | undefined {
+  if (typeof r === "object" && r !== null && "awardedCount" in r) {
+    const n = (r as { awardedCount?: unknown }).awardedCount;
+    return typeof n === "number" ? n : undefined;
+  }
+  return undefined;
 }
 
 async function playerRow(uid: string): Promise<Row | undefined> {
@@ -584,46 +691,6 @@ describe("transactional live-session mutations", () => {
     await expect(openStates()).resolves.toHaveLength(1);
   });
 
-  async function seedBattleRound(): Promise<void> {
-    await seedSession({
-      gamePhase: "battle_royale",
-      battlePhase: "question_active",
-      battleQuestionKey: "q1",
-    });
-    await seedTeam("team_1");
-    await seedTeam("team_2");
-    await seedPlayer("u1", { teamId: "team_1" });
-    await seedPlayer("u2", { teamId: "team_1" });
-    await seedPlayer("u3", { teamId: "team_2" });
-    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
-      questionKey: "q1",
-      status: "open",
-    });
-    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u1"), {
-      uid: "u1",
-      questionKey: "q1",
-      optionIndex: 0,
-    });
-    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u2"), {
-      uid: "u2",
-      questionKey: "q1",
-      optionIndex: 0,
-    });
-    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_u3"), {
-      uid: "u3",
-      questionKey: "q1",
-      optionIndex: 1,
-    });
-    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_1"), {
-      teamId: "team_1",
-      targetTeamId: "team_2",
-    });
-    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_2"), {
-      teamId: "team_2",
-      targetTeamId: "team_1",
-    });
-  }
-
   test("double-stop race: single award, single resolve, single damage", async () => {
     await seedBattleRound();
 
@@ -683,5 +750,197 @@ describe("transactional live-session mutations", () => {
     const oks = [ra.ok, rb.ok].filter(Boolean);
     expect(oks).toHaveLength(1);
     await expect(playerRow("u")).resolves.toMatchObject({ playPoints: 10 });
+  });
+});
+
+describe("Phase 1.2 atomicity-gap regressions", () => {
+  test("gap 1: re-vote replacement failure never leaves zero votes", async () => {
+    await seedSession();
+    await seedPlayer("u");
+    await upsertPollVote(db, SID, "u", { pollKey: "p1", optionIndex: 0, optionCount: 3 });
+
+    // Crash-window probe: fail the replacement write. An atomic delete+set
+    // inside one tx keeps exactly one vote; the old split (tx delete, then a
+    // top-level setDoc) committed the delete and lost the vote.
+    fake.armFailNextSetDoc();
+    const r = await upsertPollVote(db, SID, "u", {
+      pollKey: "p1",
+      optionIndex: 1,
+      optionCount: 3,
+    });
+
+    expect(r.ok).toBe(true);
+    const votes = await votesFor("u", "p1");
+    expect(votes).toHaveLength(1);
+    expect(votes[0]?.["optionIndex"]).toBe(1);
+    await expect(playerRow("u")).resolves.toMatchObject({ playPoints: 10 });
+  });
+
+  test("gap 2: legacy-dupe cleanup failure surfaces as warnings, vote still counts", async () => {
+    await seedSession();
+    await seedPlayer("u");
+    await upsertPollVote(db, SID, "u", { pollKey: "p1", optionIndex: 0, optionCount: 3 });
+    // Legacy pre-transaction random-ID duplicate of the canonical vote.
+    await setDoc(doc(db, "liveSessions", SID, "pollVotes", "legacy_dupe_1"), {
+      uid: "u",
+      pollKey: "p1",
+      optionIndex: 0,
+    });
+
+    fake.armFailNextDeleteDoc();
+    const r = await upsertPollVote(db, SID, "u", {
+      pollKey: "p1",
+      optionIndex: 1,
+      optionCount: 3,
+    });
+
+    expect(r.ok).toBe(true);
+    // Typed best-effort: the failure is reported, never bare-swallowed, and
+    // the vote itself still counted.
+    expect(warningsOf(r)).toHaveLength(1);
+    const votes = await votesFor("u", "p1");
+    expect(votes.map((v) => v["optionIndex"]).sort()).toEqual([0, 1]);
+  });
+
+  test("gap 2 (lock): legacy dupes converge to the canonical vote when cleanup succeeds", async () => {
+    await seedSession();
+    await seedPlayer("u");
+    await upsertPollVote(db, SID, "u", { pollKey: "p1", optionIndex: 0, optionCount: 3 });
+    await setDoc(doc(db, "liveSessions", SID, "pollVotes", "legacy_dupe_1"), {
+      uid: "u",
+      pollKey: "p1",
+      optionIndex: 0,
+    });
+
+    const r = await upsertPollVote(db, SID, "u", {
+      pollKey: "p1",
+      optionIndex: 1,
+      optionCount: 3,
+    });
+
+    expect(r.ok).toBe(true);
+    expect(warningsOf(r)).toEqual([]);
+    const votes = await votesFor("u", "p1");
+    expect(votes).toHaveLength(1);
+    expect(votes[0]?.["optionIndex"]).toBe(1);
+  });
+
+  test("gap 3: resolveBattleRound recomputes damage from fresh in-tx reads", async () => {
+    await seedBattleRound();
+    // A concurrent presenter edit lands after the pre-tx snapshot but before
+    // the tx's fresh reads: team_2 drops 10 -> 5. Fresh math must yield 4; a
+    // stale snapshot would blind-write 9 and clobber the edit.
+    fake.afterReadOnce(
+      (label) => label === `getDocs:liveSessions/${SID}/teams`,
+      () => {
+        fake.store.set(`liveSessions/${SID}/teams/team_2`, {
+          ...(fake.store.get(`liveSessions/${SID}/teams/team_2`) as Row),
+          hp: 5,
+        });
+      },
+    );
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+
+    expect(r.ok).toBe(true);
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 4 });
+    const summaries = await summariesFor("q1");
+    expect(summaries).toHaveLength(1);
+    const entries = summaries[0]?.["entries"] as Row[];
+    expect(entries.find((e) => e["targetTeamId"] === "team_2")).toMatchObject({
+      targetHpBefore: 5,
+      targetHpAfter: 4,
+    });
+  });
+
+  test("gap 4: stale-round resolve is rejected without writing", async () => {
+    await seedBattleRound();
+    // q2 has started since: the live round is question_active/q2, so
+    // resolving q1 now is a stale retry and must not flip the session back.
+    fake.store.set(`liveSessions/${SID}`, {
+      ...(fake.store.get(`liveSessions/${SID}`) as Row),
+      battlePhase: "question_active",
+      battleQuestionKey: "q2",
+    });
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error).toMatch(/stale-round/);
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 10 });
+    await expect(summariesFor("q1")).resolves.toHaveLength(0);
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({
+      battlePhase: "question_active",
+      battleQuestionKey: "q2",
+    });
+  });
+
+  test("gap 5: stopQuestion awards a correct answer that lands between query and commit", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await seedPlayer("u2");
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+    // u2's correct answer commits after stop's pre-tx query snapshot but
+    // before the tx's fresh re-read of the known deterministic ref, so fresh
+    // math must still award it.
+    fake.afterReadOnce(
+      (label) => label === `getDocs:liveSessions/${SID}/questionSubmissions`,
+      () => {
+        fake.store.set(`liveSessions/${SID}/questionSubmissions/sub_u2__q1`, {
+          uid: "u2",
+          questionKey: "q1",
+          optionIndex: 0,
+        });
+      },
+    );
+
+    const r = await stopQuestion(db, SID, PRESENTER, "q1", 0);
+
+    expect(r.ok).toBe(true);
+    expect(awardedOf(r)).toBe(2);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+    await expect(playerRow("u2")).resolves.toMatchObject({ playPoints: 20 });
+  });
+
+  test("gap 6: join enforces the limit on fresh in-tx reads including the joiner ref", async () => {
+    await seedSession();
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    await seedPlayer("a");
+    await seedPlayer("b");
+    await seedPlayer("c", { teamId: "team_1" });
+    await seedPlayer("d", { teamId: "team_2" });
+    // Unknown newcomer lands after the pre-tx snapshot. Doc-only tx.get
+    // cannot enumerate unknown uids (documented residual phantom window), but
+    // the tx must still enforce the limit on fresh reads of every known ref,
+    // always including the joiner's own doc ref.
+    fake.afterReadOnce(
+      (label) => label === `getDocs:liveSessions/${SID}/players`,
+      () => {
+        fake.store.set(`liveSessions/${SID}/players/sneaky`, {
+          uid: "sneaky",
+          name: "sneaky",
+          playPoints: 0,
+          teamId: "team_1",
+        });
+      },
+    );
+
+    const r = await joinTeam(db, SID, "a", "team_1");
+
+    expect(r.ok).toBe(true);
+    expect(fake.txGetPaths).toContain(`liveSessions/${SID}/players/a`);
+    await expect(teamMembers("team_1")).resolves.toEqual(
+      expect.arrayContaining(["c", "a", "sneaky"]),
+    );
   });
 });

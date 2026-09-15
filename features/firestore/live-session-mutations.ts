@@ -14,6 +14,7 @@ import {
   updateDoc,
   where,
   writeBatch,
+  type DocumentReference,
   type Firestore,
 } from "firebase/firestore"
 
@@ -259,6 +260,24 @@ function readOpenQuestionKey(data: Record<string, unknown> | undefined): string 
   return typeof v === "string" && v.length > 0 ? v : null
 }
 
+// Dedupe for confirmed power-up rows: non-stackable types apply once per
+// team (first row wins); stackable types apply per row. Pure over the given
+// snapshots so pre-tx ref discovery and the authoritative in-tx recompute
+// share one rule.
+function dedupePowerupRows(rows: PowerupSelectionDoc[]): PowerupSelectionDoc[] {
+  const seenNonStackable = new Set<string>()
+  const out: PowerupSelectionDoc[] = []
+  for (const s of rows) {
+    if (!STACKABLE_POWERUP_TYPES.has(s.powerupType)) {
+      const key = `${s.teamId}:${s.powerupType}`
+      if (seenNonStackable.has(key)) continue
+      seenNonStackable.add(key)
+    }
+    out.push(s)
+  }
+  return out
+}
+
 // ---------------------------------------------------------------------------
 // Session lifecycle
 // ---------------------------------------------------------------------------
@@ -433,17 +452,23 @@ export async function upsertPollVote(
   sessionId: string,
   uid: string,
   args: { pollKey: string; optionIndex: number; optionCount: number },
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true; warnings?: string[] } | { ok: false; error: string }> {
   const v = validatePollVote(args)
   if (!v.ok) return v
   // Deterministic ID: concurrent votes for the same uid+pollKey contend on
   // one document, so the loser retries and overwrites instead of duplicating.
-  // pollVotes rules forbid updates, so overwrite is delete (in tx) + create.
+  // pollVotes rules forbid updates, so a re-vote is tx.delete + tx.set on the
+  // SAME document committed inside ONE transaction. Never split the replace
+  // across a tx delete plus a top-level setDoc: a crash between them would
+  // leave zero votes.
   const voteRef = doc(pollVotesRef(db, sessionId), pollVoteDocId(uid, args.pollKey))
-  let cleared = false
   try {
-    const outcome = await runTransaction(db, async (tx): Promise<{ cleared: boolean }> => {
+    await runTransaction(db, async (tx) => {
+      // All reads before any write: transactions reject reads after writes.
       const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      const voteSnap = await tx.get(voteRef)
+      const playerRef = playerDocRef(db, sessionId, uid)
+      const playerSnap = await tx.get(playerRef)
       if (!sessionSnap.exists()) throw new Error("Session not found.")
       const session = mapLiveSessionDoc(sessionSnap.id, (sessionSnap.data() as Record<string, unknown>) ?? {})
       if (session.presenterUid === uid) {
@@ -452,45 +477,33 @@ export async function upsertPollVote(
       if (session.closedPollKeys.includes(args.pollKey)) {
         throw new Error("This poll is closed.")
       }
-      if ((await tx.get(voteRef)).exists()) {
-        tx.delete(voteRef)
-        return { cleared: true }
-      }
-      // Read the player before any write: transactions require all reads
-      // to precede writes.
-      const playerRef = playerDocRef(db, sessionId, uid)
-      const playerSnap = await tx.get(playerRef)
-      tx.set(voteRef, {
+      const vote = {
         uid,
         pollKey: args.pollKey,
         optionIndex: args.optionIndex,
         createdAt: serverTimestamp(),
-      })
+      }
+      if (voteSnap.exists()) {
+        // Re-vote: replace atomically, no extra award.
+        tx.delete(voteRef)
+        tx.set(voteRef, vote)
+        return
+      }
+      tx.set(voteRef, vote)
       if (playerSnap.exists()) {
         const points = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>).playPoints
         tx.update(playerRef, { playPoints: points + 10 })
       }
-      return { cleared: false }
     })
-    cleared = outcome.cleared
   } catch (e) {
     return txError(e, "Could not record your vote.")
   }
-  if (cleared) {
-    try {
-      await setDoc(voteRef, {
-        uid,
-        pollKey: args.pollKey,
-        optionIndex: args.optionIndex,
-        createdAt: serverTimestamp(),
-      })
-    } catch (e) {
-      return txError(e, "Vote cleared but replacement failed. Please vote again.")
-    }
-  }
+  // Hygiene for pre-transaction random-ID duplicates: the canonical vote is
+  // already committed above, so extra rows can only be legacy leftovers.
+  // Best-effort only — failures are returned as typed warnings, never thrown
+  // and never silently swallowed. The vote itself counted either way.
+  const warnings: string[] = []
   try {
-    // Hygiene for pre-transaction random-ID duplicates: the canonical vote is
-    // already committed above, so extra rows can only be legacy leftovers.
     const dupes = await getDocs(
       query(
         pollVotesRef(db, sessionId),
@@ -499,12 +512,21 @@ export async function upsertPollVote(
       ),
     )
     for (const d of dupes.docs) {
-      if (d.id !== voteRef.id) await deleteDoc(d.ref)
+      if (d.id === voteRef.id) continue
+      try {
+        await deleteDoc(d.ref)
+      } catch (e: unknown) {
+        warnings.push(
+          `Could not remove duplicate vote ${d.id}: ${e instanceof Error ? e.message : String(e)}`,
+        )
+      }
     }
-  } catch {
-    // Best-effort only; converges on the next vote. The vote itself counted.
+  } catch (e: unknown) {
+    warnings.push(
+      `Duplicate-vote cleanup skipped: ${e instanceof Error ? e.message : String(e)}`,
+    )
   }
-  return { ok: true }
+  return warnings.length > 0 ? { ok: true, warnings } : { ok: true }
 }
 
 // ---------------------------------------------------------------------------
@@ -584,34 +606,60 @@ export async function stopQuestion(
   actorUid: string,
   questionKey: string,
   correctOptionIndex?: number,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<{ ok: true; awardedCount: number } | { ok: false; error: string }> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return r
-  // Read-only input for the transaction; staleness here only risks missing a
-  // last-millisecond answer, same as before. Awards apply inside the tx.
-  const subsSnap =
-    correctOptionIndex != null
-      ? await getDocs(
-          query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
-        )
-      : null
-  const correctUids =
-    subsSnap == null || correctOptionIndex == null
-      ? []
-      : subsSnap.docs
-          .map((d) => mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>))
-          .filter((s) => s.optionIndex === correctOptionIndex)
-          .map((s) => s.uid)
+  // Candidate submission refs for the award: deterministic ids for every
+  // known player plus every observed doc ref (legacy random ids), deduped by
+  // id. The tx re-reads them ALL fresh and awards only from those fresh
+  // snapshots, so a correct answer that commits after this pre-tx query but
+  // before the tx's reads is still awarded. Residual window (documented):
+  // submissions that commit after the tx's fresh read — e.g. legacy random-id
+  // docs from players unknown pre-tx — cannot be enumerated with doc-only
+  // tx.get and are not awarded; the returned awardedCount lets callers see
+  // exactly how many players were paid.
+  const subRefsById = new Map<string, DocumentReference>()
+  if (correctOptionIndex != null) {
+    const [playersSnap, subsSnap] = await Promise.all([
+      getDocs(playersRef(db, sessionId)),
+      getDocs(
+        query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
+      ),
+    ])
+    for (const p of playersSnap.docs) {
+      const id = submissionDocId(p.id, questionKey)
+      subRefsById.set(id, doc(questionSubmissionsRef(db, sessionId), id))
+    }
+    for (const d of subsSnap.docs) {
+      if (!subRefsById.has(d.id)) subRefsById.set(d.id, d.ref)
+    }
+  }
+  const subRefs = [...subRefsById.values()]
+  let awardedCount = 0
   try {
-    await runTransaction(db, async (tx) => {
+    awardedCount = await runTransaction(db, async (tx): Promise<number> => {
       const stateRef = questionStateDocRef(db, sessionId, questionKey)
       const stateSnap = await tx.get(stateRef)
       if (!stateSnap.exists()) {
         throw new Error("This question has not been started yet.")
       }
       const current = (stateSnap.data() as Record<string, unknown>).status
-      if (current === "revealed") return
+      // Idempotent early return: an already-revealed question pays nobody
+      // twice; the second stop reports zero new awards.
+      if (current === "revealed") return 0
       const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      // Fresh award set: only submissions that exist with the correct option
+      // in these in-tx snapshots are paid. Reads still precede all writes.
+      const subSnaps = await Promise.all(subRefs.map((ref) => tx.get(ref)))
+      const correctUids = [
+        ...new Set(
+          subSnaps
+            .filter((s) => s.exists())
+            .map((s) => mapQuestionSubmissionDoc(s.id, s.data() as Record<string, unknown>))
+            .filter((s) => s.optionIndex === correctOptionIndex)
+            .map((s) => s.uid),
+        ),
+      ]
       const playerSnaps = await Promise.all(
         correctUids.map((uid) => tx.get(playerDocRef(db, sessionId, uid))),
       )
@@ -622,11 +670,14 @@ export async function stopQuestion(
           tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
         }
       }
+      let awarded = 0
       for (const pSnap of playerSnaps) {
         if (!pSnap.exists()) continue
         const points = mapPlayerDoc(pSnap.id, pSnap.data() as Record<string, unknown>).playPoints
         tx.update(playerDocRef(db, sessionId, pSnap.id), { playPoints: points + 20 })
+        awarded++
       }
+      return awarded
     })
   } catch (e) {
     return txError(e, "Could not stop the question.")
@@ -638,7 +689,7 @@ export async function stopQuestion(
       if (!rr.ok) return rr
     }
   }
-  return { ok: true }
+  return { ok: true, awardedCount }
 }
 
 export async function submitQuestionAnswer(
@@ -831,11 +882,26 @@ export async function joinTeam(
       // Freshness anchor: any concurrent session write aborts and retries us.
       const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
       if (!sessionSnap.exists()) throw new Error("Session not found.")
-      // Re-read every known player + team inside the tx. A concurrent joiner
-      // writes a document in this read set, so the loser aborts, retries, and
-      // observes the updated count instead of overfilling.
+      // Always include the joiner's own doc ref (known id) alongside the
+      // pre-read set, deduped: the limit is enforced on fresh reads of every
+      // known member. Doc-only tx.get cannot enumerate player docs created
+      // after the pre-tx snapshot (unknown uids), so a brand-new newcomer
+      // landing mid-flight is invisible here and can push a team one over the
+      // limit — residual risk, documented. No session-level counter or team
+      // memberCount exists in types.ts/refs.ts, and firestore.rules forbid
+      // audience writes to session/team docs, so no exact counter is
+      // available without a rules change (locked, out of scope). Concurrent
+      // joins by known players still contend on docs in this read set, so the
+      // loser aborts, retries, and observes the updated count.
+      const readRefsById = new Map<string, DocumentReference>()
+      for (const p of players) {
+        readRefsById.set(p.uid, playerDocRef(db, sessionId, p.uid))
+      }
+      if (!readRefsById.has(uid)) {
+        readRefsById.set(uid, playerDocRef(db, sessionId, uid))
+      }
       const playerSnaps = await Promise.all(
-        players.map((p) => tx.get(playerDocRef(db, sessionId, p.uid))),
+        [...readRefsById.values()].map((ref) => tx.get(ref)),
       )
       const teamSnaps = await Promise.all(
         teamsSnap.docs.map((d) => tx.get(teamDocRef(db, sessionId, d.id))),
@@ -1211,6 +1277,11 @@ export async function resolveBattleRound(
   questionKey: string,
   correctOptionIndex: number,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  // Pre-tx: read-only input + ref discovery. Transactions cannot run queries
+  // (document reads only), so every document the tx must observe gets an
+  // already-known ref here; the tx re-reads them all fresh and ALL damage
+  // math is recomputed from those fresh snapshots — never from the data
+  // below, which may be stale by commit time.
   const [teamsSnap, playersSnap, subsSnap, prepSnap, selSnap] = await Promise.all([
     getDocs(teamsRef(db, sessionId)),
     getDocs(playersRef(db, sessionId)),
@@ -1218,122 +1289,63 @@ export async function resolveBattleRound(
     getDocs(teamPrepRef(db, sessionId)),
     getDocs(powerupSelectionsRef(db, sessionId)),
   ])
-  const teams = teamsSnap.docs.map((d) => ({ ref: d.ref, ...mapTeamDoc(d.id, d.data() as Record<string, unknown>) }))
-  const players = playersSnap.docs.map((d) => mapPlayerDoc(d.id, d.data() as Record<string, unknown>))
-  const subs = subsSnap.docs.map((d) => mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>))
-  const prep = prepSnap.docs.map((d) => mapTeamPrepDoc(d.id, d.data() as Record<string, unknown>))
-  const selections = selSnap.docs.map((d) => mapPowerupSelectionDoc(d.id, d.data() as Record<string, unknown>))
 
-  const targets: Record<string, string> = {}
-  for (const row of prep) {
-    if (row.targetTeamId) targets[row.teamId] = row.targetTeamId
-  }
+  const teamRefs = teamsSnap.docs.map((d) => d.ref)
+  const teamIds = teamsSnap.docs.map((d) => d.id)
+  const playerUids = playersSnap.docs.map((d) => d.id)
+  const playerRefs = playerUids.map((uid) => playerDocRef(db, sessionId, uid))
 
-  const subByUid = new Map<string, QuestionSubmissionDoc>()
-  for (const s of subs) {
-    if (!subByUid.has(s.uid)) subByUid.set(s.uid, s)
+  // Candidate submission refs: deterministic ids for every known player
+  // (catches answers that commit after this snapshot) plus every observed doc
+  // ref (covers legacy random ids). Deduped by id; all re-read fresh in tx.
+  const subRefsById = new Map<string, DocumentReference>()
+  for (const uid of playerUids) {
+    const id = submissionDocId(uid, questionKey)
+    subRefsById.set(id, doc(questionSubmissionsRef(db, sessionId), id))
   }
+  for (const d of subsSnap.docs) {
+    if (!subRefsById.has(d.id)) subRefsById.set(d.id, d.ref)
+  }
+  const subRefs = [...subRefsById.values()]
 
-  const pass = new Map<string, boolean>()
-  const perfect = new Map<string, boolean>()
-  const pct = new Map<string, number>()
-  for (const t of teams) {
-    if (t.hp <= 0) {
-      pass.set(t.teamId, false)
-      perfect.set(t.teamId, false)
-      continue
-    }
-    const members = players.filter((p) => p.teamId === t.teamId)
-    if (members.length === 0) {
-      pass.set(t.teamId, false)
-      perfect.set(t.teamId, false)
-      continue
-    }
-    let correct = 0
-    for (const m of members) {
-      const s = subByUid.get(m.uid)
-      if (s && s.optionIndex === correctOptionIndex) correct++
-    }
-    const ratio = correct / members.length
-    pass.set(t.teamId, ratio > 0.85)
-    perfect.set(t.teamId, ratio === 1)
-    pct.set(t.teamId, Math.round(ratio * 100))
+  // Prep doc ids equal team ids; selection ids equal picker uids. Include the
+  // deterministic refs (mid-flight rows become visible in tx) plus observed
+  // refs (legacy shape), deduped by id.
+  const prepRefsById = new Map<string, DocumentReference>()
+  for (const teamId of teamIds) {
+    prepRefsById.set(teamId, teamPrepDocRef(db, sessionId, teamId))
   }
+  for (const d of prepSnap.docs) {
+    if (!prepRefsById.has(d.id)) prepRefsById.set(d.id, d.ref)
+  }
+  const prepRefs = [...prepRefsById.values()]
 
-  const confirmed = selections.filter((s) => s.status === "confirmed")
-  const seenNonStackable = new Set<string>()
-  const rows: PowerupSelectionDoc[] = []
-  for (const s of confirmed) {
-    if (!STACKABLE_POWERUP_TYPES.has(s.powerupType)) {
-      const key = `${s.teamId}:${s.powerupType}`
-      if (seenNonStackable.has(key)) continue
-      seenNonStackable.add(key)
-    }
-    rows.push(s)
+  const selRefsById = new Map<string, DocumentReference>()
+  for (const uid of playerUids) {
+    selRefsById.set(uid, powerupSelectionDocRef(db, sessionId, uid))
   }
+  for (const d of selSnap.docs) {
+    if (!selRefsById.has(d.id)) selRefsById.set(d.id, d.ref)
+  }
+  const selRefs = [...selRefsById.values()]
 
-  const multFor = (teamId: string): number => {
-    let m = 1
-    const isPerfect = perfect.get(teamId) ?? false
-    for (const r of rows) {
-      if (r.teamId !== teamId) continue
-      if (r.powerupType === "double_damage") m = Math.max(m, 2)
-      if (r.powerupType === "critical_hit" && isPerfect) m = Math.max(m, 3)
-    }
-    return m
-  }
-  const shieldsFor = (teamId: string): number =>
-    rows.filter((r) => r.teamId === teamId && r.powerupType === "shield").length
-  const hasDeflect = (teamId: string): boolean =>
-    rows.some((r) => r.teamId === teamId && r.powerupType === "deflect")
-
-  const attackDamage = new Map<string, number>()
-  for (const t of teams) {
-    if (t.hp <= 0) continue
-    if (!pass.get(t.teamId)) continue
-    if (!targets[t.teamId]) continue
-    attackDamage.set(t.teamId, multFor(t.teamId))
-  }
-
-  const rawIncoming = new Map<string, number>()
-  for (const [attackerId, dmg] of attackDamage) {
-    const tid = targets[attackerId]
-    if (!tid) continue
-    rawIncoming.set(tid, (rawIncoming.get(tid) ?? 0) + dmg)
-  }
-
-  const hpBefore = new Map(teams.map((t) => [t.teamId, t.hp]))
-  const hpAfter = new Map(hpBefore)
-  const deflectBack = new Map<string, number>()
-
-  for (const [targetId, rawTotal] of rawIncoming) {
-    const incoming = Math.max(0, rawTotal - shieldsFor(targetId))
-    if (hasDeflect(targetId) && rawTotal > 0) {
-      for (const [attackerId, dmg] of attackDamage) {
-        if (targets[attackerId] !== targetId) continue
-        const share = Math.round((dmg / rawTotal) * incoming)
-        deflectBack.set(attackerId, (deflectBack.get(attackerId) ?? 0) + share)
-      }
-    } else {
-      hpAfter.set(targetId, Math.max(0, (hpAfter.get(targetId) ?? 0) - incoming))
-    }
-  }
-  for (const [attackerId, back] of deflectBack) {
-    hpAfter.set(attackerId, Math.max(0, (hpAfter.get(attackerId) ?? 0) - back))
-  }
-  for (const r of rows) {
-    if (r.powerupType === "medkit") hpAfter.set(r.teamId, (hpAfter.get(r.teamId) ?? 0) + 2)
-    if (r.powerupType === "step_up") hpAfter.set(r.teamId, (hpAfter.get(r.teamId) ?? 0) + 1)
-    if (r.powerupType === "healing_potion" && r.healingTargetTeamId) {
-      hpAfter.set(r.healingTargetTeamId, (hpAfter.get(r.healingTargetTeamId) ?? 0) + 1)
-    }
-  }
-
-  const teamById = new Map(teams.map((t) => [t.teamId, t]))
-  // Resolve powerup doc refs outside the tx (transactions cannot run
-  // queries); existence/re-use is rechecked inside before marking used.
-  const markRefs: Array<(typeof teamsSnap.docs)[number]["ref"]> = []
-  for (const r of rows) {
+  // Powerup docs live in per-team subcollections under random ids, so their
+  // refs can only be discovered by query (outside the tx). Discovery uses the
+  // pre-tx selections, but AUTHORITY stays with the fresh in-tx recompute: a
+  // candidate is marked used only if it still matches a freshly-confirmed row
+  // and still reads isUsed === false inside the tx.
+  const preRows = dedupePowerupRows(
+    selSnap.docs
+      .map((d) => mapPowerupSelectionDoc(d.id, d.data() as Record<string, unknown>))
+      .filter((s) => s.status === "confirmed"),
+  )
+  const powerupCandidates: Array<{
+    ref: DocumentReference
+    teamId: string
+    pickerUid: string
+    powerupType: string
+  }> = []
+  for (const r of preRows) {
     const powerupsSnap = await getDocs(
       query(
         teamPowerupsRef(db, sessionId, r.teamId),
@@ -1343,37 +1355,37 @@ export async function resolveBattleRound(
       ),
     )
     const first = powerupsSnap.docs[0]
-    if (first) markRefs.push(first.ref)
+    if (first) {
+      powerupCandidates.push({
+        ref: first.ref,
+        teamId: r.teamId,
+        pickerUid: r.pickerUid,
+        powerupType: r.powerupType,
+      })
+    }
   }
 
-  const entries = teams
-    .filter((t) => (hpBefore.get(t.teamId) ?? 0) > 0)
-    .map((t) => {
-      const targetId = targets[t.teamId] ?? ""
-      const targetTeam = targetId ? teamById.get(targetId) : undefined
-      return {
-        attackerTeamId: t.teamId,
-        targetTeamId: targetId,
-        attackerName: t.name,
-        targetName: targetTeam?.name ?? (targetId ? "Unknown" : "—"),
-        wasCorrect: pass.get(t.teamId) ?? false,
-        attackerCorrectPercentage: pct.get(t.teamId) ?? 0,
-        damage: pass.get(t.teamId) && targetId ? (attackDamage.get(t.teamId) ?? 0) : 0,
-        targetHpBefore: targetId ? (hpBefore.get(targetId) ?? 0) : 0,
-        targetHpAfter: targetId ? (hpAfter.get(targetId) ?? 0) : 0,
-        targetDowned: targetId ? (hpAfter.get(targetId) ?? 0) === 0 : false,
-      }
-    })
-  const summaryRef = doc(collection(db, `liveSessions/${sessionId}/roundSummaries`))
-  const summaryData = { questionKey, entries, createdAt: serverTimestamp() }
+  const summaryRef = doc(roundSummariesRef(db, sessionId))
   try {
     await runTransaction(db, async (tx) => {
       // All reads first: transactions reject reads issued after writes.
       const sessionRef = liveSessionRef(db, sessionId)
-      const [sessionSnap, teamSnaps, powerSnaps] = await Promise.all([
+      const [
+        sessionSnap,
+        teamSnaps,
+        freshPlayerSnaps,
+        freshSubSnaps,
+        freshPrepSnaps,
+        freshSelSnaps,
+        powerSnaps,
+      ] = await Promise.all([
         tx.get(sessionRef),
-        Promise.all(teams.map((t) => tx.get(t.ref))),
-        Promise.all(markRefs.map((ref) => tx.get(ref))),
+        Promise.all(teamRefs.map((ref) => tx.get(ref))),
+        Promise.all(playerRefs.map((ref) => tx.get(ref))),
+        Promise.all(subRefs.map((ref) => tx.get(ref))),
+        Promise.all(prepRefs.map((ref) => tx.get(ref))),
+        Promise.all(selRefs.map((ref) => tx.get(ref))),
+        Promise.all(powerupCandidates.map((c) => tx.get(c.ref))),
       ])
       if (!sessionSnap.exists()) throw new Error("Session not found.")
       const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
@@ -1385,10 +1397,156 @@ export async function resolveBattleRound(
       ) {
         return
       }
-      for (let i = 0; i < teams.length; i++) {
-        const t = teams[i]!
-        const tSnap = teamSnaps[i]!
-        if (!tSnap.exists()) continue
+      // Expected-state precondition: only the currently-active round may
+      // resolve to results. A stale retry for q1 after q2 started must not
+      // flip the session back to q1 results, so it fails typed with no write.
+      if (
+        sessionData["battlePhase"] !== "question_active" ||
+        sessionData["battleQuestionKey"] !== questionKey
+      ) {
+        throw new Error(`stale-round: expected question_active/${questionKey}.`)
+      }
+
+      // ---- Recompute EVERYTHING from the fresh snapshots above. No value
+      // derived from the pre-tx queries is used for a write below. ----
+      const freshTeams: Array<{ ref: DocumentReference } & TeamDoc> = []
+      teamSnaps.forEach((s, i) => {
+        if (s.exists()) {
+          freshTeams.push({
+            ref: teamRefs[i]!,
+            ...mapTeamDoc(s.id, s.data() as Record<string, unknown>),
+          })
+        }
+      })
+      const freshPlayers = freshPlayerSnaps
+        .filter((s) => s.exists())
+        .map((s) => mapPlayerDoc(s.id, s.data() as Record<string, unknown>))
+      const freshSubs = freshSubSnaps
+        .filter((s) => s.exists())
+        .map((s) => mapQuestionSubmissionDoc(s.id, s.data() as Record<string, unknown>))
+      const freshPrep = freshPrepSnaps
+        .filter((s) => s.exists())
+        .map((s) => mapTeamPrepDoc(s.id, s.data() as Record<string, unknown>))
+      const freshSelections = freshSelSnaps
+        .filter((s) => s.exists())
+        .map((s) => mapPowerupSelectionDoc(s.id, s.data() as Record<string, unknown>))
+
+      const targets: Record<string, string> = {}
+      for (const row of freshPrep) {
+        if (row.targetTeamId) targets[row.teamId] = row.targetTeamId
+      }
+
+      const subByUid = new Map<string, QuestionSubmissionDoc>()
+      for (const s of freshSubs) {
+        if (!subByUid.has(s.uid)) subByUid.set(s.uid, s)
+      }
+
+      const pass = new Map<string, boolean>()
+      const perfect = new Map<string, boolean>()
+      const pct = new Map<string, number>()
+      for (const t of freshTeams) {
+        if (t.hp <= 0) {
+          pass.set(t.teamId, false)
+          perfect.set(t.teamId, false)
+          continue
+        }
+        const members = freshPlayers.filter((p) => p.teamId === t.teamId)
+        if (members.length === 0) {
+          pass.set(t.teamId, false)
+          perfect.set(t.teamId, false)
+          continue
+        }
+        let correct = 0
+        for (const m of members) {
+          const s = subByUid.get(m.uid)
+          if (s && s.optionIndex === correctOptionIndex) correct++
+        }
+        const ratio = correct / members.length
+        pass.set(t.teamId, ratio > 0.85)
+        perfect.set(t.teamId, ratio === 1)
+        pct.set(t.teamId, Math.round(ratio * 100))
+      }
+
+      const rows = dedupePowerupRows(freshSelections.filter((s) => s.status === "confirmed"))
+
+      const multFor = (teamId: string): number => {
+        let m = 1
+        const isPerfect = perfect.get(teamId) ?? false
+        for (const r of rows) {
+          if (r.teamId !== teamId) continue
+          if (r.powerupType === "double_damage") m = Math.max(m, 2)
+          if (r.powerupType === "critical_hit" && isPerfect) m = Math.max(m, 3)
+        }
+        return m
+      }
+      const shieldsFor = (teamId: string): number =>
+        rows.filter((r) => r.teamId === teamId && r.powerupType === "shield").length
+      const hasDeflect = (teamId: string): boolean =>
+        rows.some((r) => r.teamId === teamId && r.powerupType === "deflect")
+
+      const attackDamage = new Map<string, number>()
+      for (const t of freshTeams) {
+        if (t.hp <= 0) continue
+        if (!pass.get(t.teamId)) continue
+        if (!targets[t.teamId]) continue
+        attackDamage.set(t.teamId, multFor(t.teamId))
+      }
+
+      const rawIncoming = new Map<string, number>()
+      for (const [attackerId, dmg] of attackDamage) {
+        const tid = targets[attackerId]
+        if (!tid) continue
+        rawIncoming.set(tid, (rawIncoming.get(tid) ?? 0) + dmg)
+      }
+
+      const hpBefore = new Map(freshTeams.map((t) => [t.teamId, t.hp]))
+      const hpAfter = new Map(hpBefore)
+      const deflectBack = new Map<string, number>()
+
+      for (const [targetId, rawTotal] of rawIncoming) {
+        const incoming = Math.max(0, rawTotal - shieldsFor(targetId))
+        if (hasDeflect(targetId) && rawTotal > 0) {
+          for (const [attackerId, dmg] of attackDamage) {
+            if (targets[attackerId] !== targetId) continue
+            const share = Math.round((dmg / rawTotal) * incoming)
+            deflectBack.set(attackerId, (deflectBack.get(attackerId) ?? 0) + share)
+          }
+        } else {
+          hpAfter.set(targetId, Math.max(0, (hpAfter.get(targetId) ?? 0) - incoming))
+        }
+      }
+      for (const [attackerId, back] of deflectBack) {
+        hpAfter.set(attackerId, Math.max(0, (hpAfter.get(attackerId) ?? 0) - back))
+      }
+      for (const r of rows) {
+        if (r.powerupType === "medkit") hpAfter.set(r.teamId, (hpAfter.get(r.teamId) ?? 0) + 2)
+        if (r.powerupType === "step_up") hpAfter.set(r.teamId, (hpAfter.get(r.teamId) ?? 0) + 1)
+        if (r.powerupType === "healing_potion" && r.healingTargetTeamId) {
+          hpAfter.set(r.healingTargetTeamId, (hpAfter.get(r.healingTargetTeamId) ?? 0) + 1)
+        }
+      }
+
+      const teamById = new Map(freshTeams.map((t) => [t.teamId, t]))
+      const entries = freshTeams
+        .filter((t) => (hpBefore.get(t.teamId) ?? 0) > 0)
+        .map((t) => {
+          const targetId = targets[t.teamId] ?? ""
+          const targetTeam = targetId ? teamById.get(targetId) : undefined
+          return {
+            attackerTeamId: t.teamId,
+            targetTeamId: targetId,
+            attackerName: t.name,
+            targetName: targetTeam?.name ?? (targetId ? "Unknown" : "—"),
+            wasCorrect: pass.get(t.teamId) ?? false,
+            attackerCorrectPercentage: pct.get(t.teamId) ?? 0,
+            damage: pass.get(t.teamId) && targetId ? (attackDamage.get(t.teamId) ?? 0) : 0,
+            targetHpBefore: targetId ? (hpBefore.get(targetId) ?? 0) : 0,
+            targetHpAfter: targetId ? (hpAfter.get(targetId) ?? 0) : 0,
+            targetDowned: targetId ? (hpAfter.get(targetId) ?? 0) === 0 : false,
+          }
+        })
+
+      for (const t of freshTeams) {
         const after = hpAfter.get(t.teamId) ?? t.hp
         if (after !== t.hp) {
           tx.update(t.ref, { hp: after, status: after === 0 ? "downed" : "active" })
@@ -1396,20 +1554,32 @@ export async function resolveBattleRound(
           tx.update(t.ref, { status: "downed" })
         }
       }
-      for (let i = 0; i < markRefs.length; i++) {
-        const pSnap = powerSnaps[i]!
-        if (!pSnap.exists()) continue
-        if ((pSnap.data() as Record<string, unknown>).isUsed === true) continue
-        tx.update(markRefs[i]!, { isUsed: true })
+      // Mark powerups used only when the candidate still backs a freshly
+      // confirmed row and still reads unused: never a blind write from the
+      // pre-tx discovery. A fresh row with no discovered candidate (selection
+      // confirmed after discovery) still deals damage above, but has no known
+      // doc to mark — residual of doc-only transactions.
+      const consumed = new Set<number>()
+      for (const r of rows) {
+        const idx = powerupCandidates.findIndex(
+          (c, i) =>
+            !consumed.has(i) &&
+            c.teamId === r.teamId &&
+            c.pickerUid === r.pickerUid &&
+            c.powerupType === r.powerupType &&
+            powerSnaps[i]!.exists() &&
+            (powerSnaps[i]!.data() as Record<string, unknown>).isUsed !== true,
+        )
+        if (idx >= 0) {
+          consumed.add(idx)
+          tx.update(powerupCandidates[idx]!.ref, { isUsed: true })
+        }
       }
       tx.update(sessionRef, { battlePhase: "results", battleQuestionKey: questionKey })
-      tx.set(summaryRef, summaryData)
+      tx.set(summaryRef, { questionKey, entries, createdAt: serverTimestamp() })
     })
   } catch (e) {
     return txError(e, "Could not resolve the battle round.")
   }
   return { ok: true }
-
-  void questionStatesRef
-  void roundSummariesRef
 }
