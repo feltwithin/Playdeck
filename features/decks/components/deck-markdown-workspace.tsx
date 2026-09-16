@@ -6,8 +6,9 @@ import Link from "next/link"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 import { EditableDeckTitle } from "@/features/decks/components/editable-deck-title"
 import { DeckEditorWorkspace } from "@/features/decks/components/deck-editor-workspace"
+import { PresentMenu } from "@/features/presenter-view/present-menu"
 import { buttonVariants, cn } from "@/design-system"
-import { ChevronLeft, Play } from "lucide-react"
+import { ChevronLeft } from "lucide-react"
 
 type Props = {
   deckId: string
@@ -71,26 +72,12 @@ export function DeckMarkdownWorkspace({
           </div>
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
-          {presentDisabled ? (
-            <button
-              type="button"
-              disabled
-              title={presentDisabledTitle}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-900/80 px-3 py-1.5 text-[13px] font-medium text-white opacity-50"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span className="hidden sm:inline">Present</span>
-            </button>
-          ) : (
-            <Link
-              href={presentHref}
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-neutral-700"
-              title="Present"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span className="hidden sm:inline">Present</span>
-            </Link>
-          )}
+          <PresentMenu
+            deckId={deckId}
+            presentHref={presentHref}
+            disabled={presentDisabled}
+            disabledTitle={presentDisabledTitle}
+          />
         </div>
       </header>
 
