@@ -480,3 +480,145 @@ export function computeRevealSummary(args: {
       : null
   return { correctPct, correctCount, myPct }
 }
+
+// ---------------------------------------------------------------------------
+// Task D presenter pacing: deadline extension + per-team participation
+// ---------------------------------------------------------------------------
+
+/** Default +10s bump for extendQuestionDeadline. */
+export const QUESTION_EXTEND_DEFAULT_SEC = 10
+
+/**
+ * Pure deadline-extension math: bump deadlineMs by extraSec, clamped so the
+ * total open time never exceeds MAX_QUESTION_DURATION_SEC from openedAtMs
+ * (same bounds as validateQuestionDuration). Returns clamped:true when the
+ * cap trimmed the request, and an error when already at the max or when the
+ * stored timestamps are missing/invalid. Pure — safe for vitest.
+ */
+export function computeExtendedDeadline(args: {
+  openedAtMs: number | null | undefined
+  deadlineMs: number | null | undefined
+  extraSec?: number
+}):
+  | { ok: true; deadlineMs: number; clamped: boolean }
+  | { ok: false; error: string } {
+  const extraSec = args.extraSec ?? QUESTION_EXTEND_DEFAULT_SEC
+  if (!Number.isInteger(extraSec) || extraSec <= 0 || extraSec > MAX_QUESTION_DURATION_SEC) {
+    return { ok: false, error: `Extension must be 1-${MAX_QUESTION_DURATION_SEC}s.` }
+  }
+  const { openedAtMs, deadlineMs } = args
+  if (
+    typeof openedAtMs !== "number" ||
+    Number.isNaN(openedAtMs) ||
+    typeof deadlineMs !== "number" ||
+    Number.isNaN(deadlineMs)
+  ) {
+    return { ok: false, error: "This question has no deadline yet." }
+  }
+  const maxDeadlineMs = openedAtMs + MAX_QUESTION_DURATION_SEC * 1000
+  const desired = deadlineMs + extraSec * 1000
+  const next = Math.min(desired, maxDeadlineMs)
+  if (next <= deadlineMs) {
+    return { ok: false, error: "This question is already at the maximum duration." }
+  }
+  return { ok: true, deadlineMs: next, clamped: next < desired }
+}
+
+export type TeamAnswerProgressRow = {
+  teamId: string
+  teamName: string
+  answered: number
+  total: number
+  missed: { uid: string; name: string }[]
+}
+
+const UNASSIGNED_TEAM_ID = "__unassigned"
+
+/**
+ * Task D dashboard counts: per-team answered/total for one question, derived
+ * from the live players roster grouped by team plus the submissions for the
+ * key (no new collection). missed lists the unsubmitted members by name for
+ * the collapsible missed-vote list. Players without a team (or on an unknown
+ * team id) group under a trailing "No team" row. Pure — safe for vitest.
+ */
+export function computeTeamAnswerProgress(args: {
+  teams: Pick<TeamDoc, "teamId" | "name">[] | undefined | null
+  players: Pick<PlayerDoc, "uid" | "name" | "teamId">[] | undefined | null
+  submissions:
+    | Pick<QuestionSubmissionDoc, "uid" | "questionKey">[]
+    | undefined
+    | null
+  questionKey: string
+}): TeamAnswerProgressRow[] {
+  const { teams, players, submissions, questionKey } = args
+  if (!questionKey) return []
+  const answeredUids = new Set<string>()
+  if (submissions) {
+    for (const s of submissions) {
+      if (s.questionKey === questionKey && s.uid) answeredUids.add(s.uid)
+    }
+  }
+  const teamNameById = new Map<string, string>()
+  if (teams) {
+    for (const t of teams) {
+      if (t.teamId && !teamNameById.has(t.teamId)) {
+        teamNameById.set(t.teamId, t.name || t.teamId)
+      }
+    }
+  }
+  const membersByTeam = new Map<string, Pick<PlayerDoc, "uid" | "name" | "teamId">[]>()
+  const knownTeam = (teamId: string | undefined): teamId is string =>
+    typeof teamId === "string" && teamId.length > 0 && teamNameById.has(teamId)
+  if (players) {
+    for (const p of players) {
+      if (!p.uid) continue
+      const key = knownTeam(p.teamId) ? p.teamId : UNASSIGNED_TEAM_ID
+      const list = membersByTeam.get(key)
+      if (list) list.push(p)
+      else membersByTeam.set(key, [p])
+    }
+  }
+  const byName = (
+    a: Pick<PlayerDoc, "uid" | "name">,
+    b: Pick<PlayerDoc, "uid" | "name">,
+  ): number => (a.name || a.uid).localeCompare(b.name || b.uid) || a.uid.localeCompare(b.uid)
+  const rows: TeamAnswerProgressRow[] = []
+  for (const teamId of [...teamNameById.keys()].sort()) {
+    const members = (membersByTeam.get(teamId) ?? []).slice().sort(byName)
+    const missed = members
+      .filter((m) => !answeredUids.has(m.uid))
+      .map((m) => ({ uid: m.uid, name: m.name || "Player" }))
+    rows.push({
+      teamId,
+      teamName: teamNameById.get(teamId) ?? teamId,
+      answered: members.length - missed.length,
+      total: members.length,
+      missed,
+    })
+  }
+  const unassigned = (membersByTeam.get(UNASSIGNED_TEAM_ID) ?? []).slice().sort(byName)
+  if (unassigned.length > 0) {
+    rows.push({
+      teamId: UNASSIGNED_TEAM_ID,
+      teamName: "No team",
+      answered: unassigned.filter((m) => answeredUids.has(m.uid)).length,
+      total: unassigned.length,
+      missed: unassigned
+        .filter((m) => !answeredUids.has(m.uid))
+        .map((m) => ({ uid: m.uid, name: m.name || "Player" })),
+    })
+  }
+  return rows
+}
+
+/** Flattened missed-vote list (unsubmitted names) across all progress rows. */
+export function missedVotersForQuestion(
+  rows: TeamAnswerProgressRow[] | undefined | null,
+): { uid: string; name: string; teamName: string }[] {
+  if (!rows) return []
+  const out: { uid: string; name: string; teamName: string }[] = []
+  for (const row of rows) {
+    for (const m of row.missed) out.push({ ...m, teamName: row.teamName })
+  }
+  return out
+}

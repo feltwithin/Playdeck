@@ -17,12 +17,14 @@ import {
   closePoll,
   endLiveSession,
   expireQuestion,
+  extendQuestionDeadline,
   goBackBattlePhase,
   kickPlayer,
   leaveBattleRoyaleAfterPodium,
   openTeamJoining,
   replaceImportedLiveSlideSource,
   resetBattleTargetSelection,
+  restartQuestion,
   setLobbyVisible,
   setSessionJoinCode,
   showBattleLog,
@@ -678,6 +680,45 @@ export function useLiveControls({
     [db, user, liveSessionId]
   )
 
+  const handleExtendQuestion = useCallback(
+    async (questionKey: string, extraSec = 10) => {
+      if (!db || !user || !liveSessionId) return
+      const result = await extendQuestionDeadline(
+        db,
+        liveSessionId,
+        user.uid,
+        questionKey,
+        extraSec
+      )
+      if (!result.ok) {
+        toast.error("Could not extend time", { description: result.error })
+      } else if (result.clamped) {
+        toast.info("Extended to the 120s maximum")
+      }
+    },
+    [db, user, liveSessionId]
+  )
+
+  const handleRestartQuestion = useCallback(
+    async (questionKey: string) => {
+      if (!db || !user || !liveSessionId) return
+      const result = await restartQuestion(
+        db,
+        liveSessionId,
+        user.uid,
+        questionKey
+      )
+      if (!result.ok) {
+        toast.error("Could not restart question", {
+          description: result.error,
+        })
+      } else {
+        toast.success("Question restarted — answers cleared")
+      }
+    },
+    [db, user, liveSessionId]
+  )
+
   const handleSetLobbyVisible = useCallback(
     async (visible: boolean) => {
       if (!db || !user || !liveSessionId) return
@@ -919,6 +960,8 @@ export function useLiveControls({
     handleStartQuestion,
     handleStopQuestion,
     handleExpireQuestion,
+    handleExtendQuestion,
+    handleRestartQuestion,
     handleSetLobbyVisible,
     handleKickPlayer,
     handleStartTeamFormation,

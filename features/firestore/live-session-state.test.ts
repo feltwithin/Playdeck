@@ -3,7 +3,9 @@ import { describe, expect, test } from "vitest"
 import {
   aggregatePollCounts,
   aggregateQuestionCounts,
+  computeExtendedDeadline,
   computeRevealSummary,
+  computeTeamAnswerProgress,
   computeTeamPointsLeaderboard,
   countQuestionAnswers,
   DEFAULT_QUESTION_DURATION_SEC,
@@ -13,6 +15,7 @@ import {
   hasAnotherOpenQuestion,
   isPollClosed,
   isQuestionExpired,
+  missedVotersForQuestion,
   myPollVote,
   myQuestionAnswer,
   questionStatus,
@@ -148,5 +151,89 @@ describe("firestore live-session pure state", () => {
     expect(
       computeRevealSummary({ counts: [0, 0], answeredCount: 0, correctOptionIndex: 0, myAnswer: null }).myPct,
     ).toBeNull()
+  })
+
+  test("Task D: extended deadline bumps by extraSec with default +10s", () => {
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000, extraSec: 10 }),
+    ).toEqual({ ok: true, deadlineMs: 37_000, clamped: false })
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000 }),
+    ).toEqual({ ok: true, deadlineMs: 37_000, clamped: false })
+  })
+
+  test("Task D: extended deadline clamps at the 120s max from openedAt", () => {
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 115_000, extraSec: 10 }),
+    ).toEqual({ ok: true, deadlineMs: 120_000, clamped: true })
+    // Already at the max: no room left, so it errors instead of no-op writing.
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 120_000, extraSec: 10 }).ok,
+    ).toBe(false)
+  })
+
+  test("Task D: extended deadline rejects bad input", () => {
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: null, extraSec: 10 }).ok,
+    ).toBe(false)
+    expect(
+      computeExtendedDeadline({ openedAtMs: null, deadlineMs: 27_000, extraSec: 10 }).ok,
+    ).toBe(false)
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000, extraSec: 0 }).ok,
+    ).toBe(false)
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000, extraSec: 121 }).ok,
+    ).toBe(false)
+    expect(
+      computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000, extraSec: 2.5 }).ok,
+    ).toBe(false)
+  })
+
+  test("Task D: team answer progress groups submissions per team", () => {
+    const teams = [
+      { teamId: "team_1", name: "Red" },
+      { teamId: "team_2", name: "Blue" },
+    ]
+    const players = [
+      { uid: "a", name: "Ann", teamId: "team_1" },
+      { uid: "b", name: "Bo", teamId: "team_1" },
+      { uid: "c", name: "Cy", teamId: "team_2" },
+      { uid: "d", name: "Dee", teamId: undefined },
+      { uid: "e", name: "Eli", teamId: "team_gone" },
+    ]
+    const submissions = [
+      { uid: "a", questionKey: "q1" },
+      { uid: "c", questionKey: "q1" },
+      { uid: "b", questionKey: "other" },
+    ]
+    const rows = computeTeamAnswerProgress({
+      teams,
+      players,
+      submissions,
+      questionKey: "q1",
+    })
+    expect(rows.map((r) => r.teamId)).toEqual(["team_1", "team_2", "__unassigned"])
+    expect(rows[0]).toMatchObject({
+      teamName: "Red",
+      answered: 1,
+      total: 2,
+      missed: [{ uid: "b", name: "Bo" }],
+    })
+    expect(rows[1]).toMatchObject({ teamName: "Blue", answered: 1, total: 1, missed: [] })
+    // Unteamed + unknown-team players group under "No team".
+    expect(rows[2]).toMatchObject({ teamName: "No team", answered: 0, total: 2 })
+    expect(rows[2]?.missed.map((m) => m.uid)).toEqual(["d", "e"])
+    // Flattened missed-vote list carries team names for the collapsible list.
+    expect(missedVotersForQuestion(rows).map((m) => m.uid)).toEqual(["b", "d", "e"])
+    expect(missedVotersForQuestion(rows)[0]).toMatchObject({ teamName: "Red" })
+    expect(missedVotersForQuestion(null)).toEqual([])
+    // Empty key or no teams: nothing to show.
+    expect(
+      computeTeamAnswerProgress({ teams, players, submissions, questionKey: "" }),
+    ).toEqual([])
+    expect(
+      computeTeamAnswerProgress({ teams: [], players: [], submissions: [], questionKey: "q1" }),
+    ).toEqual([])
   })
 })

@@ -51,6 +51,7 @@ import {
   PresenterHeaderCountdown,
   usePresenterOpenQuestion,
 } from "@/features/slides/presenter-question-hud"
+import { QuestionParticipationPanel } from "@/features/slides/question-participation-panel"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
 import {
@@ -67,7 +68,9 @@ import {
   Minimize2,
   NotebookPen,
   Play,
+  Plus,
   Radio,
+  RotateCcw,
   Square,
   Star,
   Timer,
@@ -144,6 +147,10 @@ export type DeckLiveControls = {
   ) => void | Promise<void>
   onStopQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
   onExpireQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
+  /** Task D: bump the open question's deadline by extraSec (default 10s). */
+  onExtendQuestion?: (questionKey: string, extraSec?: number) => void | Promise<void>
+  /** Task D: reopen the question with a fresh window; clears its answers. */
+  onRestartQuestion?: (questionKey: string) => void | Promise<void>
   onStartTeamFormation?: (numTeams: number) => void | Promise<void>
   onAssignTeamLeader?: (teamId: string, accountId: string | undefined) => void | Promise<void>
   onOpenTeamJoining?: () => void | Promise<void>
@@ -338,6 +345,8 @@ function QuestionHeaderControls({
   onStart,
   onStop,
   onExpire,
+  onExtend,
+  onRestart,
   disabled,
   disabledTitle,
 }: {
@@ -348,6 +357,8 @@ function QuestionHeaderControls({
   onStart?: (opts?: { durationSec?: number; correctOptionIndex?: number }) => void
   onStop?: () => void
   onExpire?: () => void
+  onExtend?: () => void
+  onRestart?: () => void
   disabled?: boolean
   disabledTitle?: string
 }) {
@@ -468,7 +479,7 @@ function QuestionHeaderControls({
   }
 
   if (state === "open") {
-    if (!onStop) return null
+    if (!onStop && !onExtend && !onRestart) return null
     return (
       <>
         <span
@@ -480,23 +491,61 @@ function QuestionHeaderControls({
           <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
           {secondsLeft != null ? `${secondsLeft}s` : "Open"}
         </span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-          disabled={disabled || activePending !== null}
-          aria-busy={activePending === "stop" || undefined}
-          title={disabled ? disabledTitle : undefined}
-          onClick={() => track("stop", () => onStop())}
-        >
-          {activePending === "stop" ? (
-            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Square className="mr-1.5 h-3.5 w-3.5" />
-          )}
-          {activePending === "stop" ? "Ending…" : "End & Reveal"}
-        </Button>
+        {onExtend ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            disabled={disabled || activePending !== null}
+            title={disabled ? disabledTitle : "Add 10 seconds to this question"}
+            onClick={() => void onExtend()}
+          >
+            <Plus className="mr-1 h-3.5 w-3.5" />
+            +10s
+          </Button>
+        ) : null}
+        {onStop ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            disabled={disabled || activePending !== null}
+            aria-busy={activePending === "stop" || undefined}
+            title={disabled ? disabledTitle : undefined}
+            onClick={() => track("stop", () => onStop())}
+          >
+            {activePending === "stop" ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Square className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            {activePending === "stop" ? "Ending…" : "End & Reveal"}
+          </Button>
+        ) : null}
+        {onRestart ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            disabled={disabled || activePending !== null}
+            title={disabled ? disabledTitle : "Restart this question (clears current answers)"}
+            onClick={() => {
+              if (
+                window.confirm(
+                  "Restart this question? Current answers will be cleared.",
+                )
+              ) {
+                void onRestart()
+              }
+            }}
+          >
+            <RotateCcw className="mr-1 h-3.5 w-3.5" />
+            Restart
+          </Button>
+        ) : null}
       </>
     )
   }
@@ -1187,6 +1236,23 @@ export function DeckRevealPresenter({
                               )
                           : undefined
                       }
+                      onExtend={
+                        live.onExtendQuestion
+                          ? () =>
+                              void live.onExtendQuestion?.(
+                                activeQuestionForHeader.questionKey,
+                                10,
+                              )
+                          : undefined
+                      }
+                      onRestart={
+                        live.onRestartQuestion
+                          ? () =>
+                              void live.onRestartQuestion?.(
+                                activeQuestionForHeader.questionKey,
+                              )
+                          : undefined
+                      }
                       disabled={headerControlsDisabled}
                       disabledTitle={headerControlsDisabledTitle}
                     />
@@ -1224,6 +1290,51 @@ export function DeckRevealPresenter({
                       ) : null}
                       {headerOpenDeadlineMs != null && headerOpenState === "open" ? (
                         <PresenterHeaderCountdown deadlineMs={headerOpenDeadlineMs} />
+                      ) : null}
+                      {headerOpenQuestionKey && headerOpenState === "open" ? (
+                        <>
+                          {live.onExtendQuestion ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                              title="Add 10 seconds to the open question"
+                              onClick={() =>
+                                void live.onExtendQuestion?.(
+                                  headerOpenQuestionKey,
+                                  10,
+                                )
+                              }
+                            >
+                              <Plus className="mr-1 h-3.5 w-3.5" />
+                              +10s
+                            </Button>
+                          ) : null}
+                          {live.onRestartQuestion ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                              title="Restart the open question (clears current answers)"
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    "Restart this question? Current answers will be cleared.",
+                                  )
+                                ) {
+                                  void live.onRestartQuestion?.(
+                                    headerOpenQuestionKey,
+                                  )
+                                }
+                              }}
+                            >
+                              <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                              Restart
+                            </Button>
+                          ) : null}
+                        </>
                       ) : null}
                     </span>
                   ) : null}
@@ -1670,6 +1781,15 @@ export function DeckRevealPresenter({
                               isBattleRoyale ? "Show Battle Log" : "Next question"
                             }
                             />
+                            {!resultsVisible && state === "open" ? (
+                              <QuestionParticipationPanel
+                                teams={bundle.teams}
+                                players={bundle.players}
+                                submissions={bundle.questionSubmissions}
+                                questionKey={question.questionKey}
+                                className="mt-4"
+                              />
+                            ) : null}
                           </div>
                         )
                       })()
@@ -2124,12 +2244,20 @@ export function DeckRevealPresenter({
             ) : null}
 
             {showPointsBoard && live?.isActive && live.liveSession ? (
-              <div className="absolute top-4 right-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] md:block">
+              <div className="absolute top-4 right-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] flex-col gap-3 md:flex">
                 <TeamLeaderboard
                   teams={live.liveSession.teams}
                   players={live.liveSession.players}
                   variant="presenter"
                 />
+                {headerOpenQuestionKey && headerOpenState === "open" ? (
+                  <QuestionParticipationPanel
+                    teams={live.liveSession.teams}
+                    players={live.liveSession.players}
+                    submissions={live.liveSession.questionSubmissions}
+                    questionKey={headerOpenQuestionKey}
+                  />
+                ) : null}
               </div>
             ) : null}
 

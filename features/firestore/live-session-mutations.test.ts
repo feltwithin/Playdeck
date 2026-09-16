@@ -421,11 +421,13 @@ import {
   assignRandomBattleTargets,
   closeExpiredQuestion,
   expireQuestion,
+  extendQuestionDeadline,
   fulfillPowerupRequest,
   goBackBattlePhase,
   joinTeam,
   requestPowerup,
   resolveBattleRound,
+  restartQuestion,
   startQuestion,
   stopQuestion,
   submitQuestionAnswer,
@@ -434,6 +436,7 @@ import {
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   query,
   setDoc,
@@ -1352,6 +1355,199 @@ describe("Task B battle pacing & fairness", () => {
     await seedSession({ gamePhase: "battle_royale", battlePhase: "results" });
     const nothing = await goBackBattlePhase(db, SID, PRESENTER);
     expect(nothing.ok).toBe(false);
+  });
+});
+
+describe("Task D presenter pacing controls", () => {
+  async function questionRow(key: string): Promise<Row | undefined> {
+    return fake.store.get(`liveSessions/${SID}/questionStates/${key}`);
+  }
+
+  async function subsFor(questionKey: string): Promise<Row[]> {
+    const snap = await getDocs(
+      query(
+        collection(db, "liveSessions", SID, "questionSubmissions"),
+        where("questionKey", "==", questionKey),
+      ),
+    );
+    return snap.docs.map((d) => d.data() as Row);
+  }
+
+  test("extend bumps an open deadline by +10s, preserving openedAt", async () => {
+    await seedSession();
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 30 });
+    const before = await questionRow("q1");
+    const oldDeadline = before?.["deadlineMs"] as number;
+
+    const r = await extendQuestionDeadline(db, SID, PRESENTER, "q1");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.deadlineMs).toBe(oldDeadline + 10_000);
+    expect(r.clamped).toBe(false);
+    await expect(questionRow("q1")).resolves.toMatchObject({
+      status: "open",
+      openedAtMs: before?.["openedAtMs"],
+      deadlineMs: oldDeadline + 10_000,
+    });
+  });
+
+  test("extend clamps at the 120s max and errors when already maxed", async () => {
+    await seedSession();
+    const openedAtMs = Date.now() - 115_000;
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+      openedAtMs,
+      deadlineMs: openedAtMs + 115_000,
+      durationSec: 30,
+    });
+
+    const r = await extendQuestionDeadline(db, SID, PRESENTER, "q1", 10);
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.deadlineMs).toBe(openedAtMs + 120_000);
+    expect(r.clamped).toBe(true);
+
+    const again = await extendQuestionDeadline(db, SID, PRESENTER, "q1", 10);
+    expect(again.ok).toBe(false);
+  });
+
+  test("extend rejects non-presenter, missing, and non-open questions", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 30 });
+
+    await expect(extendQuestionDeadline(db, SID, "u1", "q1")).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(
+      extendQuestionDeadline(db, SID, PRESENTER, "never-started"),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(
+      extendQuestionDeadline(db, SID, PRESENTER, "q1", 0),
+    ).resolves.toMatchObject({ ok: false });
+
+    await stopQuestion(db, SID, PRESENTER, "q1", 0);
+    await expect(extendQuestionDeadline(db, SID, PRESENTER, "q1")).resolves.toMatchObject({
+      ok: false,
+    });
+  });
+
+  test("restart clears submissions and reopens an open question", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await seedPlayer("u2");
+    const openedAtMs = Date.now() - 20_000;
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+      openedAtMs,
+      deadlineMs: openedAtMs + 30_000,
+      durationSec: 30,
+      correctOptionIndex: 1,
+      awardsSettled: false,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u2__q1"), {
+      uid: "u2",
+      questionKey: "q1",
+      optionIndex: 1,
+    });
+
+    const r = await restartQuestion(db, SID, PRESENTER, "q1");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.clearedSubmissions).toBe(2);
+    const row = await questionRow("q1");
+    expect(row).toMatchObject({ status: "open", correctOptionIndex: 1, awardsSettled: false });
+    expect(row?.["openedAtMs"] as number).toBeGreaterThan(openedAtMs);
+    expect((row?.["deadlineMs"] as number) - (row?.["openedAtMs"] as number)).toBe(30_000);
+    await expect(subsFor("q1")).resolves.toHaveLength(0);
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({ openQuestionKey: "q1" });
+    // Deterministic ids are reusable: the same players can answer again.
+    const resubmit = await submitQuestionAnswer(db, SID, "u1", {
+      questionKey: "q1",
+      optionIndex: 1,
+      optionCount: 3,
+    });
+    expect(resubmit.ok).toBe(true);
+    await expect(subsFor("q1")).resolves.toHaveLength(1);
+  });
+
+  test("restart reopens a revealed question via delete+create (rules forbid revealed->open)", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "revealed",
+      openedAtMs: Date.now() - 60_000,
+      deadlineMs: Date.now() - 30_000,
+      durationSec: 30,
+      correctOptionIndex: 0,
+      awardsSettled: true,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionResults", "q1"), {
+      questionKey: "q1",
+      counts: [1],
+      answeredCount: 1,
+      correctOptionIndex: 0,
+    });
+
+    const r = await restartQuestion(db, SID, PRESENTER, "q1");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.clearedSubmissions).toBe(1);
+    // Answer lock preserved, awards reset, stale aggregate gone.
+    await expect(questionRow("q1")).resolves.toMatchObject({
+      status: "open",
+      correctOptionIndex: 0,
+      awardsSettled: false,
+    });
+    await expect(subsFor("q1")).resolves.toHaveLength(0);
+    await expect(
+      getDoc(doc(db, "liveSessions", SID, "questionResults", "q1")).then((s) => s.exists()),
+    ).resolves.toBe(false);
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({ openQuestionKey: "q1" });
+  });
+
+  test("restart is presenter-only and guards another open question", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 30 });
+
+    await expect(restartQuestion(db, SID, "u1", "q1")).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(
+      restartQuestion(db, SID, PRESENTER, "never-started"),
+    ).resolves.toMatchObject({ ok: false });
+
+    // q1 open + q2 revealed: restarting q2 must not orphan q1.
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q2"), {
+      questionKey: "q2",
+      status: "revealed",
+      openedAtMs: Date.now() - 60_000,
+      deadlineMs: Date.now() - 30_000,
+      durationSec: 30,
+      awardsSettled: true,
+    });
+    await expect(restartQuestion(db, SID, PRESENTER, "q2")).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(questionRow("q1")).resolves.toMatchObject({ status: "open" });
   });
 });
 

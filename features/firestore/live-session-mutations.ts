@@ -41,11 +41,14 @@ import {
 } from "@/features/firestore/refs"
 import {
   clampTeamCount,
+  computeExtendedDeadline,
   DEFAULT_QUESTION_DURATION_SEC,
   desiredTeamIds,
   hasAnotherOpenQuestion,
   isPowerupTypeTakenByTeammate,
+  MAX_QUESTION_DURATION_SEC,
   powerupCost,
+  QUESTION_EXTEND_DEFAULT_SEC,
   STACKABLE_POWERUP_TYPES,
   teamJoinLimit,
   validatePollVote,
@@ -1157,6 +1160,289 @@ export async function closeExpiredQuestion(
   } catch (e) {
     return txError(e, "Could not close the expired question.")
   }
+}
+
+// ---------------------------------------------------------------------------
+// Task D presenter pacing: extend deadline + restart question.
+//
+// Both are presenter-only (requirePresenter, and every write below is
+// additionally presenter-gated by firestore.rules so a forged client fails
+// closed). No timer break: deadlineMs stays server-authoritative — the
+// countdown hooks derive from it, so a bump just moves the shared deadline.
+// No schema change: only existing questionStates/session/submission fields.
+// ---------------------------------------------------------------------------
+
+/**
+ * Bump an open question's deadlineMs by extraSec (default +10s), clamped so
+ * the total open time never exceeds MAX_QUESTION_DURATION_SEC from
+ * openedAtMs. Status-only timer move: awards, submissions, and session state
+ * are untouched, so the live countdown simply gains time.
+ */
+export async function extendQuestionDeadline(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+  questionKey: string,
+  extraSec: number = QUESTION_EXTEND_DEFAULT_SEC,
+): Promise<
+  | { ok: true; deadlineMs: number; clamped: boolean }
+  | { ok: false; error: string }
+> {
+  if (!questionKey) return { ok: false, error: "Missing question." }
+  if (
+    !Number.isInteger(extraSec) ||
+    extraSec <= 0 ||
+    extraSec > MAX_QUESTION_DURATION_SEC
+  ) {
+    return { ok: false, error: `Extension must be 1-${MAX_QUESTION_DURATION_SEC}s.` }
+  }
+  try {
+    const claimed = await runTransaction(
+      db,
+      async (tx): Promise<{ deadlineMs: number; clamped: boolean }> => {
+        const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+        if (!sessionSnap.exists()) throw new Error("Session not found.")
+        const session = mapLiveSessionDoc(
+          sessionSnap.id,
+          (sessionSnap.data() as Record<string, unknown>) ?? {},
+        )
+        if (session.presenterUid !== actorUid) {
+          throw new Error("Only the presenter can do that.")
+        }
+        const stateRef = questionStateDocRef(db, sessionId, questionKey)
+        const stateSnap = await tx.get(stateRef)
+        if (!stateSnap.exists()) {
+          throw new Error("This question has not been started yet.")
+        }
+        const data = (stateSnap.data() as Record<string, unknown>) ?? {}
+        if (data["status"] !== "open") {
+          throw new Error("Only an open question can be extended.")
+        }
+        const computed = computeExtendedDeadline({
+          openedAtMs:
+            typeof data["openedAtMs"] === "number"
+              ? (data["openedAtMs"] as number)
+              : null,
+          deadlineMs:
+            typeof data["deadlineMs"] === "number"
+              ? (data["deadlineMs"] as number)
+              : null,
+          extraSec,
+        })
+        if (!computed.ok) throw new Error(computed.error)
+        // Narrow write: only deadlineMs moves, so the rules'
+        // correct-option lock and awardsSettled monotonicity are untouched.
+        tx.update(stateRef, {
+          deadlineMs: computed.deadlineMs,
+          updatedAt: serverTimestamp(),
+        })
+        return { deadlineMs: computed.deadlineMs, clamped: computed.clamped }
+      },
+    )
+    return { ok: true, deadlineMs: claimed.deadlineMs, clamped: claimed.clamped }
+  } catch (e) {
+    return txError(e, "Could not extend the question.")
+  }
+}
+
+/**
+ * Reopen a question with a fresh openedAt/deadline window and clear its
+ * previous answers so the deterministic sub ids
+ * (sub_<uid>__<key>) are reusable — otherwise re-submit would fail with
+ * "already answered". Stale reveal aggregates for the key (questionResults
+ * + roundSummaries) are cleared too so the next reveal publishes fresh.
+ *
+ * Rules shape the write path: questionSubmissions/questionResults/
+ * roundSummaries all grant presenter delete, but questionStates forbids
+ * revealed->open updates and awardsSettled true->false flips. So an open,
+ * unsettled question resets atomically in one transaction, while a
+ * revealed (or settled) question is replaced via presenter delete +
+ * presenter create — both allowed — followed by the session re-point.
+ * A retry after a partial replace heals itself: the question is then open
+ * and unsettled, so it takes the transactional path (which re-sets the
+ * session pointer).
+ */
+export async function restartQuestion(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+  questionKey: string,
+  opts?: { durationSec?: number; correctOptionIndex?: number },
+): Promise<
+  | { ok: true; deadlineMs: number; clearedSubmissions: number }
+  | { ok: false; error: string }
+> {
+  if (!questionKey) return { ok: false, error: "Missing question." }
+  const gate = await requirePresenter(db, sessionId, actorUid)
+  if (!gate.ok) return gate
+  // Fast-path discovery (ref-only; authority stays with the fresh reads in
+  // the tx / sequential writes below).
+  let stored: Record<string, unknown>
+  let subRefs: DocumentReference[]
+  let summaryRefs: DocumentReference[]
+  let durationSec: number
+  let correctOptionIndex: number | null
+  try {
+    const stateSnap = await getDoc(questionStateDocRef(db, sessionId, questionKey))
+    if (!stateSnap.exists()) {
+      return { ok: false, error: "This question has not been started yet." }
+    }
+    stored = (stateSnap.data() as Record<string, unknown>) ?? {}
+    const storedStatus = stored["status"]
+    if (storedStatus !== "open" && storedStatus !== "revealed") {
+      return { ok: false, error: "This question has not been started yet." }
+    }
+    const [openSnap, subsSnap, summariesSnap] = await Promise.all([
+      getDocs(query(questionStatesRef(db, sessionId), where("status", "==", "open"))),
+      getDocs(
+        query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
+      ),
+      getDocs(roundSummariesRef(db, sessionId)),
+    ])
+    const openStates = openSnap.docs.map((d) =>
+      mapQuestionStateDoc(d.id, d.data() as Record<string, unknown>),
+    )
+    if (hasAnotherOpenQuestion(openStates, questionKey)) {
+      return {
+        ok: false,
+        error: "Another question is already open. Stop it before restarting this one.",
+      }
+    }
+    const storedDuration =
+      typeof stored["durationSec"] === "number" ? (stored["durationSec"] as number) : null
+    const durationCheck = validateQuestionDuration(
+      opts?.durationSec ?? storedDuration ?? DEFAULT_QUESTION_DURATION_SEC,
+    )
+    if (!durationCheck.ok) return durationCheck
+    durationSec = durationCheck.durationSec
+    const storedCorrect =
+      typeof stored["correctOptionIndex"] === "number" &&
+      Number.isInteger(stored["correctOptionIndex"])
+        ? (stored["correctOptionIndex"] as number)
+        : null
+    if (opts?.correctOptionIndex != null) {
+      if (
+        !Number.isInteger(opts.correctOptionIndex) ||
+        opts.correctOptionIndex < 0 ||
+        opts.correctOptionIndex > 20
+      ) {
+        return { ok: false, error: "Invalid correct option." }
+      }
+      // The rules' answer lock (no mid-question correct-option swaps) is
+      // enforced here with a typed error instead of a rules rejection.
+      if (storedCorrect != null && opts.correctOptionIndex !== storedCorrect) {
+        return { ok: false, error: "The correct answer is locked once set." }
+      }
+    }
+    correctOptionIndex = opts?.correctOptionIndex ?? storedCorrect
+    subRefs = subsSnap.docs.map((d) => d.ref)
+    summaryRefs = summariesSnap.docs
+      .filter(
+        (d) =>
+          (d.data() as Record<string, unknown>)["questionKey"] === questionKey,
+      )
+      .map((d) => d.ref)
+  } catch (e) {
+    return txError(e, "Could not restart the question.")
+  }
+
+  const openedAtMs = Date.now()
+  const deadlineMs = openedAtMs + durationSec * 1000
+  const resultRef = questionResultDocRef(db, sessionId, questionKey)
+
+  // Open + unsettled: one atomic transaction — state reset, stale-doc
+  // deletes, and session re-point commit together, so no audience submit can
+  // land in a gap and get stranded in the new round. (A submit from an
+  // unknown uid that commits after discovery is invisible to doc-only tx
+  // reads — the documented phantom residual, same class as joinTeam.)
+  if (stored["status"] === "open" && stored["awardsSettled"] !== true) {
+    try {
+      await runTransaction(db, async (tx) => {
+        const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+        if (!sessionSnap.exists()) throw new Error("Session not found.")
+        const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+        const session = mapLiveSessionDoc(sessionSnap.id, sessionData)
+        if (session.presenterUid !== actorUid) {
+          throw new Error("Only the presenter can do that.")
+        }
+        const stateRef = questionStateDocRef(db, sessionId, questionKey)
+        const stateSnap = await tx.get(stateRef)
+        if (!stateSnap.exists()) {
+          throw new Error("This question has not been started yet.")
+        }
+        const current = (stateSnap.data() as Record<string, unknown>) ?? {}
+        if (current["status"] !== "open" || current["awardsSettled"] === true) {
+          throw new Error("This question changed while restarting. Try again.")
+        }
+        for (const ref of subRefs) tx.delete(ref)
+        tx.delete(resultRef)
+        for (const ref of summaryRefs) tx.delete(ref)
+        tx.update(stateRef, {
+          openedAtMs,
+          deadlineMs,
+          durationSec,
+          correctOptionIndex,
+          awardsSettled: false,
+          updatedAt: serverTimestamp(),
+        })
+        if (session.gamePhase === "battle_royale") {
+          tx.update(liveSessionRef(db, sessionId), {
+            openQuestionKey: questionKey,
+            battlePhase: "question_active",
+            battleQuestionKey: questionKey,
+          })
+        } else {
+          tx.update(liveSessionRef(db, sessionId), { openQuestionKey: questionKey })
+        }
+      })
+    } catch (e) {
+      return txError(e, "Could not restart the question.")
+    }
+    return { ok: true, deadlineMs, clearedSubmissions: subRefs.length }
+  }
+
+  // Revealed (or settled): rules forbid the in-place flip, so replace the
+  // doc. While revealed no submit can land (submit requires status open),
+  // so clearing before the re-create cannot strand a new-round answer.
+  try {
+    const clearBatch = writeBatch(db)
+    for (const ref of subRefs) clearBatch.delete(ref)
+    clearBatch.delete(resultRef)
+    for (const ref of summaryRefs) clearBatch.delete(ref)
+    await clearBatch.commit()
+  } catch (e) {
+    return txError(e, "Could not clear previous answers.")
+  }
+  try {
+    await deleteDoc(questionStateDocRef(db, sessionId, questionKey))
+    await setDoc(questionStateDocRef(db, sessionId, questionKey), {
+      questionKey,
+      status: "open",
+      openedAtMs,
+      deadlineMs,
+      durationSec,
+      correctOptionIndex,
+      awardsSettled: false,
+      updatedAt: serverTimestamp(),
+    })
+  } catch (e) {
+    return txError(e, "Could not restart the question.")
+  }
+  try {
+    const freshSession = await readSession(db, sessionId)
+    if (freshSession?.gamePhase === "battle_royale") {
+      await updateDoc(liveSessionRef(db, sessionId), {
+        openQuestionKey: questionKey,
+        battlePhase: "question_active",
+        battleQuestionKey: questionKey,
+      })
+    } else {
+      await updateDoc(liveSessionRef(db, sessionId), { openQuestionKey: questionKey })
+    }
+  } catch (e) {
+    return txError(e, "Could not restart the question.")
+  }
+  return { ok: true, deadlineMs, clearedSubmissions: subRefs.length }
 }
 
 export async function submitQuestionAnswer(
