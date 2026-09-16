@@ -12,7 +12,7 @@ import {
 import type { RevealApi } from "reveal.js"
 import { Button, buttonVariants, cn, toast } from "@/design-system"
 import Link from "next/link"
-import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package } from "lucide-react"
+import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package, Heart, Trophy } from "lucide-react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
@@ -21,6 +21,7 @@ import {
   isPollClosed,
   myQuestionAnswer,
   questionStatus,
+  computeRevealSummary,
   useMyPollVote,
   usePollTally,
 } from "@/features/firestore/live-session-state"
@@ -48,6 +49,7 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
+import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { getQuarterStrikeHiddenCanonicalIndex } from "@/features/slides/battle-powerup-helpers"
 import { BattleRoyaleAudience } from "@/features/slides/battle-royale-audience"
 import { InventoryOverlayWindow } from "@/features/slides/inventory-overlay-window"
@@ -70,6 +72,53 @@ export type LiveRevealFollowerProps = {
   slides: RevealSlideModel[]
   activeSlideIndex: number
   bundle: LiveBundle
+}
+
+function AudienceRevealSummary({
+  counts,
+  answeredCount,
+  correctOptionIndex,
+  myAnswer,
+  teamName,
+}: {
+  counts: number[]
+  answeredCount: number
+  correctOptionIndex: number | null | undefined
+  myAnswer: number | null
+  teamName?: string | null
+}) {
+  const { correctPct, correctCount, myPct } = computeRevealSummary({
+    counts,
+    answeredCount,
+    correctOptionIndex,
+    myAnswer,
+  })
+  const fmt = (v: number) =>
+    v <= 0 ? "0%" : `${v.toFixed(1)}%`
+  return (
+    <div
+      data-reveal-summary
+      role="status"
+      aria-live="polite"
+      className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-center text-sm"
+    >
+      <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">
+        {fmt(correctPct)} correct ({correctCount}/{answeredCount})
+      </span>
+      {myPct != null ? (
+        <span className="text-muted-foreground tabular-nums">
+          Your pick: {fmt(myPct)}
+        </span>
+      ) : (
+        <span className="text-muted-foreground">You didn&apos;t answer</span>
+      )}
+      {teamName ? (
+        <span className="text-muted-foreground">
+          Team: <span className="font-medium text-foreground">{teamName}</span>
+        </span>
+      ) : null}
+    </div>
+  )
 }
 
 export function LiveRevealFollower({
@@ -241,7 +290,7 @@ export function LiveRevealFollower({
       correctIndex != null && myQuestionResponse === correctIndex
     if (isCorrect) {
       toast.success("Correct!", {
-        description: "+20 PlayPoints",
+        description: "+30 total if correct (10+20 bonus)",
         id: `question-result-${activeQuestionKeyForTally}`,
       })
     } else {
@@ -285,6 +334,9 @@ export function LiveRevealFollower({
 
   const [shopOpen, setShopOpen] = useState(false)
   const [inventoryOpen, setInventoryOpen] = useState(false)
+  // A2 v1: audience leaderboard visibility is local UI state only
+  // (presenter toggle would need a new Firestore field — out of scope).
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   const [teamError, setTeamError] = useState<string | null>(null)
   const [teamPending, startTeamJoin] = useTransition()
@@ -552,14 +604,20 @@ export function LiveRevealFollower({
               Inventory
             </Button>
           </div>
-          {myPlayerRecord?.teamId && formationState !== "idle" ? (
-             <div className="mr-3 flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+          {myPlayerRecord?.teamId ? (
+              <div className="mr-1 flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                 <Users className="h-3.5 w-3.5" />
                 <span className="tabular-nums block pt-px">
                    Team: {teams.find(t => t?.teamId === myPlayerRecord?.teamId)?.name ?? "Unknown"}
                 </span>
+              </div>
+           ) : null}
+           {myPlayerRecord?.teamId ? (
+             <div className="flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-500">
+               <Heart className="h-3.5 w-3.5 fill-red-500/50" />
+               <span className="tabular-nums block pt-px">{myTeam?.hp ?? 10} HP</span>
              </div>
-          ) : null}
+           ) : null}
           <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
             <Star className="h-3.5 w-3.5 fill-amber-500/50" />
             <span className="tabular-nums block pt-px">{playPoints} PlayPoints</span>
@@ -641,12 +699,14 @@ export function LiveRevealFollower({
             {(() => {
                if (gamePhase === "playing" && myPlayerRecord?.teamId) {
                   return (
-                     <div className="absolute top-4 left-4 z-40 flex flex-col gap-2 pointer-events-none">
-                        <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/80 px-3 py-1.5 shadow-sm backdrop-blur-md">
-                           <span className="text-red-500 font-bold flex items-center gap-1.5"><Star className="h-4 w-4 fill-amber-500 text-amber-500 hidden" /> ❤️ {myTeam?.hp ?? 10}</span>
-                           <div className="w-px h-3 bg-border" />
-                           <span className="flex items-center gap-1 text-sm font-semibold opacity-80">{myTeam?.name}</span>
-                        </div>
+                      <div className="absolute top-4 left-4 z-40 flex flex-col gap-2 pointer-events-none">
+                         <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/80 px-3 py-1.5 shadow-sm backdrop-blur-md">
+                            <span className="text-red-500 font-bold flex items-center gap-1.5"><Heart className="h-4 w-4 fill-red-500 text-red-500" /> {myTeam?.hp ?? 10} HP</span>
+                            <div className="w-px h-3 bg-border" />
+                            <span className="flex items-center gap-1 text-sm font-semibold opacity-80">{myTeam?.name}</span>
+                            <div className="w-px h-3 bg-border" />
+                            <span className="flex items-center gap-1 text-sm font-semibold text-amber-600 tabular-nums"><Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" /> {playPoints}</span>
+                         </div>
                         {myPowerups.length > 0 && (
                            <div className="flex flex-col gap-1.5 pointer-events-auto">
                               {myPowerups.map((pu, i) => {
@@ -684,6 +744,33 @@ export function LiveRevealFollower({
 
                return null
             })()}
+
+            {teams.length > 0 ? (
+              <div className="absolute right-4 bottom-4 z-40 flex w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2">
+                {showLeaderboard ? (
+                  <TeamLeaderboard
+                    teams={teams}
+                    players={players}
+                    variant="audience"
+                    highlightTeamId={myPlayerRecord?.teamId ?? null}
+                    className="w-full"
+                  />
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={showLeaderboard}
+                  aria-label={showLeaderboard ? "Hide team leaderboard" : "Show team leaderboard"}
+                  title="Team points leaderboard (local view)"
+                  className="h-8 gap-1.5 bg-background/90 px-2.5 text-xs shadow-sm backdrop-blur-md"
+                  onClick={() => setShowLeaderboard((v) => !v)}
+                >
+                  <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+                  {showLeaderboard ? "Hide board" : "Leaderboard"}
+                </Button>
+              </div>
+            ) : null}
 
             {formationState === "open" && gamePhase !== "battle_royale" ? (
                <div className="absolute inset-0 z-20 flex flex-col bg-background/95 backdrop-blur-sm p-6 overflow-auto" role="presentation">
@@ -812,7 +899,7 @@ export function LiveRevealFollower({
                           setVoteError(r.error)
                         } else {
                           toast.success("Vote received", {
-                            description: "+10 PlayPoints",
+                            description: "+10 participation",
                             id: `poll-${pollKey}`,
                           })
                         }
@@ -909,7 +996,23 @@ export function LiveRevealFollower({
                         : false
 
                       const sharedMcq = (
-                        <QuestionSlideCard
+                        <>
+                          {state === "revealed" ? (
+                            <AudienceRevealSummary
+                              counts={counts}
+                              answeredCount={answered}
+                              correctOptionIndex={
+                                resultForQuestion(
+                                  bundle.questionResults,
+                                  question.questionKey,
+                                )?.correctOptionIndex ??
+                                question.correctOptionIndex
+                              }
+                              myAnswer={mine}
+                              teamName={myTeam?.name ?? null}
+                            />
+                          ) : null}
+                          <QuestionSlideCard
                           layout="overlay"
                           block={question}
                           variant="audience"
@@ -954,13 +1057,13 @@ export function LiveRevealFollower({
                                 })
                               } else {
                                 toast.success("Answer received", {
-                                  description: "+10 PlayPoints",
+                                  description: "+10 participation · +30 total if correct (10+20 bonus)",
                                   id: `question-${question.questionKey}`,
                                 })
                               }
                             })
                           }}
-                        />
+                        /></>
                       )
 
                       if (phase === "question_active") {
@@ -980,7 +1083,23 @@ export function LiveRevealFollower({
                     }
 
                     return (
-                      <QuestionSlideCard
+                      <>
+                        {state === "revealed" ? (
+                          <AudienceRevealSummary
+                            counts={counts}
+                            answeredCount={answered}
+                            correctOptionIndex={
+                              resultForQuestion(
+                                bundle.questionResults,
+                                question.questionKey,
+                              )?.correctOptionIndex ??
+                              question.correctOptionIndex
+                            }
+                            myAnswer={mine}
+                            teamName={myTeam?.name ?? null}
+                          />
+                        ) : null}
+                        <QuestionSlideCard
                         layout="overlay"
                         block={question}
                         variant="audience"
@@ -1010,13 +1129,14 @@ export function LiveRevealFollower({
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
                             } else {
                               toast.success("Answer received", {
-                                description: "+10 PlayPoints",
+                                description: "+10 participation · +30 total if correct (10+20 bonus)",
                                 id: `question-${question.questionKey}`,
                               })
                             }
                           })
                         }}
                       />
+                      </>
                     )
                   })()}
                   </div>

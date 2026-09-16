@@ -37,6 +37,7 @@ import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
+import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
 import {
   getLobbyBlockReason,
@@ -55,6 +56,7 @@ import {
   Square,
   Star,
   Timer,
+  Trophy,
   Users,
   X,
 } from "lucide-react"
@@ -521,6 +523,21 @@ function PollHeaderControls({
   )
 }
 
+function PresenterHeaderCountdown({ deadlineMs }: { deadlineMs: number }) {
+  const secondsLeft = useQuestionCountdown(deadlineMs)
+  return (
+    <span
+      role="timer"
+      aria-live="polite"
+      aria-label={secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"}
+      className="inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
+    >
+      <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
+      {secondsLeft != null ? `${secondsLeft}s` : "Open"}
+    </span>
+  )
+}
+
 export function DeckRevealPresenter({
   deckTitle,
   slides,
@@ -544,6 +561,9 @@ export function DeckRevealPresenter({
   const [view, setView] = useState<"slide" | "grid">("slide")
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex)
   const [loadError, setLoadError] = useState<string | null>(null)
+  // A2 v1: presenter points-board visibility is local UI state only
+  // (no new Firestore fields). Audience has its own collapsible copy.
+  const [showPointsBoard, setShowPointsBoard] = useState(false)
   const [lobbyBlockNotice, setLobbyBlockNotice] =
     useState<(LobbyBlockReason & { id: number }) | null>(null)
 
@@ -863,6 +883,38 @@ export function DeckRevealPresenter({
   const headerControlsDisabledTitle = isLobbyOverlayVisible
     ? "Close the lobby to control questions"
     : undefined
+  // A1: unified presenter HUD — always derive the open question key,
+  // deadline, and answered count from live state so the header shows them
+  // even when viewing a different slide than the open question.
+  const headerOpenQuestionKey = useMemo(() => {
+    const states = liveBundle?.questionStates
+    if (!states) return null
+    if (activeQuestionForHeader) {
+      const s = findQuestionState(states, activeQuestionForHeader.questionKey)
+      if (s?.status === "open") return s.questionKey
+    }
+    for (const s of states) {
+      if (s.status === "open") return s.questionKey
+    }
+    if (activeQuestionForHeader && headerQuestionState === "revealed") {
+      return activeQuestionForHeader.questionKey
+    }
+    return null
+  }, [liveBundle?.questionStates, activeQuestionForHeader, headerQuestionState])
+  const headerOpenDeadlineMs = headerOpenQuestionKey
+    ? findQuestionState(liveBundle?.questionStates, headerOpenQuestionKey)?.deadlineMs ?? null
+    : null
+  const headerOpenState = headerOpenQuestionKey
+    ? questionStatus(liveBundle?.questionStates, headerOpenQuestionKey)
+    : null
+  const headerOpenAnsweredCount = useMemo(() => {
+    if (!headerOpenQuestionKey) return null
+    // Presenter sees full submissions; revealed aggregates match this count.
+    return countQuestionAnswers(
+      liveBundle?.questionSubmissions,
+      headerOpenQuestionKey,
+    )
+  }, [liveBundle?.questionSubmissions, headerOpenQuestionKey])
   const lobbyPlayers = live?.liveSession?.players ?? []
   const lobbyFormationState =
     live?.liveSession?.session?.teamFormationState ?? "idle"
@@ -1126,6 +1178,27 @@ export function DeckRevealPresenter({
                       disabledTitle={headerControlsDisabledTitle}
                     />
                   ) : null}
+                  {headerOpenQuestionKey ? (
+                    <span className="ml-1 hidden items-center gap-1.5 md:inline-flex">
+                      <span
+                        className="max-w-40 truncate rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-xs text-white/80 tabular-nums"
+                        title={`${headerOpenState === "revealed" ? "Revealed" : "Open"} question: ${headerOpenQuestionKey}`}
+                      >
+                        Q: {headerOpenQuestionKey}
+                      </span>
+                      {headerOpenAnsweredCount != null ? (
+                        <span
+                          className="rounded-md border border-white/15 bg-white/10 px-2 py-1 text-xs font-semibold text-white/80 tabular-nums"
+                          title="Answers received for the open question"
+                        >
+                          {headerOpenAnsweredCount} answered
+                        </span>
+                      ) : null}
+                      {headerOpenDeadlineMs != null && headerOpenState === "open" ? (
+                        <PresenterHeaderCountdown deadlineMs={headerOpenDeadlineMs} />
+                      ) : null}
+                    </span>
+                  ) : null}
                   <Button
                     type="button"
                     variant={live.liveSession?.session?.isLobbyVisible ? "default" : "secondary"}
@@ -1139,6 +1212,22 @@ export function DeckRevealPresenter({
                   >
                     <Users className="mr-1.5 h-3.5 w-3.5" />
                     Lobby
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={showPointsBoard ? "default" : "outline"}
+                    size="sm"
+                    aria-pressed={showPointsBoard}
+                    title="Toggle the team-points leaderboard on this board (local only, v1)"
+                    className={
+                      showPointsBoard
+                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+                        : "ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                    }
+                    onClick={() => setShowPointsBoard((v) => !v)}
+                  >
+                    <Trophy className="mr-1.5 h-3.5 w-3.5" />
+                    Points
                   </Button>
                   <Button
                     type="button"
@@ -1561,6 +1650,13 @@ export function DeckRevealPresenter({
                                 <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
                                 <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
                              </div>
+                             <div className="mx-auto mb-6 w-full max-w-md">
+                               <TeamLeaderboard
+                                 teams={live.liveSession?.teams ?? []}
+                                 players={players}
+                                 variant="presenter"
+                               />
+                             </div>
                              
                               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                                  {teams.map(t => {
@@ -1850,6 +1946,16 @@ export function DeckRevealPresenter({
                     />
                   </div>
                 </div>
+              </div>
+            ) : null}
+
+            {showPointsBoard && live?.isActive && live.liveSession ? (
+              <div className="absolute top-4 right-4 z-40 w-72 max-w-[calc(100%-2rem)]">
+                <TeamLeaderboard
+                  teams={live.liveSession.teams}
+                  players={live.liveSession.players}
+                  variant="presenter"
+                />
               </div>
             ) : null}
 

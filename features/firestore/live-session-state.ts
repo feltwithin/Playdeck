@@ -8,6 +8,7 @@ import type {
   QuestionLiveStatus,
   QuestionStateDoc,
   QuestionSubmissionDoc,
+  TeamDoc,
   TeamPrepDoc,
 } from "@/features/firestore/types"
 
@@ -354,4 +355,86 @@ export function findOrphanedPlayerUids(
 export function clampSlideIndex(index: number, slideCount: number): number {
   if (slideCount < 1) return 0
   return Math.min(Math.max(0, index), slideCount - 1)
+}
+
+// ---------------------------------------------------------------------------
+// Team points leaderboard (Task A2: sum(member playPoints), HP tiebreak)
+// ---------------------------------------------------------------------------
+
+export type TeamPointsRow = {
+  team: Pick<TeamDoc, "teamId" | "name" | "color" | "hp" | "status"> & Partial<TeamDoc>
+  points: number
+  hp: number
+  memberCount: number
+}
+
+/**
+ * Sort teams by live member PlayPoints (desc), HP (desc) as tiebreak,
+ * then teamId for stability. Pure — safe for vitest.
+ */
+export function computeTeamPointsLeaderboard(
+  teams: (Pick<TeamDoc, "teamId" | "name" | "color" | "hp" | "status"> & Partial<TeamDoc>)[] | undefined | null,
+  players: Pick<PlayerDoc, "uid" | "teamId" | "playPoints">[] | undefined | null,
+): TeamPointsRow[] {
+  if (!teams || teams.length === 0) return []
+  const pointsByTeam = new Map<string, number>()
+  const membersByTeam = new Map<string, number>()
+  if (players) {
+    for (const p of players) {
+      if (!p.teamId) continue
+      pointsByTeam.set(
+        p.teamId,
+        (pointsByTeam.get(p.teamId) ?? 0) + (p.playPoints ?? 0),
+      )
+      membersByTeam.set(p.teamId, (membersByTeam.get(p.teamId) ?? 0) + 1)
+    }
+  }
+  const rows: TeamPointsRow[] = teams.map((team) => ({
+    team,
+    points: pointsByTeam.get(team.teamId) ?? 0,
+    hp: team.hp ?? 0,
+    memberCount: membersByTeam.get(team.teamId) ?? 0,
+  }))
+  rows.sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points
+    if (b.hp !== a.hp) return b.hp - a.hp
+    return a.team.teamId.localeCompare(b.team.teamId)
+  })
+  return rows
+}
+
+/** Memoized team-points leaderboard; stable ref while inputs are unchanged. */
+export function useTeamPointsLeaderboard(
+  teams: (Pick<TeamDoc, "teamId" | "name" | "color" | "hp" | "status"> & Partial<TeamDoc>)[] | undefined | null,
+  players: Pick<PlayerDoc, "uid" | "teamId" | "playPoints">[] | undefined | null,
+): TeamPointsRow[] {
+  return useMemo(
+    () => computeTeamPointsLeaderboard(teams, players),
+    [teams, players],
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Audience reveal summary (Task A3: correct % + your pick %, from
+// questionResults aggregates only — never raw submissions)
+// ---------------------------------------------------------------------------
+
+/** Pure helper for the audience reveal summary (correct % + your pick %). */
+export function computeRevealSummary(args: {
+  counts: number[]
+  answeredCount: number
+  correctOptionIndex: number | null | undefined
+  myAnswer: number | null
+}): { correctPct: number; correctCount: number; myPct: number | null } {
+  const total = args.answeredCount
+  const correctCount =
+    args.correctOptionIndex != null
+      ? (args.counts[args.correctOptionIndex] ?? 0)
+      : 0
+  const correctPct = total > 0 ? (correctCount / total) * 100 : 0
+  const myPct =
+    args.myAnswer != null && total > 0
+      ? ((args.counts[args.myAnswer] ?? 0) / total) * 100
+      : null
+  return { correctPct, correctCount, myPct }
 }

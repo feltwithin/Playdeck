@@ -3,6 +3,8 @@ import { describe, expect, test } from "vitest"
 import {
   aggregatePollCounts,
   aggregateQuestionCounts,
+  computeRevealSummary,
+  computeTeamPointsLeaderboard,
   countQuestionAnswers,
   DEFAULT_QUESTION_DURATION_SEC,
   getBattleLockedMap,
@@ -97,5 +99,54 @@ describe("firestore live-session pure state", () => {
     expect(isQuestionExpired("revealed", now - 1, now)).toBe(false)
     expect(isQuestionExpired("idle", now - 1, now)).toBe(false)
     expect(isQuestionExpired("open", null, now)).toBe(false)
+  })
+
+  test("sorts team leaderboard by member points with HP tiebreak", () => {
+    const teams = [
+      { teamId: "team_1", name: "Red", color: "red", hp: 8, status: "active" as const },
+      { teamId: "team_2", name: "Blue", color: "blue", hp: 10, status: "active" as const },
+      { teamId: "team_3", name: "Green", color: "green", hp: 6, status: "active" as const },
+    ]
+    const players = [
+      { uid: "u1", teamId: "team_1", playPoints: 30 },
+      { uid: "u2", teamId: "team_1", playPoints: 10 },
+      { uid: "u3", teamId: "team_2", playPoints: 40 },
+      { uid: "u4", teamId: "team_3", playPoints: 50 },
+      { uid: "u5", teamId: undefined, playPoints: 100 },
+    ]
+    const rows = computeTeamPointsLeaderboard(teams, players)
+    // team_3: 50 pts first; team_1 and team_2 tie at 40 -> HP breaks (10 > 8)
+    expect(rows.map((r) => r.team.teamId)).toEqual(["team_3", "team_2", "team_1"])
+    expect(rows.map((r) => r.points)).toEqual([50, 40, 40])
+    expect(rows[1]?.hp).toBe(10)
+    expect(rows[2]?.memberCount).toBe(2)
+    // Unteamed players never count toward any team.
+    expect(rows.every((r) => r.points <= 50)).toBe(true)
+  })
+
+  test("team leaderboard is stable on teamId when points and HP tie", () => {
+    const teams = [
+      { teamId: "team_2", name: "B", color: "", hp: 10, status: "active" as const },
+      { teamId: "team_1", name: "A", color: "", hp: 10, status: "active" as const },
+    ]
+    const rows = computeTeamPointsLeaderboard(teams, [])
+    expect(rows.map((r) => r.team.teamId)).toEqual(["team_1", "team_2"])
+    expect(computeTeamPointsLeaderboard([], [])).toEqual([])
+    expect(computeTeamPointsLeaderboard(null, null)).toEqual([])
+  })
+
+  test("computes reveal summary percentages from aggregates only", () => {
+    const s = computeRevealSummary({
+      counts: [3, 1, 2, 0],
+      answeredCount: 6,
+      correctOptionIndex: 0,
+      myAnswer: 2,
+    })
+    expect(s.correctCount).toBe(3)
+    expect(s.correctPct).toBeCloseTo(50, 5)
+    expect(s.myPct).toBeCloseTo((2 / 6) * 100, 5)
+    expect(
+      computeRevealSummary({ counts: [0, 0], answeredCount: 0, correctOptionIndex: 0, myAnswer: null }).myPct,
+    ).toBeNull()
   })
 })
