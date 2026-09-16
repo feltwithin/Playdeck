@@ -1232,6 +1232,8 @@ export async function extendQuestionDeadline(
         if (!computed.ok) throw new Error(computed.error)
         // Narrow write: only deadlineMs moves, so the rules'
         // correct-option lock and awardsSettled monotonicity are untouched.
+        // durationSec is preserved intentionally (extend is a deadline bump,
+        // not a duration change — restart reverts to the original duration).
         tx.update(stateRef, {
           deadlineMs: computed.deadlineMs,
           updatedAt: serverTimestamp(),
@@ -1258,9 +1260,12 @@ export async function extendQuestionDeadline(
  * unsettled question resets atomically in one transaction, while a
  * revealed (or settled) question is replaced via presenter delete +
  * presenter create — both allowed — followed by the session re-point.
- * A retry after a partial replace heals itself: the question is then open
- * and unsettled, so it takes the transactional path (which re-sets the
- * session pointer).
+ * That path is 4 separate commits (clear batch, delete, create, session
+ * re-point) and non-atomic, so a failure can leave partial state. A retry
+ * after a failed create finds no state doc and returns "not started yet"
+ * (it does not heal via the open path); only a retry after a successful
+ * create reaches the transactional open path (which re-sets the session
+ * pointer).
  */
 export async function restartQuestion(
   db: Firestore,

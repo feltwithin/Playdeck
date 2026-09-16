@@ -694,6 +694,8 @@ export function useLiveControls({
         toast.error("Could not extend time", { description: result.error })
       } else if (result.clamped) {
         toast.info("Extended to the 120s maximum")
+      } else {
+        toast.success(`+${extraSec}s added`)
       }
     },
     [db, user, liveSessionId]
