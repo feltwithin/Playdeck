@@ -70,6 +70,30 @@ export function teamPowerupsRef(
   return collection(db, "liveSessions", sessionId, "teams", teamId, "powerups")
 }
 
+export function powerupRequestsRef(db: Firestore, sessionId: string) {
+  return collection(db, "liveSessions", sessionId, "powerupRequests")
+}
+
+export function powerupRequestDocRef(
+  db: Firestore,
+  sessionId: string,
+  requestId: string,
+) {
+  return doc(db, "liveSessions", sessionId, "powerupRequests", requestId)
+}
+
+export function questionResultsRef(db: Firestore, sessionId: string) {
+  return collection(db, "liveSessions", sessionId, "questionResults")
+}
+
+export function questionResultDocRef(
+  db: Firestore,
+  sessionId: string,
+  questionKey: string,
+) {
+  return doc(db, "liveSessions", sessionId, "questionResults", questionKey)
+}
+
 export function teamPrepRef(db: Firestore, sessionId: string) {
   return collection(db, "liveSessions", sessionId, "teamPrep")
 }
@@ -136,10 +160,23 @@ export function pollVotesQuery(
 export function questionSubmissionsQuery(
   db: Firestore,
   sessionId: string,
-  opts?: { questionKey?: string | null; limitN?: number },
+  opts?: { questionKey?: string | null; limitN?: number; uid?: string | null },
 ): Query {
   const base = questionSubmissionsRef(db, sessionId)
   const limitN = opts?.limitN ?? LIVE_QUERY_LIMITS.questionSubmissions
+  // Non-presenters may only read their own answer docs (rules enforce
+  // resource.data.uid == caller), so owner-scoped queries are required.
+  if (opts?.uid) {
+    if (opts?.questionKey) {
+      return query(
+        base,
+        where("uid", "==", opts.uid),
+        where("questionKey", "==", opts.questionKey),
+        limit(limitN),
+      )
+    }
+    return query(base, where("uid", "==", opts.uid), limit(limitN))
+  }
   if (opts?.questionKey) {
     return query(
       base,
@@ -148,6 +185,26 @@ export function questionSubmissionsQuery(
     )
   }
   return query(base, limit(limitN))
+}
+
+export function powerupRequestsQuery(db: Firestore, sessionId: string): Query {
+  return query(powerupRequestsRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
+}
+
+export function myPowerupRequestsQuery(
+  db: Firestore,
+  sessionId: string,
+  uid: string,
+): Query {
+  return query(
+    powerupRequestsRef(db, sessionId),
+    where("uid", "==", uid),
+    limit(LIVE_QUERY_LIMITS.small),
+  )
+}
+
+export function questionResultsQuery(db: Firestore, sessionId: string): Query {
+  return query(questionResultsRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
 }
 
 export function questionStatesQuery(db: Firestore, sessionId: string): Query {

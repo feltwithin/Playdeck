@@ -1,4 +1,5 @@
 import type { PowerupType } from "@/features/firestore/types"
+import { POWERUP_COSTS } from "@/features/firestore/live-session-state"
 import type { LucideIcon } from "lucide-react"
 import {
   FlaskConical,
@@ -22,13 +23,16 @@ export type PowerupCatalogEntry = {
   colorToken: "amber" | "sky" | "emerald" | "rose" | "violet" | "orange" | "red" | "pink"
 }
 
-/** Single source of truth for shop catalog (names, descriptions, costs, icons, colors). */
+/**
+ * Shop catalog (names, descriptions, icons, colors). Prices come from
+ * `POWERUP_COSTS` in live-session-state so fulfillment and UI agree.
+ */
 export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
   {
     type: "1/4",
     name: "1/4 Powerup",
     desc: "Eliminate 1 incorrect option.",
-    cost: 20,
+    cost: POWERUP_COSTS["1/4"],
     Icon: Scissors,
     colorToken: "amber",
   },
@@ -36,7 +40,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "healing_potion",
     name: "Healing Potion",
     desc: "Gift 1 HP to another team.",
-    cost: 20,
+    cost: POWERUP_COSTS.healing_potion,
     Icon: FlaskConical,
     colorToken: "emerald",
   },
@@ -44,7 +48,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "shield",
     name: "Shield",
     desc: "Block the next 1 HP of damage.",
-    cost: 30,
+    cost: POWERUP_COSTS.shield,
     Icon: Shield,
     colorToken: "sky",
   },
@@ -52,7 +56,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "medkit",
     name: "Medkit",
     desc: "Restore 2 HP instantly.",
-    cost: 40,
+    cost: POWERUP_COSTS.medkit,
     Icon: HeartPulse,
     colorToken: "rose",
   },
@@ -60,7 +64,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "double_damage",
     name: "Double Damage",
     desc: "Deal 2 HP instead of 1.",
-    cost: 40,
+    cost: POWERUP_COSTS.double_damage,
     Icon: Zap,
     colorToken: "orange",
   },
@@ -68,7 +72,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "step_up",
     name: "Step Up",
     desc: "Increase your team's HP by 1.",
-    cost: 30,
+    cost: POWERUP_COSTS.step_up,
     Icon: TrendingUp,
     colorToken: "violet",
   },
@@ -76,7 +80,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "deflect",
     name: "Deflect",
     desc: "Bounce damage back to attacker.",
-    cost: 50,
+    cost: POWERUP_COSTS.deflect,
     Icon: RotateCcw,
     colorToken: "pink",
   },
@@ -84,7 +88,7 @@ export const POWERUP_CATALOG: readonly PowerupCatalogEntry[] = [
     type: "critical_hit",
     name: "Critical Hit",
     desc: "Deals 3 HP at 100% team accuracy.",
-    cost: 60,
+    cost: POWERUP_COSTS.critical_hit,
     Icon: Swords,
     colorToken: "red",
   },

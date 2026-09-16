@@ -17,25 +17,26 @@ import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package } from "lucide-
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import {
-  countQuestionAnswers,
   findQuestionState,
   isPollClosed,
   myQuestionAnswer,
   questionStatus,
   useMyPollVote,
   usePollTally,
-  useQuestionTally,
 } from "@/features/firestore/live-session-state"
 import {
   joinLiveSession,
   joinTeam,
   leaveTeam,
-  purchasePowerup,
+  requestPowerup,
   submitQuestionAnswer,
   upsertPollVote,
 } from "@/features/firestore/live-session-mutations"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
-import { latestRoundEntries } from "@/features/firestore/live-bundle"
+import {
+  latestRoundEntries,
+  resultForQuestion,
+} from "@/features/firestore/live-bundle"
 import type { PowerupType } from "@/features/firestore/types"
 import { getFirebaseDb } from "@/features/firestore/firebase-app"
 import { useAuthUser } from "@/features/firestore/auth-provider"
@@ -128,26 +129,29 @@ export function LiveRevealFollower({
     activeQuestionKeyForTally
       ? questionStatus(bundle.questionStates, activeQuestionKeyForTally)
       : "idle"
-  const revealedQuestionCounts = useQuestionTally(
-    bundle.questionSubmissions,
-    activeQuestionKeyForTally,
-    activeQuestionOptionCount,
-  )
-  const questionCounts = useMemo(
-    () =>
-      activeQuestionState === "revealed"
-        ? revealedQuestionCounts
-        : Array.from({ length: activeQuestionOptionCount }, () => 0),
-    [activeQuestionState, revealedQuestionCounts, activeQuestionOptionCount],
-  )
-  const followerSubmissions = bundle.questionSubmissions
-  const questionAnsweredCount = useMemo(
+  // Answer docs are owner+presenter readable, so revealed tallies come from
+  // the presenter-published aggregate (questionResults), never from rows.
+  const activeQuestionResult = useMemo(
     () =>
       activeQuestionKeyForTally
-        ? countQuestionAnswers(followerSubmissions, activeQuestionKeyForTally)
-        : 0,
-    [followerSubmissions, activeQuestionKeyForTally],
+        ? resultForQuestion(bundle.questionResults, activeQuestionKeyForTally)
+        : null,
+    [bundle.questionResults, activeQuestionKeyForTally],
   )
+  const questionCounts = useMemo(() => {
+    if (activeQuestionState !== "revealed" || !activeQuestionResult) {
+      return Array.from({ length: activeQuestionOptionCount }, () => 0)
+    }
+    return Array.from(
+      { length: activeQuestionOptionCount },
+      (_, i) => activeQuestionResult.counts[i] ?? 0,
+    )
+  }, [activeQuestionState, activeQuestionResult, activeQuestionOptionCount])
+  const followerSubmissions = bundle.questionSubmissions
+  const questionAnsweredCount =
+    activeQuestionState === "revealed" && activeQuestionResult
+      ? activeQuestionResult.answeredCount
+      : 0
   const myQuestionResponse = useMemo(
     () =>
       activeQuestionKeyForTally
@@ -318,17 +322,34 @@ export function LiveRevealFollower({
     setBuyError(null)
     startBuy(async () => {
       if (!myPlayerRecord?.teamId) return
+      // Instant fail-fast on the catalog price; the authoritative balance
+      // check still runs in requestPowerup + presenter fulfillment.
+      if (myPlayerRecord.playPoints < cost) {
+        setBuyError("Not enough PlayPoints.")
+        return
+      }
       const db = getFirebaseDb()
       if (!db) return
-      const res = await purchasePowerup(
+      // The member only places an order; the presenter's client settles it
+      // (debit + mint in one transaction) so the price can't be bypassed.
+      // The charged price is the canonical catalog cost, not the `cost`
+      // argument. Inventory refreshes via the team powerups listener once
+      // the presenter fulfills.
+      const res = await requestPowerup(
         db,
         sessionId,
         uid,
         myPlayerRecord.teamId,
         type,
-        cost,
       )
-      if (!res.ok) setBuyError(res.error)
+      if (!res.ok) {
+        setBuyError(res.error)
+      } else {
+        toast.success("Order placed", {
+          description: "The presenter is fulfilling it…",
+          id: `powerup-order-${res.requestId}`,
+        })
+      }
     })
   }
 
@@ -820,10 +841,12 @@ export function LiveRevealFollower({
                     const answered =
                       question.questionKey === activeQuestion?.questionKey
                         ? questionAnsweredCount
-                        : countQuestionAnswers(
-                            bundle.questionSubmissions,
-                            question.questionKey,
-                          )
+                        : state === "revealed"
+                          ? (resultForQuestion(
+                              bundle.questionResults,
+                              question.questionKey,
+                            )?.answeredCount ?? 0)
+                          : 0
                     const mine =
                       question.questionKey === activeQuestion?.questionKey
                         ? myQuestionResponse

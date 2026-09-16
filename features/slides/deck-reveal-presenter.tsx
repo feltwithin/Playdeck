@@ -112,10 +112,12 @@ export type DeckRevealPresenterProps = {
   externalSlideIndex?: number | null
   /** Called on every local nav (goPrev/goNext/goToSlide/slidechanged), in addition to live.onSlideIndexSync. */
   onSlideChange?: (index: number) => void
-  /** Speaker notes for the current slide (presenter role only). */
+  /** Speaker notes for the current slide (presenter and full roles, never audience).
+   * Falls back to the active slide's notes when omitted, so callers only need
+   * to provide the toggle state. */
   notes?: string | null
   notesOpen?: boolean
-  /** When provided, a Notes toggle appears in the header (presenter role only). */
+  /** When provided, a Notes toggle appears in the header (presenter and full roles, never audience). */
   onToggleNotes?: () => void
   /** Presenter popup close (role==="presenter" only). Defaults to window.close(). */
   onClosePresenter?: () => void
@@ -805,6 +807,7 @@ export function DeckRevealPresenter({
   }, [role, externalSlideIndex, activeIndex, numSlides, goToSlide])
 
   useEffect(() => {
+    if (role === "audience") return
     if (!onToggleNotes) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "n" && e.key !== "N") return
@@ -824,9 +827,13 @@ export function DeckRevealPresenter({
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [onToggleNotes])
+  }, [role, onToggleNotes])
 
   const activeSlideForHeader = view === "slide" ? slides[activeIndex] : undefined
+  // Derive from the live active slide so notes stay in sync on navigation
+  // (independent of grid view, which nulls activeSlideForHeader).
+  // The explicit `notes` prop (presenter branch) acts as an override/fallback.
+  const effectiveNotes = slides[activeIndex]?.notes ?? notes ?? null
   const activeQuestionForHeader = activeSlideForHeader?.question
   const activePollForHeader = activeSlideForHeader?.poll
   const headerQuestionState =
@@ -1010,7 +1017,7 @@ export function DeckRevealPresenter({
           >
             <LayoutGrid className="h-4 w-4" />
           </Button>
-          {role === "presenter" && onToggleNotes ? (
+          {role !== "audience" && onToggleNotes ? (
             <Button
               type="button"
               variant={notesOpen ? "secondary" : "ghost"}
@@ -1877,9 +1884,9 @@ export function DeckRevealPresenter({
             ) : null}
           </>
         )}
-        {role === "presenter" && notesOpen && onToggleNotes ? (
+        {role !== "audience" && notesOpen && onToggleNotes ? (
           <PresenterNotesOverlay
-            notes={notes}
+            notes={effectiveNotes}
             slideLabel={`Slide ${activeIndex + 1} / ${numSlides}`}
             onClose={onToggleNotes}
           />

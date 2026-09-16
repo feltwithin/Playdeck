@@ -107,6 +107,27 @@ export interface PowerupDoc {
   isUsed: boolean
 }
 
+export type PowerupRequestStatus = "pending" | "fulfilled" | "rejected"
+
+export interface PowerupRequestDoc {
+  id: string
+  uid: string
+  teamId: string
+  powerupType: PowerupType
+  /** Member-supplied price; fulfillment charges the canonical catalog cost. */
+  cost: number
+  status: PowerupRequestStatus
+}
+
+export interface QuestionResultDoc {
+  id: string
+  questionKey: string
+  /** Sparse per-option tallies; index i holds votes for option i. */
+  counts: number[]
+  answeredCount: number
+  correctOptionIndex?: number | null
+}
+
 export interface TeamPrepDoc {
   id: string
   teamId: string

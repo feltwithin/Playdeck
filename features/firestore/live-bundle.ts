@@ -4,7 +4,9 @@ import type {
   LiveSessionDoc,
   PlayerDoc,
   PollVoteDoc,
+  PowerupRequestDoc,
   PowerupSelectionDoc,
+  QuestionResultDoc,
   QuestionStateDoc,
   QuestionSubmissionDoc,
   TeamDoc,
@@ -17,11 +19,20 @@ export type LiveBundle = {
   pollVotes: PollVoteDoc[]
   questionStates: QuestionStateDoc[]
   questionSubmissions: QuestionSubmissionDoc[]
+  questionResults: QuestionResultDoc[]
+  powerupRequests: PowerupRequestDoc[]
   teams: TeamDoc[]
   teamPrep: TeamPrepDoc[]
   powerupSelections: PowerupSelectionDoc[]
   roundSummaries: BattleRoundSummaryDoc[]
   loading: boolean
+}
+
+export function resultForQuestion(
+  results: QuestionResultDoc[],
+  questionKey: string,
+): QuestionResultDoc | null {
+  return results.find((r) => r.questionKey === questionKey) ?? null
 }
 
 export function latestRoundEntries(

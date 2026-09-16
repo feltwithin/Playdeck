@@ -7,6 +7,7 @@ import type { User } from "firebase/auth"
 import {
   useLiveSession,
   useLiveSessionCollections,
+  usePowerupRequestFulfillment,
 } from "@/features/firestore/use-live-session"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
 import {
@@ -83,7 +84,29 @@ export function useLiveControls({
     slideIndex: number
   } | null>(null)
   const sessionState = useLiveSession(liveSessionId)
-  const cols = useLiveSessionCollections(liveSessionId)
+  const isPresenterView = role !== "audience"
+  // Scope answer/request reads by session ownership, not window role: the
+  // read-only audience window runs as the same presenter account (full reads
+  // allowed), while a non-presenter account gets owner-scoped queries.
+  const viewerIsPresenter =
+    sessionState.data == null
+      ? isPresenterView
+      : user != null && sessionState.data.presenterUid === user.uid
+  const cols = useLiveSessionCollections(liveSessionId, {
+    viewerUid: user?.uid ?? null,
+    viewerIsPresenter: viewerIsPresenter,
+  })
+  // The presenter's client settles shop orders (debit + mint in one
+  // transaction) while the session is live. Exactly one window runs this:
+  // viewerIsPresenter is false for non-presenter accounts, and the audience
+  // role window defers to the presenter window to avoid double settles
+  // (re-runs would be idempotent no-ops anyway).
+  usePowerupRequestFulfillment(
+    db,
+    liveSessionId,
+    user?.uid ?? null,
+    isPresenterView && viewerIsPresenter && sessionState.data?.status === "live",
+  )
 
   const joinCodeRef = useRef<string | null>(null)
   const liveSessionIdRef = useRef<string | null>(null)
@@ -362,6 +385,8 @@ export function useLiveControls({
             pollVotes: cols.pollVotes.data,
             questionStates: cols.questionStates.data,
             questionSubmissions: cols.questionSubmissions.data,
+            questionResults: cols.questionResults.data,
+            powerupRequests: cols.powerupRequests.data,
             teams: cols.teams.data,
             teamPrep: cols.teamPrep.data,
             powerupSelections: cols.powerupSelections.data,
@@ -376,6 +401,8 @@ export function useLiveControls({
       cols.pollVotes.data,
       cols.questionStates.data,
       cols.questionSubmissions.data,
+      cols.questionResults.data,
+      cols.powerupRequests.data,
       cols.teams.data,
       cols.teamPrep.data,
       cols.powerupSelections.data,

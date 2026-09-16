@@ -1,172 +1,356 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
     function signedIn() {
       return request.auth != null;
+    }
+    // Presenters sign in with Google/email; audience joins anonymously.
+    // Decks, sessions, and join codes are presenter-only surface.
+    function isNonAnon() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != "anonymous";
     }
     function isOwner(uid) {
       return signedIn() && request.auth.uid == uid;
     }
-    function sessionDoc(sessionId) {
+    function sessionData(sessionId) {
       return get(/databases/$(database)/documents/liveSessions/$(sessionId)).data;
     }
     function isPresenter(sessionId) {
       return signedIn()
-        && get(/databases/$(database)/documents/liveSessions/$(sessionId)).data.presenterUid == request.auth.uid;
+        && sessionData(sessionId).presenterUid == request.auth.uid;
+    }
+    function isSessionLive(sessionId) {
+      return sessionData(sessionId).status == "live";
+    }
+    function isSessionMember(sessionId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid));
+    }
+    function myTeamId(sessionId) {
+      return get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId;
+    }
+    function isLeader(sessionId, teamId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/liveSessions/$(sessionId)/teams/$(teamId)).data.leaderUid == request.auth.uid;
     }
     function validPowerupType(t) {
       return t in ["1/4", "double_damage", "shield", "deflect", "medkit", "critical_hit", "healing_potion", "step_up"];
     }
+    function validName(n) {
+      return n is string && n.size() >= 1 && n.size() <= 40;
+    }
+    function validKey(k) {
+      // Parser-generated keys are `poll_<base36>` / `question_<base36>`;
+      // constraining the charset keeps deterministic vote/submission doc
+      // IDs (`vote_<uid>__<key>`) exactly reproducible below.
+      return k is string && k.size() >= 1 && k.size() <= 200
+        && k.matches("^[A-Za-z0-9_]+$");
+    }
+    function onlyChanged(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ------------------------------------------------------------------
+    // Users & decks (presenter-owned, never anonymous)
+    // ------------------------------------------------------------------
+    function validDeck(d) {
+      return d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+        && d.updatedAt is string
+        && d.slides is list && d.slides.size() >= 1 && d.slides.size() <= 300
+        && (!("createdAt" in d) || d.createdAt is timestamp);
+    }
 
     match /users/{uid} {
-      allow read, write: if isOwner(uid);
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update: if isOwner(uid) && isNonAnon()
+        && (!("displayName" in request.resource.data) || request.resource.data.displayName is string)
+        && (!("email" in request.resource.data) || request.resource.data.email is string);
+      allow delete: if isOwner(uid) && isNonAnon();
+
       match /decks/{deckId} {
-        allow read, write: if isOwner(uid);
+        allow get, list: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isNonAnon()
+          && validDeck(request.resource.data);
+        allow delete: if isOwner(uid) && isNonAnon();
       }
     }
 
+    // ------------------------------------------------------------------
+    // Live sessions
+    //
+    // Reads stay open to any signed-in client (session IDs are unguessable
+    // and join must precede membership); listing is denied so sessions
+    // cannot be enumerated. All writes are presenter-only.
+    // ------------------------------------------------------------------
+    function validSessionUpdate() {
+      let incoming = request.resource.data;
+      let current = resource.data;
+      return incoming.presenterUid == current.presenterUid
+        && incoming.status in ["live", "ended"]
+        && (!("gamePhase" in incoming) || incoming.gamePhase in ["lobby", "store", "playing", "battle_royale"])
+        && (!("teamFormationState" in incoming) || incoming.teamFormationState in ["idle", "setup", "open"])
+        && (!("battlePhase" in incoming) || incoming.battlePhase == null || incoming.battlePhase in ["target_selection", "question_active", "results", "battle_log", "podium"])
+        && (!("battleQuestionKey" in incoming) || incoming.battleQuestionKey == null || incoming.battleQuestionKey is string)
+        && (!("openQuestionKey" in incoming) || incoming.openQuestionKey == null || incoming.openQuestionKey is string)
+        && (!("joinCode" in incoming) || incoming.joinCode == null || (incoming.joinCode is string && incoming.joinCode.size() <= 16))
+        && (!("isLobbyVisible" in incoming) || incoming.isLobbyVisible is bool)
+        && (!("activeSlideIndex" in incoming) || (incoming.activeSlideIndex is int && incoming.activeSlideIndex >= 0))
+        && (!("deckTitle" in incoming) || (incoming.deckTitle is string && incoming.deckTitle.size() >= 1 && incoming.deckTitle.size() <= 200))
+        && (!("markdown" in incoming) || (incoming.markdown is string && incoming.markdown.size() >= 1 && incoming.markdown.size() <= 500000))
+        // Polls can only be closed, never reopened.
+        && (!("closedPollKeys" in incoming) || incoming.closedPollKeys is list)
+        && (!("closedPollKeys" in current) || (("closedPollKeys" in incoming) && incoming.closedPollKeys.hasAll(current.closedPollKeys)));
+    }
+
     match /liveSessions/{sessionId} {
-      // Session IDs are unguessable; anyone signed in (incl. anonymous
-      // audience) with the ID may read. Writes to control fields are
-      // restricted to the presenter below.
-      allow read: if signedIn();
-      allow create: if signedIn()
-        && request.resource.data.presenterUid == request.auth.uid;
-      allow update: if signedIn()
-        && resource.data.presenterUid == request.auth.uid
-        && request.resource.data.presenterUid == resource.data.presenterUid;
-      allow delete: if signedIn()
-        && resource.data.presenterUid == request.auth.uid;
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isNonAnon()
+        && request.resource.data.presenterUid == request.auth.uid
+        && request.resource.data.deckTitle is string
+        && request.resource.data.deckTitle.size() >= 1
+        && request.resource.data.deckTitle.size() <= 200
+        && request.resource.data.markdown is string
+        && request.resource.data.markdown.size() >= 1
+        && request.resource.data.markdown.size() <= 500000
+        && request.resource.data.activeSlideIndex is int
+        && request.resource.data.activeSlideIndex >= 0
+        && request.resource.data.status == "live"
+        && request.resource.data.gamePhase == "lobby";
+      allow update: if isPresenter(sessionId) && validSessionUpdate();
+      allow delete: if isPresenter(sessionId);
+
+      // --------------------------------------------------------------
+      // Players (roster stays readable: lobby + username-taken checks)
+      // --------------------------------------------------------------
+      function validPlayer(d) {
+        return d.uid is string && d.uid.size() >= 1
+          && validName(d.name)
+          && d.playPoints is int && d.playPoints >= 0
+          && (!("teamId" in d) || d.teamId == null || (d.teamId is string && d.teamId.size() >= 1 && d.teamId.size() <= 60));
+      }
 
       match /players/{playerId} {
-        allow read: if signedIn();
-        // Doc id must equal uid field; presenter may manage roster.
-        // Schema-guarded to prevent playPoints minting.
+        allow get, list: if signedIn();
+        // Doc id must equal uid field. Self-join requires a live session;
+        // presenter may seed for tests/recovery.
         allow create: if signedIn()
-          && playerId == request.auth.uid
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 1
-          && request.resource.data.name.size() <= 40
+          && playerId == request.resource.data.uid
+          && validName(request.resource.data.name)
           && request.resource.data.playPoints == 0
-          && (!("teamId" in request.resource.data)
-            || request.resource.data.teamId == null
-            || request.resource.data.teamId is string);
-        allow create: if isPresenter(sessionId)
-          && request.resource.data.uid is string
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 1
-          && request.resource.data.name.size() <= 40
-          && request.resource.data.playPoints == 0;
-        allow update: if isPresenter(sessionId);
-        // Owner may update name/team, and take small point increments
+          && (!("teamId" in request.resource.data) || request.resource.data.teamId == null)
+          && (isPresenter(sessionId)
+            || (request.resource.data.uid == request.auth.uid && isSessionLive(sessionId)));
+        // Presenter awards/kick path (schema-guarded).
+        allow update: if isPresenter(sessionId) && validPlayer(request.resource.data);
+        // Owner may update name and take small point increments
         // (10 vote/answer, 20 correct). Large mints blocked; decrements
-        // allowed for purchases but never below zero.
+        // allowed for purchases but never below zero. teamId is pinned
+        // here so team-size limits cannot be bypassed (see teamId path).
         allow update: if signedIn()
           && resource.data.uid == request.auth.uid
           && request.resource.data.uid == resource.data.uid
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 1
-          && request.resource.data.name.size() <= 40
+          && validName(request.resource.data.name)
           && request.resource.data.playPoints is int
           && request.resource.data.playPoints >= 0
-          && request.resource.data.playPoints <= resource.data.playPoints + 20;
-        allow delete: if isPresenter(sessionId);
+          && request.resource.data.playPoints <= resource.data.playPoints + 20
+          && (!("teamId" in request.resource.data) || !("teamId" in resource.data) || request.resource.data.teamId == resource.data.teamId)
+          && (("teamId" in request.resource.data) == ("teamId" in resource.data));
+        // Team join/leave: teamId-only writes (joinTeam/leaveTeam).
+        // Size limits are enforced client-side in a transaction; rules
+        // cannot count members, so a residual overfill-by-one under
+        // concurrent new-uid joins is documented, not prevented here.
+        allow update: if isSessionMember(sessionId)
+          && resource.data.uid == request.auth.uid
+          && onlyChanged(["teamId"])
+          && (request.resource.data.teamId == null || (request.resource.data.teamId is string && request.resource.data.teamId.size() >= 1 && request.resource.data.teamId.size() <= 60));
+        allow delete: if isPresenter(sessionId)
+          || (signedIn() && resource.data.uid == request.auth.uid);
       }
 
+      // --------------------------------------------------------------
+      // Poll votes (live shared tallies: readable by the room, polls
+      // award participation only so there is nothing to snipe).
+      // --------------------------------------------------------------
       match /pollVotes/{voteId} {
-        allow read: if signedIn();
+        allow get, list: if signedIn();
+        // Deterministic id pins one vote doc per voter+poll: re-votes
+        // overwrite via atomic delete+set instead of duplicating.
         allow create: if signedIn()
+          && voteId == "vote_" + request.auth.uid + "__" + request.resource.data.pollKey
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.pollKey is string
-          && request.resource.data.pollKey.size() >= 1
-          && request.resource.data.pollKey.size() <= 200
+          && validKey(request.resource.data.pollKey)
           && request.resource.data.optionIndex is int
           && request.resource.data.optionIndex >= 0
-          && request.resource.data.optionIndex <= 20;
-        allow delete: if signedIn()
-          && (resource.data.uid == request.auth.uid
-            || isPresenter(sessionId));
+          && request.resource.data.optionIndex <= 20
+          && sessionData(sessionId).presenterUid != request.auth.uid
+          && isSessionMember(sessionId)
+          && isSessionLive(sessionId)
+          && (!("closedPollKeys" in sessionData(sessionId)) || !(request.resource.data.pollKey in sessionData(sessionId).closedPollKeys));
         allow update: if false;
+        allow delete: if signedIn()
+          && (resource.data.uid == request.auth.uid || isPresenter(sessionId));
+      }
+
+      // --------------------------------------------------------------
+      // Question states (presenter-owned lifecycle + audience expiry)
+      // --------------------------------------------------------------
+      function validQuestionState(incoming, current) {
+        return incoming.questionKey is string
+          && incoming.questionKey.size() >= 1
+          && incoming.questionKey.size() <= 200
+          && incoming.status in ["idle", "open", "revealed"]
+          && (current == null || !(current.status == "revealed" && incoming.status != "revealed"))
+          // The answer locks once set: no mid-question correct-option swaps.
+          && (!(current != null && "correctOptionIndex" in current && current.correctOptionIndex is int) || incoming.correctOptionIndex == current.correctOptionIndex)
+          // Awards settle once: awardsSettled can flip false->true, never back.
+          && (!(current != null && current.awardsSettled == true) || incoming.awardsSettled == true)
+          && (!("durationSec" in incoming) || incoming.durationSec == null || (incoming.durationSec is int && incoming.durationSec >= 5 && incoming.durationSec <= 120))
+          && (!("deadlineMs" in incoming) || incoming.deadlineMs == null || incoming.deadlineMs is int)
+          && (!("openedAtMs" in incoming) || incoming.openedAtMs == null || incoming.openedAtMs is int)
+          && (!("correctOptionIndex" in incoming) || incoming.correctOptionIndex == null || (incoming.correctOptionIndex is int && incoming.correctOptionIndex >= 0 && incoming.correctOptionIndex <= 20))
+          && (!("awardsSettled" in incoming) || incoming.awardsSettled == null || incoming.awardsSettled is bool)
+          && (!("updatedAt" in incoming) || incoming.updatedAt is timestamp);
       }
 
       match /questionStates/{stateId} {
-        allow read: if signedIn();
-        // Presenter start/settle: schema-guarded, no revealed->open reopen.
+        allow get, list: if signedIn();
         allow create: if isPresenter(sessionId)
-          && request.resource.data.questionKey is string
-          && request.resource.data.questionKey.size() >= 1
-          && request.resource.data.questionKey.size() <= 200
-          && request.resource.data.status in ["idle", "open", "revealed"]
-          && (!("durationSec" in request.resource.data) || request.resource.data.durationSec == null || (request.resource.data.durationSec is int && request.resource.data.durationSec >= 5 && request.resource.data.durationSec <= 120))
-          && (!("deadlineMs" in request.resource.data) || request.resource.data.deadlineMs == null || request.resource.data.deadlineMs is int)
-          && (!("openedAtMs" in request.resource.data) || request.resource.data.openedAtMs == null || request.resource.data.openedAtMs is int)
-          && (!("correctOptionIndex" in request.resource.data) || request.resource.data.correctOptionIndex == null || (request.resource.data.correctOptionIndex is int && request.resource.data.correctOptionIndex >= 0 && request.resource.data.correctOptionIndex <= 20))
-          && (!("awardsSettled" in request.resource.data) || request.resource.data.awardsSettled == null || request.resource.data.awardsSettled is bool);
+          && stateId == request.resource.data.questionKey
+          && validQuestionState(request.resource.data, null);
         allow update: if isPresenter(sessionId)
           && request.resource.data.questionKey == resource.data.questionKey
-          && request.resource.data.status in ["idle", "open", "revealed"]
-          && !(resource.data.status == "revealed" && request.resource.data.status != "revealed")
-          && (!("durationSec" in request.resource.data) || request.resource.data.durationSec == null || (request.resource.data.durationSec is int && request.resource.data.durationSec >= 5 && request.resource.data.durationSec <= 120))
-          && (!("deadlineMs" in request.resource.data) || request.resource.data.deadlineMs == null || request.resource.data.deadlineMs is int)
-          && (!("correctOptionIndex" in request.resource.data) || request.resource.data.correctOptionIndex == null || (request.resource.data.correctOptionIndex is int && request.resource.data.correctOptionIndex >= 0 && request.resource.data.correctOptionIndex <= 20));
+          && validQuestionState(request.resource.data, resource.data);
         // Audience expiry close: any signed-in client may flip open->revealed
-        // once the stored deadline has passed. Status-only: timer fields and
-        // answers must be unchanged. Awards/session cleanup stay
-        // presenter-only and settle later via awardsSettled.
+        // once the stored deadline has passed. Status-only (plus updatedAt):
+        // timers, answers, and awards flags are pinned by onlyChanged.
         allow update: if signedIn()
           && resource.data.status == "open"
           && request.resource.data.status == "revealed"
-          && request.resource.data.questionKey == resource.data.questionKey
-          && request.resource.data.deadlineMs == resource.data.deadlineMs
-          && request.resource.data.openedAtMs == resource.data.openedAtMs
-          && request.resource.data.durationSec == resource.data.durationSec
-          && request.resource.data.correctOptionIndex == resource.data.correctOptionIndex
+          && onlyChanged(["status", "updatedAt"])
           && resource.data.deadlineMs is int
           && resource.data.deadlineMs <= request.time.toMillis();
         allow delete: if isPresenter(sessionId);
       }
 
+      // --------------------------------------------------------------
+      // Question submissions (secret until reveal: owner + presenter only)
+      // --------------------------------------------------------------
       match /questionSubmissions/{subId} {
-        allow read: if signedIn();
+        allow get, list: if signedIn()
+          && (isPresenter(sessionId) || resource.data.uid == request.auth.uid);
+        // Deterministic id pins one answer per voter+question; submitting
+        // requires the question to be open right now.
         allow create: if signedIn()
+          && subId == "sub_" + request.auth.uid + "__" + request.resource.data.questionKey
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.questionKey is string
-          && request.resource.data.questionKey.size() >= 1
-          && request.resource.data.questionKey.size() <= 200
+          && validKey(request.resource.data.questionKey)
           && request.resource.data.optionIndex is int
           && request.resource.data.optionIndex >= 0
-          && request.resource.data.optionIndex <= 20;
-        allow delete: if isPresenter(sessionId);
+          && request.resource.data.optionIndex <= 20
+          && sessionData(sessionId).presenterUid != request.auth.uid
+          && isSessionMember(sessionId)
+          && get(/databases/$(database)/documents/liveSessions/$(sessionId)/questionStates/$(request.resource.data.questionKey)).data.status == "open";
         allow update: if false;
+        allow delete: if isPresenter(sessionId);
+      }
+
+      // --------------------------------------------------------------
+      // Revealed aggregates (presenter-published so the room sees
+      // results without reading anyone's answer doc).
+      // --------------------------------------------------------------
+      match /questionResults/{resultId} {
+        allow get, list: if signedIn();
+        allow create, update: if isPresenter(sessionId)
+          && request.resource.data.questionKey == resultId
+          && validKey(request.resource.data.questionKey)
+          && request.resource.data.counts is list
+          && request.resource.data.counts.size() >= 1
+          && request.resource.data.counts.size() <= 21
+          && request.resource.data.answeredCount is int
+          && request.resource.data.answeredCount >= 0
+          && (!("correctOptionIndex" in request.resource.data) || request.resource.data.correctOptionIndex == null || (request.resource.data.correctOptionIndex is int && request.resource.data.correctOptionIndex >= 0 && request.resource.data.correctOptionIndex <= 20));
+        allow delete: if isPresenter(sessionId);
+      }
+
+      // --------------------------------------------------------------
+      // Teams (presenter-managed; readable by the room for rosters)
+      // --------------------------------------------------------------
+      function validTeam(d, teamId) {
+        return d.teamId == teamId
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+          && (!("color" in d) || d.color is string)
+          && (!("leaderUid" in d) || d.leaderUid == null || d.leaderUid is string)
+          && (!("hp" in d) || (d.hp is int && d.hp >= 0 && d.hp <= 99))
+          && (!("status" in d) || d.status in ["active", "downed"])
+          && (!("bankedPlayPoints" in d) || (d.bankedPlayPoints is int && d.bankedPlayPoints >= 0));
       }
 
       match /teams/{teamId} {
-        allow read: if signedIn();
-        allow write: if isPresenter(sessionId);
+        allow get, list: if signedIn();
+        allow create, update: if isPresenter(sessionId)
+          && validTeam(request.resource.data, teamId);
+        allow delete: if isPresenter(sessionId);
+
+        // Powerups: presenter mints on fulfilled requests (see
+        // powerupRequests). Direct member minting would bypass the
+        // PlayPoints cost, which rules cannot verify atomically.
         match /powerups/{powerupId} {
-          allow read: if signedIn();
-          // Purchases are created by members of that team only; type
-          // allow-listed, owner must be caller, fresh unused doc.
-          // Presenter may also seed for tests/recovery.
+          allow get, list: if signedIn();
           allow create: if isPresenter(sessionId)
+            && validPowerupType(request.resource.data.type)
             && request.resource.data.ownerUid is string
-            && request.resource.data.type is string
-            && validPowerupType(request.resource.data.type)
-            && request.resource.data.isUsed == false;
-          allow create: if signedIn()
-            && request.resource.data.ownerUid == request.auth.uid
-            && request.resource.data.type is string
-            && validPowerupType(request.resource.data.type)
-            && request.resource.data.isUsed == false
-            && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == teamId;
-          allow update, delete: if isPresenter(sessionId);
+            && request.resource.data.ownerUid.size() >= 1
+            && request.resource.data.isUsed is bool;
+          // Consume-only: type/owner immutable, false->true once.
+          allow update: if isPresenter(sessionId)
+            && request.resource.data.type == resource.data.type
+            && request.resource.data.ownerUid == resource.data.ownerUid
+            && resource.data.isUsed == false
+            && request.resource.data.isUsed == true;
+          allow delete: if isPresenter(sessionId);
         }
       }
 
+      // --------------------------------------------------------------
+      // Powerup purchase requests (member asks, presenter fulfills).
+      // The debit+mint commits in one presenter transaction; the
+      // request doc is the auditable link between them.
+      // --------------------------------------------------------------
+      match /powerupRequests/{reqId} {
+        allow get, list: if signedIn()
+          && (isPresenter(sessionId) || resource.data.uid == request.auth.uid);
+        allow create: if isSessionMember(sessionId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.teamId is string
+          && request.resource.data.teamId == myTeamId(sessionId)
+          && validPowerupType(request.resource.data.powerupType)
+          && request.resource.data.cost is int
+          && request.resource.data.cost >= 0
+          && request.resource.data.status == "pending"
+          && isSessionLive(sessionId);
+        allow update: if isPresenter(sessionId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.teamId == resource.data.teamId
+          && request.resource.data.powerupType == resource.data.powerupType
+          && request.resource.data.cost == resource.data.cost
+          && resource.data.status == "pending"
+          && request.resource.data.status in ["fulfilled", "rejected"];
+        allow delete: if isPresenter(sessionId)
+          || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == "pending");
+      }
+
+      // --------------------------------------------------------------
+      // Battle prep (leader-only member writes; presenter manages)
+      // --------------------------------------------------------------
       match /teamPrep/{prepId} {
-        allow read: if signedIn();
-        // Doc id must equal teamId field. Presenter or member of that team.
+        allow get, list: if signedIn();
         allow create, update: if isPresenter(sessionId)
           && request.resource.data.teamId == prepId
           && (!("targetTeamId" in request.resource.data)
@@ -175,61 +359,86 @@ service cloud.firestore {
           && (!("locked" in request.resource.data)
             || request.resource.data.locked == null
             || request.resource.data.locked is bool);
-        allow create, update: if signedIn()
+        allow create, update: if isLeader(sessionId, prepId)
+          && isSessionLive(sessionId)
           && prepId == request.resource.data.teamId
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == prepId
           && (!("targetTeamId" in request.resource.data)
             || request.resource.data.targetTeamId == null
-            || request.resource.data.targetTeamId is string)
+            || (request.resource.data.targetTeamId is string && request.resource.data.targetTeamId != prepId))
           && (!("locked" in request.resource.data)
             || request.resource.data.locked == null
             || request.resource.data.locked is bool);
         allow delete: if isPresenter(sessionId);
       }
 
+      // --------------------------------------------------------------
+      // Powerup selections (battle claims by team members)
+      // --------------------------------------------------------------
       match /powerupSelections/{selId} {
-        allow read: if signedIn();
+        allow get, list: if signedIn();
         // Doc id == pickerUid == caller; teamId must match caller's team.
+        // Claims only exist inside battle royale (client gates the finer
+        // target_selection phase).
         allow create, update: if signedIn()
           && selId == request.auth.uid
           && request.resource.data.pickerUid == request.auth.uid
           && request.resource.data.teamId is string
-          && get(/databases/$(database)/documents/liveSessions/$(sessionId)/players/$(request.auth.uid)).data.teamId == request.resource.data.teamId
-          && request.resource.data.powerupType is string
+          && request.resource.data.teamId == myTeamId(sessionId)
           && validPowerupType(request.resource.data.powerupType)
+          && (!("status" in request.resource.data) || request.resource.data.status in ["pending", "confirmed"])
           && (!("healingTargetTeamId" in request.resource.data)
             || request.resource.data.healingTargetTeamId == null
-            || request.resource.data.healingTargetTeamId is string);
+            || request.resource.data.healingTargetTeamId is string)
+          && sessionData(sessionId).gamePhase == "battle_royale";
         allow delete: if signedIn()
-          && (resource.data.pickerUid == request.auth.uid
-            || isPresenter(sessionId));
+          && (resource.data.pickerUid == request.auth.uid || isPresenter(sessionId));
       }
 
+      // --------------------------------------------------------------
+      // Round summaries (presenter-published battle results)
+      // --------------------------------------------------------------
       match /roundSummaries/{summaryId} {
-        allow read: if signedIn();
-        allow write: if isPresenter(sessionId);
+        allow get, list: if signedIn();
+        allow create, update: if isPresenter(sessionId)
+          && request.resource.data.questionKey is string
+          && request.resource.data.questionKey.size() >= 1
+          && request.resource.data.questionKey.size() <= 200
+          && request.resource.data.entries is list
+          && request.resource.data.entries.size() <= 60;
+        allow delete: if isPresenter(sessionId);
       }
     }
 
+    // ------------------------------------------------------------------
+    // Join codes (presenter-owned, expiring, unlistable)
+    // ------------------------------------------------------------------
     match /joinCodes/{code} {
-      allow read: if signedIn();
-      // Only the owning presenter may mint/rotate/delete a code.
-      // sessionId must be non-empty, presenterUid must equal caller,
-      // expiresAt must be a future timestamp.
-      allow create: if signedIn()
+      // Knowing the code is the capability; the collection itself
+      // cannot be listed, so codes are not enumerable.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isNonAnon()
+        && code.matches("^[A-Z0-9]{4,8}$")
         && request.resource.data.presenterUid == request.auth.uid
         && request.resource.data.sessionId is string
         && request.resource.data.sessionId.size() >= 1
+        // The code must point at one of the caller's own sessions.
+        && get(/databases/$(database)/documents/liveSessions/$(request.resource.data.sessionId)).data.presenterUid == request.auth.uid
         && request.resource.data.expiresAt is timestamp
-        && request.resource.data.expiresAt > request.time;
-      allow update: if signedIn()
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt < request.time + duration.value(48, "h");
+      allow update: if isNonAnon()
         && resource.data.presenterUid == request.auth.uid
         && request.resource.data.presenterUid == request.auth.uid
         && request.resource.data.sessionId is string
         && request.resource.data.sessionId.size() >= 1
         && request.resource.data.expiresAt is timestamp;
-      allow delete: if signedIn()
+      allow delete: if isNonAnon()
         && resource.data.presenterUid == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

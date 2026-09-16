@@ -275,6 +275,27 @@ export const STACKABLE_POWERUP_TYPES: ReadonlySet<PowerupType> = new Set([
   "step_up",
 ])
 
+/**
+ * Canonical shop prices, mirrored from the slide catalog
+ * (`features/slides/powerup-meta.ts`). Fulfillment charges these — never
+ * the member-supplied `cost` on a purchase request — so a tampered request
+ * can neither underpay nor surprise-overpay.
+ */
+export const POWERUP_COSTS: Readonly<Record<PowerupType, number>> = {
+  "1/4": 20,
+  healing_potion: 20,
+  shield: 30,
+  medkit: 40,
+  double_damage: 40,
+  step_up: 30,
+  deflect: 50,
+  critical_hit: 60,
+}
+
+export function powerupCost(powerupType: PowerupType): number {
+  return POWERUP_COSTS[powerupType] ?? Number.POSITIVE_INFINITY
+}
+
 export function isPowerupTypeTakenByTeammate(
   selections: Pick<
     PowerupSelectionDoc,

@@ -50,7 +50,10 @@ function JoinLiveSessionView({
   onReturnToCodeEntry: () => void
 }) {
   const sessionState = useLiveSession(sessionId)
-  const collections = useLiveSessionCollections(sessionId)
+  const collections = useLiveSessionCollections(sessionId, {
+    viewerUid: uid,
+    viewerIsPresenter: false,
+  })
 
   if (sessionState.loading) {
     return (
@@ -141,6 +144,8 @@ function JoinLiveSessionView({
     collections.pollVotes.error ??
     collections.questionStates.error ??
     collections.questionSubmissions.error ??
+    collections.questionResults.error ??
+    collections.powerupRequests.error ??
     collections.teams.error ??
     collections.teamPrep.error ??
     collections.powerupSelections.error ??
@@ -152,6 +157,8 @@ function JoinLiveSessionView({
     collections.pollVotes.retry()
     collections.questionStates.retry()
     collections.questionSubmissions.retry()
+    collections.questionResults.retry()
+    collections.powerupRequests.retry()
     collections.teams.retry()
     collections.teamPrep.retry()
     collections.powerupSelections.retry()
@@ -182,6 +189,8 @@ function JoinLiveSessionView({
     pollVotes: collections.pollVotes.data,
     questionStates: collections.questionStates.data,
     questionSubmissions: collections.questionSubmissions.data,
+    questionResults: collections.questionResults.data,
+    powerupRequests: collections.powerupRequests.data,
     teams: collections.teams.data,
     teamPrep: collections.teamPrep.data,
     powerupSelections: collections.powerupSelections.data,
@@ -191,6 +200,8 @@ function JoinLiveSessionView({
       collections.pollVotes.loading ||
       collections.questionStates.loading ||
       collections.questionSubmissions.loading ||
+      collections.questionResults.loading ||
+      collections.powerupRequests.loading ||
       collections.teams.loading ||
       collections.teamPrep.loading ||
       collections.powerupSelections.loading ||

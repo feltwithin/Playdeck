@@ -24,8 +24,11 @@ import {
   playerDocRef,
   playersRef,
   pollVotesRef,
+  powerupRequestDocRef,
+  powerupRequestsRef,
   powerupSelectionDocRef,
   powerupSelectionsRef,
+  questionResultDocRef,
   questionStateDocRef,
   questionStatesRef,
   questionSubmissionsRef,
@@ -42,6 +45,7 @@ import {
   desiredTeamIds,
   hasAnotherOpenQuestion,
   isPowerupTypeTakenByTeammate,
+  powerupCost,
   STACKABLE_POWERUP_TYPES,
   teamJoinLimit,
   validatePollVote,
@@ -53,8 +57,11 @@ import type {
   PlayerDoc,
   PollVoteDoc,
   PowerupDoc,
+  PowerupRequestDoc,
+  PowerupRequestStatus,
   PowerupSelectionDoc,
   PowerupType,
+  QuestionResultDoc,
   QuestionStateDoc,
   QuestionSubmissionDoc,
   TeamDoc,
@@ -178,6 +185,34 @@ export function mapTeamPrepDoc(id: string, data: Record<string, unknown>): TeamP
     teamId: typeof data.teamId === "string" ? data.teamId : id,
     targetTeamId: typeof data.targetTeamId === "string" ? data.targetTeamId : undefined,
     locked: typeof data.locked === "boolean" ? data.locked : undefined,
+  }
+}
+
+export function mapPowerupRequestDoc(id: string, data: Record<string, unknown>): PowerupRequestDoc {
+  const status = data.status
+  return {
+    id,
+    uid: typeof data.uid === "string" ? data.uid : "",
+    teamId: typeof data.teamId === "string" ? data.teamId : "",
+    powerupType: (typeof data.powerupType === "string" ? data.powerupType : "shield") as PowerupType,
+    cost: typeof data.cost === "number" ? data.cost : 0,
+    status: status === "fulfilled" || status === "rejected" ? (status as PowerupRequestStatus) : "pending",
+  }
+}
+
+export function mapQuestionResultDoc(id: string, data: Record<string, unknown>): QuestionResultDoc {
+  const rawCounts = Array.isArray(data.counts) ? data.counts : []
+  const optIdx = data.correctOptionIndex
+  return {
+    id,
+    questionKey: typeof data.questionKey === "string" ? data.questionKey : id,
+    counts: rawCounts.map((c) => (typeof c === "number" && Number.isFinite(c) && c >= 0 ? Math.floor(c) : 0)),
+    answeredCount:
+      typeof data.answeredCount === "number" && Number.isFinite(data.answeredCount) && data.answeredCount >= 0
+        ? Math.floor(data.answeredCount)
+        : 0,
+    correctOptionIndex:
+      typeof optIdx === "number" && Number.isInteger(optIdx) ? optIdx : null,
   }
 }
 
@@ -592,6 +627,55 @@ async function awardCorrectSubmissions(
   return { awardedCount, warnings }
 }
 
+/**
+ * Publish room-readable reveal aggregates for a question. Answer docs are
+ * locked to owner+presenter, so the presenter publishes counts on reveal;
+ * the audience renders these instead of anyone's submission rows.
+ * Best-effort: failures are warnings, never thrown.
+ */
+export async function publishQuestionResult(
+  db: Firestore,
+  sessionId: string,
+  questionKey: string,
+  correctOptionIndex: number | null,
+): Promise<{ warnings: string[] }> {
+  try {
+    const subsSnap = await getDocs(
+      query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
+    )
+    const subs = subsSnap.docs.map((d) =>
+      mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>),
+    )
+    const maxIdx = subs.reduce((m, s) => Math.max(m, s.optionIndex), -1)
+    const counts = Array.from({ length: Math.max(maxIdx + 1, 1) }, () => 0)
+    const voters = new Set<string>()
+    for (const s of subs) {
+      if (s.optionIndex >= 0 && s.optionIndex < counts.length) {
+        counts[s.optionIndex]! += 1
+      }
+      if (s.uid) voters.add(s.uid)
+    }
+    await setDoc(
+      questionResultDocRef(db, sessionId, questionKey),
+      {
+        questionKey,
+        counts,
+        answeredCount: voters.size,
+        correctOptionIndex,
+        revealedAt: serverTimestamp(),
+      },
+      { merge: true },
+    )
+  } catch (e: unknown) {
+    return {
+      warnings: [
+        `Could not publish results for ${questionKey}: ${e instanceof Error ? e.message : String(e)}`,
+      ],
+    }
+  }
+  return { warnings: [] }
+}
+
 export async function startQuestion(
   db: Firestore,
   sessionId: string,
@@ -705,6 +789,7 @@ export async function stopQuestion(
   let effectiveCorrect: number | null = null
   let inTxGamePhase: string | undefined
   let needsAwards = false
+  let touchedReveal = false
   try {
     const claim = await runTransaction(
       db,
@@ -712,6 +797,7 @@ export async function stopQuestion(
         needsAwards: boolean
         effective: number | null
         gamePhase: string | undefined
+        touched: boolean
       }> => {
         const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
         if (!sessionSnap.exists()) throw new Error("Session not found.")
@@ -742,11 +828,11 @@ export async function stopQuestion(
         // twice. A revealed but unsettled question (audience closeExpired
         // flipped status without awards) settles below.
         if (current === "revealed" && settled) {
-          return { needsAwards: false, effective, gamePhase: freshGamePhase }
+          return { needsAwards: false, effective, gamePhase: freshGamePhase, touched: false }
         }
         if (current === "revealed" && !settled && effective == null) {
           tx.update(stateRef, { awardsSettled: true, updatedAt: serverTimestamp() })
-          return { needsAwards: false, effective, gamePhase: freshGamePhase }
+          return { needsAwards: false, effective, gamePhase: freshGamePhase, touched: true }
         }
         tx.update(stateRef, {
           status: "revealed",
@@ -756,12 +842,13 @@ export async function stopQuestion(
         if (readOpenQuestionKey(sessionData) === questionKey) {
           tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
         }
-        return { needsAwards: effective != null, effective, gamePhase: freshGamePhase }
+        return { needsAwards: effective != null, effective, gamePhase: freshGamePhase, touched: true }
       },
     )
     effectiveCorrect = claim.effective
     inTxGamePhase = claim.gamePhase
     needsAwards = claim.needsAwards
+    touchedReveal = claim.touched
   } catch (e) {
     return txError(e, "Could not stop the question.")
   }
@@ -772,6 +859,10 @@ export async function stopQuestion(
     const settled = await awardCorrectSubmissions(db, sessionId, questionKey, effectiveCorrect)
     awardedCount = settled.awardedCount
     warnings.push(...settled.warnings)
+  }
+  if (touchedReveal) {
+    const published = await publishQuestionResult(db, sessionId, questionKey, effectiveCorrect)
+    warnings.push(...published.warnings)
   }
 
   if (correctOptionIndex != null && inTxGamePhase === "battle_royale") {
@@ -880,6 +971,11 @@ export async function expireQuestion(
     }
   } catch (e) {
     return txError(e, "Could not expire the question.")
+  }
+
+  if (expired) {
+    const published = await publishQuestionResult(db, sessionId, questionKey, effectiveCorrect ?? null)
+    awardWarnings.push(...published.warnings)
   }
 
   if (expired && effectiveCorrect != null && inTxGamePhase === "battle_royale") {
@@ -1257,43 +1353,143 @@ export async function startGameplay(
   })
 }
 
-export async function purchasePowerup(
+const PURCHASE_PHASES: ReadonlySet<string> = new Set(["store", "playing", "battle_royale"])
+
+/**
+ * Member step of a powerup purchase: records a pending request. Rules allow
+ * members to create requests for their own team only; they cannot mint
+ * powerup docs directly (that would bypass the PlayPoints cost, which rules
+ * cannot verify atomically). The charge uses the canonical catalog cost.
+ */
+export async function requestPowerup(
   db: Firestore,
   sessionId: string,
   uid: string,
   teamId: string,
   powerupType: PowerupType,
-  cost: number,
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  try {
-    await runTransaction(db, async (tx) => {
-      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
-      if (!sessionSnap.exists()) throw new Error("Session not found.")
-      const session = mapLiveSessionDoc(sessionSnap.id, (sessionSnap.data() as Record<string, unknown>) ?? {})
-      if (session.gamePhase !== "store" && session.gamePhase !== "playing" && session.gamePhase !== "battle_royale") {
-        throw new Error("Purchases are not available right now.")
-      }
-      const playerRef = playerDocRef(db, sessionId, uid)
-      const playerSnap = await tx.get(playerRef)
-      if (!playerSnap.exists()) throw new Error("Join the session first.")
-      const player = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>)
-      if (player.teamId !== teamId) throw new Error("That is not your team.")
-      if (player.playPoints < cost) throw new Error("Not enough PlayPoints.")
-      // Debit and mint commit together; concurrent spends contend on the
-      // player doc, so the loser retries and sees the reduced balance.
-      tx.update(playerRef, { playPoints: player.playPoints - cost })
-      const powerupRef = doc(collection(db, `liveSessions/${sessionId}/teams/${teamId}/powerups`))
-      tx.set(powerupRef, {
-        type: powerupType,
-        ownerUid: uid,
-        isUsed: false,
-        createdAt: serverTimestamp(),
-      })
-    })
-  } catch (e) {
-    return txError(e, "Could not complete the purchase.")
+): Promise<{ ok: true; requestId: string } | { ok: false; error: string }> {
+  const cost = powerupCost(powerupType)
+  if (!Number.isFinite(cost)) return { ok: false, error: "Unknown power-up." }
+  const session = await readSession(db, sessionId)
+  if (!session) return { ok: false, error: "Session not found." }
+  if (!PURCHASE_PHASES.has(session.gamePhase)) {
+    return { ok: false, error: "Purchases are not available right now." }
   }
-  return { ok: true }
+  const playerSnap = await getDoc(playerDocRef(db, sessionId, uid))
+  if (!playerSnap.exists()) return { ok: false, error: "Join the session first." }
+  const player = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>)
+  if (player.teamId !== teamId) return { ok: false, error: "That is not your team." }
+  if (player.playPoints < cost) return { ok: false, error: "Not enough PlayPoints." }
+  try {
+    const ref = await addDoc(powerupRequestsRef(db, sessionId), {
+      uid,
+      teamId,
+      powerupType,
+      cost,
+      status: "pending",
+      createdAt: serverTimestamp(),
+    })
+    return { ok: true, requestId: ref.id }
+  } catch (e) {
+    return txError(e, "Could not place your order.")
+  }
+}
+
+/**
+ * Presenter step of a purchase: debit + mint + mark fulfilled commit in ONE
+ * transaction, so the PlayPoints cost is enforced rather than trusted.
+ * Concurrent fulfills of the same request contend on the request doc: the
+ * first wins, the rest report already-handled. A request whose balance
+ * evaporated since ordering is marked rejected (no debit, no mint).
+ */
+export async function fulfillPowerupRequest(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+  requestId: string,
+): Promise<
+  | { ok: true; status: "fulfilled" | "rejected" }
+  | { ok: false; error: string }
+> {
+  try {
+    const outcome = await runTransaction(
+      db,
+      async (tx): Promise<"fulfilled" | "rejected"> => {
+        const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+        if (!sessionSnap.exists()) throw new Error("Session not found.")
+        const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+        const session = mapLiveSessionDoc(sessionSnap.id, sessionData)
+        if (session.presenterUid !== actorUid) {
+          throw new Error("Only the presenter can fulfill orders.")
+        }
+        const reqRef = powerupRequestDocRef(db, sessionId, requestId)
+        const reqSnap = await tx.get(reqRef)
+        if (!reqSnap.exists()) throw new Error("Order not found.")
+        const req = mapPowerupRequestDoc(reqSnap.id, reqSnap.data() as Record<string, unknown>)
+        if (req.status !== "pending") throw new Error("Order already handled.")
+        const cost = powerupCost(req.powerupType)
+        if (!Number.isFinite(cost)) {
+          tx.update(reqRef, { status: "rejected" })
+          return "rejected"
+        }
+        const playerRef = playerDocRef(db, sessionId, req.uid)
+        const playerSnap = await tx.get(playerRef)
+        if (!playerSnap.exists()) {
+          tx.update(reqRef, { status: "rejected" })
+          return "rejected"
+        }
+        const player = mapPlayerDoc(playerSnap.id, playerSnap.data() as Record<string, unknown>)
+        if (player.teamId !== req.teamId || player.playPoints < cost) {
+          tx.update(reqRef, { status: "rejected" })
+          return "rejected"
+        }
+        // Debit and mint commit together; concurrent fulfills contend on
+        // the request doc, so losers observe fulfilled/rejected and stop.
+        tx.update(playerRef, { playPoints: player.playPoints - cost })
+        const powerupRef = doc(collection(db, `liveSessions/${sessionId}/teams/${req.teamId}/powerups`))
+        tx.set(powerupRef, {
+          type: req.powerupType,
+          ownerUid: req.uid,
+          isUsed: false,
+          createdAt: serverTimestamp(),
+        })
+        tx.update(reqRef, { status: "fulfilled" })
+        return "fulfilled"
+      },
+    )
+    return { ok: true, status: outcome }
+  } catch (e) {
+    return txError(e, "Could not fulfill the order.")
+  }
+}
+
+/**
+ * Fulfill every pending request for a session (drives the presenter's
+ * auto-fulfillment listener). Sequential: each order is its own small
+ * transaction, and failures are per-order, never batch-fatal.
+ */
+export async function fulfillPendingPowerupRequests(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+): Promise<{ fulfilled: number; rejected: number }> {
+  let fulfilled = 0
+  let rejected = 0
+  let pending: { id: string }[] = []
+  try {
+    const snap = await getDocs(
+      query(powerupRequestsRef(db, sessionId), where("status", "==", "pending")),
+    )
+    pending = snap.docs.map((d) => ({ id: d.id }))
+  } catch {
+    return { fulfilled, rejected }
+  }
+  for (const { id } of pending) {
+    const r = await fulfillPowerupRequest(db, sessionId, actorUid, id)
+    if (r.ok && r.status === "fulfilled") fulfilled++
+    else if (r.ok) rejected++
+  }
+  return { fulfilled, rejected }
 }
 
 export async function showBattleLog(

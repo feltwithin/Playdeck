@@ -337,6 +337,10 @@ export function PresentDeckClient({
     )
   }
 
+  // Full mode owns the screen, so it gets the speaker-notes toggle (derived
+  // from the active slide inside DeckRevealPresenter). Audience never receives
+  // it to avoid leaking notes onto the projected display.
+  const isFullMode = role === "full"
   return (
     <>
       <PresentRevealLoader
@@ -348,6 +352,10 @@ export function PresentDeckClient({
         externalSlideIndex={channelSlideIndex}
         onSlideChange={handleChannelSlideChange}
         live={live}
+        notesOpen={isFullMode ? notesOpen : undefined}
+        onToggleNotes={
+          isFullMode ? () => setNotesOpen((v) => !v) : undefined
+        }
         onExit={handleExit}
         isExiting={isExiting}
         closeSignal={closeSignal}

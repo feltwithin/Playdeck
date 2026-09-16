@@ -419,8 +419,9 @@ vi.mock("firebase/firestore", () => fake.fns);
 import {
   closeExpiredQuestion,
   expireQuestion,
+  fulfillPowerupRequest,
   joinTeam,
-  purchasePowerup,
+  requestPowerup,
   resolveBattleRound,
   startQuestion,
   stopQuestion,
@@ -627,33 +628,51 @@ describe("transactional live-session mutations", () => {
     await expect(teamMembers("team_1")).resolves.toEqual(["a"]);
   });
 
-  test("double-spend race: points never go negative, single mint", async () => {
+  test("double-fulfill race: same order debits once, single mint", async () => {
     await seedSession({ gamePhase: "store" });
     await seedTeam("team_1");
     await seedPlayer("u", { teamId: "team_1", playPoints: 100 });
 
-    const [ra, rb] = await Promise.all([
-      purchasePowerup(db, SID, "u", "team_1", "shield", 60),
-      purchasePowerup(db, SID, "u", "team_1", "shield", 60),
+    const req = await requestPowerup(db, SID, "u", "team_1", "shield");
+    expect(req.ok).toBe(true);
+    if (!req.ok) return;
+
+    const [fa, fb] = await Promise.all([
+      fulfillPowerupRequest(db, SID, PRESENTER, req.requestId),
+      fulfillPowerupRequest(db, SID, PRESENTER, req.requestId),
     ]);
 
-    expect([ra.ok, rb.ok].filter(Boolean)).toHaveLength(1);
-    const loser = ra.ok ? rb : ra;
-    expect(loser.ok).toBe(false);
-    if (!loser.ok) expect(loser.error).toMatch(/enough/i);
-    await expect(playerRow("u")).resolves.toMatchObject({ playPoints: 40 });
+    expect([fa, fb].filter((r) => r.ok)).toHaveLength(1);
+    // shield costs 30 catalog: single debit, single mint.
+    await expect(playerRow("u")).resolves.toMatchObject({ playPoints: 70 });
     await expect(powerupCount("team_1")).resolves.toBe(1);
   });
 
-  test("insufficient funds returns a typed error with no write", async () => {
+  test("insufficient funds fails fast with no request, depleted balance rejects on fulfill", async () => {
     await seedSession({ gamePhase: "store" });
     await seedTeam("team_1");
     await seedPlayer("u", { teamId: "team_1", playPoints: 10 });
 
-    const r = await purchasePowerup(db, SID, "u", "team_1", "shield", 60);
+    const r = await requestPowerup(db, SID, "u", "team_1", "shield");
 
     expect(r.ok).toBe(false);
     await expect(playerRow("u")).resolves.toMatchObject({ playPoints: 10 });
+    await expect(powerupCount("team_1")).resolves.toBe(0);
+
+    // Balance evaporates between order and fulfill -> rejected, no mint.
+    await seedPlayer("u", { teamId: "team_1", playPoints: 100 });
+    const req = await requestPowerup(db, SID, "u", "team_1", "shield");
+    expect(req.ok).toBe(true);
+    if (!req.ok) return;
+    await setDoc(doc(db, "liveSessions", SID, "players", "u"), {
+      uid: "u",
+      name: "u",
+      teamId: "team_1",
+      playPoints: 0,
+    });
+    const f = await fulfillPowerupRequest(db, SID, PRESENTER, req.requestId);
+    expect(f.ok).toBe(true);
+    if (f.ok) expect(f.status).toBe("rejected");
     await expect(powerupCount("team_1")).resolves.toBe(0);
   });
 
@@ -731,6 +750,21 @@ describe("transactional live-session mutations", () => {
     expect(rb.ok).toBe(true);
     await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
     await expect(summariesFor("q1")).resolves.toHaveLength(1);
+  });
+
+  test("stop publishes room-readable reveal aggregates", async () => {
+    await seedBattleRound();
+
+    const r = await stopQuestion(db, SID, PRESENTER, "q1", 0);
+
+    expect(r.ok).toBe(true);
+    const result = fake.store.get(`liveSessions/${SID}/questionResults/q1`);
+    expect(result).toMatchObject({
+      questionKey: "q1",
+      counts: [2, 1],
+      answeredCount: 3,
+      correctOptionIndex: 0,
+    });
   });
 
   test("double-resolve is idempotent via battlePhase compare-and-set", async () => {
