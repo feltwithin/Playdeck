@@ -49,6 +49,11 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
+import {
+  buildBattleEffectLines,
+  computeBattleMvp,
+  computeHpDeltas,
+} from "@/features/slides/battle-damage"
 import { AudienceRevealSummary } from "@/features/slides/audience-reveal-summary"
 import { SCORING_COPY } from "@/features/slides/scoring-copy"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
@@ -925,22 +930,43 @@ export function LiveRevealFollower({
                           session?.battleQuestionKey &&
                           session.battleQuestionKey === question.questionKey
                         ) {
+                          const roundEntries = latestRoundEntries(
+                            bundle.roundSummaries,
+                            session?.battleQuestionKey,
+                          )
+                          const teamNameById = Object.fromEntries(
+                            teams.map((t) => [t.teamId, t.name]),
+                          )
                           return (
                             <BattleLog
                               teams={teams}
-                              entries={latestRoundEntries(
-                                bundle.roundSummaries,
-                                session?.battleQuestionKey,
-                              )}
+                              entries={roundEntries}
                               variant="audience"
+                              effectLines={buildBattleEffectLines({
+                                entries: roundEntries,
+                                selections: bundle.powerupSelections,
+                                teamNameById,
+                              })}
                             />
                           )
                         }
                       }
 
                       if (phase === "podium") {
+                        const podiumEntries = latestRoundEntries(
+                          bundle.roundSummaries,
+                          session?.battleQuestionKey,
+                        )
+                        const hpDeltaMap = computeHpDeltas(podiumEntries)
                         return (
-                          <BattlePodium teams={teams} variant="audience" />
+                          <BattlePodium
+                            teams={teams}
+                            variant="audience"
+                            hpDeltas={Object.fromEntries(
+                              Object.entries(hpDeltaMap).map(([k, v]) => [k, v.delta]),
+                            )}
+                            mvp={computeBattleMvp(podiumEntries)}
+                          />
                         )
                       }
 

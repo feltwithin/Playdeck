@@ -39,6 +39,15 @@ import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
 import {
+  BattleAutoAdvanceBanner,
+  useBattleAutoAdvance,
+} from "@/features/slides/use-battle-auto-advance"
+import {
+  buildBattleEffectLines,
+  computeBattleMvp,
+  computeHpDeltas,
+} from "@/features/slides/battle-damage"
+import {
   PresenterHeaderCountdown,
   usePresenterOpenQuestion,
 } from "@/features/slides/presenter-question-hud"
@@ -73,6 +82,38 @@ import { PresenterNotesOverlay } from "@/features/presenter-view/presenter-notes
 import "reveal.js/reveal.css"
 import "reveal.js/theme/white.css"
 
+/**
+ * B4 presenter-only auto-advance host. Mounted inside the battle results /
+ * battle_log branches; the countdown lives here (local timer) and fires the
+ * existing showBattleLog / battle-log-next mutations. Skip advances now,
+ * Stay cancels the timer (Back override) — audience windows never mount
+ * this and follow battlePhase via subscription.
+ */
+function BattleAutoAdvanceHost({
+  phaseKey,
+  label,
+  onAdvance,
+}: {
+  phaseKey: string
+  label: string
+  onAdvance: () => void
+}) {
+  const { secondsLeft, held, hold, skip } = useBattleAutoAdvance({
+    enabled: true,
+    phaseKey,
+    onAdvance,
+  })
+  return (
+    <BattleAutoAdvanceBanner
+      label={label}
+      secondsLeft={secondsLeft}
+      held={held}
+      onSkip={skip}
+      onStay={hold}
+    />
+  )
+}
+
 export type DeckLiveControls = {
   isActive: boolean
   joinCode: string | null
@@ -101,6 +142,8 @@ export type DeckLiveControls = {
   onStartGameplay?: () => void | Promise<void>
   /** Reset battle targets / phase before advancing to the next question slide (presenter only). */
   onResetBattleRound?: () => void | Promise<void>
+  /** Fill missing battle targets with deterministic random picks (presenter only). */
+  onAssignRandomBattleTargets?: () => void | Promise<void>
   /** After revealed results, move everyone to the shared Battle Log screen (presenter only). */
   onShowBattleLog?: () => void | Promise<void>
   /** After battle log on the final battle question, show the Podium (presenter only). */
@@ -1448,6 +1491,11 @@ export function DeckRevealPresenter({
                                         )
                                     : () => {}
                                 }
+                                onAssignRandomTargets={
+                                  live.onAssignRandomBattleTargets
+                                    ? () => void live.onAssignRandomBattleTargets?.()
+                                    : undefined
+                                }
                               />
                             )
                           }
@@ -1460,40 +1508,77 @@ export function DeckRevealPresenter({
                               bundle.session.battleQuestionKey ===
                                 question.questionKey
                             ) {
+                              const roundEntries = latestRoundEntries(
+                                bundle.roundSummaries,
+                                bundle.session?.battleQuestionKey,
+                              )
+                              const teamNameById = Object.fromEntries(
+                                bundle.teams.map((t) => [t.teamId, t.name]),
+                              )
+                              const effectLines = buildBattleEffectLines({
+                                entries: roundEntries,
+                                selections: bundle.powerupSelections,
+                                teamNameById,
+                              })
+                              const handleBattleLogNext = () => {
+                                const lastBattle =
+                                  findLastBattleQuestionSlideIndex(slides)
+                                if (
+                                  live.onShowPodium &&
+                                  lastBattle !== null &&
+                                  activeIndex === lastBattle
+                                ) {
+                                  void live.onShowPodium()
+                                } else {
+                                  void live.onResetBattleRound?.()
+                                  // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
+                                  goNext()
+                                }
+                              }
                               return (
-                                <BattleLog
-                                  teams={bundle.teams}
-                                  entries={latestRoundEntries(bundle.roundSummaries, bundle.session?.battleQuestionKey)}
-                                  variant="presenter"
-                                  onNextQuestion={
-                                    live.onResetBattleRound
-                                      ? () => {
-                                          const lastBattle =
-                                            findLastBattleQuestionSlideIndex(slides)
-                                          if (
-                                            live.onShowPodium &&
-                                            lastBattle !== null &&
-                                            activeIndex === lastBattle
-                                          ) {
-                                            void live.onShowPodium()
-                                          } else {
-                                            void live.onResetBattleRound?.()
-                                            // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
-                                            goNext()
-                                          }
-                                        }
-                                      : undefined
-                                  }
-                                />
+                                <div className="relative h-full min-h-0">
+                                  {/* Floating above the absolute BattleLog overlay (z-50). */}
+                                  <div className="pointer-events-none absolute top-0 right-0 left-0 z-[60] flex justify-center px-4 pt-2">
+                                    <div className="pointer-events-auto rounded-full border border-border bg-background/95 shadow-lg">
+                                      <BattleAutoAdvanceHost
+                                        phaseKey={`battle_log:${question.questionKey}`}
+                                        label="Advancing from battle log"
+                                        onAdvance={handleBattleLogNext}
+                                      />
+                                    </div>
+                                  </div>
+                                  <BattleLog
+                                    teams={bundle.teams}
+                                    entries={roundEntries}
+                                    variant="presenter"
+                                    effectLines={effectLines}
+                                    onNextQuestion={
+                                      live.onResetBattleRound
+                                        ? handleBattleLogNext
+                                        : undefined
+                                    }
+                                  />
+                                </div>
                               )
                             }
                           }
 
                           if (battlePhase === "podium") {
+                            const podiumEntries = latestRoundEntries(
+                              bundle.roundSummaries,
+                              bundle.session?.battleQuestionKey,
+                            )
+                            const hpDeltaMap = computeHpDeltas(podiumEntries)
+                            const hpDeltas = Object.fromEntries(
+                              Object.entries(hpDeltaMap).map(([k, v]) => [k, v.delta]),
+                            )
+                            const mvp = computeBattleMvp(podiumEntries)
                             return (
                               <BattlePodium
                                 teams={bundle.teams}
                                 variant="presenter"
+                                hpDeltas={hpDeltas}
+                                mvp={mvp}
                                 onContinue={
                                   live.onLeaveBattleRoyaleAfterPodium
                                     ? () => {
@@ -1507,16 +1592,29 @@ export function DeckRevealPresenter({
                           }
                         }
 
+                        const showBattleLogAdvance =
+                          isBattleRoyale &&
+                          resultsVisible &&
+                          activeBattlePhase === "results" &&
+                          live.onShowBattleLog
                         return (
-                          <QuestionSlideCard
-                            layout="overlay"
-                            block={question}
-                            variant="presenter"
-                            state={state}
-                            resultsVisible={resultsVisible}
-                            counts={counts}
-                            answeredCount={presenterQuestionAnswered}
-                            myAnswer={null}
+                          <div className="flex w-full flex-col">
+                            {showBattleLogAdvance ? (
+                              <BattleAutoAdvanceHost
+                                phaseKey={`results:${question.questionKey}`}
+                                label="Showing battle log"
+                                onAdvance={() => void live.onShowBattleLog?.()}
+                              />
+                            ) : null}
+                            <QuestionSlideCard
+                              layout="overlay"
+                              block={question}
+                              variant="presenter"
+                              state={state}
+                              resultsVisible={resultsVisible}
+                              counts={counts}
+                              answeredCount={presenterQuestionAnswered}
+                              myAnswer={null}
                             onStart={
                               live.onStartQuestion
                                 ? () =>
@@ -1549,7 +1647,8 @@ export function DeckRevealPresenter({
                             presenterNextQuestionLabel={
                               isBattleRoyale ? "Show Battle Log" : "Next question"
                             }
-                          />
+                            />
+                          </div>
                         )
                       })()
                     ) : (

@@ -417,6 +417,7 @@ const fake = vi.hoisted(() => {
 vi.mock("firebase/firestore", () => fake.fns);
 
 import {
+  assignRandomBattleTargets,
   closeExpiredQuestion,
   expireQuestion,
   fulfillPowerupRequest,
@@ -735,8 +736,9 @@ describe("transactional live-session mutations", () => {
     await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
     await expect(playerRow("u2")).resolves.toMatchObject({ playPoints: 20 });
     await expect(playerRow("u3")).resolves.toMatchObject({ playPoints: 0 });
-    // team_1 attacks team_2 for 1 damage exactly once: 10 -> 9.
-    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 9 });
+    // team_1 at 100% hits the critical path (base 2, no power-ups):
+    // team_2 goes 10 -> 8 exactly once.
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 8 });
     await expect(summariesFor("q1")).resolves.toHaveLength(1);
   });
 
@@ -775,7 +777,7 @@ describe("transactional live-session mutations", () => {
 
     expect(ra.ok).toBe(true);
     expect(rb.ok).toBe(true);
-    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 9 });
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 8 });
     await expect(summariesFor("q1")).resolves.toHaveLength(1);
   });
 
@@ -876,8 +878,9 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
   test("gap 3: resolveBattleRound recomputes damage from fresh in-tx reads", async () => {
     await seedBattleRound();
     // A concurrent presenter edit lands after the pre-tx snapshot but before
-    // the tx's fresh reads: team_2 drops 10 -> 5. Fresh math must yield 4; a
-    // stale snapshot would blind-write 9 and clobber the edit.
+    // the tx's fresh reads: team_2 drops 10 -> 5. Fresh math must yield 3
+    // (100% critical-path base 2); a stale snapshot would blind-write 8 and
+    // clobber the edit.
     fake.afterReadOnce(
       (label) => label === `getDocs:liveSessions/${SID}/teams`,
       () => {
@@ -891,13 +894,13 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
     const r = await resolveBattleRound(db, SID, "q1", 0);
 
     expect(r.ok).toBe(true);
-    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 4 });
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 3 });
     const summaries = await summariesFor("q1");
     expect(summaries).toHaveLength(1);
     const entries = summaries[0]?.["entries"] as Row[];
     expect(entries.find((e) => e["targetTeamId"] === "team_2")).toMatchObject({
       targetHpBefore: 5,
-      targetHpAfter: 4,
+      targetHpAfter: 3,
     });
   });
 
@@ -1133,5 +1136,192 @@ describe("Phase 2 server-authoritative timers", () => {
     await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 60 });
     const r = await closeExpiredQuestion(db, SID, "q1", Date.now());
     expect(r.ok).toBe(false);
+  });
+});
+
+describe("Task B battle pacing & fairness", () => {
+  async function prepRow(teamId: string): Promise<Row | undefined> {
+    return fake.store.get(`liveSessions/${SID}/teamPrep/${teamId}`);
+  }
+
+  async function seedPowerupClaim(args: {
+    teamId: string
+    pickerUid: string
+    powerupType: string
+    healingTargetTeamId?: string
+  }): Promise<void> {
+    await setDoc(doc(db, "liveSessions", SID, "powerupSelections", args.pickerUid), {
+      teamId: args.teamId,
+      powerupType: args.powerupType,
+      pickerUid: args.pickerUid,
+      status: "confirmed",
+      healingTargetTeamId: args.healingTargetTeamId ?? null,
+    });
+    await setDoc(
+      doc(db, "liveSessions", SID, "teams", args.teamId, "powerups", `pu_${args.pickerUid}_${args.powerupType}`),
+      { ownerUid: args.pickerUid, type: args.powerupType, isUsed: false },
+    );
+  }
+
+  test("B1: startQuestion auto-picks a fallback target for teams missing one", async () => {
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "target_selection" });
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    await seedTeam("team_3", { hp: 0, status: "downed" });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_1"), {
+      teamId: "team_1",
+      targetTeamId: "team_2",
+    });
+
+    const r = await startQuestion(db, SID, PRESENTER, "q1");
+    expect(r.ok).toBe(true);
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({
+      battlePhase: "question_active",
+      battleQuestionKey: "q1",
+    });
+    // Leader's explicit choice is preserved …
+    await expect(prepRow("team_1")).resolves.toMatchObject({ targetTeamId: "team_2" });
+    // … while the team without one gets the only alive opponent (not self,
+    // never the downed team_3).
+    await expect(prepRow("team_2")).resolves.toMatchObject({ targetTeamId: "team_1" });
+    expect(await prepRow("team_3")).toBeUndefined();
+  });
+
+  test("B1: assignRandomBattleTargets is presenter-only and idempotent", async () => {
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "target_selection" });
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    await seedPlayer("u1", { teamId: "team_1" });
+
+    const nonPresenter = await assignRandomBattleTargets(db, SID, "u1");
+    expect(nonPresenter.ok).toBe(false);
+
+    const first = await assignRandomBattleTargets(db, SID, PRESENTER);
+    expect(first.ok).toBe(true);
+    const t1 = await prepRow("team_1");
+    const t2 = await prepRow("team_2");
+    expect(t1?.["targetTeamId"]).toBe("team_2");
+    expect(t2?.["targetTeamId"]).toBe("team_1");
+
+    const second = await assignRandomBattleTargets(db, SID, PRESENTER);
+    expect(second.ok).toBe(true);
+    if (second.ok) expect(second.assigned).toBe(0);
+    await expect(prepRow("team_1")).resolves.toMatchObject({ targetTeamId: "team_2" });
+  });
+
+  test("B2: glancing (2/3) chips 1, miss (1/3) deals 0", async () => {
+    await seedSession({
+      gamePhase: "battle_royale",
+      battlePhase: "question_active",
+      battleQuestionKey: "q1",
+    });
+    await seedTeam("team_glance");
+    await seedTeam("team_miss");
+    await seedTeam("team_target");
+    for (const u of ["g1", "g2", "g3"]) await seedPlayer(u, { teamId: "team_glance" });
+    for (const u of ["m1", "m2", "m3"]) await seedPlayer(u, { teamId: "team_miss" });
+    await seedPlayer("t1", { teamId: "team_target" });
+    // glance: 2/3 correct (66% -> glancing 1); miss: 1/3 (33% -> 0).
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_g1"), { uid: "g1", questionKey: "q1", optionIndex: 0 });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_g2"), { uid: "g2", questionKey: "q1", optionIndex: 0 });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_g3"), { uid: "g3", questionKey: "q1", optionIndex: 1 });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_m1"), { uid: "m1", questionKey: "q1", optionIndex: 0 });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_m2"), { uid: "m2", questionKey: "q1", optionIndex: 1 });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "s_m3"), { uid: "m3", questionKey: "q1", optionIndex: 1 });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_glance"), { teamId: "team_glance", targetTeamId: "team_target" });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_miss"), { teamId: "team_miss", targetTeamId: "team_target" });
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+    expect(r.ok).toBe(true);
+    // 10 - 1 (glancing) - 0 (miss) = 9.
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_target`)).toMatchObject({ hp: 9 });
+    const summaries = await summariesFor("q1");
+    const entries = summaries[0]?.["entries"] as Row[];
+    expect(entries.find((e) => e["attackerTeamId"] === "team_glance")).toMatchObject({
+      damageTier: "glancing",
+      damage: 1,
+      wasCorrect: true,
+    });
+    expect(entries.find((e) => e["attackerTeamId"] === "team_miss")).toMatchObject({
+      damageTier: "miss",
+      damage: 0,
+      wasCorrect: false,
+    });
+  });
+
+  test("B2: double_damage lifts solid (>=70%) to 2 but not glancing", async () => {
+    await seedSession({
+      gamePhase: "battle_royale",
+      battlePhase: "question_active",
+      battleQuestionKey: "q1",
+    });
+    await seedTeam("team_solid");
+    await seedTeam("team_target", { hp: 10 });
+    for (let i = 1; i <= 10; i++) await seedPlayer(`s${i}`, { teamId: "team_solid" });
+    await seedPlayer("t1", { teamId: "team_target" });
+    for (let i = 1; i <= 7; i++) {
+      await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", `s_s${i}`), {
+        uid: `s${i}`,
+        questionKey: "q1",
+        optionIndex: 0,
+      });
+    }
+    for (let i = 8; i <= 10; i++) {
+      await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", `s_s${i}`), {
+        uid: `s${i}`,
+        questionKey: "q1",
+        optionIndex: 1,
+      });
+    }
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_solid"), {
+      teamId: "team_solid",
+      targetTeamId: "team_target",
+    });
+    await seedPowerupClaim({ teamId: "team_solid", pickerUid: "s1", powerupType: "double_damage" });
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+    expect(r.ok).toBe(true);
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_target`)).toMatchObject({ hp: 8 });
+    // The claimed power-up is consumed exactly once.
+    expect(
+      fake.store.get(`liveSessions/${SID}/teams/team_solid/powerups/pu_s1_double_damage`),
+    ).toMatchObject({ isUsed: true });
+  });
+
+  test("B3: shield applies first, then deflect bounces the remainder", async () => {
+    await seedBattleRound();
+    // team_1 (2/2 = 100% -> base 2) attacks team_2, which shields + deflects:
+    // shield blocks 1, deflect bounces the remaining 1 back to team_1.
+    await seedPowerupClaim({ teamId: "team_2", pickerUid: "u3", powerupType: "shield" });
+    await seedPlayer("u4", { teamId: "team_2" });
+    await seedPowerupClaim({ teamId: "team_2", pickerUid: "u4", powerupType: "deflect" });
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+    expect(r.ok).toBe(true);
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 10 });
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_1`)).toMatchObject({ hp: 9 });
+    const summaries = await summariesFor("q1");
+    const entries = summaries[0]?.["entries"] as Row[];
+    expect(entries.find((e) => e["attackerTeamId"] === "team_1")).toMatchObject({
+      shieldBlocked: 1,
+      deflectedDamage: 1,
+    });
+  });
+
+  test("B2/B3: heals land after damage (medkit +2, healing_potion +1 to another team)", async () => {
+    await seedBattleRound();
+    // team_1 deals base 2 to team_2 (10 -> 8), then medkit +2 on team_2
+    // (8 -> 10) and a healing potion +1 from team_1 to team_2 (10 -> 11).
+    await seedPowerupClaim({ teamId: "team_2", pickerUid: "u3", powerupType: "medkit" });
+    await seedPowerupClaim({
+      teamId: "team_1",
+      pickerUid: "u1",
+      powerupType: "healing_potion",
+      healingTargetTeamId: "team_2",
+    });
+
+    const r = await resolveBattleRound(db, SID, "q1", 0);
+    expect(r.ok).toBe(true);
+    expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 11 });
   });
 });

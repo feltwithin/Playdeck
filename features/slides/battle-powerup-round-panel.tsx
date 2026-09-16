@@ -299,6 +299,7 @@ export function BattlePowerupRoundPanel({
                   type="button"
                   disabled={disabled}
                   onClick={() => claim(entry.type)}
+                  title={entry.effect}
                   className={cn(
                     "relative flex min-h-38 flex-col items-start gap-2 rounded-2xl border-2 bg-card p-5 text-left shadow-sm transition-all duration-200",
                     isSelected
@@ -328,6 +329,9 @@ export function BattlePowerupRoundPanel({
                   {/* Desc */}
                   <span className="line-clamp-2 text-[11px] leading-snug text-muted-foreground">
                     {entry.desc}
+                  </span>
+                  <span className="text-[11px] font-medium leading-snug text-muted-foreground/80">
+                    {entry.effect}
                   </span>
 
                   {/* Owned badge */}

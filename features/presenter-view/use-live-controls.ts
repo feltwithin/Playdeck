@@ -11,6 +11,7 @@ import {
 } from "@/features/firestore/use-live-session"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
 import {
+  assignRandomBattleTargets,
   assignTeamLeader,
   autoAssignRemainingTeams,
   closePoll,
@@ -769,6 +770,14 @@ export function useLiveControls({
     }
   }, [db, user, liveSessionId])
 
+  const handleAssignRandomBattleTargets = useCallback(async () => {
+    if (!db || !user || !liveSessionId) return
+    const result = await assignRandomBattleTargets(db, liveSessionId, user.uid)
+    if (!result.ok) {
+      toast.error("Could not assign random targets", { description: result.error })
+    }
+  }, [db, user, liveSessionId])
+
   const handleShowBattleLog = useCallback(async () => {
     if (!db || !user || !liveSessionId) return
     const result = await showBattleLog(db, liveSessionId, user.uid)
@@ -910,6 +919,7 @@ export function useLiveControls({
     handleStartGameStore,
     handleStartGameplay,
     handleResetBattleRound,
+    handleAssignRandomBattleTargets,
     handleShowBattleLog,
     handleShowPodium,
     handleLeaveBattleRoyaleAfterPodium,

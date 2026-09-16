@@ -11,6 +11,7 @@ import {
   getBattleLockedMap,
   getBattleTargetsMap,
 } from "@/features/firestore/live-session-state"
+import { isValidBattleTarget } from "@/features/slides/battle-damage"
 import type {
   PowerupSelectionDoc,
   TeamDoc,
@@ -26,6 +27,8 @@ export type BattleRoyaleArenaProps = {
   powerupSelections: PowerupSelectionDoc[]
   battleReady: boolean
   onStartQuestion: () => void
+  /** B1 presenter fallback: fill missing targets with deterministic picks. */
+  onAssignRandomTargets?: () => void
 }
 
 function powerupLineForTeam(
@@ -166,6 +169,7 @@ export function BattleRoyaleArena({
   powerupSelections,
   battleReady,
   onStartQuestion,
+  onAssignRandomTargets,
 }: BattleRoyaleArenaProps) {
   const teamsList = useMemo(() => teams, [teams])
   const reduceMotion = useReducedMotion()
@@ -192,6 +196,15 @@ export function BattleRoyaleArena({
 
   const targets = getBattleTargetsMap(teamPrep)
   const lockedTeams = getBattleLockedMap(teamPrep)
+
+  // B1: alive teams with no valid target (missing, self, or downed/unknown).
+  // startQuestion auto-fills these in-tx; the button below does the same now.
+  // Validity uses the shared isValidBattleTarget predicate (same rule).
+  const aliveSet = new Set(teams.filter((t) => t.hp > 0).map((t) => t.teamId))
+  const missingTargetCount = teams.filter((t) => {
+    if (t.hp <= 0) return false
+    return !isValidBattleTarget({ targetTeamId: targets[t.teamId], teamId: t.teamId, aliveTeamIds: aliveSet })
+  }).length
 
   const leftTeams = teamsList.filter((_, i) => i % 2 === 0)
   const rightTeams = teamsList.filter((_, i) => i % 2 === 1)
@@ -266,24 +279,43 @@ export function BattleRoyaleArena({
                 <p className="text-base leading-relaxed text-pretty text-muted-foreground md:text-lg">
                   Team leaders, assign your attack targets on your devices now.
                 </p>
+                {missingTargetCount > 0 ? (
+                  <p className="text-sm text-muted-foreground" role="status">
+                    {missingTargetCount} {missingTargetCount === 1 ? "team needs" : "teams need"} a
+                    target — missing picks are auto-filled when the round starts.
+                  </p>
+                ) : null}
 
-                <Button
-                  type="button"
-                  onClick={() => {
-                    if (starting) return
-                    setStarting(true)
-                    try {
-                      onStartQuestion()
-                    } finally {
-                      window.setTimeout(() => setStarting(false), 5000)
-                    }
-                  }}
-                  disabled={starting}
-                  size="lg"
-                  className="mt-2 rounded-none px-8 text-base font-semibold tracking-wide uppercase"
-                >
-                  {starting ? "Launching…" : "Initiate attack"}
-                </Button>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                  {onAssignRandomTargets ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="rounded-none px-8 text-base font-semibold tracking-wide uppercase"
+                      onClick={() => onAssignRandomTargets()}
+                    >
+                      Random target
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (starting) return
+                      setStarting(true)
+                      try {
+                        onStartQuestion()
+                      } finally {
+                        window.setTimeout(() => setStarting(false), 5000)
+                      }
+                    }}
+                    disabled={starting}
+                    size="lg"
+                    className="rounded-none px-8 text-base font-semibold tracking-wide uppercase"
+                  >
+                    {starting ? "Launching…" : "Initiate attack"}
+                  </Button>
+                </div>
               </m.div>
             </AnimatePresence>
           </div>

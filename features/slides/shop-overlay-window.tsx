@@ -93,6 +93,7 @@ export function PowerupStoreCatalog({
               type="button"
               disabled={disabled}
               onClick={() => onBuy(pu.type, pu.cost)}
+              title={pu.effect}
               className={cn(
                 "relative flex h-full min-h-[10rem] flex-col items-start gap-2 rounded-2xl border-2 p-5 text-left transition-all duration-300",
                 canPurchase && canAfford
@@ -110,6 +111,7 @@ export function PowerupStoreCatalog({
 
               {/* Description — grows to fill space so badge always sits at bottom */}
               <p className="flex-1 text-xs leading-snug text-muted-foreground">{pu.desc}</p>
+              <p className="text-[11px] font-medium leading-snug text-muted-foreground/80">{pu.effect}</p>
 
               {/* Cost badge — always on its own row, never wraps */}
               <span

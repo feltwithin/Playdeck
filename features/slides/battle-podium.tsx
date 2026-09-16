@@ -36,6 +36,13 @@ export type BattlePodiumProps = {
   teams: TeamDoc[]
   variant: "presenter" | "audience"
   onContinue?: () => void
+  /**
+   * B4: per-team HP delta for the last round (keyed by teamId; positive =
+   * net heal). Derived from roundSummaries entries — no raw submissions.
+   */
+  hpDeltas?: Record<string, number> | null
+  /** B4: MVP contributor — most correct on the round (aggregates only). */
+  mvp?: { teamId: string; teamName: string; pct: number } | null
 }
 
 const rankStyles: Record<
@@ -59,7 +66,7 @@ const rankStyles: Record<
   },
 }
 
-export function BattlePodium({ teams, variant, onContinue }: BattlePodiumProps) {
+export function BattlePodium({ teams, variant, onContinue, hpDeltas, mvp }: BattlePodiumProps) {
   const podium = useMemo(() => computePodiumTopTeams(teams, 3), [teams])
 
   return (
@@ -84,6 +91,17 @@ export function BattlePodium({ teams, variant, onContinue }: BattlePodiumProps) 
           Top 3
         </div>
       </header>
+
+      {mvp ? (
+        <div className="relative z-10 flex shrink-0 justify-center px-4 pt-4">
+          <p
+            className="rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200"
+            aria-live="polite"
+          >
+            MVP: {mvp.teamName} — {mvp.pct}% correct
+          </p>
+        </div>
+      ) : null}
 
       <div className="relative z-10 flex min-h-0 flex-1 items-end justify-center gap-4 px-4 pb-8 pt-4 md:gap-8 md:px-10">
         {podium.length === 0 ? (
@@ -125,6 +143,17 @@ export function BattlePodium({ teams, variant, onContinue }: BattlePodiumProps) 
                   <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold tabular-nums text-foreground/90">
                     <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
                     {team.hp ?? DEFAULT_TEAM_HP} HP
+                    {hpDeltas?.[team.teamId] != null && hpDeltas[team.teamId] !== 0 ? (
+                      <span
+                        className={cn(
+                          "text-xs font-semibold",
+                          (hpDeltas[team.teamId] ?? 0) > 0 ? "text-emerald-400" : "text-red-400",
+                        )}
+                      >
+                        ({(hpDeltas[team.teamId] ?? 0) > 0 ? "+" : ""}
+                        {hpDeltas[team.teamId]})
+                      </span>
+                    ) : null}
                   </p>
                 </div>
               </div>

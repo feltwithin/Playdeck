@@ -155,6 +155,15 @@ export interface BattleRoundEntryDoc {
   targetHpBefore: number
   targetHpAfter: number
   targetDowned: boolean
+  /**
+   * Additive-optional Task B telemetry (rules-safe: roundSummaries entries
+   * items are unvalidated lists). damageTier is the B2 tier, shieldBlocked
+   * the damage absorbed by shields on the target, deflectedDamage the bounce
+   * dealt back to THIS attacker.
+   */
+  damageTier?: "critical" | "solid" | "glancing" | "miss"
+  shieldBlocked?: number
+  deflectedDamage?: number
 }
 
 export interface BattleRoundSummaryDoc {

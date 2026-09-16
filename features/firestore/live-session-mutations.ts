@@ -51,6 +51,15 @@ import {
   validatePollVote,
   validateQuestionDuration,
 } from "@/features/firestore/live-session-state"
+import {
+  applyShieldThenDeflect,
+  baseDamageForTier,
+  distributeDeflectBounce,
+  isValidBattleTarget,
+  pickBattleFallbackTarget,
+  tierForAccuracy,
+  type BattleDamageTier,
+} from "@/features/slides/battle-damage"
 import type {
   BattlePhase,
   LiveSessionDoc,
@@ -238,6 +247,7 @@ export function mapBattleRoundSummaryDoc(
     questionKey: typeof data.questionKey === "string" ? data.questionKey : id,
     entries: rawEntries.map((e) => {
       const r = e as Record<string, unknown>
+      const tierRaw = r.damageTier
       return {
         attackerTeamId: typeof r.attackerTeamId === "string" ? r.attackerTeamId : "",
         targetTeamId: typeof r.targetTeamId === "string" ? r.targetTeamId : "",
@@ -250,6 +260,12 @@ export function mapBattleRoundSummaryDoc(
         targetHpBefore: typeof r.targetHpBefore === "number" ? r.targetHpBefore : 0,
         targetHpAfter: typeof r.targetHpAfter === "number" ? r.targetHpAfter : 0,
         targetDowned: r.targetDowned === true,
+        damageTier:
+          tierRaw === "critical" || tierRaw === "solid" || tierRaw === "glancing" || tierRaw === "miss"
+            ? tierRaw
+            : undefined,
+        shieldBlocked: typeof r.shieldBlocked === "number" ? r.shieldBlocked : undefined,
+        deflectedDamage: typeof r.deflectedDamage === "number" ? r.deflectedDamage : undefined,
       }
     }),
   }
@@ -700,10 +716,18 @@ export async function startQuestion(
   // revealed/idempotent checks run authoritatively inside the tx below, so a
   // tap commits after 1 cheap query + 1 small tx instead of getDoc plus a
   // full-collection getDocs plus tx.
+  // B1: teams + prep are discovered here too (doc reads only inside txs).
+  // Non-battle starts pay two extra tiny queries (<=6 teams); battle starts
+  // need them for in-tx fallback targets. Discovery is ref-only — authority
+  // stays with the fresh in-tx reads below.
+  let teamRefs: DocumentReference[] = []
+  let prepRefs: DocumentReference[] = []
   try {
-    const openSnap = await getDocs(
-      query(questionStatesRef(db, sessionId), where("status", "==", "open")),
-    )
+    const [openSnap, teamsSnap, prepSnap] = await Promise.all([
+      getDocs(query(questionStatesRef(db, sessionId), where("status", "==", "open"))),
+      getDocs(teamsRef(db, sessionId)),
+      getDocs(teamPrepRef(db, sessionId)),
+    ])
     const openStates = openSnap.docs.map((d) =>
       mapQuestionStateDoc(d.id, d.data() as Record<string, unknown>),
     )
@@ -713,6 +737,16 @@ export async function startQuestion(
         error: "Another question is already open. Stop it before starting a new one.",
       }
     }
+    teamRefs = teamsSnap.docs.map((d) => d.ref)
+    const teamIds = teamsSnap.docs.map((d) => d.id)
+    const prepRefsById = new Map<string, DocumentReference>()
+    for (const teamId of teamIds) {
+      prepRefsById.set(teamId, teamPrepDocRef(db, sessionId, teamId))
+    }
+    for (const d of prepSnap.docs) {
+      if (!prepRefsById.has(d.id)) prepRefsById.set(d.id, d.ref)
+    }
+    prepRefs = [...prepRefsById.values()]
   } catch (e) {
     return txError(e, "Could not start the question.")
   }
@@ -732,7 +766,17 @@ export async function startQuestion(
         throw new Error("Another question is already open. Stop it before starting a new one.")
       }
       const stateRef = questionStateDocRef(db, sessionId, questionKey)
-      const stateSnap = await tx.get(stateRef)
+      // B1: battle fallback targets need fresh team/prep snapshots. All
+      // reads precede writes (tx constraint); the fallback pick below is
+      // deterministic (hash of questionKey + teamId over sorted alive ids —
+      // never Math.random), so retries converge instead of diverging.
+      // teamPrep doc ids equal team ids (deterministic, merge-writes), so no
+      // auto-id duplicates can occur on retry.
+      const [stateSnap, teamSnaps, prepSnaps] = await Promise.all([
+        tx.get(stateRef),
+        Promise.all(teamRefs.map((ref) => tx.get(ref))),
+        Promise.all(prepRefs.map((ref) => tx.get(ref))),
+      ])
       const status = stateSnap.exists()
         ? ((stateSnap.data() as Record<string, unknown>).status as string)
         : "idle"
@@ -755,6 +799,45 @@ export async function startQuestion(
         { merge: true },
       )
       if (session.gamePhase === "battle_royale") {
+        const freshTeams = teamSnaps
+          .filter((s) => s.exists())
+          .map((s) => mapTeamDoc(s.id, s.data() as Record<string, unknown>))
+        const freshPrep = new Map(
+          prepSnaps
+            .filter((s) => s.exists())
+            .map((s) => {
+              const row = mapTeamPrepDoc(s.id, s.data() as Record<string, unknown>)
+              return [row.teamId, row] as const
+            }),
+        )
+        const aliveIds = freshTeams
+          .filter((t) => t.hp > 0)
+          .map((t) => t.teamId)
+          .sort()
+        const aliveSet = new Set(aliveIds)
+        for (const t of freshTeams) {
+          if (t.hp <= 0) continue
+          if (
+            isValidBattleTarget({
+              targetTeamId: freshPrep.get(t.teamId)?.targetTeamId,
+              teamId: t.teamId,
+              aliveTeamIds: aliveSet,
+            })
+          ) {
+            continue
+          }
+          const fallback = pickBattleFallbackTarget({
+            teamId: t.teamId,
+            candidateTeamIds: aliveIds,
+            seed: questionKey,
+          })
+          if (!fallback) continue
+          tx.set(
+            teamPrepDocRef(db, sessionId, t.teamId),
+            { teamId: t.teamId, targetTeamId: fallback, updatedAt: serverTimestamp() },
+            { merge: true },
+          )
+        }
         tx.update(liveSessionRef(db, sessionId), {
           openQuestionKey: questionKey,
           battlePhase: "question_active",
@@ -1696,6 +1779,69 @@ export async function lockBattleTeam(
   return { ok: true }
 }
 
+/**
+ * Presenter "Random target" (B1): fill every alive team that has no valid
+ * target (missing, self, or downed/unknown) with the same deterministic
+ * fallback rule startQuestion uses in-tx. Idempotent: repeated calls pick
+ * the same targets because the seed is stable (battleQuestionKey when a
+ * round is staged, else the session id).
+ */
+export async function assignRandomBattleTargets(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+): Promise<{ ok: true; assigned: number } | { ok: false; error: string }> {
+  const r = await requirePresenter(db, sessionId, actorUid)
+  if (!r.ok) return r
+  if (r.session.gamePhase !== "battle_royale") return { ok: false, error: "Not in battle royale." }
+  const seed = r.session.battleQuestionKey ?? sessionId
+  const [teamsSnap, prepSnap] = await Promise.all([
+    getDocs(teamsRef(db, sessionId)),
+    getDocs(teamPrepRef(db, sessionId)),
+  ])
+  const teams = teamsSnap.docs.map((d) => mapTeamDoc(d.id, d.data() as Record<string, unknown>))
+  const prepByTeam = new Map(
+    prepSnap.docs.map((d) => {
+      const row = mapTeamPrepDoc(d.id, d.data() as Record<string, unknown>)
+      return [row.teamId, row] as const
+    }),
+  )
+  const aliveIds = teams
+    .filter((t) => t.hp > 0)
+    .map((t) => t.teamId)
+    .sort()
+  const aliveSet = new Set(aliveIds)
+  const batch = writeBatch(db)
+  let assigned = 0
+  for (const t of teams) {
+    if (t.hp <= 0) continue
+    if (
+      isValidBattleTarget({
+        targetTeamId: prepByTeam.get(t.teamId)?.targetTeamId,
+        teamId: t.teamId,
+        aliveTeamIds: aliveSet,
+      })
+    ) {
+      continue
+    }
+    const fallback = pickBattleFallbackTarget({ teamId: t.teamId, candidateTeamIds: aliveIds, seed })
+    if (!fallback) continue
+    batch.set(
+      teamPrepDocRef(db, sessionId, t.teamId),
+      { teamId: t.teamId, targetTeamId: fallback, updatedAt: serverTimestamp() },
+      { merge: true },
+    )
+    assigned++
+  }
+  if (assigned === 0) return { ok: true, assigned: 0 }
+  try {
+    await batch.commit()
+  } catch (e) {
+    return txError(e, "Could not assign random targets.")
+  }
+  return { ok: true, assigned }
+}
+
 // ---------------------------------------------------------------------------
 // Battle resolution (presenter, on stopQuestion)
 // ---------------------------------------------------------------------------
@@ -1876,19 +2022,18 @@ export async function resolveBattleRound(
         if (!subByUid.has(s.uid)) subByUid.set(s.uid, s)
       }
 
-      const pass = new Map<string, boolean>()
-      const perfect = new Map<string, boolean>()
+      // B2 tiered damage (replaces the old >85% cliff). Per-team accuracy ->
+      // tier -> base via the shared pure helpers; mitigation (shield first,
+      // then deflect on the remainder) goes through the single
+      // applyShieldThenDeflect path, aggregated per defender.
+      const tierOf = new Map<string, BattleDamageTier>()
       const pct = new Map<string, number>()
       for (const t of freshTeams) {
-        if (t.hp <= 0) {
-          pass.set(t.teamId, false)
-          perfect.set(t.teamId, false)
-          continue
-        }
+        if (t.hp <= 0) continue
         const members = freshPlayers.filter((p) => p.teamId === t.teamId)
         if (members.length === 0) {
-          pass.set(t.teamId, false)
-          perfect.set(t.teamId, false)
+          tierOf.set(t.teamId, "miss")
+          pct.set(t.teamId, 0)
           continue
         }
         let correct = 0
@@ -1896,23 +2041,21 @@ export async function resolveBattleRound(
           const s = subByUid.get(m.uid)
           if (s && s.optionIndex === correctOptionIndex) correct++
         }
-        const ratio = correct / members.length
-        pass.set(t.teamId, ratio > 0.85)
-        perfect.set(t.teamId, ratio === 1)
-        pct.set(t.teamId, Math.round(ratio * 100))
+        pct.set(t.teamId, Math.round((correct / members.length) * 100))
+        tierOf.set(t.teamId, tierForAccuracy(correct, members.length))
       }
 
       const rows = dedupePowerupRows(freshSelections.filter((s) => s.status === "confirmed"))
 
-      const multFor = (teamId: string): number => {
-        let m = 1
-        const isPerfect = perfect.get(teamId) ?? false
+      const attackerFlags = (teamId: string): { doubleDamage: boolean; criticalHit: boolean } => {
+        let doubleDamage = false
+        let criticalHit = false
         for (const r of rows) {
           if (r.teamId !== teamId) continue
-          if (r.powerupType === "double_damage") m = Math.max(m, 2)
-          if (r.powerupType === "critical_hit" && isPerfect) m = Math.max(m, 3)
+          if (r.powerupType === "double_damage") doubleDamage = true
+          if (r.powerupType === "critical_hit") criticalHit = true
         }
-        return m
+        return { doubleDamage, criticalHit }
       }
       const shieldsFor = (teamId: string): number =>
         rows.filter((r) => r.teamId === teamId && r.powerupType === "shield").length
@@ -1922,9 +2065,11 @@ export async function resolveBattleRound(
       const attackDamage = new Map<string, number>()
       for (const t of freshTeams) {
         if (t.hp <= 0) continue
-        if (!pass.get(t.teamId)) continue
         if (!targets[t.teamId]) continue
-        attackDamage.set(t.teamId, multFor(t.teamId))
+        const tier = tierOf.get(t.teamId) ?? "miss"
+        const base = baseDamageForTier(tier, attackerFlags(t.teamId))
+        if (base <= 0) continue
+        attackDamage.set(t.teamId, base)
       }
 
       const rawIncoming = new Map<string, number>()
@@ -1937,17 +2082,29 @@ export async function resolveBattleRound(
       const hpBefore = new Map(freshTeams.map((t) => [t.teamId, t.hp]))
       const hpAfter = new Map(hpBefore)
       const deflectBack = new Map<string, number>()
+      // Per-target mitigation telemetry for the B3 battle-log lines.
+      const blockedByTarget = new Map<string, number>()
+      const bouncedTotalByTarget = new Map<string, number>()
 
       for (const [targetId, rawTotal] of rawIncoming) {
-        const incoming = Math.max(0, rawTotal - shieldsFor(targetId))
-        if (hasDeflect(targetId) && rawTotal > 0) {
-          for (const [attackerId, dmg] of attackDamage) {
-            if (targets[attackerId] !== targetId) continue
-            const share = Math.round((dmg / rawTotal) * incoming)
+        // Single stacking path: shield first, deflect on the remainder.
+        const { toTarget, bounced, blocked } = applyShieldThenDeflect({
+          raw: rawTotal,
+          shieldCount: shieldsFor(targetId),
+          hasDeflect: hasDeflect(targetId),
+        })
+        blockedByTarget.set(targetId, blocked)
+        bouncedTotalByTarget.set(targetId, bounced)
+        if (bounced > 0) {
+          const attackers = [...attackDamage.entries()]
+            .filter(([attackerId]) => targets[attackerId] === targetId)
+            .map(([attackerId, base]) => ({ teamId: attackerId, base }))
+          const shares = distributeDeflectBounce({ attackers, bouncedTotal: bounced, rawTotal })
+          for (const [attackerId, share] of shares) {
             deflectBack.set(attackerId, (deflectBack.get(attackerId) ?? 0) + share)
           }
         } else {
-          hpAfter.set(targetId, Math.max(0, (hpAfter.get(targetId) ?? 0) - incoming))
+          hpAfter.set(targetId, Math.max(0, (hpAfter.get(targetId) ?? 0) - toTarget))
         }
       }
       for (const [attackerId, back] of deflectBack) {
@@ -1967,17 +2124,22 @@ export async function resolveBattleRound(
         .map((t) => {
           const targetId = targets[t.teamId] ?? ""
           const targetTeam = targetId ? teamById.get(targetId) : undefined
+          const tier = tierOf.get(t.teamId) ?? "miss"
+          const base = attackDamage.get(t.teamId) ?? 0
           return {
             attackerTeamId: t.teamId,
             targetTeamId: targetId,
             attackerName: t.name,
             targetName: targetTeam?.name ?? (targetId ? "Unknown" : "—"),
-            wasCorrect: pass.get(t.teamId) ?? false,
+            wasCorrect: tier !== "miss",
             attackerCorrectPercentage: pct.get(t.teamId) ?? 0,
-            damage: pass.get(t.teamId) && targetId ? (attackDamage.get(t.teamId) ?? 0) : 0,
+            damage: targetId ? base : 0,
             targetHpBefore: targetId ? (hpBefore.get(targetId) ?? 0) : 0,
             targetHpAfter: targetId ? (hpAfter.get(targetId) ?? 0) : 0,
             targetDowned: targetId ? (hpAfter.get(targetId) ?? 0) === 0 : false,
+            damageTier: tier,
+            shieldBlocked: targetId ? (blockedByTarget.get(targetId) ?? 0) : 0,
+            deflectedDamage: deflectBack.get(t.teamId) ?? 0,
           }
         })
 

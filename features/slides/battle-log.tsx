@@ -10,9 +10,11 @@ export type BattleLogProps = {
   entries: BattleRoundEntryDoc[]
   variant: "presenter" | "audience"
   onNextQuestion?: () => void
+  /** B3 per-effect lines (shield blocked N, deflect bounced N, 1/4 hid…). */
+  effectLines?: string[]
 }
 
-export function BattleLog({ teams, entries, variant, onNextQuestion }: BattleLogProps) {
+export function BattleLog({ teams, entries, variant, onNextQuestion, effectLines }: BattleLogProps) {
   const leftTeams = teams.filter((_, i) => i % 2 === 0)
   const rightTeams = teams.filter((_, i) => i % 2 === 1)
 
@@ -59,6 +61,18 @@ export function BattleLog({ teams, entries, variant, onNextQuestion }: BattleLog
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-red-500/25 bg-black/40 p-4 shadow-inner backdrop-blur-sm md:p-6">
+          {effectLines && effectLines.length > 0 ? (
+            <ul className="mb-4 space-y-1.5" aria-label="Power-up effects">
+              {effectLines.map((line, i) => (
+                <li
+                  key={`fx-${i}`}
+                  className="rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200"
+                >
+                  {line}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {entries.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground">
               No combat events this round.
@@ -74,7 +88,7 @@ export function BattleLog({ teams, entries, variant, onNextQuestion }: BattleLog
                   : !row.wasCorrect
                     ? `Missed (${row.attackerCorrectPercentage ?? 0}% correct)`
                     : row.damage > 0
-                      ? `Hit ${row.targetName} for ${row.damage} HP`
+                      ? `Hit ${row.targetName} for ${row.damage} HP${row.damageTier && row.damageTier !== "solid" ? ` (${row.damageTier})` : ""}`
                       : "No damage"
                 const hpLine =
                   row.targetTeamId && row.wasCorrect && row.damage > 0

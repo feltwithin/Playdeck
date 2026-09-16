@@ -87,6 +87,7 @@ export function InventoryOverlayWindow({
                     return (
                       <div
                         key={pu.id ?? i}
+                        title={meta?.effect ?? label}
                         className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
                           pu.isUsed
                             ? "border-border/40 bg-muted/20 text-muted-foreground/50"
@@ -130,6 +131,7 @@ export function InventoryOverlayWindow({
                       return (
                         <div
                           key={i}
+                          title={meta?.effect ?? label}
                           className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/10 px-4 py-1.5 text-sm font-medium text-foreground shadow-sm transition-all hover:bg-muted/20"
                         >
                           {Icon ? <Icon className="h-4 w-4 text-muted-foreground/80" /> : null}
