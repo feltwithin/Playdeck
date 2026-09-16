@@ -86,23 +86,32 @@ import "reveal.js/theme/white.css"
  * B4 presenter-only auto-advance host. Mounted inside the battle results /
  * battle_log branches; the countdown lives here (local timer) and fires the
  * existing showBattleLog / battle-log-next mutations. Skip advances now,
- * Stay cancels the timer (Back override) — audience windows never mount
- * this and follow battlePhase via subscription.
+ * Stay cancels the timer — audience windows never mount
+ * this and follow battlePhase via subscription. Back (when provided) holds
+ * the timer and steps one phase back via onGoBackBattlePhase.
  */
 function BattleAutoAdvanceHost({
   phaseKey,
   label,
   onAdvance,
+  onBack,
 }: {
   phaseKey: string
   label: string
   onAdvance: () => void
+  onBack?: () => void
 }) {
   const { secondsLeft, held, hold, skip } = useBattleAutoAdvance({
     enabled: true,
     phaseKey,
     onAdvance,
   })
+  const handleBack = onBack
+    ? () => {
+        hold()
+        onBack()
+      }
+    : undefined
   return (
     <BattleAutoAdvanceBanner
       label={label}
@@ -110,6 +119,7 @@ function BattleAutoAdvanceHost({
       held={held}
       onSkip={skip}
       onStay={hold}
+      onBack={handleBack}
     />
   )
 }
@@ -148,6 +158,8 @@ export type DeckLiveControls = {
   onShowBattleLog?: () => void | Promise<void>
   /** After battle log on the final battle question, show the Podium (presenter only). */
   onShowPodium?: () => void | Promise<void>
+  /** B4 Back: one step back in results ← battle_log ← podium (presenter only). */
+  onGoBackBattlePhase?: () => void | Promise<void>
   /** Leave battle royale after Podium and return to normal slides (presenter only). */
   onLeaveBattleRoyaleAfterPodium?: () => void | Promise<void>
 }
@@ -1544,6 +1556,11 @@ export function DeckRevealPresenter({
                                         phaseKey={`battle_log:${question.questionKey}`}
                                         label="Advancing from battle log"
                                         onAdvance={handleBattleLogNext}
+                                        onBack={
+                                          live.onGoBackBattlePhase
+                                            ? () => void live.onGoBackBattlePhase?.()
+                                            : undefined
+                                        }
                                       />
                                     </div>
                                   </div>
@@ -1585,6 +1602,11 @@ export function DeckRevealPresenter({
                                         void live.onLeaveBattleRoyaleAfterPodium?.()
                                         goNext()
                                       }
+                                    : undefined
+                                }
+                                onBack={
+                                  live.onGoBackBattlePhase
+                                    ? () => void live.onGoBackBattlePhase?.()
                                     : undefined
                                 }
                               />

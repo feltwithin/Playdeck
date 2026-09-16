@@ -17,6 +17,7 @@ import {
   closePoll,
   endLiveSession,
   expireQuestion,
+  goBackBattlePhase,
   kickPlayer,
   leaveBattleRoyaleAfterPodium,
   openTeamJoining,
@@ -794,6 +795,14 @@ export function useLiveControls({
     }
   }, [db, user, liveSessionId])
 
+  const handleGoBackBattlePhase = useCallback(async () => {
+    if (!db || !user || !liveSessionId) return
+    const result = await goBackBattlePhase(db, liveSessionId, user.uid)
+    if (!result.ok) {
+      toast.error("Could not go back", { description: result.error })
+    }
+  }, [db, user, liveSessionId])
+
   const handleLeaveBattleRoyaleAfterPodium = useCallback(async () => {
     if (!db || !user || !liveSessionId) return
     const result = await leaveBattleRoyaleAfterPodium(
@@ -922,6 +931,7 @@ export function useLiveControls({
     handleAssignRandomBattleTargets,
     handleShowBattleLog,
     handleShowPodium,
+    handleGoBackBattlePhase,
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,

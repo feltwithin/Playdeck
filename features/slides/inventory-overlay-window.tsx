@@ -83,24 +83,28 @@ export function InventoryOverlayWindow({
                     const meta = POWERUP_CATALOG.find(p => p.type === pu.type)
                     const Icon = meta?.Icon
                     const label = meta?.name ?? formatPowerupLabel(pu.type)
+                    const effect = meta?.effect ?? label
 
                     return (
                       <div
                         key={pu.id ?? i}
-                        title={meta?.effect ?? label}
-                        className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${
+                        title={effect}
+                        className={`flex min-w-[12rem] max-w-full flex-1 flex-col gap-1 rounded-2xl border px-4 py-2.5 text-left transition-all sm:flex-none sm:basis-[calc(50%-0.3125rem)] ${
                           pu.isUsed
                             ? "border-border/40 bg-muted/20 text-muted-foreground/50"
                             : "border-primary/20 bg-primary/5 text-foreground shadow-sm hover:border-primary/30 hover:bg-primary/10"
                         }`}
                       >
-                        {Icon ? <Icon className="h-4 w-4" /> : null}
-                        <span className="capitalize">{label}</span>
-                        {pu.isUsed ? (
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
-                            (Used)
-                          </span>
-                        ) : null}
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                          {Icon ? <Icon className="h-4 w-4" /> : null}
+                          <span className="capitalize">{label}</span>
+                          {pu.isUsed ? (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
+                              (Used)
+                            </span>
+                          ) : null}
+                        </span>
+                        <p className="text-[11px] font-medium leading-snug text-muted-foreground/80">{effect}</p>
                       </div>
                     )
                   })}
@@ -127,20 +131,24 @@ export function InventoryOverlayWindow({
                       const meta = POWERUP_CATALOG.find(p => p.type === type)
                       const Icon = meta?.Icon
                       const label = meta?.name ?? formatPowerupLabel(type)
+                      const effect = meta?.effect ?? label
 
                       return (
                         <div
                           key={i}
-                          title={meta?.effect ?? label}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border/60 bg-muted/10 px-4 py-1.5 text-sm font-medium text-foreground shadow-sm transition-all hover:bg-muted/20"
+                          title={effect}
+                          className="flex min-w-[12rem] max-w-full flex-1 flex-col gap-1 rounded-2xl border border-border/60 bg-muted/10 px-4 py-2.5 text-left shadow-sm transition-all hover:bg-muted/20 sm:flex-none sm:basis-[calc(50%-0.3125rem)]"
                         >
-                          {Icon ? <Icon className="h-4 w-4 text-muted-foreground/80" /> : null}
-                          <span className="capitalize">{label}</span>
-                          {count > 1 && (
-                            <span className="ml-1 font-semibold text-muted-foreground/70">
-                              x{count}
-                            </span>
-                          )}
+                          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                            {Icon ? <Icon className="h-4 w-4 text-muted-foreground/80" /> : null}
+                            <span className="capitalize">{label}</span>
+                            {count > 1 && (
+                              <span className="ml-1 font-semibold text-muted-foreground/70">
+                                x{count}
+                              </span>
+                            )}
+                          </span>
+                          <p className="text-[11px] font-medium leading-snug text-muted-foreground/80">{effect}</p>
                         </div>
                       )
                   })}

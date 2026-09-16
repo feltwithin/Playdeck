@@ -36,6 +36,8 @@ export type BattlePodiumProps = {
   teams: TeamDoc[]
   variant: "presenter" | "audience"
   onContinue?: () => void
+  /** B4 Back: podium → battle_log (presenter only). Rendered next to Continue. */
+  onBack?: () => void
   /**
    * B4: per-team HP delta for the last round (keyed by teamId; positive =
    * net heal). Derived from roundSummaries entries — no raw submissions.
@@ -66,7 +68,7 @@ const rankStyles: Record<
   },
 }
 
-export function BattlePodium({ teams, variant, onContinue, hpDeltas, mvp }: BattlePodiumProps) {
+export function BattlePodium({ teams, variant, onContinue, onBack, hpDeltas, mvp }: BattlePodiumProps) {
   const podium = useMemo(() => computePodiumTopTeams(teams, 3), [teams])
 
   return (
@@ -162,8 +164,20 @@ export function BattlePodium({ teams, variant, onContinue, hpDeltas, mvp }: Batt
         )}
       </div>
 
-      {variant === "presenter" && onContinue ? (
-        <footer className="relative z-10 flex shrink-0 justify-center border-t border-amber-500/20 px-6 py-5">
+      {variant === "presenter" && (onContinue || onBack) ? (
+        <footer className="relative z-10 flex shrink-0 justify-center gap-3 border-t border-amber-500/20 px-6 py-5">
+          {onBack ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="rounded-none px-8 text-base font-black uppercase tracking-widest"
+              onClick={() => onBack()}
+            >
+              Back
+            </Button>
+          ) : null}
+          {onContinue ? (
           <Button
             type="button"
             size="lg"
@@ -172,6 +186,7 @@ export function BattlePodium({ teams, variant, onContinue, hpDeltas, mvp }: Batt
           >
             Continue
           </Button>
+          ) : null}
         </footer>
       ) : variant === "audience" ? (
         <footer className="relative z-10 flex shrink-0 justify-center border-t border-amber-500/20 px-6 py-4">

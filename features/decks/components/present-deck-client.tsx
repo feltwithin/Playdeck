@@ -87,6 +87,7 @@ export function PresentDeckClient({
     handleAssignRandomBattleTargets,
     handleShowBattleLog,
     handleShowPodium,
+    handleGoBackBattlePhase,
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,
@@ -282,6 +283,7 @@ export function PresentDeckClient({
     onAssignRandomBattleTargets: handleAssignRandomBattleTargets,
     onShowBattleLog: handleShowBattleLog,
     onShowPodium: handleShowPodium,
+    onGoBackBattlePhase: handleGoBackBattlePhase,
     onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
   }
 

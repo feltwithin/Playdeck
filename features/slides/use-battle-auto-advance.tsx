@@ -76,12 +76,15 @@ export function BattleAutoAdvanceBanner({
   held,
   onSkip,
   onStay,
+  onBack,
 }: {
   label: string
   secondsLeft: number
   held: boolean
   onSkip: () => void
   onStay: () => void
+  /** B4 Back: optional previous-phase nav (battle_log → results, podium → battle_log). */
+  onBack?: () => void
 }) {
   return (
     <div
@@ -94,6 +97,11 @@ export function BattleAutoAdvanceBanner({
       </p>
       {!held ? (
         <>
+          {onBack ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+              Back
+            </Button>
+          ) : null}
           <Button type="button" variant="outline" size="sm" onClick={onSkip}>
             Skip
           </Button>
@@ -101,6 +109,10 @@ export function BattleAutoAdvanceBanner({
             Stay
           </Button>
         </>
+      ) : onBack ? (
+        <Button type="button" variant="ghost" size="sm" onClick={onBack}>
+          Back
+        </Button>
       ) : null}
     </div>
   )

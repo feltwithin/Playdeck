@@ -1622,6 +1622,33 @@ export async function leaveBattleRoyaleAfterPodium(
   return { ok: true }
 }
 
+/**
+ * B4 presenter Back nav: one step back in the results → battle_log → podium
+ * chain (battle_log → results, podium → battle_log). Presenter-only; audience
+ * clients follow battlePhase via subscription. Forward auto-advance (8s +
+ * Skip/Stay) is unchanged — Back simply re-sets the previous phase so its
+ * countdown restarts.
+ */
+export async function goBackBattlePhase(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+): Promise<{ ok: true; battlePhase: BattlePhase } | { ok: false; error: string }> {
+  const r = await requirePresenter(db, sessionId, actorUid)
+  if (!r.ok) return r
+  if (r.session.gamePhase !== "battle_royale") return { ok: false, error: "Not in battle royale." }
+  const cur = r.session.battlePhase
+  if (cur === "battle_log") {
+    await updateDoc(liveSessionRef(db, sessionId), { battlePhase: "results" })
+    return { ok: true, battlePhase: "results" }
+  }
+  if (cur === "podium") {
+    await updateDoc(liveSessionRef(db, sessionId), { battlePhase: "battle_log" })
+    return { ok: true, battlePhase: "battle_log" }
+  }
+  return { ok: false, error: "Nothing to go back to." }
+}
+
 export async function resetBattleTargetSelection(
   db: Firestore,
   sessionId: string,
