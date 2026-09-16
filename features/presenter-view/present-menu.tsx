@@ -23,6 +23,9 @@ export function PresentMenu({
   const router = useRouter()
   const [open, setOpen] = useState(false)
 
+  const menuItemClassName =
+    "flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+
   const handleFullScreen = () => {
     setOpen(false)
     router.push(presentHref)
@@ -32,6 +35,7 @@ export function PresentMenu({
     const channel = `pd-${deckId}-${Date.now().toString(36)}`
     const encodedChannel = encodeURIComponent(channel)
     const presenterUrl = `${presentHref}?role=presenter&channel=${encodedChannel}`
+    const audienceUrl = `${presentHref}?role=audience&channel=${encodedChannel}`
     // MUST run synchronously in the click handler, before the current tab
     // navigates away — otherwise popup blockers kill it.
     const popup = window.open(
@@ -39,19 +43,24 @@ export function PresentMenu({
       "playdeck-presenter",
       "width=1280,height=860,popup=yes",
     )
-    if (popup === null) {
+    // Some blockers return an immediately-closed window instead of null.
+    if (!popup || popup.closed) {
       setOpen(false)
       toast.error("Allow popups to open the presenter view.", {
         description: "Your browser blocked the presenter window.",
         action: {
           label: "Open anyway",
-          onClick: () => window.open(presenterUrl, "_blank"),
+          onClick: () => {
+            window.open(presenterUrl, "_blank")
+            window.location.href = audienceUrl
+          },
         },
       })
       return
     }
     setOpen(false)
-    window.location.href = `${presentHref}?role=audience&channel=${encodedChannel}`
+    // Full reload gives the audience display a clean state, avoiding stale editor/present state in the same tab.
+    window.location.href = audienceUrl
   }
 
   if (disabled) {
@@ -62,7 +71,7 @@ export function PresentMenu({
         title={disabledTitle}
         className="flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-900/80 px-3 py-1.5 text-[13px] font-medium text-white opacity-50"
       >
-        <Play className="h-3.5 w-3.5 fill-current" />
+        <Play aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
         <span className="hidden sm:inline">Present</span>
       </button>
     )
@@ -72,24 +81,22 @@ export function PresentMenu({
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
         title="Present"
-        className="flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-neutral-700"
+        className="flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
-        <Play className="h-3.5 w-3.5 fill-current" />
+        <Play aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
         <span className="hidden sm:inline">Present</span>
         <span aria-hidden="true" className="h-3.5 w-px bg-white/25" />
-        <ChevronDown className="h-3.5 w-3.5" />
+        <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Positioner side="bottom" align="end" sideOffset={8}>
           <PopoverPrimitive.Popup
-            role="menu"
             className="w-64 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none"
           >
             <button
               type="button"
-              role="menuitem"
               onClick={handleFullScreen}
-              className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-muted"
+              className={menuItemClassName}
             >
               <span className="text-sm font-medium">Full screen</span>
               <span className="text-xs text-muted-foreground">
@@ -98,9 +105,8 @@ export function PresentMenu({
             </button>
             <button
               type="button"
-              role="menuitem"
               onClick={handlePresenterView}
-              className="flex w-full flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-muted"
+              className={menuItemClassName}
             >
               <span className="text-sm font-medium">Presenter view</span>
               <span className="text-xs text-muted-foreground">
