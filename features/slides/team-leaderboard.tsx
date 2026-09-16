@@ -24,7 +24,22 @@ export type TeamLeaderboardProps = {
 /**
  * Live team-points leaderboard: sorts teams by sum(member playPoints),
  * HP as tiebreak. Pure sort lives in live-session-state.ts.
+ *
+ * team.color is a translucent card theme (e.g. bg-red-500/10) — never use it
+ * directly for the status dot, or the dot washes out. Map to a solid dot.
  */
+export function teamSolidDotClass(
+  team: Pick<TeamDoc, "color" | "name">,
+): string {
+  const hay = `${team.color ?? ""} ${team.name ?? ""}`.toLowerCase()
+  if (hay.includes("red")) return "bg-red-500"
+  if (hay.includes("blue")) return "bg-blue-500"
+  if (hay.includes("green")) return "bg-green-500"
+  if (hay.includes("amber") || hay.includes("yellow")) return "bg-amber-400"
+  if (hay.includes("purple") || hay.includes("violet")) return "bg-purple-500"
+  if (hay.includes("pink")) return "bg-pink-500"
+  return "bg-neutral-400"
+}
 export function TeamLeaderboard({
   teams,
   players,
@@ -73,8 +88,8 @@ export function TeamLeaderboard({
                 <span
                   aria-hidden
                   className={cn(
-                    "h-2.5 w-2.5 shrink-0 rounded-full border border-black/20 bg-neutral-400",
-                    team.color,
+                    "h-2.5 w-2.5 shrink-0 rounded-full border border-black/20",
+                    teamSolidDotClass(team),
                   )}
                   data-team-color-dot={team.teamId}
                 />

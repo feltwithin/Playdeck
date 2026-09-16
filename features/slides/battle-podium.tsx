@@ -4,7 +4,8 @@ import { useMemo } from "react"
 
 import type { TeamDoc } from "@/features/firestore/types"
 import { Button, cn } from "@/design-system"
-import { Trophy } from "lucide-react"
+import { Heart, Trophy } from "lucide-react"
+import { DEFAULT_TEAM_HP } from "@/features/firestore/live-session-state"
 
 export type PodiumRow = {
   rank: 1 | 2 | 3
@@ -17,8 +18,8 @@ export function computePodiumTopTeams(
   max = 3,
 ): PodiumRow[] {
   const sorted = [...teams].sort((a, b) => {
-    const hpA = a.hp ?? 0
-    const hpB = b.hp ?? 0
+    const hpA = a.hp ?? DEFAULT_TEAM_HP
+    const hpB = b.hp ?? DEFAULT_TEAM_HP
     if (hpB !== hpA) return hpB - hpA
     return a.teamId.localeCompare(b.teamId)
   })
@@ -121,8 +122,9 @@ export function BattlePodium({ teams, variant, onContinue }: BattlePodiumProps) 
                   <p className="text-balance font-black text-foreground drop-shadow-md md:text-lg">
                     {team.name}
                   </p>
-                  <p className="mt-2 text-sm font-bold tabular-nums text-foreground/90">
-                    ❤️ {team.hp ?? 0} HP
+                  <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold tabular-nums text-foreground/90">
+                    <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
+                    {team.hp ?? DEFAULT_TEAM_HP} HP
                   </p>
                 </div>
               </div>

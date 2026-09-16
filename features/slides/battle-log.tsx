@@ -2,7 +2,8 @@
 
 import type { BattleRoundEntryDoc, TeamDoc } from "@/features/firestore/types"
 import { Button, cn } from "@/design-system"
-import { Swords } from "lucide-react"
+import { Heart, Swords } from "lucide-react"
+import { DEFAULT_TEAM_HP } from "@/features/firestore/live-session-state"
 
 export type BattleLogProps = {
   teams: TeamDoc[]
@@ -49,8 +50,9 @@ export function BattleLog({ teams, entries, variant, onNextQuestion }: BattleLog
               )}
             >
               <p className="text-lg font-black">{t.name}</p>
-              <p className="text-xs font-semibold tabular-nums text-muted-foreground">
-                ❤️ {t.hp ?? 0}
+              <p className="flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
+                <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" aria-hidden />
+                {t.hp ?? DEFAULT_TEAM_HP}
               </p>
             </div>
           ))}
@@ -113,8 +115,9 @@ export function BattleLog({ teams, entries, variant, onNextQuestion }: BattleLog
               )}
             >
               <p className="text-lg font-black">{t.name}</p>
-              <p className="text-xs font-semibold tabular-nums text-muted-foreground">
-                ❤️ {t.hp ?? 0}
+              <p className="flex items-center justify-end gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
+                <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" aria-hidden />
+                {t.hp ?? DEFAULT_TEAM_HP}
               </p>
             </div>
           ))}

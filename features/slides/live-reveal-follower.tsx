@@ -700,7 +700,7 @@ export function LiveRevealFollower({
                return null
             })()}
 
-            {teams.length > 0 ? (
+            {teams.length > 0 && formationState !== "open" ? (
               <div className="absolute right-4 bottom-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2 md:flex">
                 {showLeaderboard ? (
                   <TeamLeaderboard
