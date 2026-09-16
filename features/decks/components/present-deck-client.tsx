@@ -204,6 +204,7 @@ export function PresentDeckClient({
     if (!parsed) return
     liveSessionIdRef.current = parsed.sessionId
     joinCodeRef.current = parsed.joinCode
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync external localStorage handoff into state on mount
     setLiveSessionId(parsed.sessionId)
     setJoinCode(parsed.joinCode)
   }, [deckId, channel])

@@ -682,6 +682,7 @@ export function DeckRevealPresenter({
     if (externalSlideIndex === activeIndex) return
     if (!Number.isInteger(externalSlideIndex)) return
     if (externalSlideIndex < 0 || externalSlideIndex >= numSlides) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync external BroadcastChannel slide index into Reveal + state
     goToSlide(externalSlideIndex)
   }, [role, externalSlideIndex, activeIndex, numSlides, goToSlide])
 
