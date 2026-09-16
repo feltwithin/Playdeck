@@ -53,6 +53,9 @@ export function PowerupStoreCatalog({
             Powerup Store
           </h2>
           <p className="mt-2 font-medium text-muted-foreground">Equip your team for the battle ahead.</p>
+          <p className="mt-1 text-sm font-medium text-muted-foreground">
+            Spend banked points, HP reset to 10.
+          </p>
         </div>
       ) : null}
 
@@ -87,13 +90,22 @@ export function PowerupStoreCatalog({
         {POWERUP_CATALOG.map((pu) => {
           const canAfford = myPlayPoints >= pu.cost
           const disabled = buyPending || !canPurchase || !canAfford
+          const disabledReason = buyPending
+            ? "Working…"
+            : !canPurchase
+              ? (readOnlyNotice ?? "Purchases are not available right now.")
+              : !canAfford
+                ? `Not enough PlayPoints — you have ${myPlayPoints}, this costs ${pu.cost}.`
+                : undefined
           return (
             <button
               key={pu.type}
               type="button"
               disabled={disabled}
               onClick={() => onBuy(pu.type, pu.cost)}
-              title={pu.effect}
+              title={disabledReason ?? pu.effect}
+              aria-disabled={disabled || undefined}
+              aria-label={disabledReason ? `${pu.name} (unavailable: ${disabledReason})` : pu.name}
               className={cn(
                 "relative flex h-full min-h-[10rem] flex-col items-start gap-2 rounded-2xl border-2 p-5 text-left transition-all duration-300",
                 canPurchase && canAfford
@@ -201,7 +213,8 @@ export function ShopOverlayWindow({
         <DialogHeader>
           <DialogTitle>Shop</DialogTitle>
           <DialogDescription>
-            Buy with your own PlayPoints. Items go to your inventory.
+            Buy with your own PlayPoints. Items go to your inventory. Spend banked
+            points, HP reset to 10.
           </DialogDescription>
         </DialogHeader>
         {hasTeam && myTeam ? (

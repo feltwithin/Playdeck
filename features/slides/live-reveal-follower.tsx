@@ -26,6 +26,7 @@ import {
   usePollTally,
 } from "@/features/firestore/live-session-state"
 import {
+  assignLateJoiner,
   joinLiveSession,
   joinTeam,
   leaveTeam,
@@ -33,6 +34,7 @@ import {
   submitQuestionAnswer,
   upsertPollVote,
 } from "@/features/firestore/live-session-mutations"
+import { pickSmallestTeamId } from "@/features/firestore/live-session-state"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
 import {
   latestRoundEntries,
@@ -278,6 +280,84 @@ export function LiveRevealFollower({
   const formationState = session?.teamFormationState ?? "idle"
   const gamePhase = session?.gamePhase ?? "lobby"
   const battlePhase = session?.battlePhase ?? "target_selection"
+
+  // Task C late-joiner: smallest-team suggestion for the open/store picker.
+  const teamMemberCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const t of teams) counts.set(t.teamId, 0)
+    for (const p of players) {
+      if (p.teamId && counts.has(p.teamId)) {
+        counts.set(p.teamId, (counts.get(p.teamId) ?? 0) + 1)
+      }
+    }
+    return counts
+  }, [teams, players])
+  const suggestedTeamId = useMemo(
+    () => pickSmallestTeamId(teams, players),
+    [teams, players],
+  )
+  const suggestedTeam = suggestedTeamId
+    ? (teams.find((t) => t.teamId === suggestedTeamId) ?? null)
+    : null
+
+  // Task C: auto-assign during battle_royale/playing (self-join, smallest
+  // team, teamJoinLimit rules). Fires once per session identity while the
+  // player is present but teamless.
+  const [lateError, setLateError] = useState<string | null>(null)
+  const [latePending, setLatePending] = useState(false)
+  const [lateNotice, setLateNotice] = useState<{
+    missed: number
+    teamName: string
+  } | null>(null)
+  const lateAttemptedRef = useRef<string | null>(null)
+  useEffect(() => {
+    lateAttemptedRef.current = null
+    queueMicrotask(() => {
+      setLateError(null)
+      setLateNotice(null)
+      setLatePending(false)
+    })
+  }, [sessionId, uid])
+  const myTeamIdForLateJoin = myPlayerRecord?.teamId ?? null
+  const roundSummaryCount = bundle.roundSummaries.length
+  useEffect(() => {
+    if (bundle.loading) return
+    if (gamePhase !== "playing" && gamePhase !== "battle_royale") return
+    if (!myPlayerRecord || myTeamIdForLateJoin) return
+    if (teams.length === 0) return
+    if (lateAttemptedRef.current === `${sessionId}:${uid}`) return
+    lateAttemptedRef.current = `${sessionId}:${uid}`
+    const db = getFirebaseDb()
+    if (!db) {
+      lateAttemptedRef.current = null
+      return
+    }
+    setLatePending(true)
+    setLateError(null)
+    void assignLateJoiner(db, sessionId, uid).then((res) => {
+      setLatePending(false)
+      if (!res.ok) {
+        // Let a retry happen on the next bundle change (e.g. slots free up).
+        lateAttemptedRef.current = null
+        setLateError(res.error)
+        return
+      }
+      const teamName =
+        teams.find((t) => t.teamId === res.teamId)?.name ?? res.teamId
+      if (roundSummaryCount > 0) {
+        setLateNotice({ missed: roundSummaryCount, teamName })
+      }
+    })
+  }, [
+    bundle.loading,
+    gamePhase,
+    myPlayerRecord,
+    myTeamIdForLateJoin,
+    teams,
+    sessionId,
+    uid,
+    roundSummaryCount,
+  ])
 
   const myTeam = myPlayerRecord?.teamId
     ? teams.find((t) => t.teamId === myPlayerRecord.teamId)
@@ -608,6 +688,50 @@ export function LiveRevealFollower({
         teamName={myTeam?.name}
       />
 
+      {(latePending || lateError || lateNotice) &&
+      (gamePhase === "playing" || gamePhase === "battle_royale") ? (
+        <div className="shrink-0 border-b border-border bg-muted/40 px-4 py-2">
+          {latePending ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-center text-xs font-medium text-muted-foreground"
+            >
+              Finding you the smallest team…
+            </p>
+          ) : null}
+          {lateError ? (
+            <p
+              role="alert"
+              className="text-center text-xs font-semibold text-destructive"
+            >
+              {lateError}
+            </p>
+          ) : null}
+          {lateNotice && !latePending && !lateError ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 text-center"
+            >
+              <p className="flex-1 text-xs font-medium text-muted-foreground">
+                You joined late — you missed {lateNotice.missed} round
+                {lateNotice.missed === 1 ? "" : "s"}, no retro points. You&apos;re
+                on {lateNotice.teamName} now — good luck from here!
+              </p>
+              <button
+                type="button"
+                onClick={() => setLateNotice(null)}
+                aria-label="Dismiss late-join notice"
+                className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted-foreground hover:bg-muted"
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="relative min-h-0 flex-1">
         {loadError ? (
           <p className="p-6 text-center text-sm text-destructive">{loadError}</p>
@@ -772,21 +896,52 @@ export function LiveRevealFollower({
                               <p className="opacity-70 mt-1">Join a team to compete in the Battle Royale.</p>
                               {teamError && <p className="text-destructive text-sm font-medium mt-3 bg-destructive/10 p-2 rounded-md">{teamError}</p>}
                            </div>
+                           {suggestedTeam ? (
+                             <div className="flex flex-col items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 p-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                               <p className="text-sm font-medium">
+                                 We suggest{" "}
+                                 <span className="font-bold">{suggestedTeam.name}</span>{" "}
+                                 <span className="text-muted-foreground tabular-nums">
+                                   ({teamMemberCounts.get(suggestedTeam.teamId) ?? 0} members, smallest team)
+                                 </span>
+                               </p>
+                               <Button
+                                 type="button"
+                                 size="sm"
+                                 disabled={teamPending}
+                                 onClick={() => handleJoinTeam(suggestedTeam.teamId)}
+                                 className="shrink-0 rounded-full"
+                               >
+                                 Join {suggestedTeam.name}
+                               </Button>
+                             </div>
+                           ) : null}
                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               {teams.map(t => {
                                  const leader = players.find(p => p.uid === t.leaderUid) ?? null
+                                 const memberCount = teamMemberCounts.get(t.teamId) ?? 0
+                                 const isSuggested = t.teamId === suggestedTeamId
                                  return (
                                     <button
                                        key={t.teamId}
                                        onClick={() => handleJoinTeam(t.teamId)}
                                        disabled={teamPending}
+                                       aria-label={`Join ${t.name}${isSuggested ? " (suggested, smallest team)" : ""}`}
                                        className={cn(
                                           "relative flex flex-col items-start gap-1 rounded-xl border-2 p-5 text-left transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 disabled:pointer-events-none disabled:opacity-50",
                                           t.color,
                                           "bg-background/80 hover:bg-background"
                                        )}
                                     >
+                                       {isSuggested ? (
+                                         <span className="absolute -top-2.5 left-4 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow">
+                                           Suggested
+                                         </span>
+                                       ) : null}
                                        <h3 className="text-xl font-bold">{t.name}</h3>
+                                       <p className="text-xs font-semibold opacity-70 tabular-nums">
+                                         {memberCount} member{memberCount === 1 ? "" : "s"}
+                                       </p>
                                        <div className="mt-2 flex items-center gap-1.5 text-sm font-medium opacity-80">
                                           <Star className="h-3.5 w-3.5 fill-current" />
                                           {leader ? leader.name : "No Leader"}

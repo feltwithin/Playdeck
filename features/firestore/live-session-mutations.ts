@@ -473,7 +473,62 @@ export async function kickPlayer(
 ): Promise<void> {
   const r = await requirePresenter(db, sessionId, actorUid)
   if (!r.ok) return
-  await deleteDoc(playerDocRef(db, sessionId, targetUid))
+  // Task C: kick stays safe during the store phase. Prune the removed
+  // player's selection + owned powerups and clear any leader slot so the
+  // roster, Balance, and store boards never render orphans.
+  const [playerSnap, teamsSnap] = await Promise.all([
+    getDoc(playerDocRef(db, sessionId, targetUid)),
+    getDocs(teamsRef(db, sessionId)),
+  ])
+  const playerData = playerSnap.exists()
+    ? (playerSnap.data() as Record<string, unknown>)
+    : null
+  const playerTeamId =
+    playerData && typeof playerData.teamId === "string"
+      ? (playerData.teamId as string)
+      : null
+  const teamIds = teamsSnap.docs.map((d) => d.id)
+  const ownedPowerupRefs: DocumentReference[] = []
+  try {
+    const scopes = playerTeamId ? [playerTeamId] : teamIds
+    const snaps = await Promise.all(
+      scopes.map((teamId) =>
+        getDocs(
+          query(
+            teamPowerupsRef(db, sessionId, teamId),
+            where("ownerUid", "==", targetUid),
+          ),
+        ),
+      ),
+    )
+    for (const snap of snaps) {
+      for (const d of snap.docs) ownedPowerupRefs.push(d.ref)
+    }
+  } catch {
+    // Best-effort prune: the player delete below still commits.
+  }
+  const batch = writeBatch(db)
+  for (const d of teamsSnap.docs) {
+    const data = d.data() as Record<string, unknown>
+    if (data.leaderUid === targetUid) {
+      batch.update(d.ref, { leaderUid: null })
+    }
+  }
+  for (const ref of ownedPowerupRefs) batch.delete(ref)
+  batch.delete(powerupSelectionDocRef(db, sessionId, targetUid))
+  // Delete the player doc via batch (no-op when already absent).
+  batch.delete(playerDocRef(db, sessionId, targetUid))
+  try {
+    await batch.commit()
+  } catch {
+    // Best-effort fallback: the legacy single delete still removes the roster
+    // row when the wider prune batch cannot commit.
+    try {
+      await deleteDoc(playerDocRef(db, sessionId, targetUid))
+    } catch {
+      // best-effort kick
+    }
+  }
 }
 
 export async function awardPlayPoints(
@@ -1181,11 +1236,28 @@ export async function startTeamFormation(
   const wanted = desiredTeamIds(count)
   const wantedSet = new Set(wanted)
 
-  const [teamsSnap, playersSnap, prepSnap] = await Promise.all([
+  const [teamsSnap, playersSnap, prepSnap, selSnap] = await Promise.all([
     getDocs(teamsRef(db, sessionId)),
     getDocs(playersRef(db, sessionId)),
     getDocs(teamPrepRef(db, sessionId)),
+    getDocs(powerupSelectionsRef(db, sessionId)),
   ])
+  const removedTeamIds = teamsSnap.docs
+    .map((d) => d.id)
+    .filter((id) => !wantedSet.has(id))
+  // Task C: prune powerups living under removed teams so a team-count
+  // change during/before store never orphans purchasable inventory.
+  const removedPowerupRefs: DocumentReference[] = []
+  try {
+    const powerupSnaps = await Promise.all(
+      removedTeamIds.map((teamId) => getDocs(teamPowerupsRef(db, sessionId, teamId))),
+    )
+    for (const snap of powerupSnaps) {
+      for (const d of snap.docs) removedPowerupRefs.push(d.ref)
+    }
+  } catch {
+    // Best-effort prune: team removal below still commits.
+  }
 
   const batch = writeBatch(db)
   for (let i = 0; i < count; i++) {
@@ -1226,6 +1298,14 @@ export async function startTeamFormation(
       batch.update(d.ref, { targetTeamId: null })
     }
   }
+  for (const d of selSnap.docs) {
+    const data = d.data() as Record<string, unknown>
+    const teamId = typeof data.teamId === "string" ? data.teamId : ""
+    if (teamId && !wantedSet.has(teamId)) {
+      batch.delete(d.ref)
+    }
+  }
+  for (const ref of removedPowerupRefs) batch.delete(ref)
   batch.update(liveSessionRef(db, sessionId), { teamFormationState: "setup" })
   await batch.commit()
 }
@@ -1353,6 +1433,49 @@ export async function leaveTeam(
   if (!snap.exists()) return { ok: false, error: "You must join the session before leaving a team." }
   await updateDoc(playerDocRef(db, sessionId, uid), { teamId: null })
   return { ok: true }
+}
+
+/**
+ * Task C late-joiner: self-serve auto-assign to the smallest team.
+ * No presenter check (the joiner calls this for themselves); the team-size
+ * limit follows joinTeam exactly (teamJoinLimit), so the write stays within
+ * the audience teamId-only rules path. Intended for joins during
+ * battle_royale/playing, but safe to call whenever teams exist.
+ */
+export async function assignLateJoiner(
+  db: Firestore,
+  sessionId: string,
+  uid: string,
+): Promise<{ ok: true; teamId: string } | { ok: false; error: string }> {
+  const [playersSnap, teamsSnap] = await Promise.all([
+    getDocs(playersRef(db, sessionId)),
+    getDocs(teamsRef(db, sessionId)),
+  ])
+  const players = playersSnap.docs.map((d) =>
+    mapPlayerDoc(d.id, d.data() as Record<string, unknown>),
+  )
+  const teamIds = teamsSnap.docs.map((d) => d.id).sort()
+  if (teamIds.length === 0) return { ok: false, error: "No teams available" }
+  const mine = players.find((p) => p.uid === uid)
+  if (!mine) return { ok: false, error: "You must join the session before joining a team." }
+  if (mine.teamId && teamIds.includes(mine.teamId)) {
+    return { ok: true, teamId: mine.teamId }
+  }
+  const limit = teamJoinLimit(players.length, teamIds.length)
+  const counts = new Map<string, number>(teamIds.map((id) => [id, 0]))
+  for (const p of players) {
+    if (p.teamId && counts.has(p.teamId)) counts.set(p.teamId, counts.get(p.teamId)! + 1)
+  }
+  const bySize = [...teamIds].sort(
+    (a, b) => (counts.get(a) ?? 0) - (counts.get(b) ?? 0),
+  )
+  const target = bySize.find((id) => (counts.get(id) ?? 0) < limit) ?? null
+  if (!target) {
+    return { ok: false, error: "All teams are currently full! Ask the presenter for help." }
+  }
+  const joined = await joinTeam(db, sessionId, uid, target)
+  if (!joined.ok) return joined
+  return { ok: true, teamId: target }
 }
 
 export async function autoAssignRemainingTeams(

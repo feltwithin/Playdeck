@@ -4,6 +4,8 @@ import {
   clampTeamCount,
   desiredTeamIds,
   findOrphanedPlayerUids,
+  missedRoundsCount,
+  pickSmallestTeamId,
   removedTeamIds,
 } from "@/features/firestore/live-session-state"
 
@@ -57,5 +59,32 @@ describe("team formation count switching", () => {
       { uid: "u2", teamId: "team_2" },
     ]
     expect(findOrphanedPlayerUids(players, 4)).toEqual([])
+  })
+})
+
+describe("Task C late-joiner helpers", () => {
+  test("picks the smallest team deterministically", () => {
+    const teams = [{ teamId: "team_1" }, { teamId: "team_2" }]
+    const players = [
+      { uid: "a", teamId: "team_1" },
+      { uid: "b", teamId: "team_1" },
+      { uid: "c", teamId: "team_2" },
+    ]
+    expect(pickSmallestTeamId(teams, players)).toBe("team_2")
+  })
+
+  test("ties break by teamId sort", () => {
+    const teams = [{ teamId: "team_2" }, { teamId: "team_1" }]
+    expect(pickSmallestTeamId(teams, [])).toBe("team_1")
+  })
+
+  test("returns null with no teams", () => {
+    expect(pickSmallestTeamId([], [{ uid: "a", teamId: undefined }])).toBeNull()
+  })
+
+  test("missed rounds equals published summaries", () => {
+    expect(missedRoundsCount([{ id: "r1" }, { id: "r2" }])).toBe(2)
+    expect(missedRoundsCount([])).toBe(0)
+    expect(missedRoundsCount(null)).toBe(0)
   })
 })

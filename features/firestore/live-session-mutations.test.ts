@@ -417,6 +417,7 @@ const fake = vi.hoisted(() => {
 vi.mock("firebase/firestore", () => fake.fns);
 
 import {
+  assignLateJoiner,
   assignRandomBattleTargets,
   closeExpiredQuestion,
   expireQuestion,
@@ -1351,5 +1352,67 @@ describe("Task B battle pacing & fairness", () => {
     await seedSession({ gamePhase: "battle_royale", battlePhase: "results" });
     const nothing = await goBackBattlePhase(db, SID, PRESENTER);
     expect(nothing.ok).toBe(false);
+  });
+});
+
+describe("Task C late-joiner auto-assign", () => {
+  test("assignLateJoiner picks the smallest team", async () => {
+    await seedSession({ gamePhase: "battle_royale", teamFormationState: "open" });
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    await seedPlayer("a", { teamId: "team_1" });
+    await seedPlayer("b", { teamId: "team_1" });
+    await seedPlayer("c", { teamId: "team_2" });
+    await seedPlayer("late");
+
+    const r = await assignLateJoiner(db, SID, "late");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // team_2 (1 member) is smaller than team_1 (2 members).
+    expect(r.teamId).toBe("team_2");
+    await expect(playerRow("late")).resolves.toMatchObject({ teamId: "team_2" });
+  });
+
+  test("assignLateJoiner is idempotent when already assigned", async () => {
+    await seedSession({ gamePhase: "playing", teamFormationState: "open" });
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    await seedPlayer("late", { teamId: "team_1" });
+
+    const r = await assignLateJoiner(db, SID, "late");
+
+    expect(r).toMatchObject({ ok: true, teamId: "team_1" });
+  });
+
+  test("assignLateJoiner respects the team join limit", async () => {
+    await seedSession({ gamePhase: "battle_royale", teamFormationState: "open" });
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    // 5 players / 2 teams -> limit = 3. team_1 is full at 3, team_2 has 1.
+    await seedPlayer("a1", { teamId: "team_1" });
+    await seedPlayer("a2", { teamId: "team_1" });
+    await seedPlayer("a3", { teamId: "team_1" });
+    await seedPlayer("b1", { teamId: "team_2" });
+    await seedPlayer("late");
+
+    const r = await assignLateJoiner(db, SID, "late");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.teamId).toBe("team_2");
+  });
+
+  test("assignLateJoiner fails with no teams or before joining the session", async () => {
+    await seedSession({ gamePhase: "battle_royale", teamFormationState: "open" });
+    await seedPlayer("late");
+
+    const noTeams = await assignLateJoiner(db, SID, "late");
+    expect(noTeams.ok).toBe(false);
+
+    await seedTeam("team_1");
+    await seedTeam("team_2");
+    const noPlayer = await assignLateJoiner(db, SID, "ghost");
+    expect(noPlayer.ok).toBe(false);
   });
 });

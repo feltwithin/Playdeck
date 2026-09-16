@@ -335,6 +335,45 @@ export function desiredTeamIds(count: number): string[] {
   return Array.from({ length: clamped }, (_, i) => `team_${i + 1}`)
 }
 
+/**
+ * Task C late-joiner: smallest team by live member count, deterministic.
+ * Tie-breaks by teamId sort so presenter + audience + server agree. Pure —
+ * safe for vitest. Returns null when there are no teams.
+ */
+export function pickSmallestTeamId(
+  teams: Pick<TeamDoc, "teamId">[] | undefined | null,
+  players: Pick<PlayerDoc, "uid" | "teamId">[] | undefined | null,
+): string | null {
+  if (!teams || teams.length === 0) return null
+  const counts = new Map<string, number>()
+  for (const t of teams) counts.set(t.teamId, 0)
+  if (players) {
+    for (const p of players) {
+      if (p.teamId && counts.has(p.teamId)) {
+        counts.set(p.teamId, (counts.get(p.teamId) ?? 0) + 1)
+      }
+    }
+  }
+  const sorted = [...teams].map((t) => t.teamId).sort()
+  let best: string | null = null
+  let bestCount = Number.POSITIVE_INFINITY
+  for (const teamId of sorted) {
+    const c = counts.get(teamId) ?? 0
+    if (c < bestCount) {
+      bestCount = c
+      best = teamId
+    }
+  }
+  return best
+}
+
+/** Task C: missed rounds for a late joiner = published round summaries. */
+export function missedRoundsCount(
+  roundSummaries: unknown[] | undefined | null,
+): number {
+  return roundSummaries?.length ?? 0
+}
+
 export function removedTeamIds(existingIds: string[], count: number): string[] {
   const desired = new Set(desiredTeamIds(count))
   return existingIds.filter((id) => !desired.has(id))

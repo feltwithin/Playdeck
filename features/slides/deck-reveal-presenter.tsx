@@ -1737,66 +1737,145 @@ export function DeckRevealPresenter({
                     const teams = [...(live.liveSession?.teams ?? [])].sort((a, b) =>
                       a.teamId.localeCompare(b.teamId),
                     )
-                          
-                       return (
-                          <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
-                             <div className="mb-8 flex flex-col items-center gap-4 text-center">
-                                <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
-                                <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
-                             </div>
-                             <div className="mx-auto mb-6 w-full max-w-md">
-                               <TeamLeaderboard
-                                 teams={live.liveSession?.teams ?? []}
-                                 players={players}
-                                 variant="presenter"
-                               />
-                             </div>
-                             
-                              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                                 {teams.map(t => {
-                                    // TODO: wiring per-team powerup subscription is a follow-up; bundle has no per-team powerups yet.
-                                    const teamPowerups: PowerupDoc[] = []
-                                    return (
-                                       <div key={t.teamId} className={cn("rounded-2xl border-2 p-6 flex flex-col gap-5 shadow-lg bg-card/50 backdrop-blur-sm transition-all hover:scale-[1.02]", t.color)}>
-                                          <div className="flex items-center justify-between">
-                                             <h3 className="text-2xl font-bold">{t.name}</h3>
-                                             <div className="flex items-center gap-2">
-                                                <div className="flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-bold text-red-500">
-                                                    <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
-                                                    {t.hp ?? DEFAULT_TEAM_HP}
-                                                </div>
-                                                 <div className="flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-500">
-                                                   <Star className="h-4 w-4 fill-amber-500" />
-                                                   {t.bankedPlayPoints ?? 0}
-                                                </div>
-                                             </div>
-                                          </div>
-                                          
-                                          <div className="flex-1 bg-background/60 rounded-xl p-4 min-h-30">
-                                             <p className="text-xs font-semibold mb-3 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Acquired Items</p>
-                                             {teamPowerups.length === 0 ? (
-                                                <p className="text-sm italic opacity-50 text-(--tw-prose-body) flex items-center justify-center h-full">Waiting for leader...</p>
-                                             ) : (
-                                                 <div className="flex flex-wrap gap-2">
-                                                    {teamPowerups.map((pu, i) => {
-                                                       const puName = pu.type.replace("_", " ")
-                                                       const member = players.find(p => p.uid === pu.ownerUid)
-                                                      return (
-                                                         <div key={i} className="flex items-center gap-1.5 rounded-md border border-border/40 bg-background px-2.5 py-1.5 text-xs font-medium shadow-sm">
-                                                            <span className="capitalize">{puName}</span>
-                                                            <span className="opacity-50 mx-1">→</span>
-                                                            <Users className="h-3 w-3 opacity-70" />
-                                                            <span className="max-w-20 truncate">{member ? member.name : "Member"}</span>
-                                                         </div>
-                                                      )
-                                                   })}
-                                                </div>
-                                             )}
-                                          </div>
-                                      </div>
-                                   )
-                                })}
-                             </div>
+                    const unassignedPlayers = players.filter((p) => !p.teamId)
+                    const assignedCount = players.length - unassignedPlayers.length
+
+                        return (
+                           <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
+                              <div className="mb-8 flex flex-col items-center gap-4 text-center">
+                                 <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
+                                 <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
+                                 <p className="text-sm font-medium text-muted-foreground">
+                                   Spend banked points, HP reset to 10.
+                                 </p>
+                              </div>
+                              <div className="mx-auto mb-6 w-full max-w-md">
+                                <TeamLeaderboard
+                                  teams={live.liveSession?.teams ?? []}
+                                  players={players}
+                                  variant="presenter"
+                                />
+                              </div>
+
+                              <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 shadow-inner">
+                                <div className="mb-4 flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <h3 className="text-lg font-semibold text-amber-500">Roster</h3>
+                                    <span className="font-mono text-base font-bold text-amber-500 tabular-nums">
+                                      {assignedCount}/{players.length} assigned
+                                      {unassignedPlayers.length > 0 ? ` · ${unassignedPlayers.length} unassigned` : ""}
+                                    </span>
+                                  </div>
+                                  {unassignedPlayers.length > 0 && (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => void live.onAutoAssignTeams?.()}
+                                      className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10 hover:text-amber-400"
+                                    >
+                                      Balance Teams
+                                    </Button>
+                                  )}
+                                </div>
+                                {unassignedPlayers.length === 0 ? (
+                                  <p className="w-full rounded-lg border border-dashed border-emerald-500/30 bg-emerald-500/10 py-3 text-center text-sm font-medium text-emerald-500">
+                                    All players are assigned to a team.
+                                  </p>
+                                ) : (
+                                  <div className="flex flex-wrap gap-2">
+                                    {unassignedPlayers.map((p) => (
+                                      <span
+                                        key={p.uid}
+                                        className="group relative flex items-center gap-2 rounded-md border border-amber-500/20 bg-background/80 px-3 py-1.5 pr-8 text-sm font-medium text-foreground shadow-sm"
+                                      >
+                                        <Users className="h-4 w-4 text-muted-foreground" />
+                                        {p.name}
+                                        <button
+                                          onClick={() => void live.onKickPlayer?.(p.uid)}
+                                          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
+                                          title={`Kick ${p.name}`}
+                                          aria-label={`Kick ${p.name}`}
+                                        >
+                                          <X className="h-3 w-3" />
+                                        </button>
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                                  {teams.map(t => {
+                                     // TODO: wiring per-team powerup subscription is a follow-up; bundle has no per-team powerups yet.
+                                     const teamPowerups: PowerupDoc[] = []
+                                     const teamPlayers = players.filter((p) => p.teamId === t.teamId)
+                                     return (
+                                        <div key={t.teamId} className={cn("rounded-2xl border-2 p-6 flex flex-col gap-5 shadow-lg bg-card/50 backdrop-blur-sm transition-all hover:scale-[1.02]", t.color)}>
+                                           <div className="flex items-center justify-between">
+                                              <h3 className="text-2xl font-bold">{t.name}</h3>
+                                              <div className="flex items-center gap-2">
+                                                 <div className="flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-bold text-red-500">
+                                                     <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
+                                                     {t.hp ?? DEFAULT_TEAM_HP}
+                                                 </div>
+                                                  <div className="flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-500">
+                                                    <Star className="h-4 w-4 fill-amber-500" />
+                                                    {t.bankedPlayPoints ?? 0}
+                                                 </div>
+                                              </div>
+                                           </div>
+                                           <p className="font-mono text-sm font-bold opacity-70 tabular-nums">
+                                             {teamPlayers.length} member{teamPlayers.length === 1 ? "" : "s"}
+                                           </p>
+
+                                           <div className="flex flex-wrap gap-2">
+                                              {teamPlayers.length === 0 ? (
+                                                <span className="text-sm italic opacity-50">Empty</span>
+                                              ) : (
+                                                teamPlayers.map((p) => (
+                                                  <span
+                                                    key={p.uid}
+                                                    className="group relative flex items-center gap-2 rounded-md border border-border/40 bg-background/80 px-2.5 py-1.5 pr-8 text-xs font-medium shadow-sm"
+                                                  >
+                                                    <span className="max-w-28 truncate">{p.name}</span>
+                                                    <button
+                                                      onClick={() => void live.onKickPlayer?.(p.uid)}
+                                                      className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-muted p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
+                                                      title={`Kick ${p.name}`}
+                                                      aria-label={`Kick ${p.name} from ${t.name}`}
+                                                    >
+                                                      <X className="h-3 w-3" />
+                                                    </button>
+                                                  </span>
+                                                ))
+                                              )}
+                                           </div>
+
+                                           <div className="flex-1 bg-background/60 rounded-xl p-4 min-h-30">
+                                              <p className="text-xs font-semibold mb-3 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Acquired Items</p>
+                                              {teamPowerups.length === 0 ? (
+                                                 <p className="text-sm italic opacity-50 text-(--tw-prose-body) flex items-center justify-center h-full">Waiting for leader...</p>
+                                              ) : (
+                                                  <div className="flex flex-wrap gap-2">
+                                                     {teamPowerups.map((pu, i) => {
+                                                        const puName = pu.type.replace("_", " ")
+                                                        const member = players.find(p => p.uid === pu.ownerUid)
+                                                       return (
+                                                          <div key={i} className="flex items-center gap-1.5 rounded-md border border-border/40 bg-background px-2.5 py-1.5 text-xs font-medium shadow-sm">
+                                                             <span className="capitalize">{puName}</span>
+                                                             <span className="opacity-50 mx-1">→</span>
+                                                             <Users className="h-3 w-3 opacity-70" />
+                                                             <span className="max-w-20 truncate">{member ? member.name : "Member"}</span>
+                                                          </div>
+                                                       )
+                                                    })}
+                                                 </div>
+                                              )}
+                                           </div>
+                                       </div>
+                                    )
+                                 })}
+                              </div>
                              
                              <div className="mt-16 flex justify-center">
                                 <Button 
