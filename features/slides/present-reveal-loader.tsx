@@ -30,6 +30,12 @@ type PresentRevealLoaderProps = {
   role?: "full" | "audience" | "presenter"
   externalSlideIndex?: number | null
   onSlideChange?: (index: number) => void
+  notes?: string | null
+  notesOpen?: boolean
+  onToggleNotes?: () => void
+  onClosePresenter?: () => void
+  onExit?: () => void
+  closeSignal?: number
 }
 
 export function PresentRevealLoader(props: PresentRevealLoaderProps) {

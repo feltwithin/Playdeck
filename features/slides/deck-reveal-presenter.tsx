@@ -49,6 +49,7 @@ import {
   LayoutGrid,
   Loader2,
   Minimize2,
+  NotebookPen,
   Play,
   Radio,
   Square,
@@ -59,6 +60,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import type { RevealApi } from "reveal.js"
+import { PresenterNotesOverlay } from "@/features/presenter-view/presenter-notes-overlay"
 
 import "reveal.js/reveal.css"
 import "reveal.js/theme/white.css"
@@ -110,6 +112,18 @@ export type DeckRevealPresenterProps = {
   externalSlideIndex?: number | null
   /** Called on every local nav (goPrev/goNext/goToSlide/slidechanged), in addition to live.onSlideIndexSync. */
   onSlideChange?: (index: number) => void
+  /** Speaker notes for the current slide (presenter role only). */
+  notes?: string | null
+  notesOpen?: boolean
+  /** When provided, a Notes toggle appears in the header (presenter role only). */
+  onToggleNotes?: () => void
+  /** Presenter popup close (role==="presenter" only). Defaults to window.close(). */
+  onClosePresenter?: () => void
+  /** Exit cascade handler (all roles): broadcast close, end session, self-close.
+   * Falls back to onClosePresenter (presenter) or backHref navigation. */
+  onExit?: () => void
+  /** Bumped when the other window asks us to exit; triggers self-close. */
+  closeSignal?: number
 }
 
 const LAZY_RADIUS = 2
@@ -465,6 +479,12 @@ export function DeckRevealPresenter({
   role = "full",
   externalSlideIndex = null,
   onSlideChange,
+  notes = null,
+  notesOpen = false,
+  onToggleNotes,
+  onClosePresenter,
+  onExit,
+  closeSignal = 0,
 }: DeckRevealPresenterProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -655,6 +675,54 @@ export function DeckRevealPresenter({
     setView((v) => (v === "slide" ? "grid" : "slide"))
   }, [])
 
+  const handleExit = useCallback(() => {
+    if (onExit) {
+      onExit()
+      return
+    }
+    if (onClosePresenter) {
+      onClosePresenter()
+      return
+    }
+    // No cascade handler (e.g. standalone full view): try popup close,
+    // fallback to deck page navigation.
+    try {
+      window.close()
+    } catch {
+      // Popup may block window.close() — fall through to navigate.
+    }
+    window.setTimeout(() => {
+      try {
+        if (!window.closed) router.replace(backHref)
+      } catch {
+        // Navigation unavailable — nothing else to try.
+      }
+    }, 150)
+  }, [onExit, onClosePresenter, router, backHref])
+
+  // Remote exit cascade: the other window exited, so self-close. window.close()
+  // succeeds for the script-opened presenter popup; the audience tab (original
+  // tab, not script-opened) is blocked, so fall back to deck-page navigation.
+  const seenCloseSignalRef = useRef(0)
+  useEffect(() => {
+    if (!closeSignal || closeSignal <= 0) return
+    if (seenCloseSignalRef.current === closeSignal) return
+    seenCloseSignalRef.current = closeSignal
+    try {
+      window.close()
+    } catch {
+      // Blocked — fall through to navigate fallback below.
+    }
+    const t = window.setTimeout(() => {
+      try {
+        if (!window.closed) router.replace(backHref)
+      } catch {
+        // Navigation unavailable — nothing else to try.
+      }
+    }, 150)
+    return () => window.clearTimeout(t)
+  }, [closeSignal, router, backHref])
+
   const goToSlide = useCallback(
     (i: number) => {
       const max = Math.max(0, numSlides - 1)
@@ -685,6 +753,28 @@ export function DeckRevealPresenter({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync external BroadcastChannel slide index into Reveal + state
     goToSlide(externalSlideIndex)
   }, [role, externalSlideIndex, activeIndex, numSlides, goToSlide])
+
+  useEffect(() => {
+    if (!onToggleNotes) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "n" && e.key !== "N") return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      e.preventDefault()
+      onToggleNotes()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [onToggleNotes])
 
   const activeSlideForHeader = view === "slide" ? slides[activeIndex] : undefined
   const activeQuestionForHeader = activeSlideForHeader?.question
@@ -819,14 +909,6 @@ export function DeckRevealPresenter({
           <p className="text-xs text-muted-foreground tabular-nums">
             Slide {activeIndex + 1} / {numSlides}
           </p>
-          {role === "audience" ? (
-            <span
-              aria-label="Audience display"
-              className="mt-1 inline-flex items-center rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground"
-            >
-              Audience display — controlled by presenter view
-            </span>
-          ) : null}
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -875,6 +957,21 @@ export function DeckRevealPresenter({
           >
             <LayoutGrid className="h-4 w-4" />
           </Button>
+          {role === "presenter" && onToggleNotes ? (
+            <Button
+              type="button"
+              variant={notesOpen ? "secondary" : "ghost"}
+              size="sm"
+              className="ml-1"
+              aria-label={notesOpen ? "Hide notes" : "Show notes"}
+              aria-pressed={notesOpen}
+              title="Toggle speaker notes (N)"
+              onClick={onToggleNotes}
+            >
+              <NotebookPen className="h-4 w-4" />
+              <span className="ml-1.5 hidden sm:inline">Notes</span>
+            </Button>
+          ) : null}
           {live && role !== "audience" ? (
             <>
               {!live.isActive ? (
@@ -988,16 +1085,37 @@ export function DeckRevealPresenter({
               )}
             </>
           ) : null}
-          <Link
-            href={backHref}
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "ml-2 inline-flex items-center gap-1.5",
-            )}
-          >
-            <Minimize2 className="h-3.5 w-3.5" />
-            Exit
-          </Link>
+          {role === "presenter" ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ml-2"
+              aria-label="Exit presenter view"
+              title="Close both windows and end the live session"
+              onClick={handleExit}
+            >
+              <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
+              Exit
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ml-2"
+              aria-label={
+                role === "audience"
+                  ? "Exit audience display"
+                  : "Exit presentation"
+              }
+              title="Close both windows and end the live session"
+              onClick={handleExit}
+            >
+              <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
+              Exit
+            </Button>
+          )}
         </div>
       </header>
 
@@ -1688,6 +1806,13 @@ export function DeckRevealPresenter({
             ) : null}
           </>
         )}
+        {role === "presenter" && notesOpen && onToggleNotes ? (
+          <PresenterNotesOverlay
+            notes={notes}
+            slideLabel={`Slide ${activeIndex + 1} / ${numSlides}`}
+            onClose={onToggleNotes}
+          />
+        ) : null}
       </div>
     </div>
   )

@@ -89,10 +89,63 @@ export function useLiveControls({
   const liveSessionIdRef = useRef<string | null>(null)
   const isStartingLiveRef = useRef(false)
   const channelRef = useRef<PresenterChannel | null>(null)
+  // Exit cascade guard: prevents close ping-pong (post() echoes to same-tab
+  // subscribers) and double-teardown when both Exit click and pagehide fire.
+  const exitingRef = useRef(false)
+  // Bumped when the *other* window asks us to exit. PresentDeckClient /
+  // DeckRevealPresenter listen and self-close (window.close + navigate fallback).
+  const [closeSignal, setCloseSignal] = useState(0)
   const [channelSlideIndex, setChannelSlideIndex] = useState<number | null>(
     null,
   )
   const [presenterIndex, setPresenterIndex] = useState(initialSlideIndex)
+
+  const clearHandoffStorage = useCallback(() => {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.removeItem(liveHandoffStorageKey(deckId))
+      }
+    } catch {
+      // best-effort cleanup
+    }
+  }, [deckId])
+
+  const postCloseSignal = useCallback(
+    (reason: "exit" | "unload") => {
+      try {
+        channelRef.current?.post({ type: "close", source: role, reason })
+      } catch {
+        // best-effort broadcast
+      }
+    },
+    [role],
+  )
+
+  const tearDownLiveSession = useCallback(async () => {
+    const sessionId = liveSessionIdRef.current
+    const code = joinCodeRef.current
+    liveSessionIdRef.current = null
+    joinCodeRef.current = null
+    setLiveSessionId(null)
+    if (!db || !sessionId) return
+    try {
+      await endLiveSession(db, sessionId)
+    } catch {
+      // best-effort teardown
+    }
+    if (code) {
+      try {
+        await deleteJoinCode(db, code)
+      } catch {
+        // best-effort teardown
+      }
+      try {
+        await setSessionJoinCode(db, sessionId, null)
+      } catch {
+        // best-effort teardown
+      }
+    }
+  }, [db])
 
   useEffect(() => {
     if (!channel || channel.trim() === "") return
@@ -117,17 +170,28 @@ export function useLiveControls({
         joinCodeRef.current = msg.joinCode
         setLiveSessionId(msg.sessionId)
         setJoinCode(msg.joinCode)
+      } else if (msg.type === "close") {
+        // Exit cascade: the other window is exiting (explicit Exit button or
+        // browser/tab close). End the shared live session and signal our UI
+        // to self-close. exitingRef guards the same-tab echo of our own post
+        // plus close ping-pong between the two windows.
+        if (exitingRef.current) return
+        exitingRef.current = true
+        clearHandoffStorage()
+        // Async teardown is best-effort here; the exiting window may already
+        // be unloading, but this window is still open so it can finish.
+        void tearDownLiveSession()
+        setJoinCode(null)
+        setChannelSlideIndex(null)
+        setCloseSignal((n) => n + 1)
       }
-      // `close` is intentionally ignored: the Firestore session stays alive
-      // when the presenter popup closes; only explicit End Live ends it, so
-      // the audience must keep its attachment on close.
     })
     return () => {
       unsubscribe()
       ch.close()
       if (channelRef.current === ch) channelRef.current = null
     }
-  }, [deckId, channel, role])
+  }, [deckId, channel, role, clearHandoffStorage, tearDownLiveSession])
 
   const handleChannelSlideChange = useCallback(
     (index: number) => {
@@ -239,32 +303,6 @@ export function useLiveControls({
   )
 
   const liveMarkdown = bundle?.session?.markdown
-
-  const tearDownLiveSession = useCallback(async () => {
-    const sessionId = liveSessionIdRef.current
-    const code = joinCodeRef.current
-    liveSessionIdRef.current = null
-    joinCodeRef.current = null
-    setLiveSessionId(null)
-    if (!db || !sessionId) return
-    try {
-      await endLiveSession(db, sessionId)
-    } catch {
-      // best-effort teardown
-    }
-    if (code) {
-      try {
-        await deleteJoinCode(db, code)
-      } catch {
-        // best-effort teardown
-      }
-      try {
-        await setSessionJoinCode(db, sessionId, null)
-      } catch {
-        // best-effort teardown
-      }
-    }
-  }, [db])
 
   const handleGoLive = useCallback(
     async (currentSlideIndex: number) => {
@@ -659,45 +697,56 @@ export function useLiveControls({
       leaveAudienceView()
       return
     }
-    // Explicit End Live is the ONLY path that ends the Firestore session.
-    try {
-      channelRef.current?.post({ type: "close" })
-    } catch {
-      // best-effort: audience ignores close and stays attached anyway.
-    }
-    try {
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.removeItem(liveHandoffStorageKey(deckId))
-      }
-    } catch {
-      // best-effort cleanup
-    }
+    // Explicit End Live ends the Firestore session but keeps both windows
+    // open. It must NOT broadcast `close` — that message is reserved for the
+    // Exit cascade (close the other window).
+    clearHandoffStorage()
     await tearDownLiveSession()
     setJoinCode(null)
-  }, [tearDownLiveSession, deckId, role, leaveAudienceView])
+  }, [tearDownLiveSession, role, leaveAudienceView, clearHandoffStorage])
+
+  // Explicit Exit button: close the other window and end the shared live
+  // session. Broadcast first (synchronous, survives the imminent unload),
+  // then best-effort local teardown — the still-open peer finishes the
+  // Firestore deletes on receipt. Idempotent: double-call safe via exitingRef.
+  const handleExitAndClose = useCallback(async () => {
+    if (exitingRef.current) return
+    exitingRef.current = true
+    postCloseSignal("exit")
+    clearHandoffStorage()
+    await tearDownLiveSession()
+    setJoinCode(null)
+    setChannelSlideIndex(null)
+  }, [postCloseSignal, clearHandoffStorage, tearDownLiveSession])
 
   useEffect(() => {
     const onPageHide = (e: PageTransitionEvent) => {
       if (e.persisted) return
-      if (role === "audience") {
-        // Audience never owns the session: clear local state only, no
-        // Firestore writes. Channel teardown is handled by the channel
-        // effect cleanup.
-        leaveAudienceView()
-        return
-      }
-      // Presenter/full popup closed: notify audience but do NOT auto-end the
-      // Firestore session — an accidental popup close must not kill a live
-      // class. Only explicit End Live ends the session.
+      // Browser/tab close on either window cascades: broadcast synchronously
+      // so the surviving peer can end the session and self-close. The closing
+      // window's own async teardown is best-effort (may be killed mid-unload);
+      // the peer's receipt handler does the reliable teardown.
+      // Note: refresh also fires pagehide — treated as exit per product
+      // decision (refresh recovery no longer preserves the session).
+      if (exitingRef.current) return
+      exitingRef.current = true
       try {
-        channelRef.current?.post({ type: "close" })
+        channelRef.current?.post({ type: "close", source: role, reason: "unload" })
       } catch {
         // best-effort
       }
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.removeItem(liveHandoffStorageKey(deckId))
+        }
+      } catch {
+        // best-effort cleanup
+      }
+      void tearDownLiveSession()
     }
     window.addEventListener("pagehide", onPageHide)
     return () => window.removeEventListener("pagehide", onPageHide)
-  }, [role, leaveAudienceView])
+  }, [role, deckId, tearDownLiveSession])
 
   // Unmount: never auto-end the Firestore session (explicit End Live only).
   // Audience clears local refs (state is gone with the unmount anyway; no db
@@ -752,6 +801,8 @@ export function useLiveControls({
     handleShowPodium,
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
+    handleExitAndClose,
+    closeSignal,
     handleChannelSlideChange,
   }
 }

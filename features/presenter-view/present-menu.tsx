@@ -110,7 +110,7 @@ export function PresentMenu({
             >
               <span className="text-sm font-medium">Presenter view</span>
               <span className="text-xs text-muted-foreground">
-                View notes and upcoming slides
+                Full controls with presenter notes
               </span>
             </button>
           </PopoverPrimitive.Popup>

@@ -1,7 +1,13 @@
 export type PresenterMsg =
   | { type: "slide"; index: number }
   | { type: "live-session"; sessionId: string; joinCode: string | null }
-  | { type: "close" };
+  | {
+      type: "close"
+      /** Which role initiated the exit (debug / loop-guard aid). Optional for back-compat. */
+      source?: "presenter" | "audience" | "full"
+      /** Explicit Exit button vs browser/tab unload. Optional for back-compat. */
+      reason?: "exit" | "unload"
+    };
 
 export function presenterChannelName(deckId: string): string {
   return `playdeck-presenter-${deckId}`;
@@ -83,18 +89,18 @@ export function createPresenterChannel(
       }
     }
     // Delivery strategy: BroadcastChannel is primary. localStorage is a
-    // fallback ONLY when BroadcastChannel is unavailable (bc == null).
-    // Writing both would double-deliver in other tabs (once via each
-    // transport), so when bc exists we must NOT touch localStorage.
+    // fallback when BroadcastChannel is unavailable (bc == null) or when
+    // postMessage throws (e.g. quota exceeded, transient errors). On success
+    // we return early without touching localStorage to avoid double-delivery
+    // in other tabs (once via each transport).
     if (bc) {
       try {
         bc.postMessage(msg);
+        return;
       } catch {
-        // BroadcastChannel unavailable (e.g. Safari private mode).
-        // No localStorage fallback here by design (see above) — same-tab
-        // subscribers already received the message.
+        // postMessage failed — fall through to localStorage fallback below
+        // to ensure cross-tab delivery.
       }
-      return;
     }
     try {
       if (hasWindow && window.localStorage) {

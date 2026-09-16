@@ -106,6 +106,32 @@ describe("createPresenterChannel", () => {
     ]);
   });
 
+  it("delivers posted close message with source/reason to subscriber", () => {
+    const channel = makeChannel();
+    const received: PresenterMsg[] = [];
+    channel.subscribe((msg) => received.push(msg));
+    channel.post({ type: "close", source: "presenter", reason: "exit" });
+    expect(received).toEqual([
+      { type: "close", source: "presenter", reason: "exit" },
+    ]);
+  });
+
+  it("accepts legacy close message without source/reason via storage fallback", () => {
+    const channelId = uniqueChannelId();
+    const channel = makeChannel("deck1", channelId);
+    const received: PresenterMsg[] = [];
+    channel.subscribe((msg) => received.push(msg));
+    dispatchStorage(channelId, JSON.stringify({ type: "close" }));
+    dispatchStorage(
+      channelId,
+      JSON.stringify({ type: "close", source: "audience", reason: "unload" }),
+    );
+    expect(received).toEqual([
+      { type: "close" },
+      { type: "close", source: "audience", reason: "unload" },
+    ]);
+  });
+
   it("unsubscribe stops delivery", () => {
     const channel = makeChannel();
     const received: PresenterMsg[] = [];
@@ -252,5 +278,27 @@ describe("createPresenterChannel", () => {
     channel.post(msg);
     expect(setItem).toHaveBeenCalledTimes(1);
     expect(setItem).toHaveBeenCalledWith(channelId, JSON.stringify(msg));
+  });
+
+  it("writes localStorage fallback when BroadcastChannel postMessage throws", () => {
+    const { setItem } = ensureLocalStorageMock();
+    const channelId = uniqueChannelId();
+    const channel = makeChannel("deck1", channelId);
+    const received: PresenterMsg[] = [];
+    channel.subscribe((msg) => received.push(msg));
+    const postMessageSpy = vi
+      .spyOn(BroadcastChannel.prototype, "postMessage")
+      .mockImplementation(() => {
+        throw new Error("quota exceeded");
+      });
+    try {
+      const msg: PresenterMsg = { type: "slide", index: 6 };
+      expect(() => channel.post(msg)).not.toThrow();
+      expect(received).toEqual([msg]);
+      expect(setItem).toHaveBeenCalledTimes(1);
+      expect(setItem).toHaveBeenCalledWith(channelId, JSON.stringify(msg));
+    } finally {
+      postMessageSpy.mockRestore();
+    }
   });
 });

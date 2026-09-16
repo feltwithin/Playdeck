@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { getFirebaseDb } from "@/features/firestore/firebase-app"
@@ -9,7 +9,6 @@ import { useDeck } from "@/features/firestore/use-decks"
 import { deckSlidesToViews } from "@/features/decks/deck-map"
 import { presenterRevealSlidesFromSources } from "@/features/decks/slide-markdown-document"
 import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
-import { PresenterViewShell } from "@/features/presenter-view/presenter-view-shell"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import { useLiveControls } from "@/features/presenter-view/use-live-controls"
 import {
@@ -47,12 +46,15 @@ export function PresentDeckClient({
   role = "full",
   channel,
 }: Props) {
+  const router = useRouter()
+  const backHref = `/presenter/decks/${deckId}`
   const { user, loading: authLoading } = useAuthUser()
   const db = getFirebaseDb()
   const deckState = useDeck(user?.uid, deckId)
 
   const deck = deckState.data
   const views = useMemo(() => (deck ? deckSlidesToViews(deck) : []), [deck])
+  const [notesOpen, setNotesOpen] = useState(false)
 
   const {
     bundle,
@@ -85,6 +87,8 @@ export function PresentDeckClient({
     handleShowPodium,
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
+    handleExitAndClose,
+    closeSignal,
     handleChannelSlideChange,
   } = useLiveControls({
     db,
@@ -96,6 +100,30 @@ export function PresentDeckClient({
     role,
     initialSlideIndex,
   })
+
+  // Exit cascade self-close: window.close() succeeds for the script-opened
+  // presenter popup; the audience tab is blocked so fall back to deck-page
+  // navigation. Broadcast + Firestore teardown already ran in
+  // handleExitAndClose (fire-and-forget — the peer finishes the deletes).
+  const handleSelfClose = useCallback(() => {
+    try {
+      window.close()
+    } catch {
+      // Blocked — fall through to navigate fallback below.
+    }
+    window.setTimeout(() => {
+      try {
+        if (!window.closed) router.replace(backHref)
+      } catch {
+        // Navigation unavailable — nothing else to try.
+      }
+    }, 150)
+  }, [router, backHref])
+
+  const handleExit = useCallback(() => {
+    void handleExitAndClose()
+    handleSelfClose()
+  }, [handleExitAndClose, handleSelfClose])
 
   if (authLoading || deckState.loading) {
     return (
@@ -188,40 +216,46 @@ export function PresentDeckClient({
     onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
   }
 
-  // Phase 4: presenter popup is a static console (no second Reveal.js
-  // instance). It owns navigation: local state + BroadcastChannel slide
-  // messages + Firestore slide-index sync. Audience attaches via channel.
-  // Note: handleGoLive takes the caller's current index, so Phase 5 wires
-  // the popup's Go Live with clampedPresenterIndex (not channelSlideIndex,
-  // which only the audience sets).
+  // Presenter popup is the full-screen presentation — same header controls
+  // as the full view — plus a toggleable speaker-notes overlay. It owns
+  // navigation: every local nav broadcasts over the channel and syncs the
+  // Firestore slide index so the read-only audience window follows. Exiting
+  // (Exit button or browser/tab close) broadcasts `close`, ends the shared
+  // live session, and closes the other window; only explicit End Live keeps
+  // both windows open. Note: handleGoLive takes the
+  // caller's current index, so the popup's Go Live uses clampedPresenterIndex
+  // (not channelSlideIndex, which only the audience sets).
   if (role === "presenter") {
     const maxIndex = Math.max(0, slidesForPresentation.length - 1)
     const clampedPresenterIndex = Math.min(
       Math.max(0, presenterIndex),
       maxIndex,
     )
-    const goToPresenterSlide = (i: number) => {
-      const clamped = Math.min(Math.max(0, i), maxIndex)
-      setPresenterIndex(clamped)
-      handleChannelSlideChange(clamped)
+    const handlePresenterSlideChange = (i: number) => {
+      setPresenterIndex(i)
+      handleChannelSlideChange(i)
       // No-ops until a live session exists (guarded inside); the channel
       // broadcast above keeps the audience window in sync pre-live.
-      void handleSlideIndexSync(clamped)
+      void handleSlideIndexSync(i)
     }
-    const goToPresenterPrev = () =>
-      goToPresenterSlide(clampedPresenterIndex - 1)
-    const goToPresenterNext = () =>
-      goToPresenterSlide(clampedPresenterIndex + 1)
     return (
       <>
-        <PresenterViewShell
+        <PresentRevealLoader
           deckTitle={deck.title}
           slides={slidesForPresentation}
-          activeIndex={clampedPresenterIndex}
-          onGoToSlide={goToPresenterSlide}
-          onPrev={goToPresenterPrev}
-          onNext={goToPresenterNext}
+          backHref={backHref}
+          initialSlideIndex={clampedPresenterIndex}
+          role="presenter"
+          externalSlideIndex={null}
+          onSlideChange={handlePresenterSlideChange}
           live={live}
+          notes={
+            slidesForPresentation[clampedPresenterIndex]?.notes ?? null
+          }
+          notesOpen={notesOpen}
+          onToggleNotes={() => setNotesOpen((v) => !v)}
+          onExit={handleExit}
+          closeSignal={closeSignal}
         />
         {pendingImportDialog}
       </>
@@ -233,12 +267,14 @@ export function PresentDeckClient({
       <PresentRevealLoader
         deckTitle={deck.title}
         slides={slidesForPresentation}
-        backHref={`/presenter/decks/${deckId}`}
+        backHref={backHref}
         initialSlideIndex={initialSlideIndex}
         role={role}
         externalSlideIndex={channelSlideIndex}
         onSlideChange={handleChannelSlideChange}
         live={live}
+        onExit={handleExit}
+        closeSignal={closeSignal}
       />
       {pendingImportDialog}
     </>
