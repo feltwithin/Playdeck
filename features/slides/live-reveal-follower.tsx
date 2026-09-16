@@ -14,6 +14,7 @@ import {
   aggregatePollCounts,
   aggregateQuestionCounts,
   countQuestionAnswers,
+  findQuestionState,
   isPollClosed,
   myPollVote,
   myQuestionAnswer,
@@ -47,6 +48,7 @@ import { ShopOverlayWindow, PowerupStoreCatalog } from "@/features/slides/shop-o
 import { formatPowerupLabel } from "@/features/slides/powerup-meta"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
+import { FollowerQuestionTimer } from "@/features/slides/follower-question-timer"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 
 import "reveal.js/reveal.css"
@@ -681,6 +683,22 @@ export function LiveRevealFollower({
                 className="absolute inset-0 z-10 flex flex-col bg-background"
                 role="presentation"
               >
+                {(() => {
+                  const q = slides[revealIndex].question!
+                  const qs = questionStatus(bundle.questionStates, q.questionKey)
+                  if (qs !== "open") return null
+                  const timing = findQuestionState(bundle.questionStates, q.questionKey)
+                  if (timing?.deadlineMs == null) return null
+                  return (
+                    <div className="flex shrink-0 justify-center border-b border-border/60 bg-background/95 px-4 py-2 backdrop-blur">
+                      <FollowerQuestionTimer
+                        sessionId={sessionId}
+                        questionKey={q.questionKey}
+                        deadlineMs={timing.deadlineMs}
+                      />
+                    </div>
+                  )
+                })()}
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-0">
                   {(() => {
                     const question = slides[revealIndex].question!

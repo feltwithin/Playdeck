@@ -82,6 +82,11 @@ export interface QuestionStateDoc {
   id: string
   questionKey: string
   status: QuestionLiveStatus
+  openedAtMs?: number | null
+  deadlineMs?: number | null
+  durationSec?: number | null
+  correctOptionIndex?: number | null
+  awardsSettled?: boolean | null
 }
 
 export interface TeamDoc {

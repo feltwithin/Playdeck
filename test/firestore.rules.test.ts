@@ -186,3 +186,76 @@ describeEmu("teamPrep / powerups", () => {
     )
   })
 })
+
+describeEmu("questionStates timers", () => {
+  it("presenter can start with deadline, audience cannot spoof duration", async () => {
+    const presenterDb = env.authenticatedContext(PRESENTER).firestore()
+    await assertSucceeds(
+      setDoc(doc(presenterDb, `liveSessions/${SESSION}/questionStates/q1`), {
+        questionKey: "q1",
+        status: "open",
+        openedAtMs: Date.now(),
+        deadlineMs: Date.now() + 27_000,
+        durationSec: 27,
+        correctOptionIndex: 1,
+        awardsSettled: false,
+      }),
+    )
+    const aliceDb = env.authenticatedContext(ALICE).firestore()
+    await assertFails(
+      setDoc(doc(aliceDb, `liveSessions/${SESSION}/questionStates/q2`), {
+        questionKey: "q2",
+        status: "open",
+        openedAtMs: Date.now(),
+        deadlineMs: Date.now() + 27_000,
+        durationSec: 27,
+      }),
+    )
+    // out-of-range duration blocked even for presenter
+    await assertFails(
+      setDoc(doc(presenterDb, `liveSessions/${SESSION}/questionStates/q-bad`), {
+        questionKey: "q-bad",
+        status: "open",
+        durationSec: 999,
+      }),
+    )
+  })
+
+  it("audience can close after deadline but not before, and cannot change timers", async () => {
+    const past = Date.now() - 60_000
+    await env.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore()
+      await setDoc(doc(db, `liveSessions/${SESSION}/questionStates/q-exp`), {
+        questionKey: "q-exp",
+        status: "open",
+        openedAtMs: past,
+        deadlineMs: past + 5_000,
+        durationSec: 5,
+        correctOptionIndex: 0,
+        awardsSettled: false,
+      })
+      await setDoc(doc(db, `liveSessions/${SESSION}/questionStates/q-future`), {
+        questionKey: "q-future",
+        status: "open",
+        openedAtMs: Date.now(),
+        deadlineMs: Date.now() + 120_000,
+        durationSec: 120,
+        correctOptionIndex: 0,
+        awardsSettled: false,
+      })
+    })
+    const aliceDb = env.authenticatedContext(ALICE).firestore()
+    // expired -> close succeeds (status-only)
+    await assertSucceeds(
+      updateDoc(doc(aliceDb, `liveSessions/${SESSION}/questionStates/q-exp`), {
+        status: "revealed",
+      }),
+    )
+    // future deadline -> close fails
+    await assertFails(
+      updateDoc(doc(aliceDb, `liveSessions/${SESSION}/questionStates/q-future`), {
+        status: "revealed",
+      }),
+    )
+  })
+})

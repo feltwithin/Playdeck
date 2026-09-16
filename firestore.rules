@@ -92,7 +92,39 @@ service cloud.firestore {
 
       match /questionStates/{stateId} {
         allow read: if signedIn();
-        allow write: if isPresenter(sessionId);
+        // Presenter start/settle: schema-guarded, no revealed->open reopen.
+        allow create: if isPresenter(sessionId)
+          && request.resource.data.questionKey is string
+          && request.resource.data.questionKey.size() >= 1
+          && request.resource.data.questionKey.size() <= 200
+          && request.resource.data.status in ["idle", "open", "revealed"]
+          && (!("durationSec" in request.resource.data) || request.resource.data.durationSec == null || (request.resource.data.durationSec is int && request.resource.data.durationSec >= 5 && request.resource.data.durationSec <= 120))
+          && (!("deadlineMs" in request.resource.data) || request.resource.data.deadlineMs == null || request.resource.data.deadlineMs is int)
+          && (!("openedAtMs" in request.resource.data) || request.resource.data.openedAtMs == null || request.resource.data.openedAtMs is int)
+          && (!("correctOptionIndex" in request.resource.data) || request.resource.data.correctOptionIndex == null || (request.resource.data.correctOptionIndex is int && request.resource.data.correctOptionIndex >= 0 && request.resource.data.correctOptionIndex <= 20))
+          && (!("awardsSettled" in request.resource.data) || request.resource.data.awardsSettled == null || request.resource.data.awardsSettled is bool);
+        allow update: if isPresenter(sessionId)
+          && request.resource.data.questionKey == resource.data.questionKey
+          && request.resource.data.status in ["idle", "open", "revealed"]
+          && !(resource.data.status == "revealed" && request.resource.data.status != "revealed")
+          && (!("durationSec" in request.resource.data) || request.resource.data.durationSec == null || (request.resource.data.durationSec is int && request.resource.data.durationSec >= 5 && request.resource.data.durationSec <= 120))
+          && (!("deadlineMs" in request.resource.data) || request.resource.data.deadlineMs == null || request.resource.data.deadlineMs is int)
+          && (!("correctOptionIndex" in request.resource.data) || request.resource.data.correctOptionIndex == null || (request.resource.data.correctOptionIndex is int && request.resource.data.correctOptionIndex >= 0 && request.resource.data.correctOptionIndex <= 20));
+        // Audience expiry close: any signed-in client may flip open->revealed
+        // once the stored deadline has passed. Status-only: timer fields and
+        // answers must be unchanged. Awards/session cleanup stay
+        // presenter-only and settle later via awardsSettled.
+        allow update: if signedIn()
+          && resource.data.status == "open"
+          && request.resource.data.status == "revealed"
+          && request.resource.data.questionKey == resource.data.questionKey
+          && request.resource.data.deadlineMs == resource.data.deadlineMs
+          && request.resource.data.openedAtMs == resource.data.openedAtMs
+          && request.resource.data.durationSec == resource.data.durationSec
+          && request.resource.data.correctOptionIndex == resource.data.correctOptionIndex
+          && resource.data.deadlineMs is int
+          && resource.data.deadlineMs <= request.time.toMillis();
+        allow delete: if isPresenter(sessionId);
       }
 
       match /questionSubmissions/{subId} {

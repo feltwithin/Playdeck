@@ -89,6 +89,63 @@ export function hasAnotherOpenQuestion(
   return false
 }
 
+export const DEFAULT_QUESTION_DURATION_SEC = 27
+export const MIN_QUESTION_DURATION_SEC = 5
+export const MAX_QUESTION_DURATION_SEC = 120
+
+export function validateQuestionDuration(
+  durationSec: unknown,
+): { ok: true; durationSec: number } | { ok: false; error: string } {
+  if (
+    typeof durationSec !== "number" ||
+    !Number.isInteger(durationSec) ||
+    Number.isNaN(durationSec) ||
+    durationSec < MIN_QUESTION_DURATION_SEC ||
+    durationSec > MAX_QUESTION_DURATION_SEC
+  ) {
+    return {
+      ok: false,
+      error: `Duration must be ${MIN_QUESTION_DURATION_SEC}-${MAX_QUESTION_DURATION_SEC}s.`,
+    }
+  }
+  return { ok: true, durationSec }
+}
+
+export function getQuestionSecondsLeft(
+  deadlineMs: number | null | undefined,
+  nowMs: number,
+): number | null {
+  if (typeof deadlineMs !== "number" || Number.isNaN(deadlineMs)) return null
+  return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000))
+}
+
+export function isQuestionExpired(
+  status: QuestionLiveStatus,
+  deadlineMs: number | null | undefined,
+  nowMs: number,
+): boolean {
+  if (status !== "open") return false
+  if (typeof deadlineMs !== "number" || Number.isNaN(deadlineMs)) return false
+  return nowMs >= deadlineMs
+}
+
+export function findQuestionState(
+  states: Pick<
+    QuestionStateDoc,
+    "questionKey" | "status" | "deadlineMs" | "durationSec"
+  >[] | undefined | null,
+  questionKey: string,
+): Pick<
+  QuestionStateDoc,
+  "questionKey" | "status" | "deadlineMs" | "durationSec"
+> | null {
+  if (!states) return null
+  for (const s of states) {
+    if (s.questionKey === questionKey) return s
+  }
+  return null
+}
+
 export function myQuestionAnswer(
   subs:
     | Pick<QuestionSubmissionDoc, "uid" | "questionKey" | "optionIndex">[]

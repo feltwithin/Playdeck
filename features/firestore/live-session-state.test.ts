@@ -4,13 +4,17 @@ import {
   aggregatePollCounts,
   aggregateQuestionCounts,
   countQuestionAnswers,
+  DEFAULT_QUESTION_DURATION_SEC,
   getBattleLockedMap,
   getBattleTargetsMap,
+  getQuestionSecondsLeft,
   hasAnotherOpenQuestion,
   isPollClosed,
+  isQuestionExpired,
   myPollVote,
   myQuestionAnswer,
   questionStatus,
+  validateQuestionDuration,
 } from "@/features/firestore/live-session-state"
 
 describe("firestore live-session pure state", () => {
@@ -65,5 +69,33 @@ describe("firestore live-session pure state", () => {
       team_2: "team_1",
     })
     expect(getBattleLockedMap(prep)).toEqual({ team_1: true })
+  })
+
+  test("validates question duration within slider bounds", () => {
+    expect(DEFAULT_QUESTION_DURATION_SEC).toBe(27)
+    expect(validateQuestionDuration(27)).toEqual({ ok: true, durationSec: 27 })
+    expect(validateQuestionDuration(5).ok).toBe(true)
+    expect(validateQuestionDuration(120).ok).toBe(true)
+    expect(validateQuestionDuration(4).ok).toBe(false)
+    expect(validateQuestionDuration(121).ok).toBe(false)
+    expect(validateQuestionDuration(Number.NaN).ok).toBe(false)
+  })
+
+  test("derives seconds left from deadlineMs", () => {
+    const now = 1_000_000
+    expect(getQuestionSecondsLeft(now + 27_000, now)).toBe(27)
+    expect(getQuestionSecondsLeft(now + 500, now)).toBe(1)
+    expect(getQuestionSecondsLeft(now - 1, now)).toBe(0)
+    expect(getQuestionSecondsLeft(null, now)).toBeNull()
+    expect(getQuestionSecondsLeft(undefined, now)).toBeNull()
+  })
+
+  test("detects question expiry only when open and past deadline", () => {
+    const now = 1_000_000
+    expect(isQuestionExpired("open", now - 1, now)).toBe(true)
+    expect(isQuestionExpired("open", now + 5_000, now)).toBe(false)
+    expect(isQuestionExpired("revealed", now - 1, now)).toBe(false)
+    expect(isQuestionExpired("idle", now - 1, now)).toBe(false)
+    expect(isQuestionExpired("open", null, now)).toBe(false)
   })
 })

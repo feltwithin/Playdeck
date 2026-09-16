@@ -16,6 +16,7 @@ import {
   autoAssignRemainingTeams,
   closePoll,
   endLiveSession,
+  expireQuestion,
   kickPlayer,
   leaveBattleRoyaleAfterPodium,
   openTeamJoining,
@@ -295,9 +296,12 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
   )
 
   const handleStartQuestion = useCallback(
-    async (questionKey: string) => {
+    async (
+      questionKey: string,
+      opts?: { durationSec?: number; correctOptionIndex?: number },
+    ) => {
       if (!db || !user || !liveSessionId) return
-      const result = await startQuestion(db, liveSessionId, user.uid, questionKey)
+      const result = await startQuestion(db, liveSessionId, user.uid, questionKey, opts)
       if (!result.ok) {
         window.alert(result.error)
       }
@@ -317,6 +321,27 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
       )
       if (!result.ok) {
         window.alert(result.error)
+      }
+    },
+    [db, user, liveSessionId],
+  )
+
+  const handleExpireQuestion = useCallback(
+    async (questionKey: string, correctOptionIndex?: number) => {
+      if (!db || !user || !liveSessionId) return
+      const result = await expireQuestion(
+        db,
+        liveSessionId,
+        questionKey,
+        Date.now(),
+        correctOptionIndex,
+      )
+      if (!result.ok) {
+        // Auto-expiry is best-effort: not-expired races with manual stop.
+        // Only surface unexpected failures.
+        if (!result.error.includes("not-expired")) {
+          window.alert(result.error)
+        }
       }
     },
     [db, user, liveSessionId],
@@ -508,6 +533,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         onClosePoll: handleClosePoll,
         onStartQuestion: handleStartQuestion,
         onStopQuestion: handleStopQuestion,
+        onExpireQuestion: handleExpireQuestion,
         onSetLobbyVisible: handleSetLobbyVisible,
         onKickPlayer: handleKickPlayer,
         onStartTeamFormation: handleStartTeamFormation,

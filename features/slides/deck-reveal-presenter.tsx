@@ -11,9 +11,18 @@ import {
   aggregatePollCounts,
   aggregateQuestionCounts,
   countQuestionAnswers,
+  findQuestionState,
   isPollClosed,
   questionStatus,
+  validateQuestionDuration,
 } from "@/features/firestore/live-session-state"
+import {
+  loadQuestionDurationPreference,
+  MAX_QUESTION_DURATION_SEC,
+  MIN_QUESTION_DURATION_SEC,
+  saveQuestionDurationPreference,
+  useQuestionCountdown,
+} from "@/features/slides/use-question-countdown"
 import type { PowerupDoc } from "@/features/firestore/types"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import {
@@ -69,8 +78,12 @@ export type DeckLiveControls = {
   onSetLobbyVisible?: (visible: boolean) => void | Promise<void>
   onKickPlayer?: (accountId: string) => void | Promise<void>
   onClosePoll?: (pollKey: string) => void | Promise<void>
-  onStartQuestion?: (questionKey: string) => void | Promise<void>
+  onStartQuestion?: (
+    questionKey: string,
+    opts?: { durationSec?: number; correctOptionIndex?: number },
+  ) => void | Promise<void>
   onStopQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
+  onExpireQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
   onStartTeamFormation?: (numTeams: number) => void | Promise<void>
   onAssignTeamLeader?: (teamId: string, accountId: string | undefined) => void | Promise<void>
   onOpenTeamJoining?: () => void | Promise<void>
@@ -236,63 +249,94 @@ function QuestionHeaderControls({
   questionKey,
   correctOptionIndex,
   state,
+  deadlineMs,
   onStart,
   onStop,
+  onExpire,
   disabled,
   disabledTitle,
 }: {
   questionKey: string
   correctOptionIndex?: number
   state: "idle" | "open" | "revealed"
-  onStart?: () => void
+  deadlineMs?: number | null
+  onStart?: (opts?: { durationSec?: number; correctOptionIndex?: number }) => void
   onStop?: () => void
+  onExpire?: () => void
   disabled?: boolean
   disabledTitle?: string
 }) {
-  const [countdownEnd, setCountdownEnd] = useState<number | null>(null)
-  const [timeLeft, setTimeLeft] = useState<number | null>(null)
-  const latestOnStop = useRef(onStop)
+  const [durationSec, setDurationSec] = useState<number>(() => loadQuestionDurationPreference())
+  const secondsLeft = useQuestionCountdown(deadlineMs)
+  const latestOnExpire = useRef(onExpire)
   useEffect(() => {
-    latestOnStop.current = onStop
-  }, [onStop])
+    latestOnExpire.current = onExpire
+  }, [onExpire])
+  const firedForRef = useRef<string | null>(null)
 
   useEffect(() => {
-    setCountdownEnd(null)
-    setTimeLeft(null)
+    firedForRef.current = null
   }, [questionKey, state])
 
   useEffect(() => {
-    if (countdownEnd === null) return
-    const interval = setInterval(() => {
-      const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
-      if (remaining <= 0) {
-        setTimeLeft(0)
-        setCountdownEnd(null)
-        latestOnStop.current?.()
-      } else {
-        setTimeLeft(remaining)
-      }
-    }, 100)
-    return () => clearInterval(interval)
-  }, [countdownEnd])
+    if (state !== "open") return
+    if (secondsLeft == null) return
+    if (secondsLeft > 0) return
+    if (firedForRef.current === questionKey) return
+    firedForRef.current = questionKey
+    latestOnExpire.current?.()
+  }, [secondsLeft, state, questionKey])
 
-  void correctOptionIndex
+  const commitDuration = (next: number) => {
+    const check = validateQuestionDuration(next)
+    if (!check.ok) return
+    setDurationSec(check.durationSec)
+    saveQuestionDurationPreference(check.durationSec)
+  }
 
   if (state === "idle") {
     if (!onStart) return null
     return (
-      <Button
-        type="button"
-        variant="default"
-        size="sm"
-        className="ml-1"
-        disabled={disabled}
-        title={disabled ? disabledTitle : undefined}
-        onClick={() => void onStart()}
-      >
-        <Play className="mr-1.5 h-3.5 w-3.5" />
-        Launch Question
-      </Button>
+      <span className="ml-1 inline-flex items-center gap-2">
+        <label className="hidden items-center gap-1.5 text-xs text-muted-foreground xl:inline-flex">
+          <Timer className="h-3.5 w-3.5" aria-hidden />
+          <input
+            type="range"
+            min={MIN_QUESTION_DURATION_SEC}
+            max={MAX_QUESTION_DURATION_SEC}
+            step={1}
+            value={durationSec}
+            disabled={disabled}
+            aria-label="Question duration in seconds"
+            onChange={(e) => commitDuration(Number(e.target.value))}
+            className="h-1 w-24 accent-primary"
+          />
+          <input
+            type="number"
+            min={MIN_QUESTION_DURATION_SEC}
+            max={MAX_QUESTION_DURATION_SEC}
+            step={1}
+            value={durationSec}
+            disabled={disabled}
+            aria-label="Question duration seconds input"
+            onChange={(e) => commitDuration(Number(e.target.value))}
+            className="w-14 rounded-md border border-border bg-background px-1.5 py-0.5 text-xs tabular-nums"
+          />
+          <span className="tabular-nums">{durationSec}s</span>
+        </label>
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          className="ml-1"
+          disabled={disabled}
+          title={disabled ? disabledTitle : undefined}
+          onClick={() => void onStart({ durationSec, correctOptionIndex })}
+        >
+          <Play className="mr-1.5 h-3.5 w-3.5" />
+          Launch {durationSec}s
+        </Button>
+      </span>
     )
   }
 
@@ -300,33 +344,15 @@ function QuestionHeaderControls({
     if (!onStop) return null
     return (
       <>
-        {countdownEnd ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="ml-1 border-amber-500/50 text-amber-600"
-            onClick={() => setCountdownEnd(null)}
-          >
-            {timeLeft}s
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="ml-1"
-            disabled={disabled}
-            title={disabled ? disabledTitle : undefined}
-            onClick={() => {
-              setCountdownEnd(Date.now() + HEADER_QUESTION_COUNTDOWN_SECONDS * 1000)
-              setTimeLeft(HEADER_QUESTION_COUNTDOWN_SECONDS)
-            }}
-          >
-            <Timer className="mr-1.5 h-3.5 w-3.5" />
-            Countdown
-          </Button>
-        )}
+        <span
+          role="timer"
+          aria-live="polite"
+          aria-label={secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"}
+          className="ml-1 inline-flex items-center rounded-md border border-amber-500/50 px-2 py-1 text-xs font-semibold tabular-nums text-amber-600"
+        >
+          <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
+          {secondsLeft != null ? `${secondsLeft}s` : "Open"}
+        </span>
         <Button
           type="button"
           variant="outline"
@@ -347,12 +373,10 @@ function QuestionHeaderControls({
 }
 
 function PollHeaderControls({
-  pollKey,
   onClosePoll,
   disabled,
   disabledTitle,
 }: {
-  pollKey: string
   onClosePoll?: () => void
   disabled?: boolean
   disabledTitle?: string
@@ -364,10 +388,8 @@ function PollHeaderControls({
     latestOnClose.current = onClosePoll
   }, [onClosePoll])
 
-  useEffect(() => {
-    setCountdownEnd(null)
-    setTimeLeft(null)
-  }, [pollKey])
+  // NOTE: countdown state resets via `key={pollKey}` at the call site,
+  // so no render-phase setState or reset effect is needed here.
 
   useEffect(() => {
     if (countdownEnd === null) return
@@ -819,11 +841,22 @@ export function DeckRevealPresenter({
                       questionKey={activeQuestionForHeader.questionKey}
                       correctOptionIndex={activeQuestionForHeader.correctOptionIndex}
                       state={headerQuestionState}
+                      deadlineMs={
+                        findQuestionState(
+                          live.liveSession?.questionStates,
+                          activeQuestionForHeader.questionKey,
+                        )?.deadlineMs ?? null
+                      }
                       onStart={
                         live.onStartQuestion
-                          ? () =>
+                          ? (opts) =>
                               void live.onStartQuestion?.(
                                 activeQuestionForHeader.questionKey,
+                                {
+                                  durationSec: opts?.durationSec,
+                                  correctOptionIndex:
+                                    activeQuestionForHeader.correctOptionIndex,
+                                },
                               )
                           : undefined
                       }
@@ -836,13 +869,22 @@ export function DeckRevealPresenter({
                               )
                           : undefined
                       }
+                      onExpire={
+                        live.onExpireQuestion ?? live.onStopQuestion
+                          ? () =>
+                              void (live.onExpireQuestion ?? live.onStopQuestion)?.(
+                                activeQuestionForHeader.questionKey,
+                                activeQuestionForHeader.correctOptionIndex,
+                              )
+                          : undefined
+                      }
                       disabled={headerControlsDisabled}
                       disabledTitle={headerControlsDisabledTitle}
                     />
                   ) : null}
                   {activePollForHeader && headerPollClosed === false ? (
                     <PollHeaderControls
-                      pollKey={activePollForHeader.pollKey}
+                      key={activePollForHeader.pollKey}
                       onClosePoll={
                         live.onClosePoll
                           ? () =>
@@ -1066,6 +1108,10 @@ export function DeckRevealPresenter({
                                     ? () =>
                                         void live.onStartQuestion?.(
                                           question.questionKey,
+                                          {
+                                            durationSec: loadQuestionDurationPreference(),
+                                            correctOptionIndex: question.correctOptionIndex,
+                                          },
                                         )
                                     : () => {}
                                 }
@@ -1146,6 +1192,10 @@ export function DeckRevealPresenter({
                                 ? () =>
                                     void live.onStartQuestion?.(
                                       question.questionKey,
+                                      {
+                                        durationSec: loadQuestionDurationPreference(),
+                                        correctOptionIndex: question.correctOptionIndex,
+                                      },
                                     )
                                 : undefined
                             }

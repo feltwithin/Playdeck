@@ -417,6 +417,8 @@ const fake = vi.hoisted(() => {
 vi.mock("firebase/firestore", () => fake.fns);
 
 import {
+  closeExpiredQuestion,
+  expireQuestion,
   joinTeam,
   purchasePowerup,
   resolveBattleRound,
@@ -954,5 +956,152 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
     await expect(teamMembers("team_1")).resolves.toEqual(
       expect.arrayContaining(["c", "a", "sneaky"]),
     );
+  });
+});
+
+describe("Phase 2 server-authoritative timers", () => {
+  async function questionRow(key: string): Promise<Row | undefined> {
+    return fake.store.get(`liveSessions/${SID}/questionStates/${key}`);
+  }
+
+  test("startQuestion sets server deadline with default 27s", async () => {
+    await seedSession();
+    const before = Date.now();
+    const r = await startQuestion(db, SID, PRESENTER, "q1");
+    expect(r.ok).toBe(true);
+    const row = await questionRow("q1");
+    expect(row).toMatchObject({ status: "open", questionKey: "q1" });
+    expect(typeof row?.["deadlineMs"]).toBe("number");
+    expect(typeof row?.["openedAtMs"]).toBe("number");
+    expect(row?.["durationSec"]).toBe(27);
+    const deadline = row?.["deadlineMs"] as number;
+    const opened = row?.["openedAtMs"] as number;
+    expect(deadline - opened).toBe(27_000);
+    expect(opened).toBeGreaterThanOrEqual(before - 5000);
+  });
+
+  test("startQuestion honors custom duration and rejects out-of-range", async () => {
+    await seedSession();
+    const ok = await startQuestion(db, SID, PRESENTER, "q1", {
+      durationSec: 60,
+      correctOptionIndex: 2,
+    });
+    expect(ok.ok).toBe(true);
+    expect(await questionRow("q1")).toMatchObject({
+      durationSec: 60,
+      correctOptionIndex: 2,
+    });
+
+    await seedSession();
+    const bad = await startQuestion(db, SID, PRESENTER, "q2", {
+      durationSec: 3,
+    });
+    expect(bad.ok).toBe(false);
+  });
+
+  test("expireQuestion is a no-op before deadline", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 60 });
+    const r = await expireQuestion(db, SID, "q1", Date.now());
+    expect(r.ok).toBe(false);
+    expect(await questionRow("q1")).toMatchObject({ status: "open" });
+  });
+
+  test("expireQuestion auto-reveals with awards after deadline", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await seedPlayer("u2");
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+      openedAtMs: Date.now() - 60_000,
+      deadlineMs: Date.now() - 1_000,
+      durationSec: 30,
+      correctOptionIndex: 0,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u2__q1"), {
+      uid: "u2",
+      questionKey: "q1",
+      optionIndex: 1,
+    });
+
+    const r = await expireQuestion(db, SID, "q1", Date.now());
+    expect(r.ok).toBe(true);
+    expect(await questionRow("q1")).toMatchObject({ status: "revealed" });
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+    await expect(playerRow("u2")).resolves.toMatchObject({ playPoints: 0 });
+  });
+
+  test("expireQuestion is idempotent and races safely with stopQuestion", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+      openedAtMs: Date.now() - 60_000,
+      deadlineMs: Date.now() - 1_000,
+      durationSec: 30,
+      correctOptionIndex: 0,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+
+    const [a, b] = await Promise.all([
+      expireQuestion(db, SID, "q1", Date.now()),
+      stopQuestion(db, SID, PRESENTER, "q1", 0),
+    ]);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(true);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+    const second = await expireQuestion(db, SID, "q1", Date.now());
+    expect(second.ok).toBe(true);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+  });
+
+  test("closeExpiredQuestion flips status without awards; presenter settles after", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await setDoc(doc(db, "liveSessions", SID, "questionStates", "q1"), {
+      questionKey: "q1",
+      status: "open",
+      openedAtMs: Date.now() - 60_000,
+      deadlineMs: Date.now() - 1_000,
+      durationSec: 30,
+      correctOptionIndex: 0,
+      awardsSettled: false,
+    });
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u1__q1"), {
+      uid: "u1",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+
+    const close = await closeExpiredQuestion(db, SID, "q1", Date.now());
+    expect(close.ok).toBe(true);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 0 });
+
+    const settle = await stopQuestion(db, SID, PRESENTER, "q1", 0);
+    expect(settle.ok).toBe(true);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+
+    const again = await stopQuestion(db, SID, PRESENTER, "q1", 0);
+    expect(again.ok).toBe(true);
+    await expect(playerRow("u1")).resolves.toMatchObject({ playPoints: 20 });
+  });
+
+  test("closeExpiredQuestion is a no-op before deadline", async () => {
+    await seedSession();
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 60 });
+    const r = await closeExpiredQuestion(db, SID, "q1", Date.now());
+    expect(r.ok).toBe(false);
   });
 });
