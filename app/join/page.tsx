@@ -35,6 +35,7 @@ import {
   useLiveSessionCollections,
 } from "@/features/firestore/use-live-session"
 import { LiveRevealFollower } from "@/features/slides/live-reveal-follower"
+import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
 function JoinLiveSessionView({
   sessionId,
@@ -52,8 +53,33 @@ function JoinLiveSessionView({
 
   if (sessionState.loading) {
     return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+      <div
+        role="status"
+        className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
+      >
         Connecting to session…
+      </div>
+    )
+  }
+
+  if (sessionState.error) {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
+        <p role="alert" className="max-w-md text-sm text-destructive">
+          Could not connect to this session: {sessionState.error.message}
+        </p>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => sessionState.retry()}
+          >
+            Try again
+          </Button>
+          <Button type="button" variant="outline" onClick={onReturnToCodeEntry}>
+            Try another code
+          </Button>
+        </div>
       </div>
     )
   }
@@ -67,9 +93,9 @@ function JoinLiveSessionView({
           This session could not be found. It may have ended or the code may
           be wrong.
         </p>
-        <Link href="/join" className={buttonVariants({ variant: "outline" })}>
-          Back
-        </Link>
+        <Button type="button" variant="outline" onClick={onReturnToCodeEntry}>
+          Try another code
+        </Button>
       </div>
     )
   }
@@ -109,6 +135,46 @@ function JoinLiveSessionView({
     )
   }
 
+  const collectionError =
+    collections.players.error ??
+    collections.pollVotes.error ??
+    collections.questionStates.error ??
+    collections.questionSubmissions.error ??
+    collections.teams.error ??
+    collections.teamPrep.error ??
+    collections.powerupSelections.error ??
+    collections.roundSummaries.error ??
+    null
+
+  const retryCollections = () => {
+    collections.players.retry()
+    collections.pollVotes.retry()
+    collections.questionStates.retry()
+    collections.questionSubmissions.retry()
+    collections.teams.retry()
+    collections.teamPrep.retry()
+    collections.powerupSelections.retry()
+    collections.roundSummaries.retry()
+  }
+
+  if (collectionError) {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
+        <p role="alert" className="max-w-md text-sm text-destructive">
+          Lost connection to live updates: {collectionError.message}
+        </p>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={retryCollections}>
+            Try again
+          </Button>
+          <Button type="button" variant="outline" onClick={onReturnToCodeEntry}>
+            Try another code
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   const bundle: LiveBundle = {
     session,
     players: collections.players.data,
@@ -131,15 +197,21 @@ function JoinLiveSessionView({
   }
 
   return (
-    <LiveRevealFollower
-      sessionId={sessionId}
-      uid={uid}
-      displayName={displayName}
-      deckTitle={session.deckTitle}
-      slides={slides}
-      activeSlideIndex={session.activeSlideIndex}
-      bundle={bundle}
-    />
+    <SlideErrorBoundary
+      resetKey={sessionId}
+      title="Live view crashed"
+      onReset={onReturnToCodeEntry}
+    >
+      <LiveRevealFollower
+        sessionId={sessionId}
+        uid={uid}
+        displayName={displayName}
+        deckTitle={session.deckTitle}
+        slides={slides}
+        activeSlideIndex={session.activeSlideIndex}
+        bundle={bundle}
+      />
+    </SlideErrorBoundary>
   )
 }
 
@@ -161,18 +233,27 @@ export default function JoinPage() {
   const accountReady = !!user
 
   const applyStorageBootstrap = useCallback(() => {
-    const sid = readStoredJoinSessionId()
-    const started = readJoinSessionStartedAt()
+    try {
+      const sid = readStoredJoinSessionId()
+      const started = readJoinSessionStartedAt()
 
-    if (sid && started != null && !isJoinSessionExpired(started)) {
-      const storedName = readStoredJoinDisplayName()
-      if (storedName) setDisplayName(storedName)
-      setSessionId(sid)
-      return
-    }
+      if (sid && started != null && !isJoinSessionExpired(started)) {
+        const storedName = readStoredJoinDisplayName()
+        if (storedName) setDisplayName(storedName)
+        setSessionId(sid)
+        return
+      }
 
-    if (sid != null || started != null) {
-      clearJoinViewerSessionStorage()
+      if (sid != null || started != null) {
+        clearJoinViewerSessionStorage()
+      }
+    } catch {
+      // Blocked storage (private mode) — fall through to code entry.
+      try {
+        clearJoinViewerSessionStorage()
+      } catch {
+        // Best-effort.
+      }
     }
   }, [])
 
@@ -180,8 +261,11 @@ export default function JoinPage() {
     // Deferred to a microtask: this is mount-once external store
     // (localStorage) synchronization, not render-derived state.
     queueMicrotask(() => {
-      applyStorageBootstrap()
-      setStorageReady(true)
+      try {
+        applyStorageBootstrap()
+      } finally {
+        setStorageReady(true)
+      }
     })
   }, [applyStorageBootstrap])
 
@@ -203,7 +287,13 @@ export default function JoinPage() {
         return
       }
 
-      const res = await resolveJoinCode(db, trimmedCode)
+      let res: Awaited<ReturnType<typeof resolveJoinCode>>
+      try {
+        res = await resolveJoinCode(db, trimmedCode)
+      } catch {
+        setError("Network error. Check your connection and try again.")
+        return
+      }
 
       if (!res.ok) {
         setError("Could not find a session for that code.")
@@ -224,7 +314,11 @@ export default function JoinPage() {
   }
 
   const handleReturnToCodeEntry = useCallback(() => {
-    clearJoinViewerSessionStorage()
+    try {
+      clearJoinViewerSessionStorage()
+    } catch {
+      // Best-effort cleanup for blocked storage.
+    }
     setSessionId(null)
     setResolvedSessionId(null)
     setStep(1)
@@ -263,6 +357,11 @@ export default function JoinPage() {
       return
     }
 
+    if (players.error) {
+      setError(`Lost connection to session: ${players.error.message}`)
+      return
+    }
+
     if (players.loading) {
       setError("Connecting to session... try again.")
       return
@@ -281,7 +380,11 @@ export default function JoinPage() {
 
     setBusy(true)
     try {
-      saveJoinViewerSessionResume(resolvedSessionId, trimmedName)
+      try {
+        saveJoinViewerSessionResume(resolvedSessionId, trimmedName)
+      } catch {
+        // Blocked storage — session still joins for this tab.
+      }
       setSessionId(resolvedSessionId)
     } finally {
       setBusy(false)
@@ -298,12 +401,18 @@ export default function JoinPage() {
 
   if (sessionId) {
     return (
-      <JoinLiveSessionView
-        sessionId={sessionId}
-        uid={uid}
-        displayName={displayName}
-        onReturnToCodeEntry={handleReturnToCodeEntry}
-      />
+      <SlideErrorBoundary
+        resetKey={sessionId}
+        title="Live session view crashed"
+        onReset={handleReturnToCodeEntry}
+      >
+        <JoinLiveSessionView
+          sessionId={sessionId}
+          uid={uid}
+          displayName={displayName}
+          onReturnToCodeEntry={handleReturnToCodeEntry}
+        />
+      </SlideErrorBoundary>
     )
   }
 
@@ -377,6 +486,24 @@ export default function JoinPage() {
                 <p className="text-sm text-destructive" role="alert">
                   {error}
                 </p>
+              ) : null}
+              {step === 2 && players.error && !error ? (
+                <p className="text-sm text-destructive" role="alert">
+                  Lost connection to session: {players.error.message}
+                </p>
+              ) : null}
+              {step === 2 && players.error ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setError(null)
+                    players.retry()
+                  }}
+                >
+                  Retry connection
+                </Button>
               ) : null}
               <div className="flex gap-2">
                 <Button

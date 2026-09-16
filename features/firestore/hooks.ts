@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   onSnapshot,
   type CollectionReference,
@@ -14,15 +14,30 @@ export type FirestoreDocState<T> =
   | { loading: false; data: T | null; error: null }
   | { loading: false; data: null; error: Error }
 
+export type FirestoreDocResult<T> = FirestoreDocState<T> & {
+  /** Re-subscribe after an error (e.g. permission denied / offline). */
+  retry: () => void
+}
+
 export function useFirestoreDoc<T>(
   ref: DocumentReference<DocumentData> | null | undefined,
   map: (id: string, data: DocumentData) => T,
-): FirestoreDocState<T> {
+): FirestoreDocResult<T> {
   const [state, setState] = useState<FirestoreDocState<T>>({
     loading: true,
     data: null,
     error: null,
   })
+  const [retryNonce, setRetryNonce] = useState(0)
+  const mapRef = useRef(map)
+  useEffect(() => {
+    mapRef.current = map
+  }, [map])
+
+  const retry = useCallback(() => {
+    setState({ loading: true, data: null, error: null })
+    setRetryNonce((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     if (!ref) return
@@ -36,7 +51,7 @@ export function useFirestoreDoc<T>(
         try {
           setState({
             loading: false,
-            data: map(snap.id, snap.data()),
+            data: mapRef.current(snap.id, snap.data()),
             error: null,
           })
         } catch (e) {
@@ -50,13 +65,17 @@ export function useFirestoreDoc<T>(
       (e) => setState({ loading: false, data: null, error: e as Error }),
     )
     return () => unsub()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref])
+  }, [ref, retryNonce])
 
   if (!ref) {
-    return { loading: false as const, data: null, error: null }
+    return {
+      loading: false as const,
+      data: null,
+      error: null,
+      retry,
+    }
   }
-  return state
+  return { ...state, retry }
 }
 
 export type FirestoreCollectionState<T> =
@@ -64,15 +83,30 @@ export type FirestoreCollectionState<T> =
   | { loading: false; data: T[]; error: null }
   | { loading: false; data: T[]; error: Error }
 
+export type FirestoreCollectionResult<T> = FirestoreCollectionState<T> & {
+  /** Re-subscribe after an error (e.g. permission denied / offline). */
+  retry: () => void
+}
+
 export function useFirestoreCollection<T>(
   query: Query<DocumentData> | CollectionReference<DocumentData> | null | undefined,
   map: (id: string, data: DocumentData) => T,
-): FirestoreCollectionState<T> {
+): FirestoreCollectionResult<T> {
   const [state, setState] = useState<FirestoreCollectionState<T>>({
     loading: true,
     data: [],
     error: null,
   })
+  const [retryNonce, setRetryNonce] = useState(0)
+  const mapRef = useRef(map)
+  useEffect(() => {
+    mapRef.current = map
+  }, [map])
+
+  const retry = useCallback(() => {
+    setState({ loading: true, data: [], error: null })
+    setRetryNonce((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     if (!query) return
@@ -82,7 +116,7 @@ export function useFirestoreCollection<T>(
         try {
           setState({
             loading: false,
-            data: snap.docs.map((d) => map(d.id, d.data())),
+            data: snap.docs.map((d) => mapRef.current(d.id, d.data())),
             error: null,
           })
         } catch (e) {
@@ -96,11 +130,10 @@ export function useFirestoreCollection<T>(
       (e) => setState({ loading: false, data: [], error: e as Error }),
     )
     return () => unsub()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query])
+  }, [query, retryNonce])
 
   if (!query) {
-    return { loading: false as const, data: [], error: null }
+    return { loading: false as const, data: [], error: null, retry }
   }
-  return state
+  return { ...state, retry }
 }

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic"
 
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
+import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
 const DeckRevealPresenter = dynamic(
   () =>
@@ -29,5 +30,12 @@ type PresentRevealLoaderProps = {
 }
 
 export function PresentRevealLoader(props: PresentRevealLoaderProps) {
-  return <DeckRevealPresenter {...props} />
+  return (
+    <SlideErrorBoundary
+      resetKey={`${props.deckTitle}-${props.slides.length}`}
+      title="Presenter view crashed"
+    >
+      <DeckRevealPresenter {...props} />
+    </SlideErrorBoundary>
+  )
 }

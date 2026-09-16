@@ -11,15 +11,41 @@ function safeParseStartedAt(raw: string | null): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+function safeGetItem(key: string): string | null {
+  try {
+    if (typeof localStorage === "undefined") return null
+    return localStorage.getItem(key)
+  } catch {
+    // Safari private mode / blocked storage throws on access.
+    return null
+  }
+}
+
+function safeSetItem(key: string, value: string): void {
+  try {
+    if (typeof localStorage === "undefined") return
+    localStorage.setItem(key, value)
+  } catch {
+    // Storage full or blocked — resume just won't persist.
+  }
+}
+
+function safeRemoveItem(key: string): void {
+  try {
+    if (typeof localStorage === "undefined") return
+    localStorage.removeItem(key)
+  } catch {
+    // Best-effort cleanup.
+  }
+}
+
 export function readStoredJoinSessionId(): string | null {
-  if (typeof localStorage === "undefined") return null
-  const v = localStorage.getItem(ACTIVE_SESSION_KEY)?.trim()
+  const v = safeGetItem(ACTIVE_SESSION_KEY)?.trim()
   return v && v.length > 0 ? v : null
 }
 
 export function readJoinSessionStartedAt(): number | null {
-  if (typeof localStorage === "undefined") return null
-  return safeParseStartedAt(localStorage.getItem(SESSION_STARTED_AT_KEY))
+  return safeParseStartedAt(safeGetItem(SESSION_STARTED_AT_KEY))
 }
 
 export function isJoinSessionExpired(startedAt: number): boolean {
@@ -27,23 +53,20 @@ export function isJoinSessionExpired(startedAt: number): boolean {
 }
 
 export function saveJoinViewerSessionResume(sessionId: string, displayName?: string): void {
-  if (typeof localStorage === "undefined") return
-  localStorage.setItem(ACTIVE_SESSION_KEY, sessionId)
-  localStorage.setItem(SESSION_STARTED_AT_KEY, String(Date.now()))
+  safeSetItem(ACTIVE_SESSION_KEY, sessionId)
+  safeSetItem(SESSION_STARTED_AT_KEY, String(Date.now()))
   if (displayName != null && displayName.trim()) {
-    localStorage.setItem(DISPLAY_NAME_KEY, displayName.trim())
+    safeSetItem(DISPLAY_NAME_KEY, displayName.trim())
   }
 }
 
 export function readStoredJoinDisplayName(): string | null {
-  if (typeof localStorage === "undefined") return null
-  const v = localStorage.getItem(DISPLAY_NAME_KEY)?.trim()
+  const v = safeGetItem(DISPLAY_NAME_KEY)?.trim()
   return v && v.length > 0 ? v : null
 }
 
 export function clearJoinViewerSessionStorage(): void {
-  if (typeof localStorage === "undefined") return
-  localStorage.removeItem(ACTIVE_SESSION_KEY)
-  localStorage.removeItem(SESSION_STARTED_AT_KEY)
-  localStorage.removeItem(DISPLAY_NAME_KEY)
+  safeRemoveItem(ACTIVE_SESSION_KEY)
+  safeRemoveItem(SESSION_STARTED_AT_KEY)
+  safeRemoveItem(DISPLAY_NAME_KEY)
 }
