@@ -254,6 +254,85 @@ describe("LiveTab", () => {
     expect(live.onStopQuestion).toHaveBeenCalledWith("q1", 0);
   });
 
+  it("auto-fires onExpireQuestion once when open question deadline has passed", async () => {
+    const live = makeLive({
+      liveSession: makeBundle({
+        questionStates: [
+          {
+            id: "qs1",
+            questionKey: "q1",
+            status: "open",
+            deadlineMs: Date.now() - 1000,
+            durationSec: 27,
+            correctOptionIndex: 0,
+          },
+        ],
+      }),
+    });
+    render(<LiveTab live={live} slides={makeSlides()} activeIndex={1} />);
+    await waitFor(() =>
+      expect(live.onExpireQuestion).toHaveBeenCalledWith("q1", 0),
+    );
+    expect(live.onExpireQuestion).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to onStopQuestion when onExpireQuestion is absent", async () => {
+    const onStopQuestion = vi.fn();
+    const live = makeLive({
+      onExpireQuestion: undefined,
+      onStopQuestion,
+      liveSession: makeBundle({
+        questionStates: [
+          {
+            id: "qs1",
+            questionKey: "q1",
+            status: "open",
+            deadlineMs: Date.now() - 1000,
+            durationSec: 27,
+            correctOptionIndex: 0,
+          },
+        ],
+      }),
+    });
+    render(<LiveTab live={live} slides={makeSlides()} activeIndex={1} />);
+    await waitFor(() =>
+      expect(onStopQuestion).toHaveBeenCalledWith("q1", 0),
+    );
+    expect(onStopQuestion).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders question per-option tallies", () => {
+    const live = makeLive({
+      liveSession: makeBundle({
+        questionSubmissions: [
+          { id: "s1", uid: "u1", questionKey: "q1", optionIndex: 0 },
+          { id: "s2", uid: "u2", questionKey: "q1", optionIndex: 0 },
+          { id: "s3", uid: "u3", questionKey: "q1", optionIndex: 1 },
+        ],
+      }),
+    });
+    render(<LiveTab live={live} slides={makeSlides()} activeIndex={1} />);
+    expect(screen.getByText("4 — 2")).toBeInTheDocument();
+    expect(screen.getByText("5 — 1")).toBeInTheDocument();
+    expect(screen.getByText("3 answered")).toBeInTheDocument();
+  });
+
+  it("renders poll per-option tallies + total", () => {
+    const live = makeLive({
+      liveSession: makeBundle({
+        pollVotes: [
+          { id: "v1", uid: "u1", pollKey: "poll1", optionIndex: 0 },
+          { id: "v2", uid: "u2", pollKey: "poll1", optionIndex: 0 },
+          { id: "v3", uid: "u3", pollKey: "poll1", optionIndex: 1 },
+        ],
+      }),
+    });
+    render(<LiveTab live={live} slides={makeSlides()} activeIndex={2} />);
+    expect(screen.getByText("A — 2")).toBeInTheDocument();
+    expect(screen.getByText("B — 1")).toBeInTheDocument();
+    expect(screen.getByText("3 votes")).toBeInTheDocument();
+  });
+
   it("poll End Poll calls onClosePoll(pollKey)", () => {
     const live = makeLive({});
     render(<LiveTab live={live} slides={makeSlides()} activeIndex={2} />);

@@ -69,8 +69,6 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
     questionOptionCount,
   );
   const pollTally = usePollTally(bundle?.pollVotes, pollKey, pollOptionCount);
-  void questionTally;
-  void pollTally;
 
   const status = question
     ? questionStatus(bundle?.questionStates, questionKey)
@@ -82,10 +80,12 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
     ? findQuestionState(bundle?.questionStates, questionKey)
     : null;
   const secondsLeft = useQuestionCountdown(questionState?.deadlineMs ?? null);
+  const correctOptionIndex = question?.correctOptionIndex;
 
   const pollClosed = poll
     ? isPollClosed(bundle?.session?.closedPollKeys, pollKey)
     : false;
+  const pollTotalVotes = pollTally.reduce((sum, n) => sum + n, 0);
 
   const [durationSec, setDurationSec] = useState<number>(() =>
     loadQuestionDurationPreference(),
@@ -99,6 +99,26 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
   useEffect(() => {
     latestOnClosePoll.current = live.onClosePoll;
   }, [live.onClosePoll]);
+
+  const expireQuestion = live.onExpireQuestion ?? live.onStopQuestion;
+  const latestOnExpireQuestion = useRef(expireQuestion);
+  useEffect(() => {
+    latestOnExpireQuestion.current = expireQuestion;
+  }, [expireQuestion]);
+  const firedExpiryForRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    firedExpiryForRef.current = null;
+  }, [questionKey, status]);
+
+  useEffect(() => {
+    if (status !== "open") return;
+    if (secondsLeft == null) return;
+    if (secondsLeft > 0) return;
+    if (firedExpiryForRef.current === questionKey) return;
+    firedExpiryForRef.current = questionKey;
+    void latestOnExpireQuestion.current?.(questionKey, correctOptionIndex);
+  }, [secondsLeft, status, questionKey, correctOptionIndex]);
 
   useEffect(() => {
     if (pollCountdownEnd === null) return;
@@ -262,6 +282,16 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
           <p className="mb-2 text-xs text-muted-foreground tabular-nums">
             {answeredCount} answered
           </p>
+          <ul aria-label="Answer counts" className="mb-2 flex flex-col gap-0.5">
+            {question.options.map((opt, i) => (
+              <li
+                key={`${opt.text}-${i}`}
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {opt.text} — {questionTally[i] ?? 0}
+              </li>
+            ))}
+          </ul>
           {status === "idle" ? (
             live.onStartQuestion ? (
               <div className="flex items-center gap-2">
@@ -333,6 +363,19 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
             Poll
           </h3>
           <p className="mb-1 text-sm font-medium">{poll.prompt}</p>
+          <ul aria-label="Poll results" className="mb-2 flex flex-col gap-0.5">
+            {poll.options.map((opt, i) => (
+              <li
+                key={`${opt}-${i}`}
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {opt} — {pollTally[i] ?? 0}
+              </li>
+            ))}
+          </ul>
+          <p className="mb-2 text-xs text-muted-foreground tabular-nums">
+            {pollTotalVotes} votes
+          </p>
           {pollClosed ? (
             <p className="text-xs text-muted-foreground">Poll closed</p>
           ) : live.onClosePoll ? (
