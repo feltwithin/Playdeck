@@ -64,6 +64,12 @@ const SECTIONS: Section[] = [
         hint: "⌘ >",
         action: { kind: "insert-text", text: "> Quote here\n" },
       },
+      {
+        icon: "📝",
+        label: "Speaker notes",
+        hint: "::: notes",
+        action: { kind: "insert-text", text: "\n\n::: notes\n\n:::\n" },
+      },
     ],
   },
   {
