@@ -75,8 +75,8 @@ describe("GridSlideThumbnail", () => {
     const { container: pollContainer, unmount: unmountPoll } = render(
       <GridSlideThumbnail slide={pollSlide} index={0} />,
     )
-    // Overlay prompt uses large live typography, card uses text-sm bordered box.
-    expect(pollContainer.querySelector("article.max-w-lg")).not.toBeNull()
+    // Overlay uses the single compact centered card (max-w-2xl), not text-sm bordered box.
+    expect(pollContainer.querySelector("article.max-w-2xl")).not.toBeNull()
     expect(
       pollContainer.querySelector("article.max-w-4xl"),
     ).toBeNull()
@@ -99,7 +99,7 @@ describe("GridSlideThumbnail", () => {
     const { container: qContainer, unmount: unmountQ } = render(
       <GridSlideThumbnail slide={questionSlide} index={0} />,
     )
-    expect(qContainer.querySelector("article.max-w-lg")).not.toBeNull()
+    expect(qContainer.querySelector("article.max-w-2xl")).not.toBeNull()
     unmountQ()
 
     const codeSlide: RevealSlideModel = {

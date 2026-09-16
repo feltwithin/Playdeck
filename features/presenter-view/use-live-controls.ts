@@ -95,6 +95,7 @@ export function useLiveControls({
   // Bumped when the *other* window asks us to exit. PresentDeckClient /
   // DeckRevealPresenter listen and self-close (window.close + navigate fallback).
   const [closeSignal, setCloseSignal] = useState(0)
+  const [isExiting, setIsExiting] = useState(false)
   const [channelSlideIndex, setChannelSlideIndex] = useState<number | null>(
     null,
   )
@@ -706,12 +707,15 @@ export function useLiveControls({
   }, [tearDownLiveSession, role, leaveAudienceView, clearHandoffStorage])
 
   // Explicit Exit button: close the other window and end the shared live
-  // session. Broadcast first (synchronous, survives the imminent unload),
-  // then best-effort local teardown — the still-open peer finishes the
-  // Firestore deletes on receipt. Idempotent: double-call safe via exitingRef.
+  // session (when one exists). Broadcast first (synchronous, survives the
+  // imminent unload), then await local teardown so single-window (full)
+  // exits don't orphan the session — callers must await this before
+  // self-closing/navigating. The still-open peer also tears down on receipt.
+  // Idempotent: double-call safe via exitingRef.
   const handleExitAndClose = useCallback(async () => {
     if (exitingRef.current) return
     exitingRef.current = true
+    setIsExiting(true)
     postCloseSignal("exit")
     clearHandoffStorage()
     await tearDownLiveSession()
@@ -802,6 +806,7 @@ export function useLiveControls({
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,
+    isExiting,
     closeSignal,
     handleChannelSlideChange,
   }

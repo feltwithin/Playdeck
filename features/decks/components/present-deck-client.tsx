@@ -60,6 +60,7 @@ export function PresentDeckClient({
     bundle,
     liveSessionResolved,
     joinCode,
+    liveSessionId,
     isStartingLive,
     pendingImportConfirm,
     setPendingImportConfirm,
@@ -88,6 +89,7 @@ export function PresentDeckClient({
     handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,
+    isExiting,
     closeSignal,
     handleChannelSlideChange,
   } = useLiveControls({
@@ -101,10 +103,13 @@ export function PresentDeckClient({
     initialSlideIndex,
   })
 
+  const [showExitConfirm, setShowExitConfirm] = useState(false)
+
   // Exit cascade self-close: window.close() succeeds for the script-opened
   // presenter popup; the audience tab is blocked so fall back to deck-page
-  // navigation. Broadcast + Firestore teardown already ran in
-  // handleExitAndClose (fire-and-forget — the peer finishes the deletes).
+  // navigation. Must run AFTER handleExitAndClose resolves so the Firestore
+  // session is ended before this window unloads (single-window full mode has
+  // no peer to finish the deletes).
   const handleSelfClose = useCallback(() => {
     try {
       window.close()
@@ -120,10 +125,25 @@ export function PresentDeckClient({
     }, 150)
   }, [router, backHref])
 
-  const handleExit = useCallback(() => {
-    void handleExitAndClose()
+  const handleConfirmExit = useCallback(async () => {
+    setShowExitConfirm(false)
+    await handleExitAndClose()
     handleSelfClose()
   }, [handleExitAndClose, handleSelfClose])
+
+  const handleExit = useCallback(() => {
+    if (isExiting) return
+    // Live session active → confirm first; on confirm the session is ended
+    // automatically before closing. No live session → exit immediately.
+    if (joinCode !== null || liveSessionId !== null) {
+      setShowExitConfirm(true)
+      return
+    }
+    void (async () => {
+      await handleExitAndClose()
+      handleSelfClose()
+    })()
+  }, [isExiting, joinCode, liveSessionId, handleExitAndClose, handleSelfClose])
 
   if (authLoading || deckState.loading) {
     return (
@@ -178,6 +198,53 @@ export function PresentDeckClient({
             onClick={handleConfirmPendingImports}
           >
             {isStartingLive ? "Starting…" : "Start live"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+
+  // Exit confirmation: only when a live session exists. Confirming ends
+  // the session automatically (handleExitAndClose) before self-closing.
+  const exitConfirmDialog = (
+    <Dialog
+      open={showExitConfirm}
+      onOpenChange={(open) => {
+        if (!open && !isExiting) setShowExitConfirm(false)
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>End live session and exit?</DialogTitle>
+          <DialogDescription>
+            A live session is running
+            {joinCode ? (
+              <>
+                {" "}
+                (join code{" "}
+                <span className="font-mono font-semibold">{joinCode}</span>)
+              </>
+            ) : null}
+            . Exiting will end the session for everyone and close the
+            presentation.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isExiting}
+            onClick={() => setShowExitConfirm(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            disabled={isExiting}
+            onClick={() => void handleConfirmExit()}
+          >
+            {isExiting ? "Ending…" : "End session & exit"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -255,9 +322,11 @@ export function PresentDeckClient({
           notesOpen={notesOpen}
           onToggleNotes={() => setNotesOpen((v) => !v)}
           onExit={handleExit}
+          isExiting={isExiting}
           closeSignal={closeSignal}
         />
         {pendingImportDialog}
+        {exitConfirmDialog}
       </>
     )
   }
@@ -274,9 +343,11 @@ export function PresentDeckClient({
         onSlideChange={handleChannelSlideChange}
         live={live}
         onExit={handleExit}
+        isExiting={isExiting}
         closeSignal={closeSignal}
       />
       {pendingImportDialog}
+      {exitConfirmDialog}
     </>
   )
 }

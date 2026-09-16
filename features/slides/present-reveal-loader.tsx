@@ -35,6 +35,7 @@ type PresentRevealLoaderProps = {
   onToggleNotes?: () => void
   onClosePresenter?: () => void
   onExit?: () => void
+  isExiting?: boolean
   closeSignal?: number
 }
 

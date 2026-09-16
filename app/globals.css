@@ -11,7 +11,8 @@
 .reveal {
   --r-main-font: var(--font-sans), var(--font-sans-flex), system-ui, sans-serif;
   --r-heading-font: var(--font-display), var(--font-newsreader), Georgia, serif;
-  --r-code-font: var(--font-mono), var(--font-sans-code), ui-monospace, monospace;
+  --r-code-font:
+    var(--font-mono), var(--font-sans-code), ui-monospace, monospace;
   --r-heading-text-transform: none;
   --r-heading-letter-spacing: -0.02em;
   --r-heading-font-weight: 500;
@@ -20,49 +21,64 @@
 @layer components {
   .question-overlay-prompt :is(p, h1, h2, h3) {
     margin: 0;
-    text-wrap: balance;
+    text-align: left;
+    text-wrap: pretty;
     overflow-wrap: anywhere;
     color: var(--foreground);
     font-family: var(--font-display), Georgia, serif;
     font-weight: 500;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
   .question-overlay-prompt p {
-    line-height: 1.3;
+    line-height: 1.4;
+  }
+
+  .question-overlay-prompt > * + * {
+    margin-top: 0.6rem;
   }
 
   .question-overlay-prompt h1,
   .question-overlay-prompt h2,
   .question-overlay-prompt h3 {
     font-weight: 500;
-    line-height: 1.1;
+    line-height: 1.25;
   }
 
   .question-overlay-prompt h1 {
-    font-size: 1.875rem;
+    font-size: 1.375rem;
   }
 
   .question-overlay-prompt h2 {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
   }
 
   .question-overlay-prompt h3 {
-    font-size: 1.5rem;
+    font-size: 1.125rem;
   }
 
   @media (min-width: 768px) {
     .question-overlay-prompt h1 {
-      font-size: 2.25rem;
+      font-size: 1.5rem;
     }
 
     .question-overlay-prompt h2 {
-      font-size: 2rem;
+      font-size: 1.375rem;
     }
 
     .question-overlay-prompt h3 {
-      font-size: 1.75rem;
+      font-size: 1.25rem;
     }
+  }
+
+  .question-overlay-prompt .slide-math-display {
+    margin: 0.6rem 0;
+    text-align: left;
+  }
+
+  .question-overlay-prompt .slide-math-display .katex-display {
+    margin: 0;
+    text-align: left;
   }
 
   .poll-overlay-prompt :is(p, h1, h2, h3) {
@@ -84,61 +100,6 @@
     font-weight: 500;
     line-height: 1.1;
   }
-
-  /* Big centered Kahoot-style stage for presenter overlays.
-     Parent supplies the clamp via Tailwind; these ensure markdown
-     headings/paragraphs inherit it instead of the compact 1.5-2.25rem
-     overlay sizes above. */
-  .question-overlay-prompt-center :is(p, h1, h2, h3),
-  .poll-overlay-prompt-center :is(p, h1, h2, h3) {
-    text-align: center;
-    text-wrap: balance;
-    overflow-wrap: break-word;
-    font-size: inherit;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .question-theater-prompt :is(p, h1, h2, h3) {
-    margin: 0;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-    color: var(--primary-foreground);
-    font-family: var(--font-display), Georgia, serif;
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .question-theater-prompt h1,
-  .question-theater-prompt h2,
-  .question-theater-prompt p {
-    font-size: 1rem;
-  }
-
-  .question-theater-prompt h3 {
-    font-size: 1.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .question-theater-prompt h1,
-    .question-theater-prompt h2,
-    .question-theater-prompt p {
-      font-size: 1rem;
-    }
-
-    .question-theater-prompt h3 {
-      font-size: 1rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .question-theater-prompt h1,
-    .question-theater-prompt h2,
-    .question-theater-prompt p {
-      font-size: 1.5rem;
-    }
-  }
 }
 
 /* Slide math (KaTeX): display blocks scroll instead of overflowing the slide,
@@ -150,9 +111,35 @@
   margin: clamp(0.75rem, 2vw, 1.25rem) auto;
 }
 
-.question-theater-prompt .katex,
-.question-overlay-prompt .katex {
+.question-overlay-prompt .katex,
+.poll-overlay-prompt .katex {
   color: inherit;
+}
+
+/* Question prompt math: tame KaTeX's 1.21x boost so display math matches
+   the prompt size instead of ballooning. Unlayered on purpose — layered
+   rules lose to unlayered katex.min.css. */
+.question-overlay-prompt .katex {
+  font-size: 1em;
+}
+.question-overlay-prompt .slide-math-display {
+  margin: 0.5rem 0 0;
+  padding: 0.25rem 0;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.5;
+}
+.question-overlay-prompt .slide-math-display > .katex-display,
+.question-overlay-prompt .slide-math-display .katex-display {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+.question-overlay-prompt .slide-math-display .katex {
+  font-size: 0.9em;
+}
+[data-question-option-text] .katex {
+  font-size: 1em;
 }
 
 /* Playdeck-owned fenced code blocks (Reveal theme owns slide typography) */
@@ -313,10 +300,6 @@
   .prose :where(.slide-markdown-image) {
     max-height: min(44vh, 16rem);
   }
-}
-
-.question-theater-prompt :where(.slide-markdown-image) {
-  max-height: min(24vh, 12rem);
 }
 
 .question-overlay-prompt :where(.slide-markdown-image) {

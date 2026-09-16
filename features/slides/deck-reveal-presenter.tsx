@@ -122,6 +122,8 @@ export type DeckRevealPresenterProps = {
   /** Exit cascade handler (all roles): broadcast close, end session, self-close.
    * Falls back to onClosePresenter (presenter) or backHref navigation. */
   onExit?: () => void
+  /** True while the confirmed Exit teardown is in flight; disables Exit. */
+  isExiting?: boolean
   /** Bumped when the other window asks us to exit; triggers self-close. */
   closeSignal?: number
 }
@@ -484,6 +486,7 @@ export function DeckRevealPresenter({
   onToggleNotes,
   onClosePresenter,
   onExit,
+  isExiting = false,
   closeSignal = 0,
 }: DeckRevealPresenterProps) {
   const router = useRouter()
@@ -1092,11 +1095,16 @@ export function DeckRevealPresenter({
               size="sm"
               className="ml-2"
               aria-label="Exit presenter view"
-              title="Close both windows and end the live session"
+              title={
+                live?.isActive
+                  ? "End the live session and close both windows"
+                  : "Close both windows"
+              }
+              disabled={isExiting}
               onClick={handleExit}
             >
               <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-              Exit
+              {isExiting ? "Exiting…" : "Exit"}
             </Button>
           ) : (
             <Button
@@ -1109,11 +1117,16 @@ export function DeckRevealPresenter({
                   ? "Exit audience display"
                   : "Exit presentation"
               }
-              title="Close both windows and end the live session"
+              title={
+                live?.isActive
+                  ? "End the live session and close both windows"
+                  : "Close both windows"
+              }
+              disabled={isExiting}
               onClick={handleExit}
             >
               <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-              Exit
+              {isExiting ? "Exiting…" : "Exit"}
             </Button>
           )}
         </div>
@@ -1197,7 +1210,7 @@ export function DeckRevealPresenter({
                 role="presentation"
               >
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-10 md:px-12 md:py-14">
-                  <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
+                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
                     {live?.isActive && live.liveSession ? (
                       <PollSlideCard
                         layout="overlay"
@@ -1258,7 +1271,7 @@ export function DeckRevealPresenter({
                 role="presentation"
               >
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-10 md:px-12 md:py-14">
-                  <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
+                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
                     {live?.isActive && live.liveSession ? (
                       (() => {
                         const question = slides[activeIndex].question!

@@ -19,9 +19,11 @@ const baseQuestion: QuestionBlock = {
 }
 
 describe("QuestionSlideCard", () => {
-  // Audience + overlay: each option is a button; one click invokes onSubmit(canonicalIndex) (no separate confirm).
-  it("shows presenter progress while open without revealing answer rows or correctness", () => {
-    render(
+  // Unified compact centered card: preview / presenter / audience share the
+  // same 2xl-3xl prompt + vertical list. Audience idle/submitted keep their
+  // full-screen takeovers; selection + results use the compact list.
+  it("shows presenter progress while open without revealing correctness", () => {
+    const { container } = render(
       <QuestionSlideCard
         block={baseQuestion}
         variant="presenter"
@@ -37,17 +39,17 @@ describe("QuestionSlideCard", () => {
     expect(screen.getByText("answers")).toBeInTheDocument()
     expect(screen.getByText("Warm-up")).toBeInTheDocument()
     expect(screen.getByText("What is the capital of Vietnam?")).toBeInTheDocument()
-    expect(screen.queryByText("Live")).not.toBeInTheDocument()
-    expect(screen.queryByText("Question")).not.toBeInTheDocument()
+    expect(screen.getByText("Question")).toBeInTheDocument()
+    // Options visible but not yet revealed (no correctness markers).
+    expect(screen.getByText("Hanoi")).toBeInTheDocument()
     expect(
-      screen.queryByText(/Responses are coming in live/),
-    ).not.toBeInTheDocument()
-    expect(screen.queryByText("Hanoi")).not.toBeInTheDocument()
-    expect(screen.queryByText("Correct answer")).not.toBeInTheDocument()
+      container.querySelectorAll("[data-question-result]").length
+    ).toBe(0)
+    expect(screen.queryByText("Live")).not.toBeInTheDocument()
   })
 
-  it("shows incorrect feedback with the correct option and hides audience stats", () => {
-    render(
+  it("shows compact results with correct highlight for audience reveal", () => {
+    const { container } = render(
       <QuestionSlideCard
         block={baseQuestion}
         variant="audience"
@@ -60,15 +62,21 @@ describe("QuestionSlideCard", () => {
       />,
     )
 
-    expect(screen.getByText("Not quite!")).toBeInTheDocument()
-    expect(screen.getByText("Correct option")).toBeInTheDocument()
+    // No full-screen takeover anymore; full compact list with percentages.
+    expect(screen.queryByText("Not quite!")).not.toBeInTheDocument()
+    expect(screen.queryByText("Correct option")).not.toBeInTheDocument()
     expect(screen.getByText("Hanoi")).toBeInTheDocument()
-    expect(screen.queryByText("6 responses")).not.toBeInTheDocument()
-    expect(screen.queryByText("Your choice")).not.toBeInTheDocument()
+    expect(screen.getByText("What is the capital of Vietnam?")).toBeInTheDocument()
+    const rows = [
+      ...container.querySelectorAll<HTMLElement>("[data-question-result]"),
+    ].map((node) => node.dataset.questionResult)
+    expect(rows.length).toBe(baseQuestion.options.length)
+    expect(rows.filter((tone) => tone === "correct").length).toBe(1)
+    expect(screen.getByText("6 responses")).toBeInTheDocument()
   })
 
-  it("shows a neutral reveal when audience did not answer", () => {
-    render(
+  it("shows a compact reveal when audience did not answer", () => {
+    const { container } = render(
       <QuestionSlideCard
         block={baseQuestion}
         variant="audience"
@@ -81,12 +89,15 @@ describe("QuestionSlideCard", () => {
       />,
     )
 
-    expect(screen.getByText("Time's up!")).toBeInTheDocument()
-    expect(screen.getByText("Correct option")).toBeInTheDocument()
+    expect(screen.queryByText("Time's up!")).not.toBeInTheDocument()
     expect(screen.getByText("Hanoi")).toBeInTheDocument()
+    expect(
+      container.querySelectorAll("[data-question-result]").length
+    ).toBe(baseQuestion.options.length)
+    expect(screen.getByText("6 responses")).toBeInTheDocument()
   })
 
-  it("uses only correct and wrong tones for presenter reveal rows and fills", () => {
+  it("uses compact rows with green correct indicator for presenter reveal", () => {
     const { container } = render(
       <QuestionSlideCard
         block={baseQuestion}
@@ -99,19 +110,25 @@ describe("QuestionSlideCard", () => {
       />,
     )
 
-    const rowTones = [
-      ...container.querySelectorAll<HTMLElement>("[data-question-result-tone]"),
-    ].map((node) => node.dataset.questionResultTone)
-    const fillTones = [
-      ...container.querySelectorAll<HTMLElement>("[data-question-result-fill]"),
-    ].map((node) => node.dataset.questionResultFill)
+    const rows = [
+      ...container.querySelectorAll<HTMLElement>("[data-question-result]"),
+    ].map((node) => node.dataset.questionResult)
 
-    expect(rowTones.length).toBe(baseQuestion.options.length)
-    expect(fillTones.length).toBe(baseQuestion.options.length)
-    expect(new Set(rowTones)).toEqual(new Set(["correct", "wrong"]))
-    expect(new Set(fillTones)).toEqual(new Set(["correct", "wrong"]))
-    expect(screen.getByText("11")).toBeInTheDocument()
-    expect(screen.getByText("answers")).toBeInTheDocument()
-    expect(screen.queryByText("11 responses")).not.toBeInTheDocument()
+    expect(rows.length).toBe(baseQuestion.options.length)
+    expect(rows.filter((tone) => tone === "correct").length).toBe(1)
+    expect(rows.filter((tone) => tone === "incorrect").length).toBe(
+      baseQuestion.options.length - 1
+    )
+    // No custom fill bars, trophies, badges, vote counts, or pick rings.
+    expect(
+      container.querySelectorAll("[data-question-result-fill]").length
+    ).toBe(0)
+    expect(
+      container.querySelectorAll("[data-question-result-tone]").length
+    ).toBe(0)
+    expect(screen.queryByText("Correct")).not.toBeInTheDocument()
+    expect(screen.queryByText("Your choice")).not.toBeInTheDocument()
+    expect(screen.queryByText(/votes/)).not.toBeInTheDocument()
+    expect(screen.getByText("11 responses")).toBeInTheDocument()
   })
 })

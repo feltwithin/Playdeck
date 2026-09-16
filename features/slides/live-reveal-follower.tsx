@@ -448,7 +448,27 @@ export function LiveRevealFollower({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{deckTitle}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center justify-center">
+          {(() => {
+            const q = slides[revealIndex]?.question
+            if (!q) return null
+            const qs = questionStatus(bundle.questionStates, q.questionKey)
+            if (qs !== "open") return null
+            const timing = findQuestionState(
+              bundle.questionStates,
+              q.questionKey
+            )
+            if (timing?.deadlineMs == null) return null
+            return (
+              <FollowerQuestionTimer
+                sessionId={sessionId}
+                questionKey={q.questionKey}
+                deadlineMs={timing.deadlineMs}
+              />
+            )
+          })()}
+        </div>
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
           <div className="flex items-center gap-1">
             <Button
               type="button"
@@ -695,7 +715,7 @@ export function LiveRevealFollower({
                 className="absolute inset-0 z-10 flex flex-col bg-background"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-0">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
                   <PollSlideCard
                     layout="overlay"
                     block={slides[revealIndex].poll!}
@@ -739,23 +759,7 @@ export function LiveRevealFollower({
                 className="absolute inset-0 z-10 flex flex-col bg-background"
                 role="presentation"
               >
-                {(() => {
-                  const q = slides[revealIndex].question!
-                  const qs = questionStatus(bundle.questionStates, q.questionKey)
-                  if (qs !== "open") return null
-                  const timing = findQuestionState(bundle.questionStates, q.questionKey)
-                  if (timing?.deadlineMs == null) return null
-                  return (
-                    <div className="flex shrink-0 justify-center border-b border-border/60 bg-background/95 px-4 py-2 backdrop-blur">
-                      <FollowerQuestionTimer
-                        sessionId={sessionId}
-                        questionKey={q.questionKey}
-                        deadlineMs={timing.deadlineMs}
-                      />
-                    </div>
-                  )
-                })()}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-0">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
                   {(() => {
                     const question = slides[revealIndex].question!
                     const state = questionStatus(bundle.questionStates, question.questionKey)
