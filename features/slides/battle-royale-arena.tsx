@@ -140,6 +140,7 @@ function TeamTotem({
             transition={{ duration: 0.3, delay: i * 0.02 }}
           >
             <Heart
+              aria-hidden="true"
               className={cn(
                 "h-5 w-5 sm:h-6 sm:w-6",
                 i < team.hp

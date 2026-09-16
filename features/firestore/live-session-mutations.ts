@@ -43,6 +43,7 @@ import {
   clampTeamCount,
   computeExtendedDeadline,
   DEFAULT_QUESTION_DURATION_SEC,
+  DEFAULT_TEAM_HP,
   desiredTeamIds,
   hasAnotherOpenQuestion,
   isPowerupTypeTakenByTeammate,
@@ -176,7 +177,7 @@ export function mapTeamDoc(id: string, data: Record<string, unknown>): TeamDoc {
     name: typeof data.name === "string" ? data.name : id,
     color: typeof data.color === "string" ? data.color : "",
     leaderUid: typeof data.leaderUid === "string" ? data.leaderUid : undefined,
-    hp: typeof data.hp === "number" ? data.hp : 10,
+    hp: typeof data.hp === "number" ? data.hp : DEFAULT_TEAM_HP,
     status: data.status === "downed" ? "downed" : "active",
     bankedPlayPoints: typeof data.bankedPlayPoints === "number" ? data.bankedPlayPoints : 0,
   }
@@ -1261,7 +1262,9 @@ export async function extendQuestionDeadline(
  * revealed (or settled) question is replaced via presenter delete +
  * presenter create — both allowed — followed by the session re-point.
  * That path is 4 separate commits (clear batch, delete, create, session
- * re-point) and non-atomic, so a failure can leave partial state. A retry
+ * re-point) and non-atomic, so a failure can leave partial state.
+ * TODO: make the revealed/settled restart path atomic (or add compensating
+ * cleanup) so a crash cannot leave partial state. A retry
  * after a failed create finds no state doc and returns "not started yet"
  * (it does not heal via the open path); only a retry after a successful
  * create reaches the transactional open path (which re-sets the session
@@ -1559,7 +1562,7 @@ export async function startTeamFormation(
         teamId,
         name: TEAM_NAMES[i],
         color: TEAM_COLORS[i],
-        hp: 10,
+        hp: DEFAULT_TEAM_HP,
         status: "active",
         bankedPlayPoints: 0,
       },
@@ -1829,7 +1832,7 @@ export async function startGameStore(
     for (const p of players) {
       if (p.teamId === teamId) teamPoints += p.playPoints
     }
-    batch.update(d.ref, { hp: 10, status: "active", bankedPlayPoints: teamPoints })
+    batch.update(d.ref, { hp: DEFAULT_TEAM_HP, status: "active", bankedPlayPoints: teamPoints })
   }
   batch.update(liveSessionRef(db, sessionId), { gamePhase: "store" })
   await batch.commit()

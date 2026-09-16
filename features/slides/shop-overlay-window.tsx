@@ -11,6 +11,7 @@ import {
 import { Star } from "lucide-react"
 
 import type { PowerupDoc, PowerupType, TeamDoc } from "@/features/firestore/types"
+import { DEFAULT_TEAM_HP } from "@/features/firestore/live-session-state"
 import { POWERUP_CATALOG, formatPowerupLabel } from "@/features/slides/powerup-meta"
 
 export type PowerupStoreCatalogProps = {
@@ -54,7 +55,7 @@ export function PowerupStoreCatalog({
           </h2>
           <p className="mt-2 font-medium text-muted-foreground">Equip your team for the battle ahead.</p>
           <p className="mt-1 text-sm font-medium text-muted-foreground">
-            Spend banked points, HP reset to 10.
+            Spend banked points, HP reset to {DEFAULT_TEAM_HP}.
           </p>
         </div>
       ) : null}
@@ -214,7 +215,7 @@ export function ShopOverlayWindow({
           <DialogTitle>Shop</DialogTitle>
           <DialogDescription>
             Buy with your own PlayPoints. Items go to your inventory. Spend banked
-            points, HP reset to 10.
+            points, HP reset to {DEFAULT_TEAM_HP}.
           </DialogDescription>
         </DialogHeader>
         {hasTeam && myTeam ? (

@@ -51,8 +51,8 @@ export function BattleLog({ teams, entries, variant, onNextQuestion, effectLines
                 t.color,
               )}
             >
-              <p className="text-lg font-black">{t.name}</p>
-              <p className="flex items-center gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
+              <p className="text-lg font-black text-white">{t.name}</p>
+              <p className="flex items-center gap-1 text-xs font-semibold tabular-nums text-white/70">
                 <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" aria-hidden />
                 {t.hp ?? DEFAULT_TEAM_HP}
               </p>
@@ -101,7 +101,7 @@ export function BattleLog({ teams, entries, variant, onNextQuestion, effectLines
                     key={`${row.attackerTeamId}-${row.targetTeamId}-${i}`}
                     className="rounded-lg border border-white/10 bg-white/5 shadow-md backdrop-blur-md px-4 py-3 text-left"
                   >
-                    <p className="text-sm font-bold text-foreground">
+                    <p className="text-sm font-bold text-white">
                       <span className={attackerColor}>{row.attackerName}</span>
                       <span className="mx-2 font-normal text-white">→</span>
                       <span className={targetColor}>{row.targetName}</span>
@@ -128,8 +128,8 @@ export function BattleLog({ teams, entries, variant, onNextQuestion, effectLines
                 t.color,
               )}
             >
-              <p className="text-lg font-black">{t.name}</p>
-              <p className="flex items-center justify-end gap-1 text-xs font-semibold tabular-nums text-muted-foreground">
+              <p className="text-lg font-black text-white">{t.name}</p>
+              <p className="flex items-center justify-end gap-1 text-xs font-semibold tabular-nums text-white/70">
                 <Heart className="h-3.5 w-3.5 fill-red-500 text-red-500" aria-hidden />
                 {t.hp ?? DEFAULT_TEAM_HP}
               </p>

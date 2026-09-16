@@ -139,10 +139,10 @@ export function BattlePodium({ teams, variant, onContinue, onBack, hpDeltas, mvp
                     heightClass,
                   )}
                 >
-                  <p className="text-balance font-black text-foreground drop-shadow-md md:text-lg">
+                  <p className="text-balance font-black text-white drop-shadow-md md:text-lg">
                     {team.name}
                   </p>
-                  <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold tabular-nums text-foreground/90">
+                  <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold tabular-nums text-white/90">
                     <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
                     {team.hp ?? DEFAULT_TEAM_HP} HP
                     {hpDeltas?.[team.teamId] != null && hpDeltas[team.teamId] !== 0 ? (

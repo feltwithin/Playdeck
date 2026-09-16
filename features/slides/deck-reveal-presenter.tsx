@@ -1866,7 +1866,7 @@ export function DeckRevealPresenter({
                                  <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
                                  <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
                                  <p className="text-sm font-medium text-muted-foreground">
-                                   Spend banked points, HP reset to 10.
+                                   Spend banked points, HP reset to {DEFAULT_TEAM_HP}.
                                  </p>
                               </div>
                               <div className="mx-auto mb-6 w-full max-w-md">
