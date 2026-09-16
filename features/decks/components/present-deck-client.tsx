@@ -50,6 +50,10 @@ import { extractLocalImportedSlideIds } from "@/features/decks/parse-slide-impor
 import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import {
+  createPresenterChannel,
+  type PresenterChannel,
+} from "@/features/presenter-view/presenter-channel"
+import {
   Button,
   Dialog,
   DialogContent,
@@ -75,9 +79,16 @@ function RedirectToDecks() {
 type Props = {
   deckId: string
   initialSlideIndex: number
+  role?: "full" | "audience" | "presenter"
+  channel?: string
 }
 
-export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
+export function PresentDeckClient({
+  deckId,
+  initialSlideIndex,
+  role = "full",
+  channel,
+}: Props) {
   const { user, loading: authLoading } = useAuthUser()
   const db = getFirebaseDb()
   const deckState = useDeck(user?.uid, deckId)
@@ -96,6 +107,41 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
   const joinCodeRef = useRef<string | null>(null)
   const liveSessionIdRef = useRef<string | null>(null)
   const isStartingLiveRef = useRef(false)
+  const channelRef = useRef<PresenterChannel | null>(null)
+  const [channelSlideIndex, setChannelSlideIndex] = useState<number | null>(
+    null,
+  )
+
+  useEffect(() => {
+    if (!channel || channel.trim() === "") return
+    if (typeof window === "undefined") return
+    const ch = createPresenterChannel(deckId, channel)
+    channelRef.current = ch
+    const unsubscribe = ch.subscribe((msg) => {
+      if (
+        msg.type === "slide" &&
+        typeof msg.index === "number" &&
+        role === "audience"
+      ) {
+        setChannelSlideIndex(msg.index)
+      }
+      // live-session/close handled in Task 2.3 — ignore for now.
+    })
+    return () => {
+      unsubscribe()
+      ch.close()
+      if (channelRef.current === ch) channelRef.current = null
+    }
+  }, [deckId, channel, role])
+
+  const handleChannelSlideChange = useCallback(
+    (index: number) => {
+      if (!channel || channel.trim() === "") return
+      if (role === "audience") return
+      channelRef.current?.post({ type: "slide", index })
+    },
+    [channel, role],
+  )
 
   useEffect(() => {
     joinCodeRef.current = joinCode
@@ -169,6 +215,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
 
   const handleGoLive = useCallback(
     async (currentSlideIndex: number) => {
+      if (role === "audience") return
       if (!db || !user || !deck) return
       if (isStartingLiveRef.current || joinCodeRef.current) return
 
@@ -229,7 +276,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         setIsStartingLive(false)
       }
     },
-    [db, user, deck, views]
+    [db, user, deck, views, role]
   )
 
   const handleConfirmPendingImports = useCallback(async () => {
@@ -602,6 +649,9 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         slides={slidesForPresentation}
         backHref={`/presenter/decks/${deckId}`}
         initialSlideIndex={initialSlideIndex}
+        role={role}
+        externalSlideIndex={channelSlideIndex}
+        onSlideChange={handleChannelSlideChange}
         live={{
           isActive: joinCode !== null,
           joinCode,

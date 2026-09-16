@@ -2,7 +2,7 @@ import { PresentDeckClient } from "@/features/decks/components/present-deck-clie
 
 type RouteProps = {
   params: Promise<{ deckId: string }>
-  searchParams: Promise<{ slide?: string }>
+  searchParams: Promise<{ slide?: string; role?: string; channel?: string }>
 }
 
 export const metadata = {
@@ -14,7 +14,7 @@ export default async function PresentDeckPage({
   searchParams,
 }: RouteProps) {
   const { deckId } = await params
-  const { slide: slideParam } = await searchParams
+  const { slide: slideParam, role: roleParam, channel } = await searchParams
 
   let initialSlideIndex = 0
   if (slideParam != null && slideParam !== "") {
@@ -24,10 +24,15 @@ export default async function PresentDeckPage({
     }
   }
 
+  const role =
+    roleParam === "audience" || roleParam === "presenter" ? roleParam : "full"
+
   return (
     <PresentDeckClient
       deckId={deckId}
       initialSlideIndex={initialSlideIndex}
+      role={role}
+      channel={channel}
     />
   )
 }

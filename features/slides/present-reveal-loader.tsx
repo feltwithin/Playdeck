@@ -27,6 +27,9 @@ type PresentRevealLoaderProps = {
   backHref: string
   initialSlideIndex?: number
   live?: DeckLiveControls
+  role?: "full" | "audience" | "presenter"
+  externalSlideIndex?: number | null
+  onSlideChange?: (index: number) => void
 }
 
 export function PresentRevealLoader(props: PresentRevealLoaderProps) {

@@ -105,6 +105,11 @@ export type DeckRevealPresenterProps = {
   backHref: string
   initialSlideIndex?: number
   live?: DeckLiveControls
+  role?: "full" | "audience" | "presenter"
+  /** Channel-driven nav target. When role==="audience" and this changes, we navigate. */
+  externalSlideIndex?: number | null
+  /** Called on every local nav (goPrev/goNext/goToSlide/slidechanged), in addition to live.onSlideIndexSync. */
+  onSlideChange?: (index: number) => void
 }
 
 const LAZY_RADIUS = 2
@@ -457,6 +462,9 @@ export function DeckRevealPresenter({
   backHref,
   initialSlideIndex = 0,
   live,
+  role = "full",
+  externalSlideIndex = null,
+  onSlideChange,
 }: DeckRevealPresenterProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -474,6 +482,9 @@ export function DeckRevealPresenter({
   const initialIndexRef = useRef(initialSlideIndex)
   const onSlideChangedHandlerRef = useRef<() => void>(() => { })
   const liveSlideSyncRef = useRef<((index: number) => void) | undefined>(
+    undefined,
+  )
+  const onSlideChangeRef = useRef<((index: number) => void) | undefined>(
     undefined,
   )
 
@@ -508,9 +519,16 @@ export function DeckRevealPresenter({
       live?.isActive && live.onSlideIndexSync ? live.onSlideIndexSync : undefined
   }, [live?.isActive, live?.onSlideIndexSync])
 
+  useEffect(() => {
+    onSlideChangeRef.current = onSlideChange
+  }, [onSlideChange])
+
   const replaceSlideQuery = useCallback(
     (index: number) => {
-      const next = new URLSearchParams()
+      const next =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search)
+          : new URLSearchParams()
       next.set("slide", String(index + 1))
       router.replace(`${pathname}?${next.toString()}`, { scroll: false })
     },
@@ -524,6 +542,7 @@ export function DeckRevealPresenter({
     setActiveIndex(h)
     replaceSlideQuery(h)
     liveSlideSyncRef.current?.(h)
+    onSlideChangeRef.current?.(h)
 
     if (live?.isActive && live.liveSession && live.onSetLobbyVisible) {
       const slideTitle = slides[h]?.title?.trim()?.toLowerCase() || ""
@@ -644,6 +663,7 @@ export function DeckRevealPresenter({
       deckApiRef.current?.slide(clamped, 0)
       replaceSlideQuery(clamped)
       liveSlideSyncRef.current?.(clamped)
+      onSlideChangeRef.current?.(clamped)
     },
     [numSlides, replaceSlideQuery],
   )
@@ -655,6 +675,15 @@ export function DeckRevealPresenter({
     },
     [goToSlide],
   )
+
+  useEffect(() => {
+    if (role !== "audience") return
+    if (externalSlideIndex == null) return
+    if (externalSlideIndex === activeIndex) return
+    if (!Number.isInteger(externalSlideIndex)) return
+    if (externalSlideIndex < 0 || externalSlideIndex >= numSlides) return
+    goToSlide(externalSlideIndex)
+  }, [role, externalSlideIndex, activeIndex, numSlides, goToSlide])
 
   const activeSlideForHeader = view === "slide" ? slides[activeIndex] : undefined
   const activeQuestionForHeader = activeSlideForHeader?.question
@@ -789,6 +818,14 @@ export function DeckRevealPresenter({
           <p className="text-xs text-muted-foreground tabular-nums">
             Slide {activeIndex + 1} / {numSlides}
           </p>
+          {role === "audience" ? (
+            <span
+              aria-label="Audience display"
+              className="mt-1 inline-flex items-center rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground"
+            >
+              Audience display — controlled by presenter view
+            </span>
+          ) : null}
         </div>
         <div className="flex items-center gap-1">
           <Button
@@ -837,7 +874,7 @@ export function DeckRevealPresenter({
           >
             <LayoutGrid className="h-4 w-4" />
           </Button>
-          {live ? (
+          {live && role !== "audience" ? (
             <>
               {!live.isActive ? (
                 <Button
