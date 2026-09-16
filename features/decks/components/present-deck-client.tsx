@@ -51,6 +51,9 @@ import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import {
   createPresenterChannel,
+  liveHandoffStorageKey,
+  parseLiveHandoff,
+  serializeLiveHandoff,
   type PresenterChannel,
 } from "@/features/presenter-view/presenter-channel"
 import {
@@ -124,8 +127,21 @@ export function PresentDeckClient({
         role === "audience"
       ) {
         setChannelSlideIndex(msg.index)
+      } else if (msg.type === "live-session" && role === "audience") {
+        // Audience attach: adopt the presenter's session, never create one.
+        // Setting state is enough — the existing `useLiveSession` /
+        // `useLiveSessionCollections` hooks attach to Firestore from it.
+        if (typeof msg.sessionId !== "string" || msg.sessionId.length === 0) {
+          return
+        }
+        liveSessionIdRef.current = msg.sessionId
+        joinCodeRef.current = msg.joinCode
+        setLiveSessionId(msg.sessionId)
+        setJoinCode(msg.joinCode)
       }
-      // live-session/close handled in Task 2.3 — ignore for now.
+      // `close` is intentionally ignored: the Firestore session stays alive
+      // when the presenter popup closes; only explicit End Live ends it, so
+      // the audience must keep its attachment on close.
     })
     return () => {
       unsubscribe()
@@ -142,6 +158,65 @@ export function PresentDeckClient({
     },
     [channel, role],
   )
+
+  const broadcastAndPersistLiveSession = useCallback(
+    (sessionId: string, code: string | null) => {
+      // Broadcast for audience attach (presenter always; full only when a
+      // channel exists — otherwise channelRef is null and post no-ops).
+      try {
+        channelRef.current?.post({
+          type: "live-session",
+          sessionId,
+          joinCode: code,
+        })
+      } catch {
+        // best-effort broadcast
+      }
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          window.localStorage.setItem(
+            liveHandoffStorageKey(deckId),
+            serializeLiveHandoff(sessionId, code, channel),
+          )
+        }
+      } catch {
+        // localStorage unavailable (e.g. private mode) — session still live.
+      }
+    },
+    [deckId, channel],
+  )
+
+  // Refresh recovery: restore (sessionId, joinCode) from localStorage so a
+  // presenter-popup or audience refresh re-attaches without creating a new
+  // session. Channel matching (inside parseLiveHandoff): when a channel param
+  // is present the stored channel must equal it; with no channel param
+  // (legacy full flow) any stored payload is accepted.
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    if (liveSessionIdRef.current || joinCodeRef.current) return
+    let raw: string | null = null
+    try {
+      raw = window.localStorage.getItem(liveHandoffStorageKey(deckId))
+    } catch {
+      return
+    }
+    const parsed = parseLiveHandoff(raw, channel)
+    if (!parsed) return
+    liveSessionIdRef.current = parsed.sessionId
+    joinCodeRef.current = parsed.joinCode
+    setLiveSessionId(parsed.sessionId)
+    setJoinCode(parsed.joinCode)
+  }, [deckId, channel])
+
+  const leaveAudienceView = useCallback(() => {
+    // Audience never owns the session: clear local state only, no Firestore
+    // writes (calling endLiveSession here would kill the live class).
+    liveSessionIdRef.current = null
+    joinCodeRef.current = null
+    setLiveSessionId(null)
+    setJoinCode(null)
+    setChannelSlideIndex(null)
+  }, [])
 
   useEffect(() => {
     joinCodeRef.current = joinCode
@@ -270,13 +345,14 @@ export function PresentDeckClient({
         liveSessionIdRef.current = created.sessionId
         setJoinCode(reg.code)
         setLiveSessionId(created.sessionId)
+        broadcastAndPersistLiveSession(created.sessionId, reg.code)
         toast.success(`Live! Join code ${reg.code}`)
       } finally {
         isStartingLiveRef.current = false
         setIsStartingLive(false)
       }
     },
-    [db, user, deck, views, role]
+    [db, user, deck, views, role, broadcastAndPersistLiveSession]
   )
 
   const handleConfirmPendingImports = useCallback(async () => {
@@ -326,12 +402,13 @@ export function PresentDeckClient({
       liveSessionIdRef.current = created.sessionId
       setJoinCode(reg.code)
       setLiveSessionId(created.sessionId)
+      broadcastAndPersistLiveSession(created.sessionId, reg.code)
       toast.success(`Live! Join code ${reg.code}`)
     } finally {
       isStartingLiveRef.current = false
       setIsStartingLive(false)
     }
-  }, [pendingImportConfirm, db, user, deck, views])
+  }, [pendingImportConfirm, db, user, deck, views, broadcastAndPersistLiveSession])
 
   useEffect(() => {
     if (!db || !liveSessionId || !liveMarkdown) return
@@ -393,12 +470,13 @@ export function PresentDeckClient({
         await setSessionJoinCode(db, liveSessionId, result.code)
         joinCodeRef.current = result.code
         setJoinCode(result.code)
+        broadcastAndPersistLiveSession(liveSessionId, result.code)
         return { ok: true }
       } catch {
         return { ok: false, error: "Network error" }
       }
     },
-    [db, user, liveSessionId]
+    [db, user, liveSessionId, broadcastAndPersistLiveSession]
   )
 
   const handleClosePoll = useCallback(
@@ -594,31 +672,58 @@ export function PresentDeckClient({
   }, [db, user, liveSessionId])
 
   const handleEndLive = useCallback(async () => {
+    // Explicit End Live is the ONLY path that ends the Firestore session.
+    try {
+      channelRef.current?.post({ type: "close" })
+    } catch {
+      // best-effort: audience ignores close and stays attached anyway.
+    }
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.removeItem(liveHandoffStorageKey(deckId))
+      }
+    } catch {
+      // best-effort cleanup
+    }
     await tearDownLiveSession()
     setJoinCode(null)
-  }, [tearDownLiveSession])
+  }, [tearDownLiveSession, deckId])
 
   useEffect(() => {
     const onPageHide = (e: PageTransitionEvent) => {
       if (e.persisted) return
-      void tearDownLiveSession()
+      if (role === "audience") {
+        // Audience never owns the session: clear local state only, no
+        // Firestore writes. Channel teardown is handled by the channel
+        // effect cleanup.
+        leaveAudienceView()
+        return
+      }
+      // Presenter/full popup closed: notify audience but do NOT auto-end the
+      // Firestore session — an accidental popup close must not kill a live
+      // class. Only explicit End Live ends the session.
+      try {
+        channelRef.current?.post({ type: "close" })
+      } catch {
+        // best-effort
+      }
     }
     window.addEventListener("pagehide", onPageHide)
     return () => window.removeEventListener("pagehide", onPageHide)
-  }, [tearDownLiveSession])
+  }, [role, leaveAudienceView])
 
-  const mountedRef = useRef(true)
+  // Unmount: never auto-end the Firestore session (explicit End Live only).
+  // Audience clears local refs (state is gone with the unmount anyway; no db
+  // writes). Presenter/full do nothing — refresh recovery re-attaches from
+  // localStorage. Channel unsubscribe/close is handled by the channel effect.
   useEffect(() => {
-    mountedRef.current = true
     return () => {
-      mountedRef.current = false
-      setTimeout(() => {
-        if (!mountedRef.current) {
-          void tearDownLiveSession()
-        }
-      }, 0)
+      if (role === "audience") {
+        liveSessionIdRef.current = null
+        joinCodeRef.current = null
+      }
     }
-  }, [tearDownLiveSession])
+  }, [role])
 
   if (authLoading || deckState.loading) {
     return (

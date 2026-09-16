@@ -221,3 +221,79 @@ export function createPresenterChannel(
 
   return { post, subscribe, close };
 }
+
+// --- Task 2.3: live-session handoff persistence ---------------------------
+// The presenter popup owns the Firestore live session. To survive popup /
+// audience refreshes, the (sessionId, joinCode, channel) triple is persisted
+// to localStorage under `playdeck-live-${deckId}` on every successful
+// Go Live, broadcast over the presenter channel for audience attach, and
+// cleared only by explicit End Live (never by pagehide/unmount).
+
+export type LiveHandoff = {
+  sessionId: string;
+  joinCode: string | null;
+  channel?: string;
+};
+
+export const liveHandoffStorageKey = (deckId: string): string =>
+  `playdeck-live-${deckId}`;
+
+export function serializeLiveHandoff(
+  sessionId: string,
+  joinCode: string | null,
+  channel?: string,
+): string {
+  const payload: LiveHandoff =
+    channel === undefined
+      ? { sessionId, joinCode }
+      : { sessionId, joinCode, channel };
+  return JSON.stringify(payload);
+}
+
+/**
+ * Safe-parse a stored handoff payload.
+ *
+ * Channel matching rule (avoids cross-channel leakage):
+ * - if `expectedChannel` is a non-empty string, the stored `channel` must
+ *   equal it exactly;
+ * - if `expectedChannel` is undefined/empty (legacy full flow without a
+ *   channel param), any stored payload with a valid sessionId is accepted.
+ */
+export function parseLiveHandoff(
+  raw: string | null,
+  expectedChannel?: string,
+): LiveHandoff | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const record = parsed as Record<string, unknown>;
+    if (typeof record.sessionId !== "string" || record.sessionId.length === 0) {
+      return null;
+    }
+    let joinCode: string | null;
+    if (record.joinCode === null || record.joinCode === undefined) {
+      joinCode = null;
+    } else if (typeof record.joinCode === "string") {
+      joinCode = record.joinCode;
+    } else {
+      return null;
+    }
+    let channel: string | undefined;
+    if (record.channel === undefined) {
+      channel = undefined;
+    } else if (typeof record.channel === "string") {
+      channel = record.channel;
+    } else {
+      return null;
+    }
+    const hasExpected =
+      typeof expectedChannel === "string" && expectedChannel.trim() !== "";
+    if (hasExpected && channel !== expectedChannel) return null;
+    return channel === undefined
+      ? { sessionId: record.sessionId as string, joinCode }
+      : { sessionId: record.sessionId as string, joinCode, channel };
+  } catch {
+    return null;
+  }
+}
