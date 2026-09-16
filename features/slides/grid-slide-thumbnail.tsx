@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
@@ -11,11 +11,11 @@ import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import {
-  aggregatePollCounts,
-  aggregateQuestionCounts,
   countQuestionAnswers,
   isPollClosed,
   questionStatus,
+  usePollTally,
+  useQuestionTally,
 } from "@/features/firestore/live-session-state"
 import {
   REVEAL_HEIGHT,
@@ -86,6 +86,30 @@ export function GridSlideThumbnail({
   const liveBundle =
     live?.isActive && live.liveSession ? live.liveSession : null
 
+  // Phase 3: hooks before early returns so per-thumb tallies memoize.
+  const questionKey = slide.question?.questionKey ?? ""
+  const questionOptionCount = slide.question?.options.length ?? 0
+  const pollKey = slide.poll?.pollKey ?? ""
+  const pollOptionCount = slide.poll?.options.length ?? 0
+  const questionCountsRaw = useQuestionTally(
+    liveBundle?.questionSubmissions,
+    questionKey,
+    questionOptionCount,
+  )
+  const pollCountsRaw = usePollTally(
+    liveBundle?.pollVotes,
+    pollKey,
+    pollOptionCount,
+  )
+  const thumbSubmissions = liveBundle?.questionSubmissions
+  const thumbAnsweredCount = useMemo(
+    () =>
+      thumbSubmissions && questionKey
+        ? countQuestionAnswers(thumbSubmissions, questionKey)
+        : 0,
+    [thumbSubmissions, questionKey],
+  )
+
   if (slide.interactiveError) {
     return (
       <ScaledSlideCanvas>
@@ -139,19 +163,10 @@ export function GridSlideThumbnail({
     const status = liveBundle
       ? questionStatus(liveBundle.questionStates, slide.question.questionKey)
       : "idle"
-    const answeredCount = liveBundle
-      ? countQuestionAnswers(
-          liveBundle.questionSubmissions,
-          slide.question.questionKey,
-        )
-      : 0
+    const answeredCount = thumbAnsweredCount
     const counts =
       liveBundle && status === "revealed"
-        ? aggregateQuestionCounts(
-            liveBundle.questionSubmissions,
-            slide.question.questionKey,
-            slide.question.options.length,
-          )
+        ? questionCountsRaw
         : Array.from({ length: slide.question.options.length }, () => 0)
 
     return (
@@ -177,11 +192,7 @@ export function GridSlideThumbnail({
   const poll = slide.poll
   if (poll) {
     const counts = liveBundle
-      ? aggregatePollCounts(
-          liveBundle.pollVotes,
-          poll.pollKey,
-          poll.options.length,
-        )
+      ? pollCountsRaw
       : Array.from({ length: poll.options.length }, () => 0)
     const pollClosed = liveBundle
       ? isPollClosed(liveBundle.session?.closedPollKeys, poll.pollKey)

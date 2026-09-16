@@ -1,9 +1,13 @@
 import {
   collection,
   doc,
+  limit,
+  query,
+  where,
   type CollectionReference,
   type DocumentReference,
   type Firestore,
+  type Query,
 } from "firebase/firestore"
 
 export function userDocRef(db: Firestore, uid: string) {
@@ -92,6 +96,87 @@ export function powerupSelectionDocRef(
 
 export function roundSummariesRef(db: Firestore, sessionId: string) {
   return collection(db, "liveSessions", sessionId, "roundSummaries")
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3: constrained queries for large live events (100+ concurrent users).
+// Collection refs stay unbounded for backwards compat; query helpers below
+// bound listener cost. `where` filters are opt-in so presenter tallies that
+// span slides keep working when no active key is passed.
+// ---------------------------------------------------------------------------
+
+export const LIVE_QUERY_LIMITS = {
+  players: 500,
+  pollVotes: 1000,
+  questionSubmissions: 1000,
+  small: 100,
+} as const
+
+export function playersQuery(
+  db: Firestore,
+  sessionId: string,
+  limitN = LIVE_QUERY_LIMITS.players,
+): Query {
+  return query(playersRef(db, sessionId), limit(limitN))
+}
+
+export function pollVotesQuery(
+  db: Firestore,
+  sessionId: string,
+  opts?: { pollKey?: string | null; limitN?: number },
+): Query {
+  const base = pollVotesRef(db, sessionId)
+  const limitN = opts?.limitN ?? LIVE_QUERY_LIMITS.pollVotes
+  if (opts?.pollKey) {
+    return query(base, where("pollKey", "==", opts.pollKey), limit(limitN))
+  }
+  return query(base, limit(limitN))
+}
+
+export function questionSubmissionsQuery(
+  db: Firestore,
+  sessionId: string,
+  opts?: { questionKey?: string | null; limitN?: number },
+): Query {
+  const base = questionSubmissionsRef(db, sessionId)
+  const limitN = opts?.limitN ?? LIVE_QUERY_LIMITS.questionSubmissions
+  if (opts?.questionKey) {
+    return query(
+      base,
+      where("questionKey", "==", opts.questionKey),
+      limit(limitN),
+    )
+  }
+  return query(base, limit(limitN))
+}
+
+export function questionStatesQuery(db: Firestore, sessionId: string): Query {
+  return query(questionStatesRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
+}
+
+export function teamsQuery(db: Firestore, sessionId: string): Query {
+  return query(teamsRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
+}
+
+export function teamPrepQuery(db: Firestore, sessionId: string): Query {
+  return query(teamPrepRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
+}
+
+export function powerupSelectionsQuery(
+  db: Firestore,
+  sessionId: string,
+): Query {
+  return query(
+    powerupSelectionsRef(db, sessionId),
+    limit(LIVE_QUERY_LIMITS.small),
+  )
+}
+
+export function roundSummariesQuery(
+  db: Firestore,
+  sessionId: string,
+): Query {
+  return query(roundSummariesRef(db, sessionId), limit(LIVE_QUERY_LIMITS.small))
 }
 
 export function joinCodeDocRef(db: Firestore, code: string) {

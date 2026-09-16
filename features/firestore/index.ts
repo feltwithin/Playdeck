@@ -12,4 +12,7 @@ export {
   myPollVote,
   myQuestionAnswer,
   questionStatus,
+  useMyPollVote,
+  usePollTally,
+  useQuestionTally,
 } from "./live-session-state"

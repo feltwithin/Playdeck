@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
@@ -8,12 +8,12 @@ import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-i
 import type { LiveBundle } from "@/features/firestore/live-bundle"
 import { latestRoundEntries } from "@/features/firestore/live-bundle"
 import {
-  aggregatePollCounts,
-  aggregateQuestionCounts,
   countQuestionAnswers,
   findQuestionState,
   isPollClosed,
   questionStatus,
+  usePollTally,
+  useQuestionTally,
   validateQuestionDuration,
 } from "@/features/firestore/live-session-state"
 import {
@@ -58,7 +58,6 @@ import {
   X,
 } from "lucide-react"
 import Link from "next/link"
-import Reveal from "reveal.js"
 import type { RevealApi } from "reveal.js"
 
 import "reveal.js/reveal.css"
@@ -480,6 +479,30 @@ export function DeckRevealPresenter({
 
   const numSlides = slides.length
 
+  // Phase 3: memoize visible-slide tallies instead of O(votes) per render.
+  const liveBundle = live?.isActive ? live.liveSession : null
+  const presenterPoll = slides[activeIndex]?.poll ?? null
+  const presenterPollCounts = usePollTally(
+    liveBundle?.pollVotes,
+    presenterPoll?.pollKey ?? "",
+    presenterPoll?.options.length ?? 0,
+  )
+  const presenterQuestion = slides[activeIndex]?.question ?? null
+  const presenterQuestionCountsRaw = useQuestionTally(
+    liveBundle?.questionSubmissions,
+    presenterQuestion?.questionKey ?? "",
+    presenterQuestion?.options.length ?? 0,
+  )
+  const presenterSubmissions = liveBundle?.questionSubmissions
+  const presenterQuestionKey = presenterQuestion?.questionKey ?? ""
+  const presenterQuestionAnswered = useMemo(
+    () =>
+      presenterSubmissions && presenterQuestionKey
+        ? countQuestionAnswers(presenterSubmissions, presenterQuestionKey)
+        : 0,
+    [presenterSubmissions, presenterQuestionKey],
+  )
+
   useEffect(() => {
     liveSlideSyncRef.current =
       live?.isActive && live.onSlideIndexSync ? live.onSlideIndexSync : undefined
@@ -534,27 +557,30 @@ export function DeckRevealPresenter({
   useEffect(() => {
     if (!revealRef.current || numSlides < 1) return
 
+    // Phase 3: lazy-load Reveal into its own chunk.
     const el = revealRef.current
-    const deck = new Reveal(el, {
-      embedded: true,
-      hash: false,
-      controls: false,
-      progress: false,
-      slideNumber: false,
-      transition: "slide",
-      backgroundTransition: "fade",
-      width: 960,
-      height: 700,
-      margin: 0.04,
-    })
-
     const wrapped = () => onSlideChangedHandlerRef.current()
 
     let cancelled = false
-    deck
-      .initialize()
-      .then(() => {
-        if (cancelled) return
+    let deck: RevealApi | null = null
+    void (async () => {
+      try {
+        const { default: Reveal } = await import("reveal.js")
+        if (cancelled || !revealRef.current) return
+        deck = new Reveal(el, {
+          embedded: true,
+          hash: false,
+          controls: false,
+          progress: false,
+          slideNumber: false,
+          transition: "slide",
+          backgroundTransition: "fade",
+          width: 960,
+          height: 700,
+          margin: 0.04,
+        })
+        await deck.initialize()
+        if (cancelled || !deck) return
         const start = Math.min(
           initialIndexRef.current,
           Math.max(0, numSlides - 1),
@@ -573,17 +599,21 @@ export function DeckRevealPresenter({
           resizeObserverRef.current = ro
         }
         el.addEventListener("slidechanged", wrapped)
-      })
-      .catch(() => {
-        setLoadError("Could not start presentation.")
-      })
+      } catch {
+        if (!cancelled) setLoadError("Could not start presentation.")
+      }
+    })()
 
     return () => {
       cancelled = true
       resizeObserverRef.current?.disconnect()
       resizeObserverRef.current = null
       el.removeEventListener("slidechanged", wrapped)
-      deck.destroy()
+      try {
+        deck?.destroy()
+      } catch {
+        // Best-effort teardown during unmount.
+      }
       deckApiRef.current = null
     }
   }, [numSlides])
@@ -1017,11 +1047,18 @@ export function DeckRevealPresenter({
                         layout="overlay"
                         block={slides[activeIndex].poll!}
                         variant="presenter"
-                        counts={aggregatePollCounts(
-                          live.liveSession.pollVotes,
-                          slides[activeIndex].poll!.pollKey,
-                          slides[activeIndex].poll!.options.length,
-                        )}
+                        counts={
+                          slides[activeIndex].poll?.pollKey ===
+                          presenterPoll?.pollKey
+                            ? presenterPollCounts
+                            : Array.from(
+                                {
+                                  length:
+                                    slides[activeIndex].poll!.options.length,
+                                },
+                                () => 0,
+                              )
+                        }
                         myVote={null}
                         name={`present-poll-${activeIndex}`}
                         pollClosed={isPollClosed(
@@ -1075,13 +1112,13 @@ export function DeckRevealPresenter({
                           question.questionKey,
                         )
                         const resultsVisible = state === "revealed"
+                        // Memoized for the visible slide (same key as presenterQuestion here).
                         const counts = resultsVisible
-                          ? aggregateQuestionCounts(
-                            bundle.questionSubmissions,
-                            question.questionKey,
-                            question.options.length,
-                          )
-                          : Array.from({ length: question.options.length }, () => 0)
+                          ? presenterQuestionCountsRaw
+                          : Array.from(
+                              { length: question.options.length },
+                              () => 0,
+                            )
 
                         const isBattleRoyale =
                           bundle.session?.gamePhase === "battle_royale"
@@ -1182,10 +1219,7 @@ export function DeckRevealPresenter({
                             state={state}
                             resultsVisible={resultsVisible}
                             counts={counts}
-                            answeredCount={countQuestionAnswers(
-                              bundle.questionSubmissions,
-                              question.questionKey,
-                            )}
+                            answeredCount={presenterQuestionAnswered}
                             myAnswer={null}
                             onStart={
                               live.onStartQuestion

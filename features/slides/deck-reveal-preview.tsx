@@ -16,7 +16,6 @@ import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { Button, cn } from "@/design-system"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
-import Reveal from "reveal.js"
 import type { RevealApi, RevealConfig } from "reveal.js"
 
 import "reveal.js/reveal.css"
@@ -187,6 +186,7 @@ export function DeckRevealPreview({
   useEffect(() => {
     if (!revealRef.current || numSlides < 1) return
 
+    // Phase 3: lazy-load Reveal into its own chunk.
     const el = revealRef.current
     const revealOptions: RevealConfig = {
       embedded: true,
@@ -200,15 +200,18 @@ export function DeckRevealPreview({
       height: 700,
       margin: 0,
     }
-    const deck = new Reveal(el, revealOptions)
 
     const wrapped = () => onSlideChangedHandlerRef.current()
 
     let cancelled = false
-    deck
-      .initialize()
-      .then(() => {
-        if (cancelled) return
+    let deck: RevealApi | null = null
+    void (async () => {
+      try {
+        const { default: Reveal } = await import("reveal.js")
+        if (cancelled || !revealRef.current) return
+        deck = new Reveal(el, revealOptions)
+        await deck.initialize()
+        if (cancelled || !deck) return
         const start = clampSlideIndex(
           controlledIndex ?? activeIndexRef.current,
           numSlides,
@@ -228,10 +231,10 @@ export function DeckRevealPreview({
           resizeObserverRef.current = ro
         }
         el.addEventListener("slidechanged", wrapped)
-      })
-      .catch(() => {
-        setLoadError("Could not start preview.")
-      })
+      } catch {
+        if (!cancelled) setLoadError("Could not start preview.")
+      }
+    })()
 
     return () => {
       cancelled = true
@@ -239,7 +242,11 @@ export function DeckRevealPreview({
       resizeObserverRef.current?.disconnect()
       resizeObserverRef.current = null
       el.removeEventListener("slidechanged", wrapped)
-      deck.destroy()
+      try {
+        deck?.destroy()
+      } catch {
+        // Best-effort teardown during unmount.
+      }
       deckApiRef.current = null
     }
     // Mount-time init only: post-mount controlledIndex changes go through the

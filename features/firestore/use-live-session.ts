@@ -18,15 +18,15 @@ import {
 } from "@/features/firestore/live-session-mutations"
 import {
   liveSessionRef,
-  playersRef,
-  pollVotesRef,
-  powerupSelectionsRef,
-  questionStatesRef,
-  questionSubmissionsRef,
-  roundSummariesRef,
+  playersQuery,
+  pollVotesQuery,
+  powerupSelectionsQuery,
+  questionStatesQuery,
+  questionSubmissionsQuery,
+  roundSummariesQuery,
   teamPowerupsRef,
-  teamPrepRef,
-  teamsRef,
+  teamPrepQuery,
+  teamsQuery,
 } from "@/features/firestore/refs"
 
 export function useLiveSession(sessionId: string | null | undefined) {
@@ -40,21 +40,37 @@ export function useLiveSession(sessionId: string | null | undefined) {
   )
 }
 
-export function useLiveSessionCollections(sessionId: string | null | undefined) {
+export type LiveSessionCollectionsOpts = {
+  /** When set, poll votes are filtered server-side to this poll. Omit for full tally (presenter/grid). */
+  activePollKey?: string | null
+  /** When set, submissions are filtered server-side to this question. Omit for full tally. */
+  activeQuestionKey?: string | null
+}
+
+export function useLiveSessionCollections(
+  sessionId: string | null | undefined,
+  opts?: LiveSessionCollectionsOpts,
+) {
   const db = getFirebaseDb()
+  const activePollKey = opts?.activePollKey ?? null
+  const activeQuestionKey = opts?.activeQuestionKey ?? null
   const refs = useMemo(() => {
     if (!db || !sessionId) return null
     return {
-      players: playersRef(db, sessionId),
-      pollVotes: pollVotesRef(db, sessionId),
-      questionStates: questionStatesRef(db, sessionId),
-      questionSubmissions: questionSubmissionsRef(db, sessionId),
-      teams: teamsRef(db, sessionId),
-      teamPrep: teamPrepRef(db, sessionId),
-      powerupSelections: powerupSelectionsRef(db, sessionId),
-      roundSummaries: roundSummariesRef(db, sessionId),
+      players: playersQuery(db, sessionId),
+      pollVotes: pollVotesQuery(db, sessionId, {
+        pollKey: activePollKey,
+      }),
+      questionStates: questionStatesQuery(db, sessionId),
+      questionSubmissions: questionSubmissionsQuery(db, sessionId, {
+        questionKey: activeQuestionKey,
+      }),
+      teams: teamsQuery(db, sessionId),
+      teamPrep: teamPrepQuery(db, sessionId),
+      powerupSelections: powerupSelectionsQuery(db, sessionId),
+      roundSummaries: roundSummariesQuery(db, sessionId),
     }
-  }, [db, sessionId])
+  }, [db, sessionId, activePollKey, activeQuestionKey])
 
   const players = useFirestoreCollection(refs?.players ?? null, (id, data) =>
     mapPlayerDoc(id, data as Record<string, unknown>),
@@ -85,6 +101,24 @@ export function useLiveSessionCollections(sessionId: string | null | undefined) 
   )
 
   return { players, pollVotes, questionStates, questionSubmissions, teams, teamPrep, powerupSelections, roundSummaries }
+}
+
+/**
+ * Lightweight pre-join subscription: only players (for username-taken check).
+ * Use on the code/name entry steps so we don't open the other 7 collection
+ * listeners twice (see app/join/page.tsx double-sub fix).
+ */
+export function useJoinSessionPlayers(
+  sessionId: string | null | undefined,
+) {
+  const db = getFirebaseDb()
+  const ref = useMemo(() => {
+    if (!db || !sessionId) return null
+    return playersQuery(db, sessionId)
+  }, [db, sessionId])
+  return useFirestoreCollection(ref, (id, data) =>
+    mapPlayerDoc(id, data as Record<string, unknown>),
+  )
 }
 
 export function useTeamPowerups(

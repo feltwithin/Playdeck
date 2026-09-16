@@ -53,14 +53,26 @@ function targetDimensions(width: number, height: number, maxEdge: number) {
   }
 }
 
-function canvasToBlob(
-  canvas: HTMLCanvasElement,
+async function canvasToBlob(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
   type: string,
   quality?: number,
 ): Promise<Blob | null> {
+  if (typeof OffscreenCanvas !== "undefined" && canvas instanceof OffscreenCanvas) {
+    try {
+      return await canvas.convertToBlob({ type, quality })
+    } catch {
+      return null
+    }
+  }
   return new Promise((resolve) => {
-    canvas.toBlob(resolve, type, quality)
+    ;(canvas as HTMLCanvasElement).toBlob(resolve, type, quality)
   })
+}
+
+/** Yield to the event loop so image encode steps don't block typing. */
+function yieldToUiThread(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
 async function loadRasterSource(blob: Blob): Promise<RasterSource | null> {
@@ -120,21 +132,41 @@ async function optimizeImageForSlide(
     const shouldOptimize = resized || blob.size > settings.targetBytes
     if (!shouldOptimize) return blob
 
-    const canvas = document.createElement("canvas")
-    canvas.width = width
-    canvas.height = height
-    const context = canvas.getContext("2d")
+    // Phase 3: prefer OffscreenCanvas (no DOM/layout cost, worker-ready path)
+    // and yield between encode steps so uploads don't jank the editor.
+    // A full Web Worker move is the follow-up; this keeps the same contract.
+    const canvas: HTMLCanvasElement | OffscreenCanvas =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(width, height)
+        : (() => {
+            const c = document.createElement("canvas")
+            c.width = width
+            c.height = height
+            return c
+          })()
+    const context =
+      canvas instanceof OffscreenCanvas
+        ? canvas.getContext("2d")
+        : canvas.getContext("2d")
     if (!context) return blob
 
-    context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = "high"
-    context.drawImage(raster.source, 0, 0, width, height)
+    // Both canvas flavors expose a 2d context with these members; the DOM
+    // lib types the OffscreenCanvas union loosely, so narrow via a local.
+    const ctx = context as unknown as CanvasRenderingContext2D
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(raster.source, 0, 0, width, height)
+    // Let paint/input run before the encode loop starts.
+    await yieldToUiThread()
 
     let smallestCandidate: Blob | null = null
     const targetBytes = Math.min(blob.size, settings.targetBytes)
 
     for (const quality of settings.qualitySteps) {
       const candidate = await canvasToBlob(canvas, "image/webp", quality)
+      // Yield between candidates: each WebP encode can take 50-200ms for
+      // large photos and would otherwise block keystrokes.
+      await yieldToUiThread()
       if (!candidate) continue
 
       if (!smallestCandidate || candidate.size < smallestCandidate.size) {

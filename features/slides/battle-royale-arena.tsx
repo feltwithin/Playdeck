@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion"
 
 import {
   getBattleLockedMap,
@@ -58,7 +58,7 @@ function TeamTotem({
   const isDown = team.hp <= 0
 
   return (
-    <motion.div
+    <m.div
       layout
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{
@@ -119,7 +119,7 @@ function TeamTotem({
         )}
       >
         {Array.from({ length: 20 }).map((_, i) => (
-          <motion.div
+          <m.div
             key={i}
             initial={false}
             animate={{
@@ -136,7 +136,7 @@ function TeamTotem({
                   : "text-muted-foreground",
               )}
             />
-          </motion.div>
+          </m.div>
         ))}
       </div>
 
@@ -147,7 +147,7 @@ function TeamTotem({
           </span>
         </div>
       )}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -180,8 +180,11 @@ export function BattleRoyaleArena({
     powerupLineForTeam(powerupSelections, t.teamId, teamsList)
 
   return (
-    <div className="absolute inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-background">
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5 md:px-8">
+    // Phase 3: LazyMotion splits framer-motion features out of the initial
+    // bundle; animations load with the battle arena, not the join page.
+    <LazyMotion features={domAnimation}>
+      <div className="absolute inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-background">
+        <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Swords className="h-8 w-8 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
@@ -220,7 +223,7 @@ export function BattleRoyaleArena({
 
         <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto p-4 md:p-6">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key="target_selection"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -246,7 +249,7 @@ export function BattleRoyaleArena({
               >
                 Initiate attack
               </Button>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
 
@@ -270,28 +273,29 @@ export function BattleRoyaleArena({
         </div>
       </div>
 
-      {/* Narrow viewports: stack team columns below prompt */}
-      <div className="flex max-h-[40vh] min-h-0 shrink-0 flex-col gap-3 overflow-y-auto border-t border-border px-4 py-4 md:hidden">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {teamsList.map((t) => {
-            const targetId = targets[t.teamId]
-            const targetTeam = targetId
-              ? teamsList.find((x) => x.teamId === targetId)
-              : null
-            const isRight = teamsList.indexOf(t) % 2 === 1
-            return (
-              <TeamTotem
-                key={t.teamId}
-                team={t}
-                isRight={isRight}
-                target={targetTeam ?? null}
-                powerupLine={totemPowerup(t)}
-                isLocked={!!lockedTeams[t.teamId]}
-              />
-            )
-          })}
+        {/* Narrow viewports: stack team columns below prompt */}
+        <div className="flex max-h-[40vh] min-h-0 shrink-0 flex-col gap-3 overflow-y-auto border-t border-border px-4 py-4 md:hidden">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {teamsList.map((t) => {
+              const targetId = targets[t.teamId]
+              const targetTeam = targetId
+                ? teamsList.find((x) => x.teamId === targetId)
+                : null
+              const isRight = teamsList.indexOf(t) % 2 === 1
+              return (
+                <TeamTotem
+                  key={t.teamId}
+                  team={t}
+                  isRight={isRight}
+                  target={targetTeam ?? null}
+                  powerupLine={totemPowerup(t)}
+                  isLocked={!!lockedTeams[t.teamId]}
+                />
+              )
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </LazyMotion>
   )
 }

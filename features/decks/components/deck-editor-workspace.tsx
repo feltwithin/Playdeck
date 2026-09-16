@@ -44,9 +44,11 @@ import {
 } from "@/features/decks/components/deck-syntax-help-panel"
 import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
+import { useDebouncedValue } from "@/features/decks/use-debounced-value"
 import { cn } from "@/design-system"
 
 const AUTOSAVE_MS = 600
+const PREVIEW_DEBOUNCE_MS = 150
 
 // Monaco pulls in a ~2MB client-only bundle; split it off the initial
 // chunk and skip SSR (it touches window on import).
@@ -217,20 +219,28 @@ export function DeckEditorWorkspace({
     () => parseMarkdownDocumentToSlides(markdown),
     [markdown],
   )
+  // Phase 3: debounce the expensive marked+sanitize pipeline so typing stays
+  // responsive; outline/preview/thumbnails lag ≤150ms by design. Cheap
+  // `parsed` above stays immediate for cursor/active-index math.
+  const debouncedMarkdown = useDebouncedValue(markdown, PREVIEW_DEBOUNCE_MS)
+  const debouncedParsed = useMemo(
+    () => parseMarkdownDocumentToSlides(debouncedMarkdown),
+    [debouncedMarkdown],
+  )
   const nonEmptyParsed = useMemo(
     () =>
-      parsed.filter(
+      debouncedParsed.filter(
         (s) => s.title.trim() !== "" || s.body.trim() !== "",
       ),
-    [parsed],
+    [debouncedParsed],
   )
   const revealModels = useMemo(
     () => deckSlidesToRevealModels(nonEmptyParsed),
     [nonEmptyParsed],
   )
   const outlineModels = useMemo(
-    () => deckSlidesToRevealModels(parsed),
-    [parsed],
+    () => deckSlidesToRevealModels(debouncedParsed),
+    [debouncedParsed],
   )
   const slidesContentKey = useMemo(
     () =>

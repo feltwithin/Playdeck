@@ -1,8 +1,14 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react"
 
-import Reveal from "reveal.js"
 import type { RevealApi } from "reveal.js"
 import { Button, buttonVariants, cn } from "@/design-system"
 import Link from "next/link"
@@ -11,14 +17,14 @@ import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package } from "lucide-
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import {
-  aggregatePollCounts,
-  aggregateQuestionCounts,
   countQuestionAnswers,
   findQuestionState,
   isPollClosed,
-  myPollVote,
   myQuestionAnswer,
   questionStatus,
+  useMyPollVote,
+  usePollTally,
+  useQuestionTally,
 } from "@/features/firestore/live-session-state"
 import {
   joinLiveSession,
@@ -103,6 +109,56 @@ export function LiveRevealFollower({
   const session = bundle.session
   const players = bundle.players
   const teams = bundle.teams
+
+  // Phase 3: memoize O(votes) tallies for the visible slide only.
+  const activePoll = slides[revealIndex]?.poll ?? null
+  const activePollKey = activePoll?.pollKey ?? ""
+  const activePollOptionCount = activePoll?.options.length ?? 0
+  const pollCounts = usePollTally(
+    bundle.pollVotes,
+    activePollKey,
+    activePollOptionCount,
+  )
+  const myVote = useMyPollVote(bundle.pollVotes, userId, activePollKey)
+
+  const activeQuestion = slides[revealIndex]?.question ?? null
+  const activeQuestionKeyForTally = activeQuestion?.questionKey ?? ""
+  const activeQuestionOptionCount = activeQuestion?.options.length ?? 0
+  const activeQuestionState: ReturnType<typeof questionStatus> =
+    activeQuestionKeyForTally
+      ? questionStatus(bundle.questionStates, activeQuestionKeyForTally)
+      : "idle"
+  const revealedQuestionCounts = useQuestionTally(
+    bundle.questionSubmissions,
+    activeQuestionKeyForTally,
+    activeQuestionOptionCount,
+  )
+  const questionCounts = useMemo(
+    () =>
+      activeQuestionState === "revealed"
+        ? revealedQuestionCounts
+        : Array.from({ length: activeQuestionOptionCount }, () => 0),
+    [activeQuestionState, revealedQuestionCounts, activeQuestionOptionCount],
+  )
+  const followerSubmissions = bundle.questionSubmissions
+  const questionAnsweredCount = useMemo(
+    () =>
+      activeQuestionKeyForTally
+        ? countQuestionAnswers(followerSubmissions, activeQuestionKeyForTally)
+        : 0,
+    [followerSubmissions, activeQuestionKeyForTally],
+  )
+  const myQuestionResponse = useMemo(
+    () =>
+      activeQuestionKeyForTally
+        ? myQuestionAnswer(
+            followerSubmissions,
+            userId,
+            activeQuestionKeyForTally,
+          )
+        : null,
+    [followerSubmissions, userId, activeQuestionKeyForTally],
+  )
 
   const [isKicked, setIsKicked] = useState(false)
   // True once we have observed our own player doc for this session+uid.
@@ -256,36 +312,39 @@ export function LiveRevealFollower({
       return
     }
 
+    // Phase 3: lazy-load Reveal so the join code entry + initial bundle
+    // stay lean; Reveal (~200KB) splits into its own chunk.
     const el = revealRef.current
-    const deck = new Reveal(el, {
-      embedded: true,
-      hash: false,
-      controls: false,
-      progress: true,
-      slideNumber: false,
-      transition: "slide",
-      backgroundTransition: "fade",
-      width: 960,
-      height: 700,
-      margin: 0.04,
-      keyboard: false,
-      touch: false,
-      overview: false,
-    })
-
     let cancelled = false
+    let deck: RevealApi | null = null
     const onRevealSlideChanged = () => {
-      const h = deck.getIndices?.().h
+      const h = deck?.getIndices?.().h
       if (typeof h === "number" && !Number.isNaN(h)) {
         setRevealIndex(h)
       }
     }
-    deck
-      .initialize()
-      .then(() => {
-        if (cancelled) {
-          return
-        }
+
+    void (async () => {
+      try {
+        const { default: Reveal } = await import("reveal.js")
+        if (cancelled || !revealRef.current) return
+        deck = new Reveal(el, {
+          embedded: true,
+          hash: false,
+          controls: false,
+          progress: true,
+          slideNumber: false,
+          transition: "slide",
+          backgroundTransition: "fade",
+          width: 960,
+          height: 700,
+          margin: 0.04,
+          keyboard: false,
+          touch: false,
+          overview: false,
+        })
+        await deck.initialize()
+        if (cancelled || !deck) return
         const h = Math.min(
           Math.max(0, activeSlideIndexRef.current),
           Math.max(0, numSlides - 1),
@@ -310,20 +369,25 @@ export function LiveRevealFollower({
         el.addEventListener("slidechanged", onRevealSlideChanged)
         requestAnimationFrame(() => {
           if (cancelled) return
-          deck.layout()
+          deck?.layout()
         })
-      })
-      .catch((err: unknown) => {
+      } catch (err: unknown) {
+        if (cancelled) return
         console.error("Reveal.initialize() failed", err)
         setLoadError("Could not load the live session.")
-      })
+      }
+    })()
 
     return () => {
       cancelled = true
       resizeObserverRef.current?.disconnect()
       resizeObserverRef.current = null
       el.removeEventListener("slidechanged", onRevealSlideChanged)
-      deck.destroy()
+      try {
+        deck?.destroy()
+      } catch {
+        // Best-effort teardown during unmount.
+      }
       deckApiRef.current = null
     }
   }, [numSlides, sessionId])
@@ -636,16 +700,8 @@ export function LiveRevealFollower({
                     layout="overlay"
                     block={slides[revealIndex].poll!}
                     variant="audience"
-                    counts={aggregatePollCounts(
-                      bundle.pollVotes,
-                      slides[revealIndex].poll!.pollKey,
-                      slides[revealIndex].poll!.options.length,
-                    )}
-                    myVote={myPollVote(
-                      bundle.pollVotes,
-                      userId,
-                      slides[revealIndex].poll!.pollKey,
-                    )}
+                    counts={pollCounts}
+                    myVote={myVote}
                     pollClosed={isPollClosed(
                       session?.closedPollKeys,
                       slides[revealIndex].poll!.pollKey,
@@ -703,13 +759,26 @@ export function LiveRevealFollower({
                   {(() => {
                     const question = slides[revealIndex].question!
                     const state = questionStatus(bundle.questionStates, question.questionKey)
-                    const counts = state === "revealed"
-                      ? aggregateQuestionCounts(
-                          bundle.questionSubmissions,
-                          question.questionKey,
-                          question.options.length,
-                        )
-                      : Array.from({ length: question.options.length }, () => 0)
+                    // Memoized for the visible slide (same key as activeQuestion in this render).
+                    const counts =
+                      question.questionKey === activeQuestion?.questionKey
+                        ? questionCounts
+                        : Array.from({ length: question.options.length }, () => 0)
+                    const answered =
+                      question.questionKey === activeQuestion?.questionKey
+                        ? questionAnsweredCount
+                        : countQuestionAnswers(
+                            bundle.questionSubmissions,
+                            question.questionKey,
+                          )
+                    const mine =
+                      question.questionKey === activeQuestion?.questionKey
+                        ? myQuestionResponse
+                        : myQuestionAnswer(
+                            bundle.questionSubmissions,
+                            userId,
+                            question.questionKey,
+                          )
 
                     if (gamePhase === "battle_royale") {
                       const phase = battlePhase
@@ -771,15 +840,8 @@ export function LiveRevealFollower({
                           state={state}
                           resultsVisible={state === "revealed"}
                           counts={counts}
-                          answeredCount={countQuestionAnswers(
-                            bundle.questionSubmissions,
-                            question.questionKey,
-                          )}
-                          myAnswer={myQuestionAnswer(
-                            bundle.questionSubmissions,
-                            userId,
-                            question.questionKey,
-                          )}
+                          answeredCount={answered}
+                          myAnswer={mine}
                           audienceAccountId={userId}
                           audienceHideCanonicalOptionIndex={getQuarterStrikeHiddenCanonicalIndex(
                             bundle.powerupSelections,
@@ -844,8 +906,8 @@ export function LiveRevealFollower({
                         state={state}
                         resultsVisible={state === "revealed"}
                         counts={counts}
-                        answeredCount={countQuestionAnswers(bundle.questionSubmissions, question.questionKey)}
-                        myAnswer={myQuestionAnswer(bundle.questionSubmissions, userId, question.questionKey)}
+                        answeredCount={answered}
+                        myAnswer={mine}
                         audienceAccountId={userId}
                         submitError={questionError}
                         submitPending={questionPending}

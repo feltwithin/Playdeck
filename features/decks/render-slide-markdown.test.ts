@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import {
+  clearSlideMarkdownCache,
+  slideMarkdownToSafeHtml,
+} from "@/features/decks/render-slide-markdown"
 
 describe("slideMarkdownToSafeHtml — jazz: images", () => {
   it("returns empty string for blank markdown", () => {
@@ -16,6 +19,7 @@ describe("slideMarkdownToSafeHtml — jazz: images", () => {
     )
     expect(html).toContain('loading="lazy"')
     expect(html).toContain('decoding="async"')
+    expect(html).toContain('fetchpriority="low"')
     expect(html).not.toContain('src="jazz:')
     // Should have placeholder src to prevent broken image icon
     expect(html).toContain("src=")
@@ -27,6 +31,8 @@ describe("slideMarkdownToSafeHtml — jazz: images", () => {
     expect(html).toContain('class="slide-markdown-image"')
     expect(html).toContain('loading="lazy"')
     expect(html).toContain('decoding="async"')
+    expect(html).toContain('fetchpriority="low"')
+    expect(html).toContain('sizes="(max-width: 768px) 100vw, 960px"')
     expect(html).not.toContain("data-jazz-id")
   })
 
@@ -161,5 +167,16 @@ describe("slideMarkdownToSafeHtml — KaTeX math", () => {
     const html = slideMarkdownToSafeHtml("**Bold** and $x^2$")
     expect(html).toContain("<strong>Bold</strong>")
     expect(html).toContain('class="katex"')
+  })
+})
+
+describe("slideMarkdownToSafeHtml — cache", () => {
+  it("returns identical output on repeated calls (LRU hit)", () => {
+    clearSlideMarkdownCache()
+    const md = "# Cached\n\nHello **world**"
+    const first = slideMarkdownToSafeHtml(md)
+    const second = slideMarkdownToSafeHtml(md)
+    expect(second).toBe(first)
+    expect(second).toContain("Cached")
   })
 })

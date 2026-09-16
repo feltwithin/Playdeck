@@ -31,6 +31,7 @@ import {
 } from "@/features/firestore/join-session-storage"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
 import {
+  useJoinSessionPlayers,
   useLiveSession,
   useLiveSessionCollections,
 } from "@/features/firestore/use-live-session"
@@ -227,7 +228,10 @@ export default function JoinPage() {
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [storageReady, setStorageReady] = useState(false)
 
-  const { players } = useLiveSessionCollections(resolvedSessionId)
+  // Pre-join step only needs players for the username-taken check.
+  // The full 8-collection bundle mounts in JoinLiveSessionView after join,
+  // so we subscribe to players-only here to avoid double listeners.
+  const players = useJoinSessionPlayers(step === 2 && !sessionId ? resolvedSessionId : null)
 
   const uid = user?.uid ?? ""
   const accountReady = !!user

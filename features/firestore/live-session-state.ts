@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+
 import type {
   PlayerDoc,
   PollVoteDoc,
@@ -189,6 +191,46 @@ export function aggregateQuestionCounts(
       counts[s.optionIndex]++
   }
   return counts
+}
+
+// ---------------------------------------------------------------------------
+// Memoized tally hooks (Phase 3: avoid O(votes) recompute on every render)
+// ---------------------------------------------------------------------------
+
+/** Memoized poll tally; stable ref while votes/key/count are unchanged. */
+export function usePollTally(
+  votes: Pick<PollVoteDoc, "pollKey" | "optionIndex">[] | undefined | null,
+  pollKey: string,
+  optionCount: number,
+): number[] {
+  return useMemo(
+    () => aggregatePollCounts(votes, pollKey, optionCount),
+    [votes, pollKey, optionCount],
+  )
+}
+
+/** Memoized question tally for revealed results. */
+export function useQuestionTally(
+  subs:
+    | Pick<QuestionSubmissionDoc, "questionKey" | "optionIndex">[]
+    | undefined
+    | null,
+  questionKey: string,
+  optionCount: number,
+): number[] {
+  return useMemo(
+    () => aggregateQuestionCounts(subs, questionKey, optionCount),
+    [subs, questionKey, optionCount],
+  )
+}
+
+/** Memoized lookup of the current user's vote for a poll. */
+export function useMyPollVote(
+  votes: Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
+  uid: string,
+  pollKey: string,
+): number | null {
+  return useMemo(() => myPollVote(votes, uid, pollKey), [votes, uid, pollKey])
 }
 
 // ---------------------------------------------------------------------------
