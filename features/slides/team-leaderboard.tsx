@@ -3,14 +3,14 @@
 import { useState } from "react"
 
 import { cn } from "@/design-system"
-import { computeTeamPointsLeaderboard } from "@/features/firestore/live-session-state"
+import { useTeamPointsLeaderboard } from "@/features/firestore/live-session-state"
 import type { PlayerDoc, TeamDoc } from "@/features/firestore/types"
-import { ChevronDown, Trophy } from "lucide-react"
+import { ChevronDown, Heart, Trophy } from "lucide-react"
 
 export type TeamLeaderboardProps = {
-  teams: TeamDoc[]
+  teams: TeamDoc[] | undefined | null
   /** Full players list; points are summed per team (sum of member playPoints). */
-  players: Pick<PlayerDoc, "uid" | "teamId" | "playPoints">[]
+  players: Pick<PlayerDoc, "uid" | "teamId" | "playPoints">[] | undefined | null
   variant?: "presenter" | "audience"
   /** When true, renders a toggle to collapse/expand (audience default). */
   collapsible?: boolean
@@ -36,7 +36,7 @@ export function TeamLeaderboard({
   className,
 }: TeamLeaderboardProps) {
   const [open, setOpen] = useState(defaultOpen)
-  const rows = computeTeamPointsLeaderboard(teams, players)
+  const rows = useTeamPointsLeaderboard(teams, players)
   const isAudience = variant === "audience"
 
   const body = (
@@ -56,6 +56,7 @@ export function TeamLeaderboard({
                 key={team.teamId}
                 data-team-row={team.teamId}
                 data-team-rank={rank}
+                aria-label={`Rank ${rank}: ${team.name}, ${points} points, ${hp} HP`}
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm",
                   highlighted
@@ -64,17 +65,17 @@ export function TeamLeaderboard({
                 )}
               >
                 <span
+                  aria-hidden
                   className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-muted-foreground"
-                  aria-label={`Rank ${rank}`}
                 >
                   {rank}
                 </span>
                 <span
                   aria-hidden
-                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/20"
-                  style={{
-                    backgroundColor: teamDotColor(team.color),
-                  }}
+                  className={cn(
+                    "h-2.5 w-2.5 shrink-0 rounded-full border border-black/20 bg-neutral-400",
+                    team.color,
+                  )}
                   data-team-color-dot={team.teamId}
                 />
                 <span className="min-w-0 flex-1 truncate font-semibold">
@@ -86,8 +87,12 @@ export function TeamLeaderboard({
                 <span className="shrink-0 text-xs font-bold tabular-nums text-amber-600 dark:text-amber-400">
                   {points} pts
                 </span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  ❤️ {hp}
+                <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
+                  <Heart
+                    className="h-3.5 w-3.5 fill-red-500/50 text-red-500"
+                    aria-hidden
+                  />
+                  {hp}
                 </span>
               </li>
             )
@@ -139,16 +144,4 @@ export function TeamLeaderboard({
       )}
     </section>
   )
-}
-
-/** Map stored tailwind-ish color classes to a dot hex fallback. */
-function teamDotColor(color: string | undefined): string {
-  if (!color) return "#a3a3a3"
-  if (color.includes("red")) return "#ef4444"
-  if (color.includes("blue")) return "#3b82f6"
-  if (color.includes("green") || color.includes("emerald")) return "#22c55e"
-  if (color.includes("amber") || color.includes("yellow")) return "#f59e0b"
-  if (color.includes("purple")) return "#a855f7"
-  if (color.includes("pink")) return "#ec4899"
-  return "#a3a3a3"
 }

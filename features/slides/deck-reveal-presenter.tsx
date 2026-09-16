@@ -9,6 +9,7 @@ import type { LiveBundle } from "@/features/firestore/live-bundle"
 import { latestRoundEntries } from "@/features/firestore/live-bundle"
 import {
   countQuestionAnswers,
+  DEFAULT_TEAM_HP,
   findQuestionState,
   isPollClosed,
   questionStatus,
@@ -37,6 +38,10 @@ import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
+import {
+  PresenterHeaderCountdown,
+  usePresenterOpenQuestion,
+} from "@/features/slides/presenter-question-hud"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
 import {
@@ -523,21 +528,6 @@ function PollHeaderControls({
   )
 }
 
-function PresenterHeaderCountdown({ deadlineMs }: { deadlineMs: number }) {
-  const secondsLeft = useQuestionCountdown(deadlineMs)
-  return (
-    <span
-      role="timer"
-      aria-live="polite"
-      aria-label={secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"}
-      className="inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
-    >
-      <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
-      {secondsLeft != null ? `${secondsLeft}s` : "Open"}
-    </span>
-  )
-}
-
 export function DeckRevealPresenter({
   deckTitle,
   slides,
@@ -886,35 +876,17 @@ export function DeckRevealPresenter({
   // A1: unified presenter HUD — always derive the open question key,
   // deadline, and answered count from live state so the header shows them
   // even when viewing a different slide than the open question.
-  const headerOpenQuestionKey = useMemo(() => {
-    const states = liveBundle?.questionStates
-    if (!states) return null
-    if (activeQuestionForHeader) {
-      const s = findQuestionState(states, activeQuestionForHeader.questionKey)
-      if (s?.status === "open") return s.questionKey
-    }
-    for (const s of states) {
-      if (s.status === "open") return s.questionKey
-    }
-    if (activeQuestionForHeader && headerQuestionState === "revealed") {
-      return activeQuestionForHeader.questionKey
-    }
-    return null
-  }, [liveBundle?.questionStates, activeQuestionForHeader, headerQuestionState])
-  const headerOpenDeadlineMs = headerOpenQuestionKey
-    ? findQuestionState(liveBundle?.questionStates, headerOpenQuestionKey)?.deadlineMs ?? null
-    : null
-  const headerOpenState = headerOpenQuestionKey
-    ? questionStatus(liveBundle?.questionStates, headerOpenQuestionKey)
-    : null
-  const headerOpenAnsweredCount = useMemo(() => {
-    if (!headerOpenQuestionKey) return null
-    // Presenter sees full submissions; revealed aggregates match this count.
-    return countQuestionAnswers(
-      liveBundle?.questionSubmissions,
-      headerOpenQuestionKey,
-    )
-  }, [liveBundle?.questionSubmissions, headerOpenQuestionKey])
+  const {
+    headerOpenQuestionKey,
+    headerOpenDeadlineMs,
+    headerOpenState,
+    headerOpenAnsweredCount,
+  } = usePresenterOpenQuestion({
+    questionStates: liveBundle?.questionStates,
+    questionSubmissions: liveBundle?.questionSubmissions,
+    activeQuestionKey: activeQuestionForHeader?.questionKey ?? null,
+    activeQuestionState: headerQuestionState,
+  })
   const lobbyPlayers = live?.liveSession?.players ?? []
   const lobbyFormationState =
     live?.liveSession?.session?.teamFormationState ?? "idle"
@@ -1668,7 +1640,7 @@ export function DeckRevealPresenter({
                                              <h3 className="text-2xl font-bold">{t.name}</h3>
                                              <div className="flex items-center gap-2">
                                                 <div className="flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-bold text-red-500">
-                                                   ❤️ {t.hp ?? 10}
+                                                    ❤️ {t.hp ?? DEFAULT_TEAM_HP}
                                                 </div>
                                                  <div className="flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-500">
                                                    <Star className="h-4 w-4 fill-amber-500" />
@@ -1950,7 +1922,7 @@ export function DeckRevealPresenter({
             ) : null}
 
             {showPointsBoard && live?.isActive && live.liveSession ? (
-              <div className="absolute top-4 right-4 z-40 w-72 max-w-[calc(100%-2rem)]">
+              <div className="absolute top-4 right-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] md:block">
                 <TeamLeaderboard
                   teams={live.liveSession.teams}
                   players={live.liveSession.players}

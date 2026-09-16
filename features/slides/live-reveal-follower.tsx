@@ -17,11 +17,11 @@ import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package, Heart, Trophy 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import {
+  DEFAULT_TEAM_HP,
   findQuestionState,
   isPollClosed,
   myQuestionAnswer,
   questionStatus,
-  computeRevealSummary,
   useMyPollVote,
   usePollTally,
 } from "@/features/firestore/live-session-state"
@@ -49,6 +49,8 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
+import { AudienceRevealSummary } from "@/features/slides/audience-reveal-summary"
+import { SCORING_COPY } from "@/features/slides/scoring-copy"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { getQuarterStrikeHiddenCanonicalIndex } from "@/features/slides/battle-powerup-helpers"
 import { BattleRoyaleAudience } from "@/features/slides/battle-royale-audience"
@@ -72,53 +74,6 @@ export type LiveRevealFollowerProps = {
   slides: RevealSlideModel[]
   activeSlideIndex: number
   bundle: LiveBundle
-}
-
-function AudienceRevealSummary({
-  counts,
-  answeredCount,
-  correctOptionIndex,
-  myAnswer,
-  teamName,
-}: {
-  counts: number[]
-  answeredCount: number
-  correctOptionIndex: number | null | undefined
-  myAnswer: number | null
-  teamName?: string | null
-}) {
-  const { correctPct, correctCount, myPct } = computeRevealSummary({
-    counts,
-    answeredCount,
-    correctOptionIndex,
-    myAnswer,
-  })
-  const fmt = (v: number) =>
-    v <= 0 ? "0%" : `${v.toFixed(1)}%`
-  return (
-    <div
-      data-reveal-summary
-      role="status"
-      aria-live="polite"
-      className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-center text-sm"
-    >
-      <span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-300">
-        {fmt(correctPct)} correct ({correctCount}/{answeredCount})
-      </span>
-      {myPct != null ? (
-        <span className="text-muted-foreground tabular-nums">
-          Your pick: {fmt(myPct)}
-        </span>
-      ) : (
-        <span className="text-muted-foreground">You didn&apos;t answer</span>
-      )}
-      {teamName ? (
-        <span className="text-muted-foreground">
-          Team: <span className="font-medium text-foreground">{teamName}</span>
-        </span>
-      ) : null}
-    </div>
-  )
 }
 
 export function LiveRevealFollower({
@@ -290,7 +245,7 @@ export function LiveRevealFollower({
       correctIndex != null && myQuestionResponse === correctIndex
     if (isCorrect) {
       toast.success("Correct!", {
-        description: "+30 total if correct (10+20 bonus)",
+        description: SCORING_COPY.QUESTION_CORRECT_BONUS,
         id: `question-result-${activeQuestionKeyForTally}`,
       })
     } else {
@@ -615,7 +570,7 @@ export function LiveRevealFollower({
            {myPlayerRecord?.teamId ? (
              <div className="flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-500">
                <Heart className="h-3.5 w-3.5 fill-red-500/50" />
-               <span className="tabular-nums block pt-px">{myTeam?.hp ?? 10} HP</span>
+               <span className="tabular-nums block pt-px">{myTeam?.hp ?? DEFAULT_TEAM_HP} HP</span>
              </div>
            ) : null}
           <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
@@ -701,7 +656,7 @@ export function LiveRevealFollower({
                   return (
                       <div className="absolute top-4 left-4 z-40 flex flex-col gap-2 pointer-events-none">
                          <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/80 px-3 py-1.5 shadow-sm backdrop-blur-md">
-                            <span className="text-red-500 font-bold flex items-center gap-1.5"><Heart className="h-4 w-4 fill-red-500 text-red-500" /> {myTeam?.hp ?? 10} HP</span>
+                            <span className="text-red-500 font-bold flex items-center gap-1.5"><Heart className="h-4 w-4 fill-red-500 text-red-500" /> {myTeam?.hp ?? DEFAULT_TEAM_HP} HP</span>
                             <div className="w-px h-3 bg-border" />
                             <span className="flex items-center gap-1 text-sm font-semibold opacity-80">{myTeam?.name}</span>
                             <div className="w-px h-3 bg-border" />
@@ -746,7 +701,7 @@ export function LiveRevealFollower({
             })()}
 
             {teams.length > 0 ? (
-              <div className="absolute right-4 bottom-4 z-40 flex w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2">
+              <div className="absolute right-4 bottom-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2 md:flex">
                 {showLeaderboard ? (
                   <TeamLeaderboard
                     teams={teams}
@@ -899,7 +854,7 @@ export function LiveRevealFollower({
                           setVoteError(r.error)
                         } else {
                           toast.success("Vote received", {
-                            description: "+10 participation",
+                            description: SCORING_COPY.POLL_VOTE_RECEIVED,
                             id: `poll-${pollKey}`,
                           })
                         }
@@ -1057,7 +1012,7 @@ export function LiveRevealFollower({
                                 })
                               } else {
                                 toast.success("Answer received", {
-                                  description: "+10 participation · +30 total if correct (10+20 bonus)",
+                                  description: SCORING_COPY.QUESTION_ANSWER_RECEIVED,
                                   id: `question-${question.questionKey}`,
                                 })
                               }
@@ -1129,7 +1084,7 @@ export function LiveRevealFollower({
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
                             } else {
                               toast.success("Answer received", {
-                                description: "+10 participation · +30 total if correct (10+20 bonus)",
+                                description: SCORING_COPY.QUESTION_ANSWER_RECEIVED,
                                 id: `question-${question.questionKey}`,
                               })
                             }

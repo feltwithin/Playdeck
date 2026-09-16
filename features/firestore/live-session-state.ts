@@ -361,6 +361,9 @@ export function clampSlideIndex(index: number, slideCount: number): number {
 // Team points leaderboard (Task A2: sum(member playPoints), HP tiebreak)
 // ---------------------------------------------------------------------------
 
+/** Canonical starting/current HP fallback for teams missing an hp value. */
+export const DEFAULT_TEAM_HP = 10
+
 export type TeamPointsRow = {
   team: Pick<TeamDoc, "teamId" | "name" | "color" | "hp" | "status"> & Partial<TeamDoc>
   points: number
@@ -392,7 +395,7 @@ export function computeTeamPointsLeaderboard(
   const rows: TeamPointsRow[] = teams.map((team) => ({
     team,
     points: pointsByTeam.get(team.teamId) ?? 0,
-    hp: team.hp ?? 0,
+    hp: team.hp ?? DEFAULT_TEAM_HP,
     memberCount: membersByTeam.get(team.teamId) ?? 0,
   }))
   rows.sort((a, b) => {
