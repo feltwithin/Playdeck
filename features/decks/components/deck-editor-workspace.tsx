@@ -37,6 +37,8 @@ import {
   slidesToMarkdownDocument,
 } from "@/features/decks/slide-markdown-document"
 import type { DeckEditorApi } from "@/features/decks/components/deck-markdown-editor"
+import { McqBuilderDialog } from "@/features/decks/components/mcq-builder-dialog"
+import { insertSlideChunkAtOffset } from "@/features/decks/build-mcq-markdown"
 import { DeckSlideOutlinePanel } from "@/features/decks/components/deck-slide-outline-panel"
 import {
   DeckSyntaxHelpPanel,
@@ -102,6 +104,7 @@ export function DeckEditorWorkspace({
 
   // iA layout state: thumbnails-first, preview on demand
   const [mode, setMode] = useState<"write" | "preview">("write")
+  const [mcqBuilderOpen, setMcqBuilderOpen] = useState(false)
   const [activeSlide, setActiveSlide] = useState(0)
   const [jumpTo, setJumpTo] = useState<{ index: number; nonce: number } | null>(
     null,
@@ -386,6 +389,23 @@ export function DeckEditorWorkspace({
     editorApiRef.current = api
   }, [])
 
+  const handleOpenMcqBuilder = useCallback(() => {
+    setMcqBuilderOpen(true)
+  }, [])
+
+  const handleMcqInsert = useCallback(
+    (chunk: string) => {
+      const api = editorApiRef.current
+      setMode("write")
+      if (api) {
+        api.insertSlideChunkAtCursor(chunk)
+        return
+      }
+      setMarkdown((m) => insertSlideChunkAtOffset(m, m.length, chunk))
+    },
+    [],
+  )
+
   const handleSyntaxAction = useCallback(
     (insert: SyntaxInsert) => {
       const api = editorApiRef.current
@@ -529,9 +549,15 @@ export function DeckEditorWorkspace({
         {/* Right: iA-style syntax help with PlayDeck inserts */}
         <DeckSyntaxHelpPanel
           onAction={handleSyntaxAction}
+          onOpenMcqBuilder={handleOpenMcqBuilder}
           className="hidden w-62 shrink-0 border-l border-black/[0.07] lg:flex"
         />
       </div>
+      <McqBuilderDialog
+        open={mcqBuilderOpen}
+        onOpenChange={setMcqBuilderOpen}
+        onInsert={handleMcqInsert}
+      />
     </div>
   )
 }

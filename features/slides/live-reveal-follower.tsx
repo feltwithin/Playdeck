@@ -10,7 +10,7 @@ import {
 } from "react"
 
 import type { RevealApi } from "reveal.js"
-import { Button, buttonVariants, cn } from "@/design-system"
+import { Button, buttonVariants, cn, toast } from "@/design-system"
 import Link from "next/link"
 import { Star, CheckCircle2, Users, LogOut, ShoppingBag, Package } from "lucide-react"
 
@@ -167,12 +167,16 @@ export function LiveRevealFollower({
   const seenPresentRef = useRef(false)
   const joinInFlightRef = useRef(false)
   const kickedRef = useRef(false)
+  // Tracks which revealed questions already fired a correct/incorrect toast,
+  // so re-renders and bundle refetches never spam the student.
+  const revealedToastedRef = useRef<Set<string>>(new Set())
 
   // Fresh identity (session or user) gets a fresh join/kick lifecycle.
   useEffect(() => {
     seenPresentRef.current = false
     joinInFlightRef.current = false
     kickedRef.current = false
+    revealedToastedRef.current.clear()
     queueMicrotask(() => {
       setIsKicked(false)
     })
@@ -218,6 +222,42 @@ export function LiveRevealFollower({
       joinInFlightRef.current = false
     })
   }, [bundle.loading, players, sessionId, uid, displayName])
+
+  // Student feedback: when the visible question is revealed, toast whether
+  // their locked-in answer was correct or incorrect. Skips when they did not
+  // answer; fires once per questionKey per session identity.
+  useEffect(() => {
+    if (!activeQuestionKeyForTally) return
+    if (activeQuestionState !== "revealed") return
+    if (myQuestionResponse == null) return
+    if (revealedToastedRef.current.has(activeQuestionKeyForTally)) return
+    revealedToastedRef.current.add(activeQuestionKeyForTally)
+    const correctIndex = activeQuestion?.correctOptionIndex
+    const isCorrect =
+      correctIndex != null && myQuestionResponse === correctIndex
+    if (isCorrect) {
+      toast.success("Correct!", {
+        description: "+20 PlayPoints",
+        id: `question-result-${activeQuestionKeyForTally}`,
+      })
+    } else {
+      const correctText =
+        correctIndex != null
+          ? activeQuestion?.options[correctIndex]?.text
+          : undefined
+      toast.error("Incorrect", {
+        description: correctText
+          ? `Correct answer: ${correctText}`
+          : undefined,
+        id: `question-result-${activeQuestionKeyForTally}`,
+      })
+    }
+  }, [
+    activeQuestion,
+    activeQuestionKeyForTally,
+    activeQuestionState,
+    myQuestionResponse,
+  ])
 
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null
   const playPoints = myPlayerRecord?.playPoints ?? 0
@@ -740,13 +780,21 @@ export function LiveRevealFollower({
                           )
                           return
                         }
+                        const pollKey = slides[revealIndex].poll!.pollKey
                         const r = await upsertPollVote(db, sessionId, uid, {
-                          pollKey: slides[revealIndex].poll!.pollKey,
+                          pollKey,
                           optionIndex,
                           optionCount:
                             slides[revealIndex].poll!.options.length,
                         })
-                        if (!r.ok) setVoteError(r.error)
+                        if (!r.ok) {
+                          setVoteError(r.error)
+                        } else {
+                          toast.success("Vote received", {
+                            description: "+10 PlayPoints",
+                            id: `poll-${pollKey}`,
+                          })
+                        }
                       })
                     }}
                   />
@@ -760,8 +808,9 @@ export function LiveRevealFollower({
                 role="presentation"
               >
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
-                  {(() => {
-                    const question = slides[revealIndex].question!
+                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
+                    {(() => {
+                      const question = slides[revealIndex].question!
                     const state = questionStatus(bundle.questionStates, question.questionKey)
                     // Memoized for the visible slide (same key as activeQuestion in this render).
                     const counts =
@@ -880,6 +929,11 @@ export function LiveRevealFollower({
                                   questionKey: question.questionKey,
                                   message: result.error,
                                 })
+                              } else {
+                                toast.success("Answer received", {
+                                  description: "+10 PlayPoints",
+                                  id: `question-${question.questionKey}`,
+                                })
                               }
                             })
                           }}
@@ -931,12 +985,18 @@ export function LiveRevealFollower({
                             })
                             if (!result.ok) {
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
+                            } else {
+                              toast.success("Answer received", {
+                                description: "+10 PlayPoints",
+                                id: `question-${question.questionKey}`,
+                              })
                             }
                           })
                         }}
                       />
                     )
                   })()}
+                  </div>
                 </div>
               </div>
             ) : null}

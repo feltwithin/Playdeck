@@ -278,6 +278,7 @@ export function PollSlideCard({
   )
   const canVote = variant === "audience"
   const showPollRadios = canVote && myVote == null && !pollClosed
+  const showPollLocked = canVote && myVote != null && !pollClosed
   const showVoteButton = showPollRadios && selected != null
   const overlay = layout === "overlay"
   const maxCount = counts.length > 0 ? Math.max(...counts) : 0
@@ -287,55 +288,22 @@ export function PollSlideCard({
 
   void onClosePoll
 
-  // Keep full-screen takeovers for voted / missed; voting itself uses the
+  // Keep full-screen takeover for missed; voting + locked + results use the
   // single compact centered card below.
   if (overlay && variant === "audience") {
-    const showAudienceSubmitted = myVote != null
     const showMissed = myVote == null && pollClosed
-    if (showAudienceSubmitted || showMissed) {
-      const myOption = myVote != null ? block.options[myVote] : null
+    if (showMissed) {
       return (
         <article className="flex h-full min-h-0 w-full flex-col">
-          {showAudienceSubmitted ? (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-              <p className="text-2xl font-bold text-foreground">
-                Got your vote!
-              </p>
-              <div className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
-                +10 PlayPoints
-              </div>
-              <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
-                {pollClosed
-                  ? "The poll has ended. Check out the results on the main screen!"
-                  : "Hang tight! We'll show the results as soon as everyone finishes."}
-              </p>
-              {myOption ? (
-                <div className="w-full max-w-md rounded-none border border-border/80 bg-card/80 px-5 py-4 text-left">
-                  <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                    Your choice
-                  </p>
-                  <div className="text-lg leading-relaxed font-medium text-foreground">
-                    <InlineMd
-                      markdown={myOption}
-                      className="[&_p]:mb-0 [&_p]:inline"
-                    />
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {showMissed ? (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-              <p className="text-2xl font-bold text-foreground">
-                Time&apos;s up!
-              </p>
-              <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
-                You missed this poll, but you can still check out the results on
-                the main screen!
-              </p>
-            </div>
-          ) : null}
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+            <p className="text-2xl font-bold text-foreground">
+              Time&apos;s up!
+            </p>
+            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
+              You missed this poll, but you can still check out the results on
+              the main screen!
+            </p>
+          </div>
 
           {voteError ? (
             <p
@@ -480,6 +448,70 @@ export function PollSlideCard({
               })}
             </ul>
           </fieldset>
+        ) : showPollLocked ? (
+          <ul
+            aria-label="Your vote is locked in"
+            className={cn(
+              "w-full space-y-3 text-left",
+              overlay ? "mb-8" : "mb-4"
+            )}
+          >
+            {block.options.map((opt, i) => {
+              const isMyPick = myVote === i
+              return (
+                <li key={i}>
+                  <div
+                    aria-current={isMyPick ? "true" : undefined}
+                    aria-label={`Option ${i + 1}${isMyPick ? " — your choice" : ""}`}
+                    data-poll-locked-option={isMyPick ? "active" : "inactive"}
+                    className={cn(
+                      "overflow-hidden border text-left",
+                      overlay
+                        ? "rounded-md"
+                        : "rounded-lg border-border/70",
+                      isMyPick
+                        ? "border-primary bg-muted/20 ring-2 ring-primary/35"
+                        : "border-border/90 bg-card opacity-80"
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        overlay ? "px-4 py-4" : "px-3 py-2.5"
+                      )}
+                    >
+                      <div className="flex gap-3">
+                        <span
+                          className={cn(
+                            "shrink-0 text-center tabular-nums",
+                            overlay
+                              ? "mt-1 w-4 text-xs font-medium"
+                              : "w-5 font-medium",
+                            isMyPick
+                              ? "text-foreground"
+                              : "text-muted-foreground"
+                          )}
+                        >
+                          {i + 1}
+                        </span>
+                        <div
+                          className={cn(
+                            "min-w-0 flex-1 leading-snug",
+                            overlay ? "text-base" : "text-sm",
+                            isMyPick && "font-medium"
+                          )}
+                        >
+                          <InlineMd
+                            markdown={opt}
+                            className="[&_p]:mb-0 [&_p]:inline"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         ) : (
           <ul
             aria-label="Poll results"

@@ -119,6 +119,97 @@ describe("parseQuestionSlideBody", () => {
     })
   })
 
+  it("parses multi-line answers with the marker on a continuation line", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? What is the coefficient matrix?
+
+$$
+\\begin{cases}
+- x + y = 2 \\\\
+x - y = -2
+\\end{cases}
+$$
+
+1. $\\left\\lbrack
+\\matrix {
+-1 & 1 \\\\
+1 & -1
+}
+\\right\\rbrack$ {correct}
+2. $\\left\\lbrack
+\\matrix {
+1 & 0 \\\\
+0 & -1
+}
+\\right\\rbrack$
+3. $\\left\\lbrack
+\\matrix {
+-1 & 0 \\\\
+0 & -1
+}
+\\right\\rbrack$
+4. $\\left\\lbrack
+\\matrix {
+-1 & -2 \\\\
+1 & 2
+}
+\\right\\rbrack$
+5. $\\left\\lbrack
+\\matrix {
+-1 & 0 & 2 \\\\
+0 & 1 & -2
+}
+\\right\\rbrack$
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.options).toHaveLength(5)
+    expect(result.block.correctOptionIndex).toBe(0)
+    expect(result.block.options[0]?.text).toContain("\\matrix {")
+    expect(result.block.options[0]?.isCorrect).toBe(true)
+  })
+
+  it("allows blank lines between answers", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+
+2. Two
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.options).toHaveLength(2)
+  })
+
+  it("still rejects trailing content separated by a blank line", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+2. Two
+
+Extra paragraph
+`,
+    })
+
+    expect(result).toEqual({
+      kind: "invalid-question",
+      block: {
+        type: "question",
+        message:
+          "Question slides may only contain an optional `##` kicker, the prompt, and the answers.",
+      },
+    })
+  })
+
   it("returns not-question for plain markdown slides", () => {
     expect(
       parseQuestionSlideBody({

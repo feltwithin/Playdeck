@@ -293,10 +293,47 @@ function QuestionHeaderControls({
     latestOnExpire.current = onExpire
   }, [onExpire])
   const firedForRef = useRef<string | null>(null)
+  // Optimistic pending: Launch/End commit server-side before the snapshot
+  // echoes back. Show immediate feedback + prevent double-taps. The pending
+  // marker records the state at tap time and is considered live only while
+  // the snapshot still shows that state — the idle->open / open->revealed
+  // transition clears it during render (no cascading effect). Rejection and
+  // a safety timeout clear it on failure paths (callers toast the error).
+  const [pending, setPending] = useState<{
+    kind: "start" | "stop"
+    questionKey: string
+    state: "idle" | "open" | "revealed"
+  } | null>(null)
+  const activePending =
+    pending && pending.questionKey === questionKey && pending.state === state
+      ? pending.kind
+      : null
 
   useEffect(() => {
     firedForRef.current = null
   }, [questionKey, state])
+
+  useEffect(() => {
+    if (!pending) return
+    const t = window.setTimeout(() => setPending(null), 8000)
+    return () => window.clearTimeout(t)
+  }, [pending])
+
+  const track = (kind: "start" | "stop", fn: () => void | Promise<void>) => {
+    if (activePending) return
+    setPending({ kind, questionKey, state })
+    try {
+      const r = fn() as unknown
+      if (r && typeof (r as Promise<void>).then === "function") {
+        ;(r as Promise<void>).then(
+          () => {},
+          () => setPending(null),
+        )
+      }
+    } catch {
+      setPending(null)
+    }
+  }
 
   useEffect(() => {
     if (state !== "open") return
@@ -318,7 +355,7 @@ function QuestionHeaderControls({
     if (!onStart) return null
     return (
       <span className="ml-1 inline-flex items-center gap-2">
-        <label className="hidden items-center gap-1.5 text-xs text-muted-foreground xl:inline-flex">
+        <label className="hidden items-center gap-1.5 text-xs text-white/60 xl:inline-flex">
           <Timer className="h-3.5 w-3.5" aria-hidden />
           <input
             type="range"
@@ -340,7 +377,7 @@ function QuestionHeaderControls({
             disabled={disabled}
             aria-label="Question duration seconds input"
             onChange={(e) => commitDuration(Number(e.target.value))}
-            className="w-14 rounded-md border border-border bg-background px-1.5 py-0.5 text-xs tabular-nums"
+            className="w-14 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs text-white tabular-nums"
           />
           <span className="tabular-nums">{durationSec}s</span>
         </label>
@@ -348,13 +385,18 @@ function QuestionHeaderControls({
           type="button"
           variant="default"
           size="sm"
-          className="ml-1"
-          disabled={disabled}
+          className="ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+          disabled={disabled || activePending !== null}
+          aria-busy={activePending === "start" || undefined}
           title={disabled ? disabledTitle : undefined}
-          onClick={() => void onStart({ durationSec, correctOptionIndex })}
+          onClick={() => track("start", () => onStart({ durationSec, correctOptionIndex }))}
         >
-          <Play className="mr-1.5 h-3.5 w-3.5" />
-          Launch {durationSec}s
+          {activePending === "start" ? (
+            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Play className="mr-1.5 h-3.5 w-3.5" />
+          )}
+          {activePending === "start" ? "Launching…" : `Launch ${durationSec}s`}
         </Button>
       </span>
     )
@@ -368,7 +410,7 @@ function QuestionHeaderControls({
           role="timer"
           aria-live="polite"
           aria-label={secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"}
-          className="ml-1 inline-flex items-center rounded-md border border-amber-500/50 px-2 py-1 text-xs font-semibold tabular-nums text-amber-600"
+          className="ml-1 inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
         >
           <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
           {secondsLeft != null ? `${secondsLeft}s` : "Open"}
@@ -377,13 +419,18 @@ function QuestionHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="ml-1"
-          disabled={disabled}
+          className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          disabled={disabled || activePending !== null}
+          aria-busy={activePending === "stop" || undefined}
           title={disabled ? disabledTitle : undefined}
-          onClick={() => void onStop()}
+          onClick={() => track("stop", () => onStop())}
         >
-          <Square className="mr-1.5 h-3.5 w-3.5" />
-          End &amp; Reveal
+          {activePending === "stop" ? (
+            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Square className="mr-1.5 h-3.5 w-3.5" />
+          )}
+          {activePending === "stop" ? "Ending…" : "End & Reveal"}
         </Button>
       </>
     )
@@ -434,7 +481,7 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="ml-1 border-amber-500/50 text-amber-600"
+          className="ml-1 border-amber-400/40 bg-transparent text-amber-300 hover:bg-white/10 hover:text-amber-200"
           onClick={() => setCountdownEnd(null)}
         >
           {timeLeft}s
@@ -444,7 +491,7 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="ml-1"
+          className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           disabled={disabled}
           title={disabled ? disabledTitle : undefined}
           onClick={() => {
@@ -460,7 +507,7 @@ function PollHeaderControls({
         type="button"
         variant="outline"
         size="sm"
-        className="ml-1"
+        className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
         disabled={disabled}
         title={disabled ? disabledTitle : undefined}
         onClick={() => void onClosePoll()}
@@ -906,10 +953,10 @@ export function DeckRevealPresenter({
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[oklch(0.209_0.016_46.7)] px-4 py-3 text-[oklch(0.978_0.005_90)]">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{deckTitle}</p>
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-xs text-white/60 tabular-nums">
             Slide {activeIndex + 1} / {numSlides}
           </p>
         </div>
@@ -919,6 +966,7 @@ export function DeckRevealPresenter({
             variant="ghost"
             size="icon-sm"
             aria-label="Previous slide"
+            className="text-white/80 hover:bg-white/10 hover:text-white"
             title={
               isLobbyOverlayVisible && lobbyBlockReason
                 ? "Back: exit lobby"
@@ -937,6 +985,7 @@ export function DeckRevealPresenter({
             variant="ghost"
             size="icon-sm"
             aria-label="Next slide"
+            className="text-white/80 hover:bg-white/10 hover:text-white"
             title={
               isLobbyOverlayVisible && lobbyBlockReason
                 ? lobbyBlockReason.message
@@ -956,6 +1005,7 @@ export function DeckRevealPresenter({
             size="icon-sm"
             aria-label={view === "grid" ? "Slide view" : "Grid view"}
             aria-pressed={view === "grid"}
+            className="text-white/80 hover:bg-white/10 hover:text-white aria-pressed:bg-white/15 aria-pressed:text-white"
             onClick={toggleGrid}
           >
             <LayoutGrid className="h-4 w-4" />
@@ -965,7 +1015,11 @@ export function DeckRevealPresenter({
               type="button"
               variant={notesOpen ? "secondary" : "ghost"}
               size="sm"
-              className="ml-1"
+              className={
+                notesOpen
+                  ? "ml-1 border-white/10 bg-white/15 text-white hover:bg-white/20 hover:text-white"
+                  : "ml-1 text-white/80 hover:bg-white/10 hover:text-white"
+              }
               aria-label={notesOpen ? "Hide notes" : "Show notes"}
               aria-pressed={notesOpen}
               title="Toggle speaker notes (N)"
@@ -982,7 +1036,7 @@ export function DeckRevealPresenter({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="ml-1"
+                  className="ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
                   disabled={live.isStartingLive}
                   aria-busy={live.isStartingLive || undefined}
                   onClick={() => void live.onGoLive(activeIndex)}
@@ -998,7 +1052,7 @@ export function DeckRevealPresenter({
                 <>
                   {live.liveSession?.session?.gamePhase === "lobby" && (
                     <span
-                      className="max-w-36 truncate rounded-md border border-border bg-muted/40 px-2 py-1 font-mono text-xs tabular-nums sm:max-w-40"
+                      className="max-w-36 truncate rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-xs text-white/80 tabular-nums sm:max-w-40"
                       title="Share this code with viewers"
                     >
                       {live.joinCode ?? "—"}
@@ -1069,7 +1123,11 @@ export function DeckRevealPresenter({
                     type="button"
                     variant={live.liveSession?.session?.isLobbyVisible ? "default" : "secondary"}
                     size="sm"
-                    className="ml-1"
+                    className={
+                      live.liveSession?.session?.isLobbyVisible
+                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+                        : "ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
+                    }
                     onClick={() => void live.onSetLobbyVisible?.(!live.liveSession?.session?.isLobbyVisible)}
                   >
                     <Users className="mr-1.5 h-3.5 w-3.5" />
@@ -1079,7 +1137,7 @@ export function DeckRevealPresenter({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="ml-1"
+                    className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                     onClick={() => void live.onEndLive()}
                   >
                     End Live
@@ -1093,7 +1151,7 @@ export function DeckRevealPresenter({
               type="button"
               variant="outline"
               size="sm"
-              className="ml-2"
+              className="ml-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
               aria-label="Exit presenter view"
               title={
                 live?.isActive
@@ -1111,7 +1169,7 @@ export function DeckRevealPresenter({
               type="button"
               variant="outline"
               size="sm"
-              className="ml-2"
+              className="ml-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
               aria-label={
                 role === "audience"
                   ? "Exit audience display"

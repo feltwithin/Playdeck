@@ -91,10 +91,17 @@ function QuestionResultsRow({
 }) {
   const frac = totalAnswers > 0 ? count / totalAnswers : 0
   const isCorrect = row.isCorrect
+  const clampedPct = Math.min(100, Math.max(0, frac * 100))
+  const fillWidth = clampedPct <= 0 ? "0%" : `${clampedPct.toFixed(1)}%`
 
   return (
     <div
       data-question-result={isCorrect ? "correct" : "incorrect"}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clampedPct)}
+      aria-label={`Option ${indexLabel}: ${formatPercent(frac)}`}
       className={cn(
         "relative overflow-hidden rounded-none border bg-card",
         isCorrect
@@ -103,6 +110,17 @@ function QuestionResultsRow({
         isMyPick && !isCorrect && "ring-2 ring-primary/40"
       )}
     >
+      <div
+        data-question-result-fill
+        aria-hidden="true"
+        style={{ width: fillWidth }}
+        className={cn(
+          "absolute inset-y-0 left-0 transition-[width] duration-500 ease-out motion-reduce:transition-none",
+          isCorrect
+            ? "bg-emerald-500/25 dark:bg-emerald-400/25"
+            : "bg-foreground/10"
+        )}
+      />
       <div className="relative z-10 flex gap-3 px-4 py-4">
         <span
           className={cn(
@@ -225,23 +243,26 @@ export function QuestionSlideCard({
   const showIdle = variant !== "preview" && state === "idle"
   const showAudienceSelection =
     variant === "audience" && state === "open" && myAnswer == null
-  const showAudienceSubmitted =
+  const showAudienceLocked =
     variant === "audience" && state === "open" && myAnswer != null
   const showResults = resultsVisible ?? state === "revealed"
-  const showPresenterQuestion =
-    variant === "presenter" && (state === "idle" || state === "open")
+  const showPresenterQuestion = variant === "presenter" && state === "open"
+  const showPresenterIdle = variant === "presenter" && state === "idle"
   const totalAnswers = counts.reduce((sum, count) => sum + count, 0)
-  const myRow =
-    orderedRows.find((row) => row.canonicalIndex === myAnswer) ?? null
 
   const canSubmit = Boolean(onSubmit) && accountReady && !submitPending
   const submitDisabled = !canSubmit
   // Audience uses filtered rows (power-ups); everyone else uses canonical order.
   const displayRows = variant === "audience" ? audienceAnswerRows : orderedRows
   const showUnifiedPrompt =
-    showPreview || showResults || showPresenterQuestion || showAudienceSelection
+    showPreview ||
+    showResults ||
+    showPresenterQuestion ||
+    showPresenterIdle ||
+    showAudienceSelection ||
+    showAudienceLocked
 
-  // Keep full-screen takeovers for idle / submitted; selection + results use
+  // Keep full-screen takeover for idle; selection + locked + results use
   // the single compact centered card below.
   if (overlay && variant === "audience" && showIdle) {
     return (
@@ -265,52 +286,13 @@ export function QuestionSlideCard({
     )
   }
 
-  if (overlay && variant === "audience" && showAudienceSubmitted) {
-    return (
-      <article ref={articleRef} className="flex h-full min-h-0 w-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-          <p className="text-2xl font-bold text-foreground">Got your answer!</p>
-          <div className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-sm font-bold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
-            +10 PlayPoints
-          </div>
-          <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
-            Hang tight! We&apos;ll reveal the results once everyone has
-            answered.
-          </p>
-          {myRow ? (
-            <div className="w-full max-w-md rounded-none border border-border/80 bg-card/80 px-5 py-4 text-left">
-              <p className="mb-2 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                Your choice
-              </p>
-              <div className="text-lg leading-relaxed font-medium text-foreground">
-                <InlineMd
-                  markdown={myRow.text}
-                  className="[&_p]:mb-0 [&_p]:inline"
-                />
-              </div>
-            </div>
-          ) : null}
-        </div>
-        {submitError ? (
-          <p
-            role="alert"
-            aria-live="assertive"
-            className="shrink-0 px-3 pb-2 text-center text-sm text-destructive sm:px-4"
-          >
-            {submitError}
-          </p>
-        ) : null}
-      </article>
-    )
-  }
-
   return (
     <article
       ref={articleRef}
       className={cn(
         "w-full",
         overlay
-          ? "m-auto max-w-3xl px-0 py-0"
+          ? "m-auto max-w-2xl px-0 py-0"
           : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4"
       )}
     >
@@ -344,7 +326,7 @@ export function QuestionSlideCard({
         <div
           className={cn(
             "mx-auto flex w-full flex-col items-start",
-            overlay ? "mt-3 max-w-3xl space-y-4" : "mt-2 space-y-3"
+            overlay ? "mt-3 max-w-2xl space-y-4" : "mt-2 space-y-3"
           )}
         >
           <div className="flex w-full flex-col items-start text-left">
@@ -443,7 +425,61 @@ export function QuestionSlideCard({
                 ))}
               </ul>
             </fieldset>
-          ) : (
+          ) : showAudienceLocked ? (
+            <ul
+              aria-label="Your answer is locked in"
+              className={cn(
+                "w-full space-y-3 text-left",
+                overlay ? "mb-6" : "mb-4"
+              )}
+            >
+              {displayRows.map((row, displayIndex) => {
+                const isMyPick = myAnswer === row.canonicalIndex
+                return (
+                  <li key={row.canonicalIndex}>
+                    <div
+                      aria-current={isMyPick ? "true" : undefined}
+                      aria-label={`Option ${displayIndex + 1}${isMyPick ? " — your choice" : ""}`}
+                      data-question-locked-option={isMyPick ? "active" : "inactive"}
+                      className={cn(
+                        "relative overflow-hidden rounded-none border text-left",
+                        isMyPick
+                          ? "border-primary bg-muted/20 ring-2 ring-primary/35"
+                          : "border-border/90 bg-card opacity-80"
+                      )}
+                    >
+                      <div className="relative z-10 flex gap-3 px-4 py-4">
+                        <span
+                          className={cn(
+                            "mt-1 w-4 shrink-0 text-center text-xs font-medium tabular-nums",
+                            isMyPick
+                              ? "text-foreground"
+                              : "text-muted-foreground"
+                          )}
+                        >
+                          {displayIndex + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={cn(
+                              "text-base leading-snug text-foreground",
+                              isMyPick && "font-medium"
+                            )}
+                            data-question-option-text
+                          >
+                            <InlineMd
+                              markdown={row.text}
+                              className="[&_p]:mb-0 [&_p]:inline"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : showPresenterIdle ? null : (
             <ul
               aria-label="Question options"
               className={cn(
@@ -469,9 +505,6 @@ export function QuestionSlideCard({
                           />
                         </div>
                       </div>
-                      <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                        {formatPercent(0)}
-                      </span>
                     </div>
                   </div>
                 </li>

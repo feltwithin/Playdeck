@@ -229,11 +229,19 @@ export function createPresenterChannel(
 }
 
 // --- Task 2.3: live-session handoff persistence ---------------------------
-// The presenter popup owns the Firestore live session. To survive popup /
-// audience refreshes, the (sessionId, joinCode, channel) triple is persisted
-// to localStorage under `playdeck-live-${deckId}` on every successful
-// Go Live, broadcast over the presenter channel for audience attach, and
-// cleared only by explicit End Live (never by pagehide/unmount).
+// The presenter popup owns the Firestore live session. The (sessionId,
+// joinCode, channel) triple is persisted to localStorage under
+// `playdeck-live-${deckId}` on every successful Go Live and broadcast over
+// the presenter channel for audience attach.
+// Refresh behavior is role-split (see use-live-controls):
+// - Audience refresh re-attaches from this key (never ends the session) and
+//   never writes/deletes it on unload.
+// - Presenter/full refresh ends the session: the key is left in place by
+//   pagehide so a single-window reload can orphan-cleanup it on remount (or
+//   a surviving peer finishes teardown via the `close{reason:"unload"}`
+//   receipt, which clears the key). Reload lands in clean not-live state.
+// Cleared by explicit End Live / Exit and by the close-receipt / orphan
+// cleanup paths above.
 
 export type LiveHandoff = {
   sessionId: string;

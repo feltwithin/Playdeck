@@ -9,6 +9,7 @@ import type * as monaco from "monaco-editor"
 import { cn } from "@/design-system"
 
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
+import { insertSlideChunkAtOffsetWithMeta } from "@/features/decks/build-mcq-markdown"
 import {
   findBadgeLineNumber,
   findSlideIndexForOffset,
@@ -31,6 +32,7 @@ export type DeckEditorApi = {
   insertTextAtCursor: (text: string) => void
   wrapSelection: (before: string, after: string, placeholder?: string) => void
   appendSlideChunk: (chunk: string) => void
+  insertSlideChunkAtCursor: (chunk: string) => void
   jumpToSlide: (index: number) => void
 }
 
@@ -555,6 +557,35 @@ export function DeckMarkdownEditor({
     editor.focus()
   }, [])
 
+  const insertSlideChunkAtCursor = useCallback((chunk: string) => {
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    const current = model?.getValue() ?? valueRef.current
+    const offset = (() => {
+      if (!editor || !model) return current.length
+      const pos = editor.getPosition()
+      if (!pos) return current.length
+      return model.getOffsetAt(pos)
+    })()
+    const { text: next, insertEnd } = insertSlideChunkAtOffsetWithMeta(
+      current,
+      offset,
+      chunk,
+    )
+    if (!editor || !model) {
+      onChangeRef.current(next)
+      return
+    }
+    const full = model.getFullModelRange()
+    editor.executeEdits("insert-slide-at-cursor", [
+      { range: full, text: next, forceMoveMarkers: true },
+    ])
+    const clampedEnd = Math.max(0, Math.min(next.length, insertEnd))
+    editor.setPosition(model.getPositionAt(clampedEnd))
+    editor.revealLineInCenter(model.getPositionAt(clampedEnd).lineNumber)
+    editor.focus()
+  }, [])
+
   const jumpToSlide = useCallback((index: number) => {
     const editor = editorRef.current
     const model = editor?.getModel()
@@ -577,9 +608,16 @@ export function DeckMarkdownEditor({
       insertTextAtCursor,
       wrapSelection,
       appendSlideChunk,
+      insertSlideChunkAtCursor,
       jumpToSlide,
     })
-  }, [insertTextAtCursor, wrapSelection, appendSlideChunk, jumpToSlide])
+  }, [
+    insertTextAtCursor,
+    wrapSelection,
+    appendSlideChunk,
+    insertSlideChunkAtCursor,
+    jumpToSlide,
+  ])
 
   // External jump request (thumbnail click)
   useEffect(() => {

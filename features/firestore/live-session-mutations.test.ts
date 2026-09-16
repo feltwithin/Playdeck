@@ -890,7 +890,7 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
     });
   });
 
-  test("gap 5: stopQuestion awards a correct answer that lands between query and commit", async () => {
+  test("gap 5: stopQuestion awards a correct answer that lands mid-stop", async () => {
     await seedSession();
     await seedPlayer("u1");
     await seedPlayer("u2");
@@ -903,21 +903,17 @@ describe("Phase 1.2 atomicity-gap regressions", () => {
       questionKey: "q1",
       optionIndex: 0,
     });
-    // u2's correct answer commits after stop's pre-tx query snapshot but
-    // before the tx's fresh re-read of the known deterministic ref, so fresh
-    // math must still award it.
-    fake.afterReadOnce(
-      (label) => label === `getDocs:liveSessions/${SID}/questionSubmissions`,
-      () => {
-        fake.store.set(`liveSessions/${SID}/questionSubmissions/sub_u2__q1`, {
-          uid: "u2",
-          questionKey: "q1",
-          optionIndex: 0,
-        });
-      },
-    );
-
-    const r = await stopQuestion(db, SID, PRESENTER, "q1", 0);
+    // Two-phase settle: the claim tx flips revealed first, awards are read
+    // fresh from the submissions query afterwards. u2's correct answer
+    // commits while the claim tx is still in flight (before the settle
+    // query runs), so it must still be paid.
+    const stopPromise = stopQuestion(db, SID, PRESENTER, "q1", 0);
+    await setDoc(doc(db, "liveSessions", SID, "questionSubmissions", "sub_u2__q1"), {
+      uid: "u2",
+      questionKey: "q1",
+      optionIndex: 0,
+    });
+    const r = await stopPromise;
 
     expect(r.ok).toBe(true);
     expect(awardedOf(r)).toBe(2);

@@ -541,8 +541,56 @@ export async function upsertPollVote(
 }
 
 // ---------------------------------------------------------------------------
-// Questions
+// Questions (fast reveal + deferred settle)
+//
+// Launch/End must feel instant at 100+ clients: every question mutation is
+// shaped so the state flip commits in ONE small transaction (2 reads), and
+// the revealed snapshot fans out before the heavier award fan-out runs.
+// Awards use parallel increment() writes — never per-player tx reads — and
+// dedupe by uid. Idempotence rides on the awardsSettled compare-and-set, so
+// repeats report zero new awards.
 // ---------------------------------------------------------------------------
+
+/** Read fresh submissions and pay +20 to each correct uid via increment(). */
+async function awardCorrectSubmissions(
+  db: Firestore,
+  sessionId: string,
+  questionKey: string,
+  effectiveCorrect: number | null,
+): Promise<{ awardedCount: number; warnings: string[] }> {
+  if (effectiveCorrect == null) return { awardedCount: 0, warnings: [] }
+  const subsSnap = await getDocs(
+    query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
+  )
+  const correctUids = [
+    ...new Set(
+      subsSnap.docs
+        .map((d) => mapQuestionSubmissionDoc(d.id, d.data() as Record<string, unknown>))
+        .filter((s) => s.optionIndex === effectiveCorrect)
+        .map((s) => s.uid),
+    ),
+  ].filter((uid) => typeof uid === "string" && uid.length > 0)
+  if (correctUids.length === 0) return { awardedCount: 0, warnings: [] }
+  // Parallel single-doc increments: no tx read fan-out, and a missing player
+  // (kicked mid-question) fails individually without failing the batch.
+  const results = await Promise.allSettled(
+    correctUids.map((uid) =>
+      updateDoc(playerDocRef(db, sessionId, uid), { playPoints: increment(20) }),
+    ),
+  )
+  let awardedCount = 0
+  const warnings: string[] = []
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") {
+      awardedCount++
+    } else {
+      warnings.push(
+        `Could not award ${correctUids[i]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`,
+      )
+    }
+  })
+  return { awardedCount, warnings }
+}
 
 export async function startQuestion(
   db: Firestore,
@@ -551,8 +599,6 @@ export async function startQuestion(
   questionKey: string,
   opts?: { durationSec?: number; correctOptionIndex?: number },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const r = await requirePresenter(db, sessionId, actorUid)
-  if (!r.ok) return r
   const durationSec = opts?.durationSec ?? DEFAULT_QUESTION_DURATION_SEC
   const durationCheck = validateQuestionDuration(durationSec)
   if (!durationCheck.ok) return durationCheck
@@ -565,21 +611,26 @@ export async function startQuestion(
   ) {
     return { ok: false, error: "Invalid correct option." }
   }
-  // Fast-path (also covers sessions created before openQuestionKey existed).
-  // Authoritative check runs inside the transaction below.
-  const statesSnap = await getDocs(questionStatesRef(db, sessionId))
-  const states = statesSnap.docs.map((d) =>
-    mapQuestionStateDoc(d.id, d.data() as Record<string, unknown>),
-  )
-  if (hasAnotherOpenQuestion(states, questionKey)) {
-    return {
-      ok: false,
-      error: "Another question is already open. Stop it before starting a new one.",
+  // Fast-path: one small indexed query for OTHER open questions (also covers
+  // sessions created before openQuestionKey existed). Presenter auth plus the
+  // revealed/idempotent checks run authoritatively inside the tx below, so a
+  // tap commits after 1 cheap query + 1 small tx instead of getDoc plus a
+  // full-collection getDocs plus tx.
+  try {
+    const openSnap = await getDocs(
+      query(questionStatesRef(db, sessionId), where("status", "==", "open")),
+    )
+    const openStates = openSnap.docs.map((d) =>
+      mapQuestionStateDoc(d.id, d.data() as Record<string, unknown>),
+    )
+    if (hasAnotherOpenQuestion(openStates, questionKey)) {
+      return {
+        ok: false,
+        error: "Another question is already open. Stop it before starting a new one.",
+      }
     }
-  }
-  const existing = states.find((s) => s.questionKey === questionKey)
-  if (existing?.status === "revealed") {
-    return { ok: false, error: "This question has already been revealed." }
+  } catch (e) {
+    return txError(e, "Could not start the question.")
   }
   const openedAtMs = Date.now()
   const deadlineMs = openedAtMs + durationCheck.durationSec * 1000
@@ -645,127 +696,101 @@ export async function stopQuestion(
   | { ok: true; awardedCount: number; warnings?: string[]; resolveError?: string }
   | { ok: false; error: string }
 > {
-  const r = await requirePresenter(db, sessionId, actorUid)
-  if (!r.ok) return r
-  // Candidate submission refs for the award: deterministic ids for every
-  // known player plus every observed doc ref (legacy random ids), deduped by
-  // id. The tx re-reads them ALL fresh and awards only from those fresh
-  // snapshots, so a correct answer that commits after this pre-tx query but
-  // before the tx's reads is still awarded. Residual window (documented):
-  // submissions that commit after the tx's fresh read — e.g. legacy random-id
-  // docs from players unknown pre-tx — cannot be enumerated with doc-only
-  // tx.get and are not awarded; the returned awardedCount lets callers see
-  // exactly how many players were paid.
-  const subRefsById = new Map<string, DocumentReference>()
-  if (correctOptionIndex != null) {
-    const [playersSnap, subsSnap] = await Promise.all([
-      getDocs(playersRef(db, sessionId)),
-      getDocs(
-        query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
-      ),
-    ])
-    for (const p of playersSnap.docs) {
-      const id = submissionDocId(p.id, questionKey)
-      subRefsById.set(id, doc(questionSubmissionsRef(db, sessionId), id))
-    }
-    for (const d of subsSnap.docs) {
-      if (!subRefsById.has(d.id)) subRefsById.set(d.id, d.ref)
-    }
-  }
-  const subRefs = [...subRefsById.values()]
-  let awardedCount = 0
-  // Authoritative gamePhase for the post-commit resolve decision: captured
-  // from the fresh in-tx session read below, not the stale pre-tx
-  // requirePresenter snapshot (which may predate a concurrent phase change).
-  // Falls back to the pre-tx value on the idempotent early-return path, where
-  // the tx returns before reading the session doc.
+  // Phase 1 (claim): one tiny transaction — presenter check, revealed flip,
+  // awardsSettled claim, openQuestionKey clear. Two reads, two writes, so the
+  // revealed snapshot fans out to every client before awards are computed.
+  // Phase 2 (settle): fresh submission query + parallel increment() awards.
+  // A correct answer that commits any time before the settle query is paid,
+  // which subsumes the old in-tx deterministic-ref safety net.
+  let effectiveCorrect: number | null = null
   let inTxGamePhase: string | undefined
+  let needsAwards = false
   try {
-    awardedCount = await runTransaction(db, async (tx): Promise<number> => {
-      const stateRef = questionStateDocRef(db, sessionId, questionKey)
-      const stateSnap = await tx.get(stateRef)
-      if (!stateSnap.exists()) {
-        throw new Error("This question has not been started yet.")
-      }
-      const stateData = (stateSnap.data() as Record<string, unknown>) ?? {}
-      const current = stateData["status"]
-      const storedCorrect =
-        typeof stateData["correctOptionIndex"] === "number" &&
-        Number.isInteger(stateData["correctOptionIndex"])
-          ? (stateData["correctOptionIndex"] as number)
-          : null
-      const effectiveCorrect = correctOptionIndex ?? storedCorrect
-      const settled = stateData["awardsSettled"] === true
-      // Idempotent early return: an already-revealed + settled question pays
-      // nobody twice; the second stop reports zero new awards. A revealed but
-      // unsettled question (audience closeExpired flipped status without
-      // awards) falls through to the settle path below.
-      if (current === "revealed" && settled) return 0
-      if (current === "revealed" && !settled && effectiveCorrect == null) {
-        tx.update(stateRef, { awardsSettled: true })
-        return 0
-      }
-      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
-      // Fresh award set: only submissions that exist with the correct option
-      // in these in-tx snapshots are paid. Reads still precede all writes.
-      const subSnaps = await Promise.all(subRefs.map((ref) => tx.get(ref)))
-      const correctUids =
-        effectiveCorrect == null
-          ? []
-          : [
-              ...new Set(
-                subSnaps
-                  .filter((s) => s.exists())
-                  .map((s) => mapQuestionSubmissionDoc(s.id, s.data() as Record<string, unknown>))
-                  .filter((s) => s.optionIndex === effectiveCorrect)
-                  .map((s) => s.uid),
-              ),
-            ]
-      const playerSnaps = await Promise.all(
-        correctUids.map((uid) => tx.get(playerDocRef(db, sessionId, uid))),
-      )
-      tx.update(stateRef, { status: "revealed", awardsSettled: true })
-      if (sessionSnap.exists()) {
+    const claim = await runTransaction(
+      db,
+      async (tx): Promise<{
+        needsAwards: boolean
+        effective: number | null
+        gamePhase: string | undefined
+      }> => {
+        const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+        if (!sessionSnap.exists()) throw new Error("Session not found.")
         const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
-        const freshGamePhase = sessionData["gamePhase"]
-        if (typeof freshGamePhase === "string") inTxGamePhase = freshGamePhase
+        const session = mapLiveSessionDoc(sessionSnap.id, sessionData)
+        if (session.presenterUid !== actorUid) {
+          throw new Error("Only the presenter can do that.")
+        }
+        const freshGamePhase =
+          typeof sessionData["gamePhase"] === "string"
+            ? (sessionData["gamePhase"] as string)
+            : undefined
+        const stateRef = questionStateDocRef(db, sessionId, questionKey)
+        const stateSnap = await tx.get(stateRef)
+        if (!stateSnap.exists()) {
+          throw new Error("This question has not been started yet.")
+        }
+        const stateData = (stateSnap.data() as Record<string, unknown>) ?? {}
+        const current = stateData["status"]
+        const storedCorrect =
+          typeof stateData["correctOptionIndex"] === "number" &&
+          Number.isInteger(stateData["correctOptionIndex"])
+            ? (stateData["correctOptionIndex"] as number)
+            : null
+        const effective = correctOptionIndex ?? storedCorrect
+        const settled = stateData["awardsSettled"] === true
+        // Idempotent: an already-revealed + settled question pays nobody
+        // twice. A revealed but unsettled question (audience closeExpired
+        // flipped status without awards) settles below.
+        if (current === "revealed" && settled) {
+          return { needsAwards: false, effective, gamePhase: freshGamePhase }
+        }
+        if (current === "revealed" && !settled && effective == null) {
+          tx.update(stateRef, { awardsSettled: true, updatedAt: serverTimestamp() })
+          return { needsAwards: false, effective, gamePhase: freshGamePhase }
+        }
+        tx.update(stateRef, {
+          status: "revealed",
+          awardsSettled: true,
+          updatedAt: serverTimestamp(),
+        })
         if (readOpenQuestionKey(sessionData) === questionKey) {
           tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
         }
-      }
-      let awarded = 0
-      for (const pSnap of playerSnaps) {
-        if (!pSnap.exists()) continue
-        const points = mapPlayerDoc(pSnap.id, pSnap.data() as Record<string, unknown>).playPoints
-        tx.update(playerDocRef(db, sessionId, pSnap.id), { playPoints: points + 20 })
-        awarded++
-      }
-      return awarded
-    })
+        return { needsAwards: effective != null, effective, gamePhase: freshGamePhase }
+      },
+    )
+    effectiveCorrect = claim.effective
+    inTxGamePhase = claim.gamePhase
+    needsAwards = claim.needsAwards
   } catch (e) {
     return txError(e, "Could not stop the question.")
   }
 
-  if (correctOptionIndex != null) {
-    const gamePhaseForResolve = inTxGamePhase ?? r.session.gamePhase
-    if (gamePhaseForResolve === "battle_royale") {
-      const rr = await resolveBattleRound(db, sessionId, questionKey, correctOptionIndex)
-      if (!rr.ok) {
-        // tx1 already committed awards + reveal above, so preserve that
-        // success and surface the follow-up resolve failure additively —
-        // same pattern as upsertPollVote's best-effort cleanup warnings.
-        // Callers only branch on !ok, so these extra fields are safe.
-        const resolveError = rr.error
-        return {
-          ok: true,
-          awardedCount,
-          warnings: [`Battle resolve failed: ${resolveError}`],
-          resolveError,
-        }
+  let awardedCount = 0
+  const warnings: string[] = []
+  if (needsAwards) {
+    const settled = await awardCorrectSubmissions(db, sessionId, questionKey, effectiveCorrect)
+    awardedCount = settled.awardedCount
+    warnings.push(...settled.warnings)
+  }
+
+  if (correctOptionIndex != null && inTxGamePhase === "battle_royale") {
+    const rr = await resolveBattleRound(db, sessionId, questionKey, correctOptionIndex)
+    if (!rr.ok) {
+      // Reveal + awards already committed above, so preserve that success
+      // and surface the follow-up resolve failure additively — same pattern
+      // as upsertPollVote's best-effort cleanup warnings. Callers only branch
+      // on !ok, so these extra fields are safe.
+      const resolveError = rr.error
+      return {
+        ok: true,
+        awardedCount,
+        warnings: [...warnings, `Battle resolve failed: ${resolveError}`],
+        resolveError,
       }
     }
   }
-  return { ok: true, awardedCount }
+  return warnings.length > 0 ? { ok: true, awardedCount, warnings } : { ok: true, awardedCount }
 }
 
 export async function expireQuestion(
@@ -784,95 +809,75 @@ export async function expireQuestion(
   // Idempotent: open->revealed once; revealed+settled repeats get
   // expired:false with zero new awards; revealed-but-unsettled (audience
   // closed) settles awards here.
-  const [playersSnap, subsSnap] = await Promise.all([
-    getDocs(playersRef(db, sessionId)),
-    getDocs(
-      query(questionSubmissionsRef(db, sessionId), where("questionKey", "==", questionKey)),
-    ),
-  ])
-  const subRefsById = new Map<string, DocumentReference>()
-  for (const p of playersSnap.docs) {
-    const id = submissionDocId(p.id, questionKey)
-    subRefsById.set(id, doc(questionSubmissionsRef(db, sessionId), id))
-  }
-  for (const d of subsSnap.docs) {
-    if (!subRefsById.has(d.id)) subRefsById.set(d.id, d.ref)
-  }
-  const subRefs = [...subRefsById.values()]
-
+  // Two-phase like stopQuestion: tiny deadline-guarded claim tx first (the
+  // revealed snapshot fans out immediately), then parallel increment awards.
   let awardedCount = 0
   let expired = false
   let inTxGamePhase: string | undefined
   let effectiveCorrect: number | null | undefined
+  const awardWarnings: string[] = []
   try {
-    const result = await runTransaction(db, async (tx): Promise<{ awarded: number; didExpire: boolean }> => {
-      const stateRef = questionStateDocRef(db, sessionId, questionKey)
-      const stateSnap = await tx.get(stateRef)
-      if (!stateSnap.exists()) {
-        throw new Error("This question has not been started yet.")
-      }
-      const data = (stateSnap.data() as Record<string, unknown>) ?? {}
-      const settled = data["awardsSettled"] === true
-      if (data["status"] === "revealed" && settled) return { awarded: 0, didExpire: false }
-      const storedDeadline = typeof data["deadlineMs"] === "number" ? (data["deadlineMs"] as number) : null
-      if (data["status"] === "revealed" && !settled) {
-        // Audience closed without awards — settle now without deadline check
-        // (deadline already passed when it closed).
-      } else {
-        if (data["status"] !== "open") {
-          throw new Error("This question is not open.")
+    const claim = await runTransaction(
+      db,
+      async (tx): Promise<{
+        didExpire: boolean
+        needsAwards: boolean
+        effective: number | null
+        gamePhase: string | undefined
+      }> => {
+        const stateRef = questionStateDocRef(db, sessionId, questionKey)
+        const stateSnap = await tx.get(stateRef)
+        if (!stateSnap.exists()) {
+          throw new Error("This question has not been started yet.")
         }
-        if (storedDeadline == null || Number.isNaN(storedDeadline)) {
-          throw new Error("This question has no deadline yet.")
+        const data = (stateSnap.data() as Record<string, unknown>) ?? {}
+        const settled = data["awardsSettled"] === true
+        if (data["status"] === "revealed" && settled) {
+          return { didExpire: false, needsAwards: false, effective: null, gamePhase: undefined }
         }
-        if (nowMs < storedDeadline) {
-          throw new Error("not-expired: deadline has not passed yet.")
+        const storedDeadline = typeof data["deadlineMs"] === "number" ? (data["deadlineMs"] as number) : null
+        if (data["status"] === "revealed" && !settled) {
+          // Audience closed without awards — settle now without deadline check
+          // (deadline already passed when it closed).
+        } else {
+          if (data["status"] !== "open") {
+            throw new Error("This question is not open.")
+          }
+          if (storedDeadline == null || Number.isNaN(storedDeadline)) {
+            throw new Error("This question has no deadline yet.")
+          }
+          if (nowMs < storedDeadline) {
+            throw new Error("not-expired: deadline has not passed yet.")
+          }
         }
-      }
-      const storedCorrect =
-        typeof data["correctOptionIndex"] === "number" &&
-        Number.isInteger(data["correctOptionIndex"])
-          ? (data["correctOptionIndex"] as number)
-          : null
-      const correct = correctOptionIndexOverride ?? storedCorrect
-      effectiveCorrect = correct
-      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
-      const subSnaps = await Promise.all(subRefs.map((ref) => tx.get(ref)))
-      const correctUids =
-        correct == null
-          ? []
-          : [
-              ...new Set(
-                subSnaps
-                  .filter((s) => s.exists())
-                  .map((s) => mapQuestionSubmissionDoc(s.id, s.data() as Record<string, unknown>))
-                  .filter((s) => s.optionIndex === correct)
-                  .map((s) => s.uid),
-              ),
-            ]
-      const playerSnaps = await Promise.all(
-        correctUids.map((uid) => tx.get(playerDocRef(db, sessionId, uid))),
-      )
-      tx.update(stateRef, { status: "revealed", awardsSettled: true, updatedAt: serverTimestamp() })
-      if (sessionSnap.exists()) {
-        const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
-        const freshGamePhase = sessionData["gamePhase"]
-        if (typeof freshGamePhase === "string") inTxGamePhase = freshGamePhase
-        if (readOpenQuestionKey(sessionData) === questionKey) {
-          tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
+        const storedCorrect =
+          typeof data["correctOptionIndex"] === "number" &&
+          Number.isInteger(data["correctOptionIndex"])
+            ? (data["correctOptionIndex"] as number)
+            : null
+        const correct = correctOptionIndexOverride ?? storedCorrect
+        const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+        tx.update(stateRef, { status: "revealed", awardsSettled: true, updatedAt: serverTimestamp() })
+        let gamePhase: string | undefined
+        if (sessionSnap.exists()) {
+          const sessionData = (sessionSnap.data() as Record<string, unknown>) ?? {}
+          const freshGamePhase = sessionData["gamePhase"]
+          if (typeof freshGamePhase === "string") gamePhase = freshGamePhase
+          if (readOpenQuestionKey(sessionData) === questionKey) {
+            tx.update(liveSessionRef(db, sessionId), { openQuestionKey: null })
+          }
         }
-      }
-      let awarded = 0
-      for (const pSnap of playerSnaps) {
-        if (!pSnap.exists()) continue
-        const points = mapPlayerDoc(pSnap.id, pSnap.data() as Record<string, unknown>).playPoints
-        tx.update(playerDocRef(db, sessionId, pSnap.id), { playPoints: points + 20 })
-        awarded++
-      }
-      return { awarded, didExpire: true }
-    })
-    awardedCount = result.awarded
-    expired = result.didExpire
+        return { didExpire: true, needsAwards: correct != null, effective: correct, gamePhase }
+      },
+    )
+    expired = claim.didExpire
+    effectiveCorrect = claim.effective
+    inTxGamePhase = claim.gamePhase
+    if (claim.didExpire && claim.needsAwards) {
+      const settled = await awardCorrectSubmissions(db, sessionId, questionKey, claim.effective)
+      awardedCount = settled.awardedCount
+      awardWarnings.push(...settled.warnings)
+    }
   } catch (e) {
     return txError(e, "Could not expire the question.")
   }
@@ -880,10 +885,12 @@ export async function expireQuestion(
   if (expired && effectiveCorrect != null && inTxGamePhase === "battle_royale") {
     const rr = await resolveBattleRound(db, sessionId, questionKey, effectiveCorrect)
     if (!rr.ok) {
-      return { ok: true, awardedCount, expired, warnings: [`Battle resolve failed: ${rr.error}`], resolveError: rr.error }
+      return { ok: true, awardedCount, expired, warnings: [...awardWarnings, `Battle resolve failed: ${rr.error}`], resolveError: rr.error }
     }
   }
-  return { ok: true, awardedCount, expired }
+  return awardWarnings.length > 0
+    ? { ok: true, awardedCount, expired, warnings: awardWarnings }
+    : { ok: true, awardedCount, expired }
 }
 
 export async function closeExpiredQuestion(
@@ -1571,16 +1578,22 @@ export async function resolveBattleRound(
     pickerUid: string
     powerupType: string
   }> = []
-  for (const r of preRows) {
-    const powerupsSnap = await getDocs(
-      query(
-        teamPowerupsRef(db, sessionId, r.teamId),
-        where("ownerUid", "==", r.pickerUid),
-        where("type", "==", r.powerupType),
-        where("isUsed", "==", false),
+  // Fanned out in parallel: serial awaits here would add one RTT per
+  // confirmed power-up to every End in battle mode.
+  const powerupSnaps = await Promise.all(
+    preRows.map((r) =>
+      getDocs(
+        query(
+          teamPowerupsRef(db, sessionId, r.teamId),
+          where("ownerUid", "==", r.pickerUid),
+          where("type", "==", r.powerupType),
+          where("isUsed", "==", false),
+        ),
       ),
-    )
-    const first = powerupsSnap.docs[0]
+    ),
+  )
+  preRows.forEach((r, i) => {
+    const first = powerupSnaps[i]?.docs[0]
     if (first) {
       powerupCandidates.push({
         ref: first.ref,
@@ -1589,7 +1602,7 @@ export async function resolveBattleRound(
         powerupType: r.powerupType,
       })
     }
-  }
+  })
 
   const summaryRef = doc(roundSummariesRef(db, sessionId))
   try {

@@ -12,12 +12,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} antialiased`}
+      className={`light ${fontSans.variable} ${fontMono.variable} ${fontDisplay.variable} antialiased`}
+      style={{ colorScheme: "light" }}
     >
       <body className={fontSans.className}>
         <ThemeProvider>
           {children}
-          <Toaster position="bottom-center" richColors closeButton />
+          <Toaster position="top-center" richColors closeButton />
         </ThemeProvider>
       </body>
     </html>

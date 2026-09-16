@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import {
   AnimatePresence,
   LazyMotion,
@@ -169,6 +169,10 @@ export function BattleRoyaleArena({
 }: BattleRoyaleArenaProps) {
   const teamsList = useMemo(() => teams, [teams])
   const reduceMotion = useReducedMotion()
+  // Guard against double-taps while startQuestion commits: success unmounts
+  // this view (target_selection -> question_active); the timeout only resets
+  // the button if the launch failed (callers toast the error).
+  const [starting, setStarting] = useState(false)
 
   if (!battleReady) {
     return (
@@ -265,11 +269,20 @@ export function BattleRoyaleArena({
 
                 <Button
                   type="button"
-                  onClick={() => onStartQuestion()}
+                  onClick={() => {
+                    if (starting) return
+                    setStarting(true)
+                    try {
+                      onStartQuestion()
+                    } finally {
+                      window.setTimeout(() => setStarting(false), 5000)
+                    }
+                  }}
+                  disabled={starting}
                   size="lg"
                   className="mt-2 rounded-none px-8 text-base font-semibold tracking-wide uppercase"
                 >
-                  Initiate attack
+                  {starting ? "Launching…" : "Initiate attack"}
                 </Button>
               </m.div>
             </AnimatePresence>

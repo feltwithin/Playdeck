@@ -100,6 +100,14 @@ export function useLiveControls({
     null,
   )
   const [presenterIndex, setPresenterIndex] = useState(initialSlideIndex)
+  // Orphan from a previous presenter/full mount (refresh or tab close without
+  // a peer to finish teardown). Captured synchronously on mount so a later
+  // Go Live overwriting the handoff key can't lose it; ended async once db
+  // is ready. Audience never sets this — audience refresh re-attaches.
+  const [pendingOrphanCleanup, setPendingOrphanCleanup] = useState<{
+    sessionId: string
+    joinCode: string | null
+  } | null>(null)
 
   const clearHandoffStorage = useCallback(() => {
     try {
@@ -173,9 +181,13 @@ export function useLiveControls({
         setJoinCode(msg.joinCode)
       } else if (msg.type === "close") {
         // Exit cascade: the other window is exiting (explicit Exit button or
-        // browser/tab close). End the shared live session and signal our UI
-        // to self-close. exitingRef guards the same-tab echo of our own post
-        // plus close ping-pong between the two windows.
+        // browser/tab close/refresh). Peer-assisted teardown: this window is
+        // still open so it can reliably finish the Firestore writes the
+        // unloading window may not complete. exitingRef guards the same-tab
+        // echo of our own post plus close ping-pong between the two windows.
+        // Only explicit Exit (`reason: "exit"`, or legacy missing reason)
+        // self-closes the peer — `reason: "unload"` (refresh/tab close)
+        // just idles the peer to clean not-live state.
         if (exitingRef.current) return
         exitingRef.current = true
         clearHandoffStorage()
@@ -184,7 +196,9 @@ export function useLiveControls({
         void tearDownLiveSession()
         setJoinCode(null)
         setChannelSlideIndex(null)
-        setCloseSignal((n) => n + 1)
+        if (msg.reason !== "unload") {
+          setCloseSignal((n) => n + 1)
+        }
       }
     })
     return () => {
@@ -230,13 +244,39 @@ export function useLiveControls({
     [deckId, channel],
   )
 
-  // Refresh recovery: restore (sessionId, joinCode) from localStorage so a
-  // presenter-popup or audience refresh re-attaches without creating a new
-  // session. Channel matching (inside parseLiveHandoff): when a channel param
-  // is present the stored channel must equal it; with no channel param
-  // (legacy full flow) any stored payload is accepted.
+  // Refresh behavior is role-split:
+  // - Audience refresh re-attaches from localStorage (never ends the class).
+  // - Presenter/full refresh ends the session: never restore; instead capture
+  //   any stored handoff as a pending orphan, remove the key synchronously
+  //   (so a later Go Live can't overwrite and lose it), and end it async
+  //   once db is ready (see orphan-cleanup effect below). Reload lands in
+  //   clean not-live state.
+  // Channel matching (inside parseLiveHandoff): when a channel param is
+  // present the stored channel must equal it; with no channel param (legacy
+  // full flow) any stored payload is accepted.
   useEffect(() => {
     if (typeof window === "undefined") return
+    if (role === "audience") {
+      if (liveSessionIdRef.current || joinCodeRef.current) return
+      let raw: string | null = null
+      try {
+        raw = window.localStorage.getItem(liveHandoffStorageKey(deckId))
+      } catch {
+        return
+      }
+      const parsed = parseLiveHandoff(raw, channel)
+      if (!parsed) return
+      liveSessionIdRef.current = parsed.sessionId
+      joinCodeRef.current = parsed.joinCode
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync external localStorage handoff into state on mount
+      setLiveSessionId(parsed.sessionId)
+      setJoinCode(parsed.joinCode)
+      return
+    }
+    // Presenter/full: capture orphan for async cleanup, never restore.
+    // Skip when this mount already owns a live session (e.g. channel-param
+    // change mid-session) — the stored key is our own current session, not
+    // a pre-refresh orphan.
     if (liveSessionIdRef.current || joinCodeRef.current) return
     let raw: string | null = null
     try {
@@ -246,12 +286,52 @@ export function useLiveControls({
     }
     const parsed = parseLiveHandoff(raw, channel)
     if (!parsed) return
-    liveSessionIdRef.current = parsed.sessionId
-    joinCodeRef.current = parsed.joinCode
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync external localStorage handoff into state on mount
-    setLiveSessionId(parsed.sessionId)
-    setJoinCode(parsed.joinCode)
-  }, [deckId, channel])
+    try {
+      window.localStorage.removeItem(liveHandoffStorageKey(deckId))
+    } catch {
+      // best-effort cleanup
+    }
+    // Capture orphan handoff into state on mount for async cleanup.
+    setPendingOrphanCleanup({
+      sessionId: parsed.sessionId,
+      joinCode: parsed.joinCode,
+    })
+  }, [deckId, channel, role])
+
+  // Orphan cleanup (presenter/full only): ends the pre-refresh session that
+  // pagehide teardown may not have completed (unload kills async writes) or
+  // that a peer hasn't already ended. Idempotent — safe to double-end if the
+  // peer-assisted close receipt already tore it down. Clears pending state
+  // even on failure so we don't retry-loop; the handoff key was already
+  // removed synchronously on capture.
+  useEffect(() => {
+    if (!db || !pendingOrphanCleanup) return
+    let cancelled = false
+    const { sessionId, joinCode: orphanCode } = pendingOrphanCleanup
+    void (async () => {
+      try {
+        await endLiveSession(db, sessionId)
+      } catch {
+        // best-effort cleanup
+      }
+      if (orphanCode) {
+        try {
+          await deleteJoinCode(db, orphanCode)
+        } catch {
+          // best-effort cleanup
+        }
+        try {
+          await setSessionJoinCode(db, sessionId, null)
+        } catch {
+          // best-effort cleanup
+        }
+      }
+      if (!cancelled) setPendingOrphanCleanup(null)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [db, pendingOrphanCleanup])
 
   const leaveAudienceView = useCallback(() => {
     // Audience never owns the session: clear local state only, no Firestore
@@ -726,12 +806,20 @@ export function useLiveControls({
   useEffect(() => {
     const onPageHide = (e: PageTransitionEvent) => {
       if (e.persisted) return
-      // Browser/tab close on either window cascades: broadcast synchronously
-      // so the surviving peer can end the session and self-close. The closing
-      // window's own async teardown is best-effort (may be killed mid-unload);
-      // the peer's receipt handler does the reliable teardown.
-      // Note: refresh also fires pagehide — treated as exit per product
-      // decision (refresh recovery no longer preserves the session).
+      // Audience never initiates teardown: its refresh/close must not kill
+      // the class or delete the presenter-owned handoff. Just let the page
+      // unload; audience remount re-attaches from the intact handoff.
+      if (role === "audience") return
+      // Presenter/full refresh or tab close ends the session. Broadcast
+      // synchronously so a surviving peer can reliably finish the Firestore
+      // writes (this window's own async teardown may be killed mid-unload).
+      // The handoff key is intentionally LEFT in place: single-window reload
+      // needs it for guaranteed orphan cleanup on remount, and dual-window
+      // reload is covered either by that cleanup or by the peer-assisted
+      // close receipt (which clears the key). Stale keys from a true close
+      // with no reload are cleaned on the next presenter visit.
+      // Note: refresh also fires pagehide — treated as end per product
+      // decision (presenter refresh never preserves the session).
       if (exitingRef.current) return
       exitingRef.current = true
       try {
@@ -739,23 +827,17 @@ export function useLiveControls({
       } catch {
         // best-effort
       }
-      try {
-        if (typeof window !== "undefined" && window.localStorage) {
-          window.localStorage.removeItem(liveHandoffStorageKey(deckId))
-        }
-      } catch {
-        // best-effort cleanup
-      }
       void tearDownLiveSession()
     }
     window.addEventListener("pagehide", onPageHide)
     return () => window.removeEventListener("pagehide", onPageHide)
-  }, [role, deckId, tearDownLiveSession])
+  }, [role, tearDownLiveSession])
 
-  // Unmount: never auto-end the Firestore session (explicit End Live only).
+  // Unmount: never auto-end the Firestore session (explicit End Live only;
+  // refresh/close teardown is handled by pagehide + remount orphan cleanup).
   // Audience clears local refs (state is gone with the unmount anyway; no db
-  // writes). Presenter/full do nothing — refresh recovery re-attaches from
-  // localStorage. Channel unsubscribe/close is handled by the channel effect.
+  // writes). Presenter/full do nothing — remount orphan cleanup ends any
+  // pre-refresh session. Channel unsubscribe/close is handled by the channel effect.
   useEffect(() => {
     return () => {
       if (role === "audience") {

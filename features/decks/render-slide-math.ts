@@ -195,6 +195,16 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;")
 }
 
+/** Plain-TeX `\matrix{...}` family → KaTeX `\begin{...}` environments. */
+const KATEX_MACROS: Record<string, string> = {
+  "\\matrix": "\\begin{matrix}#1\\end{matrix}",
+  "\\pmatrix": "\\begin{pmatrix}#1\\end{pmatrix}",
+  "\\bmatrix": "\\begin{bmatrix}#1\\end{bmatrix}",
+  "\\vmatrix": "\\begin{vmatrix}#1\\end{vmatrix}",
+  "\\Bmatrix": "\\begin{Bmatrix}#1\\end{Bmatrix}",
+  "\\Vmatrix": "\\begin{Vmatrix}#1\\end{Vmatrix}",
+}
+
 /**
  * Swap placeholders back for rendered KaTeX HTML. Runs after `marked` and
  * before sanitizing. Display placeholders occupy their own `<p>` (we emitted
@@ -214,6 +224,7 @@ export function restoreSlideMath(
         throwOnError: false,
         strict: false,
         trust: false,
+        macros: KATEX_MACROS,
       })
     } catch {
       rendered = escapeHtml(m.source)

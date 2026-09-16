@@ -2,7 +2,12 @@
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app"
 import { getAuth, type Auth } from "firebase/auth"
-import { getFirestore, type Firestore } from "firebase/firestore"
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  type Firestore,
+} from "firebase/firestore"
 
 function getApiKey(): string | undefined {
   return process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() || undefined
@@ -69,6 +74,18 @@ export function getFirebaseAuth(): Auth | null {
 export function getFirebaseDb(): Firestore | null {
   const app = getFirebaseApp()
   if (!app) return null
-  if (!dbCache) dbCache = getFirestore(app)
+  if (!dbCache) {
+    try {
+      // Persistent cache keeps rejoin/resubscribe reads local; long-polling
+      // autodetect keeps realtime working on networks that block WebSockets
+      // (common on school/club WiFi). Falls back to defaults if init races.
+      dbCache = initializeFirestore(app, {
+        localCache: persistentLocalCache({}),
+        experimentalAutoDetectLongPolling: true,
+      })
+    } catch {
+      dbCache = getFirestore(app)
+    }
+  }
   return dbCache
 }

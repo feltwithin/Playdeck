@@ -119,10 +119,17 @@ describe("QuestionSlideCard", () => {
     expect(rows.filter((tone) => tone === "incorrect").length).toBe(
       baseQuestion.options.length - 1
     )
-    // No custom fill bars, trophies, badges, vote counts, or pick rings.
-    expect(
-      container.querySelectorAll("[data-question-result-fill]").length
-    ).toBe(0)
+    // Bar-chart fill: one left-to-right fill per row, width ~ vote share.
+    const fills = [
+      ...container.querySelectorAll<HTMLElement>(
+        "[data-question-result-fill]"
+      ),
+    ]
+    expect(fills.length).toBe(baseQuestion.options.length)
+    // 5/11 ≈ 45.5%, 3/11 ≈ 27.3%, 2/11 ≈ 18.2%, 1/11 ≈ 9.1%
+    expect(fills[0]?.style.width).toBe("45.5%")
+    expect(fills[1]?.style.width).toBe("27.3%")
+    expect(fills[3]?.style.width).toBe("9.1%")
     expect(
       container.querySelectorAll("[data-question-result-tone]").length
     ).toBe(0)
@@ -130,5 +137,29 @@ describe("QuestionSlideCard", () => {
     expect(screen.queryByText("Your choice")).not.toBeInTheDocument()
     expect(screen.queryByText(/votes/)).not.toBeInTheDocument()
     expect(screen.getByText("11 responses")).toBeInTheDocument()
+  })
+
+  it("renders zero-width fill when there are no answers", () => {
+    const { container } = render(
+      <QuestionSlideCard
+        block={baseQuestion}
+        variant="presenter"
+        state="revealed"
+        layout="overlay"
+        counts={[0, 0, 0, 0]}
+        answeredCount={0}
+        myAnswer={null}
+      />,
+    )
+
+    const fills = [
+      ...container.querySelectorAll<HTMLElement>(
+        "[data-question-result-fill]"
+      ),
+    ]
+    expect(fills.length).toBe(baseQuestion.options.length)
+    for (const fill of fills) {
+      expect(fill.style.width).toBe("0%")
+    }
   })
 })

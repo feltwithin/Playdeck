@@ -1,6 +1,13 @@
 /**
  * Question slide body (under the slide `#` title): optional `##` kicker, `?` prompt,
  * `1.`…`n.` answers (2–6), and exactly one `{correct}` marker.
+ *
+ * Each answer starts on its `N.` line and may continue on following lines
+ * (for multi-line TeX like `\matrix{...}` split across lines). Continuation
+ * lines are non-blank lines that do not start a new `M.` answer; they are
+ * joined with `\n`. A blank line ends the current answer (consistent with
+ * inline `$…$` math, which cannot span a blank line). Blank lines between
+ * answers are allowed. `{correct}` may appear on any line of the answer.
  */
 
 export type QuestionOption = {
@@ -168,10 +175,10 @@ function parseQuestionSegment(args: {
   while (i < lines.length) {
     const line = lines[i] ?? ""
     const trimmed = line.trim()
-    if (/^\s*1\.\s+/.test(line)) {
+    if (/^\s*1\.(?:\s|$)/.test(line)) {
       break
     }
-    if (/^\d+\.\s/.test(trimmed)) {
+    if (/^\d+\.(?:\s|$)/.test(trimmed)) {
       return invalidQuestion(
         "Question slides must have answers numbered sequentially from `1.`.",
       )
@@ -190,12 +197,23 @@ function parseQuestionSegment(args: {
   let expected = 1
 
   while (expected <= 6) {
+    while (i < lines.length && lines[i].trim() === "") i++
     const line = lines[i]
     if (line == null) break
-    const match = new RegExp(`^\\s*${expected}\\.\\s+(.+)$`).exec(line)
+    const match = new RegExp(`^\\s*${expected}\\.(?:\\s+(.*))?$`).exec(line)
     if (!match) break
 
-    const rawText = match[1]
+    const rawParts: string[] = [match[1] ?? ""]
+    let j = i + 1
+    while (j < lines.length) {
+      const cont = lines[j] ?? ""
+      if (cont.trim() === "") break
+      if (/^\s*\d+\.(?:\s|$)/.test(cont)) break
+      rawParts.push(cont)
+      j++
+    }
+
+    const rawText = rawParts.join("\n")
     const markers = rawText.match(CORRECT_MARKER_RE)?.length ?? 0
     CORRECT_MARKER_RE.lastIndex = 0
     const text = rawText.replace(CORRECT_MARKER_RE, "").trim()
@@ -213,10 +231,11 @@ function parseQuestionSegment(args: {
 
     options.push({ text, isCorrect })
     expected++
-    i++
+    i = j
   }
 
-  if (options.length < 2 || /^\s*7\.\s+/.test(lines[i] ?? "")) {
+  while (i < lines.length && lines[i].trim() === "") i++
+  if (options.length < 2 || /^\s*7\.(?:\s|$)/.test(lines[i] ?? "")) {
     return hasCorrectMarker || titleActivatesQuestion
       ? invalidQuestion("Question slides must have between 2 and 6 answers.")
       : { kind: "not-question" }

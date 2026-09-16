@@ -168,6 +168,30 @@ describe("slideMarkdownToSafeHtml — KaTeX math", () => {
     expect(html).toContain("<strong>Bold</strong>")
     expect(html).toContain('class="katex"')
   })
+
+  it("renders plain-TeX \\matrix { ... } via KaTeX macros", () => {
+    const md = `$$
+\\left\\lbrack
+\\matrix {
+    1 & -2 \\\\
+    0 & 2
+}
+\\right\\rbrack
+$$`
+    const html = slideMarkdownToSafeHtml(md)
+    expect(html).toContain('class="katex"')
+    expect(html).toContain("katex-display")
+    expect(html).not.toContain("katex-error")
+  })
+
+  it("still renders \\begin{matrix} environments", () => {
+    const html = slideMarkdownToSafeHtml(
+      "$$\\begin{matrix} 1 & -2 \\\\ 0 & 2 \\end{matrix}$$",
+    )
+    expect(html).toContain('class="katex"')
+    expect(html).toContain("katex-display")
+    expect(html).not.toContain("katex-error")
+  })
 })
 
 describe("slideMarkdownToSafeHtml — cache", () => {

@@ -292,8 +292,14 @@ export function PresentDeckClient({
   // both windows open. Note: handleGoLive takes the
   // caller's current index, so the popup's Go Live uses clampedPresenterIndex
   // (not channelSlideIndex, which only the audience sets).
+  // Both branches clamp: the deck loads async, so a ?slide=N param parsed
+  // server-side can exceed the actual slide count.
+  const maxIndex = Math.max(0, slidesForPresentation.length - 1)
+  const clampedInitialSlideIndex = Math.min(
+    Math.max(0, initialSlideIndex),
+    maxIndex,
+  )
   if (role === "presenter") {
-    const maxIndex = Math.max(0, slidesForPresentation.length - 1)
     const clampedPresenterIndex = Math.min(
       Math.max(0, presenterIndex),
       maxIndex,
@@ -337,7 +343,7 @@ export function PresentDeckClient({
         deckTitle={deck.title}
         slides={slidesForPresentation}
         backHref={backHref}
-        initialSlideIndex={initialSlideIndex}
+        initialSlideIndex={clampedInitialSlideIndex}
         role={role}
         externalSlideIndex={channelSlideIndex}
         onSlideChange={handleChannelSlideChange}

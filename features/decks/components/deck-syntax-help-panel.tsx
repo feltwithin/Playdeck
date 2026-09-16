@@ -125,10 +125,15 @@ const SECTIONS: Section[] = [
 
 type Props = {
   onAction: (insert: SyntaxInsert) => void
+  onOpenMcqBuilder?: () => void
   className?: string
 }
 
-export function DeckSyntaxHelpPanel({ onAction, className }: Props) {
+export function DeckSyntaxHelpPanel({
+  onAction,
+  onOpenMcqBuilder,
+  className,
+}: Props) {
   return (
     <div className={cn("flex min-h-0 flex-col bg-[#f7f6f3]", className)}>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
@@ -142,7 +147,16 @@ export function DeckSyntaxHelpPanel({ onAction, className }: Props) {
                 <li key={row.label}>
                   <button
                     type="button"
-                    onClick={() => onAction(row.action)}
+                    onClick={() => {
+                      if (
+                        row.label === "? MCQ {correct}" &&
+                        onOpenMcqBuilder
+                      ) {
+                        onOpenMcqBuilder()
+                        return
+                      }
+                      onAction(row.action)
+                    }}
                     title={row.hint ? `${row.label} (${row.hint})` : row.label}
                     className="group flex w-full items-center gap-2.5 rounded-md px-1.5 py-[5px] text-left hover:bg-black/[0.05]"
                   >
