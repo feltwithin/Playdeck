@@ -11,7 +11,15 @@ import {
   PresenterAccountMenu,
   PresenterDeckSearch,
 } from "@/features/presenter-shell"
-import { cn } from "@/design-system"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  EmptyState,
+  Skeleton,
+  cn,
+} from "@/design-system"
+import { Layers, SearchX } from "lucide-react"
 
 type Props = {
   searchQuery: string
@@ -25,7 +33,7 @@ export function DecksPageClient({ searchQuery }: Props) {
     const items = decksState.data.map((d) => deckToListItem(d))
     items.sort(
       (a, b) =>
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
     )
     return items
   }, [decksState.data])
@@ -49,7 +57,20 @@ export function DecksPageClient({ searchQuery }: Props) {
   if (decksState.loading) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
-        <p className="text-sm text-muted-foreground">Loading decks…</p>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Loading decks"
+          className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="aspect-4/3 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -61,7 +82,7 @@ export function DecksPageClient({ searchQuery }: Props) {
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1
           className={cn(
-            "font-display flex h-9 items-center text-2xl font-medium leading-9 tracking-[-0.02em] text-foreground sm:text-3xl",
+            "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
           )}
         >
           Decks
@@ -82,13 +103,23 @@ export function DecksPageClient({ searchQuery }: Props) {
       </div>
 
       {decksState.error ? (
-        <p className="text-sm text-destructive">
-          Could not load decks: {decksState.error.message}
-        </p>
+        <Alert variant="error">
+          <AlertTitle>Could not load decks</AlertTitle>
+          <AlertDescription>{decksState.error.message}</AlertDescription>
+        </Alert>
+      ) : decks.length === 0 ? (
+        <EmptyState
+          icon={<Layers className="size-8" aria-hidden />}
+          title="No decks yet"
+          description="Create your first deck to start presenting live interactive slides."
+          action={<CreateDeckDialog variant="default" />}
+        />
       ) : decks.length > 0 && filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border px-6 py-16 text-center text-sm text-muted-foreground">
-          No decks match &ldquo;{searchQuery}&rdquo;.
-        </div>
+        <EmptyState
+          icon={<SearchX className="size-8" aria-hidden />}
+          title="No matching decks"
+          description={`No decks match "${searchQuery}". Try a different search.`}
+        />
       ) : (
         <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <CreateDeckDialog variant="tile" />

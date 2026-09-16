@@ -1,13 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
 import { Trash2 } from "lucide-react"
 
 import { deleteDeckById } from "@/features/firestore/deck-mutations"
 import { useAuthUser } from "@/features/firestore/auth-provider"
 import { getFirebaseDb } from "@/features/firestore/firebase-app"
-import { Button, cn } from "@/design-system"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  cn,
+  toast,
+} from "@/design-system"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 type Props = {
@@ -22,6 +32,7 @@ type Props = {
 export function DeckCard({ deck, firstSlideTitle }: Props) {
   const { user } = useAuthUser()
   const [pending, startTransition] = useTransition()
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const when = formatRelativeTimeShort(deck.updated_at)
   const href = `/presenter/decks/${deck.id}`
 
@@ -31,8 +42,11 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
     startTransition(async () => {
       const r = await deleteDeckById(db, user.uid, deck.id)
       if (!r.ok) {
-        alert(r.error)
+        toast.error("Could not delete deck", { description: r.error })
+      } else {
+        toast.success("Deck deleted")
       }
+      setConfirmOpen(false)
     })
   }
 
@@ -40,7 +54,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
     <article
       className={cn(
         "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-border",
+        "hover:border-border"
       )}
     >
       <Link
@@ -50,7 +64,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
         <div className="relative aspect-4/3 bg-muted">
           <div className="absolute inset-2 rounded-sm border border-border/50 bg-background/90" />
           {firstSlideTitle ? (
-            <p className="absolute inset-x-4 bottom-4 top-auto line-clamp-2 text-center text-xs font-medium text-muted-foreground">
+            <p className="absolute inset-x-4 top-auto bottom-4 line-clamp-2 text-center text-xs font-medium text-muted-foreground">
               {firstSlideTitle}
             </p>
           ) : null}
@@ -65,26 +79,57 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
         </div>
       </Link>
 
-      <div
-        className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-      >
+      <div className="absolute top-2 right-2 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:focus-within:opacity-100">
         <Button
           type="button"
           variant="secondary"
           size="icon-sm"
           disabled={pending}
-          className="size-8 border border-border/80 bg-card/95 backdrop-blur-sm"
+          aria-label={`Delete deck ${deck.title || "Untitled"}`}
+          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm md:size-8"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            if (!confirm("Delete this deck?")) return
-            onDelete()
+            setConfirmOpen(true)
           }}
         >
-          <Trash2 className="h-3.5 w-3.5 text-destructive" />
+          <Trash2 className="h-4 w-4 text-destructive md:h-3.5 md:w-3.5" />
           <span className="sr-only">Delete deck</span>
         </Button>
       </div>
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent
+          onClick={(e) => {
+            e.stopPropagation()
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>Delete this deck?</DialogTitle>
+            <DialogDescription>
+              &ldquo;{deck.title || "Untitled"}&rdquo; will be permanently
+              deleted. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => setConfirmOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              onClick={onDelete}
+            >
+              {pending ? "Deleting…" : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </article>
   )
 }

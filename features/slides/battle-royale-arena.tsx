@@ -1,5 +1,11 @@
 import { useMemo } from "react"
-import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion"
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useReducedMotion,
+} from "framer-motion"
 
 import {
   getBattleLockedMap,
@@ -25,7 +31,7 @@ export type BattleRoyaleArenaProps = {
 function powerupLineForTeam(
   selections: PowerupSelectionDoc[],
   teamId: string,
-  allTeams: TeamDoc[],
+  allTeams: TeamDoc[]
 ): string | null {
   const parts: string[] = []
   for (const s of selections) {
@@ -56,29 +62,31 @@ function TeamTotem({
   isLocked: boolean
 }) {
   const isDown = team.hp <= 0
+  const reduceMotion = useReducedMotion()
 
   return (
     <m.div
-      layout
-      initial={{ opacity: 0, scale: 0.98 }}
+      layout={!reduceMotion}
+      initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
       animate={{
         opacity: 1,
         scale: 1,
         filter: isDown ? "grayscale(1) brightness(0.92)" : "none",
       }}
+      transition={reduceMotion ? { duration: 0 } : undefined}
       className={cn(
-        "relative flex flex-col gap-3 rounded-2xl border-2 p-5 shadow-sm transition-all duration-300",
+        "relative flex flex-col gap-3 rounded-2xl border-2 p-5 shadow-sm transition-all duration-300 motion-reduce:animate-none motion-reduce:transition-none",
         "bg-card text-foreground",
         team.color,
         "bg-card text-foreground",
-        isRight ? "items-start text-left" : "items-end text-right",
+        isRight ? "items-start text-left" : "items-end text-right"
       )}
     >
       {target && !isDown && (
         <div
           className={cn(
-            "absolute -top-2.5 whitespace-nowrap rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-foreground shadow-sm",
-            isRight ? "left-3" : "right-3",
+            "absolute -top-2.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold tracking-wide whitespace-nowrap text-foreground uppercase shadow-sm",
+            isRight ? "left-3" : "right-3"
           )}
         >
           Targets: {target.name}
@@ -88,8 +96,8 @@ function TeamTotem({
       {isLocked && !isDown && (
         <div
           className={cn(
-            "absolute -top-2.5 flex items-center gap-1 whitespace-nowrap rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary shadow-sm",
-            isRight ? "right-3" : "left-3",
+            "absolute -top-2.5 flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide whitespace-nowrap text-primary uppercase shadow-sm",
+            isRight ? "right-3" : "left-3"
           )}
         >
           <Lock className="h-3 w-3" />
@@ -105,7 +113,7 @@ function TeamTotem({
         <p
           className={cn(
             "max-w-full text-xs font-medium text-muted-foreground",
-            isRight ? "text-left" : "text-right",
+            isRight ? "text-left" : "text-right"
           )}
         >
           {powerupLine}
@@ -115,7 +123,7 @@ function TeamTotem({
       <div
         className={cn(
           "flex flex-wrap gap-1.5",
-          isRight ? "justify-start" : "justify-end",
+          isRight ? "justify-start" : "justify-end"
         )}
       >
         {Array.from({ length: 20 }).map((_, i) => (
@@ -133,7 +141,7 @@ function TeamTotem({
                 "h-5 w-5 sm:h-6 sm:w-6",
                 i < team.hp
                   ? "fill-destructive text-destructive"
-                  : "text-muted-foreground",
+                  : "text-muted-foreground"
               )}
             />
           </m.div>
@@ -142,7 +150,7 @@ function TeamTotem({
 
       {isDown && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/85 backdrop-blur-sm">
-          <span className="rounded-md border-2 border-destructive px-3 py-1.5 text-lg font-bold uppercase tracking-wide text-destructive sm:text-xl">
+          <span className="rounded-md border-2 border-destructive px-3 py-1.5 text-lg font-bold tracking-wide text-destructive uppercase sm:text-xl">
             Eliminated
           </span>
         </div>
@@ -160,11 +168,19 @@ export function BattleRoyaleArena({
   onStartQuestion,
 }: BattleRoyaleArenaProps) {
   const teamsList = useMemo(() => teams, [teams])
+  const reduceMotion = useReducedMotion()
 
   if (!battleReady) {
     return (
-      <div className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-center gap-4 bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="absolute inset-0 z-50 flex h-full w-full flex-col items-center justify-center gap-4 bg-background"
+      >
+        <Loader2
+          className="h-10 w-10 animate-spin text-muted-foreground motion-reduce:animate-none"
+          aria-hidden
+        />
         <p className="text-sm text-muted-foreground">Loading battle state…</p>
       </div>
     )
@@ -185,93 +201,99 @@ export function BattleRoyaleArena({
     <LazyMotion features={domAnimation}>
       <div className="absolute inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-background">
         <header className="relative z-10 flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-5 md:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <Swords className="h-8 w-8 shrink-0 text-muted-foreground" aria-hidden />
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Mode
-            </p>
-            <h1 className="truncate text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-              Battle Royale
-            </h1>
+          <div className="flex min-w-0 items-center gap-3">
+            <Swords
+              className="h-8 w-8 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                Mode
+              </p>
+              <h1 className="truncate text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                Battle Royale
+              </h1>
+            </div>
+          </div>
+          <div className="shrink-0 rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+            Locking targets
+          </div>
+        </header>
+
+        <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden px-4 pt-4 pb-6 md:px-8 md:pb-8">
+          <div className="relative z-10 hidden w-[min(100%,280px)] shrink-0 flex-col justify-center gap-4 overflow-y-auto md:flex md:w-[320px] lg:w-[350px]">
+            {leftTeams.map((t) => {
+              const targetId = targets[t.teamId]
+              const targetTeam = targetId
+                ? teamsList.find((x) => x.teamId === targetId)
+                : null
+              return (
+                <TeamTotem
+                  key={t.teamId}
+                  team={t}
+                  isRight={false}
+                  target={targetTeam ?? null}
+                  powerupLine={totemPowerup(t)}
+                  isLocked={!!lockedTeams[t.teamId]}
+                />
+              )
+            })}
+          </div>
+
+          <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto p-4 md:p-6">
+            <AnimatePresence mode="wait">
+              <m.div
+                key="target_selection"
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={
+                  reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }
+                }
+                transition={reduceMotion ? { duration: 0 } : undefined}
+                className="flex max-w-xl flex-col items-center gap-5 text-center md:gap-6"
+              >
+                <Target
+                  className="h-14 w-14 text-muted-foreground md:h-16 md:w-16"
+                  aria-hidden
+                />
+                <h2 className="text-3xl font-bold tracking-tight text-balance text-foreground md:text-4xl">
+                  Select your targets
+                </h2>
+                <p className="text-base leading-relaxed text-pretty text-muted-foreground md:text-lg">
+                  Team leaders, assign your attack targets on your devices now.
+                </p>
+
+                <Button
+                  type="button"
+                  onClick={() => onStartQuestion()}
+                  size="lg"
+                  className="mt-2 rounded-none px-8 text-base font-semibold tracking-wide uppercase"
+                >
+                  Initiate attack
+                </Button>
+              </m.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="relative z-10 hidden w-[min(100%,280px)] shrink-0 flex-col justify-center gap-4 overflow-y-auto md:flex md:w-[320px] lg:w-[350px]">
+            {rightTeams.map((t) => {
+              const targetId = targets[t.teamId]
+              const targetTeam = targetId
+                ? teamsList.find((x) => x.teamId === targetId)
+                : null
+              return (
+                <TeamTotem
+                  key={t.teamId}
+                  team={t}
+                  isRight={true}
+                  target={targetTeam ?? null}
+                  powerupLine={totemPowerup(t)}
+                  isLocked={!!lockedTeams[t.teamId]}
+                />
+              )
+            })}
           </div>
         </div>
-        <div className="shrink-0 rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Locking targets
-        </div>
-      </header>
-
-      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden px-4 pb-6 pt-4 md:px-8 md:pb-8">
-        <div className="relative z-10 hidden w-[min(100%,280px)] shrink-0 flex-col justify-center gap-4 overflow-y-auto md:flex md:w-[320px] lg:w-[350px]">
-          {leftTeams.map((t) => {
-            const targetId = targets[t.teamId]
-            const targetTeam = targetId
-              ? teamsList.find((x) => x.teamId === targetId)
-              : null
-            return (
-              <TeamTotem
-                key={t.teamId}
-                team={t}
-                isRight={false}
-                target={targetTeam ?? null}
-                powerupLine={totemPowerup(t)}
-                isLocked={!!lockedTeams[t.teamId]}
-              />
-            )
-          })}
-        </div>
-
-        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto p-4 md:p-6">
-          <AnimatePresence mode="wait">
-            <m.div
-              key="target_selection"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              className="flex max-w-xl flex-col items-center gap-5 text-center md:gap-6"
-            >
-              <Target
-                className="h-14 w-14 text-muted-foreground md:h-16 md:w-16"
-                aria-hidden
-              />
-              <h2 className="text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                Select your targets
-              </h2>
-              <p className="text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-                Team leaders, assign your attack targets on your devices now.
-              </p>
-
-              <Button
-                type="button"
-                onClick={() => onStartQuestion()}
-                size="lg"
-                className="mt-2 rounded-none px-8 text-base font-semibold uppercase tracking-wide"
-              >
-                Initiate attack
-              </Button>
-            </m.div>
-          </AnimatePresence>
-        </div>
-
-        <div className="relative z-10 hidden w-[min(100%,280px)] shrink-0 flex-col justify-center gap-4 overflow-y-auto md:flex md:w-[320px] lg:w-[350px]">
-          {rightTeams.map((t) => {
-            const targetId = targets[t.teamId]
-            const targetTeam = targetId
-              ? teamsList.find((x) => x.teamId === targetId)
-              : null
-            return (
-              <TeamTotem
-                key={t.teamId}
-                team={t}
-                isRight={true}
-                target={targetTeam ?? null}
-                powerupLine={totemPowerup(t)}
-                isLocked={!!lockedTeams[t.teamId]}
-              />
-            )
-          })}
-        </div>
-      </div>
 
         {/* Narrow viewports: stack team columns below prompt */}
         <div className="flex max-h-[40vh] min-h-0 shrink-0 flex-col gap-3 overflow-y-auto border-t border-border px-4 py-4 md:hidden">

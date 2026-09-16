@@ -49,6 +49,16 @@ import { ensureImportedSlideUploaded } from "@/features/decks/local-imported-sli
 import { extractLocalImportedSlideIds } from "@/features/decks/parse-slide-import"
 import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  toast,
+} from "@/design-system"
 
 function RedirectToDecks() {
   const router = useRouter()
@@ -75,6 +85,11 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
   const [joinCode, setJoinCode] = useState<string | null>(null)
   const [liveSessionId, setLiveSessionId] = useState<string | null>(null)
   const [isStartingLive, setIsStartingLive] = useState(false)
+  const [pendingImportConfirm, setPendingImportConfirm] = useState<{
+    count: number
+    ids: string[]
+    slideIndex: number
+  } | null>(null)
   const sessionState = useLiveSession(liveSessionId)
   const cols = useLiveSessionCollections(liveSessionId)
 
@@ -91,10 +106,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
   }, [liveSessionId])
 
   const deck = deckState.data
-  const views = useMemo(
-    () => (deck ? deckSlidesToViews(deck) : []),
-    [deck],
-  )
+  const views = useMemo(() => (deck ? deckSlidesToViews(deck) : []), [deck])
   const viewsLength = views.length
 
   const bundle: LiveBundle | null = useMemo(
@@ -124,7 +136,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
       cols.teamPrep.data,
       cols.powerupSelections.data,
       cols.roundSummaries.data,
-    ],
+    ]
   )
 
   const liveMarkdown = bundle?.session?.markdown
@@ -163,14 +175,12 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
       const markdown = slidesToMarkdownDocument(views)
       const pendingImportedIds = extractLocalImportedSlideIds(markdown)
       if (pendingImportedIds.length > 0) {
-        const proceed = window.confirm(
-          `This deck still has ${pendingImportedIds.length} imported slide(s) that only exist locally on this device. Presenter view can continue, but audience devices may see a waiting state until upload finishes.\n\nStart live anyway?`,
-        )
-        if (!proceed) return
-
-        for (const importId of pendingImportedIds) {
-          void ensureImportedSlideUploaded(importId)
-        }
+        setPendingImportConfirm({
+          count: pendingImportedIds.length,
+          ids: pendingImportedIds,
+          slideIndex: currentSlideIndex,
+        })
+        return
       }
 
       isStartingLiveRef.current = true
@@ -182,10 +192,12 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
           deck.title,
           markdown,
           views.length,
-          currentSlideIndex,
+          currentSlideIndex
         )
         if (!created.ok) {
-          window.alert(created.error)
+          toast.error("Could not start live session", {
+            description: created.error,
+          })
           return
         }
 
@@ -196,7 +208,9 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
           } catch {
             // best-effort cleanup
           }
-          window.alert(reg.error)
+          toast.error("Could not create join code", {
+            description: reg.error,
+          })
           return
         }
 
@@ -209,13 +223,68 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         liveSessionIdRef.current = created.sessionId
         setJoinCode(reg.code)
         setLiveSessionId(created.sessionId)
+        toast.success(`Live! Join code ${reg.code}`)
       } finally {
         isStartingLiveRef.current = false
         setIsStartingLive(false)
       }
     },
-    [db, user, deck, views],
+    [db, user, deck, views]
   )
+
+  const handleConfirmPendingImports = useCallback(async () => {
+    const pending = pendingImportConfirm
+    setPendingImportConfirm(null)
+    if (!pending || !db || !user || !deck) return
+    if (isStartingLiveRef.current || joinCodeRef.current) return
+    for (const importId of pending.ids) {
+      void ensureImportedSlideUploaded(importId)
+    }
+    const markdown = slidesToMarkdownDocument(views)
+    isStartingLiveRef.current = true
+    setIsStartingLive(true)
+    try {
+      const created = await startLiveSession(
+        db,
+        user.uid,
+        deck.title,
+        markdown,
+        views.length,
+        pending.slideIndex
+      )
+      if (!created.ok) {
+        toast.error("Could not start live session", {
+          description: created.error,
+        })
+        return
+      }
+      const reg = await registerJoinCode(db, created.sessionId, user.uid)
+      if (!reg.ok) {
+        try {
+          await endLiveSession(db, created.sessionId)
+        } catch {
+          // best-effort cleanup
+        }
+        toast.error("Could not create join code", {
+          description: reg.error,
+        })
+        return
+      }
+      try {
+        await setSessionJoinCode(db, created.sessionId, reg.code)
+      } catch {
+        // best-effort
+      }
+      joinCodeRef.current = reg.code
+      liveSessionIdRef.current = created.sessionId
+      setJoinCode(reg.code)
+      setLiveSessionId(created.sessionId)
+      toast.success(`Live! Join code ${reg.code}`)
+    } finally {
+      isStartingLiveRef.current = false
+      setIsStartingLive(false)
+    }
+  }, [pendingImportConfirm, db, user, deck, views])
 
   useEffect(() => {
     if (!db || !liveSessionId || !liveMarkdown) return
@@ -232,7 +301,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
             liveSessionId,
             liveMarkdown,
             `local://${importId}`,
-            result.remoteUrl,
+            result.remoteUrl
           ).catch(() => {})
         })
       }
@@ -256,15 +325,14 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         // best-effort sync
       }
     },
-    [db, liveSessionId, liveMarkdown, viewsLength],
+    [db, liveSessionId, liveMarkdown, viewsLength]
   )
 
   const handleChangeCode = useCallback(
     async (newCode: string) => {
       if (!db || !user || !liveSessionId)
         return { ok: false, error: "No active session" }
-      if (!joinCodeRef.current)
-        return { ok: false, error: "No existing code" }
+      if (!joinCodeRef.current) return { ok: false, error: "No existing code" }
 
       try {
         const result = await changeJoinCode(
@@ -272,7 +340,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
           joinCodeRef.current,
           newCode,
           liveSessionId,
-          user.uid,
+          user.uid
         )
         if (!result.ok) return { ok: false, error: result.error }
         await setSessionJoinCode(db, liveSessionId, result.code)
@@ -283,30 +351,36 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         return { ok: false, error: "Network error" }
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleClosePoll = useCallback(
     async (pollKey: string) => {
       if (!db || !user || !liveSessionId) return
       const r = await closePoll(db, liveSessionId, user.uid, pollKey)
-      if (!r.ok) window.alert(r.error)
+      if (!r.ok) toast.error("Could not close poll", { description: r.error })
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleStartQuestion = useCallback(
     async (
       questionKey: string,
-      opts?: { durationSec?: number; correctOptionIndex?: number },
+      opts?: { durationSec?: number; correctOptionIndex?: number }
     ) => {
       if (!db || !user || !liveSessionId) return
-      const result = await startQuestion(db, liveSessionId, user.uid, questionKey, opts)
+      const result = await startQuestion(
+        db,
+        liveSessionId,
+        user.uid,
+        questionKey,
+        opts
+      )
       if (!result.ok) {
-        window.alert(result.error)
+        toast.error("Could not start question", { description: result.error })
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleStopQuestion = useCallback(
@@ -317,13 +391,13 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         liveSessionId,
         user.uid,
         questionKey,
-        correctOptionIndex,
+        correctOptionIndex
       )
       if (!result.ok) {
-        window.alert(result.error)
+        toast.error("Could not stop question", { description: result.error })
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleExpireQuestion = useCallback(
@@ -334,17 +408,19 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         liveSessionId,
         questionKey,
         Date.now(),
-        correctOptionIndex,
+        correctOptionIndex
       )
       if (!result.ok) {
         // Auto-expiry is best-effort: not-expired races with manual stop.
         // Only surface unexpected failures.
         if (!result.error.includes("not-expired")) {
-          window.alert(result.error)
+          toast.error("Could not expire question", {
+            description: result.error,
+          })
         }
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleSetLobbyVisible = useCallback(
@@ -356,7 +432,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleKickPlayer = useCallback(
@@ -368,7 +444,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleStartTeamFormation = useCallback(
@@ -380,7 +456,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleAssignTeamLeader = useCallback(
@@ -392,7 +468,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleOpenTeamJoining = useCallback(async () => {
@@ -444,7 +520,7 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
     if (!db || !user || !liveSessionId) return
     const result = await showBattleLog(db, liveSessionId, user.uid)
     if (!result.ok) {
-      window.alert(result.error)
+      toast.error("Could not show battle log", { description: result.error })
     }
   }, [db, user, liveSessionId])
 
@@ -452,15 +528,21 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
     if (!db || !user || !liveSessionId) return
     const result = await showPodium(db, liveSessionId, user.uid)
     if (!result.ok) {
-      window.alert(result.error)
+      toast.error("Could not show podium", { description: result.error })
     }
   }, [db, user, liveSessionId])
 
   const handleLeaveBattleRoyaleAfterPodium = useCallback(async () => {
     if (!db || !user || !liveSessionId) return
-    const result = await leaveBattleRoyaleAfterPodium(db, liveSessionId, user.uid)
+    const result = await leaveBattleRoyaleAfterPodium(
+      db,
+      liveSessionId,
+      user.uid
+    )
     if (!result.ok) {
-      window.alert(result.error)
+      toast.error("Could not leave battle royale", {
+        description: result.error,
+      })
     }
   }, [db, user, liveSessionId])
 
@@ -505,48 +587,85 @@ export function PresentDeckClient({ deckId, initialSlideIndex }: Props) {
 
   const slidesForPresentation = presenterRevealSlidesFromSources({
     liveMarkdown:
-      joinCode !== null && bundle?.session ? bundle.session.markdown : undefined,
+      joinCode !== null && bundle?.session
+        ? bundle.session.markdown
+        : undefined,
     deckViews: views,
   })
 
-  const liveSessionResolved =
-    joinCode !== null && bundle ? bundle : null
+  const liveSessionResolved = joinCode !== null && bundle ? bundle : null
 
   return (
-    <PresentRevealLoader
-      deckTitle={deck.title}
-      slides={slidesForPresentation}
-      backHref={`/presenter/decks/${deckId}`}
-      initialSlideIndex={initialSlideIndex}
-      live={{
-        isActive: joinCode !== null,
-        joinCode,
-        isStartingLive,
-        onGoLive: handleGoLive,
-        onEndLive: handleEndLive,
-        onSlideIndexSync: handleSlideIndexSync,
-        onChangeCode: handleChangeCode,
-        // deck-reveal-presenter is being ported in parallel to accept
-        // LiveBundle; this cast keeps tsc green until that lands.
-        liveSession:
-          liveSessionResolved as unknown as DeckLiveControls["liveSession"],
-        onClosePoll: handleClosePoll,
-        onStartQuestion: handleStartQuestion,
-        onStopQuestion: handleStopQuestion,
-        onExpireQuestion: handleExpireQuestion,
-        onSetLobbyVisible: handleSetLobbyVisible,
-        onKickPlayer: handleKickPlayer,
-        onStartTeamFormation: handleStartTeamFormation,
-        onAssignTeamLeader: handleAssignTeamLeader,
-        onOpenTeamJoining: handleOpenTeamJoining,
-        onAutoAssignTeams: handleAutoAssignTeams,
-        onStartGameStore: handleStartGameStore,
-        onStartGameplay: handleStartGameplay,
-        onResetBattleRound: handleResetBattleRound,
-        onShowBattleLog: handleShowBattleLog,
-        onShowPodium: handleShowPodium,
-        onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
-      }}
-    />
+    <>
+      <PresentRevealLoader
+        deckTitle={deck.title}
+        slides={slidesForPresentation}
+        backHref={`/presenter/decks/${deckId}`}
+        initialSlideIndex={initialSlideIndex}
+        live={{
+          isActive: joinCode !== null,
+          joinCode,
+          isStartingLive,
+          onGoLive: handleGoLive,
+          onEndLive: handleEndLive,
+          onSlideIndexSync: handleSlideIndexSync,
+          onChangeCode: handleChangeCode,
+          // deck-reveal-presenter is being ported in parallel to accept
+          // LiveBundle; this cast keeps tsc green until that lands.
+          liveSession:
+            liveSessionResolved as unknown as DeckLiveControls["liveSession"],
+          onClosePoll: handleClosePoll,
+          onStartQuestion: handleStartQuestion,
+          onStopQuestion: handleStopQuestion,
+          onExpireQuestion: handleExpireQuestion,
+          onSetLobbyVisible: handleSetLobbyVisible,
+          onKickPlayer: handleKickPlayer,
+          onStartTeamFormation: handleStartTeamFormation,
+          onAssignTeamLeader: handleAssignTeamLeader,
+          onOpenTeamJoining: handleOpenTeamJoining,
+          onAutoAssignTeams: handleAutoAssignTeams,
+          onStartGameStore: handleStartGameStore,
+          onStartGameplay: handleStartGameplay,
+          onResetBattleRound: handleResetBattleRound,
+          onShowBattleLog: handleShowBattleLog,
+          onShowPodium: handleShowPodium,
+          onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
+        }}
+      />
+      <Dialog
+        open={pendingImportConfirm !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingImportConfirm(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Start live anyway?</DialogTitle>
+            <DialogDescription>
+              This deck still has {pendingImportConfirm?.count ?? 0} imported
+              slide(s) that only exist locally on this device. Presenter view
+              can continue, but audience devices may see a waiting state until
+              upload finishes.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingImportConfirm(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={isStartingLive}
+              onClick={handleConfirmPendingImports}
+            >
+              {isStartingLive ? "Starting…" : "Start live"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

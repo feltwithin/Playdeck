@@ -6,6 +6,8 @@ import { createDeckFromTitle } from "@/features/firestore/deck-mutations"
 import { useAuthUser } from "@/features/firestore/auth-provider"
 import { getFirebaseDb } from "@/features/firestore/firebase-app"
 import {
+  Alert,
+  AlertDescription,
   Button,
   cn,
   Dialog,
@@ -23,7 +25,10 @@ type Props = {
   variant?: "default" | "slim" | "tile"
 }
 
-export function CreateDeckDialog({ triggerClassName, variant = "default" }: Props) {
+export function CreateDeckDialog({
+  triggerClassName,
+  variant = "default",
+}: Props) {
   const { user } = useAuthUser()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | undefined>()
@@ -38,7 +43,7 @@ export function CreateDeckDialog({ triggerClassName, variant = "default" }: Prop
         className={cn(
           "group relative h-auto w-full cursor-pointer flex-col overflow-hidden rounded-sm border border-border bg-card p-0 font-normal shadow-none transition-colors",
           "hover:border-border hover:bg-card",
-          triggerClassName,
+          triggerClassName
         )}
       >
         <div className="relative aspect-4/3 w-full bg-muted">
@@ -59,7 +64,7 @@ export function CreateDeckDialog({ triggerClassName, variant = "default" }: Prop
         variant="ghost"
         className={cn(
           "h-auto flex-col gap-0.5 rounded-sm px-1 py-2 text-[11px] leading-tight font-normal text-muted-foreground hover:bg-muted/70 hover:text-foreground",
-          triggerClassName,
+          triggerClassName
         )}
       >
         <span className="flex size-8 items-center justify-center rounded-sm">
@@ -103,15 +108,11 @@ export function CreateDeckDialog({ triggerClassName, variant = "default" }: Prop
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          ref={formRef}
-          onSubmit={onSubmit}
-          className="flex flex-col gap-4"
-        >
+        <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-4">
           {error && (
-            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {error}
-            </p>
+            <Alert variant="error">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
 
           <div className="flex flex-col gap-1.5">
