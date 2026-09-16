@@ -332,8 +332,13 @@ export function LiveRevealFollower({
       lateAttemptedRef.current = null
       return
     }
-    setLatePending(true)
-    setLateError(null)
+    // Deferred via microtask so this stays an external-system sync effect
+    // (Firestore auto-assign); the pending/error flags only reflect that
+    // async work and must not trigger a cascading render.
+    queueMicrotask(() => {
+      setLatePending(true)
+      setLateError(null)
+    })
     void assignLateJoiner(db, sessionId, uid).then((res) => {
       setLatePending(false)
       if (!res.ok) {
