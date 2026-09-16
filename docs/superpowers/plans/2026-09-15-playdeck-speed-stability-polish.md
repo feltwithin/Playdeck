@@ -87,12 +87,12 @@ CodeMirror surface (to remove):
 - Tests: `codemirror-ia-theme.test.ts` (uses `EditorState`), `codemirror-image-paste.test.ts` (pure – keep)
 
 Monaco plan (keep `DeckEditorApi` stable so `deck-editor-workspace.tsx`, outline, syntax panel unchanged):
-- [ ] Step 1: Extract pure `getSlideRanges`, `findSlideIndexForOffset`, `findBadgeLineNumber(lineText[])` to `features/decks/slide-marker-utils.ts` (no CM dep), update tests to use it
-- [ ] Step 2: Extract pure image token utils to `features/decks/monaco-image-utils.ts` (re-export `hasPendingImageUpload/replaceToken/deleteToken`), update `deck-editor-workspace.tsx:29-30` imports
-- [ ] Step 3: Add `monaco-editor` + `@monaco-editor/react`, remove `@codemirror/*` + `@uiw/*` from `package.json`
-- [ ] Step 4: Rewrite `deck-markdown-editor.tsx` to `@monaco-editor/react` `Editor` `language=markdown`, `theme=playdeck-paper` via `monaco.editor.defineTheme`, `lineNumbers:false`, `wordWrap:on`, `glyphMargin:true`, decorations for slide badges/headings/breaks, actions for bold/italic, DOM `paste/drop` listeners + `onKeyDown` for `/image`+Enter, `next/dynamic(ssr:false)` wrapper
-- [ ] Step 5: Re-implement `insertTextAtCursor/wrapSelection/appendSlideChunk/jumpToSlide` via `monaco.Range/Selection`, verify outline jump + syntax inserts + image upload flows
-- [ ] Step 6: Run `tsc`, `eslint`, `vitest run features/decks/`, manual editor smoke
+- [x] Step 1: Extract pure `getSlideRanges`, `findSlideIndexForOffset`, `findBadgeLineNumber(lineText[])` to `features/decks/slide-marker-utils.ts` (no CM dep), update tests to use it
+- [x] Step 2: Extract pure image token utils to `features/decks/monaco-image-utils.ts` (re-export `hasPendingImageUpload/replaceToken/deleteToken`), update `deck-editor-workspace.tsx:29-30` imports
+- [x] Step 3: Add `monaco-editor` + `@monaco-editor/react`, remove `@codemirror/*` + `@uiw/*` from `package.json`
+- [x] Step 4: Rewrite `deck-markdown-editor.tsx` to `@monaco-editor/react` `Editor` `language=markdown`, `theme=playdeck-paper` via `monaco.editor.defineTheme`, `lineNumbers:false`, `wordWrap:on`, `glyphMargin:true`, decorations for slide badges/headings/breaks, actions for bold/italic, DOM `paste/drop` listeners + `onKeyDown` for `/image`+Enter, `next/dynamic(ssr:false)` wrapper
+- [x] Step 5: Re-implement `insertTextAtCursor/wrapSelection/appendSlideChunk/jumpToSlide` via `monaco.Range/Selection`, verify outline jump + syntax inserts + image upload flows
+- [x] Step 6: Run `tsc`, `eslint`, `vitest run features/decks/`, manual editor smoke
 
 Tradeoff: Monaco bundle ~2MB (needs worker + lazy load) vs CodeMirror ~300KB, but wins authoring parity with VSCode, better a11y, no custom ViewPlugin churn per keystroke. Must lazy-load or LCP regresses.
 
