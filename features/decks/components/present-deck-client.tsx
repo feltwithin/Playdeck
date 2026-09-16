@@ -156,6 +156,38 @@ export function PresentDeckClient({
     </Dialog>
   )
 
+  // Single live-controls object shared by the presenter console and the
+  // full/audience reveal — one copy so changes can't drift between branches.
+  const live: DeckLiveControls = {
+    isActive: joinCode !== null,
+    joinCode,
+    isStartingLive,
+    onGoLive: handleGoLive,
+    onEndLive: handleEndLive,
+    onSlideIndexSync: handleSlideIndexSync,
+    onChangeCode: handleChangeCode,
+    // deck-reveal-presenter is being ported in parallel to accept
+    // LiveBundle; this cast keeps tsc green until that lands.
+    liveSession:
+      liveSessionResolved as unknown as DeckLiveControls["liveSession"],
+    onClosePoll: handleClosePoll,
+    onStartQuestion: handleStartQuestion,
+    onStopQuestion: handleStopQuestion,
+    onExpireQuestion: handleExpireQuestion,
+    onSetLobbyVisible: handleSetLobbyVisible,
+    onKickPlayer: handleKickPlayer,
+    onStartTeamFormation: handleStartTeamFormation,
+    onAssignTeamLeader: handleAssignTeamLeader,
+    onOpenTeamJoining: handleOpenTeamJoining,
+    onAutoAssignTeams: handleAutoAssignTeams,
+    onStartGameStore: handleStartGameStore,
+    onStartGameplay: handleStartGameplay,
+    onResetBattleRound: handleResetBattleRound,
+    onShowBattleLog: handleShowBattleLog,
+    onShowPodium: handleShowPodium,
+    onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
+  }
+
   // Phase 4: presenter popup is a static console (no second Reveal.js
   // instance). It owns navigation: local state + BroadcastChannel slide
   // messages + Firestore slide-index sync. Audience attaches via channel.
@@ -189,6 +221,7 @@ export function PresentDeckClient({
           onGoToSlide={goToPresenterSlide}
           onPrev={goToPresenterPrev}
           onNext={goToPresenterNext}
+          live={live}
         />
         {pendingImportDialog}
       </>
@@ -205,35 +238,7 @@ export function PresentDeckClient({
         role={role}
         externalSlideIndex={channelSlideIndex}
         onSlideChange={handleChannelSlideChange}
-        live={{
-          isActive: joinCode !== null,
-          joinCode,
-          isStartingLive,
-          onGoLive: handleGoLive,
-          onEndLive: handleEndLive,
-          onSlideIndexSync: handleSlideIndexSync,
-          onChangeCode: handleChangeCode,
-          // deck-reveal-presenter is being ported in parallel to accept
-          // LiveBundle; this cast keeps tsc green until that lands.
-          liveSession:
-            liveSessionResolved as unknown as DeckLiveControls["liveSession"],
-          onClosePoll: handleClosePoll,
-          onStartQuestion: handleStartQuestion,
-          onStopQuestion: handleStopQuestion,
-          onExpireQuestion: handleExpireQuestion,
-          onSetLobbyVisible: handleSetLobbyVisible,
-          onKickPlayer: handleKickPlayer,
-          onStartTeamFormation: handleStartTeamFormation,
-          onAssignTeamLeader: handleAssignTeamLeader,
-          onOpenTeamJoining: handleOpenTeamJoining,
-          onAutoAssignTeams: handleAutoAssignTeams,
-          onStartGameStore: handleStartGameStore,
-          onStartGameplay: handleStartGameplay,
-          onResetBattleRound: handleResetBattleRound,
-          onShowBattleLog: handleShowBattleLog,
-          onShowPodium: handleShowPodium,
-          onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
-        }}
+        live={live}
       />
       {pendingImportDialog}
     </>

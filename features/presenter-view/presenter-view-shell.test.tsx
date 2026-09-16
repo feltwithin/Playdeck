@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline";
+import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter";
 import { PresenterViewShell } from "./presenter-view-shell";
 
 const baseSlide: RevealSlideModel = {
@@ -118,6 +119,38 @@ describe("PresenterViewShell", () => {
     renderShell();
     fireEvent.click(screen.getByRole("tab", { name: /playdeck live/i }));
     expect(screen.getByText(/live controls/i)).toBeInTheDocument();
+  });
+
+  it("header End Live enabled + wired when live is active", () => {
+    const onEndLive = vi.fn();
+    const live: DeckLiveControls = {
+      isActive: true,
+      joinCode: "ABCD",
+      onGoLive: vi.fn(),
+      onEndLive,
+      liveSession: null,
+    };
+    renderShell({ live });
+    const endLive = screen.getByRole("button", { name: /^end live$/i });
+    expect(endLive).toBeEnabled();
+    fireEvent.click(endLive);
+    expect(onEndLive).toHaveBeenCalledTimes(1);
+  });
+
+  it("Live tab renders LiveTab when live provided", () => {
+    const live: DeckLiveControls = {
+      isActive: false,
+      joinCode: null,
+      onGoLive: vi.fn(),
+      onEndLive: vi.fn(),
+      liveSession: null,
+    };
+    renderShell({ live });
+    fireEvent.click(screen.getByRole("tab", { name: /playdeck live/i }));
+    expect(
+      screen.getByRole("button", { name: /go live/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/live controls arrive/i)).not.toBeInTheDocument();
   });
 
   it("keyboard ArrowRight/Space calls onNext, ArrowLeft calls onPrev", () => {

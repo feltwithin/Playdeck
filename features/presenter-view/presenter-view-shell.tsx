@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline";
 import { GridSlideThumbnail } from "@/features/slides/grid-slide-thumbnail";
+import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter";
+import { LiveTab } from "@/features/presenter-view/live-tab";
 import {
   formatElapsed,
   usePresenterTimer,
@@ -19,6 +21,7 @@ export type PresenterViewShellProps = {
   onPrev: () => void;
   onNext: () => void;
   onClose?: () => void;
+  live?: DeckLiveControls;
 };
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -48,6 +51,7 @@ export function PresenterViewShell({
   onPrev,
   onNext,
   onClose,
+  live,
 }: PresenterViewShellProps) {
   const [tab, setTab] = useState<"notes" | "live">("notes");
   const { elapsedSec, wallClock, isRunning, toggle, restart } =
@@ -135,16 +139,27 @@ export function PresenterViewShell({
         <div className="flex items-center gap-2">
           {/* Disabled buttons don't fire hover/focus, so the reason lives on
               the wrapping span where the title tooltip is reachable. */}
-          <span title="Available after live wiring">
+          {live?.isActive ? (
             <button
               type="button"
-              disabled
-              aria-label="End Live (available after live wiring)"
-              className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium opacity-50"
+              aria-label="End Live"
+              onClick={() => void live.onEndLive()}
+              className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium hover:bg-white/20"
             >
               End Live
             </button>
-          </span>
+          ) : (
+            <span title="Available after live wiring">
+              <button
+                type="button"
+                disabled
+                aria-label="End Live (available after live wiring)"
+                className="rounded-full bg-white/10 px-3 py-1.5 text-[13px] font-medium opacity-50"
+              >
+                End Live
+              </button>
+            </span>
+          )}
           <button
             type="button"
             aria-label="Close presenter view"
@@ -219,6 +234,13 @@ export function PresenterViewShell({
           >
             {tab === "notes" ? (
               <SpeakerNotesPanel notes={current?.notes ?? null} />
+            ) : live ? (
+              <LiveTab
+                live={live}
+                slides={slides}
+                activeIndex={clampedIndex}
+                onGoToSlide={onGoToSlide}
+              />
             ) : (
               <p className="text-sm text-muted-foreground">
                 Live controls arrive in Phase 5. Use the audience window for
