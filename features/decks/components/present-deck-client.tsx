@@ -48,6 +48,7 @@ import {
 import { ensureImportedSlideUploaded } from "@/features/decks/local-imported-slide-store"
 import { extractLocalImportedSlideIds } from "@/features/decks/parse-slide-import"
 import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
+import { PresenterViewShell } from "@/features/presenter-view/presenter-view-shell"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import {
   createPresenterChannel,
@@ -114,6 +115,7 @@ export function PresentDeckClient({
   const [channelSlideIndex, setChannelSlideIndex] = useState<number | null>(
     null,
   )
+  const [presenterIndex, setPresenterIndex] = useState(initialSlideIndex)
 
   useEffect(() => {
     if (!channel || channel.trim() === "") return
@@ -757,6 +759,84 @@ export function PresentDeckClient({
 
   const liveSessionResolved = joinCode !== null && bundle ? bundle : null
 
+  // Shared by the presenter console and the full/audience reveal below —
+  // a single copy so copy changes can't drift between branches.
+  const pendingImportDialog = (
+    <Dialog
+      open={pendingImportConfirm !== null}
+      onOpenChange={(open) => {
+        if (!open) setPendingImportConfirm(null)
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Start live anyway?</DialogTitle>
+          <DialogDescription>
+            This deck still has {pendingImportConfirm?.count ?? 0} imported
+            slide(s) that only exist locally on this device. Presenter view
+            can continue, but audience devices may see a waiting state until
+            upload finishes.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setPendingImportConfirm(null)}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={isStartingLive}
+            onClick={handleConfirmPendingImports}
+          >
+            {isStartingLive ? "Starting…" : "Start live"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+
+  // Phase 4: presenter popup is a static console (no second Reveal.js
+  // instance). It owns navigation: local state + BroadcastChannel slide
+  // messages + Firestore slide-index sync. Audience attaches via channel.
+  // Note: handleGoLive takes the caller's current index, so Phase 5 wires
+  // the popup's Go Live with clampedPresenterIndex (not channelSlideIndex,
+  // which only the audience sets).
+  if (role === "presenter") {
+    const maxIndex = Math.max(0, slidesForPresentation.length - 1)
+    const clampedPresenterIndex = Math.min(
+      Math.max(0, presenterIndex),
+      maxIndex,
+    )
+    const goToPresenterSlide = (i: number) => {
+      const clamped = Math.min(Math.max(0, i), maxIndex)
+      setPresenterIndex(clamped)
+      handleChannelSlideChange(clamped)
+      // No-ops until a live session exists (guarded inside); the channel
+      // broadcast above keeps the audience window in sync pre-live.
+      void handleSlideIndexSync(clamped)
+    }
+    const goToPresenterPrev = () =>
+      goToPresenterSlide(clampedPresenterIndex - 1)
+    const goToPresenterNext = () =>
+      goToPresenterSlide(clampedPresenterIndex + 1)
+    return (
+      <>
+        <PresenterViewShell
+          deckTitle={deck.title}
+          slides={slidesForPresentation}
+          activeIndex={clampedPresenterIndex}
+          onGoToSlide={goToPresenterSlide}
+          onPrev={goToPresenterPrev}
+          onNext={goToPresenterNext}
+        />
+        {pendingImportDialog}
+      </>
+    )
+  }
+
   return (
     <>
       <PresentRevealLoader
@@ -797,40 +877,7 @@ export function PresentDeckClient({
           onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
         }}
       />
-      <Dialog
-        open={pendingImportConfirm !== null}
-        onOpenChange={(open) => {
-          if (!open) setPendingImportConfirm(null)
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Start live anyway?</DialogTitle>
-            <DialogDescription>
-              This deck still has {pendingImportConfirm?.count ?? 0} imported
-              slide(s) that only exist locally on this device. Presenter view
-              can continue, but audience devices may see a waiting state until
-              upload finishes.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPendingImportConfirm(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              disabled={isStartingLive}
-              onClick={handleConfirmPendingImports}
-            >
-              {isStartingLive ? "Starting…" : "Start live"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {pendingImportDialog}
     </>
   )
 }
