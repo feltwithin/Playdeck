@@ -42,6 +42,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mount flag syncs SSR HTML with first client render (auth state is client-only)
     setMounted(true)
   }, [])
 
