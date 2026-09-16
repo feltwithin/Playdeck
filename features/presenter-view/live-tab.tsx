@@ -121,6 +121,12 @@ export function LiveTab({ live, slides, activeIndex, onGoToSlide }: LiveTabProps
   }, [secondsLeft, status, questionKey, correctOptionIndex]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset local countdown on poll change (no key={pollKey} remount here unlike PollHeaderControls)
+    setPollCountdownEnd(null);
+    setPollTimeLeft(null);
+  }, [pollKey]);
+
+  useEffect(() => {
     if (pollCountdownEnd === null) return;
     const interval = window.setInterval(() => {
       const remaining = Math.ceil((pollCountdownEnd - Date.now()) / 1000);

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline";
@@ -469,5 +469,60 @@ describe("LiveTab", () => {
     render(<LiveTab live={live} slides={makeSlides()} activeIndex={0} />);
     expect(screen.getByText("2 joined")).toBeInTheDocument();
     expect(screen.getByText("1/2 Assigned")).toBeInTheDocument();
+  });
+
+  it("resets poll countdown on slide change and does not close the new poll", () => {
+    vi.useFakeTimers();
+    try {
+      const twoPollSlides: RevealSlideModel[] = [
+        {
+          ...baseSlide,
+          title: "Poll 1",
+          poll: {
+            type: "poll",
+            pollKey: "poll1",
+            prompt: "First poll",
+            options: ["A", "B"],
+          },
+        },
+        {
+          ...baseSlide,
+          title: "Poll 2",
+          poll: {
+            type: "poll",
+            pollKey: "poll2",
+            prompt: "Second poll",
+            options: ["C", "D"],
+          },
+        },
+      ];
+      const live = makeLive({});
+      const { rerender } = render(
+        <LiveTab live={live} slides={twoPollSlides} activeIndex={0} />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /countdown/i }));
+      // Countdown started — Countdown button is replaced by the time-left button.
+      expect(
+        screen.queryByRole("button", { name: /countdown/i }),
+      ).not.toBeInTheDocument();
+
+      // Navigate to a different poll slide.
+      rerender(
+        <LiveTab live={live} slides={twoPollSlides} activeIndex={1} />,
+      );
+      expect(screen.getByText("Second poll")).toBeInTheDocument();
+      // Countdown UI reset.
+      expect(
+        screen.getByRole("button", { name: /countdown/i }),
+      ).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(30_000);
+      });
+      expect(live.onClosePoll).not.toHaveBeenCalledWith("poll2");
+      expect(live.onClosePoll).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
