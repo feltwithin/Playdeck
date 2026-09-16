@@ -32,13 +32,12 @@ describe("tierForAccuracy", () => {
 describe("computeBattleDamage tiers", () => {
   test("100% crit path: 3 with critical_hit else 2 (double stays 2)", () => {
     expect(
-      computeBattleDamage({ attackingCorrect: 4, attackingTotal: 4, defendingHP: 10 }).damage,
+      computeBattleDamage({ attackingCorrect: 4, attackingTotal: 4 }).damage,
     ).toBe(2)
     expect(
       computeBattleDamage({
         attackingCorrect: 4,
         attackingTotal: 4,
-        defendingHP: 10,
         powerups: { criticalHit: true },
       }),
     ).toMatchObject({ damage: 3, tier: "critical" })
@@ -46,7 +45,6 @@ describe("computeBattleDamage tiers", () => {
       computeBattleDamage({
         attackingCorrect: 4,
         attackingTotal: 4,
-        defendingHP: 10,
         powerups: { doubleDamage: true },
       }).damage,
     ).toBe(2)
@@ -54,13 +52,12 @@ describe("computeBattleDamage tiers", () => {
 
   test(">=70%: 1, or 2 with double_damage; critical_hit ignored below 100%", () => {
     expect(
-      computeBattleDamage({ attackingCorrect: 7, attackingTotal: 10, defendingHP: 10 }),
+      computeBattleDamage({ attackingCorrect: 7, attackingTotal: 10 }),
     ).toMatchObject({ damage: 1, tier: "solid" })
     expect(
       computeBattleDamage({
         attackingCorrect: 7,
         attackingTotal: 10,
-        defendingHP: 10,
         powerups: { doubleDamage: true },
       }).damage,
     ).toBe(2)
@@ -68,7 +65,6 @@ describe("computeBattleDamage tiers", () => {
       computeBattleDamage({
         attackingCorrect: 7,
         attackingTotal: 10,
-        defendingHP: 10,
         powerups: { criticalHit: true },
       }).damage,
     ).toBe(1)
@@ -76,13 +72,12 @@ describe("computeBattleDamage tiers", () => {
 
   test("50-69% glancing: 1 with no crit/double bonus (documented)", () => {
     expect(
-      computeBattleDamage({ attackingCorrect: 6, attackingTotal: 10, defendingHP: 10 }),
+      computeBattleDamage({ attackingCorrect: 6, attackingTotal: 10 }),
     ).toMatchObject({ damage: 1, tier: "glancing" })
     expect(
       computeBattleDamage({
         attackingCorrect: 6,
         attackingTotal: 10,
-        defendingHP: 10,
         powerups: { doubleDamage: true, criticalHit: true },
       }).damage,
     ).toBe(1)
@@ -90,13 +85,12 @@ describe("computeBattleDamage tiers", () => {
 
   test("<50%: miss 0, no bonuses rescue it", () => {
     expect(
-      computeBattleDamage({ attackingCorrect: 4, attackingTotal: 10, defendingHP: 10 }),
+      computeBattleDamage({ attackingCorrect: 4, attackingTotal: 10 }),
     ).toMatchObject({ damage: 0, tier: "miss" })
     expect(
       computeBattleDamage({
         attackingCorrect: 1,
         attackingTotal: 3,
-        defendingHP: 10,
         powerups: { doubleDamage: true, criticalHit: true },
       }).damage,
     ).toBe(0)
@@ -109,7 +103,6 @@ describe("shield / deflect interactions", () => {
       computeBattleDamage({
         attackingCorrect: 2,
         attackingTotal: 2,
-        defendingHP: 10,
         powerups: { shieldCount: 1 },
       }),
     ).toMatchObject({ damage: 1, blockedByShield: 1, bounced: 0 })
@@ -117,7 +110,6 @@ describe("shield / deflect interactions", () => {
       computeBattleDamage({
         attackingCorrect: 7,
         attackingTotal: 10,
-        defendingHP: 10,
         powerups: { shieldCount: 5 },
       }),
     ).toMatchObject({ damage: 0, blockedByShield: 1 })
@@ -129,7 +121,6 @@ describe("shield / deflect interactions", () => {
       computeBattleDamage({
         attackingCorrect: 3,
         attackingTotal: 3,
-        defendingHP: 10,
         powerups: { shieldCount: 1, deflect: true },
       }),
     ).toMatchObject({ damage: 0, blockedByShield: 1, bounced: 1 })
@@ -138,7 +129,6 @@ describe("shield / deflect interactions", () => {
       computeBattleDamage({
         attackingCorrect: 7,
         attackingTotal: 10,
-        defendingHP: 10,
         powerups: { shieldCount: 3, deflect: true },
       }),
     ).toMatchObject({ damage: 0, bounced: 0, blockedByShield: 1 })
@@ -147,7 +137,6 @@ describe("shield / deflect interactions", () => {
       computeBattleDamage({
         attackingCorrect: 2,
         attackingTotal: 2,
-        defendingHP: 5,
         powerups: { deflect: true },
       }),
     ).toMatchObject({ damage: 0, bounced: 2 })
@@ -177,6 +166,34 @@ describe("shield / deflect interactions", () => {
     })
     expect(out.get("a")).toBe(2)
     expect(out.get("b")).toBe(1)
+  })
+
+  test("deflect rounding never over-deals: raw 2, bounced 1, two attackers totals 1", () => {
+    const out = distributeDeflectBounce({
+      attackers: [
+        { teamId: "a", base: 1 },
+        { teamId: "b", base: 1 },
+      ],
+      bouncedTotal: 1,
+      rawTotal: 2,
+    })
+    const total = [...out.values()].reduce((s, v) => s + v, 0)
+    expect(total).toBe(1)
+    expect(out.size).toBe(1)
+  })
+
+  test("deflect shares sum exactly to bouncedTotal (largest-remainder)", () => {
+    const out = distributeDeflectBounce({
+      attackers: [
+        { teamId: "a", base: 1 },
+        { teamId: "b", base: 1 },
+        { teamId: "c", base: 1 },
+      ],
+      bouncedTotal: 2,
+      rawTotal: 3,
+    })
+    const total = [...out.values()].reduce((s, v) => s + v, 0)
+    expect(total).toBe(2)
   })
 })
 
@@ -220,6 +237,20 @@ describe("podium helpers (B4)", () => {
     expect(computeBattleMvp([])).toBeNull()
   })
 
+  test("MVP is null on all-miss rounds (no 0% crown)", () => {
+    expect(
+      computeBattleMvp([
+        { attackerTeamId: "a", attackerName: "A", attackerCorrectPercentage: 0, damage: 0 },
+        { attackerTeamId: "b", attackerName: "B", attackerCorrectPercentage: 0, damage: 0 },
+      ]),
+    ).toBeNull()
+    expect(
+      computeBattleMvp([
+        { attackerTeamId: "a", attackerName: "A", damage: 0 },
+      ]),
+    ).toBeNull()
+  })
+
   test("HP deltas come from first entry per target", () => {
     expect(
       computeHpDeltas([{ targetTeamId: "t2", targetHpBefore: 10, targetHpAfter: 8 }]),
@@ -234,11 +265,26 @@ describe("buildBattleEffectLines (B3)", () => {
         { attackerTeamId: "a", attackerName: "A", targetTeamId: "t", targetName: "T", shieldBlocked: 1 },
         { attackerTeamId: "a", attackerName: "A", targetTeamId: "t", targetName: "T", deflectedDamage: 2 },
       ],
-      selections: [{ teamId: "a", powerupType: "1/4", pickerUid: "u1" }],
+      selections: [{ teamId: "a", powerupType: "1/4", pickerUid: "u1", status: "confirmed" }],
       teamNameById: { a: "A", t: "T" },
     })
     expect(lines).toContain("Shield blocked 1 on T")
     expect(lines).toContain("Deflect bounced 2 back to A")
     expect(lines).toContain("1/4 hid a wrong option for A")
+  })
+
+  test("unconfirmed 1/4 picks stay hidden", () => {
+    const lines = buildBattleEffectLines({
+      entries: [],
+      selections: [
+        { teamId: "a", powerupType: "1/4", pickerUid: "u1", status: "pending" },
+        { teamId: "b", powerupType: "1/4", pickerUid: "u2" },
+        { teamId: "c", powerupType: "1/4", pickerUid: "u3", status: "confirmed" },
+      ],
+      teamNameById: { a: "A", b: "B", c: "C" },
+    })
+    expect(lines).not.toContain("1/4 hid a wrong option for A")
+    expect(lines).not.toContain("1/4 hid a wrong option for B")
+    expect(lines).toContain("1/4 hid a wrong option for C")
   })
 })

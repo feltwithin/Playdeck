@@ -94,7 +94,7 @@ export function BattlePodium({ teams, variant, onContinue, onBack, hpDeltas, mvp
         </div>
       </header>
 
-      {mvp ? (
+      {mvp && mvp.pct > 0 ? (
         <div className="relative z-10 flex shrink-0 justify-center px-4 pt-4">
           <p
             className="rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200"

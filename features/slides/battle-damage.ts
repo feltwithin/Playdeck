@@ -142,14 +142,12 @@ export function applyShieldThenDeflect(args: {
 /**
  * Pure single-attack damage (B2).
  *
- * `defendingHP` is context for the caller (which clamps hp to max(0) and
- * marks downed at 0); it does not cap `damage` — the caller owns HP math so
- * multi-attacker aggregation stays in one place (resolveBattleRound).
+ * HP clamping (max 0, downed at 0) is the caller's job so multi-attacker
+ * aggregation stays in one place (resolveBattleRound).
  */
 export function computeBattleDamage(args: {
   attackingCorrect: number
   attackingTotal: number
-  defendingHP: number
   powerups?: BattlePowerupFlags
 }): { damage: number; tier: BattleDamageTier; blockedByShield: number; bounced: number } {
   const tier = tierForAccuracy(args.attackingCorrect, args.attackingTotal)
@@ -159,17 +157,15 @@ export function computeBattleDamage(args: {
     shieldCount: args.powerups?.shieldCount ?? 0,
     hasDeflect: args.powerups?.deflect ?? false,
   })
-  // defendingHP intentionally does not cap damage: HP clamping (max 0,
-  // downed at 0) is the caller's job. Reference it so the contract stays
-  // explicit and linters don't flag the param.
-  const defenderAlive = (Number.isFinite(args.defendingHP) ? args.defendingHP : 0) > 0
-  void defenderAlive
   return { damage: toTarget, tier, blockedByShield: blocked, bounced }
 }
 
 /**
  * Pro-rata share of a deflected total across multiple attackers on the same
- * defender (mirrors the in-tx rule: share = round(base/rawTotal * bounced)).
+ * defender (mirrors the in-tx rule). Uses floor + largest-remainder so the
+ * shares always sum to exactly bouncedTotal (never over-deals via per-row
+ * rounding): each attacker gets floor(exact), then the leftover points go to
+ * the largest fractional remainders (teamId tie-break for determinism).
  * Pure so the tx and any client preview share one formula.
  */
 export function distributeDeflectBounce(args: {
@@ -178,12 +174,33 @@ export function distributeDeflectBounce(args: {
   rawTotal: number
 }): Map<string, number> {
   const out = new Map<string, number>()
-  const { attackers, bouncedTotal, rawTotal } = args
-  if (rawTotal <= 0 || bouncedTotal <= 0) return out
-  for (const a of attackers) {
-    if (a.base <= 0) continue
-    const share = Math.round((a.base / rawTotal) * bouncedTotal)
-    if (share > 0) out.set(a.teamId, (out.get(a.teamId) ?? 0) + share)
+  const bounced = Math.max(0, Math.floor(args.bouncedTotal))
+  const raw = args.rawTotal
+  if (!(raw > 0) || bounced <= 0) return out
+  // Aggregate duplicate teamIds so the sum invariant holds regardless.
+  const baseByTeam = new Map<string, number>()
+  for (const a of args.attackers) {
+    if (!a.teamId || !(a.base > 0)) continue
+    baseByTeam.set(a.teamId, (baseByTeam.get(a.teamId) ?? 0) + a.base)
+  }
+  if (baseByTeam.size === 0) return out
+  const rows = [...baseByTeam.entries()].map(([teamId, base]) => {
+    const exact = (base / raw) * bounced
+    const floored = Math.floor(exact)
+    return { teamId, floored, remainder: exact - floored }
+  })
+  const flooredSum = rows.reduce((s, r) => s + r.floored, 0)
+  let leftover = Math.min(bounced, Math.max(0, bounced - flooredSum))
+  rows.sort((a, b) => b.remainder - a.remainder || (a.teamId < b.teamId ? -1 : 1))
+  const bonus = new Set<string>()
+  for (const r of rows) {
+    if (leftover <= 0) break
+    bonus.add(r.teamId)
+    leftover -= 1
+  }
+  for (const r of rows) {
+    const share = r.floored + (bonus.has(r.teamId) ? 1 : 0)
+    if (share > 0) out.set(r.teamId, share)
   }
   return out
 }
@@ -201,6 +218,8 @@ export type BattleRoundEntryLike = {
  * plus optionally the published questionResults aggregate for context —
  * never raw submissions, so audience clients stay within rules.
  * Tie-break: higher damage, then teamId for stability.
+ * Returns null when there is no MVP — empty input or every team at 0%
+ * (all-miss rounds must not crown the first team).
  */
 export function computeBattleMvp(
   entries: readonly BattleRoundEntryLike[],
@@ -220,6 +239,7 @@ export function computeBattleMvp(
       best = { teamId: e.attackerTeamId, teamName: name, pct, damage }
     }
   }
+  if (!best || best.pct <= 0) return null
   return best
 }
 
@@ -246,6 +266,8 @@ export type BattleEffectSelectionLike = {
   teamId: string
   powerupType: string
   pickerUid: string
+  /** Only status==="confirmed" selections render effect lines (pending picks stay hidden). */
+  status?: "pending" | "confirmed"
 }
 
 /**
@@ -287,6 +309,7 @@ export function buildBattleEffectLines(args: {
   }
   for (const s of args.selections ?? []) {
     if (s.powerupType !== "1/4") continue
+    if (s.status !== "confirmed") continue
     const key = `quarter:${s.teamId}:${s.pickerUid}`
     if (seen.has(key)) continue
     seen.add(key)

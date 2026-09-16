@@ -421,6 +421,7 @@ import {
   closeExpiredQuestion,
   expireQuestion,
   fulfillPowerupRequest,
+  goBackBattlePhase,
   joinTeam,
   requestPowerup,
   resolveBattleRound,
@@ -1323,5 +1324,32 @@ describe("Task B battle pacing & fairness", () => {
     const r = await resolveBattleRound(db, SID, "q1", 0);
     expect(r.ok).toBe(true);
     expect(fake.store.get(`liveSessions/${SID}/teams/team_2`)).toMatchObject({ hp: 11 });
+  });
+
+  test("B4: goBackBattlePhase battle_log→results and podium→battle_log", async () => {
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "battle_log" });
+    const back1 = await goBackBattlePhase(db, SID, PRESENTER);
+    expect(back1).toMatchObject({ ok: true, battlePhase: "results" });
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({ battlePhase: "results" });
+
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "podium" });
+    const back2 = await goBackBattlePhase(db, SID, PRESENTER);
+    expect(back2).toMatchObject({ ok: true, battlePhase: "battle_log" });
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({ battlePhase: "battle_log" });
+  });
+
+  test("B4: goBackBattlePhase rejects non-presenter, non-battle, and terminal phases", async () => {
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "podium" });
+    await seedPlayer("u1", { teamId: "team_1" });
+    const nonPresenter = await goBackBattlePhase(db, SID, "u1");
+    expect(nonPresenter.ok).toBe(false);
+
+    await seedSession({ gamePhase: "lobby", battlePhase: "podium" });
+    const nonBattle = await goBackBattlePhase(db, SID, PRESENTER);
+    expect(nonBattle.ok).toBe(false);
+
+    await seedSession({ gamePhase: "battle_royale", battlePhase: "results" });
+    const nothing = await goBackBattlePhase(db, SID, PRESENTER);
+    expect(nothing.ok).toBe(false);
   });
 });

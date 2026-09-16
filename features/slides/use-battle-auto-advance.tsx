@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import { Button } from "@/design-system"
 
@@ -35,6 +35,18 @@ export function useBattleAutoAdvance(args: {
   useEffect(() => {
     onAdvanceRef.current = onAdvance
   })
+  // Guard so onAdvance fires at most once per phase: skip() sets held
+  // asynchronously, so the pending timeout could otherwise fire in the same
+  // tick (or skip could be double-clicked) and advance twice.
+  const firedRef = useRef(false)
+  useEffect(() => {
+    firedRef.current = false
+  }, [phaseKey])
+  const fireOnce = useCallback(() => {
+    if (firedRef.current) return
+    firedRef.current = true
+    onAdvanceRef.current()
+  }, [])
 
   // Reset the countdown when the phase changes. This is the documented
   // derived-state pattern (adjust state during render, not in an effect).
@@ -51,13 +63,13 @@ export function useBattleAutoAdvance(args: {
       setSecondsLeft(Math.max(0, Math.ceil((delayMs - (Date.now() - started)) / 1000)))
     }, 250)
     const t = window.setTimeout(() => {
-      onAdvanceRef.current()
+      fireOnce()
     }, delayMs)
     return () => {
       window.clearTimeout(t)
       window.clearInterval(tick)
     }
-  }, [enabled, held, phaseKey, delayMs])
+  }, [enabled, held, phaseKey, delayMs, fireOnce])
 
   return {
     secondsLeft,
@@ -65,7 +77,7 @@ export function useBattleAutoAdvance(args: {
     hold: () => setHeld(true),
     skip: () => {
       setHeld(true)
-      onAdvanceRef.current()
+      fireOnce()
     },
   }
 }
