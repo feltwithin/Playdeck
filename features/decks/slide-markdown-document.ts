@@ -7,6 +7,10 @@ import {
 import { parseQuestionSlideBody } from "@/features/decks/parse-slide-question"
 import { tryParseCodeFromSlideBody } from "@/features/decks/parse-slide-code"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import {
+  extractSpeakerNotes,
+  stripSpeakerNotes,
+} from "@/features/presenter-view/speaker-notes"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 
 export type ParsedSlide = { title: string; body: string }
@@ -106,7 +110,11 @@ export function deckSlidesToRevealModels(
   slides: ParsedSlide[],
 ): RevealSlideModel[] {
   return slides.map((s) => {
-    const imported = parseImportedSlideBody(s.body)
+    // Strip presenter-only `::: notes` before all other parsing so
+    // pollKey/questionKey stay stable and notes never reach audience HTML.
+    const notes = extractSpeakerNotes(s.body)
+    const body = stripSpeakerNotes(s.body)
+    const imported = parseImportedSlideBody(body)
     if (imported.kind === "invalid-import") {
       return {
         title: s.title,
@@ -116,6 +124,7 @@ export function deckSlidesToRevealModels(
         question: null,
         code: null,
         interactiveError: imported.block,
+        notes,
       }
     }
 
@@ -128,12 +137,13 @@ export function deckSlidesToRevealModels(
         question: null,
         code: null,
         interactiveError: null,
+        notes,
       }
     }
 
     const question = parseQuestionSlideBody({
       slideTitle: s.title,
-      body: s.body,
+      body,
     })
 
     if (question.kind === "invalid-question") {
@@ -145,6 +155,7 @@ export function deckSlidesToRevealModels(
         question: null,
         code: null,
         interactiveError: question.block,
+        notes,
       }
     }
 
@@ -157,10 +168,11 @@ export function deckSlidesToRevealModels(
         question: question.block,
         code: null,
         interactiveError: null,
+        notes,
       }
     }
 
-    const rawCode = tryParseCodeFromSlideBody(s.body)
+    const rawCode = tryParseCodeFromSlideBody(body)
     if (rawCode) {
       return {
         title: s.title,
@@ -170,13 +182,14 @@ export function deckSlidesToRevealModels(
         question: null,
         code: rawCode,
         interactiveError: null,
+        notes,
       }
     }
 
-    const raw = tryParsePollFromSlideBody(s.body)
+    const raw = tryParsePollFromSlideBody(body)
     if (!raw) {
       const t = s.title.trim()
-      const md = t !== "" ? `# ${t}\n\n${s.body}` : s.body
+      const md = t !== "" ? `# ${t}\n\n${body}` : body
       return {
         title: s.title,
         html: slideMarkdownToSafeHtml(md),
@@ -185,6 +198,7 @@ export function deckSlidesToRevealModels(
         question: null,
         code: null,
         interactiveError: null,
+        notes,
       }
     }
     const mergedTitle =
@@ -208,6 +222,7 @@ export function deckSlidesToRevealModels(
       question: null,
       code: null,
       interactiveError: null,
+      notes,
     }
   })
 }

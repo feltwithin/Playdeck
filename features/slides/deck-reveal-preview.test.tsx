@@ -52,6 +52,7 @@ describe("DeckRevealPreview", () => {
             question: null,
             code: null,
             interactiveError: null,
+            notes: null,
           },
         ]}
         slidesContentKey="code-slide"
@@ -72,6 +73,7 @@ describe("DeckRevealPreview", () => {
     question: null,
     code: null,
     interactiveError: null,
+    notes: null,
   })
 
   it("starts on the controlled outline index instead of slide 0", async () => {

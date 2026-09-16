@@ -228,6 +228,14 @@ describe("deckSlidesToRevealModels + poll", () => {
     expect(models[0].html).not.toBe("")
     expect(models[0].html).not.toBe("<p></p>")
   })
+
+  it("keeps pollKey stable when notes appended", () => {
+    const base = [{ title: "P", body: "? Q?\n\n1. A\n2. B" }];
+    const withNotes = [{ title: "P", body: "? Q?\n\n1. A\n2. B\n\n::: notes\nHi\n:::" }];
+    expect(deckSlidesToRevealModels(withNotes)[0]?.poll?.pollKey)
+      .toBe(deckSlidesToRevealModels(base)[0]?.poll?.pollKey);
+    expect(deckSlidesToRevealModels(withNotes)[0]?.html).not.toContain("Hi");
+  })
 })
 
 describe("presenterRevealSlidesFromSources", () => {

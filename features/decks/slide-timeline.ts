@@ -24,4 +24,6 @@ export type RevealSlideModel = {
   question: QuestionBlock | null
   code: CodeBlock | null
   interactiveError: InvalidQuestionBlock | InvalidImportedSlideBlock | null
+  /** Presenter-only speaker notes (`::: notes` convention), never rendered to audience HTML. */
+  notes: string | null
 }

@@ -15,6 +15,7 @@ const baseSlide: RevealSlideModel = {
   question: null,
   code: null,
   interactiveError: null,
+  notes: null,
 }
 
 const markdownSlide: RevealSlideModel = {
