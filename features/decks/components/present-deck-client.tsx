@@ -438,6 +438,8 @@ export function PresentDeckClient({
 
   const handleSlideIndexSync = useCallback(
     async (index: number) => {
+      // Audience display is read-only: never write slide index to Firestore.
+      if (role === "audience") return
       if (!db || !liveSessionId) return
       const parsed = liveMarkdown
         ? parseMarkdownDocumentToSlides(liveMarkdown)
@@ -450,11 +452,13 @@ export function PresentDeckClient({
         // best-effort sync
       }
     },
-    [db, liveSessionId, liveMarkdown, viewsLength]
+    [db, liveSessionId, liveMarkdown, viewsLength, role]
   )
 
   const handleChangeCode = useCallback(
     async (newCode: string) => {
+      if (role === "audience")
+        return { ok: false, error: "Audience view is read-only" }
       if (!db || !user || !liveSessionId)
         return { ok: false, error: "No active session" }
       if (!joinCodeRef.current) return { ok: false, error: "No existing code" }
@@ -477,7 +481,7 @@ export function PresentDeckClient({
         return { ok: false, error: "Network error" }
       }
     },
-    [db, user, liveSessionId, broadcastAndPersistLiveSession]
+    [db, user, liveSessionId, broadcastAndPersistLiveSession, role]
   )
 
   const handleClosePoll = useCallback(
@@ -673,6 +677,11 @@ export function PresentDeckClient({
   }, [db, user, liveSessionId])
 
   const handleEndLive = useCallback(async () => {
+    // Audience never owns the session: clear local state only.
+    if (role === "audience") {
+      leaveAudienceView()
+      return
+    }
     // Explicit End Live is the ONLY path that ends the Firestore session.
     try {
       channelRef.current?.post({ type: "close" })
@@ -688,7 +697,7 @@ export function PresentDeckClient({
     }
     await tearDownLiveSession()
     setJoinCode(null)
-  }, [tearDownLiveSession, deckId])
+  }, [tearDownLiveSession, deckId, role, leaveAudienceView])
 
   useEffect(() => {
     const onPageHide = (e: PageTransitionEvent) => {
