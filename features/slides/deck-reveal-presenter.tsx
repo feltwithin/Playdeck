@@ -10,7 +10,6 @@ import { latestRoundEntries } from "@/features/firestore/live-bundle"
 import {
   countQuestionAnswers,
   DEFAULT_TEAM_HP,
-  findQuestionState,
   isPollClosed,
   questionStatus,
   usePollTally,
@@ -19,11 +18,10 @@ import {
 } from "@/features/firestore/live-session-state"
 import {
   loadQuestionDurationPreference,
-  MAX_QUESTION_DURATION_SEC,
-  MIN_QUESTION_DURATION_SEC,
   saveQuestionDurationPreference,
   useQuestionCountdown,
 } from "@/features/slides/use-question-countdown"
+import { QuestionTimerPopover } from "@/features/slides/question-timer-popover"
 import type { PowerupDoc } from "@/features/firestore/types"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import {
@@ -48,10 +46,7 @@ import {
   computeBattleMvp,
   computeHpDeltas,
 } from "@/features/slides/battle-damage"
-import {
-  PresenterHeaderCountdown,
-  usePresenterOpenQuestion,
-} from "@/features/slides/presenter-question-hud"
+import { usePresenterOpenQuestion } from "@/features/slides/presenter-question-hud"
 import { QuestionParticipationPanel } from "@/features/slides/question-participation-panel"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
@@ -150,6 +145,8 @@ export type DeckLiveControls = {
   onExpireQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
   /** Task D: bump the open question's deadline by extraSec (default 10s). */
   onExtendQuestion?: (questionKey: string, extraSec?: number) => void | Promise<void>
+  /** Start a countdown on an open untimed question. */
+  onSetQuestionDeadline?: (questionKey: string, durationSec: number) => void | Promise<void>
   /** Task D: reopen the question with a fresh window; clears its answers. */
   onRestartQuestion?: (questionKey: string) => void | Promise<void>
   onStartTeamFormation?: (numTeams: number) => void | Promise<void>
@@ -348,6 +345,7 @@ function QuestionHeaderControls({
   onStop,
   onExpire,
   onExtend,
+  onSetDeadline,
   onRestart,
   disabled,
   disabledTitle,
@@ -360,11 +358,13 @@ function QuestionHeaderControls({
   onStop?: () => void
   onExpire?: () => void
   onExtend?: () => void
+  onSetDeadline?: (durationSec: number) => void
   onRestart?: () => void
   disabled?: boolean
   disabledTitle?: string
 }) {
   const [durationSec, setDurationSec] = useState<number>(() => loadQuestionDurationPreference())
+  const [timerOpen, setTimerOpen] = useState(false)
   const secondsLeft = useQuestionCountdown(deadlineMs)
   const latestOnExpire = useRef(onExpire)
   useEffect(() => {
@@ -432,80 +432,71 @@ function QuestionHeaderControls({
   if (state === "idle") {
     if (!onStart) return null
     return (
-      <span className="ml-1 inline-flex items-center gap-2">
-        <label className="hidden items-center gap-1.5 text-xs text-white/60 xl:inline-flex">
-          <Timer className="h-3.5 w-3.5" aria-hidden />
-          <input
-            type="range"
-            min={MIN_QUESTION_DURATION_SEC}
-            max={MAX_QUESTION_DURATION_SEC}
-            step={1}
-            value={durationSec}
-            disabled={disabled}
-            aria-label="Question duration in seconds"
-            onChange={(e) => commitDuration(Number(e.target.value))}
-            className="h-1 w-24 accent-primary"
-          />
-          <input
-            type="number"
-            min={MIN_QUESTION_DURATION_SEC}
-            max={MAX_QUESTION_DURATION_SEC}
-            step={1}
-            value={durationSec}
-            disabled={disabled}
-            aria-label="Question duration seconds input"
-            onChange={(e) => commitDuration(Number(e.target.value))}
-            className="w-14 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs text-white tabular-nums"
-          />
-          <span className="tabular-nums">{durationSec}s</span>
-        </label>
-        <Button
-          type="button"
-          variant="default"
-          size="sm"
-          className="ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
-          disabled={disabled || activePending !== null}
-          aria-busy={activePending === "start" || undefined}
-          title={disabled ? disabledTitle : undefined}
-          onClick={() => track("start", () => onStart({ durationSec, correctOptionIndex }))}
-        >
-          {activePending === "start" ? (
-            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Play className="mr-1.5 h-3.5 w-3.5" />
-          )}
-          {activePending === "start" ? "Launching…" : `Launch ${durationSec}s`}
-        </Button>
-      </span>
+      <Button
+        type="button"
+        variant="default"
+        size="sm"
+        className="ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+        disabled={disabled || activePending !== null}
+        aria-busy={activePending === "start" || undefined}
+        title={disabled ? disabledTitle : undefined}
+        onClick={() => track("start", () => onStart({ correctOptionIndex }))}
+      >
+        {activePending === "start" ? (
+          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Play className="mr-1.5 h-3.5 w-3.5" />
+        )}
+        {activePending === "start" ? "Launching…" : "Launch"}
+      </Button>
     )
   }
 
   if (state === "open") {
-    if (!onStop && !onExtend && !onRestart) return null
+    if (!onStop && !onExtend && !onRestart && !onSetDeadline) return null
+    const timed = deadlineMs != null
     return (
       <>
-        <span
-          role="timer"
-          aria-live="polite"
-          aria-label={secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"}
-          className="ml-1 inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
-        >
-          <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
-          {secondsLeft != null ? `${secondsLeft}s` : "Open"}
-        </span>
-        {onExtend ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+        {timed ? (
+          <>
+            <span
+              role="timer"
+              aria-live="polite"
+              aria-label={
+                secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"
+              }
+              className="ml-1 inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
+            >
+              <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
+              {secondsLeft != null ? `${secondsLeft}s` : "Open"}
+            </span>
+            {onExtend ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                disabled={disabled || activePending !== null}
+                title={disabled ? disabledTitle : "Add 10 seconds to this question"}
+                onClick={() => void onExtend()}
+              >
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                +10s
+              </Button>
+            ) : null}
+          </>
+        ) : onSetDeadline ? (
+          <QuestionTimerPopover
+            open={timerOpen}
+            onOpenChange={setTimerOpen}
+            durationSec={durationSec}
+            onSelectDuration={commitDuration}
+            onStart={() => {
+              setTimerOpen(false)
+              onSetDeadline(durationSec)
+            }}
             disabled={disabled || activePending !== null}
-            title={disabled ? disabledTitle : "Add 10 seconds to this question"}
-            onClick={() => void onExtend()}
-          >
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            +10s
-          </Button>
+          />
         ) : null}
         {onStop ? (
           <Button
@@ -980,20 +971,35 @@ export function DeckRevealPresenter({
   const headerControlsDisabledTitle = isLobbyOverlayVisible
     ? "Close the lobby to control questions"
     : undefined
-  // A1: unified presenter HUD — always derive the open question key,
-  // deadline, and answered count from live state so the header shows them
-  // even when viewing a different slide than the open question.
+  // Follow the live open question across slides so Launch cannot sit next to
+  // End & Reveal. Idle Launch only when nothing is open.
   const {
     headerOpenQuestionKey,
     headerOpenDeadlineMs,
     headerOpenState,
-    headerOpenAnsweredCount,
   } = usePresenterOpenQuestion({
     questionStates: liveBundle?.questionStates,
-    questionSubmissions: liveBundle?.questionSubmissions,
     activeQuestionKey: activeQuestionForHeader?.questionKey ?? null,
     activeQuestionState: headerQuestionState,
   })
+  const openLiveKey =
+    headerOpenState === "open" ? headerOpenQuestionKey : null
+  const controllingQuestionKey =
+    openLiveKey ??
+    (headerQuestionState === "idle"
+      ? (activeQuestionForHeader?.questionKey ?? null)
+      : null)
+  const controllingQuestionBlock = controllingQuestionKey
+    ? (slides.find((s) => s.question?.questionKey === controllingQuestionKey)
+        ?.question ?? null)
+    : null
+  const controllingCorrectOptionIndex =
+    controllingQuestionBlock?.correctOptionIndex
+  const controllingState: "idle" | "open" | null = openLiveKey
+    ? "open"
+    : controllingQuestionKey
+      ? "idle"
+      : null
   const lobbyPlayers = live?.liveSession?.players ?? []
   const lobbyFormationState =
     live?.liveSession?.session?.teamFormationState ?? "idle"
@@ -1188,34 +1194,23 @@ export function DeckRevealPresenter({
                 </Button>
               ) : (
                 <>
-                  {live.liveSession?.session?.gamePhase === "lobby" && (
-                    <span
-                      className="max-w-36 truncate rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-xs text-white/80 tabular-nums sm:max-w-40"
-                      title="Share this code with viewers"
-                    >
-                      {live.joinCode ?? "—"}
-                    </span>
-                  )}
-                  {activeQuestionForHeader && headerQuestionState && !isBattleTargetSelection ? (
+                  {controllingQuestionKey &&
+                  controllingState &&
+                  !isBattleTargetSelection ? (
                     <QuestionHeaderControls
-                      questionKey={activeQuestionForHeader.questionKey}
-                      correctOptionIndex={activeQuestionForHeader.correctOptionIndex}
-                      state={headerQuestionState}
-                      deadlineMs={
-                        findQuestionState(
-                          live.liveSession?.questionStates,
-                          activeQuestionForHeader.questionKey,
-                        )?.deadlineMs ?? null
-                      }
+                      questionKey={controllingQuestionKey}
+                      correctOptionIndex={controllingCorrectOptionIndex}
+                      state={controllingState}
+                      deadlineMs={openLiveKey ? headerOpenDeadlineMs : null}
                       onStart={
-                        live.onStartQuestion
+                        !openLiveKey && live.onStartQuestion
                           ? (opts) =>
                               void live.onStartQuestion?.(
-                                activeQuestionForHeader.questionKey,
+                                controllingQuestionKey,
                                 {
-                                  durationSec: opts?.durationSec,
                                   correctOptionIndex:
-                                    activeQuestionForHeader.correctOptionIndex,
+                                    opts?.correctOptionIndex ??
+                                    controllingCorrectOptionIndex,
                                 },
                               )
                           : undefined
@@ -1224,8 +1219,8 @@ export function DeckRevealPresenter({
                         live.onStopQuestion
                           ? () =>
                               void live.onStopQuestion?.(
-                                activeQuestionForHeader.questionKey,
-                                activeQuestionForHeader.correctOptionIndex,
+                                controllingQuestionKey,
+                                controllingCorrectOptionIndex,
                               )
                           : undefined
                       }
@@ -1233,8 +1228,8 @@ export function DeckRevealPresenter({
                         live.onExpireQuestion ?? live.onStopQuestion
                           ? () =>
                               void (live.onExpireQuestion ?? live.onStopQuestion)?.(
-                                activeQuestionForHeader.questionKey,
-                                activeQuestionForHeader.correctOptionIndex,
+                                controllingQuestionKey,
+                                controllingCorrectOptionIndex,
                               )
                           : undefined
                       }
@@ -1242,8 +1237,17 @@ export function DeckRevealPresenter({
                         live.onExtendQuestion
                           ? () =>
                               void live.onExtendQuestion?.(
-                                activeQuestionForHeader.questionKey,
+                                controllingQuestionKey,
                                 10,
+                              )
+                          : undefined
+                      }
+                      onSetDeadline={
+                        live.onSetQuestionDeadline
+                          ? (durationSec) =>
+                              void live.onSetQuestionDeadline?.(
+                                controllingQuestionKey,
+                                durationSec,
                               )
                           : undefined
                       }
@@ -1251,7 +1255,7 @@ export function DeckRevealPresenter({
                         live.onRestartQuestion
                           ? () =>
                               void live.onRestartQuestion?.(
-                                activeQuestionForHeader.questionKey,
+                                controllingQuestionKey,
                               )
                           : undefined
                       }
@@ -1273,72 +1277,6 @@ export function DeckRevealPresenter({
                       disabled={headerControlsDisabled}
                       disabledTitle={headerControlsDisabledTitle}
                     />
-                  ) : null}
-                  {headerOpenQuestionKey ? (
-                    <span className="ml-1 hidden items-center gap-1.5 md:inline-flex">
-                      <span
-                        className="max-w-40 truncate rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-xs text-white/80 tabular-nums"
-                        title={`${headerOpenState === "revealed" ? "Revealed" : "Open"} question: ${headerOpenQuestionKey}`}
-                      >
-                        Q: {headerOpenQuestionKey}
-                      </span>
-                      {headerOpenAnsweredCount != null ? (
-                        <span
-                          className="rounded-md border border-white/15 bg-white/10 px-2 py-1 text-xs font-semibold text-white/80 tabular-nums"
-                          title="Answers received for the open question"
-                        >
-                          {headerOpenAnsweredCount} answered
-                        </span>
-                      ) : null}
-                      {headerOpenDeadlineMs != null && headerOpenState === "open" ? (
-                        <PresenterHeaderCountdown deadlineMs={headerOpenDeadlineMs} />
-                      ) : null}
-                      {headerOpenQuestionKey && headerOpenState === "open" ? (
-                        <>
-                          {live.onExtendQuestion ? (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                              title="Add 10 seconds to the open question"
-                              onClick={() =>
-                                void live.onExtendQuestion?.(
-                                  headerOpenQuestionKey,
-                                  10,
-                                )
-                              }
-                            >
-                              <Plus className="mr-1 h-3.5 w-3.5" />
-                              +10s
-                            </Button>
-                          ) : null}
-                          {live.onRestartQuestion ? (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                              title="Restart the open question (clears current answers)"
-                              onClick={() => {
-                                if (
-                                  window.confirm(
-                                    "Restart this question? Current answers will be cleared.",
-                                  )
-                                ) {
-                                  void live.onRestartQuestion?.(
-                                    headerOpenQuestionKey,
-                                  )
-                                }
-                              }}
-                            >
-                              <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                              Restart
-                            </Button>
-                          ) : null}
-                        </>
-                      ) : null}
-                    </span>
                   ) : null}
                   <Button
                     type="button"

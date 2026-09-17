@@ -42,7 +42,6 @@ import {
 import {
   clampTeamCount,
   computeExtendedDeadline,
-  DEFAULT_QUESTION_DURATION_SEC,
   DEFAULT_TEAM_HP,
   desiredTeamIds,
   hasAnotherOpenQuestion,
@@ -758,9 +757,12 @@ export async function startQuestion(
   questionKey: string,
   opts?: { durationSec?: number; correctOptionIndex?: number },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const durationSec = opts?.durationSec ?? DEFAULT_QUESTION_DURATION_SEC
-  const durationCheck = validateQuestionDuration(durationSec)
-  if (!durationCheck.ok) return durationCheck
+  let durationSec: number | null = null
+  if (opts?.durationSec != null) {
+    const durationCheck = validateQuestionDuration(opts.durationSec)
+    if (!durationCheck.ok) return durationCheck
+    durationSec = durationCheck.durationSec
+  }
   const correctOptionIndex = opts?.correctOptionIndex
   if (
     correctOptionIndex != null &&
@@ -810,7 +812,7 @@ export async function startQuestion(
     return txError(e, "Could not start the question.")
   }
   const openedAtMs = Date.now()
-  const deadlineMs = openedAtMs + durationCheck.durationSec * 1000
+  const deadlineMs = durationSec == null ? null : openedAtMs + durationSec * 1000
   try {
     await runTransaction(db, async (tx) => {
       const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
@@ -850,7 +852,7 @@ export async function startQuestion(
           status: "open",
           openedAtMs,
           deadlineMs,
-          durationSec: durationCheck.durationSec,
+          durationSec,
           correctOptionIndex: correctOptionIndex ?? null,
           awardsSettled: false,
           updatedAt: serverTimestamp(),
@@ -1249,6 +1251,61 @@ export async function extendQuestionDeadline(
 }
 
 /**
+ * Start a countdown on an already-open untimed question. Rejects if a
+ * deadline already exists — use extendQuestionDeadline (+10s) instead.
+ * openedAtMs resets to now so later +10s caps against this timer window,
+ * not time since Launch.
+ */
+export async function setQuestionDeadline(
+  db: Firestore,
+  sessionId: string,
+  actorUid: string,
+  questionKey: string,
+  durationSec: number,
+): Promise<{ ok: true; deadlineMs: number } | { ok: false; error: string }> {
+  if (!questionKey) return { ok: false, error: "Missing question." }
+  const durationCheck = validateQuestionDuration(durationSec)
+  if (!durationCheck.ok) return durationCheck
+  try {
+    const claimed = await runTransaction(db, async (tx): Promise<{ deadlineMs: number }> => {
+      const sessionSnap = await tx.get(liveSessionRef(db, sessionId))
+      if (!sessionSnap.exists()) throw new Error("Session not found.")
+      const session = mapLiveSessionDoc(
+        sessionSnap.id,
+        (sessionSnap.data() as Record<string, unknown>) ?? {},
+      )
+      if (session.presenterUid !== actorUid) {
+        throw new Error("Only the presenter can do that.")
+      }
+      const stateRef = questionStateDocRef(db, sessionId, questionKey)
+      const stateSnap = await tx.get(stateRef)
+      if (!stateSnap.exists()) {
+        throw new Error("This question has not been started yet.")
+      }
+      const data = (stateSnap.data() as Record<string, unknown>) ?? {}
+      if (data["status"] !== "open") {
+        throw new Error("Only an open question can get a timer.")
+      }
+      if (typeof data["deadlineMs"] === "number") {
+        throw new Error("This question already has a timer. Use +10s to add time.")
+      }
+      const openedAtMs = Date.now()
+      const deadlineMs = openedAtMs + durationCheck.durationSec * 1000
+      tx.update(stateRef, {
+        openedAtMs,
+        deadlineMs,
+        durationSec: durationCheck.durationSec,
+        updatedAt: serverTimestamp(),
+      })
+      return { deadlineMs }
+    })
+    return { ok: true, deadlineMs: claimed.deadlineMs }
+  } catch (e) {
+    return txError(e, "Could not set the question timer.")
+  }
+}
+
+/**
  * Reopen a question with a fresh openedAt/deadline window and clear its
  * previous answers so the deterministic sub ids
  * (sub_<uid>__<key>) are reusable — otherwise re-submit would fail with
@@ -1277,7 +1334,7 @@ export async function restartQuestion(
   questionKey: string,
   opts?: { durationSec?: number; correctOptionIndex?: number },
 ): Promise<
-  | { ok: true; deadlineMs: number; clearedSubmissions: number }
+  | { ok: true; deadlineMs: number | null; clearedSubmissions: number }
   | { ok: false; error: string }
 > {
   if (!questionKey) return { ok: false, error: "Missing question." }
@@ -1288,7 +1345,7 @@ export async function restartQuestion(
   let stored: Record<string, unknown>
   let subRefs: DocumentReference[]
   let summaryRefs: DocumentReference[]
-  let durationSec: number
+  let durationSec: number | null
   let correctOptionIndex: number | null
   try {
     const stateSnap = await getDoc(questionStateDocRef(db, sessionId, questionKey))
@@ -1318,11 +1375,14 @@ export async function restartQuestion(
     }
     const storedDuration =
       typeof stored["durationSec"] === "number" ? (stored["durationSec"] as number) : null
-    const durationCheck = validateQuestionDuration(
-      opts?.durationSec ?? storedDuration ?? DEFAULT_QUESTION_DURATION_SEC,
-    )
-    if (!durationCheck.ok) return durationCheck
-    durationSec = durationCheck.durationSec
+    const wantedDuration = opts?.durationSec ?? storedDuration
+    if (wantedDuration == null) {
+      durationSec = null
+    } else {
+      const durationCheck = validateQuestionDuration(wantedDuration)
+      if (!durationCheck.ok) return durationCheck
+      durationSec = durationCheck.durationSec
+    }
     const storedCorrect =
       typeof stored["correctOptionIndex"] === "number" &&
       Number.isInteger(stored["correctOptionIndex"])
@@ -1355,7 +1415,7 @@ export async function restartQuestion(
   }
 
   const openedAtMs = Date.now()
-  const deadlineMs = openedAtMs + durationSec * 1000
+  const deadlineMs = durationSec == null ? null : openedAtMs + durationSec * 1000
   const resultRef = questionResultDocRef(db, sessionId, questionKey)
 
   // Open + unsettled: one atomic transaction — state reset, stale-doc

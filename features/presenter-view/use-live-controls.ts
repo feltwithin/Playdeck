@@ -26,6 +26,7 @@ import {
   resetBattleTargetSelection,
   restartQuestion,
   setLobbyVisible,
+  setQuestionDeadline,
   setSessionJoinCode,
   showBattleLog,
   showPodium,
@@ -701,6 +702,23 @@ export function useLiveControls({
     [db, user, liveSessionId]
   )
 
+  const handleSetQuestionDeadline = useCallback(
+    async (questionKey: string, durationSec: number) => {
+      if (!db || !user || !liveSessionId) return
+      const result = await setQuestionDeadline(
+        db,
+        liveSessionId,
+        user.uid,
+        questionKey,
+        durationSec
+      )
+      if (!result.ok) {
+        toast.error("Could not set timer", { description: result.error })
+      }
+    },
+    [db, user, liveSessionId]
+  )
+
   const handleRestartQuestion = useCallback(
     async (questionKey: string) => {
       if (!db || !user || !liveSessionId) return
@@ -963,6 +981,7 @@ export function useLiveControls({
     handleStopQuestion,
     handleExpireQuestion,
     handleExtendQuestion,
+    handleSetQuestionDeadline,
     handleRestartQuestion,
     handleSetLobbyVisible,
     handleKickPlayer,

@@ -428,6 +428,7 @@ import {
   requestPowerup,
   resolveBattleRound,
   restartQuestion,
+  setQuestionDeadline,
   startQuestion,
   stopQuestion,
   submitQuestionAnswer,
@@ -1002,20 +1003,20 @@ describe("Phase 2 server-authoritative timers", () => {
     return fake.store.get(`liveSessions/${SID}/questionStates/${key}`);
   }
 
-  test("startQuestion sets server deadline with default 27s", async () => {
+  test("startQuestion without duration opens with no deadline", async () => {
     await seedSession();
     const before = Date.now();
     const r = await startQuestion(db, SID, PRESENTER, "q1");
     expect(r.ok).toBe(true);
     const row = await questionRow("q1");
-    expect(row).toMatchObject({ status: "open", questionKey: "q1" });
-    expect(typeof row?.["deadlineMs"]).toBe("number");
+    expect(row).toMatchObject({
+      status: "open",
+      questionKey: "q1",
+      deadlineMs: null,
+      durationSec: null,
+    });
     expect(typeof row?.["openedAtMs"]).toBe("number");
-    expect(row?.["durationSec"]).toBe(27);
-    const deadline = row?.["deadlineMs"] as number;
-    const opened = row?.["openedAtMs"] as number;
-    expect(deadline - opened).toBe(27_000);
-    expect(opened).toBeGreaterThanOrEqual(before - 5000);
+    expect(row?.["openedAtMs"] as number).toBeGreaterThanOrEqual(before - 5000);
   });
 
   test("startQuestion honors custom duration and rejects out-of-range", async () => {
@@ -1521,6 +1522,71 @@ describe("Task D presenter pacing controls", () => {
       getDoc(doc(db, "liveSessions", SID, "questionResults", "q1")).then((s) => s.exists()),
     ).resolves.toBe(false);
     expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({ openQuestionKey: "q1" });
+  });
+
+  test("setQuestionDeadline starts a timer on an open untimed question", async () => {
+    await seedSession();
+    await startQuestion(db, SID, PRESENTER, "q1");
+    const before = Date.now();
+
+    const r = await setQuestionDeadline(db, SID, PRESENTER, "q1", 30);
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const row = await questionRow("q1");
+    expect(row).toMatchObject({ status: "open", durationSec: 30 });
+    const opened = row?.["openedAtMs"] as number;
+    const deadline = row?.["deadlineMs"] as number;
+    expect(opened).toBeGreaterThanOrEqual(before - 5000);
+    expect(deadline - opened).toBe(30_000);
+    expect(r.deadlineMs).toBe(deadline);
+  });
+
+  test("setQuestionDeadline rejects already-timed, not-open, and out-of-range", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await startQuestion(db, SID, PRESENTER, "q1", { durationSec: 30 });
+
+    await expect(
+      setQuestionDeadline(db, SID, PRESENTER, "q1", 15),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(setQuestionDeadline(db, SID, "u1", "q1", 15)).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(
+      setQuestionDeadline(db, SID, PRESENTER, "never-started", 15),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(
+      setQuestionDeadline(db, SID, PRESENTER, "q1", 3),
+    ).resolves.toMatchObject({ ok: false });
+
+    await stopQuestion(db, SID, PRESENTER, "q1", 0);
+    await expect(
+      setQuestionDeadline(db, SID, PRESENTER, "q1", 15),
+    ).resolves.toMatchObject({ ok: false });
+  });
+
+  test("restart of an untimed question stays untimed", async () => {
+    await seedSession();
+    await seedPlayer("u1");
+    await startQuestion(db, SID, PRESENTER, "q1");
+    await submitQuestionAnswer(db, SID, "u1", {
+      questionKey: "q1",
+      optionIndex: 0,
+      optionCount: 3,
+    });
+
+    const r = await restartQuestion(db, SID, PRESENTER, "q1");
+
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.deadlineMs).toBeNull();
+    await expect(questionRow("q1")).resolves.toMatchObject({
+      status: "open",
+      deadlineMs: null,
+      durationSec: null,
+    });
+    await expect(subsFor("q1")).resolves.toHaveLength(0);
   });
 
   test("restart is presenter-only and guards another open question", async () => {
