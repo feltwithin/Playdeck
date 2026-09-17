@@ -1,10 +1,9 @@
 "use client"
 
-import { useMemo, useRef } from "react"
+import { useMemo } from "react"
 
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
-import { useAutoFitSlideMath } from "@/features/slides/fit-slide-math"
 import { Button, cn } from "@/design-system"
 
 export type QuestionSlideVariant = "preview" | "audience" | "presenter"
@@ -209,26 +208,10 @@ export function QuestionSlideCard({
   void onStart
   void onStop
   const overlay = layout === "overlay"
-  const articleRef = useRef<HTMLElement>(null)
   const orderedRows = useMemo(
     () => shuffledQuestionRows(block, audienceAccountId, variant),
     [audienceAccountId, block, variant]
   )
-  const questionMarkdownKey = useMemo(
-    () =>
-      JSON.stringify([
-        block.prompt,
-        ...orderedRows.map((row) => row.text),
-        variant,
-        state,
-        resultsVisible ?? null,
-        myAnswer ?? null,
-      ]),
-    [block.prompt, myAnswer, orderedRows, resultsVisible, state, variant]
-  )
-  // Shrink overflowing option math (e.g. fraction matrices) so it stays
-  // fully visible in presenter fullscreen instead of clipping/overlapping.
-  useAutoFitSlideMath(articleRef, questionMarkdownKey)
 
   const audienceAnswerRows = useMemo(() => {
     if (
@@ -269,7 +252,7 @@ export function QuestionSlideCard({
   // the single compact centered card below.
   if (overlay && variant === "audience" && showIdle) {
     return (
-      <article ref={articleRef} className="flex h-full min-h-0 w-full flex-col">
+      <article className="flex h-full min-h-0 w-full flex-col">
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-2xl font-bold text-foreground">Get ready!</p>
           <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
@@ -291,7 +274,6 @@ export function QuestionSlideCard({
 
   return (
     <article
-      ref={articleRef}
       className={cn(
         "w-full",
         overlay

@@ -1,9 +1,8 @@
 "use client"
 
-import { useRef, type CSSProperties, type ReactNode } from "react"
+import { type CSSProperties, type ReactNode } from "react"
 
 import { cn } from "@/design-system"
-import { useAutoFitSlideMath } from "@/features/slides/fit-slide-math"
 
 export const REVEAL_WIDTH = 960
 export const REVEAL_HEIGHT = 700
@@ -22,14 +21,8 @@ export function slideSectionClassName(): string {
 
 export function SlideMarkdownHtml({ html }: { html: string }) {
   const inner = html.trim() === "" ? "<p>Empty slide</p>" : html
-  const ref = useRef<HTMLDivElement>(null)
-  useAutoFitSlideMath(ref, html)
   return (
-    <div
-      ref={ref}
-      className="w-full"
-      dangerouslySetInnerHTML={{ __html: inner }}
-    />
+    <div className="w-full" dangerouslySetInnerHTML={{ __html: inner }} />
   )
 }
 

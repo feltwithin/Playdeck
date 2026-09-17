@@ -13,7 +13,6 @@ import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
-import { useAutoFitSlideMath } from "@/features/slides/fit-slide-math"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { Button, cn } from "@/design-system"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
@@ -50,8 +49,6 @@ const SlideBody = memo(function SlideBody({
   activeIndex: number
 }) {
   const show = Math.abs(slideIndex - activeIndex) <= LAZY_RADIUS
-  const containerRef = useRef<HTMLDivElement>(null)
-  useAutoFitSlideMath(containerRef, show ? slide.html : "")
 
   if (slide.poll || slide.question || slide.interactiveError || slide.code) {
     return <div className="h-0 w-0 overflow-hidden opacity-0" aria-hidden />
@@ -104,11 +101,7 @@ const SlideBody = memo(function SlideBody({
       : slide.html
 
   return (
-    <div
-      ref={containerRef}
-      className="w-full"
-      dangerouslySetInnerHTML={{ __html: inner }}
-    />
+    <div className="w-full" dangerouslySetInnerHTML={{ __html: inner }} />
   )
 })
 
