@@ -6,14 +6,17 @@ import { useCallback, useEffect, useRef } from "react"
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react"
 import type * as monaco from "monaco-editor"
 
-import { cn } from "@/design-system"
+import { cn, toast } from "@/design-system"
 
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
+import { getDroppedImageBlobs, getPastedImageBlobs } from "@/features/decks/clipboard-image-utils"
 import { insertSlideChunkAtOffsetWithMeta } from "@/features/decks/build-mcq-markdown"
 import {
   findBadgeLineNumber,
   findSlideIndexForOffset,
+  getSlideBadgeLines,
   getSlideRanges,
+  type SlideRange,
 } from "@/features/decks/slide-marker-utils"
 import {
   isImportSlideAtPosition,
@@ -65,7 +68,10 @@ const MONACO_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   selectionHighlight: false,
   scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
   padding: { top: 28, bottom: 120 },
-  automaticLayout: true,
+  // Explicit layout via ResizeObserver (see onMount): the built-in
+  // automaticLayout polls on an interval and janks typing for no benefit
+  // in a flex container we already observe.
+  automaticLayout: false,
   quickSuggestions: false,
   suggestOnTriggerCharacters: false,
   tabCompletion: "off",
@@ -76,6 +82,9 @@ const MONACO_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   renderWhitespace: "none",
   ariaLabel: "Deck markdown editor",
 }
+
+// Expensive gutter/decoration work is debounced off the typing hot path.
+const BADGE_REFRESH_MS = 250
 
 function handleEditorWillMount(m: typeof monaco) {
   // Stored on a ref inside the component too (see below); defining the
@@ -124,6 +133,19 @@ export function DeckMarkdownEditor({
   const badgeKeyRef = useRef("")
   const lastActiveRef = useRef(0)
   const valueRef = useRef(value)
+  // Last text we notified the parent about. Lets external `value` updates
+  // (remote sync, fallback inserts) through while ignoring our own echo.
+  const notifiedRef = useRef(value)
+  // Uncontrolled Monaco: the model is the source of truth after mount.
+  // `value` is only the initial content + external sync signal.
+  const initialValueRef = useRef(value)
+  const badgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Cache slide ranges by model version so cursor moves (no content
+  // change) never re-split the document.
+  const rangesCacheRef = useRef<{
+    versionId: number
+    ranges: SlideRange[]
+  } | null>(null)
   valueRef.current = value // Keep ref in sync with prop
 
   // Use refs for callbacks to avoid re-attaching editor listeners
@@ -134,7 +156,42 @@ export function DeckMarkdownEditor({
   onImageUploadRef.current = onImageUpload
   onActiveSlideChangeRef.current = onActiveSlideChange
 
-  const refreshBadgesDecorationsAndActive = useCallback(() => {
+  const notifyChange = useCallback((text: string) => {
+    notifiedRef.current = text
+    valueRef.current = text
+    onChangeRef.current(text)
+  }, [])
+
+  const getCachedRanges = useCallback(
+    (model: monaco.editor.ITextModel, text: string): SlideRange[] => {
+      const cached = rangesCacheRef.current
+      const versionId = model.getVersionId()
+      if (cached && cached.versionId === versionId) return cached.ranges
+      const ranges = getSlideRanges(text)
+      rangesCacheRef.current = { versionId, ranges }
+      return ranges
+    },
+    [],
+  )
+
+  // Cheap: cursor position -> active slide. Safe on every cursor move.
+  const updateActiveSlide = useCallback(() => {
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!editor || !model) return
+    const pos = editor.getPosition()
+    if (!pos) return
+    const ranges = getCachedRanges(model, model.getValue())
+    const idx = findSlideIndexForOffset(ranges, model.getOffsetAt(pos))
+    if (idx !== lastActiveRef.current) {
+      lastActiveRef.current = idx
+      onActiveSlideChangeRef.current?.(idx)
+    }
+  }, [getCachedRanges])
+
+  // Expensive: badge gutter + break decorations. Debounced — never on
+  // the typing hot path, and never forces a relayout unless badges moved.
+  const doBadgeRefresh = useCallback(() => {
     const editor = editorRef.current
     const monacoInstance = monacoRef.current
     const model = editor?.getModel()
@@ -142,13 +199,8 @@ export function DeckMarkdownEditor({
     const text = model.getValue()
 
     // Slide badges: show the slide number only on each slide's first
-    // non-blank line (mirrors the old gutter badges).
-    const ranges = getSlideRanges(text)
-    const badges = new Map<number, string>()
-    for (const r of ranges) {
-      const line = findBadgeLineNumber(text, r.from, r.to)
-      if (!badges.has(line)) badges.set(line, String(r.index + 1))
-    }
+    // non-blank line (mirrors the old gutter badges). Single pass.
+    const badges = getSlideBadgeLines(text)
     const key = [...badges.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([line, label]) => `${line}:${label}`)
@@ -173,19 +225,16 @@ export function DeckMarkdownEditor({
     }
     decorationsRef.current?.set(next)
 
-    // Active slide tracking (no visual highlight, callback only).
-    const pos = editor.getPosition()
-    if (pos) {
-      const idx = findSlideIndexForOffset(
-        ranges,
-        model.getOffsetAt(pos),
-      )
-      if (idx !== lastActiveRef.current) {
-        lastActiveRef.current = idx
-        onActiveSlideChangeRef.current?.(idx)
-      }
-    }
-  }, [])
+    updateActiveSlide()
+  }, [updateActiveSlide])
+
+  const scheduleBadgeRefresh = useCallback(() => {
+    if (badgeTimerRef.current) return
+    badgeTimerRef.current = setTimeout(() => {
+      badgeTimerRef.current = null
+      doBadgeRefresh()
+    }, BADGE_REFRESH_MS)
+  }, [doBadgeRefresh])
 
   const wrapWith = useCallback(
     (before: string, after: string, placeholder = "") => {
@@ -259,7 +308,7 @@ export function DeckMarkdownEditor({
     const editor = editorRef.current
     const monacoInstance = monacoRef.current
     const model = editor?.getModel()
-    if (!editor || !model || !monacoInstance) return
+    if (!editor || !model || !monacoInstance) return 0
     const token = `uploading-${crypto.randomUUID()}`
     const placeholder = `![${token}]()`
     const at = model.getPositionAt(atOffset)
@@ -275,6 +324,28 @@ export function DeckMarkdownEditor({
         forceMoveMarkers: true,
       },
     ])
+    const removePlaceholder = () => {
+      const m = editorRef.current?.getModel()
+      const monacoNow = monacoRef.current
+      if (!m || !monacoNow) return
+      const current = m.getValue()
+      const start = current.indexOf(`![${token}]()`)
+      if (start === -1) return
+      const from = m.getPositionAt(start)
+      const to = m.getPositionAt(start + placeholder.length)
+      editorRef.current?.executeEdits("paste-image-error", [
+        {
+          range: new monacoNow.Range(
+            from.lineNumber,
+            from.column,
+            to.lineNumber,
+            to.column,
+          ),
+          text: "",
+          forceMoveMarkers: true,
+        },
+      ])
+    }
     void onImageUploadRef
       .current(blob, { mode: "inline" })
       .then((result) => {
@@ -299,6 +370,7 @@ export function DeckMarkdownEditor({
               forceMoveMarkers: true,
             },
           ])
+          toast.error("Image upload failed", { description: result.error })
           return
         }
         editorRef.current?.executeEdits("paste-image-done", [
@@ -316,14 +388,24 @@ export function DeckMarkdownEditor({
       })
       .catch((err: unknown) => {
         console.error("inline image upload failed", err)
+        removePlaceholder()
+        toast.error("Image upload failed", {
+          description: err instanceof Error ? err.message : "Upload failed",
+        })
       })
+    // Synchronous insert length so multi-image pastes can advance the
+    // cursor deterministically without re-scanning the model.
+    return placeholder.length
   }, [])
 
   const uploadImportedSlideAt = useCallback((blob: Blob, atOffset: number) => {
     void onImageUploadRef
       .current(blob, { mode: "imported-slide" })
       .then((result) => {
-        if ("error" in result) return
+        if ("error" in result) {
+          toast.error("Image upload failed", { description: result.error })
+          return
+        }
         const m = editorRef.current?.getModel()
         const monacoNow = monacoRef.current
         if (!m || !monacoNow) return
@@ -349,6 +431,9 @@ export function DeckMarkdownEditor({
       })
       .catch((err: unknown) => {
         console.error("imported-slide image upload failed", err)
+        toast.error("Image upload failed", {
+          description: err instanceof Error ? err.message : "Upload failed",
+        })
       })
   }, [])
 
@@ -365,15 +450,15 @@ export function DeckMarkdownEditor({
       editorRef.current = editor
       monacoRef.current = m
       decorationsRef.current = editor.createDecorationsCollection()
-      refreshBadgesDecorationsAndActive()
+      doBadgeRefresh()
       queueMicrotask(() =>
         onActiveSlideChangeRef.current?.(lastActiveRef.current),
       )
 
       disposablesRef.current.push(
-        editor.onDidChangeCursorPosition(() =>
-          refreshBadgesDecorationsAndActive(),
-        ),
+        // Cheap active-slide tracking only — badges/decorations refresh
+        // on content change (debounced), never on cursor movement.
+        editor.onDidChangeCursorPosition(() => updateActiveSlide()),
       )
       editor.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.KeyB, () =>
         wrapWithRef.current("**", "**"),
@@ -384,12 +469,23 @@ export function DeckMarkdownEditor({
 
       const dom = editor.getDomNode()
       if (dom) {
+        // Explicit layout on container resize (automaticLayout disabled).
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => editor.layout())
+          ro.observe(dom)
+          domCleanupRef.current.push(() => ro.disconnect())
+        }
         const onPaste = (e: ClipboardEvent) => {
-          const items = Array.from(e.clipboardData?.items ?? [])
-          const imageItems = items.filter((item) =>
-            item.type.startsWith("image/"),
+          // DIAGNOSTIC (temporary): trace what the clipboard carries.
+          console.debug("[playdeck:paste:editor] types=", [
+            ...(e.clipboardData?.types ?? []),
+          ])
+          const imageBlobs = getPastedImageBlobs(e)
+          console.debug(
+            "[playdeck:paste:editor] imageBlobs=",
+            imageBlobs.length,
           )
-          if (imageItems.length === 0) return
+          if (imageBlobs.length === 0) return
           e.preventDefault()
           const model = editor.getModel()
           const pos = editor.getPosition()
@@ -397,24 +493,24 @@ export function DeckMarkdownEditor({
           const docText = model.getValue()
           const offset = model.getOffsetAt(pos)
           if (isImportSlideAtPosition(docText, offset)) {
-            const blob = imageItems[0]?.getAsFile()
+            const blob = imageBlobs[0]
             if (!blob) return
+            if (imageBlobs.length > 1) {
+              toast.info("Only the first image was used on this #import slide")
+            }
             uploadImportedSlideAt(blob, offset)
             return
           }
+          if (imageBlobs.length > 1) {
+            toast.info(`Uploading ${imageBlobs.length} images…`)
+          }
           let cursor = offset
-          for (const item of imageItems) {
-            const blob = item.getAsFile()
-            if (!blob) continue
-            uploadInlineAt(blob, cursor)
-            // Advance past the placeholder this upload just inserted.
-            cursor = editor.getModel()?.getValue().indexOf("]()", cursor) ?? cursor
-            cursor += 3
+          for (const blob of imageBlobs) {
+            cursor += uploadInlineAt(blob, cursor)
           }
         }
         const onDrop = (e: DragEvent) => {
-          const files = Array.from(e.dataTransfer?.files ?? [])
-          const imageFiles = files.filter((f) => f.type.startsWith("image/"))
+          const imageFiles = getDroppedImageBlobs(e)
           if (imageFiles.length === 0) return
           e.preventDefault()
           const model = editor.getModel()
@@ -427,14 +523,18 @@ export function DeckMarkdownEditor({
           if (isImportSlideAtPosition(docText, dropOffset)) {
             const file = imageFiles[0]
             if (!file) return
+            if (imageFiles.length > 1) {
+              toast.info("Only the first image was used on this #import slide")
+            }
             uploadImportedSlideAt(file, dropOffset)
             return
           }
+          if (imageFiles.length > 1) {
+            toast.info(`Uploading ${imageFiles.length} images…`)
+          }
           let cursor = dropOffset
           for (const file of imageFiles) {
-            uploadInlineAt(file, cursor)
-            cursor = editor.getModel()?.getValue().indexOf("]()", cursor) ?? cursor
-            cursor += 3
+            cursor += uploadInlineAt(file, cursor)
           }
         }
         const onKeyDown = (e: KeyboardEvent) => {
@@ -469,12 +569,16 @@ export function DeckMarkdownEditor({
         })
       }
     },
-    [refreshBadgesDecorationsAndActive, uploadImportedSlideAt, uploadInlineAt],
+    [doBadgeRefresh, updateActiveSlide, uploadImportedSlideAt, uploadInlineAt],
   )
 
   // Dispose listeners/decorations on unmount to avoid leaks.
   useEffect(
     () => () => {
+      if (badgeTimerRef.current) {
+        clearTimeout(badgeTimerRef.current)
+        badgeTimerRef.current = null
+      }
       for (const fn of domCleanupRef.current) fn()
       domCleanupRef.current = []
       for (const d of disposablesRef.current) d.dispose()
@@ -490,11 +594,12 @@ export function DeckMarkdownEditor({
   const handleMonacoChange = useCallback(
     (next: string | undefined) => {
       const text = next ?? ""
-      valueRef.current = text
-      onChangeRef.current(text)
-      refreshBadgesDecorationsAndActive()
+      notifyChange(text)
+      // Badges/decorations lag typing by design; the model itself
+      // (and the cursor) stays instant.
+      scheduleBadgeRefresh()
     },
-    [refreshBadgesDecorationsAndActive],
+    [notifyChange, scheduleBadgeRefresh],
   )
 
   const insertTextAtCursor = useCallback((text: string) => {
@@ -503,7 +608,7 @@ export function DeckMarkdownEditor({
     const model = editor?.getModel()
     if (!editor || !model || !monacoInstance) {
       if (!editor || !model) {
-        onChangeRef.current(valueRef.current + text)
+        notifyChange(valueRef.current + text)
         return
       }
       return
@@ -526,7 +631,7 @@ export function DeckMarkdownEditor({
     ])
     editor.setPosition(model.getPositionAt(startOffset + text.length))
     editor.focus()
-  }, [])
+  }, [notifyChange])
 
   const wrapSelection = useCallback(
     (before: string, after: string, placeholder = "") => {
@@ -536,26 +641,50 @@ export function DeckMarkdownEditor({
   )
 
   const appendSlideChunk = useCallback((chunk: string) => {
+    const clean = chunk.replace(/\s+$/, "")
     const editor = editorRef.current
     const model = editor?.getModel()
     const current = model?.getValue() ?? valueRef.current
-    const t = current.replace(/\s+$/, "")
-    const next =
-      t === ""
-        ? `${chunk.replace(/\s+$/, "")}\n`
-        : `${t}\n---\n\n${chunk.replace(/\s+$/, "")}\n`
     if (!editor || !model) {
-      onChangeRef.current(next)
+      const t = current.replace(/\s+$/, "")
+      notifyChange(t === "" ? `${clean}\n` : `${t}\n---\n\n${clean}\n`)
       return
     }
-    const full = model.getFullModelRange()
+    if (current.trim() === "") {
+      const full = model.getFullModelRange()
+      const text = `${clean}\n`
+      editor.executeEdits("append-slide", [
+        { range: full, text, forceMoveMarkers: true },
+      ])
+      editor.setPosition(model.getPositionAt(text.length))
+      editor.revealLineInCenter(model.getLineCount())
+      editor.focus()
+      return
+    }
+    // Minimal edit: replace trailing whitespace at the end of the doc
+    // with the separator + chunk. The untouched prefix keeps its undo
+    // history and never flickers.
+    const trailingWs = current.match(/\s*$/)?.[0].length ?? 0
+    const fromOffset = current.length - trailingWs
+    const insert = `\n---\n\n${clean}\n`
+    const from = model.getPositionAt(fromOffset)
+    const to = model.getPositionAt(current.length)
     editor.executeEdits("append-slide", [
-      { range: full, text: next, forceMoveMarkers: true },
+      {
+        range: {
+          startLineNumber: from.lineNumber,
+          startColumn: from.column,
+          endLineNumber: to.lineNumber,
+          endColumn: to.column,
+        },
+        text: insert,
+        forceMoveMarkers: true,
+      },
     ])
-    editor.setPosition(model.getPositionAt(next.length))
+    editor.setPosition(model.getPositionAt(fromOffset + insert.length))
     editor.revealLineInCenter(model.getLineCount())
     editor.focus()
-  }, [])
+  }, [notifyChange])
 
   const insertSlideChunkAtCursor = useCallback((chunk: string) => {
     const editor = editorRef.current
@@ -573,7 +702,7 @@ export function DeckMarkdownEditor({
       chunk,
     )
     if (!editor || !model) {
-      onChangeRef.current(next)
+      notifyChange(next)
       return
     }
     const full = model.getFullModelRange()
@@ -584,7 +713,7 @@ export function DeckMarkdownEditor({
     editor.setPosition(model.getPositionAt(clampedEnd))
     editor.revealLineInCenter(model.getPositionAt(clampedEnd).lineNumber)
     editor.focus()
-  }, [])
+  }, [notifyChange])
 
   const jumpToSlide = useCallback((index: number) => {
     const editor = editorRef.current
@@ -656,7 +785,7 @@ export function DeckMarkdownEditor({
                   insertAt,
                   result.markdown,
                 )
-                onChangeRef.current(
+                notifyChange(
                   latestValue.slice(0, change.from) +
                     change.insert +
                     latestValue.slice(change.to),
@@ -664,7 +793,7 @@ export function DeckMarkdownEditor({
                 return
               }
 
-              onChangeRef.current(
+              notifyChange(
                 latestValue.slice(0, insertAt) +
                   `${result.markdown}\n` +
                   latestValue.slice(insertAt),
@@ -684,8 +813,28 @@ export function DeckMarkdownEditor({
 
       uploadInlineAt(file, insertAt)
     },
-    [uploadImportedSlideAt, uploadInlineAt],
+    [notifyChange, uploadImportedSlideAt, uploadInlineAt],
   )
+
+  // External value sync (remote update, fallback insert while Monaco was
+  // unmounted). Our own keystrokes already live in the model, so the echo
+  // is skipped — this is what stops the cursor fight.
+  useEffect(() => {
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!editor || !model) return
+    if (value === notifiedRef.current) return
+    if (model.getValue() === value) {
+      notifiedRef.current = value
+      return
+    }
+    notifiedRef.current = value
+    valueRef.current = value
+    editor.executeEdits("external-sync", [
+      { range: model.getFullModelRange(), text: value, forceMoveMarkers: true },
+    ])
+    scheduleBadgeRefresh()
+  }, [value, scheduleBadgeRefresh])
 
   return (
     <div className={cn("playdeck-monaco flex min-h-0 flex-col bg-[#f5f4f0]", className)}>
@@ -703,7 +852,10 @@ export function DeckMarkdownEditor({
           height="100%"
           language="markdown"
           theme="playdeck-paper"
-          value={value}
+          // Uncontrolled: the model owns typing after mount. `value` only
+          // seeds the initial content and drives the external-sync effect
+          // above — never the per-keystroke echo.
+          defaultValue={initialValueRef.current}
           options={MONACO_OPTIONS}
           onChange={handleMonacoChange}
           beforeMount={handleBeforeMount}

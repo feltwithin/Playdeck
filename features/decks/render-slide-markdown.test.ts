@@ -192,6 +192,69 @@ $$`
     expect(html).toContain("katex-display")
     expect(html).not.toContain("katex-error")
   })
+
+  it("renders MathJax \\bbox as KaTeX \\colorbox highlight", () => {
+    const md = `$$
+A = \\begin{bmatrix}
+\\bbox[lightgray, 3pt]{2} & 6 \\\\
+{\\color{blue}0} & \\bbox[lightgray, 3pt]{{\\color{red}1}}
+\\end{bmatrix}
+$$`
+    const html = slideMarkdownToSafeHtml(md)
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain("\\bbox")
+    expect(html).not.toContain("cc0000")
+    expect(html).toContain("lightgray")
+  })
+
+  it("renders \\bbox without a color as \\boxed", () => {
+    const html = slideMarkdownToSafeHtml("$$\\bbox{2}$$")
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain("\\bbox")
+  })
+
+  it("upgrades \\frac to full-size inside inline matrices", () => {
+    const html = slideMarkdownToSafeHtml(
+      "$\\begin{bmatrix} -\\frac{15}{2} \\\\ -\\frac{1}{3} \\\\ -4 \\end{bmatrix}$",
+    )
+    expect(html).toContain("mfrac")
+    // No cramped scriptscript fractions: every \frac became \dfrac.
+    expect(html).not.toContain("mtight")
+    expect(html).not.toContain("ddfrac")
+  })
+
+  it("upgrades \\frac to full-size inside display matrices", () => {
+    const html = slideMarkdownToSafeHtml(
+      "$$\\begin{bmatrix} -\\frac{15}{2} \\\\ -4 \\end{bmatrix}$$",
+    )
+    expect(html).toContain("slide-math-display")
+    expect(html).toContain("mfrac")
+    expect(html).not.toContain("mtight")
+  })
+
+  it("leaves plain fractions and cases fractions alone", () => {
+    expect(slideMarkdownToSafeHtml("$-\\frac{15}{2}$")).toContain("mtight")
+    const cases = slideMarkdownToSafeHtml(
+      "$$\\begin{cases} x_2 - x_3 = \\frac{3}{2} \\\\ x_3 = -4 \\end{cases}$$",
+    )
+    expect(cases).toContain("mfrac")
+    expect(cases).toContain("mtight")
+  })
+
+  it("does not double-upgrade author \\dfrac/\\tfrac inside matrices", () => {
+    const html = slideMarkdownToSafeHtml(
+      "$\\begin{bmatrix} \\dfrac{11}{2} \\\\ \\tfrac{1}{2} \\\\ -4 \\end{bmatrix}$",
+    )
+    expect(html).not.toContain("ddfrac")
+    expect(html).not.toContain("dtfrac")
+  })
+
+  it("upgrades fractions inside plain-TeX \\matrix{...}", () => {
+    const html = slideMarkdownToSafeHtml("$\\matrix{-\\frac12 & 2 \\\\ 0 & 1}$")
+    expect(html).toContain('class="katex"')
+    expect(html).not.toContain("katex-error")
+    expect(html).not.toContain("mtight")
+  })
 })
 
 describe("slideMarkdownToSafeHtml — cache", () => {

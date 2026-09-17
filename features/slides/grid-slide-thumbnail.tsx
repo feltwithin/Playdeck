@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, type ReactNode } from "react"
+import { memo, useMemo, type ReactNode } from "react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import type { LiveBundle } from "@/features/firestore/live-bundle"
@@ -74,7 +74,10 @@ function ScaledSlideCanvas({
   )
 }
 
-export function GridSlideThumbnail({
+// Memoized: with the per-slide reveal-model cache upstream, unchanged
+// slides keep referential identity, so typing in one slide skips
+// re-rendering every other thumbnail.
+export const GridSlideThumbnail = memo(function GridSlideThumbnail({
   slide,
   index,
   live,
@@ -237,4 +240,4 @@ export function GridSlideThumbnail({
       </ThumbRevealBase>
     </ScaledSlideCanvas>
   )
-}
+})

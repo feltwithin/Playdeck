@@ -43,9 +43,15 @@ export function validateDeckMarkdown(markdown: string):
   return { ok: true }
 }
 
-export function markdownToSlideItems(markdown: string): DeckSlideItem[] {
-  return parseMarkdownDocumentToSlides(markdown).map((s) => ({
-    id: newSlideId(),
+export function markdownToSlideItems(
+  markdown: string,
+  prevItems?: Pick<DeckSlideItem, "id">[],
+): DeckSlideItem[] {
+  // Reuse the previous slide id by index so every autosave doesn't mint
+  // brand-new ids (which churns snapshot keys, outline state, and any
+  // id-keyed UI). Only genuinely new positions get fresh ids.
+  return parseMarkdownDocumentToSlides(markdown).map((s, i) => ({
+    id: prevItems?.[i]?.id ?? newSlideId(),
     title: s.title,
     body: s.body,
   }))
@@ -115,11 +121,12 @@ export async function replaceSlidesFromMarkdown(
   uid: string,
   deckId: string,
   markdown: string,
+  prevItems?: Pick<DeckSlideItem, "id">[],
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const v = validateDeckMarkdown(markdown)
   if (!v.ok) return v
   await updateDoc(deckDocRef(db, uid, deckId), {
-    slides: markdownToSlideItems(markdown),
+    slides: markdownToSlideItems(markdown, prevItems),
     updatedAt: nowIso(),
   })
   return { ok: true }

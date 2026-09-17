@@ -35,6 +35,7 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { GridSlideThumbnail } from "@/features/slides/grid-slide-thumbnail"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
+import { useAutoFitSlideMath } from "@/features/slides/fit-slide-math"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
 import { BattleLog } from "@/features/slides/battle-log"
 import { BattlePodium } from "@/features/slides/battle-podium"
@@ -273,6 +274,7 @@ export function RevealSlideBody({
 }) {
   const show = Math.abs(slideIndex - activeIndex) <= LAZY_RADIUS
   const containerRef = useRef<HTMLDivElement>(null)
+  useAutoFitSlideMath(containerRef, show ? slide.html : "")
 
   if (slide.poll || slide.question || slide.interactiveError || slide.code) {
     return (

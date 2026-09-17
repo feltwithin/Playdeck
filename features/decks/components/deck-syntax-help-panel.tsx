@@ -29,6 +29,13 @@ const POLL_CHUNK = `# Poll\n\n? Your question here?\n\n1. First choice\n2. Secon
 const MCQ_CHUNK = `# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n`
 const CODE_CHUNK = `# Code\n\n\`\`\`python\nprint("hello")\n\`\`\`\n`
 const BATTLE_CHUNK = `# Battle Royale\n\n---\n\n# Question\n? What React hook triggers a side effect?\n1. useEffect {correct}\n2. useState\n3. useMemo\n4. useCallback\n`
+const COLS_2_CHUNK = `::: cols-2\nLeft content\n|||\nRight content\n:::\n`
+const COLS_3_CHUNK = `::: cols-3\nFirst column\n|||\nSecond column\n|||\nThird column\n:::\n`
+const COLS_1_2_CHUNK = `::: cols-1-2\nNarrow content\n|||\nWide content\n:::\n`
+const COLS_2_1_CHUNK = `::: cols-2-1\nWide content\n|||\nNarrow content\n:::\n`
+const ALIGN_LEFT_CHUNK = `::: align-left\nLeft-aligned content\n:::\n`
+const ALIGN_CENTER_CHUNK = `::: align-center\nCentered content\n:::\n`
+const ALIGN_RIGHT_CHUNK = `::: align-right\nRight-aligned content\n:::\n`
 
 const SECTIONS: Section[] = [
   {
@@ -97,6 +104,53 @@ const SECTIONS: Section[] = [
         label: "↵/path/video.mp4↵",
         hint: "",
         action: { kind: "insert-text", text: "![video](/path/video.mp4)\n" },
+      },
+    ],
+  },
+  {
+    title: "Layout",
+    rows: [
+      {
+        icon: "◫",
+        label: "2 columns",
+        hint: "::: cols-2",
+        action: { kind: "insert-text", text: `\n\n${COLS_2_CHUNK}` },
+      },
+      {
+        icon: "◫",
+        label: "3 columns",
+        hint: "::: cols-3",
+        action: { kind: "insert-text", text: `\n\n${COLS_3_CHUNK}` },
+      },
+      {
+        icon: "◧",
+        label: "1:2 split",
+        hint: "::: cols-1-2",
+        action: { kind: "insert-text", text: `\n\n${COLS_1_2_CHUNK}` },
+      },
+      {
+        icon: "◨",
+        label: "2:1 split",
+        hint: "::: cols-2-1",
+        action: { kind: "insert-text", text: `\n\n${COLS_2_1_CHUNK}` },
+      },
+      {
+        icon: "☰",
+        label: "Left align",
+        hint: "::: align-left",
+        action: { kind: "insert-text", text: `\n\n${ALIGN_LEFT_CHUNK}` },
+      },
+      {
+        icon: "☰",
+        label: "Center align",
+        hint: "::: align-center",
+        action: { kind: "insert-text", text: `\n\n${ALIGN_CENTER_CHUNK}` },
+      },
+      {
+        icon: "☰",
+        label: "Right align",
+        hint: "::: align-right",
+        action: { kind: "insert-text", text: `\n\n${ALIGN_RIGHT_CHUNK}` },
       },
     ],
   },

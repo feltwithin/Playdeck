@@ -139,6 +139,45 @@ describe("QuestionSlideCard", () => {
     expect(screen.getByText("11 responses")).toBeInTheDocument()
   })
 
+  it("renders full-size fractions for matrix options in presenter overlay", () => {
+    const matrixQuestion: QuestionBlock = {
+      ...baseQuestion,
+      prompt: "Solve the following system of equations:",
+      options: [
+        {
+          text: "$\\begin{bmatrix} -\\frac{15}{2} \\\\ -\\frac{1}{3} \\\\ -4 \\end{bmatrix}$",
+          isCorrect: false,
+        },
+        {
+          text: "$\\begin{bmatrix} \\frac{11}{2} \\\\ \\frac{5}{2} \\\\ -4 \\end{bmatrix}$",
+          isCorrect: true,
+        },
+      ],
+      correctOptionIndex: 1,
+    }
+    const { container } = render(
+      <QuestionSlideCard
+        block={matrixQuestion}
+        variant="presenter"
+        state="open"
+        layout="overlay"
+        counts={[0, 0]}
+        answeredCount={0}
+        myAnswer={null}
+      />,
+    )
+
+    const optionHtml = [
+      ...container.querySelectorAll("[data-question-option-text]"),
+    ]
+      .map((node) => node.innerHTML)
+      .join("")
+    // Matrices with fractions rendered…
+    expect(optionHtml).toContain("mfrac")
+    // …at full size, never cramped scriptscript style.
+    expect(optionHtml).not.toContain("mtight")
+  })
+
   it("renders zero-width fill when there are no answers", () => {
     const { container } = render(
       <QuestionSlideCard

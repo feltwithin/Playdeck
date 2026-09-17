@@ -96,3 +96,57 @@ export function replaceSlideBodyAtPosition(
     insert: buildChunk(info.title, body),
   }
 }
+
+/** Chunk boundaries for slide `index` (clamped), used for page-level paste. */
+function findSlideChunkByIndex(
+  doc: string,
+  index: number,
+): { from: number; to: number; chunk: string } {
+  const normalized = doc.replace(/\r\n/g, "\n")
+  if (normalized === "") return { from: 0, to: 0, chunk: "" }
+  const boundaries: Array<{ from: number; to: number }> = []
+  let start = 0
+  for (;;) {
+    const sep = normalized.indexOf(SLIDE_SEPARATOR, start)
+    if (sep === -1) {
+      boundaries.push({ from: start, to: normalized.length })
+      break
+    }
+    boundaries.push({ from: start, to: sep })
+    start = sep + SLIDE_SEPARATOR.length
+  }
+  const clamped = Math.min(
+    Math.max(0, index),
+    Math.max(0, boundaries.length - 1),
+  )
+  const b = boundaries[clamped] ?? { from: 0, to: normalized.length }
+  return { from: b.from, to: b.to, chunk: normalized.slice(b.from, b.to) }
+}
+
+/**
+ * Insert `text` at the end of slide `index`, ensuring blank-line separation.
+ * Returns the updated doc plus the offset where `text` starts (for token swap).
+ */
+export function insertTextAtSlideEnd(
+  doc: string,
+  slideIndex: number,
+  text: string,
+): { doc: string; offset: number } {
+  const normalized = doc.replace(/\r\n/g, "\n")
+  if (normalized === "" || normalized.trim() === "") {
+    return { doc: text, offset: 0 }
+  }
+  const { from, to, chunk } = findSlideChunkByIndex(normalized, slideIndex)
+  const trimmedEnd = chunk.replace(/\s+$/, "")
+  const needsGap = trimmedEnd === "" ? "" : "\n\n"
+  const insert = `${needsGap}${text}\n`
+  // Preserve any trailing whitespace the chunk had (usually none, since
+  // `to` stops before the separator) by replacing only the trimmed tail.
+  const chunkStartInDoc = from
+  const trimmedEndInDoc = chunkStartInDoc + trimmedEnd.length
+  const next =
+    normalized.slice(0, trimmedEndInDoc) +
+    insert +
+    normalized.slice(to)
+  return { doc: next, offset: trimmedEndInDoc + needsGap.length }
+}

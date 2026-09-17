@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   findBadgeLineNumber,
   findSlideIndexForOffset,
+  getSlideBadgeLines,
   getSlideRanges,
 } from "@/features/decks/slide-marker-utils"
 
@@ -66,5 +67,37 @@ describe("findSlideIndexForOffset", () => {
 
   it("returns 0 for empty ranges", () => {
     expect(findSlideIndexForOffset([], 10)).toBe(0)
+  })
+})
+
+describe("getSlideBadgeLines", () => {
+  it("matches per-range findBadgeLineNumber on a mixed doc", () => {
+    const md =
+      "# One\n\nalpha\n\n---\n\n# Two\n\nbeta\n---\n   \n---\nLast\n"
+    const ranges = getSlideRanges(md)
+    const expected = new Map<number, string>()
+    for (const r of ranges) {
+      const line = findBadgeLineNumber(md, r.from, r.to)
+      if (!expected.has(line)) expected.set(line, String(r.index + 1))
+    }
+    expect(getSlideBadgeLines(md)).toEqual(expected)
+  })
+
+  it("matches on blank-heavy and empty-slide docs", () => {
+    for (const md of [
+      "a\n---\n\n",
+      "\n\n# T\n\n\n---\n\n\n",
+      "# A\n---\n# B\n---\n# C\n",
+      "   \n  \n",
+      "",
+    ]) {
+      const ranges = getSlideRanges(md)
+      const expected = new Map<number, string>()
+      for (const r of ranges) {
+        const line = findBadgeLineNumber(md, r.from, r.to)
+        if (!expected.has(line)) expected.set(line, String(r.index + 1))
+      }
+      expect(getSlideBadgeLines(md)).toEqual(expected)
+    }
   })
 })

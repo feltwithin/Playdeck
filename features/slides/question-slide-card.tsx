@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react"
 
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { useAutoFitSlideMath } from "@/features/slides/fit-slide-math"
 import { Button, cn } from "@/design-system"
 
 export type QuestionSlideVariant = "preview" | "audience" | "presenter"
@@ -225,7 +226,9 @@ export function QuestionSlideCard({
       ]),
     [block.prompt, myAnswer, orderedRows, resultsVisible, state, variant]
   )
-  void questionMarkdownKey
+  // Shrink overflowing option math (e.g. fraction matrices) so it stays
+  // fully visible in presenter fullscreen instead of clipping/overlapping.
+  useAutoFitSlideMath(articleRef, questionMarkdownKey)
 
   const audienceAnswerRows = useMemo(() => {
     if (

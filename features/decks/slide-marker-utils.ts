@@ -77,6 +77,70 @@ function lineStartOffset(normalized: string, lineNumber: number): number {
 }
 
 /**
+ * Badge line for every slide in a single O(lines + slides) pass.
+ * Same semantics as calling `findBadgeLineNumber` per range: the first
+ * non-blank line within [from, to], falling back to the range start line
+ * so empty slides still get a badge. First range wins on line collision.
+ */
+export function getSlideBadgeLines(docText: string): Map<number, string> {
+  const badges = new Map<number, string>()
+  const normalized = docText.replace(/\r\n/g, "\n")
+  if (normalized.trim() === "") return badges
+  const ranges = getSlideRanges(docText)
+  if (ranges.length === 0) return badges
+
+  const lines = normalized.split("\n")
+  const starts = new Array<number>(lines.length)
+  let off = 0
+  for (let i = 0; i < lines.length; i++) {
+    starts[i] = off
+    off += (lines[i] ?? "").length + 1
+  }
+  const lineIndexAt = (target: number): number => {
+    const clamped = Math.min(Math.max(0, target), normalized.length)
+    let lo = 0
+    let hi = starts.length - 1
+    let ans = 0
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      if (starts[mid]! <= clamped) {
+        ans = mid
+        lo = mid + 1
+      } else {
+        hi = mid - 1
+      }
+    }
+    return ans
+  }
+
+  let ri = 0
+  for (let i = 0; i < lines.length && ri < ranges.length; i++) {
+    const r = ranges[ri]!
+    const lineFrom = starts[i]!
+    if (lineFrom < r.from) continue
+    if (lineFrom > r.to) {
+      // No non-blank line in this range — fallback to its start line.
+      const s = lineIndexAt(r.from) + 1
+      if (!badges.has(s)) badges.set(s, String(r.index + 1))
+      ri++
+      i-- // re-examine this line for the next range
+      continue
+    }
+    if ((lines[i] ?? "").trim() !== "") {
+      if (!badges.has(i + 1)) badges.set(i + 1, String(r.index + 1))
+      ri++
+    }
+  }
+  while (ri < ranges.length) {
+    const r = ranges[ri]!
+    const s = lineIndexAt(r.from) + 1
+    if (!badges.has(s)) badges.set(s, String(r.index + 1))
+    ri++
+  }
+  return badges
+}
+
+/**
  * Badge line for a slide: 1-indexed line number of first non-blank line
  * within [from, to]. Falls back to start line so empty slides still get
  * a badge instead of disappearing.

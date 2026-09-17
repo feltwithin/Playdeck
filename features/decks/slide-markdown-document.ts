@@ -109,120 +109,149 @@ export function presenterRevealSlidesFromSources(args: {
 export function deckSlidesToRevealModels(
   slides: ParsedSlide[],
 ): RevealSlideModel[] {
-  return slides.map((s) => {
-    // Strip presenter-only `::: notes` before all other parsing so
-    // pollKey/questionKey stay stable and notes never reach audience HTML.
-    const notes = extractSpeakerNotes(s.body)
-    const body = stripSpeakerNotes(s.body)
-    const imported = parseImportedSlideBody(body)
-    if (imported.kind === "invalid-import") {
-      return {
-        title: s.title,
-        html: "",
-        importedImage: null,
-        poll: null,
-        question: null,
-        code: null,
-        interactiveError: imported.block,
-        notes,
-      }
-    }
+  return slides.map((s) => revealModelForSlide(s.title, s.body))
+}
 
-    if (imported.kind === "imported-image") {
-      return {
-        title: s.title,
-        html: "",
-        importedImage: imported.block,
-        poll: null,
-        question: null,
-        code: null,
-        interactiveError: null,
-        notes,
-      }
-    }
+// Per-slide cache for the expensive marked + KaTeX + DOMPurify pipeline.
+// Typing edits one slide at a time, so cache hits keep every other slide
+// referentially stable — memoized thumbnails below skip re-rendering them.
+// Pure function of (title, body); safe to share across editor/preview/live.
+const REVEAL_MODEL_CACHE_MAX = 300
+const revealModelCache = new Map<string, RevealSlideModel>()
 
-    const question = parseQuestionSlideBody({
-      slideTitle: s.title,
-      body,
-    })
+export function clearRevealModelCache(): void {
+  revealModelCache.clear()
+}
 
-    if (question.kind === "invalid-question") {
-      return {
-        title: s.title,
-        html: "",
-        importedImage: null,
-        poll: null,
-        question: null,
-        code: null,
-        interactiveError: question.block,
-        notes,
-      }
-    }
+function revealModelForSlide(title: string, body: string): RevealSlideModel {
+  const key = `${title}\0${body}`
+  const hit = revealModelCache.get(key)
+  if (hit !== undefined) {
+    revealModelCache.delete(key)
+    revealModelCache.set(key, hit)
+    return hit
+  }
+  const model = buildRevealModel(title, body)
+  revealModelCache.set(key, model)
+  if (revealModelCache.size > REVEAL_MODEL_CACHE_MAX) {
+    const oldest = revealModelCache.keys().next()
+    if (!oldest.done) revealModelCache.delete(oldest.value)
+  }
+  return model
+}
 
-    if (question.kind === "question") {
-      return {
-        title: s.title,
-        html: "",
-        importedImage: null,
-        poll: null,
-        question: question.block,
-        code: null,
-        interactiveError: null,
-        notes,
-      }
-    }
-
-    const rawCode = tryParseCodeFromSlideBody(body)
-    if (rawCode) {
-      return {
-        title: s.title,
-        html: "",
-        importedImage: null,
-        poll: null,
-        question: null,
-        code: rawCode,
-        interactiveError: null,
-        notes,
-      }
-    }
-
-    const raw = tryParsePollFromSlideBody(body)
-    if (!raw) {
-      const t = s.title.trim()
-      const md = t !== "" ? `# ${t}\n\n${body}` : body
-      return {
-        title: s.title,
-        html: slideMarkdownToSafeHtml(md),
-        importedImage: null,
-        poll: null,
-        question: null,
-        code: null,
-        interactiveError: null,
-        notes,
-      }
-    }
-    const mergedTitle =
-      (raw.title?.trim() || s.title.trim()) || undefined
-    const poll = {
-      type: "poll" as const,
-      prompt: raw.prompt,
-      options: raw.options,
-      pollKey: computePollKey({
-        title: mergedTitle ?? "",
-        prompt: raw.prompt,
-        options: raw.options,
-      }),
-      ...(mergedTitle ? { title: mergedTitle } : {}),
-    }
+function buildRevealModel(title: string, body: string): RevealSlideModel {
+  // Strip presenter-only `::: notes` before all other parsing so
+  // pollKey/questionKey stay stable and notes never reach audience HTML.
+  const notes = extractSpeakerNotes(body)
+  const stripped = stripSpeakerNotes(body)
+  const imported = parseImportedSlideBody(stripped)
+  if (imported.kind === "invalid-import") {
     return {
-      title: s.title,
+      title,
       html: "",
       importedImage: null,
-      poll,
+      poll: null,
+      question: null,
+      code: null,
+      interactiveError: imported.block,
+      notes,
+    }
+  }
+
+  if (imported.kind === "imported-image") {
+    return {
+      title,
+      html: "",
+      importedImage: imported.block,
+      poll: null,
       question: null,
       code: null,
       interactiveError: null,
       notes,
     }
+  }
+
+  const question = parseQuestionSlideBody({
+    slideTitle: title,
+    body: stripped,
   })
+
+  if (question.kind === "invalid-question") {
+    return {
+      title,
+      html: "",
+      importedImage: null,
+      poll: null,
+      question: null,
+      code: null,
+      interactiveError: question.block,
+      notes,
+    }
+  }
+
+  if (question.kind === "question") {
+    return {
+      title,
+      html: "",
+      importedImage: null,
+      poll: null,
+      question: question.block,
+      code: null,
+      interactiveError: null,
+      notes,
+    }
+  }
+
+  const rawCode = tryParseCodeFromSlideBody(stripped)
+  if (rawCode) {
+    return {
+      title,
+      html: "",
+      importedImage: null,
+      poll: null,
+      question: null,
+      code: rawCode,
+      interactiveError: null,
+      notes,
+    }
+  }
+
+  const raw = tryParsePollFromSlideBody(stripped)
+  if (!raw) {
+    const t = title.trim()
+    const md = t !== "" ? `# ${t}\n\n${stripped}` : stripped
+    return {
+      title,
+      html: slideMarkdownToSafeHtml(md),
+      importedImage: null,
+      poll: null,
+      question: null,
+      code: null,
+      interactiveError: null,
+      notes,
+    }
+  }
+  const mergedTitle = (raw.title?.trim() || title.trim()) || undefined
+  const poll = {
+    type: "poll" as const,
+    prompt: raw.prompt,
+    options: raw.options,
+    pollKey: computePollKey({
+      title: mergedTitle ?? "",
+      prompt: raw.prompt,
+      options: raw.options,
+    }),
+    ...(mergedTitle ? { title: mergedTitle } : {}),
+  }
+  return {
+    title,
+    html: "",
+    importedImage: null,
+    poll,
+    question: null,
+    code: null,
+    interactiveError: null,
+    notes,
+  }
 }

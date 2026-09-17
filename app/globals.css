@@ -103,12 +103,35 @@
 }
 
 /* Slide math (KaTeX): display blocks scroll instead of overflowing the slide,
-   KaTeX's own .katex-display margins are kept. Inline math inherits text. */
+   both horizontally (wide matrices) and vertically (tall multi-step
+   solutions). Capped near the Reveal 960x700 stage height so tall solutions
+   get maximum room with the block itself scrolling. KaTeX's own .katex-display margins are kept. Inline math
+   inherits text.
+   `useAutoFitSlideMath` shrinks overflowing blocks via inline font-size
+   (floored, then scroll remains as fallback) and marks them with
+   `data-math-fitted="true"` — never scaled up. */
 .slide-math-display {
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-height: min(80vh, 42.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
   margin: clamp(0.75rem, 2vw, 1.25rem) auto;
+}
+
+.slide-math-display[data-math-fitted="true"] {
+  overflow: auto;
+}
+
+.playdeck-col .slide-math-display {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.playdeck-col .slide-math-display .katex-display {
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .question-overlay-prompt .katex,
@@ -125,6 +148,10 @@
 .question-overlay-prompt .slide-math-display {
   margin: 0.5rem 0 0;
   padding: 0.25rem 0;
+  max-height: min(80vh, 42.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
   text-align: left;
   font-size: 1em;
   line-height: 1.5;
@@ -138,8 +165,32 @@
 .question-overlay-prompt .slide-math-display .katex {
   font-size: 0.9em;
 }
+/* Question option math: matrices + fractions need a taller line box than
+   `leading-snug` text, otherwise numerators/denominators collide once
+   Reveal.js scales the slide for presenter fullscreen. Display math inside
+   options scrolls instead of overflowing the card. Unlayered on purpose —
+   layered rules lose to unlayered katex.min.css. */
+[data-question-option-text] {
+  line-height: 1.8;
+}
 [data-question-option-text] .katex {
   font-size: 1em;
+}
+[data-question-option-text] .slide-math-display {
+  margin: 0.25rem 0;
+  padding: 0.25rem 0;
+  max-width: 100%;
+  max-height: min(80vh, 42.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  text-align: left;
+  line-height: 1.8;
+}
+[data-question-option-text] .slide-math-display .katex-display {
+  margin: 0;
+  padding: 0;
+  text-align: left;
 }
 
 /* Playdeck-owned fenced code blocks (Reveal theme owns slide typography) */
@@ -220,6 +271,129 @@
   border-radius: calc(var(--radius) + 2px);
 }
 
+/* Playdeck slide columns (`::: cols-2/3/1-2/2-1` directives).
+   Unlayered on purpose — layered rules lose to unlayered reveal.css.
+   Pure grid inside the slide HTML string, so preview, presenter,
+   follower, and thumbnails all inherit it with no Reveal changes. */
+.playdeck-cols {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: 100%;
+  align-items: start;
+  text-align: left;
+  margin: clamp(0.75rem, 2vw, 1.25rem) 0;
+}
+
+.playdeck-cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.playdeck-cols-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.playdeck-cols-1-2 {
+  grid-template-columns: 1fr 2fr;
+}
+
+.playdeck-cols-2-1 {
+  grid-template-columns: 2fr 1fr;
+}
+
+.playdeck-col {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.playdeck-col > :first-child {
+  margin-top: 0;
+}
+
+.playdeck-col > :last-child {
+  margin-bottom: 0;
+}
+
+.playdeck-col :where(.slide-markdown-image) {
+  margin: clamp(0.5rem, 1.5vw, 0.75rem) auto;
+  max-height: min(40vh, 20rem);
+}
+
+.playdeck-col :where(.slide-codeblock) {
+  margin: clamp(0.5rem, 1.5vw, 0.75rem) 0;
+}
+
+/* Playdeck slide alignment (`::: align-left/center/right` directives).
+   Unlayered on purpose — layered rules lose to unlayered reveal.css.
+   Pure wrapper inside the slide HTML string, so preview, presenter,
+   follower, and thumbnails all inherit it with no Reveal changes. */
+.playdeck-align {
+  width: 100%;
+  margin: clamp(0.75rem, 2vw, 1.25rem) 0;
+}
+
+.playdeck-align-left {
+  text-align: left;
+}
+
+.playdeck-align-center {
+  text-align: center;
+}
+
+.playdeck-align-right {
+  text-align: right;
+}
+
+.playdeck-align > :first-child {
+  margin-top: 0;
+}
+
+.playdeck-align > :last-child {
+  margin-bottom: 0;
+}
+
+.playdeck-align-left :where(.slide-markdown-image) {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.playdeck-align-center :where(.slide-markdown-image) {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.playdeck-align-right :where(.slide-markdown-image) {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.playdeck-align-left :where(.slide-codeblock) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.playdeck-align-right :where(.slide-codeblock) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.playdeck-align-left :where(.slide-math-display) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.playdeck-align-right :where(.slide-math-display) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.playdeck-align-left :where(.katex-display) {
+  text-align: left;
+}
+
+.playdeck-align-right :where(.katex-display) {
+  text-align: right;
+}
+
 /* Thumbs reuse the live `.reveal` shell + inner `ThumbCenterStage`
    (see `slide-visual.tsx`); no static-thumb overrides needed. */
 
@@ -293,6 +467,13 @@
 
 .reveal .playdeck-thumb .slide-codeblock-language {
   font-size: 22px;
+}
+
+/* Thumbs are scaled, non-interactive minis: never show math scrollbars,
+   just clip like the outer ScaledSlideCanvas (overflow-hidden). */
+.reveal .playdeck-thumb .slide-math-display {
+  max-height: none;
+  overflow: hidden;
 }
 
 @media (max-width: 640px) {

@@ -17,6 +17,7 @@ export default defineConfig({
     passWithNoTests: true,
     setupFiles: ["./test/setup.ts"],
     include: ["**/*.{test,spec}.{ts,tsx}"],
+    exclude: ["node_modules", ".worktrees/**"],
   },
 })
 

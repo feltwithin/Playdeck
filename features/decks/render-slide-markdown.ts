@@ -3,6 +3,16 @@ import { marked } from "marked"
 import type { Tokens } from "marked"
 
 import { extractSlideMath, restoreSlideMath } from "@/features/decks/render-slide-math"
+import {
+  buildColumnsHtml,
+  parseColumnOpening,
+  type ColumnLayout,
+} from "@/features/decks/parse-slide-columns"
+import {
+  buildAlignHtml,
+  parseAlignOpening,
+  type AlignLayout,
+} from "@/features/decks/parse-slide-align"
 
 marked.setOptions({ gfm: true, breaks: true })
 
@@ -155,10 +165,157 @@ export function slideMarkdownToSafeHtml(markdown: string): string {
   if (markdown.trim() === "") return ""
   const cached = safeHtmlCacheGet(markdown)
   if (cached !== undefined) return cached
-  const { text, maths } = extractSlideMath(markdown)
-  const html = marked.parse(text, { async: false }) as string
-  const withMath = maths.length > 0 ? restoreSlideMath(html, maths) : html
-  const safe = DOMPurify.sanitize(withMath, {
+  const safe = renderRichMarkdown(markdown, 0)
+  safeHtmlCacheSet(markdown, safe)
+  return safe
+}
+
+type RichBlock =
+  | {
+      kind: "cols"
+      layout: ColumnLayout
+      inner: string
+      start: number
+      end: number
+      raw: string
+    }
+  | {
+      kind: "align"
+      layout: AlignLayout
+      inner: string
+      start: number
+      end: number
+      raw: string
+    }
+
+function isRichClosingLine(line: string): boolean {
+  return /^\s*:::\s*$/.test(line)
+}
+
+function isRichFenceLine(line: string): boolean {
+  return /^\s*(```|~~~)/.test(line)
+}
+
+/**
+ * Find top-level `::: cols-*` and `::: align-*` blocks in a single pass so
+ * cross-nesting (columns inside align, align inside columns) matches the
+ * correct closing `:::`. Fence-aware; unclosed / stray directives are
+ * ignored so broken syntax renders literally.
+ */
+function extractRichBlocks(markdown: string): RichBlock[] {
+  const lines = markdown.split("\n")
+  const offsets: number[] = []
+  let pos = 0
+  for (let i = 0; i < lines.length; i++) {
+    offsets.push(pos)
+    pos += lines[i]!.length + 1
+  }
+
+  const blocks: RichBlock[] = []
+  const stack: {
+    kind: "cols" | "align"
+    layout: ColumnLayout | AlignLayout
+    openLine: number
+  }[] = []
+  let inFence = false
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!
+    if (isRichFenceLine(line)) {
+      inFence = !inFence
+      continue
+    }
+    if (inFence) continue
+
+    const alignLayout = parseAlignOpening(line)
+    if (alignLayout) {
+      stack.push({ kind: "align", layout: alignLayout, openLine: i })
+      continue
+    }
+    const colLayout = parseColumnOpening(line)
+    if (colLayout) {
+      stack.push({ kind: "cols", layout: colLayout, openLine: i })
+      continue
+    }
+    if (!isRichClosingLine(line)) continue
+    if (stack.length === 0) continue
+    const popped = stack.pop()!
+    if (stack.length !== 0) continue
+    const inner = lines.slice(popped.openLine + 1, i).join("\n")
+    const start = offsets[popped.openLine]!
+    const end = i + 1 < lines.length ? offsets[i + 1]! : markdown.length
+    if (popped.kind === "cols") {
+      blocks.push({
+        kind: "cols",
+        layout: popped.layout as ColumnLayout,
+        inner,
+        start,
+        end,
+        raw: markdown.slice(start, end),
+      })
+    } else {
+      blocks.push({
+        kind: "align",
+        layout: popped.layout as AlignLayout,
+        inner,
+        start,
+        end,
+        raw: markdown.slice(start, end),
+      })
+    }
+  }
+  return blocks
+}
+
+/**
+ * Split a columns inner body on top-level `|||` lines. Fence-aware and
+ * directive-aware: separators inside fenced code or nested
+ * `::: cols-*` / `::: align-*` blocks stay literal.
+ */
+function splitColumnsTopLevel(inner: string): string[] {
+  const lines = inner.split("\n")
+  const columns: string[] = []
+  let current: string[] = []
+  let inFence = false
+  let depth = 0
+  const isOpening =
+    (line: string): boolean =>
+      parseColumnOpening(line) != null || parseAlignOpening(line) != null
+  for (const line of lines) {
+    if (isRichFenceLine(line)) {
+      inFence = !inFence
+      current.push(line)
+      continue
+    }
+    if (inFence) {
+      current.push(line)
+      continue
+    }
+    if (isOpening(line)) {
+      depth++
+      current.push(line)
+      continue
+    }
+    if (isRichClosingLine(line)) {
+      if (depth > 0) depth--
+      current.push(line)
+      continue
+    }
+    if (depth === 0 && line.trim() === "|||") {
+      columns.push(current.join("\n").trim())
+      current = []
+      continue
+    }
+    current.push(line)
+  }
+  columns.push(current.join("\n").trim())
+  return columns
+}
+
+const RICH_MAX_DEPTH = 5
+
+function sanitizeCombined(html: string): string {
+  return DOMPurify.sanitize(html, {
     ADD_ATTR: [
       "data-jazz-id",
       "data-language",
@@ -167,6 +324,49 @@ export function slideMarkdownToSafeHtml(markdown: string): string {
       "sizes",
     ],
   })
-  safeHtmlCacheSet(markdown, safe)
-  return safe
+}
+
+function renderRichMarkdown(markdown: string, depth: number): string {
+  if (markdown.trim() === "") return ""
+  if (depth > RICH_MAX_DEPTH) return coreMarkdownToSafeHtml(markdown)
+  const blocks = extractRichBlocks(markdown)
+  if (blocks.length === 0) return coreMarkdownToSafeHtml(markdown)
+  const parts: string[] = []
+  let cursor = 0
+  for (const block of blocks) {
+    const before = markdown.slice(cursor, block.start)
+    if (before.trim() !== "") parts.push(coreMarkdownToSafeHtml(before))
+    if (block.kind === "cols") {
+      const renderedCols = splitColumnsTopLevel(block.inner).map((col) =>
+        col.trim() === "" ? "" : renderRichMarkdown(col, depth + 1),
+      )
+      parts.push(buildColumnsHtml(block.layout, renderedCols))
+    } else {
+      const innerRendered =
+        block.inner.trim() === ""
+          ? ""
+          : renderRichMarkdown(block.inner, depth + 1)
+      parts.push(buildAlignHtml(block.layout, innerRendered))
+    }
+    cursor = block.end
+  }
+  const after = markdown.slice(cursor)
+  if (after.trim() !== "") parts.push(coreMarkdownToSafeHtml(after))
+  return sanitizeCombined(parts.join("\n"))
+}
+
+function coreMarkdownToSafeHtml(markdown: string): string {
+  if (markdown.trim() === "") return ""
+  const { text, maths } = extractSlideMath(markdown)
+  const html = marked.parse(text, { async: false }) as string
+  const withMath = maths.length > 0 ? restoreSlideMath(html, maths) : html
+  return DOMPurify.sanitize(withMath, {
+    ADD_ATTR: [
+      "data-jazz-id",
+      "data-language",
+      "data-line-numbers",
+      "fetchpriority",
+      "sizes",
+    ],
+  })
 }

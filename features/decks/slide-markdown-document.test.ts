@@ -8,6 +8,7 @@ import {
 } from "@/features/decks/parse-slide-poll"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import {
+  clearRevealModelCache,
   deckSlidesToRevealModels,
   markdownMatchesSlides,
   parseMarkdownDocumentToSlides,
@@ -343,5 +344,23 @@ describe("presenterRevealSlidesFromSources", () => {
     expect(
       importedSlideRevealBackgroundUrl(models[0]!.importedImage!.src),
     ).toBeNull()
+  })
+})
+
+describe("deckSlidesToRevealModels per-slide cache", () => {
+  it("keeps referential identity for unchanged slides across re-parses", () => {
+    clearRevealModelCache()
+    const md = "# One\n\nhello\n---\n\n# Two\n\nworld\n"
+    const first = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
+    const edited = "# One\n\nhello edited\n---\n\n# Two\n\nworld\n"
+    const second = deckSlidesToRevealModels(
+      parseMarkdownDocumentToSlides(edited),
+    )
+    expect(second.length).toBe(2)
+    // Edited slide gets a fresh model; untouched slide keeps its ref so
+    // memoized thumbnails skip re-rendering it.
+    expect(second[0]).not.toBe(first[0])
+    expect(second[1]).toBe(first[1])
+    expect(second[1]!.html).toBe(first[1]!.html)
   })
 })

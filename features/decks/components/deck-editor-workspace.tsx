@@ -29,7 +29,6 @@ import {
 import type { DeckSlideView } from "@/features/decks/deck-types"
 import { uploadSlideImage } from "@/features/decks/uploadthing-image-upload"
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
-import { hasPendingImageUpload } from "@/features/decks/monaco-image-utils"
 import {
   deckSlidesToRevealModels,
   markdownMatchesSlides,
@@ -47,10 +46,36 @@ import {
 import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 import { useDebouncedValue } from "@/features/decks/use-debounced-value"
-import { cn } from "@/design-system"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  cn,
+  toast,
+} from "@/design-system"
+import { getPastedImageBlobs } from "@/features/decks/clipboard-image-utils"
+import {
+  deleteToken,
+  hasPendingImageUpload,
+  replaceToken,
+} from "@/features/decks/monaco-image-utils"
+import {
+  insertTextAtSlideEnd,
+  replaceSlideBodyAtPosition,
+} from "@/features/decks/slide-markdown-editor-utils"
+import {
+  getBattleRoyaleQuestionIndices,
+  parsedSlidesToMarkdown,
+  shuffleItemsAtIndices,
+} from "@/features/decks/battle-royale-shuffle"
+import { parseImportedSlideBody } from "@/features/decks/parse-slide-import"
 
-const AUTOSAVE_MS = 600
-const PREVIEW_DEBOUNCE_MS = 150
+const AUTOSAVE_MS = 1500
+const PREVIEW_DEBOUNCE_MS = 250
 
 // Monaco pulls in a ~2MB client-only bundle; split it off the initial
 // chunk and skip SSR (it touches window on import).
@@ -76,6 +101,17 @@ const DeckMarkdownEditor = dynamic(
 function initialMarkdown(slides: DeckSlideView[]): string {
   if (slides.length === 0) return "# Slide\n\n"
   return slidesToMarkdownDocument(slides)
+}
+
+/** Cheap content hash for Reveal re-init. Replaces serializing every
+ * slide's HTML on each change — same signal (debounced content changed)
+ * at O(chars) instead of O(rendered html). */
+function hashMarkdown(s: string): string {
+  let h = 5381
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) + h + s.charCodeAt(i)) | 0
+  }
+  return `${s.length}:${(h >>> 0).toString(36)}`
 }
 
 type Props = {
@@ -109,24 +145,32 @@ export function DeckEditorWorkspace({
   const [jumpTo, setJumpTo] = useState<{ index: number; nonce: number } | null>(
     null,
   )
+  const [pendingShuffle, setPendingShuffle] = useState<{
+    markerIndex: number
+    count: number
+  } | null>(null)
   const editorApiRef = useRef<DeckEditorApi | null>(null)
 
   const markdownRef = useRef(markdown)
   const lastSavedRef = useRef(lastSavedMarkdown)
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const userRef = useRef(user)
+  const serverSlidesRef = useRef(slides)
+  const activeSlideRef = useRef(activeSlide)
+  const handleImageUploadRef = useRef<ImageUploadFn | null>(null)
   /* eslint-disable react-hooks/refs -- sync refs during render avoids autosave / image-upload races */
   userRef.current = user
+  serverSlidesRef.current = slides
+  activeSlideRef.current = activeSlide
   // Sync refs immediately (not in effect) to avoid race conditions
   markdownRef.current = markdown
   lastSavedRef.current = lastSavedMarkdown
   /* eslint-enable react-hooks/refs */
 
   const slidesSyncKey = useMemo(
-    () =>
-      slides
-        .map((s) => `${s.id}\t${s.updated_at}\t${s.title}\t${s.body}`)
-        .join("\n"),
+    // Content only: slide ids are reused across saves and updatedAt is
+    // deck-level, so neither may invalidate the clean/dirty comparison.
+    () => slides.map((s) => `${s.title}	${s.body}`).join("\n"),
     [slides],
   )
 
@@ -154,7 +198,13 @@ export function DeckEditorWorkspace({
       if (!db) return
 
       startSaveTransition(async () => {
-        const r = await replaceSlidesFromMarkdown(db, uid, deckId, current)
+        const r = await replaceSlidesFromMarkdown(
+          db,
+          uid,
+          deckId,
+          current,
+          serverSlidesRef.current,
+        )
         if (!r.ok) {
           setError(r.error)
           return
@@ -246,23 +296,22 @@ export function DeckEditorWorkspace({
     [debouncedParsed],
   )
   const slidesContentKey = useMemo(
-    () =>
-      JSON.stringify(
-        revealModels.map((s) => [
-          s.html,
-          s.importedImage?.src ?? null,
-          s.poll?.pollKey ?? null,
-          s.question?.questionKey ?? null,
-          s.interactiveError?.message ?? null,
-        ]),
-      ),
-    [revealModels],
+    () => hashMarkdown(debouncedMarkdown),
+    [debouncedMarkdown],
   )
 
   const isDirty = markdown !== lastSavedMarkdown
   const hasPendingUploads = useMemo(
     () => hasPendingImageUpload(markdown) || pendingImportedUploads > 0,
     [markdown, pendingImportedUploads],
+  )
+
+  // Local imported-slide ids, derived from debounced content so the
+  // IndexedDB sync below runs on slide-structure changes — not on every
+  // keystroke.
+  const importedSlideIdsKey = useMemo(
+    () => extractLocalImportedSlideIds(debouncedMarkdown).sort().join(","),
+    [debouncedMarkdown],
   )
 
   useEffect(() => {
@@ -318,6 +367,10 @@ export function DeckEditorWorkspace({
     })
 
     const timer = window.setInterval(() => {
+      // Background flush only matters while local imports are pending.
+      if (extractLocalImportedSlideIds(markdownRef.current).length === 0) {
+        return
+      }
       void runFullSync()
     }, 15000)
 
@@ -326,7 +379,7 @@ export function DeckEditorWorkspace({
       unsubscribe()
       window.clearInterval(timer)
     }
-  }, [markdown])
+  }, [importedSlideIdsKey])
 
   useEffect(() => {
     onEditorStateChange?.({
@@ -374,6 +427,51 @@ export function DeckEditorWorkspace({
     setActiveSlide(index)
     setJumpTo({ index, nonce: Date.now() })
   }, [])
+
+  const handleShuffleBattleRoyaleRequest = useCallback((markerIndex: number) => {
+    // Authoritative count from immediate markdown (outline may lag ≤250ms).
+    const current = markdownRef.current
+    const parsedNow = parseMarkdownDocumentToSlides(current)
+    const modelsNow = deckSlidesToRevealModels(parsedNow)
+    const indices = getBattleRoyaleQuestionIndices(modelsNow, markerIndex)
+    if (indices.length < 2) {
+      toast.info("Add at least 2 question slides after Battle Royale to shuffle.")
+      return
+    }
+    setPendingShuffle({ markerIndex, count: indices.length })
+  }, [])
+
+  const handleShuffleBattleRoyaleConfirm = useCallback(() => {
+    if (!pendingShuffle) return
+    const current = markdownRef.current
+    const parsedNow = parseMarkdownDocumentToSlides(current)
+    const modelsNow = deckSlidesToRevealModels(parsedNow)
+    // Recompute in case the doc changed while the dialog was open.
+    const indices = getBattleRoyaleQuestionIndices(
+      modelsNow,
+      pendingShuffle.markerIndex,
+    )
+    if (indices.length < 2) {
+      toast.info("Add at least 2 question slides after Battle Royale to shuffle.")
+      setPendingShuffle(null)
+      return
+    }
+    const prev = current
+    const shuffled = shuffleItemsAtIndices(parsedNow, indices)
+    const next = parsedSlidesToMarkdown(shuffled)
+    setPendingShuffle(null)
+    if (next === current) return
+    setMarkdown(next)
+    setActiveSlide(pendingShuffle.markerIndex)
+    setJumpTo({ index: pendingShuffle.markerIndex, nonce: Date.now() })
+    // Existing autosave persists `next` via replaceSlidesFromMarkdown.
+    toast.success(`Shuffled ${indices.length} questions`, {
+      action: {
+        label: "Undo",
+        onClick: () => setMarkdown(prev),
+      },
+    })
+  }, [pendingShuffle])
 
   const handleActiveSlideChange = useCallback(
     (index: number) => {
@@ -463,6 +561,149 @@ export function DeckEditorWorkspace({
     [setError],
   )
 
+  useEffect(() => {
+    handleImageUploadRef.current = handleImageUpload
+  })
+
+  // Page-wide CMD+V fallback: when Monaco isn't focused (outline selected,
+  // Preview mode, chrome focused) the editor's own paste listener never
+  // fires. Insert into the active slide via markdown state instead.
+  // The editor listener calls preventDefault first, so this skips anything
+  // it already handled via defaultPrevented.
+  useEffect(() => {
+    const onWindowPaste = (e: ClipboardEvent) => {
+      if (e.defaultPrevented) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest?.(".playdeck-monaco")) return
+      if (
+        target?.closest?.(
+          'input, textarea, [contenteditable="true"], [role="dialog"]',
+        )
+      ) {
+        return
+      }
+      // DIAGNOSTIC (temporary): trace page-level pastes.
+      console.debug(
+        "[playdeck:paste:page] defaultPrevented=",
+        e.defaultPrevented,
+        "target=",
+        (e.target as HTMLElement | null)?.tagName ?? "?",
+      )
+      const blobs = getPastedImageBlobs(e)
+      console.debug(
+        "[playdeck:paste:page] types=",
+        [...(e.clipboardData?.types ?? [])],
+        "blobs=",
+        blobs.length,
+      )
+      if (blobs.length === 0) return
+      e.preventDefault()
+
+      const current = markdownRef.current
+      const parsedNow = parseMarkdownDocumentToSlides(current)
+      const activeIdx =
+        parsedNow.length === 0
+          ? 0
+          : Math.min(
+              Math.max(0, activeSlideRef.current),
+              parsedNow.length - 1,
+            )
+      const activeBody = parsedNow[activeIdx]?.body ?? ""
+      const isImportSlide =
+        parseImportedSlideBody(activeBody).kind === "imported-image"
+
+      if (isImportSlide) {
+        const first = blobs[0]
+        if (!first) return
+        if (blobs.length > 1) {
+          toast.info("Only the first image was used on this #import slide")
+        }
+        // Anchor inside the active slide so replaceSlideBodyAtPosition
+        // rewrites that slide's body (not whatever slide offset 0 hits).
+        const sep = "\n---\n"
+        let pos = 0
+        let seen = 0
+        while (seen < activeIdx) {
+          const next = current.indexOf(sep, pos)
+          if (next === -1) break
+          pos = next + sep.length
+          seen++
+        }
+        const anchor = Math.min(pos + 1, current.length)
+        const importUploader = handleImageUploadRef.current
+        if (!importUploader) return
+        void importUploader(first, { mode: "imported-slide" })
+          .then((result) => {
+            if ("error" in result) {
+              toast.error("Image upload failed", {
+                description: result.error,
+              })
+              return
+            }
+            const change = replaceSlideBodyAtPosition(
+              markdownRef.current,
+              anchor,
+              result.markdown,
+            )
+            setMarkdown(
+              (prev) =>
+                prev.slice(0, change.from) +
+                change.insert +
+                prev.slice(change.to),
+            )
+          })
+          .catch((err: unknown) => {
+            console.error("page paste imported-slide upload failed", err)
+            toast.error("Image upload failed", {
+              description: err instanceof Error ? err.message : "Upload failed",
+            })
+          })
+        return
+      }
+
+      if (blobs.length > 1) {
+        toast.info(`Uploading ${blobs.length} images…`)
+      }
+      let doc = current
+      const tokens: string[] = []
+      for (let k = 0; k < blobs.length; k++) {
+        const token = `uploading-${crypto.randomUUID()}`
+        const placeholder = `![${token}]()`
+        const r = insertTextAtSlideEnd(doc, activeIdx, placeholder)
+        doc = r.doc
+        tokens.push(token)
+      }
+      setMarkdown(doc)
+
+      const inlineUploader = handleImageUploadRef.current
+      if (!inlineUploader) return
+      blobs.forEach((blob, i) => {
+        const token = tokens[i]
+        if (!token) return
+        void inlineUploader(blob, { mode: "inline" })
+          .then((result) => {
+            if ("error" in result) {
+              setMarkdown((prev) => deleteToken(prev, token))
+              toast.error("Image upload failed", {
+                description: result.error,
+              })
+              return
+            }
+            setMarkdown((prev) => replaceToken(prev, token, result.markdown))
+          })
+          .catch((err: unknown) => {
+            console.error("page paste image upload failed", err)
+            setMarkdown((prev) => deleteToken(prev, token))
+            toast.error("Image upload failed", {
+              description: err instanceof Error ? err.message : "Upload failed",
+            })
+          })
+      })
+    }
+    window.addEventListener("paste", onWindowPaste)
+    return () => window.removeEventListener("paste", onWindowPaste)
+  }, [])
+
   const statusMessage = error
     ? null
     : hasPendingUploads
@@ -481,6 +722,7 @@ export function DeckEditorWorkspace({
           slides={outlineModels}
           activeIndex={clampedActive}
           onSelect={handleOutlineSelect}
+          onShuffleBattleRoyale={handleShuffleBattleRoyaleRequest}
           className="hidden w-57 shrink-0 border-r border-black/[0.07] md:flex"
         />
 
@@ -558,6 +800,35 @@ export function DeckEditorWorkspace({
         onOpenChange={setMcqBuilderOpen}
         onInsert={handleMcqInsert}
       />
+      <Dialog
+        open={pendingShuffle !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingShuffle(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Shuffle battle questions?</DialogTitle>
+            <DialogDescription>
+              {pendingShuffle
+                ? `This will randomly reorder the ${pendingShuffle.count} questions after “Battle Royale” (slide ${pendingShuffle.markerIndex + 1}). Saved automatically — you can undo right after.`
+                : "This will randomly reorder the battle questions."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingShuffle(null)}
+            >
+              Cancel
+            </Button>
+            <Button type="button" onClick={handleShuffleBattleRoyaleConfirm}>
+              Shuffle
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
