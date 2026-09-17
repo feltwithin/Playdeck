@@ -417,6 +417,27 @@ describeEmu("submissions are secret until reveal", () => {
     )
   })
 
+  it("allows owner existence checks on missing answer docs", async () => {
+    // Regression: submitQuestionAnswer runs tx.get(subRef) before the first
+    // submit. With an owner check against resource.data, that read failed
+    // with permission-denied (BatchGetDocuments) because missing docs have
+    // no resource.data. Owner ID-pinned get must succeed with exists() false.
+    const aliceDb = env.authenticatedContext(ALICE).firestore()
+    const bobDb = env.authenticatedContext(BOB).firestore()
+    const presenterDb = env.authenticatedContext(PRESENTER).firestore()
+    await assertSucceeds(
+      getDoc(doc(aliceDb, `liveSessions/${SESSION}/questionSubmissions/sub_${ALICE}__q1`)),
+    )
+    // Cross-owner existence probes stay denied, even when missing.
+    await assertFails(
+      getDoc(doc(bobDb, `liveSessions/${SESSION}/questionSubmissions/sub_${ALICE}__q1`)),
+    )
+    // Presenter can existence-check anyone's doc.
+    await assertSucceeds(
+      getDoc(doc(presenterDb, `liveSessions/${SESSION}/questionSubmissions/sub_${ALICE}__q1`)),
+    )
+  })
+
   it("presenter-published aggregates are room-readable, member writes denied", async () => {
     const presenterDb = env.authenticatedContext(PRESENTER).firestore()
     await assertSucceeds(

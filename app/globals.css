@@ -102,25 +102,20 @@
   }
 }
 
-/* Slide math (KaTeX): display blocks scroll instead of overflowing the slide,
-   both horizontally (wide matrices) and vertically (tall multi-step
-   solutions). Capped near the Reveal 960x700 stage height so tall solutions
-   get maximum room with the block itself scrolling. KaTeX's own .katex-display margins are kept. Inline math
-   inherits text.
-   `useAutoFitSlideMath` shrinks overflowing blocks via inline font-size
-   (floored, then scroll remains as fallback) and marks them with
-   `data-math-fitted="true"` — never scaled up. */
+/* Slide math (KaTeX). Shrink-to-fit via `useAutoFitSlideMath` (never scale
+   up). Default overflow is visible: `auto` shears KaTeX cases/array depth
+   (last matrix row) when width already fits. Scroll only at the floor. */
 .slide-math-display {
   max-width: 100%;
-  max-height: min(80vh, 42.5rem);
-  overflow: auto;
+  overflow: visible;
   overscroll-behavior: contain;
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   margin: clamp(0.75rem, 2vw, 1.25rem) auto;
 }
 
-.slide-math-display[data-math-fitted="true"] {
+.slide-math-display[data-math-fitted="scroll"] {
+  max-height: min(80vh, 42.5rem);
   overflow: auto;
 }
 

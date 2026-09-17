@@ -426,6 +426,7 @@ import {
   goBackBattlePhase,
   joinTeam,
   requestPowerup,
+  resetBattleTargetSelection,
   resolveBattleRound,
   restartQuestion,
   setQuestionDeadline,
@@ -1356,6 +1357,58 @@ describe("Task B battle pacing & fairness", () => {
     await seedSession({ gamePhase: "battle_royale", battlePhase: "results" });
     const nothing = await goBackBattlePhase(db, SID, PRESENTER);
     expect(nothing.ok).toBe(false);
+  });
+
+  test("resetBattleTargetSelection restores target_selection and clears prep/claims", async () => {
+    await seedSession({
+      gamePhase: "battle_royale",
+      battlePhase: "battle_log",
+      battleQuestionKey: "q1",
+    });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_1"), {
+      teamId: "team_1",
+      targetTeamId: "team_2",
+    });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_2"), {
+      teamId: "team_2",
+      targetTeamId: "team_1",
+    });
+    await setDoc(doc(db, "liveSessions", SID, "powerupSelections", "u1"), {
+      pickerUid: "u1",
+      teamId: "team_1",
+      powerupType: "shield",
+      status: "confirmed",
+    });
+
+    const r = await resetBattleTargetSelection(db, SID, PRESENTER);
+    expect(r).toMatchObject({ ok: true });
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({
+      battlePhase: "target_selection",
+      battleQuestionKey: null,
+    });
+    expect(fake.store.has(`liveSessions/${SID}/teamPrep/team_1`)).toBe(false);
+    expect(fake.store.has(`liveSessions/${SID}/teamPrep/team_2`)).toBe(false);
+    expect(fake.store.has(`liveSessions/${SID}/powerupSelections/u1`)).toBe(false);
+  });
+
+  test("resetBattleTargetSelection rejects non-presenter without writing", async () => {
+    await seedSession({
+      gamePhase: "battle_royale",
+      battlePhase: "battle_log",
+      battleQuestionKey: "q1",
+    });
+    await setDoc(doc(db, "liveSessions", SID, "teamPrep", "team_1"), {
+      teamId: "team_1",
+      targetTeamId: "team_2",
+    });
+
+    const r = await resetBattleTargetSelection(db, SID, "u1");
+    expect(r.ok).toBe(false);
+    expect(fake.store.get(`liveSessions/${SID}`)).toMatchObject({
+      battlePhase: "battle_log",
+      battleQuestionKey: "q1",
+    });
+    expect(fake.store.has(`liveSessions/${SID}/teamPrep/team_1`)).toBe(true);
   });
 });
 

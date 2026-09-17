@@ -56,11 +56,11 @@ import {
   computeBattleMvp,
   computeHpDeltas,
 } from "@/features/slides/battle-damage"
-import { AudienceRevealSummary } from "@/features/slides/audience-reveal-summary"
 import { SCORING_COPY } from "@/features/slides/scoring-copy"
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { getQuarterStrikeHiddenCanonicalIndex } from "@/features/slides/battle-powerup-helpers"
 import { BattleRoyaleAudience } from "@/features/slides/battle-royale-audience"
+import { resolveBattleOverlay } from "@/features/slides/battle-round-nav"
 import { InventoryOverlayWindow } from "@/features/slides/inventory-overlay-window"
 import { ShopOverlayWindow, PowerupStoreCatalog } from "@/features/slides/shop-overlay-window"
 import { formatPowerupLabel } from "@/features/slides/powerup-meta"
@@ -238,32 +238,25 @@ export function LiveRevealFollower({
     })
   }, [bundle.loading, players, sessionId, uid, displayName])
 
-  // Student feedback: when the visible question is revealed, toast whether
-  // their locked-in answer was correct or incorrect. Skips when they did not
-  // answer; fires once per questionKey per session identity.
+  // Student feedback: submit already toasts "Answer received". When the
+  // visible question is revealed, toast only Correct/Incorrect — never the
+  // answer text. Skips when they did not answer; fires once per questionKey.
   useEffect(() => {
     if (!activeQuestionKeyForTally) return
     if (activeQuestionState !== "revealed") return
     if (myQuestionResponse == null) return
     if (revealedToastedRef.current.has(activeQuestionKeyForTally)) return
     revealedToastedRef.current.add(activeQuestionKeyForTally)
-    const correctIndex = activeQuestion?.correctOptionIndex
     const isCorrect =
-      correctIndex != null && myQuestionResponse === correctIndex
+      activeQuestion?.correctOptionIndex != null &&
+      myQuestionResponse === activeQuestion.correctOptionIndex
     if (isCorrect) {
       toast.success("Correct!", {
         description: SCORING_COPY.QUESTION_CORRECT_BONUS,
         id: `question-result-${activeQuestionKeyForTally}`,
       })
     } else {
-      const correctText =
-        correctIndex != null
-          ? activeQuestion?.options[correctIndex]?.text
-          : undefined
       toast.error("Incorrect", {
-        description: correctText
-          ? `Correct answer: ${correctText}`
-          : undefined,
         id: `question-result-${activeQuestionKeyForTally}`,
       })
     }
@@ -1064,9 +1057,15 @@ export function LiveRevealFollower({
                           )
 
                     if (gamePhase === "battle_royale") {
-                      const phase = battlePhase
+                      const overlay = resolveBattleOverlay({
+                        gamePhase,
+                        battlePhase,
+                        battleQuestionKey: session?.battleQuestionKey,
+                        questionKey: question.questionKey,
+                        questionStatus: state,
+                      })
 
-                      if (phase === "target_selection") {
+                      if (overlay === "target_selection") {
                         return (
                           <BattleRoyaleAudience
                             sessionId={sessionId}
@@ -1076,43 +1075,34 @@ export function LiveRevealFollower({
                             teams={teams}
                             teamPrep={bundle.teamPrep}
                             selections={bundle.powerupSelections}
-                            battlePhase={phase}
+                            battlePhase="target_selection"
                           />
                         )
                       }
 
-                      if (phase === "battle_log") {
-                        // Only cover the slide whose round produced this log.
-                        // After the host advances, battlePhase can lag behind
-                        // activeSlideIndex — fall through to the new question
-                        // instead of pinning its (empty) slide to old results.
-                        if (
-                          session?.battleQuestionKey &&
-                          session.battleQuestionKey === question.questionKey
-                        ) {
-                          const roundEntries = latestRoundEntries(
-                            bundle.roundSummaries,
-                            session?.battleQuestionKey,
-                          )
-                          const teamNameById = Object.fromEntries(
-                            teams.map((t) => [t.teamId, t.name]),
-                          )
-                          return (
-                            <BattleLog
-                              teams={teams}
-                              entries={roundEntries}
-                              variant="audience"
-                              effectLines={buildBattleEffectLines({
-                                entries: roundEntries,
-                                selections: bundle.powerupSelections,
-                                teamNameById,
-                              })}
-                            />
-                          )
-                        }
+                      if (overlay === "battle_log") {
+                        const roundEntries = latestRoundEntries(
+                          bundle.roundSummaries,
+                          session?.battleQuestionKey,
+                        )
+                        const teamNameById = Object.fromEntries(
+                          teams.map((t) => [t.teamId, t.name]),
+                        )
+                        return (
+                          <BattleLog
+                            teams={teams}
+                            entries={roundEntries}
+                            variant="audience"
+                            effectLines={buildBattleEffectLines({
+                              entries: roundEntries,
+                              selections: bundle.powerupSelections,
+                              teamNameById,
+                            })}
+                          />
+                        )
                       }
 
-                      if (phase === "podium") {
+                      if (overlay === "podium") {
                         const podiumEntries = latestRoundEntries(
                           bundle.roundSummaries,
                           session?.battleQuestionKey,
@@ -1137,22 +1127,6 @@ export function LiveRevealFollower({
                         : false
 
                       const sharedMcq = (
-                        <>
-                          {state === "revealed" ? (
-                            <AudienceRevealSummary
-                              counts={counts}
-                              answeredCount={answered}
-                              correctOptionIndex={
-                                resultForQuestion(
-                                  bundle.questionResults,
-                                  question.questionKey,
-                                )?.correctOptionIndex ??
-                                question.correctOptionIndex
-                              }
-                              myAnswer={mine}
-                              teamName={myTeam?.name ?? null}
-                            />
-                          ) : null}
                           <QuestionSlideCard
                           layout="overlay"
                           block={question}
@@ -1204,10 +1178,10 @@ export function LiveRevealFollower({
                               }
                             })
                           }}
-                        /></>
+                        />
                       )
 
-                      if (phase === "question_active") {
+                      if (overlay === "question_active") {
                         return (
                           <div className="flex h-full flex-col">
                             <div className="border-b border-red-500/30 bg-red-600/20 px-4 py-2 text-center text-sm font-semibold text-red-500 shadow-[0_0_15px_rgba(239,68,68,0.2)]">
@@ -1224,22 +1198,6 @@ export function LiveRevealFollower({
                     }
 
                     return (
-                      <>
-                        {state === "revealed" ? (
-                          <AudienceRevealSummary
-                            counts={counts}
-                            answeredCount={answered}
-                            correctOptionIndex={
-                              resultForQuestion(
-                                bundle.questionResults,
-                                question.questionKey,
-                              )?.correctOptionIndex ??
-                              question.correctOptionIndex
-                            }
-                            myAnswer={mine}
-                            teamName={myTeam?.name ?? null}
-                          />
-                        ) : null}
                         <QuestionSlideCard
                         layout="overlay"
                         block={question}
@@ -1277,7 +1235,6 @@ export function LiveRevealFollower({
                           })
                         }}
                       />
-                      </>
                     )
                   })()}
                   </div>

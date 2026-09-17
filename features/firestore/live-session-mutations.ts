@@ -298,7 +298,20 @@ async function requirePresenter(
 // ---------------------------------------------------------------------------
 
 function txError(e: unknown, fallback: string): { ok: false; error: string } {
-  return { ok: false, error: e instanceof Error && e.message ? e.message : fallback }
+  if (e instanceof Error && e.message) {
+    // Never surface raw Firestore ACL noise ("Missing or insufficient
+    // permissions") to the audience; callers pass a contextual fallback.
+    const code = (e as { code?: unknown }).code
+    if (
+      code === "permission-denied" ||
+      /missing or insufficient permissions/i.test(e.message) ||
+      /permission-denied/i.test(e.message)
+    ) {
+      return { ok: false, error: fallback }
+    }
+    return { ok: false, error: e.message }
+  }
+  return { ok: false, error: fallback }
 }
 
 function safeDocSegment(s: string): string {
@@ -2130,21 +2143,26 @@ export async function resetBattleTargetSelection(
   db: Firestore,
   sessionId: string,
   actorUid: string,
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const r = await requirePresenter(db, sessionId, actorUid)
-  if (!r.ok) return
-  const [prepSnap, selSnap] = await Promise.all([
-    getDocs(teamPrepRef(db, sessionId)),
-    getDocs(powerupSelectionsRef(db, sessionId)),
-  ])
-  const batch = writeBatch(db)
-  for (const d of prepSnap.docs) batch.delete(d.ref)
-  for (const d of selSnap.docs) batch.delete(d.ref)
-  batch.update(liveSessionRef(db, sessionId), {
-    battlePhase: "target_selection",
-    battleQuestionKey: null,
-  })
-  await batch.commit()
+  if (!r.ok) return r
+  try {
+    const [prepSnap, selSnap] = await Promise.all([
+      getDocs(teamPrepRef(db, sessionId)),
+      getDocs(powerupSelectionsRef(db, sessionId)),
+    ])
+    const batch = writeBatch(db)
+    for (const d of prepSnap.docs) batch.delete(d.ref)
+    for (const d of selSnap.docs) batch.delete(d.ref)
+    batch.update(liveSessionRef(db, sessionId), {
+      battlePhase: "target_selection",
+      battleQuestionKey: null,
+    })
+    await batch.commit()
+  } catch (e) {
+    return txError(e, "Could not reset battle round.")
+  }
+  return { ok: true }
 }
 
 // ---------------------------------------------------------------------------

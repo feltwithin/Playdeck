@@ -51,6 +51,10 @@ import { QuestionParticipationPanel } from "@/features/slides/question-participa
 import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
 import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
 import {
+  resolveBattleAdvanceAction,
+  resolveBattleOverlay,
+} from "@/features/slides/battle-round-nav"
+import {
   getLobbyBlockReason,
   type LobbyBlockReason,
 } from "@/features/slides/lobby-navigation-guard"
@@ -155,8 +159,14 @@ export type DeckLiveControls = {
   onAutoAssignTeams?: () => void | Promise<void>
   onStartGameStore?: () => void | Promise<void>
   onStartGameplay?: () => void | Promise<void>
-  /** Reset battle targets / phase before advancing to the next question slide (presenter only). */
-  onResetBattleRound?: () => void | Promise<void>
+  /** Reset battle targets / phase before advancing to the next question slide (presenter only).
+   * Returns ok so callers can await and skip goNext on failure. */
+  onResetBattleRound?: () =>
+    | void
+    | Promise<void>
+    | Promise<{ ok: true } | { ok: false; error?: string }>
+    | { ok: true }
+    | { ok: false; error?: string }
   /** Fill missing battle targets with deterministic random picks (presenter only). */
   onAssignRandomBattleTargets?: () => void | Promise<void>
   /** After revealed results, move everyone to the shared Battle Log screen (presenter only). */
@@ -224,36 +234,6 @@ export function findFirstBattleQuestionSlideIndex(
   }
 
   for (let k = 0; k < n; k++) {
-    if (slides[k]?.question) return k
-  }
-
-  return null
-}
-
-/** Last question slide in the Battle Royale section (after `# Battle Royale`), else last question in deck. */
-export function findLastBattleQuestionSlideIndex(
-  slides: RevealSlideModel[],
-): number | null {
-  const n = slides.length
-  if (n < 1) return null
-
-  let battleRoyaleIdx = -1
-  for (let i = 0; i < n; i++) {
-    if (slides[i]?.title?.trim().toLowerCase() === BATTLE_ROYALE_TITLE_LC) {
-      battleRoyaleIdx = i
-      break
-    }
-  }
-
-  let lastQuestionIdx = -1
-  if (battleRoyaleIdx >= 0) {
-    for (let j = battleRoyaleIdx + 1; j < n; j++) {
-      if (slides[j]?.question) lastQuestionIdx = j
-    }
-    if (lastQuestionIdx >= 0) return lastQuestionIdx
-  }
-
-  for (let k = n - 1; k >= 0; k--) {
     if (slides[k]?.question) return k
   }
 
@@ -788,6 +768,10 @@ export function DeckRevealPresenter({
         deckApiRef.current = deck
         setActiveIndex(deck.getIndices().h)
         deck.layout()
+        requestAnimationFrame(() => {
+          if (cancelled) return
+          deck?.layout()
+        })
         const viewportEl = viewportRef.current
         if (viewportEl && typeof ResizeObserver !== "undefined") {
           resizeObserverRef.current?.disconnect()
@@ -822,6 +806,17 @@ export function DeckRevealPresenter({
       deckApiRef.current?.layout()
     }
   }, [view])
+
+  // Audience already disables Reveal keyboard; presenter must too during BR
+  // so Space/arrows cannot skip the equip loop with a plain slide advance.
+  const inBattleRoyale =
+    live?.isActive &&
+    live.liveSession?.session?.gamePhase === "battle_royale"
+  useEffect(() => {
+    const deck = deckApiRef.current
+    if (!deck || typeof deck.configure !== "function") return
+    deck.configure({ keyboard: !inBattleRoyale })
+  }, [inBattleRoyale, numSlides])
 
   const goPrev = useCallback(() => {
     deckApiRef.current?.prev()
@@ -961,12 +956,17 @@ export function DeckRevealPresenter({
   const isLobbyOverlayVisible = Boolean(
     live?.isActive && live.liveSession?.session?.isLobbyVisible,
   )
-  const isBattleTargetSelection =
+  const isBattleTargetSelection = Boolean(
     live?.isActive &&
-    live.liveSession?.session?.gamePhase === "battle_royale" &&
-    (live.liveSession.session?.battlePhase ?? "target_selection") ===
-      "target_selection" &&
-    Boolean(activeQuestionForHeader)
+      activeQuestionForHeader &&
+      resolveBattleOverlay({
+        gamePhase: live.liveSession?.session?.gamePhase,
+        battlePhase: live.liveSession?.session?.battlePhase,
+        battleQuestionKey: live.liveSession?.session?.battleQuestionKey,
+        questionKey: activeQuestionForHeader.questionKey,
+        questionStatus: headerQuestionState ?? "idle",
+      }) === "target_selection",
+  )
   const headerControlsDisabled = isLobbyOverlayVisible
   const headerControlsDisabledTitle = isLobbyOverlayVisible
     ? "Close the lobby to control questions"
@@ -1036,8 +1036,52 @@ export function DeckRevealPresenter({
       showLobbyBlockFeedback()
       return
     }
+    // Battle royale owns Next: results → log → reset+next / podium.
+    // Plain goNext here skips equip and lands on a normal idle MCQ.
+    if (
+      live?.isActive &&
+      live.liveSession?.session?.gamePhase === "battle_royale"
+    ) {
+      const action = resolveBattleAdvanceAction({
+        battlePhase: live.liveSession.session.battlePhase,
+        activeSlideIndex: activeIndex,
+        slides,
+      })
+      if (action.kind === "show_battle_log") {
+        void live.onShowBattleLog?.()
+        return
+      }
+      if (action.kind === "show_podium") {
+        void live.onShowPodium?.()
+        return
+      }
+      if (action.kind === "reset_then_next") {
+        void (async () => {
+          const result = await Promise.resolve(live.onResetBattleRound?.())
+          if (
+            result &&
+            typeof result === "object" &&
+            "ok" in result &&
+            result.ok === false
+          ) {
+            return
+          }
+          goNext()
+        })()
+        return
+      }
+      return
+    }
     goNext()
-  }, [isLobbyOverlayVisible, lobbyBlockReason, showLobbyBlockFeedback, goNext])
+  }, [
+    isLobbyOverlayVisible,
+    lobbyBlockReason,
+    showLobbyBlockFeedback,
+    goNext,
+    live,
+    activeIndex,
+    slides,
+  ])
 
   const visibleLobbyBlockNotice =
     lobbyBlockReason &&
@@ -1524,145 +1568,145 @@ export function DeckRevealPresenter({
 
                         const isBattleRoyale =
                           bundle.session?.gamePhase === "battle_royale"
-                        let activeBattlePhase:
-                          | "target_selection"
-                          | "question_active"
-                          | "results"
-                          | "battle_log"
-                          | "podium"
-                          | undefined
-                        if (isBattleRoyale) {
-                          const battlePhase =
-                            bundle.session?.battlePhase ?? "target_selection"
-                          activeBattlePhase = battlePhase
-                          if (battlePhase === "target_selection") {
-                            return (
-                              <BattleRoyaleArena
-                                teams={bundle.teams}
-                                teamPrep={bundle.teamPrep}
-                                powerupSelections={bundle.powerupSelections}
-                                battleReady={!bundle.loading}
-                                onStartQuestion={
-                                  live.onStartQuestion
-                                    ? () =>
-                                        void live.onStartQuestion?.(
-                                          question.questionKey,
-                                          {
-                                            durationSec: loadQuestionDurationPreference(),
-                                            correctOptionIndex: question.correctOptionIndex,
-                                          },
-                                        )
-                                    : () => {}
-                                }
-                                onAssignRandomTargets={
-                                  live.onAssignRandomBattleTargets
-                                    ? () => void live.onAssignRandomBattleTargets?.()
-                                    : undefined
-                                }
-                              />
-                            )
-                          }
-
-                          if (battlePhase === "battle_log") {
-                            // battlePhase is global and can lag a plain slide
-                            // advance — only pin the slide that produced the log.
-                            if (
-                              bundle.session?.battleQuestionKey &&
-                              bundle.session.battleQuestionKey ===
-                                question.questionKey
-                            ) {
-                              const roundEntries = latestRoundEntries(
-                                bundle.roundSummaries,
-                                bundle.session?.battleQuestionKey,
-                              )
-                              const teamNameById = Object.fromEntries(
-                                bundle.teams.map((t) => [t.teamId, t.name]),
-                              )
-                              const effectLines = buildBattleEffectLines({
-                                entries: roundEntries,
-                                selections: bundle.powerupSelections,
-                                teamNameById,
-                              })
-                              const handleBattleLogNext = () => {
-                                const lastBattle =
-                                  findLastBattleQuestionSlideIndex(slides)
-                                if (
-                                  live.onShowPodium &&
-                                  lastBattle !== null &&
-                                  activeIndex === lastBattle
-                                ) {
-                                  void live.onShowPodium()
-                                } else {
-                                  void live.onResetBattleRound?.()
-                                  // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
-                                  goNext()
-                                }
+                        const activeBattlePhase = resolveBattleOverlay({
+                          gamePhase: bundle.session?.gamePhase,
+                          battlePhase: bundle.session?.battlePhase,
+                          battleQuestionKey: bundle.session?.battleQuestionKey,
+                          questionKey: question.questionKey,
+                          questionStatus: state,
+                        })
+                        if (isBattleRoyale && activeBattlePhase === "target_selection") {
+                          return (
+                            <BattleRoyaleArena
+                              teams={bundle.teams}
+                              teamPrep={bundle.teamPrep}
+                              powerupSelections={bundle.powerupSelections}
+                              battleReady={!bundle.loading}
+                              onStartQuestion={
+                                live.onStartQuestion
+                                  ? () =>
+                                      void live.onStartQuestion?.(
+                                        question.questionKey,
+                                        {
+                                          durationSec: loadQuestionDurationPreference(),
+                                          correctOptionIndex: question.correctOptionIndex,
+                                        },
+                                      )
+                                  : () => {}
                               }
-                              return (
-                                <div className="relative h-full min-h-0">
-                                  {/* Floating above the absolute BattleLog overlay (z-50). */}
-                                  <div className="pointer-events-none absolute top-0 right-0 left-0 z-[60] flex justify-center px-4 pt-2">
-                                    <div className="pointer-events-auto rounded-full border border-border bg-background/95 shadow-lg">
-                                      <BattleAutoAdvanceHost
-                                        phaseKey={`battle_log:${question.questionKey}`}
-                                        label="Advancing from battle log"
-                                        onAdvance={handleBattleLogNext}
-                                        onBack={
-                                          live.onGoBackBattlePhase
-                                            ? () => void live.onGoBackBattlePhase?.()
-                                            : undefined
-                                        }
-                                      />
-                                    </div>
-                                  </div>
-                                  <BattleLog
-                                    teams={bundle.teams}
-                                    entries={roundEntries}
-                                    variant="presenter"
-                                    effectLines={effectLines}
-                                    onNextQuestion={
-                                      live.onResetBattleRound
-                                        ? handleBattleLogNext
+                              onAssignRandomTargets={
+                                live.onAssignRandomBattleTargets
+                                  ? () => void live.onAssignRandomBattleTargets?.()
+                                  : undefined
+                              }
+                            />
+                          )
+                        }
+
+                        if (isBattleRoyale && activeBattlePhase === "battle_log") {
+                          const roundEntries = latestRoundEntries(
+                            bundle.roundSummaries,
+                            bundle.session?.battleQuestionKey,
+                          )
+                          const teamNameById = Object.fromEntries(
+                            bundle.teams.map((t) => [t.teamId, t.name]),
+                          )
+                          const effectLines = buildBattleEffectLines({
+                            entries: roundEntries,
+                            selections: bundle.powerupSelections,
+                            teamNameById,
+                          })
+                          const handleBattleAdvance = () => {
+                            void (async () => {
+                              const action = resolveBattleAdvanceAction({
+                                battlePhase: bundle.session?.battlePhase,
+                                activeSlideIndex: activeIndex,
+                                slides,
+                              })
+                              if (action.kind === "show_podium") {
+                                void live.onShowPodium?.()
+                                return
+                              }
+                              if (action.kind === "reset_then_next") {
+                                const result = await Promise.resolve(
+                                  live.onResetBattleRound?.(),
+                                )
+                                if (
+                                  result &&
+                                  typeof result === "object" &&
+                                  "ok" in result &&
+                                  result.ok === false
+                                ) {
+                                  return
+                                }
+                                // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
+                                goNext()
+                              }
+                            })()
+                          }
+                          return (
+                            <div className="relative h-full min-h-0">
+                              {/* Floating above the absolute BattleLog overlay (z-50). */}
+                              <div className="pointer-events-none absolute top-0 right-0 left-0 z-[60] flex justify-center px-4 pt-2">
+                                <div className="pointer-events-auto rounded-full border border-border bg-background/95 shadow-lg">
+                                  <BattleAutoAdvanceHost
+                                    phaseKey={`battle_log:${question.questionKey}`}
+                                    label="Advancing from battle log"
+                                    onAdvance={handleBattleAdvance}
+                                    onBack={
+                                      live.onGoBackBattlePhase
+                                        ? () => void live.onGoBackBattlePhase?.()
                                         : undefined
                                     }
                                   />
                                 </div>
-                              )
-                            }
-                          }
-
-                          if (battlePhase === "podium") {
-                            const podiumEntries = latestRoundEntries(
-                              bundle.roundSummaries,
-                              bundle.session?.battleQuestionKey,
-                            )
-                            const hpDeltaMap = computeHpDeltas(podiumEntries)
-                            const hpDeltas = Object.fromEntries(
-                              Object.entries(hpDeltaMap).map(([k, v]) => [k, v.delta]),
-                            )
-                            const mvp = computeBattleMvp(podiumEntries)
-                            return (
-                              <BattlePodium
+                              </div>
+                              <BattleLog
                                 teams={bundle.teams}
+                                entries={roundEntries}
                                 variant="presenter"
-                                hpDeltas={hpDeltas}
-                                mvp={mvp}
-                                onContinue={
-                                  live.onLeaveBattleRoyaleAfterPodium
-                                    ? () => {
-                                        void live.onLeaveBattleRoyaleAfterPodium?.()
-                                        goNext()
-                                      }
-                                    : undefined
-                                }
-                                onBack={
-                                  live.onGoBackBattlePhase
-                                    ? () => void live.onGoBackBattlePhase?.()
+                                effectLines={effectLines}
+                                onNextQuestion={
+                                  live.onResetBattleRound || live.onShowPodium
+                                    ? handleBattleAdvance
                                     : undefined
                                 }
                               />
-                            )
-                          }
+                            </div>
+                          )
+                        }
+
+                        if (isBattleRoyale && activeBattlePhase === "podium") {
+                          const podiumEntries = latestRoundEntries(
+                            bundle.roundSummaries,
+                            bundle.session?.battleQuestionKey,
+                          )
+                          const hpDeltaMap = computeHpDeltas(podiumEntries)
+                          const hpDeltas = Object.fromEntries(
+                            Object.entries(hpDeltaMap).map(([k, v]) => [k, v.delta]),
+                          )
+                          const mvp = computeBattleMvp(podiumEntries)
+                          return (
+                            <BattlePodium
+                              teams={bundle.teams}
+                              variant="presenter"
+                              hpDeltas={hpDeltas}
+                              mvp={mvp}
+                              onContinue={
+                                live.onLeaveBattleRoyaleAfterPodium
+                                  ? () => {
+                                      void live.onLeaveBattleRoyaleAfterPodium?.()
+                                      goNext()
+                                    }
+                                  : undefined
+                              }
+                              onBack={
+                                live.onGoBackBattlePhase
+                                  ? () => void live.onGoBackBattlePhase?.()
+                                  : undefined
+                              }
+                            />
+                          )
                         }
 
                         const showBattleLogAdvance =

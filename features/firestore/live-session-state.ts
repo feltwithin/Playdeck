@@ -457,31 +457,6 @@ export function useTeamPointsLeaderboard(
 }
 
 // ---------------------------------------------------------------------------
-// Audience reveal summary (Task A3: correct % + your pick %, from
-// questionResults aggregates only — never raw submissions)
-// ---------------------------------------------------------------------------
-
-/** Pure helper for the audience reveal summary (correct % + your pick %). */
-export function computeRevealSummary(args: {
-  counts: number[]
-  answeredCount: number
-  correctOptionIndex: number | null | undefined
-  myAnswer: number | null
-}): { correctPct: number; correctCount: number; myPct: number | null } {
-  const total = args.answeredCount
-  const correctCount =
-    args.correctOptionIndex != null
-      ? (args.counts[args.correctOptionIndex] ?? 0)
-      : 0
-  const correctPct = total > 0 ? (correctCount / total) * 100 : 0
-  const myPct =
-    args.myAnswer != null && total > 0
-      ? ((args.counts[args.myAnswer] ?? 0) / total) * 100
-      : null
-  return { correctPct, correctCount, myPct }
-}
-
-// ---------------------------------------------------------------------------
 // Task D presenter pacing: deadline extension + per-team participation
 // ---------------------------------------------------------------------------
 

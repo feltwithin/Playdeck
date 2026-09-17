@@ -4,6 +4,9 @@ import { useEffect, type RefObject } from "react"
 
 export const SLIDE_MATH_MIN_SCALE = 0.5
 
+/** Subpixel / KaTeX italic-ink slack so exact fits don't still clip. */
+export const SLIDE_MATH_FIT_SLACK_PX = 2
+
 /**
  * Shrink-only fit ratio for overflowing math.
  * Returns 1 when content fits (never scales up), otherwise
@@ -29,28 +32,57 @@ export function computeMathFitScale(
   return raw
 }
 
+function readInlineEmScale(el: HTMLElement): number {
+  const raw = el.style.fontSize.trim()
+  if (!raw.endsWith("em")) return 1
+  const n = Number.parseFloat(raw)
+  return Number.isFinite(n) && n > 0 ? n : 1
+}
+
+/**
+ * Apply shrink-only fit without resetting font-size first.
+ * Recovers natural width from `measured / currentScale` so observers
+ * don't flash full-size. Marks `data-math-fitted`: "true" when shrunk
+ * above the floor, "scroll" at `minScale` (overflow:auto fallback),
+ * "false" when it already fits (overflow stays visible).
+ */
+function applyMathFit(
+  el: HTMLElement,
+  available: number,
+  measured: number,
+  minScale: number,
+): void {
+  if (available <= 0 || measured <= 0) return
+  const currentScale = readInlineEmScale(el)
+  const needed = measured / currentScale
+  const targetAvailable = Math.max(1, available - SLIDE_MATH_FIT_SLACK_PX)
+  const scale = computeMathFitScale(needed, targetAvailable, minScale)
+  const nextFontSize = scale < 1 ? `${scale}em` : ""
+  // "true" = shrunk, overflow:visible. "scroll" = hit the floor, keep
+  // overflow:auto. Unfitted ("false") also stays visible — overflow:auto
+  // shears KaTeX's last-row depth even when width already fits.
+  const nextFitted =
+    scale < 1 && scale > minScale ? "true" : scale < 1 ? "scroll" : "false"
+  if (el.style.fontSize !== nextFontSize) {
+    el.style.fontSize = nextFontSize
+  }
+  if (el.dataset.mathFitted !== nextFitted) {
+    el.dataset.mathFitted = nextFitted
+  }
+}
+
 function fitDisplayElement(el: HTMLElement, minScale: number): void {
-  // Reset so measurement reflects the natural (unscaled) width.
-  el.style.fontSize = ""
-  el.dataset.mathFitted = "false"
   const available = el.clientWidth
   if (available <= 0) return
-  // With `overflow-x: auto` the wrapper's scrollWidth is the full KaTeX
-  // width when overflowing, otherwise fall back to the inner .katex width.
+  // Layout widths only — getBoundingClientRect is visual and fights
+  // Reveal/thumb CSS transforms.
   const inner =
     el.querySelector<HTMLElement>(":scope .katex") ?? el.firstElementChild
-  const needed = Math.max(
+  const measured = Math.max(
     el.scrollWidth,
     inner instanceof HTMLElement ? inner.scrollWidth : 0,
-    inner instanceof HTMLElement
-      ? inner.getBoundingClientRect().width
-      : 0,
   )
-  const scale = computeMathFitScale(needed, available, minScale)
-  if (scale < 1) {
-    el.style.fontSize = `${scale}em`
-    el.dataset.mathFitted = "true"
-  }
+  applyMathFit(el, available, measured, minScale)
 }
 
 function fitInlineElement(
@@ -58,21 +90,11 @@ function fitInlineElement(
   root: HTMLElement,
   minScale: number,
 ): void {
-  el.style.fontSize = ""
-  el.dataset.mathFitted = "false"
   const block =
     el.closest<HTMLElement>("p, li, .playdeck-col, section, div") ?? root
   const available = block.clientWidth > 0 ? block.clientWidth : root.clientWidth
   if (available <= 0) return
-  const needed = Math.max(
-    el.scrollWidth,
-    el.getBoundingClientRect().width,
-  )
-  const scale = computeMathFitScale(needed, available, minScale)
-  if (scale < 1) {
-    el.style.fontSize = `${scale}em`
-    el.dataset.mathFitted = "true"
-  }
+  applyMathFit(el, available, el.scrollWidth, minScale)
 }
 
 /**
@@ -98,6 +120,22 @@ export function fitSlideMathInRoot(
   }
 }
 
+function entryInlineSize(entry: ResizeObserverEntry): number {
+  const box = entry.borderBoxSize
+  if (Array.isArray(box) && box.length > 0 && typeof box[0]?.inlineSize === "number") {
+    return box[0].inlineSize
+  }
+  // Older Safari: borderBoxSize is a single ResizeObserverSize, not an array.
+  if (
+    box &&
+    !Array.isArray(box) &&
+    typeof (box as ResizeObserverSize).inlineSize === "number"
+  ) {
+    return (box as ResizeObserverSize).inlineSize
+  }
+  return entry.contentRect.width
+}
+
 /**
  * Observe slide HTML and shrink overflowing math to fit. Attach to the
  * element that owns `dangerouslySetInnerHTML`. `resetKey` (e.g. the html
@@ -115,6 +153,7 @@ export function useAutoFitSlideMath(
 
     let raf = 0
     let disposed = false
+    let lastInlineSize = root.clientWidth
     const fit = () => {
       const node = rootRef.current
       if (!node || disposed) return
@@ -149,9 +188,18 @@ export function useAutoFitSlideMath(
       characterData: true,
     })
 
+    // Width-only: height changes from shrink must not re-trigger fit
+    // (that loop caused the full-size flash + oscillation).
     const resize =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(schedule)
+        ? new ResizeObserver((entries) => {
+            for (const entry of entries) {
+              const inline = entryInlineSize(entry)
+              if (inline === lastInlineSize) continue
+              lastInlineSize = inline
+              schedule()
+            }
+          })
         : null
     resize?.observe(root)
 

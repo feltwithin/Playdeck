@@ -243,7 +243,14 @@ service cloud.firestore {
       // Question submissions (secret until reveal: owner + presenter only)
       // --------------------------------------------------------------
       match /questionSubmissions/{subId} {
-        allow get, list: if signedIn()
+        // Single-doc reads allow owner existence checks by deterministic
+        // ID: resource.data is null for missing docs, so an owner check
+        // against resource would deny tx.get() before the first submit
+        // (permission-denied BatchGetDocuments on sub_<uid>__<key>).
+        allow get: if signedIn()
+          && (isPresenter(sessionId)
+            || subId.matches("^sub_" + request.auth.uid + "__[A-Za-z0-9_]+$"));
+        allow list: if signedIn()
           && (isPresenter(sessionId) || resource.data.uid == request.auth.uid);
         // Deterministic id pins one answer per voter+question; submitting
         // requires the question to be open right now.

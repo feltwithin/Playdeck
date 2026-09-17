@@ -824,12 +824,20 @@ export function useLiveControls({
   }, [db, user, liveSessionId])
 
   const handleResetBattleRound = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    try {
-      await resetBattleTargetSelection(db, liveSessionId, user.uid)
-    } catch {
-      // best-effort
+    if (!db || !user || !liveSessionId) {
+      return { ok: false as const, error: "No active session" }
     }
+    const result = await resetBattleTargetSelection(
+      db,
+      liveSessionId,
+      user.uid,
+    )
+    if (!result.ok) {
+      toast.error("Could not reset battle round", {
+        description: result.error,
+      })
+    }
+    return result
   }, [db, user, liveSessionId])
 
   const handleAssignRandomBattleTargets = useCallback(async () => {

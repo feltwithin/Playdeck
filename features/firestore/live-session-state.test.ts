@@ -4,7 +4,6 @@ import {
   aggregatePollCounts,
   aggregateQuestionCounts,
   computeExtendedDeadline,
-  computeRevealSummary,
   computeTeamAnswerProgress,
   computeTeamPointsLeaderboard,
   countQuestionAnswers,
@@ -136,21 +135,6 @@ describe("firestore live-session pure state", () => {
     expect(rows.map((r) => r.team.teamId)).toEqual(["team_1", "team_2"])
     expect(computeTeamPointsLeaderboard([], [])).toEqual([])
     expect(computeTeamPointsLeaderboard(null, null)).toEqual([])
-  })
-
-  test("computes reveal summary percentages from aggregates only", () => {
-    const s = computeRevealSummary({
-      counts: [3, 1, 2, 0],
-      answeredCount: 6,
-      correctOptionIndex: 0,
-      myAnswer: 2,
-    })
-    expect(s.correctCount).toBe(3)
-    expect(s.correctPct).toBeCloseTo(50, 5)
-    expect(s.myPct).toBeCloseTo((2 / 6) * 100, 5)
-    expect(
-      computeRevealSummary({ counts: [0, 0], answeredCount: 0, correctOptionIndex: 0, myAnswer: null }).myPct,
-    ).toBeNull()
   })
 
   test("Task D: extended deadline bumps by extraSec with default +10s", () => {
