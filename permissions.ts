@@ -12,8 +12,8 @@ import { app } from "./schema.js"
  * - Players/votes/submissions are world-readable (live tallies + attendance)
  *   but a guest may only write rows whose `uid` is their own account — except
  *   for presenter-owned moderation paths (kick, restart, fulfill, resolve).
- * - `joinCodes` are world-readable (the code IS the capability); only the
- *   owning presenter allocates/rotates them.
+ * - Join codes live on `liveSessions.joinCode` (the code IS the capability);
+ *   only the presenter writes the session row.
  *
  * Closed-policy rule: once a table declares any policy, every omitted
  * operation is denied — so all four ops are declared per table below.
@@ -108,11 +108,4 @@ export default s.definePermissions(app, ({ policy, anyOf, session }) => {
     presentedByCaller(row.sessionId),
   )
 
-  // --- Join codes: public read (capability); owning presenter manages -------
-  policy.joinCodes.allowRead.always()
-  policy.joinCodes.allowInsert.where({ presenterId: account })
-  policy.joinCodes.allowUpdate
-    .whereOld({ presenterId: account })
-    .whereNew({ presenterId: account })
-  policy.joinCodes.allowDelete.where({ presenterId: account })
 })

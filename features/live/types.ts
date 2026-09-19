@@ -21,6 +21,7 @@ export interface DeckListItem {
 
 export interface LiveSessionDoc {
   id: string
+  deckId: string
   deckTitle: string
   markdown: string
   activeSlideIndex: number

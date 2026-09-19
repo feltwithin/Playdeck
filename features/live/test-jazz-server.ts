@@ -67,7 +67,6 @@ export const openPermissions = s.definePermissions(app, ({ policy }) => {
     "questionStates",
     "questionSubmissions",
     "questionResults",
-    "joinCodes",
   ] as const) {
     policy[table].allowRead.always()
     policy[table].allowInsert.always()

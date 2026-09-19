@@ -1,15 +1,21 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { PresenterAuthGuard } from "@/features/live/presenter-auth"
 
-const signInWithEmail = vi.fn(async () => {})
-const signUpWithEmail = vi.fn(async () => {})
-const signInOnThisDevice = vi.fn(async () => {})
 const replace = vi.fn()
+let mockPathname = "/presenter/decks"
+let mockSignedIn = false
+let mockClerkUser: {
+  publicMetadata?: Record<string, unknown>
+  unsafeMetadata?: Record<string, unknown>
+  primaryEmailAddress?: { emailAddress: string } | null
+} | null = null
+let mockJazzUser: { uid: string } | null = null
+let mockJazzLoading = false
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/presenter/sign-in",
+  usePathname: () => mockPathname,
   useRouter: () => ({ replace }),
 }))
 
@@ -28,80 +34,88 @@ vi.mock("next/link", () => ({
   ),
 }))
 
+vi.mock("@clerk/nextjs", () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: mockSignedIn }),
+  useClerk: () => ({ signOut: async () => {} }),
+  useUser: () => ({ user: mockClerkUser, isLoaded: true }),
+}))
+
 vi.mock("@/features/live/auth-provider", () => ({
   useAuthUser: () => ({
-    user: null,
-    loading: false,
+    user: mockJazzUser,
+    loading: mockJazzLoading,
     configured: true,
-    signInWithEmail,
-    signUpWithEmail,
-    signInOnThisDevice,
+    authError: null,
+    clearAuthError: () => {},
     signInAnonymous: async () => null,
+    signInWithEmail: async () => {},
+    signUpWithEmail: async () => {},
+    signInOnThisDevice: async () => {},
     signOut: async () => {},
   }),
 }))
 
-function fillCredentials() {
-  fireEvent.change(screen.getByLabelText("Email"), {
-    target: { value: "joshuatrung@gmail.com" },
-  })
-  fireEvent.change(screen.getByLabelText("Password"), {
-    target: { value: "secret123" },
-  })
-}
-
-describe("PresenterAuthGuard email form", () => {
+describe("PresenterAuthGuard with Clerk", () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    replace.mockClear()
+    mockPathname = "/presenter/decks"
+    mockSignedIn = false
+    mockClerkUser = null
+    mockJazzUser = null
+    mockJazzLoading = false
   })
 
-  it("signs in on native form submit (click)", async () => {
+  it("redirects unsigned-in users to presenter sign-in", async () => {
     render(
       <PresenterAuthGuard>
         <div>child</div>
       </PresenterAuthGuard>,
     )
-    fillCredentials()
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }))
-
+    expect(screen.queryByText("child")).not.toBeInTheDocument()
     await waitFor(() => {
-      expect(signInWithEmail).toHaveBeenCalledWith("joshuatrung@gmail.com", "secret123")
+      expect(replace).toHaveBeenCalledWith("/presenter/sign-in")
     })
   })
 
-  it("signs in when Enter is pressed in the password field", async () => {
+  it("renders children for signed-in teachers", async () => {
+    mockSignedIn = true
+    mockClerkUser = { unsafeMetadata: { role: "teacher" } }
+    mockJazzUser = { uid: "jazz-1" }
+
     render(
       <PresenterAuthGuard>
         <div>child</div>
       </PresenterAuthGuard>,
     )
-    fillCredentials()
-    fireEvent.keyDown(screen.getByLabelText("Password"), {
-      key: "Enter",
-      code: "Enter",
-      charCode: 13,
-    })
-
     await waitFor(() => {
-      expect(signInWithEmail).toHaveBeenCalledWith("joshuatrung@gmail.com", "secret123")
+      expect(screen.getByText("child")).toBeInTheDocument()
     })
+    expect(replace).not.toHaveBeenCalledWith("/presenter/sign-in")
   })
 
-  it("signs in when Enter is pressed in the email field", async () => {
-    render(
+  it("keeps children mounted when Jazz briefly re-links after first ready", async () => {
+    mockSignedIn = true
+    mockClerkUser = { unsafeMetadata: { role: "teacher" } }
+    mockJazzUser = { uid: "jazz-1" }
+
+    const { rerender } = render(
       <PresenterAuthGuard>
         <div>child</div>
       </PresenterAuthGuard>,
     )
-    fillCredentials()
-    fireEvent.keyDown(screen.getByLabelText("Email"), {
-      key: "Enter",
-      code: "Enter",
-      charCode: 13,
+    await waitFor(() => {
+      expect(screen.getByText("child")).toBeInTheDocument()
     })
 
-    await waitFor(() => {
-      expect(signInWithEmail).toHaveBeenCalledWith("joshuatrung@gmail.com", "secret123")
-    })
+    mockJazzLoading = true
+    mockJazzUser = null
+    rerender(
+      <PresenterAuthGuard>
+        <div>child</div>
+      </PresenterAuthGuard>,
+    )
+
+    expect(screen.getByText("child")).toBeInTheDocument()
+    expect(screen.queryByLabelText("Loading")).not.toBeInTheDocument()
   })
 })

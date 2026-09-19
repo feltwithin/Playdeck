@@ -26,7 +26,7 @@ type Props = {
 }
 
 export function DecksPageClient({ searchQuery }: Props) {
-  const { user } = useAuthUser()
+  const { user, authError, clearAuthError } = useAuthUser()
   const decksState = useDecks(user?.uid)
 
   const decks = useMemo(() => {
@@ -101,6 +101,22 @@ export function DecksPageClient({ searchQuery }: Props) {
           <PresenterAccountMenu displayName={displayName} />
         </div>
       </div>
+
+      {authError ? (
+        <Alert variant="error" className="mb-4">
+          <AlertTitle>Clerk link pending</AlertTitle>
+          <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <span>{authError.message}</span>
+            <button
+              type="button"
+              className="shrink-0 text-sm font-medium underline underline-offset-2"
+              onClick={clearAuthError}
+            >
+              Dismiss
+            </button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {decksState.error ? (
         <Alert variant="error">

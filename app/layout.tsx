@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs"
+import { shadcn } from "@clerk/ui/themes"
 import "./globals.css"
 import "katex/dist/katex.min.css"
 import { fontDisplay, fontMono, fontSans } from "@/design-system/fonts/next"
@@ -16,10 +18,12 @@ export default function RootLayout({
       style={{ colorScheme: "light" }}
     >
       <body className={fontSans.className}>
-        <ThemeProvider>
-          {children}
-          <Toaster position="top-center" richColors closeButton />
-        </ThemeProvider>
+        <ClerkProvider appearance={{ theme: shadcn }}>
+          <ThemeProvider>
+            {children}
+            <Toaster position="top-center" richColors closeButton />
+          </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   )

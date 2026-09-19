@@ -91,7 +91,7 @@ export function PresenterAccountMenu({ displayName, email }: Props) {
                 </p>
               ) : (
                 <p className="mt-0.5 truncate text-[11px] leading-tight text-muted-foreground">
-                  This device account
+                  PlayDeck account
                 </p>
               )}
             </div>

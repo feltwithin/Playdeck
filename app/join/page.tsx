@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 import Link from "next/link"
 
 import {
@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  cn,
 } from "@/design-system"
 
 import {
@@ -20,15 +21,8 @@ import {
 } from "@/features/decks/slide-markdown-document"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getJazzDb } from "@/features/live/jazz-provider"
-import { resolveJoinCode } from "@/features/live/join-codes"
-import {
-  clearJoinViewerSessionStorage,
-  isJoinSessionExpired,
-  readJoinSessionStartedAt,
-  readStoredJoinDisplayName,
-  readStoredJoinSessionId,
-  saveJoinViewerSessionResume,
-} from "@/features/live/join-session-storage"
+import { resolveJoinCode } from "@/features/live/live-session-mutations"
+import { clearJoinViewerSessionStorage } from "@/features/live/join-session-storage"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import {
   useJoinSessionPlayers,
@@ -94,8 +88,8 @@ function JoinLiveSessionView({
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
         <p className="text-sm text-muted-foreground">
-          This session could not be found. It may have ended or the code may
-          be wrong.
+          This session could not be found. It may have ended or the code may be
+          wrong.
         </p>
         <Button type="button" variant="outline" onClick={onReturnToCodeEntry}>
           Try another code
@@ -118,7 +112,9 @@ function JoinLiveSessionView({
   if (slides.length < 1) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-        <p className="text-sm text-muted-foreground">This session has no slides.</p>
+        <p className="text-sm text-muted-foreground">
+          This session has no slides.
+        </p>
         <Link href="/join" className={buttonVariants({ variant: "outline" })}>
           Back
         </Link>
@@ -212,57 +208,25 @@ export default function JoinPage() {
 
   const [step, setStep] = useState<1 | 2>(1)
   const [code, setCode] = useState("")
-  const [resolvedSessionId, setResolvedSessionId] = useState<string | null>(null)
+  const [resolvedSessionId, setResolvedSessionId] = useState<string | null>(
+    null
+  )
   const [displayName, setDisplayName] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
-  const [storageReady, setStorageReady] = useState(false)
 
   // Pre-join step only needs players for the username-taken check.
   // The full bundle mounts in JoinLiveSessionView after join,
   // so we subscribe to players-only here to avoid double listeners.
-  const players = useJoinSessionPlayers(step === 2 && !sessionId ? resolvedSessionId : null)
+  const players = useJoinSessionPlayers(
+    step === 2 && !sessionId ? resolvedSessionId : null
+  )
 
   const uid = user?.uid ?? ""
   const accountReady = !!user
 
-  const applyStorageBootstrap = useCallback(() => {
-    try {
-      const sid = readStoredJoinSessionId()
-      const started = readJoinSessionStartedAt()
-
-      if (sid && started != null && !isJoinSessionExpired(started)) {
-        const storedName = readStoredJoinDisplayName()
-        if (storedName) setDisplayName(storedName)
-        setSessionId(sid)
-        return
-      }
-
-      if (sid != null || started != null) {
-        clearJoinViewerSessionStorage()
-      }
-    } catch {
-      // Blocked storage (private mode) — fall through to code entry.
-      try {
-        clearJoinViewerSessionStorage()
-      } catch {
-        // Best-effort.
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    // Deferred to a microtask: this is mount-once external store
-    // (localStorage) synchronization, not render-derived state.
-    queueMicrotask(() => {
-      try {
-        applyStorageBootstrap()
-      } finally {
-        setStorageReady(true)
-      }
-    })
-  }, [applyStorageBootstrap])
+  const clerkSuggestedName = (user?.displayName?.trim() || "").slice(0, 20)
 
   async function handleSessionCodeSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -325,7 +289,9 @@ export default function JoinPage() {
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    const trimmedName = displayName.trim()
+    // Default to the verified Clerk profile name so signed-in students
+    // don't have to retype it (still editable via the input).
+    const trimmedName = (displayName.trim() || clerkSuggestedName).slice(0, 20)
 
     if (!trimmedName) {
       setError("Enter your name.")
@@ -338,7 +304,9 @@ export default function JoinPage() {
     }
 
     if (!/^[a-zA-Z0-9_\-\s]+$/.test(trimmedName)) {
-      setError("Username can only contain letters, numbers, spaces, underscores, and dashes.")
+      setError(
+        "Username can only contain letters, numbers, spaces, underscores, and dashes."
+      )
       return
     }
 
@@ -365,7 +333,7 @@ export default function JoinPage() {
     const isTaken = players.data.some(
       (p) =>
         p.uid !== user.uid &&
-        p.name.trim().toLowerCase() === trimmedName.toLowerCase(),
+        p.name.trim().toLowerCase() === trimmedName.toLowerCase()
     )
 
     if (isTaken) {
@@ -375,23 +343,11 @@ export default function JoinPage() {
 
     setBusy(true)
     try {
-      try {
-        saveJoinViewerSessionResume(resolvedSessionId, trimmedName)
-      } catch {
-        // Blocked storage — session still joins for this tab.
-      }
+      setDisplayName(trimmedName)
       setSessionId(resolvedSessionId)
     } finally {
       setBusy(false)
     }
-  }
-
-  if (!storageReady) {
-    return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading…
-      </div>
-    )
   }
 
   if (sessionId) {
@@ -411,65 +367,28 @@ export default function JoinPage() {
     )
   }
 
-  return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Join a session</CardTitle>
-          {step === 1 ? (
-            <CardDescription>Enter the code and jump in!</CardDescription>
-          ) : (
-            <CardDescription>Enter how you want to appear to others.</CardDescription>
-          )}
-        </CardHeader>
-        <CardContent>
-          {step === 1 ? (
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={handleSessionCodeSubmit}
-            >
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="join-session-code" className="text-sm font-medium">
-                  Session code
-                </label>
-                <Input
-                  id="join-session-code"
-                  placeholder="Session code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  disabled={busy}
-                  aria-invalid={error ? true : undefined}
-                />
-              </div>
-              {error ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <div className="flex gap-2">
-                <Button type="submit" size="lg" className="flex-1" disabled={busy}>
-                  {busy ? "Checking…" : "Continue"}
-                </Button>
-                <Link
-                  href="/"
-                  className={buttonVariants({ variant: "outline", size: "lg" })}
-                >
-                  ← Back
-                </Link>
-              </div>
-            </form>
-          ) : (
+  if (step === 2) {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center p-6">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>Join a session</CardTitle>
+            <CardDescription>
+              Enter how you want to appear to others.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
             <form className="flex flex-col gap-3" onSubmit={handleJoin}>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="join-display-name" className="text-sm font-medium">
+                <label
+                  htmlFor="join-display-name"
+                  className="text-sm font-medium"
+                >
                   Username
                 </label>
                 <Input
                   id="join-display-name"
-                  placeholder="Username"
+                  placeholder="e.g. Alex"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   autoComplete="name"
@@ -482,12 +401,12 @@ export default function JoinPage() {
                   {error}
                 </p>
               ) : null}
-              {step === 2 && players.error && !error ? (
+              {players.error && !error ? (
                 <p className="text-sm text-destructive" role="alert">
                   Lost connection to session: {players.error.message}
                 </p>
               ) : null}
-              {step === 2 && players.error ? (
+              {players.error ? (
                 <Button
                   type="button"
                   variant="outline"
@@ -520,9 +439,90 @@ export default function JoinPage() {
                 </Button>
               </div>
             </form>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-svh flex-col items-center justify-center gap-10 px-6 py-16">
+      <div className="flex w-full max-w-xl flex-col gap-px overflow-hidden rounded-sm border border-border bg-border sm:flex-row sm:gap-0">
+        <Card className="w-full rounded-none border-0 sm:w-1/2">
+          <CardHeader className="gap-1.5">
+            <CardTitle className="font-sans text-[0.9375rem] font-semibold">
+              Enter a code
+            </CardTitle>
+            <CardDescription className="text-[0.8125rem] leading-snug">
+              Join a live session with the code from your teacher.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={handleSessionCodeSubmit}
+            >
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="join-session-code" className="sr-only">
+                  Session code
+                </label>
+                <Input
+                  id="join-session-code"
+                  placeholder="000000"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoComplete="one-time-code"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  disabled={busy}
+                  aria-invalid={error ? true : undefined}
+                />
+              </div>
+              {error ? (
+                <p className="text-sm text-destructive" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <div className="flex gap-2">
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="flex-1"
+                  disabled={busy}
+                >
+                  {busy ? "Checking…" : "Continue"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="hidden w-px shrink-0 bg-border sm:block" aria-hidden />
+
+        <Card className="w-full rounded-none border-0 sm:w-1/2">
+          <CardHeader className="gap-1.5">
+            <CardTitle className="font-sans text-[0.9375rem] font-semibold">
+              PlayDeck TakeAway
+            </CardTitle>
+            <CardDescription className="text-[0.8125rem] leading-snug">
+              Review and practice after class. Coming soon.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className={cn("w-full border-border bg-background")}
+              disabled
+            >
+              Coming soon
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

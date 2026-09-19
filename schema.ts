@@ -23,6 +23,8 @@ const schema = {
 
   liveSessions: s.table({
     presenterId: s.uuid(),
+    /** Deck this session was started from (snapshot; not a FK — survives deck edits). */
+    deckId: s.uuid(),
     deckTitle: s.string(),
     markdown: s.string(),
     activeSlideIndex: s.int(),
@@ -31,6 +33,7 @@ const schema = {
     closedPollKeys: s.array(s.string()),
     /** Internal compare-and-set guard: at most one open question per session. */
     openQuestionKey: s.string().optional(),
+    /** Short human join code. Source of truth; capability for /join. */
     joinCode: s.string().optional(),
     createdAt: s.string(),
     updatedAt: s.string(),
@@ -77,14 +80,6 @@ const schema = {
     correctOptionIndex: s.int().optional(),
   }),
 
-  /** Public lookup: short human code -> session. The code IS the capability. */
-  joinCodes: s.table({
-    code: s.string(),
-    sessionId: s.ref("liveSessions"),
-    presenterId: s.uuid(),
-    /** Expiry as ms epoch. Swept lazily on resolve + by session teardown. */
-    expiresAt: s.float(),
-  }),
 }
 
 type AppSchema = s.Schema<typeof schema>
@@ -97,6 +92,5 @@ export type PollVoteRow = s.RowOf<typeof app.pollVotes>
 export type QuestionStateRow = s.RowOf<typeof app.questionStates>
 export type QuestionSubmissionRow = s.RowOf<typeof app.questionSubmissions>
 export type QuestionResultRow = s.RowOf<typeof app.questionResults>
-export type JoinCodeRow = s.RowOf<typeof app.joinCodes>
 
 export type PlayDeckApp = typeof app

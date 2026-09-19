@@ -15,6 +15,7 @@ import {
 } from "@/features/live/live-session-mutations"
 import {
   liveSessionById,
+  liveSessionByPresenterDeck,
   playersBySession,
   pollVotesBySession,
   resultsBySession,
@@ -27,6 +28,22 @@ export function useLiveSession(sessionId: string | null | undefined) {
   const q = useMemo(
     () => (db && sessionId ? liveSessionById(sessionId) : null),
     [db, sessionId],
+  )
+  return useLiveDoc(q, (row) => mapLiveSessionDoc(row.id, row))
+}
+
+/** Subscribe to the presenter's live session for a deck (durable attach). */
+export function useLiveSessionForDeck(
+  presenterId: string | null | undefined,
+  deckId: string | null | undefined,
+) {
+  const db = useJazzDb()
+  const q = useMemo(
+    () =>
+      db && presenterId && deckId
+        ? liveSessionByPresenterDeck(presenterId, deckId)
+        : null,
+    [db, presenterId, deckId],
   )
   return useLiveDoc(q, (row) => mapLiveSessionDoc(row.id, row))
 }

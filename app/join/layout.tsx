@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useAuth as useClerkAuth } from "@clerk/nextjs"
 import { Loader2 } from "lucide-react"
 
 import { JazzAuthProvider, useAuthUser } from "@/features/live/auth-provider"
@@ -8,7 +10,20 @@ import { JazzAppProvider } from "@/features/live/jazz-provider"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 import { Button } from "@/design-system"
 
+function AuthLoading() {
+  return (
+    <div
+      className="flex min-h-svh items-center justify-center bg-background"
+      role="status"
+    >
+      <Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Loading" />
+    </div>
+  )
+}
+
 function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  const { isLoaded: clerkLoaded, isSignedIn } = useClerkAuth()
   const { user, loading, configured, authError, clearAuthError, signInAnonymous } =
     useAuthUser()
   const [localError, setLocalError] = useState<string | null>(null)
@@ -20,6 +35,7 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
   const autoAttempted = useRef(false)
 
   useEffect(() => {
+    if (!clerkLoaded || !isSignedIn) return
     if (loading || user) return
     if (!configured) return
     if (attemptInFlight.current || autoAttempted.current) return
@@ -41,7 +57,13 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
       cancelled = true
     }
     // retryNonce intentionally re-triggers a single manual retry.
-  }, [loading, user, configured, signInAnonymous, retryNonce])
+  }, [clerkLoaded, isSignedIn, loading, user, configured, signInAnonymous, retryNonce])
+
+  useEffect(() => {
+    if (!clerkLoaded) return
+    if (isSignedIn) return
+    router.replace("/student/sign-in")
+  }, [clerkLoaded, isSignedIn, router])
 
   const handleRetry = () => {
     clearAuthError()
@@ -51,16 +73,9 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
     setRetryNonce((n) => n + 1)
   }
 
-  if (loading) {
-    return (
-      <div
-        className="flex min-h-svh items-center justify-center bg-background"
-        role="status"
-      >
-        <Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Loading" />
-      </div>
-    )
-  }
+  if (!clerkLoaded || loading) return <AuthLoading />
+
+  if (!isSignedIn) return <AuthLoading />
 
   if (!configured) {
     return (
@@ -86,14 +101,7 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
         </div>
       )
     }
-    return (
-      <div
-        className="flex min-h-svh items-center justify-center bg-background"
-        role="status"
-      >
-        <Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Loading" />
-      </div>
-    )
+    return <AuthLoading />
   }
 
   return <>{children}</>

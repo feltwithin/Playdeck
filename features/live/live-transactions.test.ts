@@ -3,7 +3,7 @@ import type { Db } from "jazz-tools"
 
 import { app } from "@/schema"
 import {
-  startLiveSession,
+  goLive,
   startQuestion,
   stopQuestion,
   submitQuestionAnswer,
@@ -52,7 +52,15 @@ const PRESENTER = U("presenter")
 type Row = Record<string, unknown>
 
 async function seedSession(overrides: Row = {}): Promise<void> {
-  const created = await startLiveSession(db, PRESENTER, "Test", "# Hi", 1, 0)
+  const created = await goLive(
+    db,
+    PRESENTER,
+    crypto.randomUUID(),
+    "Test",
+    "# Hi",
+    1,
+    0,
+  )
   if (!created.ok) throw new Error("seedSession failed")
   SID = created.sessionId
   if (Object.keys(overrides).length > 0) {

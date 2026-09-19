@@ -8,6 +8,8 @@ import { app } from "@/schema"
 import { nowIso } from "@/features/live/deck-mutations"
 import {
   liveSessionById,
+  liveSessionByJoinCode,
+  liveSessionByPresenterDeck,
   playerBySessionUid,
   playersBySession,
   pollVoteByVoter,
@@ -16,6 +18,11 @@ import {
   submissionByVoter,
   submissionsBySession,
 } from "@/features/live/refs"
+import {
+  generateJoinCode,
+  JOIN_CODE_TTL_SECONDS,
+  normalizeJoinCode,
+} from "@/features/live/join-codes"
 import {
   computeExtendedDeadline,
   hasAnotherOpenQuestion,
@@ -60,6 +67,7 @@ export function mapLiveSessionDoc(
 ): LiveSessionDoc {
   return {
     id,
+    deckId: typeof data.deckId === "string" ? data.deckId : "",
     deckTitle: typeof data.deckTitle === "string" ? data.deckTitle : "",
     markdown: typeof data.markdown === "string" ? data.markdown : "",
     activeSlideIndex:
@@ -75,7 +83,11 @@ export function mapLiveSessionDoc(
     closedPollKeys: Array.isArray(data.closedPollKeys)
       ? (data.closedPollKeys as unknown[]).filter((x): x is string => typeof x === "string")
       : [],
-    joinCode: typeof data.joinCode === "string" ? data.joinCode : null,
+    // Edge rejects null on s.string().optional(); we store "" as unset.
+    joinCode:
+      typeof data.joinCode === "string" && data.joinCode.length > 0
+        ? data.joinCode
+        : null,
     createdAt: typeof data.createdAt === "string" ? data.createdAt : nowIso(),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : nowIso(),
   }
@@ -195,14 +207,18 @@ async function runExclusive<T>(
   try {
     let last: unknown = null
     for (let i = 0; i < attempts; i++) {
-      const res = await db.exclusiveTransaction(fn)
       try {
+        const res = await db.exclusiveTransaction(fn)
+        // Production: wait settles durability. Test gated Db may already
+        // have awaited wait() inside exclusiveTransaction — then this is a
+        // no-op resolve. Conflict rejections can surface from either call.
         return await res.wait()
       } catch (e) {
         last = e
-        if (e instanceof PersistedWriteRejectedError && i + 1 < attempts) {
-          // Let the rejected transaction settle (rollback + snapshot
-          // advance) before the fresh retry reads.
+        if (
+          i + 1 < attempts &&
+          (e instanceof PersistedWriteRejectedError || isTransportError(e))
+        ) {
           await new Promise((r) => setTimeout(r, 100 * (i + 1)))
           continue
         }
@@ -215,24 +231,102 @@ async function runExclusive<T>(
   }
 }
 
+const TRANSPORT_FALLBACK =
+  "Lost connection to the live server. Try Go Live again."
+
+/**
+ * Jazz sync drops surface as raw DOM Events (or `new Error(event)` whose
+ * message is literally "[object Event]"). Those are retryable transport
+ * blips, not application errors.
+ */
+export function isTransportError(e: unknown): boolean {
+  if (typeof Event !== "undefined" && e instanceof Event) return true
+  if (e !== null && typeof e === "object") {
+    let raw: unknown
+    try {
+      raw = (e as { message?: unknown }).message
+    } catch {
+      return false
+    }
+    if (typeof raw === "string" && /^\[object (?:Error)?Event\]$/.test(raw.trim())) {
+      return true
+    }
+  }
+  return false
+}
+
+function logMutationError(fallback: string, e: unknown): void {
+  try {
+    if (typeof Event !== "undefined" && e instanceof Event) {
+      const msg =
+        "message" in e && typeof (e as { message?: unknown }).message === "string"
+          ? (e as { message: string }).message
+          : undefined
+      console.error(
+        "[live-mutation]",
+        fallback,
+        msg ? { type: e.type, message: msg } : { type: e.type },
+      )
+      return
+    }
+    console.error("[live-mutation]", fallback, e)
+  } catch {
+    // Logging must never throw.
+  }
+}
+
 function txError(e: unknown, fallback: string): { ok: false; error: string } {
   if (e instanceof PersistedWriteRejectedError) {
     // Authority rejections include permission denials — never surface raw
     // ACL noise to the audience; callers pass a contextual fallback.
     return { ok: false, error: fallback }
   }
-  if (e instanceof Error && e.message) {
-    const code = (e as { code?: unknown }).code
+  if (isTransportError(e)) {
+    logMutationError(fallback, e)
+    return { ok: false, error: TRANSPORT_FALLBACK }
+  }
+  const message = toErrorMessage(e)
+  if (message) {
     if (
-      code === "permission-denied" ||
-      /missing or insufficient permissions/i.test(e.message) ||
-      /permission-denied/i.test(e.message)
+      /missing or insufficient permissions/i.test(message) ||
+      /permission-denied/i.test(message)
     ) {
       return { ok: false, error: fallback }
     }
-    return { ok: false, error: e.message }
+    return { ok: false, error: message }
   }
+  // Nothing displayable (blank, non-error): keep the raw value in the
+  // console for diagnosis and show the contextual fallback in the UI.
+  logMutationError(fallback, e)
   return { ok: false, error: fallback }
+}
+
+/**
+ * Coerce any rejection value into displayable text, or null when there is
+ * nothing useful to show. Transport layers surface failures as DOM Events
+ * (or `new Error(event)`, whose message is literally "[object Event]") —
+ * those must never reach a toast description.
+ */
+export function toErrorMessage(e: unknown): string | null {
+  if (e instanceof PersistedWriteRejectedError) return null
+  if (isTransportError(e)) return null
+  if (typeof e === "string") {
+    const t = e.trim()
+    return t.length > 0 ? t : null
+  }
+  if (e !== null && (typeof e === "object" || typeof e === "function")) {
+    let raw: unknown
+    try {
+      raw = (e as { message?: unknown }).message
+    } catch {
+      return null
+    }
+    if (typeof raw === "string") {
+      const t = raw.trim()
+      if (t.length > 0 && !/^\[object [^\]]+\]$/.test(t)) return t
+    }
+  }
+  return null
 }
 
 // Single-row compare-and-set guard for "exactly one open question".
@@ -247,35 +341,136 @@ function readOpenQuestionKey(data: Record<string, unknown> | undefined): string 
 // Session lifecycle
 // ---------------------------------------------------------------------------
 
-export async function startLiveSession(
+/**
+ * Start or resume a live session for this presenter+deck.
+ * Resume (existing live row + code) is a plain write — no exclusive wait —
+ * so a Cloud socket drop cannot reject an already-local session. Exclusive
+ * is only used to mint a new row/code. If wait() still dies after a local
+ * insert, recover by re-reading the live row.
+ */
+export async function goLive(
   db: Db,
   presenterUid: string,
+  deckId: string,
   deckTitle: string,
   markdown: string,
   slideCount: number,
   activeSlideIndex: number,
-): Promise<{ ok: true; sessionId: string } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; sessionId: string; code: string } | { ok: false; error: string }
+> {
+  if (!deckId.trim()) return { ok: false, error: "deckId is required" }
   if (slideCount < 1 || !markdown.trim()) {
     return { ok: false, error: "No slides to broadcast." }
   }
   const idx = Math.min(Math.max(0, activeSlideIndex), slideCount - 1)
-  const now = nowIso()
   try {
-    const { value } = db.insert(app.liveSessions, {
-      presenterId: presenterUid,
-      deckTitle,
-      markdown,
-      activeSlideIndex: idx,
-      status: "live",
-      isLobbyVisible: true,
-      closedPollKeys: [],
-      joinCode: null,
-      createdAt: now,
-      updatedAt: now,
+    // Jazz alpha: exclusiveTransaction requires the client to exist first.
+    const existing = await db.one(
+      liveSessionByPresenterDeck(presenterUid, deckId),
+    )
+    const now = nowIso()
+    if (existing) {
+      const code =
+        typeof existing.joinCode === "string" && existing.joinCode.length > 0
+          ? existing.joinCode
+          : null
+      if (code) {
+        // Already live with a code: plain update, no exclusive wait.
+        db.update(app.liveSessions, existing.id, {
+          deckTitle,
+          markdown,
+          activeSlideIndex: idx,
+          updatedAt: now,
+        })
+        return { ok: true, sessionId: existing.id, code }
+      }
+    }
+
+    return await runExclusive(db, async (tx) => {
+      const row = await tx.one(
+        liveSessionByPresenterDeck(presenterUid, deckId),
+      )
+      const stamp = nowIso()
+      if (row) {
+        const code =
+          typeof row.joinCode === "string" && row.joinCode.length > 0
+            ? row.joinCode
+            : null
+        if (code) {
+          // Race: another path committed between the outer read and here.
+          tx.update(app.liveSessions, row.id, {
+            deckTitle,
+            markdown,
+            activeSlideIndex: idx,
+            updatedAt: stamp,
+          })
+          return { ok: true as const, sessionId: row.id, code }
+        }
+        // Live row without a code (corrupt / mid-migration): mint one.
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const candidate = generateJoinCode()
+          const taken = await tx.one(liveSessionByJoinCode(candidate))
+          if (taken && taken.id !== row.id) continue
+          tx.update(app.liveSessions, row.id, {
+            deckTitle,
+            markdown,
+            activeSlideIndex: idx,
+            joinCode: candidate,
+            updatedAt: stamp,
+          })
+          return { ok: true as const, sessionId: row.id, code: candidate }
+        }
+        throw new Error("Could not allocate a code")
+      }
+
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const code = generateJoinCode()
+        const taken = await tx.one(liveSessionByJoinCode(code))
+        if (taken) continue
+        const inserted = tx.insert(app.liveSessions, {
+          presenterId: presenterUid,
+          deckId,
+          deckTitle,
+          markdown,
+          activeSlideIndex: idx,
+          status: "live" as const,
+          isLobbyVisible: true,
+          closedPollKeys: [] as string[],
+          joinCode: code,
+          openQuestionKey: "",
+          createdAt: stamp,
+          updatedAt: stamp,
+        })
+        return { ok: true as const, sessionId: inserted.id, code }
+      }
+      throw new Error("Could not allocate a code")
     })
-    return { ok: true, sessionId: value.id }
   } catch (e) {
-    return txError(e, "Could not start the live session.")
+    // wait() may fail after a local insert. Only recover if the authority
+    // has the row — a local-only hit would show students a code they cannot
+    // resolve on their empty replica.
+    try {
+      const recovered = await db.one(
+        liveSessionByPresenterDeck(presenterUid, deckId),
+        { tier: "edge" },
+      )
+      const code =
+        recovered &&
+        typeof recovered.joinCode === "string" &&
+        recovered.joinCode.length > 0
+          ? recovered.joinCode
+          : null
+      if (recovered && code) {
+        return { ok: true, sessionId: recovered.id, code }
+      }
+    } catch {
+      // Fall through to txError.
+    }
+    return txError(
+      e,
+      isTransportError(e) ? TRANSPORT_FALLBACK : "Could not start the live session.",
+    )
   }
 }
 
@@ -316,11 +511,13 @@ export async function replaceImportedLiveSlideSource(
   return true
 }
 
+/** End a live session and free its join code. Explicit End / Exit only. */
 export async function endLiveSession(db: Db, sessionId: string): Promise<void> {
   const row = await db.one(liveSessionById(sessionId))
   if (!row) return
   db.update(app.liveSessions, row.id, {
     status: "ended",
+    joinCode: "",
     updatedAt: nowIso(),
   })
 }
@@ -338,17 +535,74 @@ export async function setLobbyVisible(
   db.update(app.liveSessions, row.id, { isLobbyVisible: visible })
 }
 
-export async function setSessionJoinCode(
+/**
+ * Rotate the join code on a live session. Taken = another live row holds it.
+ */
+export async function changeSessionJoinCode(
   db: Db,
   sessionId: string,
-  code: string | null,
-): Promise<void> {
-  const row = await db.one(liveSessionById(sessionId))
-  if (!row) return
-  db.update(app.liveSessions, row.id, {
-    joinCode: code,
-    updatedAt: nowIso(),
-  })
+  actorUid: string,
+  newCode: string,
+): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  const newN = normalizeJoinCode(newCode)
+  if (!newN) {
+    return {
+      ok: false,
+      error: "Invalid code format (must be 6 digits)",
+    }
+  }
+  try {
+    return await runExclusive(db, async (tx) => {
+      const row = await tx.one(liveSessionById(sessionId))
+      if (!row) throw new Error("Session not found.")
+      if (row.presenterId !== actorUid) {
+        throw new Error("Only the presenter can do that.")
+      }
+      if (row.status !== "live") throw new Error("Session is not live.")
+      const current =
+        typeof row.joinCode === "string" && row.joinCode.length > 0
+          ? row.joinCode
+          : null
+      if (current === newN) return { ok: true as const, code: newN }
+      const taken = await tx.one(liveSessionByJoinCode(newN))
+      if (taken && taken.id !== sessionId) {
+        throw new Error("taken")
+      }
+      tx.update(app.liveSessions, row.id, {
+        joinCode: newN,
+        updatedAt: nowIso(),
+      })
+      return { ok: true as const, code: newN }
+    })
+  } catch (e) {
+    if (e instanceof Error && e.message === "taken") {
+      return { ok: false, error: "Code is already in use" }
+    }
+    return txError(e, "Could not change code")
+  }
+}
+
+/** Resolve a join code to a live (non-expired) session. */
+export async function resolveJoinCode(
+  db: Db,
+  code: string,
+): Promise<{ ok: true; sessionId: string } | { ok: false; error: string }> {
+  const normalized = normalizeJoinCode(code)
+  if (!normalized) return { ok: false, error: "Invalid code" }
+  // Edge: student replica is empty until the server pushes the presenter's row.
+  const row = await db.one(liveSessionByJoinCode(normalized), { tier: "edge" })
+  if (!row || typeof row.id !== "string") {
+    return { ok: false, error: "Not found" }
+  }
+  const updatedAt =
+    typeof row.updatedAt === "string" ? Date.parse(row.updatedAt) : NaN
+  if (
+    Number.isFinite(updatedAt) &&
+    Date.now() - updatedAt > JOIN_CODE_TTL_SECONDS * 1000
+  ) {
+    return { ok: false, error: "Not found" }
+  }
+  return { ok: true, sessionId: row.id }
 }
 
 // ---------------------------------------------------------------------------
@@ -781,7 +1035,7 @@ export async function stopQuestion(
           awardsSettled: true,
         })
         if (readOpenQuestionKey(asRecord(sessionRow)) === questionKey) {
-          tx.update(app.liveSessions, sessionRow.id, { openQuestionKey: null })
+          tx.update(app.liveSessions, sessionRow.id, { openQuestionKey: "" })
         }
         return { needsAwards: effective != null, effective, touched: true }
       },
@@ -864,7 +1118,7 @@ export async function expireQuestion(
         tx.update(app.questionStates, stateRow.id, { status: "revealed", awardsSettled: true })
         if (sessionRow) {
           if (readOpenQuestionKey(asRecord(sessionRow)) === questionKey) {
-            tx.update(app.liveSessions, sessionRow.id, { openQuestionKey: null })
+            tx.update(app.liveSessions, sessionRow.id, { openQuestionKey: "" })
           }
         }
         return { didExpire: true, needsAwards: correct != null, effective: correct }

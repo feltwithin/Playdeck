@@ -3,7 +3,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const signInAnonymous = vi.fn()
 const clearAuthError = vi.fn()
+const replace = vi.fn()
 let authError: Error | null = new Error("offline")
+let mockSignedIn = true
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace }),
+}))
+
+vi.mock("@clerk/nextjs", () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: mockSignedIn }),
+  SignInButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
 
 vi.mock("@/features/live/jazz-provider", () => ({
   JazzAppProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -26,9 +37,10 @@ vi.mock("@/features/live/auth-provider", () => ({
 
 import JoinLayout from "./layout"
 
-describe("JoinAuthBootstrap retry", () => {
+describe("JoinAuthBootstrap", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockSignedIn = true
     authError = new Error("offline")
     // Hang so attemptInFlight stays true while the user can still click retry
     // (retry is visible because authError is already set).
@@ -50,6 +62,22 @@ describe("JoinAuthBootstrap retry", () => {
 
     await waitFor(() => {
       expect(signInAnonymous).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  it("redirects unsigned-in users to student sign-in", async () => {
+    mockSignedIn = false
+
+    render(
+      <JoinLayout>
+        <div>joined</div>
+      </JoinLayout>,
+    )
+
+    expect(screen.queryByText("Sign in to join")).not.toBeInTheDocument()
+    expect(screen.queryByText("joined")).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith("/student/sign-in")
     })
   })
 })

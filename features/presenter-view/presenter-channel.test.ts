@@ -96,16 +96,6 @@ describe("createPresenterChannel", () => {
     expect(received).toEqual([{ type: "slide", index: 2 }]);
   });
 
-  it("delivers posted live-session message to subscriber", () => {
-    const channel = makeChannel();
-    const received: PresenterMsg[] = [];
-    channel.subscribe((msg) => received.push(msg));
-    channel.post({ type: "live-session", sessionId: "sess-1", joinCode: "ABCD" });
-    expect(received).toEqual([
-      { type: "live-session", sessionId: "sess-1", joinCode: "ABCD" },
-    ]);
-  });
-
   it("delivers posted close message with source/reason to subscriber", () => {
     const channel = makeChannel();
     const received: PresenterMsg[] = [];
@@ -218,8 +208,7 @@ describe("createPresenterChannel", () => {
       { type: "slide", index: 1.5 },
       { type: "slide", index: Number.POSITIVE_INFINITY },
       { type: "slide" },
-      { type: "live-session", sessionId: "", joinCode: null },
-      { type: "live-session", joinCode: null },
+      { type: "live-session", sessionId: "sess-1", joinCode: "ABCD" },
       { type: "nope" },
       null,
       42,
@@ -251,7 +240,7 @@ describe("createPresenterChannel", () => {
     try {
       raw.postMessage({ type: "slide", index: Number.NaN });
       raw.postMessage({ type: "slide", index: -1 });
-      raw.postMessage({ type: "live-session", sessionId: "", joinCode: null });
+      raw.postMessage({ type: "live-session", sessionId: "sess-1", joinCode: "X" });
       raw.postMessage({ garbage: true });
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(received).toEqual([]);

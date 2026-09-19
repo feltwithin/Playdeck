@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import { useUser as useClerkUser } from "@clerk/nextjs"
+import { getRoleFromClerkUser } from "@/features/auth/roles"
 import {
   buttonVariants,
   Card,
@@ -12,6 +14,14 @@ import {
 } from "@/design-system"
 
 export default function Page() {
+  const { user: clerkUser } = useClerkUser()
+  const role = getRoleFromClerkUser(clerkUser)
+  // Smart redirect: signed-in teachers go straight to decks;
+  // signed-in students go straight to join (else student sign-in).
+  const teacherHref =
+    role === "teacher" ? "/presenter/decks" : "/presenter/sign-in"
+  const studentHref = role === "student" ? "/join" : "/student/sign-in"
+
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-10 px-6 py-16">
       <header className="flex max-w-lg flex-col items-center gap-3 text-center">
@@ -31,7 +41,7 @@ export default function Page() {
         <Card className="w-full rounded-none border-0 sm:w-1/2">
           <CardHeader className="gap-1.5">
             <CardTitle className="font-sans text-[0.9375rem] font-semibold">
-              Host a session
+              As a teacher
             </CardTitle>
             <CardDescription className="text-[0.8125rem] leading-snug">
               Present and engage in real time.
@@ -39,7 +49,7 @@ export default function Page() {
           </CardHeader>
           <CardContent>
             <Link
-              href="/presenter/sign-up"
+              href={teacherHref}
               className={cn(buttonVariants({ size: "lg" }), "w-full")}
             >
               Get started
@@ -52,15 +62,15 @@ export default function Page() {
         <Card className="w-full rounded-none border-0 sm:w-1/2">
           <CardHeader className="gap-1.5">
             <CardTitle className="font-sans text-[0.9375rem] font-semibold">
-              Join a session
+              As a student
             </CardTitle>
             <CardDescription className="text-[0.8125rem] leading-snug">
-              Enter the code and jump in.
+              Join a session to learn and crush it.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Link
-              href="/join"
+              href={studentHref}
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "w-full border-border bg-background"

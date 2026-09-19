@@ -40,6 +40,23 @@ export function liveSessionById(id: string) {
   return app.liveSessions.where({ id }).limit(1)
 }
 
+/** At most one live session per presenter+deck (enforced by goLive). */
+export function liveSessionByPresenterDeck(
+  presenterId: string,
+  deckId: string,
+) {
+  return app.liveSessions
+    .where({ presenterId, deckId, status: "live" })
+    .limit(1)
+}
+
+/** Public lookup: short human code -> live session. */
+export function liveSessionByJoinCode(code: string) {
+  return app.liveSessions
+    .where({ joinCode: code.toUpperCase(), status: "live" })
+    .limit(1)
+}
+
 // ---------------------------------------------------------------------------
 // Players
 // ---------------------------------------------------------------------------
@@ -131,14 +148,3 @@ export function resultByKey(sessionId: string, questionKey: string) {
   return app.questionResults.where({ sessionId, questionKey }).limit(1)
 }
 
-// ---------------------------------------------------------------------------
-// Join codes (public lookup: the code IS the capability)
-// ---------------------------------------------------------------------------
-
-export function joinCodeByCode(code: string) {
-  return app.joinCodes.where({ code: code.toUpperCase() }).limit(1)
-}
-
-export function joinCodesBySession(sessionId: string) {
-  return app.joinCodes.where({ sessionId }).limit(LIVE_QUERY_LIMITS.small)
-}

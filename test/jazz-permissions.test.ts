@@ -7,6 +7,7 @@ import {
 
 import { app } from "@/schema"
 import permissions from "@/permissions"
+import { resolveJoinCode } from "@/features/live/live-session-mutations"
 
 // ---------------------------------------------------------------------------
 // Row-level permission tests against the real permissions bundle.
@@ -19,6 +20,7 @@ vi.setConfig({ testTimeout: 60000, hookTimeout: 120000 })
 const PRESENTER = "11111111-1111-4111-8111-111111111111"
 const GUEST = "22222222-2222-4222-8222-222222222222"
 const OTHER = "33333333-3333-4333-8333-333333333333"
+const DECK = "44444444-4444-4444-8444-444444444444"
 
 function sessionFor(accountId: string, userId: string) {
   return {
@@ -103,13 +105,14 @@ describe("session permissions (public read, presenter write)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -143,13 +146,14 @@ describe("player permissions (self-join, presenter moderation)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -182,13 +186,14 @@ describe("vote permissions (own votes, in-place re-vote)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -216,13 +221,14 @@ describe("submission permissions (owner + presenter only)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -250,13 +256,14 @@ describe("presenter-published tables (results, states)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -283,13 +290,14 @@ describe("presenter-published tables (results, states)", () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "",
         createdAt: "t",
         updatedAt: "t",
       }),
@@ -308,37 +316,62 @@ describe("presenter-published tables (results, states)", () => {
   })
 })
 
-describe("join-code permissions (public read, owning presenter manages)", () => {
-  test("codes are readable; only the owning presenter writes them", async () => {
+describe("session joinCode (public read, presenter write)", () => {
+  test("anyone can read a live session by join code; only presenter clears it", async () => {
     const session = await testApp.seed((db) =>
       db.insert(app.liveSessions, {
         presenterId: PRESENTER,
+        deckId: DECK,
         deckTitle: "Test",
         markdown: "# Hi",
         activeSlideIndex: 0,
         status: "live",
         isLobbyVisible: true,
         closedPollKeys: [],
-        joinCode: null,
+        joinCode: "482917",
         createdAt: "t",
         updatedAt: "t",
       }),
     )
-    const code = await testApp.seed((db) =>
-      db.insert(app.joinCodes, {
-        code: "ABC123",
-        sessionId: session.id,
+
+    await expect(
+      guestDb.all(app.liveSessions.where({ joinCode: "482917", status: "live" })),
+    ).resolves.toHaveLength(1)
+    await guestDb.expectDenied((db) =>
+      db.update(app.liveSessions, session.id, { joinCode: "" }),
+    )
+    await expect(
+      presenterDb
+        .update(app.liveSessions, session.id, {
+          status: "ended",
+          joinCode: "",
+        })
+        .wait({ tier: "edge" }),
+    ).resolves.toBeUndefined()
+  })
+
+  test("guest resolveJoinCode finds a live session created by another client", async () => {
+    // PolicyTestApp rejects exclusiveTransaction inserts (goLive's mint path);
+    // seed + wait mirrors an authority-accepted goLive write. The bug was the
+    // guest's empty replica: resolveJoinCode must hit the edge, not local.
+    const code = "739104"
+    const session = await testApp.seed((db) =>
+      db.insert(app.liveSessions, {
         presenterId: PRESENTER,
-        expiresAt: Date.now() + 3600_000,
+        deckId: crypto.randomUUID(),
+        deckTitle: "Two-client",
+        markdown: "# Hi\n\n---\n\n# Two",
+        activeSlideIndex: 0,
+        status: "live",
+        isLobbyVisible: true,
+        closedPollKeys: [],
+        joinCode: code,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
       }),
     )
 
-    await expect(
-      guestDb.all(app.joinCodes.where({ code: "ABC123" })),
-    ).resolves.toHaveLength(1)
-    await guestDb.expectDenied((db) => db.delete(app.joinCodes, code.id))
-    await expect(
-      presenterDb.delete(app.joinCodes, code.id).wait({ tier: "edge" }),
-    ).resolves.toBeUndefined()
+    const resolved = await resolveJoinCode(guestDb, code)
+    expect(resolved).toEqual({ ok: true, sessionId: session.id })
   })
 })
