@@ -31,6 +31,7 @@ import {
   validatePollVote,
   validateQuestionDuration,
 } from "@/features/live/live-session-state"
+import { scoreKahootAnswer } from "@/features/live/kahoot-score"
 import type {
   LiveSessionDoc,
   PlayerDoc,
@@ -130,11 +131,16 @@ export function mapQuestionStateDoc(id: string, data: Record<string, unknown>): 
 }
 
 export function mapQuestionSubmissionDoc(id: string, data: Record<string, unknown>): QuestionSubmissionDoc {
+  const submittedAtMs = data.submittedAtMs
   return {
     id,
     uid: typeof data.uid === "string" ? data.uid : "",
     questionKey: typeof data.questionKey === "string" ? data.questionKey : "",
     optionIndex: typeof data.optionIndex === "number" ? data.optionIndex : 0,
+    submittedAtMs:
+      typeof submittedAtMs === "number" && Number.isFinite(submittedAtMs)
+        ? submittedAtMs
+        : null,
   }
 }
 
@@ -658,31 +664,6 @@ export async function kickPlayer(
   }
 }
 
-export async function awardPlayPoints(
-  db: Db,
-  sessionId: string,
-  uid: string,
-  points: number,
-): Promise<void> {
-  try {
-    await runExclusive(
-      db,
-      async (tx) => {
-        const player = await tx.one(playerBySessionUid(sessionId, uid))
-        if (!player) return
-        tx.update(app.players, player.id, { playPoints: player.playPoints + points })
-      },
-      1,
-    )
-  } catch {
-    // Best-effort award (mirrors the old fire-and-forget increment).
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Polls
-// ---------------------------------------------------------------------------
-
 export async function closePoll(
   db: Db,
   sessionId: string,
@@ -740,10 +721,6 @@ export async function upsertPollVote(
         pollKey: args.pollKey,
         optionIndex: args.optionIndex,
       })
-      const player = await tx.one(playerBySessionUid(sessionId, uid))
-      if (player) {
-        tx.update(app.players, player.id, { playPoints: player.playPoints + 10 })
-      }
     })
   } catch (e) {
     return txError(e, "Could not record your vote.")
@@ -788,7 +765,7 @@ export async function upsertPollVote(
 // compare-and-set, so repeats report zero new awards.
 // ---------------------------------------------------------------------------
 
-/** Read fresh submissions and pay +20 to each correct uid in one commit. */
+/** Read fresh submissions and pay Kahoot speed points to each correct uid. */
 async function awardCorrectSubmissions(
   db: Db,
   sessionId: string,
@@ -800,29 +777,50 @@ async function awardCorrectSubmissions(
     return await runExclusive(
       db,
       async (tx) => {
+        const stateRow = await tx.one(questionStateByKey(sessionId, questionKey))
+        const state = stateRow
+          ? mapQuestionStateDoc(stateRow.id, asRecord(stateRow))
+          : null
+        const openedAtMs = state?.openedAtMs ?? null
+        const durationMs =
+          state?.deadlineMs != null && openedAtMs != null
+            ? Math.max(0, state.deadlineMs - openedAtMs)
+            : state?.durationSec != null && state.durationSec > 0
+              ? state.durationSec * 1000
+              : null
+
         const subs = await tx.all(submissionsBySession(sessionId, { questionKey }))
-        const correctUids = [
-          ...new Set(
-            subs
-              .map((d) => mapQuestionSubmissionDoc(d.id, asRecord(d)))
-              .filter((s) => s.optionIndex === effectiveCorrect)
-              .map((s) => s.uid),
-          ),
-        ].filter((uid) => typeof uid === "string" && uid.length > 0)
-        if (correctUids.length === 0) return { awardedCount: 0, warnings: [] as string[] }
+        const mapped = subs.map((d) => mapQuestionSubmissionDoc(d.id, asRecord(d)))
+        // First correct submission per uid wins (duplicates should not exist).
+        const byUid = new Map<string, (typeof mapped)[number]>()
+        for (const s of mapped) {
+          if (s.optionIndex !== effectiveCorrect) continue
+          if (!s.uid) continue
+          if (!byUid.has(s.uid)) byUid.set(s.uid, s)
+        }
+        if (byUid.size === 0) return { awardedCount: 0, warnings: [] as string[] }
+
         const players = await tx.all(playersBySession(sessionId))
         let awardedCount = 0
         const warnings: string[] = []
-        for (const uid of correctUids) {
+        for (const [uid, sub] of byUid) {
           const player = players.find((p) => p.uid === uid)
           if (!player) {
-            // Missing player (kicked mid-question) fails individually without
-            // failing the batch.
             warnings.push(`Could not award ${uid}: player not found.`)
             continue
           }
+          const elapsedMs =
+            sub.submittedAtMs != null && openedAtMs != null
+              ? sub.submittedAtMs - openedAtMs
+              : null
+          const points = scoreKahootAnswer({
+            correct: true,
+            elapsedMs,
+            durationMs,
+          })
+          if (points <= 0) continue
           tx.update(app.players, player.id, {
-            playPoints: player.playPoints + 20,
+            playPoints: player.playPoints + points,
           })
           awardedCount++
         }
@@ -1484,17 +1482,13 @@ export async function submitQuestionAnswer(
       if (existing) {
         throw new Error("You have already answered this question.")
       }
-      // Read the player before any write.
-      const player = await tx.one(playerBySessionUid(sessionId, uid))
       tx.insert(app.questionSubmissions, {
         sessionId,
         uid,
         questionKey: args.questionKey,
         optionIndex: args.optionIndex,
+        submittedAtMs: Date.now(),
       })
-      if (player) {
-        tx.update(app.players, player.id, { playPoints: player.playPoints + 10 })
-      }
     })
   } catch (e) {
     return txError(e, "Could not submit your answer.")

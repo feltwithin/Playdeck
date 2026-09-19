@@ -107,13 +107,19 @@ async function seedQuestionState(key: string, fields: Row = {}): Promise<void> {
   } as never)
 }
 
-async function seedSubmission(uid: string, questionKey: string, optionIndex: number): Promise<void> {
+async function seedSubmission(
+  uid: string,
+  questionKey: string,
+  optionIndex: number,
+  fields: Row = {},
+): Promise<void> {
   db.insert(app.questionSubmissions, {
     sessionId: SID,
     uid,
     questionKey,
     optionIndex,
-  })
+    ...fields,
+  } as never)
 }
 
 async function seedVote(uid: string, pollKey: string, optionIndex: number): Promise<void> {
@@ -182,7 +188,7 @@ describe("atomicity regressions (exclusive-transaction guarantees)", () => {
     const votes = await votesFor(U("u"), "p1")
     expect(votes).toHaveLength(1)
     expect(votes[0]?.["optionIndex"]).toBe(1)
-    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 10 })
+    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 0 })
   })
 
   test("legacy dupes converge to the canonical vote when cleanup succeeds", async () => {
@@ -220,8 +226,8 @@ describe("atomicity regressions (exclusive-transaction guarantees)", () => {
 
     expect(r.ok).toBe(true)
     expect(awardedOf(r)).toBe(2)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
-    await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 1000 })
+    await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 1000 })
   })
 })
 
@@ -281,34 +287,37 @@ describe("server-authoritative timers", () => {
     await seedSession()
     await seedPlayer(U("u1"))
     await seedPlayer(U("u2"))
+    const openedAtMs = Date.now() - 60_000
     await seedQuestionState("q1", {
       status: "open",
-      openedAtMs: Date.now() - 60_000,
+      openedAtMs,
       deadlineMs: Date.now() - 1_000,
       durationSec: 30,
       correctOptionIndex: 0,
     })
+    // Missing submittedAt on a timed question → slowest correct (500).
     await seedSubmission(U("u1"), "q1", 0)
     await seedSubmission(U("u2"), "q1", 1)
 
     const r = await expireQuestion(db, SID, "q1", Date.now())
     expect(r.ok).toBe(true)
     expect(await questionRow("q1")).toMatchObject({ status: "revealed" })
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 500 })
     await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 0 })
   })
 
   test("expireQuestion is idempotent and races safely with stopQuestion", async () => {
     await seedSession()
     await seedPlayer(U("u1"))
+    const openedAtMs = Date.now() - 60_000
     await seedQuestionState("q1", {
       status: "open",
-      openedAtMs: Date.now() - 60_000,
+      openedAtMs,
       deadlineMs: Date.now() - 1_000,
       durationSec: 30,
       correctOptionIndex: 0,
     })
-    await seedSubmission(U("u1"), "q1", 0)
+    await seedSubmission(U("u1"), "q1", 0, { submittedAtMs: openedAtMs })
 
     const [a, b] = await Promise.all([
       expireQuestion(db, SID, "q1", Date.now()),
@@ -316,36 +325,40 @@ describe("server-authoritative timers", () => {
     ])
     expect(a.ok).toBe(true)
     expect(b.ok).toBe(true)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 1000 })
     const second = await expireQuestion(db, SID, "q1", Date.now())
     expect(second.ok).toBe(true)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 1000 })
   })
 
   test("closeExpiredQuestion flips status without awards; presenter settles after", async () => {
     await seedSession()
     await seedPlayer(U("u1"))
+    const openedAtMs = 1_000_000
     await seedQuestionState("q1", {
       status: "open",
-      openedAtMs: Date.now() - 60_000,
-      deadlineMs: Date.now() - 1_000,
+      openedAtMs,
+      deadlineMs: openedAtMs + 30_000,
       durationSec: 30,
       correctOptionIndex: 0,
       awardsSettled: false,
     })
-    await seedSubmission(U("u1"), "q1", 0)
+    await seedSubmission(U("u1"), "q1", 0, {
+      submittedAtMs: openedAtMs + 15_000,
+    })
 
-    const close = await closeExpiredQuestion(db, SID, "q1", Date.now())
+    const close = await closeExpiredQuestion(db, SID, "q1", openedAtMs + 31_000)
     expect(close.ok).toBe(true)
     await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 0 })
 
     const settle = await stopQuestion(db, SID, PRESENTER, "q1", 0)
     expect(settle.ok).toBe(true)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    // Half of 30s → 750.
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 750 })
 
     const again = await stopQuestion(db, SID, PRESENTER, "q1", 0)
     expect(again.ok).toBe(true)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 750 })
   })
 
   test("closeExpiredQuestion is a no-op before deadline", async () => {

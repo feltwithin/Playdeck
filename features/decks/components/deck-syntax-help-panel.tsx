@@ -28,7 +28,6 @@ function slideChunk(title: string, body: string): string {
 const POLL_CHUNK = `# Poll\n\n? Your question here?\n\n1. First choice\n2. Second choice\n`
 const MCQ_CHUNK = `# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n`
 const CODE_CHUNK = `# Code\n\n\`\`\`python\nprint("hello")\n\`\`\`\n`
-const BATTLE_CHUNK = `# Battle Royale\n\n---\n\n# Question\n? What React hook triggers a side effect?\n1. useEffect {correct}\n2. useState\n3. useMemo\n4. useCallback\n`
 const COLS_2_CHUNK = `::: cols-2\nLeft content\n|||\nRight content\n:::\n`
 const COLS_3_CHUNK = `::: cols-3\nFirst column\n|||\nSecond column\n|||\nThird column\n:::\n`
 const COLS_1_2_CHUNK = `::: cols-1-2\nNarrow content\n|||\nWide content\n:::\n`
@@ -160,7 +159,6 @@ const SECTIONS: Section[] = [
       { icon: "◉", label: "? Poll slide", hint: "", action: { kind: "append-slide", chunk: POLL_CHUNK } },
       { icon: "?", label: "? MCQ {correct}", hint: "", action: { kind: "append-slide", chunk: MCQ_CHUNK } },
       { icon: "</>", label: "``` Code slide", hint: "", action: { kind: "append-slide", chunk: CODE_CHUNK } },
-      { icon: "⚔", label: "Battle Royale set", hint: "", action: { kind: "append-slide", chunk: BATTLE_CHUNK } },
     ],
   },
   {

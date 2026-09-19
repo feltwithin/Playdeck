@@ -1,20 +1,13 @@
 "use client"
 
-import { Shuffle } from "lucide-react"
-
 import { cn } from "@/design-system"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
-import {
-  getBattleRoyaleQuestionIndices,
-  isBattleRoyaleMarker,
-} from "@/features/decks/battle-royale-shuffle"
 import { GridSlideThumbnail } from "@/features/slides/grid-slide-thumbnail"
 
 type Props = {
   slides: RevealSlideModel[]
   activeIndex: number
   onSelect: (index: number) => void
-  onShuffleBattleRoyale?: (markerIndex: number) => void
   className?: string
 }
 
@@ -28,7 +21,6 @@ export function DeckSlideOutlinePanel({
   slides,
   activeIndex,
   onSelect,
-  onShuffleBattleRoyale,
   className,
 }: Props) {
   return (
@@ -51,12 +43,6 @@ export function DeckSlideOutlinePanel({
               const renderThumb =
                 slides.length <= WINDOW_THRESHOLD ||
                 Math.abs(i - activeIndex) <= WINDOW_RADIUS
-              const isBattleMarker = isBattleRoyaleMarker(slide.title)
-              const battleQuestionIndices = isBattleMarker
-                ? getBattleRoyaleQuestionIndices(slides, i)
-                : []
-              const battleQuestionCount = battleQuestionIndices.length
-              const canShuffle = battleQuestionCount >= 2
               return (
                 <li key={i} className="relative">
                   <button
@@ -98,32 +84,6 @@ export function DeckSlideOutlinePanel({
                       {i + 1}
                     </span>
                   </button>
-                  {isBattleMarker && onShuffleBattleRoyale ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onShuffleBattleRoyale(i)
-                      }}
-                      disabled={!canShuffle}
-                      aria-label={
-                        canShuffle
-                          ? `Shuffle ${battleQuestionCount} battle questions after slide ${i + 1}`
-                          : `Not enough battle questions to shuffle after slide ${i + 1}`
-                      }
-                      title={
-                        canShuffle
-                          ? `Shuffle ${battleQuestionCount} questions`
-                          : "Add at least 2 question slides after Battle Royale to shuffle"
-                      }
-                      className="absolute right-2 bottom-2 z-20 flex items-center gap-1 rounded-full bg-black/70 px-2 py-1 text-[11px] font-medium text-white shadow-sm transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Shuffle className="h-3 w-3" aria-hidden />
-                      <span className="tabular-nums">
-                        {canShuffle ? battleQuestionCount : "Shuffle"}
-                      </span>
-                    </button>
-                  ) : null}
                 </li>
               )
             })}

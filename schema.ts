@@ -70,6 +70,8 @@ const schema = {
     uid: s.uuid(),
     questionKey: s.string(),
     optionIndex: s.int(),
+    /** Client clock at submit; used for Kahoot speed scoring on reveal. */
+    submittedAtMs: s.float().optional(),
   }),
 
   questionResults: s.table({

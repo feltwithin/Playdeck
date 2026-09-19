@@ -16,6 +16,8 @@ import { Star, Trophy } from "lucide-react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
+import { SCORING_COPY } from "@/features/slides/scoring-copy"
+import { scoreKahootAnswer } from "@/features/live/kahoot-score"
 import {
   findQuestionState,
   isPollClosed,
@@ -40,7 +42,6 @@ import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { IndividualLeaderboard } from "@/features/slides/individual-leaderboard"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
-import { SCORING_COPY } from "@/features/slides/scoring-copy"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
 import { FollowerQuestionTimer } from "@/features/slides/follower-question-timer"
@@ -214,7 +215,7 @@ export function LiveRevealFollower({
     })
   }, [bundle.loading, players, sessionId, uid, displayName])
 
-  // Student feedback: submit already toasts "Answer received". When the
+  // Student feedback: submit already toasts "Answer locked". When the
   // visible question is revealed, toast only Correct/Incorrect — never the
   // answer text. Skips when they did not answer; fires once per questionKey.
   useEffect(() => {
@@ -227,8 +228,32 @@ export function LiveRevealFollower({
       activeQuestion?.correctOptionIndex != null &&
       myQuestionResponse === activeQuestion.correctOptionIndex
     if (isCorrect) {
+      const state = findQuestionState(
+        bundle.questionStates,
+        activeQuestionKeyForTally,
+      )
+      const sub = followerSubmissions.find(
+        (s) =>
+          s.uid === userId && s.questionKey === activeQuestionKeyForTally,
+      )
+      const openedAtMs = state?.openedAtMs ?? null
+      const durationMs =
+        state?.deadlineMs != null && openedAtMs != null
+          ? Math.max(0, state.deadlineMs - openedAtMs)
+          : state?.durationSec != null && state.durationSec > 0
+            ? state.durationSec * 1000
+            : null
+      const elapsedMs =
+        sub?.submittedAtMs != null && openedAtMs != null
+          ? sub.submittedAtMs - openedAtMs
+          : null
+      const points = scoreKahootAnswer({
+        correct: true,
+        elapsedMs,
+        durationMs,
+      })
       toast.success("Correct!", {
-        description: SCORING_COPY.QUESTION_CORRECT_BONUS,
+        description: SCORING_COPY.questionCorrectBonus(points),
         id: `question-result-${activeQuestionKeyForTally}`,
       })
     } else {
@@ -240,7 +265,10 @@ export function LiveRevealFollower({
     activeQuestion,
     activeQuestionKeyForTally,
     activeQuestionState,
+    bundle.questionStates,
+    followerSubmissions,
     myQuestionResponse,
+    userId,
   ])
 
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null

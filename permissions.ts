@@ -17,9 +17,8 @@ import { app } from "./schema.js"
  *
  * Closed-policy rule: once a table declares any policy, every omitted
  * operation is denied — so all four ops are declared per table below.
- * Numeric guards (e.g. +10 participation for poll votes /
- * question answers and +20 correct-answer bonus, list shapes) are enforced
- * in TypeScript mutations inside exclusive transactions, not here.
+ * Numeric guards (Kahoot speed scoring on reveal, list shapes) are
+ * enforced in TypeScript mutations inside exclusive transactions, not here.
  */
 export default s.definePermissions(app, ({ policy, anyOf, session }) => {
   const account = session.user.account

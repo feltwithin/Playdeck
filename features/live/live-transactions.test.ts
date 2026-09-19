@@ -94,13 +94,19 @@ async function seedQuestionState(key: string, fields: Row = {}): Promise<void> {
   } as never)
 }
 
-async function seedSubmission(uid: string, questionKey: string, optionIndex: number): Promise<void> {
+async function seedSubmission(
+  uid: string,
+  questionKey: string,
+  optionIndex: number,
+  fields: Row = {},
+): Promise<void> {
   db.insert(app.questionSubmissions, {
     sessionId: SID,
     uid,
     questionKey,
     optionIndex,
-  })
+    ...fields,
+  } as never)
 }
 
 
@@ -131,7 +137,7 @@ async function openStates(): Promise<Row[]> {
 }
 
 describe("transactional live-session mutations", () => {
-  test("concurrent double-vote collapses to a single vote with a single award", async () => {
+  test("concurrent double-vote collapses to a single vote with no points", async () => {
     await seedSession()
     await seedPlayer(U("u"))
 
@@ -143,10 +149,10 @@ describe("transactional live-session mutations", () => {
     expect(ra.ok).toBe(true)
     expect(rb.ok).toBe(true)
     await expect(votesFor(U("u"), "p1")).resolves.toHaveLength(1)
-    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 10 })
+    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 0 })
   })
 
-  test("sequential re-vote overwrites with no extra award", async () => {
+  test("sequential re-vote overwrites with no points", async () => {
     await seedSession()
     await seedPlayer(U("u"))
 
@@ -161,7 +167,7 @@ describe("transactional live-session mutations", () => {
     const votes = await votesFor(U("u"), "p1")
     expect(votes).toHaveLength(1)
     expect(votes[0]?.["optionIndex"]).toBe(2)
-    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 10 })
+    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 0 })
   })
 
   test("concurrent starts for different questions leave exactly one open", async () => {
@@ -176,7 +182,7 @@ describe("transactional live-session mutations", () => {
     await expect(openStates()).resolves.toHaveLength(1)
   })
 
-  test("double-stop race: single award, single reveal aggregate", async () => {
+  test("double-stop race: single Kahoot award, single reveal aggregate", async () => {
     await seedSession()
     await seedPlayer(U("u1"))
     await seedPlayer(U("u2"))
@@ -191,8 +197,8 @@ describe("transactional live-session mutations", () => {
 
     expect(ra.ok).toBe(true)
     expect(rb.ok).toBe(true)
-    // Only the correct answer (u1) is paid +20, exactly once.
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    // Untimed correct → 1000 once; wrong → 0.
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 1000 })
     await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 0 })
     await expect(resultsFor("q1")).resolves.toHaveLength(1)
   })
@@ -210,7 +216,7 @@ describe("transactional live-session mutations", () => {
 
     expect(ra.ok).toBe(true)
     expect(rb.ok).toBe(true)
-    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 20 })
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 1000 })
     await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 0 })
     await expect(resultsFor("q1")).resolves.toHaveLength(1)
   })
@@ -239,7 +245,7 @@ describe("transactional live-session mutations", () => {
     })
   })
 
-  test("concurrent double-submit collapses to a single answer with a single award", async () => {
+  test("concurrent double-submit collapses to a single answer with no points yet", async () => {
     await seedSession()
     await seedPlayer(U("u"))
     await seedQuestionState("q1", { status: "open" })
@@ -251,6 +257,27 @@ describe("transactional live-session mutations", () => {
 
     const oks = [ra.ok, rb.ok].filter(Boolean)
     expect(oks).toHaveLength(1)
-    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 10 })
+    await expect(playerRow(U("u"))).resolves.toMatchObject({ playPoints: 0 })
+  })
+
+  test("stop pays Kahoot speed points from submittedAtMs", async () => {
+    await seedSession()
+    await seedPlayer(U("u1"))
+    await seedPlayer(U("u2"))
+    const openedAtMs = 1_000_000
+    await seedQuestionState("q1", {
+      status: "open",
+      openedAtMs,
+      deadlineMs: openedAtMs + 20_000,
+      durationSec: 20,
+    })
+    await seedSubmission(U("u1"), "q1", 0, { submittedAtMs: openedAtMs + 10_000 })
+    await seedSubmission(U("u2"), "q1", 1, { submittedAtMs: openedAtMs })
+
+    const r = await stopQuestion(db, SID, PRESENTER, "q1", 0)
+    expect(r.ok).toBe(true)
+    // Half-duration correct → 750; wrong → 0.
+    await expect(playerRow(U("u1"))).resolves.toMatchObject({ playPoints: 750 })
+    await expect(playerRow(U("u2"))).resolves.toMatchObject({ playPoints: 0 })
   })
 })

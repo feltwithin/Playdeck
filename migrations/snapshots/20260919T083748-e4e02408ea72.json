@@ -1,0 +1,351 @@
+{
+  "decks": {
+    "columns": [
+      {
+        "name": "ownerId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "title",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "slides",
+        "column_type": {
+          "type": "Json"
+        },
+        "nullable": false
+      },
+      {
+        "name": "updatedAt",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "createdAt",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": true
+      }
+    ]
+  },
+  "liveSessions": {
+    "columns": [
+      {
+        "name": "presenterId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "deckId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "deckTitle",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "markdown",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "activeSlideIndex",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "live",
+            "ended"
+          ]
+        },
+        "nullable": false
+      },
+      {
+        "name": "isLobbyVisible",
+        "column_type": {
+          "type": "Boolean"
+        },
+        "nullable": false
+      },
+      {
+        "name": "closedPollKeys",
+        "column_type": {
+          "type": "Array",
+          "element": {
+            "type": "Text"
+          }
+        },
+        "nullable": false
+      },
+      {
+        "name": "openQuestionKey",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": true
+      },
+      {
+        "name": "joinCode",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": true
+      },
+      {
+        "name": "createdAt",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "updatedAt",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      }
+    ]
+  },
+  "players": {
+    "columns": [
+      {
+        "name": "sessionId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false,
+        "references": "liveSessions"
+      },
+      {
+        "name": "uid",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "name",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "playPoints",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": false
+      }
+    ]
+  },
+  "pollVotes": {
+    "columns": [
+      {
+        "name": "sessionId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false,
+        "references": "liveSessions"
+      },
+      {
+        "name": "uid",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "pollKey",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "optionIndex",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": false
+      }
+    ]
+  },
+  "questionResults": {
+    "columns": [
+      {
+        "name": "sessionId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false,
+        "references": "liveSessions"
+      },
+      {
+        "name": "questionKey",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "counts",
+        "column_type": {
+          "type": "Array",
+          "element": {
+            "type": "Integer"
+          }
+        },
+        "nullable": false
+      },
+      {
+        "name": "answeredCount",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": false
+      },
+      {
+        "name": "correctOptionIndex",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": true
+      }
+    ]
+  },
+  "questionStates": {
+    "columns": [
+      {
+        "name": "sessionId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false,
+        "references": "liveSessions"
+      },
+      {
+        "name": "questionKey",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "status",
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "idle",
+            "open",
+            "revealed"
+          ]
+        },
+        "nullable": false
+      },
+      {
+        "name": "openedAtMs",
+        "column_type": {
+          "type": "Double"
+        },
+        "nullable": true
+      },
+      {
+        "name": "deadlineMs",
+        "column_type": {
+          "type": "Double"
+        },
+        "nullable": true
+      },
+      {
+        "name": "durationSec",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": true
+      },
+      {
+        "name": "correctOptionIndex",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": true
+      },
+      {
+        "name": "awardsSettled",
+        "column_type": {
+          "type": "Boolean"
+        },
+        "nullable": true
+      }
+    ]
+  },
+  "questionSubmissions": {
+    "columns": [
+      {
+        "name": "sessionId",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false,
+        "references": "liveSessions"
+      },
+      {
+        "name": "uid",
+        "column_type": {
+          "type": "Uuid"
+        },
+        "nullable": false
+      },
+      {
+        "name": "questionKey",
+        "column_type": {
+          "type": "Text"
+        },
+        "nullable": false
+      },
+      {
+        "name": "optionIndex",
+        "column_type": {
+          "type": "Integer"
+        },
+        "nullable": false
+      },
+      {
+        "name": "submittedAtMs",
+        "column_type": {
+          "type": "Double"
+        },
+        "nullable": true
+      }
+    ]
+  }
+}

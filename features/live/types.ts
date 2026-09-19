@@ -53,6 +53,8 @@ export interface QuestionSubmissionDoc {
   uid: string
   questionKey: string
   optionIndex: number
+  /** Client clock at submit; used for Kahoot speed scoring on reveal. */
+  submittedAtMs?: number | null
 }
 
 export interface QuestionStateDoc {

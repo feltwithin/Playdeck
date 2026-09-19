@@ -47,13 +47,6 @@ import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 import { useDebouncedValue } from "@/features/decks/use-debounced-value"
 import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   cn,
   toast,
 } from "@/design-system"
@@ -67,11 +60,6 @@ import {
   insertTextAtSlideEnd,
   replaceSlideBodyAtPosition,
 } from "@/features/decks/slide-markdown-editor-utils"
-import {
-  getBattleRoyaleQuestionIndices,
-  parsedSlidesToMarkdown,
-  shuffleItemsAtIndices,
-} from "@/features/decks/battle-royale-shuffle"
 import { parseImportedSlideBody } from "@/features/decks/parse-slide-import"
 
 const AUTOSAVE_MS = 1500
@@ -145,10 +133,6 @@ export function DeckEditorWorkspace({
   const [jumpTo, setJumpTo] = useState<{ index: number; nonce: number } | null>(
     null,
   )
-  const [pendingShuffle, setPendingShuffle] = useState<{
-    markerIndex: number
-    count: number
-  } | null>(null)
   const editorApiRef = useRef<DeckEditorApi | null>(null)
 
   const markdownRef = useRef(markdown)
@@ -428,51 +412,6 @@ export function DeckEditorWorkspace({
     setJumpTo({ index, nonce: Date.now() })
   }, [])
 
-  const handleShuffleBattleRoyaleRequest = useCallback((markerIndex: number) => {
-    // Authoritative count from immediate markdown (outline may lag ≤250ms).
-    const current = markdownRef.current
-    const parsedNow = parseMarkdownDocumentToSlides(current)
-    const modelsNow = deckSlidesToRevealModels(parsedNow)
-    const indices = getBattleRoyaleQuestionIndices(modelsNow, markerIndex)
-    if (indices.length < 2) {
-      toast.info("Add at least 2 question slides after Battle Royale to shuffle.")
-      return
-    }
-    setPendingShuffle({ markerIndex, count: indices.length })
-  }, [])
-
-  const handleShuffleBattleRoyaleConfirm = useCallback(() => {
-    if (!pendingShuffle) return
-    const current = markdownRef.current
-    const parsedNow = parseMarkdownDocumentToSlides(current)
-    const modelsNow = deckSlidesToRevealModels(parsedNow)
-    // Recompute in case the doc changed while the dialog was open.
-    const indices = getBattleRoyaleQuestionIndices(
-      modelsNow,
-      pendingShuffle.markerIndex,
-    )
-    if (indices.length < 2) {
-      toast.info("Add at least 2 question slides after Battle Royale to shuffle.")
-      setPendingShuffle(null)
-      return
-    }
-    const prev = current
-    const shuffled = shuffleItemsAtIndices(parsedNow, indices)
-    const next = parsedSlidesToMarkdown(shuffled)
-    setPendingShuffle(null)
-    if (next === current) return
-    setMarkdown(next)
-    setActiveSlide(pendingShuffle.markerIndex)
-    setJumpTo({ index: pendingShuffle.markerIndex, nonce: Date.now() })
-    // Existing autosave persists `next` via replaceSlidesFromMarkdown.
-    toast.success(`Shuffled ${indices.length} questions`, {
-      action: {
-        label: "Undo",
-        onClick: () => setMarkdown(prev),
-      },
-    })
-  }, [pendingShuffle])
-
   const handleActiveSlideChange = useCallback(
     (index: number) => {
       setActiveSlide((prev) => {
@@ -722,7 +661,6 @@ export function DeckEditorWorkspace({
           slides={outlineModels}
           activeIndex={clampedActive}
           onSelect={handleOutlineSelect}
-          onShuffleBattleRoyale={handleShuffleBattleRoyaleRequest}
           className="hidden w-57 shrink-0 border-r border-black/[0.07] md:flex"
         />
 
@@ -800,35 +738,6 @@ export function DeckEditorWorkspace({
         onOpenChange={setMcqBuilderOpen}
         onInsert={handleMcqInsert}
       />
-      <Dialog
-        open={pendingShuffle !== null}
-        onOpenChange={(open) => {
-          if (!open) setPendingShuffle(null)
-        }}
-      >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Shuffle battle questions?</DialogTitle>
-            <DialogDescription>
-              {pendingShuffle
-                ? `This will randomly reorder the ${pendingShuffle.count} questions after “Battle Royale” (slide ${pendingShuffle.markerIndex + 1}). Saved automatically — you can undo right after.`
-                : "This will randomly reorder the battle questions."}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setPendingShuffle(null)}
-            >
-              Cancel
-            </Button>
-            <Button type="button" onClick={handleShuffleBattleRoyaleConfirm}>
-              Shuffle
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }
