@@ -8,9 +8,9 @@ import {
   useTransition,
 } from "react"
 
-import { updateDeckTitle } from "@/features/firestore/deck-mutations"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { getFirebaseDb } from "@/features/firestore/firebase-app"
+import { updateDeckTitle } from "@/features/live/deck-mutations"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { getJazzDb } from "@/features/live/jazz-provider"
 import { cn } from "@/design-system"
 
 const heroTitleClassName = cn(
@@ -89,7 +89,7 @@ export function EditableDeckTitle({
       return
     }
     if (!user) return
-    const db = getFirebaseDb()
+    const db = getJazzDb()
     if (!db) return
     startTransition(async () => {
       const r = await updateDeckTitle(db, user.uid, deckId, trimmed)

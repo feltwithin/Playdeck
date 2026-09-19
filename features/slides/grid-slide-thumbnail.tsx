@@ -3,7 +3,7 @@
 import { memo, useMemo, type ReactNode } from "react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
-import type { LiveBundle } from "@/features/firestore/live-bundle"
+import type { LiveBundle } from "@/features/live/live-bundle"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import { ImportedSlideFrame } from "@/features/slides/imported-slide-frame"
@@ -16,7 +16,7 @@ import {
   questionStatus,
   usePollTally,
   useQuestionTally,
-} from "@/features/firestore/live-session-state"
+} from "@/features/live/live-session-state"
 import {
   REVEAL_HEIGHT,
   REVEAL_WIDTH,

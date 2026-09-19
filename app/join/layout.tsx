@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
 
-import { FirebaseAuthProvider, useAuthUser } from "@/features/firestore/auth-provider"
+import { JazzAuthProvider, useAuthUser } from "@/features/live/auth-provider"
+import { JazzAppProvider } from "@/features/live/jazz-provider"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 import { Button } from "@/design-system"
 
@@ -13,7 +14,7 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
   const [localError, setLocalError] = useState<string | null>(null)
   const [retryNonce, setRetryNonce] = useState(0)
   // Guard against concurrent / repeated auto-sign-in attempts. Without this,
-  // a failing anon sign-in would either spin forever (error swallowed) or
+  // a failing sign-in would either spin forever (error swallowed) or
   // retry in a tight loop whenever the layout re-renders.
   const attemptInFlight = useRef(false)
   const autoAttempted = useRef(false)
@@ -65,7 +66,7 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
         <p role="alert" className="text-sm text-destructive">
-          Firebase is not configured. Add NEXT_PUBLIC_FIREBASE_* env vars.
+          Jazz is not configured. Add NEXT_PUBLIC_JAZZ_APP_ID env vars.
         </p>
       </div>
     )
@@ -104,12 +105,14 @@ export default function JoinLayout({
   children: React.ReactNode
 }) {
   return (
-    <FirebaseAuthProvider>
-      <JoinAuthBootstrap>
-        <SlideErrorBoundary title="Join view crashed">
-          {children}
-        </SlideErrorBoundary>
-      </JoinAuthBootstrap>
-    </FirebaseAuthProvider>
+    <JazzAppProvider>
+      <JazzAuthProvider>
+        <JoinAuthBootstrap>
+          <SlideErrorBoundary title="Join view crashed">
+            {children}
+          </SlideErrorBoundary>
+        </JoinAuthBootstrap>
+      </JazzAuthProvider>
+    </JazzAppProvider>
   )
 }

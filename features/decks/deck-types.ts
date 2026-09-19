@@ -1,4 +1,4 @@
-/** View shapes for UI (Firestore decks map into these). */
+/** View shapes for UI (Jazz decks map into these). */
 export type DeckListItemView = {
   id: string
   title: string

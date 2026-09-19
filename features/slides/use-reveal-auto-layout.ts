@@ -61,10 +61,15 @@ export function useRevealAutoLayout({
           scheduleLayout()
         })
         : null
+    // childList only (no characterData): slide bodies are static during
+    // presenting; timer/tally text lives in overlays outside `content`, so
+    // watching characterData only turns every text tick into a full
+    // Reveal layout of N sections. Structure changes (nav, images) still
+    // trigger via childList + load events below.
     mutationObserver?.observe(content, {
       childList: true,
       subtree: true,
-      characterData: true,
+      characterData: false,
     })
 
     const resizeObserver =

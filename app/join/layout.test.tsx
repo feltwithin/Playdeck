@@ -5,8 +5,15 @@ const signInAnonymous = vi.fn()
 const clearAuthError = vi.fn()
 let authError: Error | null = new Error("offline")
 
-vi.mock("@/features/firestore/auth-provider", () => ({
-  FirebaseAuthProvider: ({ children }: { children: React.ReactNode }) => children,
+vi.mock("@/features/live/jazz-provider", () => ({
+  JazzAppProvider: ({ children }: { children: React.ReactNode }) => children,
+  useJazzDb: () => null,
+  useJazzAccountId: () => null,
+  getJazzDb: () => null,
+}))
+
+vi.mock("@/features/live/auth-provider", () => ({
+  JazzAuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuthUser: () => ({
     user: null,
     loading: false,

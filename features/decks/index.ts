@@ -3,4 +3,4 @@ export {
   markdownToSlideItems,
   validateDeckMarkdown,
   validateDeckTitle,
-} from "@/features/firestore/deck-mutations"
+} from "@/features/live/deck-mutations"

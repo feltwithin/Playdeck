@@ -18,9 +18,9 @@ import {
   deckSlidesToRevealModels,
   parseMarkdownDocumentToSlides,
 } from "@/features/decks/slide-markdown-document"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { getFirebaseDb } from "@/features/firestore/firebase-app"
-import { resolveJoinCode } from "@/features/firestore/join-codes"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { getJazzDb } from "@/features/live/jazz-provider"
+import { resolveJoinCode } from "@/features/live/join-codes"
 import {
   clearJoinViewerSessionStorage,
   isJoinSessionExpired,
@@ -28,13 +28,13 @@ import {
   readStoredJoinDisplayName,
   readStoredJoinSessionId,
   saveJoinViewerSessionResume,
-} from "@/features/firestore/join-session-storage"
-import type { LiveBundle } from "@/features/firestore/live-bundle"
+} from "@/features/live/join-session-storage"
+import type { LiveBundle } from "@/features/live/live-bundle"
 import {
   useJoinSessionPlayers,
   useLiveSession,
   useLiveSessionCollections,
-} from "@/features/firestore/use-live-session"
+} from "@/features/live/use-live-session"
 import { LiveRevealFollower } from "@/features/slides/live-reveal-follower"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
@@ -145,11 +145,6 @@ function JoinLiveSessionView({
     collections.questionStates.error ??
     collections.questionSubmissions.error ??
     collections.questionResults.error ??
-    collections.powerupRequests.error ??
-    collections.teams.error ??
-    collections.teamPrep.error ??
-    collections.powerupSelections.error ??
-    collections.roundSummaries.error ??
     null
 
   const retryCollections = () => {
@@ -158,11 +153,6 @@ function JoinLiveSessionView({
     collections.questionStates.retry()
     collections.questionSubmissions.retry()
     collections.questionResults.retry()
-    collections.powerupRequests.retry()
-    collections.teams.retry()
-    collections.teamPrep.retry()
-    collections.powerupSelections.retry()
-    collections.roundSummaries.retry()
   }
 
   if (collectionError) {
@@ -190,22 +180,12 @@ function JoinLiveSessionView({
     questionStates: collections.questionStates.data,
     questionSubmissions: collections.questionSubmissions.data,
     questionResults: collections.questionResults.data,
-    powerupRequests: collections.powerupRequests.data,
-    teams: collections.teams.data,
-    teamPrep: collections.teamPrep.data,
-    powerupSelections: collections.powerupSelections.data,
-    roundSummaries: collections.roundSummaries.data,
     loading:
       collections.players.loading ||
       collections.pollVotes.loading ||
       collections.questionStates.loading ||
       collections.questionSubmissions.loading ||
-      collections.questionResults.loading ||
-      collections.powerupRequests.loading ||
-      collections.teams.loading ||
-      collections.teamPrep.loading ||
-      collections.powerupSelections.loading ||
-      collections.roundSummaries.loading,
+      collections.questionResults.loading,
   }
 
   return (
@@ -240,7 +220,7 @@ export default function JoinPage() {
   const [storageReady, setStorageReady] = useState(false)
 
   // Pre-join step only needs players for the username-taken check.
-  // The full 8-collection bundle mounts in JoinLiveSessionView after join,
+  // The full bundle mounts in JoinLiveSessionView after join,
   // so we subscribe to players-only here to avoid double listeners.
   const players = useJoinSessionPlayers(step === 2 && !sessionId ? resolvedSessionId : null)
 
@@ -296,7 +276,7 @@ export default function JoinPage() {
 
     setBusy(true)
     try {
-      const db = getFirebaseDb()
+      const db = getJazzDb()
       if (!db) {
         setError("Not connected. Try again in a moment.")
         return

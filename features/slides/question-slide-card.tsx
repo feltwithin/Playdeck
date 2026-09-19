@@ -179,7 +179,7 @@ type QuestionSlideCardProps = {
   accountReady?: boolean
   onStart?: () => void
   onStop?: () => void
-  /** Presenter overlay only: CTA after reveal to advance (e.g. battle royale next round). */
+  /** Presenter overlay only: CTA after reveal to advance to the next question. */
   onPresenterNextQuestion?: () => void
   presenterNextQuestionLabel?: string
 }

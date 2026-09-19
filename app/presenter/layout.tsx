@@ -1,5 +1,6 @@
-import { FirebaseAuthProvider } from "@/features/firestore/auth-provider"
-import { PresenterAuthGuard } from "@/features/firestore/presenter-auth"
+import { JazzAppProvider } from "@/features/live/jazz-provider"
+import { JazzAuthProvider } from "@/features/live/auth-provider"
+import { PresenterAuthGuard } from "@/features/live/presenter-auth"
 
 export default function PresenterLayout({
   children,
@@ -7,8 +8,10 @@ export default function PresenterLayout({
   children: React.ReactNode
 }>) {
   return (
-    <FirebaseAuthProvider>
-      <PresenterAuthGuard>{children}</PresenterAuthGuard>
-    </FirebaseAuthProvider>
+    <JazzAppProvider>
+      <JazzAuthProvider>
+        <PresenterAuthGuard>{children}</PresenterAuthGuard>
+      </JazzAuthProvider>
+    </JazzAppProvider>
   )
 }

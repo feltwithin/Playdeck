@@ -1,48 +1,35 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import type { Firestore } from "firebase/firestore"
-import type { User } from "firebase/auth"
+import type { Db } from "jazz-tools"
+import type { LiveUser } from "@/features/live/auth-provider"
 
 import {
   useLiveSession,
   useLiveSessionCollections,
-  usePowerupRequestFulfillment,
-} from "@/features/firestore/use-live-session"
-import type { LiveBundle } from "@/features/firestore/live-bundle"
+} from "@/features/live/use-live-session"
+import type { LiveBundle } from "@/features/live/live-bundle"
 import {
-  assignRandomBattleTargets,
-  assignTeamLeader,
-  autoAssignRemainingTeams,
   closePoll,
   endLiveSession,
   expireQuestion,
   extendQuestionDeadline,
-  goBackBattlePhase,
   kickPlayer,
-  leaveBattleRoyaleAfterPodium,
-  openTeamJoining,
   replaceImportedLiveSlideSource,
-  resetBattleTargetSelection,
   restartQuestion,
   setLobbyVisible,
   setQuestionDeadline,
   setSessionJoinCode,
-  showBattleLog,
-  showPodium,
-  startGameStore,
-  startGameplay,
   startLiveSession,
   startQuestion,
-  startTeamFormation,
   stopQuestion,
   updateLiveSlideIndex,
-} from "@/features/firestore/live-session-mutations"
+} from "@/features/live/live-session-mutations"
 import {
   changeJoinCode,
   deleteJoinCode,
   registerJoinCode,
-} from "@/features/firestore/join-codes"
+} from "@/features/live/join-codes"
 import {
   parseMarkdownDocumentToSlides,
   slidesToMarkdownDocument,
@@ -60,8 +47,8 @@ import { toast } from "@/design-system"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 
 export type UseLiveControlsArgs = {
-  db: Firestore | null
-  user: User | null
+  db: Db | null
+  user: LiveUser | null
   deck: { title: string } | null
   views: DeckSlideView[]
   deckId: string
@@ -100,22 +87,19 @@ export function useLiveControls({
   const cols = useLiveSessionCollections(liveSessionId, {
     viewerUid: user?.uid ?? null,
     viewerIsPresenter: viewerIsPresenter,
+    // Intentionally unfiltered (no activePollKey/activeQuestionKey): the
+    // presenter needs cross-slide tallies for grid thumbnails, the sticky
+    // open-question header (usePresenterOpenQuestion follows the open key
+    // across slides), and the leaderboard tallies. Filtering would zero out
+    // background slides and break those. Per-vote re-render cost is handled
+    // downstream via memoized slides/sections instead.
   })
-  // The presenter's client settles shop orders (debit + mint in one
-  // transaction) while the session is live. Exactly one window runs this:
-  // viewerIsPresenter is false for non-presenter accounts, and the audience
-  // role window defers to the presenter window to avoid double settles
-  // (re-runs would be idempotent no-ops anyway).
-  usePowerupRequestFulfillment(
-    db,
-    liveSessionId,
-    user?.uid ?? null,
-    isPresenterView && viewerIsPresenter && sessionState.data?.status === "live",
-  )
-
   const joinCodeRef = useRef<string | null>(null)
   const liveSessionIdRef = useRef<string | null>(null)
   const isStartingLiveRef = useRef(false)
+  // Dedupe for slide-index sync: skip repeat writes of the same index during
+  // rapid Reveal slidechanged bursts. Reset when session changes.
+  const lastSyncedSlideIndexRef = useRef<number | null>(null)
   const channelRef = useRef<PresenterChannel | null>(null)
   // Exit cascade guard: prevents close ping-pong (post() echoes to same-tab
   // subscribers) and double-teardown when both Exit click and pagehide fire.
@@ -199,7 +183,7 @@ export function useLiveControls({
       } else if (msg.type === "live-session" && role === "audience") {
         // Audience attach: adopt the presenter's session, never create one.
         // Setting state is enough — the existing `useLiveSession` /
-        // `useLiveSessionCollections` hooks attach to Firestore from it.
+        // `useLiveSessionCollections` hooks attach to Jazz from it.
         if (typeof msg.sessionId !== "string" || msg.sessionId.length === 0) {
           return
         }
@@ -210,7 +194,7 @@ export function useLiveControls({
       } else if (msg.type === "close") {
         // Exit cascade: the other window is exiting (explicit Exit button or
         // browser/tab close/refresh). Peer-assisted teardown: this window is
-        // still open so it can reliably finish the Firestore writes the
+        // still open so it can reliably finish the Jazz writes the
         // unloading window may not complete. exitingRef guards the same-tab
         // echo of our own post plus close ping-pong between the two windows.
         // Only explicit Exit (`reason: "exit"`, or legacy missing reason)
@@ -362,7 +346,7 @@ export function useLiveControls({
   }, [db, pendingOrphanCleanup])
 
   const leaveAudienceView = useCallback(() => {
-    // Audience never owns the session: clear local state only, no Firestore
+    // Audience never owns the session: clear local state only, no Jazz
     // writes (calling endLiveSession here would kill the live class).
     liveSessionIdRef.current = null
     joinCodeRef.current = null
@@ -377,6 +361,8 @@ export function useLiveControls({
 
   useEffect(() => {
     liveSessionIdRef.current = liveSessionId
+    // New session → allow syncing index 0 again (dedupe is per-session).
+    lastSyncedSlideIndexRef.current = null
   }, [liveSessionId])
 
   const viewsLength = views.length
@@ -391,11 +377,6 @@ export function useLiveControls({
             questionStates: cols.questionStates.data,
             questionSubmissions: cols.questionSubmissions.data,
             questionResults: cols.questionResults.data,
-            powerupRequests: cols.powerupRequests.data,
-            teams: cols.teams.data,
-            teamPrep: cols.teamPrep.data,
-            powerupSelections: cols.powerupSelections.data,
-            roundSummaries: cols.roundSummaries.data,
             loading: false,
           }
         : null,
@@ -407,15 +388,21 @@ export function useLiveControls({
       cols.questionStates.data,
       cols.questionSubmissions.data,
       cols.questionResults.data,
-      cols.powerupRequests.data,
-      cols.teams.data,
-      cols.teamPrep.data,
-      cols.powerupSelections.data,
-      cols.roundSummaries.data,
     ]
   )
 
   const liveMarkdown = bundle?.session?.markdown
+
+  // Cached slide count for nav sync: parsing the full live markdown on every
+  // arrow-key press is O(deck) per nav and janks large decks. The live doc
+  // is frozen at Go Live (plus import-URL replacements), so memoize it.
+  const liveSlideCount = useMemo(() => {
+    if (liveMarkdown) {
+      const parsed = parseMarkdownDocumentToSlides(liveMarkdown)
+      if (parsed.length > 0) return parsed.length
+    }
+    return viewsLength
+  }, [liveMarkdown, viewsLength])
 
   const handleGoLive = useCallback(
     async (currentSlideIndex: number) => {
@@ -566,13 +553,14 @@ export function useLiveControls({
 
   const handleSlideIndexSync = useCallback(
     async (index: number) => {
-      // Audience display is read-only: never write slide index to Firestore.
+      // Audience display is read-only: never write slide index to Jazz.
       if (role === "audience") return
       if (!db || !liveSessionId) return
-      const parsed = liveMarkdown
-        ? parseMarkdownDocumentToSlides(liveMarkdown)
-        : []
-      const slideCount = parsed.length > 0 ? parsed.length : viewsLength
+      // Dedupe rapid duplicate slidechanged events (Reveal can fire twice
+      // for one nav); also guards holding-arrow key repeat spam.
+      if (lastSyncedSlideIndexRef.current === index) return
+      lastSyncedSlideIndexRef.current = index
+      const slideCount = liveSlideCount
       if (slideCount < 1) return
       try {
         await updateLiveSlideIndex(db, liveSessionId, index, slideCount)
@@ -580,7 +568,7 @@ export function useLiveControls({
         // best-effort sync
       }
     },
-    [db, liveSessionId, liveMarkdown, viewsLength, role]
+    [db, liveSessionId, liveSlideCount, role]
   )
 
   const handleChangeCode = useCallback(
@@ -763,136 +751,13 @@ export function useLiveControls({
     [db, user, liveSessionId]
   )
 
-  const handleStartTeamFormation = useCallback(
-    async (numTeams: number) => {
-      if (!db || !user || !liveSessionId) return
-      try {
-        await startTeamFormation(db, liveSessionId, user.uid, numTeams)
-      } catch {
-        // best-effort
-      }
-    },
-    [db, user, liveSessionId]
-  )
-
-  const handleAssignTeamLeader = useCallback(
-    async (teamId: string, accountId: string | undefined) => {
-      if (!db || !user || !liveSessionId) return
-      try {
-        await assignTeamLeader(db, liveSessionId, user.uid, teamId, accountId)
-      } catch {
-        // best-effort
-      }
-    },
-    [db, user, liveSessionId]
-  )
-
-  const handleOpenTeamJoining = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    try {
-      await openTeamJoining(db, liveSessionId, user.uid)
-    } catch {
-      // best-effort
-    }
-  }, [db, user, liveSessionId])
-
-  const handleAutoAssignTeams = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    try {
-      await autoAssignRemainingTeams(db, liveSessionId, user.uid)
-    } catch {
-      // best-effort
-    }
-  }, [db, user, liveSessionId])
-
-  const handleStartGameStore = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    try {
-      await startGameStore(db, liveSessionId, user.uid)
-    } catch {
-      // best-effort
-    }
-  }, [db, user, liveSessionId])
-
-  const handleStartGameplay = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    try {
-      await startGameplay(db, liveSessionId, user.uid)
-    } catch {
-      // best-effort
-    }
-  }, [db, user, liveSessionId])
-
-  const handleResetBattleRound = useCallback(async () => {
-    if (!db || !user || !liveSessionId) {
-      return { ok: false as const, error: "No active session" }
-    }
-    const result = await resetBattleTargetSelection(
-      db,
-      liveSessionId,
-      user.uid,
-    )
-    if (!result.ok) {
-      toast.error("Could not reset battle round", {
-        description: result.error,
-      })
-    }
-    return result
-  }, [db, user, liveSessionId])
-
-  const handleAssignRandomBattleTargets = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    const result = await assignRandomBattleTargets(db, liveSessionId, user.uid)
-    if (!result.ok) {
-      toast.error("Could not assign random targets", { description: result.error })
-    }
-  }, [db, user, liveSessionId])
-
-  const handleShowBattleLog = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    const result = await showBattleLog(db, liveSessionId, user.uid)
-    if (!result.ok) {
-      toast.error("Could not show battle log", { description: result.error })
-    }
-  }, [db, user, liveSessionId])
-
-  const handleShowPodium = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    const result = await showPodium(db, liveSessionId, user.uid)
-    if (!result.ok) {
-      toast.error("Could not show podium", { description: result.error })
-    }
-  }, [db, user, liveSessionId])
-
-  const handleGoBackBattlePhase = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    const result = await goBackBattlePhase(db, liveSessionId, user.uid)
-    if (!result.ok) {
-      toast.error("Could not go back", { description: result.error })
-    }
-  }, [db, user, liveSessionId])
-
-  const handleLeaveBattleRoyaleAfterPodium = useCallback(async () => {
-    if (!db || !user || !liveSessionId) return
-    const result = await leaveBattleRoyaleAfterPodium(
-      db,
-      liveSessionId,
-      user.uid
-    )
-    if (!result.ok) {
-      toast.error("Could not leave battle royale", {
-        description: result.error,
-      })
-    }
-  }, [db, user, liveSessionId])
-
   const handleEndLive = useCallback(async () => {
     // Audience never owns the session: clear local state only.
     if (role === "audience") {
       leaveAudienceView()
       return
     }
-    // Explicit End Live ends the Firestore session but keeps both windows
+    // Explicit End Live ends the Jazz session but keeps both windows
     // open. It must NOT broadcast `close` — that message is reserved for the
     // Exit cascade (close the other window).
     clearHandoffStorage()
@@ -925,7 +790,7 @@ export function useLiveControls({
       // unload; audience remount re-attaches from the intact handoff.
       if (role === "audience") return
       // Presenter/full refresh or tab close ends the session. Broadcast
-      // synchronously so a surviving peer can reliably finish the Firestore
+      // synchronously so a surviving peer can reliably finish the Jazz
       // writes (this window's own async teardown may be killed mid-unload).
       // The handoff key is intentionally LEFT in place: single-window reload
       // needs it for guaranteed orphan cleanup on remount, and dual-window
@@ -947,7 +812,7 @@ export function useLiveControls({
     return () => window.removeEventListener("pagehide", onPageHide)
   }, [role, tearDownLiveSession])
 
-  // Unmount: never auto-end the Firestore session (explicit End Live only;
+  // Unmount: never auto-end the Jazz session (explicit End Live only;
   // refresh/close teardown is handled by pagehide + remount orphan cleanup).
   // Audience clears local refs (state is gone with the unmount anyway; no db
   // writes). Presenter/full do nothing — remount orphan cleanup ends any
@@ -993,18 +858,6 @@ export function useLiveControls({
     handleRestartQuestion,
     handleSetLobbyVisible,
     handleKickPlayer,
-    handleStartTeamFormation,
-    handleAssignTeamLeader,
-    handleOpenTeamJoining,
-    handleAutoAssignTeams,
-    handleStartGameStore,
-    handleStartGameplay,
-    handleResetBattleRound,
-    handleAssignRandomBattleTargets,
-    handleShowBattleLog,
-    handleShowPodium,
-    handleGoBackBattlePhase,
-    handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,
     isExiting,

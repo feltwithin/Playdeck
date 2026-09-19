@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { getFirebaseDb } from "@/features/firestore/firebase-app"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { useDeck } from "@/features/firestore/use-decks"
+import { getJazzDb } from "@/features/live/jazz-provider"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { useDeck } from "@/features/live/use-decks"
 import { deckSlidesToViews } from "@/features/decks/deck-map"
 import { presenterRevealSlidesFromSources } from "@/features/decks/slide-markdown-document"
 import { PresentRevealLoader } from "@/features/slides/present-reveal-loader"
@@ -49,12 +49,13 @@ export function PresentDeckClient({
   const router = useRouter()
   const backHref = `/presenter/decks/${deckId}`
   const { user, loading: authLoading } = useAuthUser()
-  const db = getFirebaseDb()
+  const db = getJazzDb()
   const deckState = useDeck(user?.uid, deckId)
 
   const deck = deckState.data
   const views = useMemo(() => (deck ? deckSlidesToViews(deck) : []), [deck])
   const [notesOpen, setNotesOpen] = useState(false)
+  const handleToggleNotes = useCallback(() => setNotesOpen((v) => !v), [])
 
   const {
     bundle,
@@ -80,18 +81,6 @@ export function PresentDeckClient({
     handleRestartQuestion,
     handleSetLobbyVisible,
     handleKickPlayer,
-    handleStartTeamFormation,
-    handleAssignTeamLeader,
-    handleOpenTeamJoining,
-    handleAutoAssignTeams,
-    handleStartGameStore,
-    handleStartGameplay,
-    handleResetBattleRound,
-    handleAssignRandomBattleTargets,
-    handleShowBattleLog,
-    handleShowPodium,
-    handleGoBackBattlePhase,
-    handleLeaveBattleRoyaleAfterPodium,
     handleEndLive,
     handleExitAndClose,
     isExiting,
@@ -112,7 +101,7 @@ export function PresentDeckClient({
 
   // Exit cascade self-close: window.close() succeeds for the script-opened
   // presenter popup; the audience tab is blocked so fall back to deck-page
-  // navigation. Must run AFTER handleExitAndClose resolves so the Firestore
+  // navigation. Must run AFTER handleExitAndClose resolves so the Jazz
   // session is ended before this window unloads (single-window full mode has
   // no peer to finish the deletes).
   const handleSelfClose = useCallback(() => {
@@ -150,6 +139,82 @@ export function PresentDeckClient({
     })()
   }, [isExiting, joinCode, liveSessionId, handleExitAndClose, handleSelfClose])
 
+  // Memoized below BEFORE early returns (hooks must stay unconditional):
+  // without this, every Jazz snapshot (each vote/join) re-parses the
+  // entire markdown document into N slide models and hands a new `slides`
+  // array identity to DeckRevealPresenter, forcing a full re-reconcile of
+  // all sections.
+  const liveMarkdownForSlides =
+    joinCode !== null && bundle?.session ? bundle.session.markdown : undefined
+  const slidesForPresentation = useMemo(
+    () =>
+      presenterRevealSlidesFromSources({
+        liveMarkdown: liveMarkdownForSlides,
+        deckViews: views,
+      }),
+    [liveMarkdownForSlides, views],
+  )
+
+  // Single live-controls object shared by the presenter console and the
+  // full/audience reveal — one copy so changes can't drift between branches.
+  // Memoized: a fresh object identity every render would force
+  // DeckRevealPresenter to re-render even when no live field changed
+  // (it receives `live` as a prop and reads bundle slices during render).
+  const live: DeckLiveControls = useMemo(
+    () => ({
+      isActive: joinCode !== null,
+      joinCode,
+      isStartingLive,
+      onGoLive: handleGoLive,
+      onEndLive: handleEndLive,
+      onSlideIndexSync: handleSlideIndexSync,
+      onChangeCode: handleChangeCode,
+      // liveSessionResolved is already LiveBundle | null, which matches
+      // DeckLiveControls["liveSession"] (LiveBundle | null | undefined).
+      liveSession: liveSessionResolved,
+      onClosePoll: handleClosePoll,
+      onStartQuestion: handleStartQuestion,
+      onStopQuestion: handleStopQuestion,
+      onExpireQuestion: handleExpireQuestion,
+      onExtendQuestion: handleExtendQuestion,
+      onSetQuestionDeadline: handleSetQuestionDeadline,
+      onRestartQuestion: handleRestartQuestion,
+      onSetLobbyVisible: handleSetLobbyVisible,
+      onKickPlayer: handleKickPlayer,
+    }),
+    [
+      joinCode,
+      isStartingLive,
+      handleGoLive,
+      handleEndLive,
+      handleSlideIndexSync,
+      handleChangeCode,
+      liveSessionResolved,
+      handleClosePoll,
+      handleStartQuestion,
+      handleStopQuestion,
+      handleExpireQuestion,
+      handleExtendQuestion,
+      handleSetQuestionDeadline,
+      handleRestartQuestion,
+      handleSetLobbyVisible,
+      handleKickPlayer,
+    ],
+  )
+
+  // Stable presenter-nav handler (hoisted so its identity doesn't churn per
+  // render and force PresentRevealLoader re-renders).
+  const handlePresenterSlideChange = useCallback(
+    (i: number) => {
+      setPresenterIndex(i)
+      handleChannelSlideChange(i)
+      // No-ops until a live session exists (guarded inside); the channel
+      // broadcast above keeps the audience window in sync pre-live.
+      void handleSlideIndexSync(i)
+    },
+    [handleChannelSlideChange, handleSlideIndexSync, setPresenterIndex],
+  )
+
   if (authLoading || deckState.loading) {
     return (
       <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
@@ -161,14 +226,6 @@ export function PresentDeckClient({
   if (!deck) {
     return <RedirectToDecks />
   }
-
-  const slidesForPresentation = presenterRevealSlidesFromSources({
-    liveMarkdown:
-      joinCode !== null && bundle?.session
-        ? bundle.session.markdown
-        : undefined,
-    deckViews: views,
-  })
 
   // Shared by the presenter console and the full/audience reveal below —
   // a single copy so copy changes can't drift between branches.
@@ -256,47 +313,10 @@ export function PresentDeckClient({
     </Dialog>
   )
 
-  // Single live-controls object shared by the presenter console and the
-  // full/audience reveal — one copy so changes can't drift between branches.
-  const live: DeckLiveControls = {
-    isActive: joinCode !== null,
-    joinCode,
-    isStartingLive,
-    onGoLive: handleGoLive,
-    onEndLive: handleEndLive,
-    onSlideIndexSync: handleSlideIndexSync,
-    onChangeCode: handleChangeCode,
-    // deck-reveal-presenter is being ported in parallel to accept
-    // LiveBundle; this cast keeps tsc green until that lands.
-    liveSession:
-      liveSessionResolved as unknown as DeckLiveControls["liveSession"],
-    onClosePoll: handleClosePoll,
-    onStartQuestion: handleStartQuestion,
-    onStopQuestion: handleStopQuestion,
-    onExpireQuestion: handleExpireQuestion,
-    onExtendQuestion: handleExtendQuestion,
-    onSetQuestionDeadline: handleSetQuestionDeadline,
-    onRestartQuestion: handleRestartQuestion,
-    onSetLobbyVisible: handleSetLobbyVisible,
-    onKickPlayer: handleKickPlayer,
-    onStartTeamFormation: handleStartTeamFormation,
-    onAssignTeamLeader: handleAssignTeamLeader,
-    onOpenTeamJoining: handleOpenTeamJoining,
-    onAutoAssignTeams: handleAutoAssignTeams,
-    onStartGameStore: handleStartGameStore,
-    onStartGameplay: handleStartGameplay,
-    onResetBattleRound: handleResetBattleRound,
-    onAssignRandomBattleTargets: handleAssignRandomBattleTargets,
-    onShowBattleLog: handleShowBattleLog,
-    onShowPodium: handleShowPodium,
-    onGoBackBattlePhase: handleGoBackBattlePhase,
-    onLeaveBattleRoyaleAfterPodium: handleLeaveBattleRoyaleAfterPodium,
-  }
-
   // Presenter popup is the full-screen presentation — same header controls
   // as the full view — plus a toggleable speaker-notes overlay. It owns
   // navigation: every local nav broadcasts over the channel and syncs the
-  // Firestore slide index so the read-only audience window follows. Exiting
+  // Jazz slide index so the read-only audience window follows. Exiting
   // (Exit button or browser/tab close) broadcasts `close`, ends the shared
   // live session, and closes the other window; only explicit End Live keeps
   // both windows open. Note: handleGoLive takes the
@@ -314,13 +334,6 @@ export function PresentDeckClient({
       Math.max(0, presenterIndex),
       maxIndex,
     )
-    const handlePresenterSlideChange = (i: number) => {
-      setPresenterIndex(i)
-      handleChannelSlideChange(i)
-      // No-ops until a live session exists (guarded inside); the channel
-      // broadcast above keeps the audience window in sync pre-live.
-      void handleSlideIndexSync(i)
-    }
     return (
       <>
         <PresentRevealLoader
@@ -336,7 +349,7 @@ export function PresentDeckClient({
             slidesForPresentation[clampedPresenterIndex]?.notes ?? null
           }
           notesOpen={notesOpen}
-          onToggleNotes={() => setNotesOpen((v) => !v)}
+          onToggleNotes={handleToggleNotes}
           onExit={handleExit}
           isExiting={isExiting}
           closeSignal={closeSignal}
@@ -363,9 +376,7 @@ export function PresentDeckClient({
         onSlideChange={handleChannelSlideChange}
         live={live}
         notesOpen={isFullMode ? notesOpen : undefined}
-        onToggleNotes={
-          isFullMode ? () => setNotesOpen((v) => !v) : undefined
-        }
+        onToggleNotes={isFullMode ? handleToggleNotes : undefined}
         onExit={handleExit}
         isExiting={isExiting}
         closeSignal={closeSignal}

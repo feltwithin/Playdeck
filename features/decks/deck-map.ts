@@ -1,5 +1,5 @@
 import type { DeckListItemView, DeckSlideView } from "@/features/decks/deck-types"
-import type { DeckDoc } from "@/features/firestore/types"
+import type { DeckDoc } from "@/features/live/types"
 
 export function coValueId(v: { id: string }): string {
   return v.id

@@ -5,8 +5,8 @@ import { useMemo } from "react"
 import {
   findQuestionState,
   questionStatus,
-} from "@/features/firestore/live-session-state"
-import type { QuestionStateDoc } from "@/features/firestore/types"
+} from "@/features/live/live-session-state"
+import type { QuestionStateDoc } from "@/features/live/types"
 
 export type PresenterOpenQuestion = {
   headerOpenQuestionKey: string | null
@@ -16,7 +16,7 @@ export type PresenterOpenQuestion = {
 
 /**
  * Which question is open (or revealed on the current slide) so the topbar
- * and points-board participation panel can follow it across slides.
+ * and sticky open-question header can follow it across slides.
  */
 export function usePresenterOpenQuestion(args: {
   questionStates:

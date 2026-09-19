@@ -4,13 +4,13 @@ import { useEffect, useId, useRef, useState } from "react"
 
 import { useRouter } from "next/navigation"
 
-import { useAuthUser } from "@/features/firestore/auth-provider"
+import { useAuthUser } from "@/features/live/auth-provider"
 
 import { cn } from "@/design-system"
 
 type Props = {
   displayName: string
-  /** Optional; passkeys do not provide email. */
+  /** Optional; device accounts may not have email. */
   email?: string | null
 }
 
@@ -91,7 +91,7 @@ export function PresenterAccountMenu({ displayName, email }: Props) {
                 </p>
               ) : (
                 <p className="mt-0.5 truncate text-[11px] leading-tight text-muted-foreground">
-                  Passkey account
+                  This device account
                 </p>
               )}
             </div>

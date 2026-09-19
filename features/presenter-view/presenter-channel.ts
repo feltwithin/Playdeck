@@ -229,7 +229,7 @@ export function createPresenterChannel(
 }
 
 // --- Task 2.3: live-session handoff persistence ---------------------------
-// The presenter popup owns the Firestore live session. The (sessionId,
+// The presenter popup owns the Jazz live session. The (sessionId,
 // joinCode, channel) triple is persisted to localStorage under
 // `playdeck-live-${deckId}` on every successful Go Live and broadcast over
 // the presenter channel for audience attach.

@@ -1,28 +1,26 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
-import type { LiveBundle } from "@/features/firestore/live-bundle"
-import { latestRoundEntries } from "@/features/firestore/live-bundle"
+import type { LiveBundle } from "@/features/live/live-bundle"
 import {
   countQuestionAnswers,
-  DEFAULT_TEAM_HP,
   isPollClosed,
   questionStatus,
+  useIndividualLeaderboard,
   usePollTally,
   useQuestionTally,
   validateQuestionDuration,
-} from "@/features/firestore/live-session-state"
+} from "@/features/live/live-session-state"
 import {
   loadQuestionDurationPreference,
   saveQuestionDurationPreference,
   useQuestionCountdown,
 } from "@/features/slides/use-question-countdown"
 import { QuestionTimerPopover } from "@/features/slides/question-timer-popover"
-import type { PowerupDoc } from "@/features/firestore/types"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import {
   ImportedSlideFrame,
@@ -30,29 +28,12 @@ import {
 } from "@/features/slides/imported-slide-frame"
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
+import { IndividualLeaderboard } from "@/features/slides/individual-leaderboard"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { GridSlideThumbnail } from "@/features/slides/grid-slide-thumbnail"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
-import { BattleLog } from "@/features/slides/battle-log"
-import { BattlePodium } from "@/features/slides/battle-podium"
-import {
-  BattleAutoAdvanceBanner,
-  useBattleAutoAdvance,
-} from "@/features/slides/use-battle-auto-advance"
-import {
-  buildBattleEffectLines,
-  computeBattleMvp,
-  computeHpDeltas,
-} from "@/features/slides/battle-damage"
 import { usePresenterOpenQuestion } from "@/features/slides/presenter-question-hud"
-import { QuestionParticipationPanel } from "@/features/slides/question-participation-panel"
-import { TeamLeaderboard } from "@/features/slides/team-leaderboard"
-import { BattleRoyaleArena } from "@/features/slides/battle-royale-arena"
-import {
-  resolveBattleAdvanceAction,
-  resolveBattleOverlay,
-} from "@/features/slides/battle-round-nav"
 import {
   getLobbyBlockReason,
   type LobbyBlockReason,
@@ -61,7 +42,6 @@ import { Button, buttonVariants, cn } from "@/design-system"
 import {
   ChevronLeft,
   ChevronRight,
-  Heart,
   LayoutGrid,
   Loader2,
   Minimize2,
@@ -71,7 +51,6 @@ import {
   Radio,
   RotateCcw,
   Square,
-  Star,
   Timer,
   Trophy,
   Users,
@@ -84,58 +63,16 @@ import { PresenterNotesOverlay } from "@/features/presenter-view/presenter-notes
 import "reveal.js/reveal.css"
 import "reveal.js/theme/white.css"
 
-/**
- * B4 presenter-only auto-advance host. Mounted inside the battle results /
- * battle_log branches; the countdown lives here (local timer) and fires the
- * existing showBattleLog / battle-log-next mutations. Skip advances now,
- * Stay cancels the timer — audience windows never mount
- * this and follow battlePhase via subscription. Back (when provided) holds
- * the timer and steps one phase back via onGoBackBattlePhase.
- */
-function BattleAutoAdvanceHost({
-  phaseKey,
-  label,
-  onAdvance,
-  onBack,
-}: {
-  phaseKey: string
-  label: string
-  onAdvance: () => void
-  onBack?: () => void
-}) {
-  const { secondsLeft, held, hold, skip } = useBattleAutoAdvance({
-    enabled: true,
-    phaseKey,
-    onAdvance,
-  })
-  const handleBack = onBack
-    ? () => {
-        hold()
-        onBack()
-      }
-    : undefined
-  return (
-    <BattleAutoAdvanceBanner
-      label={label}
-      secondsLeft={secondsLeft}
-      held={held}
-      onSkip={skip}
-      onStay={hold}
-      onBack={handleBack}
-    />
-  )
-}
-
 export type DeckLiveControls = {
   isActive: boolean
   joinCode: string | null
-  /** True while handleGoLive's Firestore writes are in flight. */
+  /** True while handleGoLive's Jazz writes are in flight. */
   isStartingLive?: boolean
   onGoLive: (currentSlideIndex: number) => void | Promise<void>
   onEndLive: () => void | Promise<void>
   onChangeCode?: (newCode: string) => unknown
   onSlideIndexSync?: (index: number) => void
-  /** When live, poll slides show tallies from this Firestore bundle. */
+  /** When live, poll slides show tallies from this Jazz bundle. */
   liveSession?: LiveBundle | null
   onSetLobbyVisible?: (visible: boolean) => void | Promise<void>
   onKickPlayer?: (accountId: string) => void | Promise<void>
@@ -152,30 +89,6 @@ export type DeckLiveControls = {
   onSetQuestionDeadline?: (questionKey: string, durationSec: number) => void | Promise<void>
   /** Task D: reopen the question with a fresh window; clears its answers. */
   onRestartQuestion?: (questionKey: string) => void | Promise<void>
-  onStartTeamFormation?: (numTeams: number) => void | Promise<void>
-  onAssignTeamLeader?: (teamId: string, accountId: string | undefined) => void | Promise<void>
-  onOpenTeamJoining?: () => void | Promise<void>
-  onAutoAssignTeams?: () => void | Promise<void>
-  onStartGameStore?: () => void | Promise<void>
-  onStartGameplay?: () => void | Promise<void>
-  /** Reset battle targets / phase before advancing to the next question slide (presenter only).
-   * Returns ok so callers can await and skip goNext on failure. */
-  onResetBattleRound?: () =>
-    | void
-    | Promise<void>
-    | Promise<{ ok: true } | { ok: false; error?: string }>
-    | { ok: true }
-    | { ok: false; error?: string }
-  /** Fill missing battle targets with deterministic random picks (presenter only). */
-  onAssignRandomBattleTargets?: () => void | Promise<void>
-  /** After revealed results, move everyone to the shared Battle Log screen (presenter only). */
-  onShowBattleLog?: () => void | Promise<void>
-  /** After battle log on the final battle question, show the Podium (presenter only). */
-  onShowPodium?: () => void | Promise<void>
-  /** B4 Back: one step back in results ← battle_log ← podium (presenter only). */
-  onGoBackBattlePhase?: () => void | Promise<void>
-  /** Leave battle royale after Podium and return to normal slides (presenter only). */
-  onLeaveBattleRoyaleAfterPodium?: () => void | Promise<void>
 }
 
 export type DeckRevealPresenterProps = {
@@ -208,36 +121,6 @@ export type DeckRevealPresenterProps = {
 }
 
 const LAZY_RADIUS = 2
-
-const BATTLE_ROYALE_TITLE_LC = "battle royale"
-
-/** First question slide after `# Battle Royale`, else first slide with a question in the deck. */
-export function findFirstBattleQuestionSlideIndex(
-  slides: RevealSlideModel[],
-): number | null {
-  const n = slides.length
-  if (n < 1) return null
-
-  let battleRoyaleIdx = -1
-  for (let i = 0; i < n; i++) {
-    if (slides[i]?.title?.trim().toLowerCase() === BATTLE_ROYALE_TITLE_LC) {
-      battleRoyaleIdx = i
-      break
-    }
-  }
-
-  if (battleRoyaleIdx >= 0) {
-    for (let j = battleRoyaleIdx + 1; j < n; j++) {
-      if (slides[j]?.question) return j
-    }
-  }
-
-  for (let k = 0; k < n; k++) {
-    if (slides[k]?.question) return k
-  }
-
-  return null
-}
 
 export function RevealSlideBody({
   slide,
@@ -306,6 +189,13 @@ export function RevealSlideBody({
     <div className="w-full" dangerouslySetInnerHTML={{ __html: inner }} />
   )
 }
+
+// Memoized: presenter re-renders on every Jazz snapshot (each vote).
+// Slide objects are referentially stable via the reveal-model LRU cache, so
+// memo skips all off-screen bodies when staying on the same slide — the
+// dominant case during live voting. Navigation still updates `activeIndex`
+// and re-renders the lazy window, which is intended.
+export const MemoRevealSlideBody = memo(RevealSlideBody)
 
 const HEADER_QUESTION_COUNTDOWN_SECONDS = 27
 
@@ -540,6 +430,9 @@ function PollHeaderControls({
 
   useEffect(() => {
     if (countdownEnd === null) return
+    // 500ms tick (was 100ms): display is integer seconds, so 10fps only
+    // woke the main thread without visible benefit during presenting.
+    // Guarded setState below skips re-renders when the second hasn't changed.
     const interval = setInterval(() => {
       const remaining = Math.ceil((countdownEnd - Date.now()) / 1000)
       if (remaining <= 0) {
@@ -547,9 +440,9 @@ function PollHeaderControls({
         setCountdownEnd(null)
         latestOnClose.current?.()
       } else {
-        setTimeLeft(remaining)
+        setTimeLeft((prev) => (prev === remaining ? prev : remaining))
       }
-    }, 100)
+    }, 500)
     return () => clearInterval(interval)
   }, [countdownEnd])
 
@@ -623,7 +516,7 @@ export function DeckRevealPresenter({
   const [activeIndex, setActiveIndex] = useState(initialSlideIndex)
   const [loadError, setLoadError] = useState<string | null>(null)
   // A2 v1: presenter points-board visibility is local UI state only
-  // (no new Firestore fields). Audience has its own collapsible copy.
+  // (no new Jazz fields). Audience has its own collapsible copy.
   const [showPointsBoard, setShowPointsBoard] = useState(false)
   const [lobbyBlockNotice, setLobbyBlockNotice] =
     useState<(LobbyBlockReason & { id: number }) | null>(null)
@@ -631,7 +524,6 @@ export function DeckRevealPresenter({
   const revealRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const deckApiRef = useRef<RevealApi | null>(null)
-  const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const initialIndexRef = useRef(initialSlideIndex)
   const onSlideChangedHandlerRef = useRef<() => void>(() => { })
   const liveSlideSyncRef = useRef<((index: number) => void) | undefined>(
@@ -666,6 +558,48 @@ export function DeckRevealPresenter({
         : 0,
     [presenterSubmissions, presenterQuestionKey],
   )
+  // Individual points board (local UI state only; see showPointsBoard).
+  // Rows come from useIndividualLeaderboard (playPoints desc, name tiebreak).
+  const individualRows = useIndividualLeaderboard(liveBundle?.players)
+
+  // Memoized slide sections: without this, every live tally update, timer
+  // tick, or local UI toggle (points board, lobby notice) recreates N
+  // <section> elements and reconciles them. Bodies themselves are memoized
+  // (stable slide identity via reveal-model cache), so vote updates while
+  // staying on one slide skip almost all work.
+  const slideSections = useMemo(
+    () =>
+      slides.map((slide, i) => {
+        const importedBgUrl =
+          slide.importedImage &&
+          importedSlideRevealBackgroundUrl(slide.importedImage.src)
+        return (
+          <section
+            key={i}
+            className={cn(
+              "flex items-center justify-center",
+              slide.importedImage ? "p-0!" : "p-4!",
+            )}
+            data-background-color={SLIDE_PAPER}
+            {...(importedBgUrl
+              ? {
+                  "data-background-image": importedBgUrl,
+                  "data-background-size": "cover",
+                  "data-background-position": "center",
+                  "data-background-repeat": "no-repeat",
+                }
+              : {})}
+          >
+            <MemoRevealSlideBody
+              slide={slide}
+              slideIndex={i}
+              activeIndex={activeIndex}
+            />
+          </section>
+        )
+      }),
+    [slides, activeIndex],
+  )
 
   useEffect(() => {
     liveSlideSyncRef.current =
@@ -676,17 +610,36 @@ export function DeckRevealPresenter({
     onSlideChangeRef.current = onSlideChange
   }, [onSlideChange])
 
+  // Debounced URL sync: holding-arrow / rapid nav fires slidechanged per
+  // slide, and each router.replace is Next-router + URL work on the critical
+  // path. The slide index state + channel/Jazz sync stay immediate;
+  // only the shareable ?slide=N query lags ~350ms behind (trailing).
+  const replaceTimeoutRef = useRef<number | null>(null)
   const replaceSlideQuery = useCallback(
     (index: number) => {
-      const next =
-        typeof window !== "undefined"
-          ? new URLSearchParams(window.location.search)
-          : new URLSearchParams()
-      next.set("slide", String(index + 1))
-      router.replace(`${pathname}?${next.toString()}`, { scroll: false })
+      if (typeof window === "undefined") return
+      if (replaceTimeoutRef.current !== null) {
+        window.clearTimeout(replaceTimeoutRef.current)
+      }
+      const target = index
+      replaceTimeoutRef.current = window.setTimeout(() => {
+        replaceTimeoutRef.current = null
+        const next = new URLSearchParams(window.location.search)
+        next.set("slide", String(target + 1))
+        router.replace(`${pathname}?${next.toString()}`, { scroll: false })
+      }, 350)
     },
     [pathname, router],
   )
+
+  useEffect(() => {
+    return () => {
+      if (replaceTimeoutRef.current !== null) {
+        window.clearTimeout(replaceTimeoutRef.current)
+        replaceTimeoutRef.current = null
+      }
+    }
+  }, [])
 
   const onSlideChanged = useCallback(() => {
     const deck = deckApiRef.current
@@ -696,18 +649,7 @@ export function DeckRevealPresenter({
     replaceSlideQuery(h)
     liveSlideSyncRef.current?.(h)
     onSlideChangeRef.current?.(h)
-
-    if (live?.isActive && live.liveSession && live.onSetLobbyVisible) {
-      const slideTitle = slides[h]?.title?.trim()?.toLowerCase() || ""
-      if (slideTitle === "battle royale") {
-        live.onSetLobbyVisible(true)
-        // Ensure game phase is set to lobby so we can do team formation again if needed, or just let them go to store.
-        if (live.liveSession.session?.gamePhase === "playing" || !live.liveSession.session?.gamePhase) {
-          // It's probably better to add a formal mutation for this, but for now we rely on the host's Lobby controls.
-        }
-      }
-    }
-  }, [replaceSlideQuery, slides, live])
+  }, [replaceSlideQuery])
 
   useEffect(() => {
     onSlideChangedHandlerRef.current = onSlideChanged
@@ -765,15 +707,10 @@ export function DeckRevealPresenter({
           if (cancelled) return
           deck?.layout()
         })
-        const viewportEl = viewportRef.current
-        if (viewportEl && typeof ResizeObserver !== "undefined") {
-          resizeObserverRef.current?.disconnect()
-          const ro = new ResizeObserver(() => {
-            deckApiRef.current?.layout()
-          })
-          ro.observe(viewportEl)
-          resizeObserverRef.current = ro
-        }
+        // Viewport resizes are handled centrally by useRevealAutoLayout
+        // (debounced double-rAF). A second ResizeObserver here would fire
+        // layout() synchronously per resize event during projector/window
+        // changes — removed to avoid duplicate layout thrash.
         el.addEventListener("slidechanged", wrapped)
       } catch {
         if (!cancelled) setLoadError("Could not start presentation.")
@@ -782,8 +719,6 @@ export function DeckRevealPresenter({
 
     return () => {
       cancelled = true
-      resizeObserverRef.current?.disconnect()
-      resizeObserverRef.current = null
       el.removeEventListener("slidechanged", wrapped)
       try {
         deck?.destroy()
@@ -799,17 +734,6 @@ export function DeckRevealPresenter({
       deckApiRef.current?.layout()
     }
   }, [view])
-
-  // Audience already disables Reveal keyboard; presenter must too during BR
-  // so Space/arrows cannot skip the equip loop with a plain slide advance.
-  const inBattleRoyale =
-    live?.isActive &&
-    live.liveSession?.session?.gamePhase === "battle_royale"
-  useEffect(() => {
-    const deck = deckApiRef.current
-    if (!deck || typeof deck.configure !== "function") return
-    deck.configure({ keyboard: !inBattleRoyale })
-  }, [inBattleRoyale, numSlides])
 
   const goPrev = useCallback(() => {
     deckApiRef.current?.prev()
@@ -949,17 +873,6 @@ export function DeckRevealPresenter({
   const isLobbyOverlayVisible = Boolean(
     live?.isActive && live.liveSession?.session?.isLobbyVisible,
   )
-  const isBattleTargetSelection = Boolean(
-    live?.isActive &&
-      activeQuestionForHeader &&
-      resolveBattleOverlay({
-        gamePhase: live.liveSession?.session?.gamePhase,
-        battlePhase: live.liveSession?.session?.battlePhase,
-        battleQuestionKey: live.liveSession?.session?.battleQuestionKey,
-        questionKey: activeQuestionForHeader.questionKey,
-        questionStatus: headerQuestionState ?? "idle",
-      }) === "target_selection",
-  )
   const headerControlsDisabled = isLobbyOverlayVisible
   const headerControlsDisabledTitle = isLobbyOverlayVisible
     ? "Close the lobby to control questions"
@@ -994,16 +907,9 @@ export function DeckRevealPresenter({
       ? "idle"
       : null
   const lobbyPlayers = live?.liveSession?.players ?? []
-  const lobbyFormationState =
-    live?.liveSession?.session?.teamFormationState ?? "idle"
-  const lobbyGamePhase = live?.liveSession?.session?.gamePhase ?? "lobby"
-  const lobbyAssignedCount = lobbyPlayers.filter((p) => Boolean(p.teamId)).length
   const lobbyBlockReason = getLobbyBlockReason({
     isLobbyVisible: isLobbyOverlayVisible,
-    gamePhase: lobbyGamePhase,
-    formationState: lobbyFormationState,
     playerCount: lobbyPlayers.length,
-    assignedCount: lobbyAssignedCount,
     joinCode: live?.joinCode ?? null,
   })
 
@@ -1029,51 +935,12 @@ export function DeckRevealPresenter({
       showLobbyBlockFeedback()
       return
     }
-    // Battle royale owns Next: results → log → reset+next / podium.
-    // Plain goNext here skips equip and lands on a normal idle MCQ.
-    if (
-      live?.isActive &&
-      live.liveSession?.session?.gamePhase === "battle_royale"
-    ) {
-      const action = resolveBattleAdvanceAction({
-        battlePhase: live.liveSession.session.battlePhase,
-        activeSlideIndex: activeIndex,
-        slides,
-      })
-      if (action.kind === "show_battle_log") {
-        void live.onShowBattleLog?.()
-        return
-      }
-      if (action.kind === "show_podium") {
-        void live.onShowPodium?.()
-        return
-      }
-      if (action.kind === "reset_then_next") {
-        void (async () => {
-          const result = await Promise.resolve(live.onResetBattleRound?.())
-          if (
-            result &&
-            typeof result === "object" &&
-            "ok" in result &&
-            result.ok === false
-          ) {
-            return
-          }
-          goNext()
-        })()
-        return
-      }
-      return
-    }
     goNext()
   }, [
     isLobbyOverlayVisible,
     lobbyBlockReason,
     showLobbyBlockFeedback,
     goNext,
-    live,
-    activeIndex,
-    slides,
   ])
 
   const visibleLobbyBlockNotice =
@@ -1231,9 +1098,7 @@ export function DeckRevealPresenter({
                 </Button>
               ) : (
                 <>
-                  {controllingQuestionKey &&
-                  controllingState &&
-                  !isBattleTargetSelection ? (
+                  {controllingQuestionKey && controllingState ? (
                     <QuestionHeaderControls
                       questionKey={controllingQuestionKey}
                       correctOptionIndex={controllingCorrectOptionIndex}
@@ -1334,7 +1199,7 @@ export function DeckRevealPresenter({
                     variant={showPointsBoard ? "default" : "outline"}
                     size="sm"
                     aria-pressed={showPointsBoard}
-                    title="Toggle the team-points leaderboard on this board (local only, v1)"
+                    title="Toggle the leaderboard on this board (local only)"
                     className={
                       showPointsBoard
                         ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
@@ -1420,39 +1285,7 @@ export function DeckRevealPresenter({
                 className="reveal-viewport h-full min-h-0 w-full flex-1"
               >
                 <div ref={revealRef} className="reveal h-full min-h-[50vh]">
-                  <div className="slides">
-                    {slides.map((slide, i) => {
-                      const importedBgUrl =
-                        slide.importedImage &&
-                        importedSlideRevealBackgroundUrl(
-                          slide.importedImage.src,
-                        )
-                      return (
-                        <section
-                          key={i}
-                          className={cn(
-                            "flex items-center justify-center",
-                            slide.importedImage ? "p-0!" : "p-4!",
-                          )}
-                          data-background-color={SLIDE_PAPER}
-                          {...(importedBgUrl
-                            ? {
-                                "data-background-image": importedBgUrl,
-                                "data-background-size": "cover",
-                                "data-background-position": "center",
-                                "data-background-repeat": "no-repeat",
-                              }
-                            : {})}
-                        >
-                          <RevealSlideBody
-                            slide={slide}
-                            slideIndex={i}
-                            activeIndex={activeIndex}
-                          />
-                        </section>
-                      )
-                    })}
-                  </div>
+                  <div className="slides">{slideSections}</div>
                 </div>
               </div>
             </div>
@@ -1559,163 +1392,8 @@ export function DeckRevealPresenter({
                               () => 0,
                             )
 
-                        const isBattleRoyale =
-                          bundle.session?.gamePhase === "battle_royale"
-                        const activeBattlePhase = resolveBattleOverlay({
-                          gamePhase: bundle.session?.gamePhase,
-                          battlePhase: bundle.session?.battlePhase,
-                          battleQuestionKey: bundle.session?.battleQuestionKey,
-                          questionKey: question.questionKey,
-                          questionStatus: state,
-                        })
-                        if (isBattleRoyale && activeBattlePhase === "target_selection") {
-                          return (
-                            <BattleRoyaleArena
-                              teams={bundle.teams}
-                              teamPrep={bundle.teamPrep}
-                              powerupSelections={bundle.powerupSelections}
-                              battleReady={!bundle.loading}
-                              onStartQuestion={
-                                live.onStartQuestion
-                                  ? () =>
-                                      void live.onStartQuestion?.(
-                                        question.questionKey,
-                                        {
-                                          durationSec: loadQuestionDurationPreference(),
-                                          correctOptionIndex: question.correctOptionIndex,
-                                        },
-                                      )
-                                  : () => {}
-                              }
-                              onAssignRandomTargets={
-                                live.onAssignRandomBattleTargets
-                                  ? () => void live.onAssignRandomBattleTargets?.()
-                                  : undefined
-                              }
-                            />
-                          )
-                        }
-
-                        if (isBattleRoyale && activeBattlePhase === "battle_log") {
-                          const roundEntries = latestRoundEntries(
-                            bundle.roundSummaries,
-                            bundle.session?.battleQuestionKey,
-                          )
-                          const teamNameById = Object.fromEntries(
-                            bundle.teams.map((t) => [t.teamId, t.name]),
-                          )
-                          const effectLines = buildBattleEffectLines({
-                            entries: roundEntries,
-                            selections: bundle.powerupSelections,
-                            teamNameById,
-                          })
-                          const handleBattleAdvance = () => {
-                            void (async () => {
-                              const action = resolveBattleAdvanceAction({
-                                battlePhase: bundle.session?.battlePhase,
-                                activeSlideIndex: activeIndex,
-                                slides,
-                              })
-                              if (action.kind === "show_podium") {
-                                void live.onShowPodium?.()
-                                return
-                              }
-                              if (action.kind === "reset_then_next") {
-                                const result = await Promise.resolve(
-                                  live.onResetBattleRound?.(),
-                                )
-                                if (
-                                  result &&
-                                  typeof result === "object" &&
-                                  "ok" in result &&
-                                  result.ok === false
-                                ) {
-                                  return
-                                }
-                                // eslint-disable-next-line react-hooks/refs -- presenter navigation runs on click, not render
-                                goNext()
-                              }
-                            })()
-                          }
-                          return (
-                            <div className="relative h-full min-h-0">
-                              {/* Floating above the absolute BattleLog overlay (z-50). */}
-                              <div className="pointer-events-none absolute top-0 right-0 left-0 z-[60] flex justify-center px-4 pt-2">
-                                <div className="pointer-events-auto rounded-full border border-border bg-background/95 shadow-lg">
-                                  <BattleAutoAdvanceHost
-                                    phaseKey={`battle_log:${question.questionKey}`}
-                                    label="Advancing from battle log"
-                                    onAdvance={handleBattleAdvance}
-                                    onBack={
-                                      live.onGoBackBattlePhase
-                                        ? () => void live.onGoBackBattlePhase?.()
-                                        : undefined
-                                    }
-                                  />
-                                </div>
-                              </div>
-                              <BattleLog
-                                teams={bundle.teams}
-                                entries={roundEntries}
-                                variant="presenter"
-                                effectLines={effectLines}
-                                onNextQuestion={
-                                  live.onResetBattleRound || live.onShowPodium
-                                    ? handleBattleAdvance
-                                    : undefined
-                                }
-                              />
-                            </div>
-                          )
-                        }
-
-                        if (isBattleRoyale && activeBattlePhase === "podium") {
-                          const podiumEntries = latestRoundEntries(
-                            bundle.roundSummaries,
-                            bundle.session?.battleQuestionKey,
-                          )
-                          const hpDeltaMap = computeHpDeltas(podiumEntries)
-                          const hpDeltas = Object.fromEntries(
-                            Object.entries(hpDeltaMap).map(([k, v]) => [k, v.delta]),
-                          )
-                          const mvp = computeBattleMvp(podiumEntries)
-                          return (
-                            <BattlePodium
-                              teams={bundle.teams}
-                              variant="presenter"
-                              hpDeltas={hpDeltas}
-                              mvp={mvp}
-                              onContinue={
-                                live.onLeaveBattleRoyaleAfterPodium
-                                  ? () => {
-                                      void live.onLeaveBattleRoyaleAfterPodium?.()
-                                      goNext()
-                                    }
-                                  : undefined
-                              }
-                              onBack={
-                                live.onGoBackBattlePhase
-                                  ? () => void live.onGoBackBattlePhase?.()
-                                  : undefined
-                              }
-                            />
-                          )
-                        }
-
-                        const showBattleLogAdvance =
-                          isBattleRoyale &&
-                          resultsVisible &&
-                          activeBattlePhase === "results" &&
-                          live.onShowBattleLog
                         return (
                           <div className="flex w-full flex-col">
-                            {showBattleLogAdvance ? (
-                              <BattleAutoAdvanceHost
-                                phaseKey={`results:${question.questionKey}`}
-                                label="Showing battle log"
-                                onAdvance={() => void live.onShowBattleLog?.()}
-                              />
-                            ) : null}
                             <QuestionSlideCard
                               layout="overlay"
                               block={question}
@@ -1746,27 +1424,7 @@ export function DeckRevealPresenter({
                                     )
                                 : undefined
                             }
-                            onPresenterNextQuestion={
-                              isBattleRoyale &&
-                              resultsVisible &&
-                              activeBattlePhase === "results" &&
-                              live.onShowBattleLog
-                                ? () => void live.onShowBattleLog?.()
-                                : undefined
-                            }
-                            presenterNextQuestionLabel={
-                              isBattleRoyale ? "Show Battle Log" : "Next question"
-                            }
                             />
-                            {!resultsVisible && state === "open" ? (
-                              <QuestionParticipationPanel
-                                teams={bundle.teams}
-                                players={bundle.players}
-                                submissions={bundle.questionSubmissions}
-                                questionKey={question.questionKey}
-                                className="mt-4"
-                              />
-                            ) : null}
                           </div>
                         )
                       })()
@@ -1810,395 +1468,45 @@ export function DeckRevealPresenter({
                       </p>
                     </div>
                   ) : null}
-                  {(() => {
-                    const gamePhase = live.liveSession?.session?.gamePhase ?? "lobby"
-                    const formationState = live.liveSession?.session?.teamFormationState ?? "idle"
-                    
-                    if (gamePhase !== "lobby" || formationState !== "idle") return null
+                  <div className="mb-8 text-center shrink-0">
+                    <p className="mb-2 text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">Go to <span className="text-foreground">play.joshing.us</span> and enter code</p>
+                    <h1 className="text-8xl font-black tracking-tighter text-primary sm:text-[10rem] leading-none">{live.joinCode || "—"}</h1>
+                  </div>
 
-                    return (
-                      <div className="mb-8 text-center shrink-0">
-                        <p className="mb-2 text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">Go to <span className="text-foreground">play.joshing.us</span> and enter code</p>
-                        <h1 className="text-8xl font-black tracking-tighter text-primary sm:text-[10rem] leading-none">{live.joinCode || "—"}</h1>
+                  <div className="w-full max-w-4xl">
+                    <div className="mb-6 flex items-center justify-between">
+                      <h2 className="text-xl font-semibold opacity-90">Players Joined</h2>
+                      <span className="rounded-full bg-primary/20 px-3 py-1 font-mono text-sm font-bold text-primary">
+                        {lobbyPlayers.length}
+                      </span>
+                    </div>
+
+                    {lobbyPlayers.length === 0 ? (
+                      <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-muted bg-muted/10">
+                        <p className="animate-pulse text-muted-foreground">Waiting for players to join...</p>
                       </div>
-                    )
-                  })()}
-
-                  {(() => {
-                    const players = live.liveSession?.players ?? []
-
-                    const formationState = live.liveSession?.session?.teamFormationState ?? "idle"
-                    const gamePhase = live.liveSession?.session?.gamePhase ?? "lobby"
-                    
-                    if (gamePhase === "store") {
-                    const teams = [...(live.liveSession?.teams ?? [])].sort((a, b) =>
-                      a.teamId.localeCompare(b.teamId),
-                    )
-                    const unassignedPlayers = players.filter((p) => !p.teamId)
-                    const assignedCount = players.length - unassignedPlayers.length
-
-                        return (
-                           <div className="w-full max-w-6xl animate-in fade-in zoom-in-95 duration-500">
-                              <div className="mb-8 flex flex-col items-center gap-4 text-center">
-                                 <h2 className="text-4xl font-black uppercase tracking-widest text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-600">Powerup Store</h2>
-                                 <p className="text-xl font-medium text-muted-foreground">Team Leaders are purchasing supplies for their teams...</p>
-                                 <p className="text-sm font-medium text-muted-foreground">
-                                   Spend banked points, HP reset to {DEFAULT_TEAM_HP}.
-                                 </p>
-                              </div>
-                              <div className="mx-auto mb-6 w-full max-w-md">
-                                <TeamLeaderboard
-                                  teams={live.liveSession?.teams ?? []}
-                                  players={players}
-                                  variant="presenter"
-                                />
-                              </div>
-
-                              <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 shadow-inner">
-                                <div className="mb-4 flex items-center justify-between">
-                                  <div className="flex items-center gap-3">
-                                    <h3 className="text-lg font-semibold text-amber-500">Roster</h3>
-                                    <span className="font-mono text-base font-bold text-amber-500 tabular-nums">
-                                      {assignedCount}/{players.length} assigned
-                                      {unassignedPlayers.length > 0 ? ` · ${unassignedPlayers.length} unassigned` : ""}
-                                    </span>
-                                  </div>
-                                  {unassignedPlayers.length > 0 && (
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => void live.onAutoAssignTeams?.()}
-                                      className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10 hover:text-amber-400"
-                                    >
-                                      Balance Teams
-                                    </Button>
-                                  )}
-                                </div>
-                                {unassignedPlayers.length === 0 ? (
-                                  <p className="w-full rounded-lg border border-dashed border-emerald-500/30 bg-emerald-500/10 py-3 text-center text-sm font-medium text-emerald-500">
-                                    All players are assigned to a team.
-                                  </p>
-                                ) : (
-                                  <div className="flex flex-wrap gap-2">
-                                    {unassignedPlayers.map((p) => (
-                                      <span
-                                        key={p.uid}
-                                        className="group relative flex items-center gap-2 rounded-md border border-amber-500/20 bg-background/80 px-3 py-1.5 pr-8 text-sm font-medium text-foreground shadow-sm"
-                                      >
-                                        <Users className="h-4 w-4 text-muted-foreground" />
-                                        {p.name}
-                                        <button
-                                          onClick={() => void live.onKickPlayer?.(p.uid)}
-                                          className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
-                                          title={`Kick ${p.name}`}
-                                          aria-label={`Kick ${p.name}`}
-                                        >
-                                          <X className="h-3 w-3" />
-                                        </button>
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                               <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                                  {teams.map(t => {
-                                     // TODO: wiring per-team powerup subscription is a follow-up; bundle has no per-team powerups yet.
-                                     const teamPowerups: PowerupDoc[] = []
-                                     const teamPlayers = players.filter((p) => p.teamId === t.teamId)
-                                     return (
-                                        <div key={t.teamId} className={cn("rounded-2xl border-2 p-6 flex flex-col gap-5 shadow-lg bg-card/50 backdrop-blur-sm transition-all hover:scale-[1.02]", t.color)}>
-                                           <div className="flex items-center justify-between">
-                                              <h3 className="text-2xl font-bold">{t.name}</h3>
-                                              <div className="flex items-center gap-2">
-                                                 <div className="flex items-center gap-1.5 rounded-full bg-red-500/20 px-3 py-1 text-sm font-bold text-red-500">
-                                                     <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-hidden />
-                                                     {t.hp ?? DEFAULT_TEAM_HP}
-                                                 </div>
-                                                  <div className="flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-500">
-                                                    <Star className="h-4 w-4 fill-amber-500" />
-                                                    {t.bankedPlayPoints ?? 0}
-                                                 </div>
-                                              </div>
-                                           </div>
-                                           <p className="font-mono text-sm font-bold opacity-70 tabular-nums">
-                                             {teamPlayers.length} member{teamPlayers.length === 1 ? "" : "s"}
-                                           </p>
-
-                                           <div className="flex flex-wrap gap-2">
-                                              {teamPlayers.length === 0 ? (
-                                                <span className="text-sm italic opacity-50">Empty</span>
-                                              ) : (
-                                                teamPlayers.map((p) => (
-                                                  <span
-                                                    key={p.uid}
-                                                    className="group relative flex items-center gap-2 rounded-md border border-border/40 bg-background/80 px-2.5 py-1.5 pr-8 text-xs font-medium shadow-sm"
-                                                  >
-                                                    <span className="max-w-28 truncate">{p.name}</span>
-                                                    <button
-                                                      onClick={() => void live.onKickPlayer?.(p.uid)}
-                                                      className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-muted p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
-                                                      title={`Kick ${p.name}`}
-                                                      aria-label={`Kick ${p.name} from ${t.name}`}
-                                                    >
-                                                      <X className="h-3 w-3" />
-                                                    </button>
-                                                  </span>
-                                                ))
-                                              )}
-                                           </div>
-
-                                           <div className="flex-1 bg-background/60 rounded-xl p-4 min-h-30">
-                                              <p className="text-xs font-semibold mb-3 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Acquired Items</p>
-                                              {teamPowerups.length === 0 ? (
-                                                 <p className="text-sm italic opacity-50 text-(--tw-prose-body) flex items-center justify-center h-full">Waiting for leader...</p>
-                                              ) : (
-                                                  <div className="flex flex-wrap gap-2">
-                                                     {teamPowerups.map((pu, i) => {
-                                                        const puName = pu.type.replace("_", " ")
-                                                        const member = players.find(p => p.uid === pu.ownerUid)
-                                                       return (
-                                                          <div key={i} className="flex items-center gap-1.5 rounded-md border border-border/40 bg-background px-2.5 py-1.5 text-xs font-medium shadow-sm">
-                                                             <span className="capitalize">{puName}</span>
-                                                             <span className="opacity-50 mx-1">→</span>
-                                                             <Users className="h-3 w-3 opacity-70" />
-                                                             <span className="max-w-20 truncate">{member ? member.name : "Member"}</span>
-                                                          </div>
-                                                       )
-                                                    })}
-                                                 </div>
-                                              )}
-                                           </div>
-                                       </div>
-                                    )
-                                 })}
-                              </div>
-                             
-                             <div className="mt-16 flex justify-center">
-                                <Button 
-                                  size="lg" 
-                                  className="h-16 rounded-full px-12 text-2xl font-black uppercase tracking-wider shadow-[0_0_30px_-5px_hsl(var(--primary))] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_50px_-5px_hsl(var(--primary))] bg-primary text-primary-foreground"
-                                  onClick={() => {
-                                     void live.onSetLobbyVisible?.(false)
-                                     void live.onStartGameplay?.()
-                                     const target = findFirstBattleQuestionSlideIndex(slides)
-                                     if (target !== null) goToSlide(target)
-                                  }}
-                                >
-                                  Begin Battle
-                                </Button>
-                             </div>
-                          </div>
-                       )
-                    }
-
-                    if (formationState === "idle") {
-                      return (
-                        <div className="w-full max-w-4xl">
-                          <div className="mb-6 flex items-center justify-between">
-                            <h2 className="text-xl font-semibold opacity-90">Players Joined</h2>
-                            <span className="rounded-full bg-primary/20 px-3 py-1 font-mono text-sm font-bold text-primary">
-                              {players.length}
-                            </span>
-                          </div>
-  
-                          {players.length === 0 ? (
-                            <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-muted bg-muted/10">
-                              <p className="animate-pulse text-muted-foreground">Waiting for players to join...</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-3">
+                        {lobbyPlayers.map((p, i: number) => {
+                          return (
+                            <div
+                              key={i}
+                              className="group relative flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-all hover:pr-10"
+                            >
+                              <span>{p.name}</span>
+                              <button
+                                onClick={() => void live.onKickPlayer?.(p.uid)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
+                                title="Kick Player"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
                             </div>
-                          ) : (
-                            <div className="flex flex-wrap gap-3">
-                              {players.map((p, i: number) => {
-                                return (
-                                  <div
-                                    key={i}
-                                    className="group relative flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-all hover:pr-10"
-                                  >
-                                    <span>{p.name}</span>
-                                    <button
-                                      onClick={() => void live.onKickPlayer?.(p.uid)}
-                                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
-                                      title="Kick Player"
-                                    >
-                                      <X className="h-3 w-3" />
-                                    </button>
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          )}
-
-                          {players.length > 0 && (
-                             <div className="mt-12 flex justify-center">
-                               <Button size="lg" onClick={() => void live.onStartTeamFormation?.(2)}>
-                                 Divide into Teams
-                               </Button>
-                             </div>
-                          )}
-                        </div>
-                      )
-                    }
-
-                    const teams = [...(live.liveSession?.teams ?? [])].sort((a, b) =>
-                      a.teamId.localeCompare(b.teamId),
-                    )
-                    
-                    const unassignedPlayers = players.filter((p) => !p.teamId)
-                    const assignedCount = players.length - unassignedPlayers.length
-
-                    return (
-                        <div className="w-full max-w-5xl">
-                           <div className="mb-8 flex flex-col gap-6">
-                             <div className="flex items-center justify-between">
-                               <div className="flex items-center gap-4">
-                                 <h2 className="text-2xl font-bold">Team Builder</h2>
-                                 {formationState === "setup" && (
-                                    <div className="flex gap-2">
-                                       {[2, 4, 6].map(num => (
-                                          <Button 
-                                             key={num} 
-                                             variant={teams.length === num ? "default" : "outline"}
-                                             size="sm"
-                                             onClick={() => void live.onStartTeamFormation?.(num)}
-                                           >
-                                             {num} Teams
-                                           </Button>
-                                       ))}
-                                    </div>
-                                 )}
-                               </div>
-                               <div className="flex items-center gap-3">
-                                 {formationState === "setup" && (
-                                    <Button size="lg" variant="secondary" onClick={() => void live.onOpenTeamJoining?.()}>
-                                      Lock & Open for Joining
-                                    </Button>
-                                 )}
-                                 <div className="group relative inline-flex">
-                                   {assignedCount === 0 && (
-                                     <div className="absolute inset-0 z-10" />
-                                   )}
-                                   <Button 
-                                     size="lg" 
-                                     disabled={assignedCount === 0}
-                                     onClick={() => void live.onStartGameStore?.()}
-                                   >
-                                     Start Game
-                                   </Button>
-                                   {assignedCount === 0 && (
-                                     <div className="pointer-events-none absolute -top-12 left-1/2 z-0 -translate-x-1/2 whitespace-nowrap rounded-lg bg-popover px-4 py-2 text-sm font-medium text-popover-foreground opacity-0 shadow-lg ring-1 ring-border transition-all duration-200 group-hover:-top-14 group-hover:opacity-100">
-                                       Waiting for players to join teams...
-                                       <div className="absolute -bottom-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 rounded-sm bg-popover ring-1 ring-border" style={{ clipPath: 'polygon(100% 100%, 0 100%, 100% 0)' }} />
-                                     </div>
-                                   )}
-                                 </div>
-                               </div>
-                             </div>
-
-                             {formationState === "open" && (
-                                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 shadow-inner">
-                                   <div className="mb-4 flex items-center justify-between">
-                                      <div className="flex items-center gap-3">
-                                         <h3 className="text-lg font-semibold text-amber-500">Unassigned Pool</h3>
-                                         <span className="relative flex h-3 w-3">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                            <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-                                         </span>
-                                      </div>
-                                      <div className="flex items-center gap-3">
-                                         <span className="font-mono text-base font-bold text-amber-500">
-                                            {assignedCount}/{players.length} Assigned
-                                         </span>
-                                         {unassignedPlayers.length > 0 && (
-                                            <Button 
-                                              variant="outline" 
-                                              size="sm" 
-                                              onClick={() => void live.onAutoAssignTeams?.()}
-                                              className="border-amber-500/50 text-amber-500 hover:bg-amber-500/10 hover:text-amber-400"
-                                            >
-                                              Balance Teams
-                                            </Button>
-                                         )}
-                                      </div>
-                                   </div>
-                                   
-                                   <div className="flex flex-wrap gap-2">
-                                      {unassignedPlayers.length === 0 ? (
-                                         <div className="w-full rounded-lg border border-dashed border-emerald-500/30 bg-emerald-500/10 py-4 text-center text-emerald-500">
-                                            <p className="font-medium flex items-center justify-center gap-2">
-                                               All players have chosen a team!
-                                            </p>
-                                         </div>
-                                      ) : (
-                                          unassignedPlayers.map(p => (
-                                             <span key={p.uid} className="flex items-center gap-2 rounded-md border border-amber-500/20 bg-background/80 px-3 py-1.5 text-sm font-medium text-foreground shadow-sm">
-                                               <Users className="h-4 w-4 text-muted-foreground" />
-                                               {p.name}
-                                            </span>
-                                         ))
-                                      )}
-                                   </div>
-                                </div>
-                             )}
-                           </div>
-                           
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                               {teams.map(t => {
-                                  const teamPlayers = players.filter((p) => p.teamId === t.teamId)
-                                  const leader = teamPlayers.find(p => p.uid === t.leaderUid)
-                                  return (
-                                      <div key={t.teamId} className={cn("rounded-xl border-2 p-5 flex flex-col gap-4 shadow-sm", t.color)}>
-                                        <div className="flex items-center justify-between">
-                                           <h3 className="text-xl font-bold">{t.name}</h3>
-                                           <span className="font-mono font-bold bg-background/50 px-2.5 py-1 rounded-full text-sm">
-                                             {teamPlayers.length} members
-                                           </span>
-                                        </div>
-                                        
-                                        {formationState === "setup" ? (
-                                           <div className="bg-background/80 p-3 rounded-lg border border-border/50">
-                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Assign Leader</p>
-                                               <select 
-                                                  className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
-                                                  value={t.leaderUid || ""}
-                                                  onChange={(e) => void live.onAssignTeamLeader?.(t.teamId, e.target.value || undefined)}
-                                               >
-                                                 <option value="">-- Choose a leader --</option>
-                                                 {players.map(player => {
-                                                    const p = player
-                                                    return (
-                                                       <option key={p.uid} value={p.uid}>{p.name}</option>
-                                                    )
-                                                 })}
-                                              </select>
-                                           </div>
-                                        ) : (
-                                           <div className="bg-background/80 p-3 rounded-lg border border-border/50">
-                                              <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Leader</p>
-                                              <div className="font-medium text-sm flex items-center gap-2">
-                                                <Star className="h-4 w-4 fill-amber-500 text-amber-500" /> 
-                                                <span className="text-foreground">{leader ? leader.name : "None assigned"}</span>
-                                              </div>
-                                           </div>
-                                        )}
-                                        
-                                        <div className="flex-1 mt-2">
-                                           <p className="text-xs font-semibold mb-2 opacity-70 uppercase tracking-wider text-(--tw-prose-body)">Roster</p>
-                                            <div className="flex flex-wrap gap-2">
-                                               {teamPlayers.filter(p => !leader || (p.uid !== leader.uid)).map(p => {
-                                                  return <span key={p.uid} className="text-sm bg-background/80 text-foreground px-2 py-1 rounded-md border border-border/40">{p.name}</span>
-                                               })}
-                                              {teamPlayers.length === 0 && <span className="text-sm italic opacity-50 text-(--tw-prose-body)">Empty</span>}
-                                              {teamPlayers.length === 1 && leader && <span className="text-sm italic opacity-50 text-(--tw-prose-body)">No regular members yet</span>}
-                                           </div>
-                                        </div>
-                                     </div>
-                                 )
-                              })}
-                           </div>
-
-                        </div>
-                    )
-                  })()}
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
 
                 </div>
               </div>
@@ -2222,19 +1530,10 @@ export function DeckRevealPresenter({
 
             {showPointsBoard && live?.isActive && live.liveSession ? (
               <div className="absolute top-4 right-4 z-40 hidden w-72 max-w-[calc(100%-2rem)] flex-col gap-3 md:flex">
-                <TeamLeaderboard
-                  teams={live.liveSession.teams}
-                  players={live.liveSession.players}
-                  variant="presenter"
-                />
-                {headerOpenQuestionKey && headerOpenState === "open" ? (
-                  <QuestionParticipationPanel
-                    teams={live.liveSession.teams}
-                    players={live.liveSession.players}
-                    submissions={live.liveSession.questionSubmissions}
-                    questionKey={headerOpenQuestionKey}
-                  />
-                ) : null}
+                <div className="rounded-xl border border-border bg-card p-4 shadow-lg">
+                  <h3 className="mb-2 text-sm font-semibold">Leaderboard</h3>
+                  <IndividualLeaderboard rows={individualRows} />
+                </div>
               </div>
             ) : null}
 

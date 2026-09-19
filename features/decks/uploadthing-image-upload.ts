@@ -187,7 +187,7 @@ async function optimizeImageForSlide(
 }
 
 /**
- * Uploads an optimized slide image via UploadThing. Same contract as the former Supabase helper.
+ * Uploads an optimized slide image via UploadThing.
  */
 export async function uploadSlideImage(
   blob: Blob,

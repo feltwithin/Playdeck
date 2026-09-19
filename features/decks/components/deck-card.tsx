@@ -4,9 +4,9 @@ import Link from "next/link"
 import { useState, useTransition } from "react"
 import { Trash2 } from "lucide-react"
 
-import { deleteDeckById } from "@/features/firestore/deck-mutations"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { getFirebaseDb } from "@/features/firestore/firebase-app"
+import { deleteDeckById } from "@/features/live/deck-mutations"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { getJazzDb } from "@/features/live/jazz-provider"
 import {
   Button,
   Dialog,
@@ -37,7 +37,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
   const href = `/presenter/decks/${deck.id}`
 
   function onDelete() {
-    const db = getFirebaseDb()
+    const db = getJazzDb()
     if (!db || !user) return
     startTransition(async () => {
       const r = await deleteDeckById(db, user.uid, deck.id)

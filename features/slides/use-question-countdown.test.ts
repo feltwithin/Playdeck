@@ -5,7 +5,7 @@ import {
   QUESTION_DURATION_STORAGE_KEY,
   saveQuestionDurationPreference,
 } from "@/features/slides/use-question-countdown"
-import { DEFAULT_QUESTION_DURATION_SEC } from "@/features/firestore/live-session-state"
+import { DEFAULT_QUESTION_DURATION_SEC } from "@/features/live/live-session-state"
 
 describe("question duration preference", () => {
   test("loads default when empty and round-trips valid values", () => {

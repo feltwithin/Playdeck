@@ -8,7 +8,7 @@ import {
   MAX_QUESTION_DURATION_SEC,
   MIN_QUESTION_DURATION_SEC,
   validateQuestionDuration,
-} from "@/features/firestore/live-session-state"
+} from "@/features/live/live-session-state"
 
 export const QUESTION_DURATION_STORAGE_KEY = "playdeck:question-duration-sec"
 
@@ -47,7 +47,17 @@ export function useQuestionCountdown(
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (deadlineMs == null) return
-    const t = window.setInterval(() => setNow(Date.now()), intervalMs)
+    // Skip state updates when the displayed second hasn't changed: the
+    // interval fires 2x/sec for expiry precision, but re-rendering the
+    // header twice per second while presenting is wasteful.
+    let lastSecond = getQuestionSecondsLeft(deadlineMs, Date.now())
+    const t = window.setInterval(() => {
+      const nextSecond = getQuestionSecondsLeft(deadlineMs, Date.now())
+      if (nextSecond !== lastSecond) {
+        lastSecond = nextSecond
+        setNow(Date.now())
+      }
+    }, intervalMs)
     return () => window.clearInterval(t)
   }, [deadlineMs, intervalMs])
   if (deadlineMs == null) return null

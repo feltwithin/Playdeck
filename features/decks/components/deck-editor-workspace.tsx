@@ -12,9 +12,9 @@ import {
 
 import dynamic from "next/dynamic"
 
-import { replaceSlidesFromMarkdown } from "@/features/firestore/deck-mutations"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { getFirebaseDb } from "@/features/firestore/firebase-app"
+import { replaceSlidesFromMarkdown } from "@/features/live/deck-mutations"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { getJazzDb } from "@/features/live/jazz-provider"
 import {
   createLocalImportedSlideRecord,
   ensureImportedSlideUploaded,
@@ -194,7 +194,7 @@ export function DeckEditorWorkspace({
       if (current === lastSaved) return
       if (hasPendingImageUpload(current)) return
       if (!uid) return
-      const db = getFirebaseDb()
+      const db = getJazzDb()
       if (!db) return
 
       startSaveTransition(async () => {
@@ -231,7 +231,7 @@ export function DeckEditorWorkspace({
     saveMarkdown(markdown)
   }, [lastSavedMarkdown, markdown, saveMarkdown])
 
-  // Autosave effect - debounced save to Firestore
+  // Autosave effect - debounced save to Jazz
   useEffect(() => {
     // Clear any existing timer
     if (autosaveTimerRef.current) {

@@ -9,7 +9,7 @@ import {
   MAX_QUESTION_DURATION_SEC,
   MIN_QUESTION_DURATION_SEC,
   validateQuestionDuration,
-} from "@/features/firestore/live-session-state"
+} from "@/features/live/live-session-state"
 
 export const QUESTION_TIMER_PRESETS_SEC = [5, 10, 15, 30, 60]
 

@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation"
 
 import { deckSlidesToViews } from "@/features/decks/deck-map"
 import { DeckMarkdownWorkspace } from "@/features/decks/components/deck-markdown-workspace"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { useDeck } from "@/features/firestore/use-decks"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { useDeck } from "@/features/live/use-decks"
 
 function RedirectToDecks() {
   const router = useRouter()

@@ -5,8 +5,8 @@ import { Suspense, useMemo } from "react"
 import { deckToListItem } from "@/features/decks/deck-map"
 import { CreateDeckDialog } from "@/features/decks/components/create-deck-dialog"
 import { DeckCard } from "@/features/decks/components/deck-card"
-import { useAuthUser } from "@/features/firestore/auth-provider"
-import { useDecks } from "@/features/firestore/use-decks"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { useDecks } from "@/features/live/use-decks"
 import {
   PresenterAccountMenu,
   PresenterDeckSearch,

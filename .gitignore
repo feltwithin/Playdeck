@@ -30,9 +30,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-firestore-debug.log*
-firestore-debug-requests.log*
-firebase-debug.log*
 
 # env files
 .env
@@ -43,4 +40,5 @@ firebase-debug.log*
 next-env.d.ts
 .vercel
 .env*
+!.env.example
 .worktrees/
