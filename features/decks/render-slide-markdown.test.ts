@@ -15,7 +15,7 @@ describe("slideMarkdownToSafeHtml — jazz: images", () => {
     expect(html).toContain('data-jazz-id="co_z1abc"')
     expect(html).toContain('alt="a diagram"')
     expect(html).toContain(
-      'class="slide-markdown-image jazz-image jazz-image--loading"',
+      'class="slide-markdown-image jazz-image jazz-image--loading"'
     )
     expect(html).toContain('loading="lazy"')
     expect(html).toContain('decoding="async"')
@@ -26,7 +26,9 @@ describe("slideMarkdownToSafeHtml — jazz: images", () => {
   })
 
   it("adds responsive rendering attrs for external URLs", () => {
-    const html = slideMarkdownToSafeHtml("![photo](https://example.com/img.png)")
+    const html = slideMarkdownToSafeHtml(
+      "![photo](https://example.com/img.png)"
+    )
     expect(html).toContain('src="https://example.com/img.png"')
     expect(html).toContain('class="slide-markdown-image"')
     expect(html).toContain('loading="lazy"')
@@ -61,7 +63,7 @@ describe("slideMarkdownToSafeHtml — fenced code", () => {
     expect(html).toContain(">javascript<")
     expect(html).toContain('class="slide-codeblock-code language-javascript"')
     expect(html).toContain("let x = 1")
-    expect(html).not.toContain('data-playdeck-reveal-highlighted')
+    expect(html).not.toContain("data-playdeck-reveal-highlighted")
   })
 
   it("extracts reveal line numbers from trailing fence metadata", () => {
@@ -97,6 +99,38 @@ describe("slideMarkdownToSafeHtml — fenced code", () => {
     expect(html).toContain('data-language="ts"')
     expect(html).toContain('class="slide-codeblock-code language-ts"')
     expect(html).toContain('data-line-numbers="1|2"')
+  })
+})
+
+describe("slideMarkdownToSafeHtml — GFM lists", () => {
+  it("renders unordered lists as ul/li", () => {
+    const html = slideMarkdownToSafeHtml(
+      "- build the **coefficient matrix**\n- identify **leading entries**"
+    )
+    expect(html).toContain("<ul>")
+    expect(html).toContain(
+      "<li>build the <strong>coefficient matrix</strong></li>"
+    )
+    expect(html).toContain("<li>identify <strong>leading entries</strong></li>")
+  })
+
+  it("renders ordered lists as ol/li", () => {
+    const html = slideMarkdownToSafeHtml("1. first\n2. second")
+    expect(html).toContain("<ol>")
+    expect(html).toContain("<li>first</li>")
+    expect(html).toContain("<li>second</li>")
+  })
+
+  it("renders nested lists", () => {
+    const html = slideMarkdownToSafeHtml("- outer\n  - inner")
+    expect(html).toContain("<ul>")
+    expect(html).toMatch(/<li>outer\s*<ul>[\s\S]*<li>inner<\/li>/)
+  })
+
+  it("keeps ul/li through sanitization", () => {
+    const html = slideMarkdownToSafeHtml("- one\n- two")
+    expect(html).not.toContain("&lt;ul&gt;")
+    expect(html).not.toContain("&lt;li&gt;")
   })
 })
 
@@ -186,7 +220,7 @@ $$`
 
   it("still renders \\begin{matrix} environments", () => {
     const html = slideMarkdownToSafeHtml(
-      "$$\\begin{matrix} 1 & -2 \\\\ 0 & 2 \\end{matrix}$$",
+      "$$\\begin{matrix} 1 & -2 \\\\ 0 & 2 \\end{matrix}$$"
     )
     expect(html).toContain('class="katex"')
     expect(html).toContain("katex-display")
@@ -215,7 +249,7 @@ $$`
 
   it("upgrades \\frac to full-size inside inline matrices", () => {
     const html = slideMarkdownToSafeHtml(
-      "$\\begin{bmatrix} -\\frac{15}{2} \\\\ -\\frac{1}{3} \\\\ -4 \\end{bmatrix}$",
+      "$\\begin{bmatrix} -\\frac{15}{2} \\\\ -\\frac{1}{3} \\\\ -4 \\end{bmatrix}$"
     )
     expect(html).toContain("mfrac")
     // No cramped scriptscript fractions: every \frac became \dfrac.
@@ -225,7 +259,7 @@ $$`
 
   it("upgrades \\frac to full-size inside display matrices", () => {
     const html = slideMarkdownToSafeHtml(
-      "$$\\begin{bmatrix} -\\frac{15}{2} \\\\ -4 \\end{bmatrix}$$",
+      "$$\\begin{bmatrix} -\\frac{15}{2} \\\\ -4 \\end{bmatrix}$$"
     )
     expect(html).toContain("slide-math-display")
     expect(html).toContain("mfrac")
@@ -235,7 +269,7 @@ $$`
   it("leaves plain fractions and cases fractions alone", () => {
     expect(slideMarkdownToSafeHtml("$-\\frac{15}{2}$")).toContain("mtight")
     const cases = slideMarkdownToSafeHtml(
-      "$$\\begin{cases} x_2 - x_3 = \\frac{3}{2} \\\\ x_3 = -4 \\end{cases}$$",
+      "$$\\begin{cases} x_2 - x_3 = \\frac{3}{2} \\\\ x_3 = -4 \\end{cases}$$"
     )
     expect(cases).toContain("mfrac")
     expect(cases).toContain("mtight")
@@ -243,7 +277,7 @@ $$`
 
   it("does not double-upgrade author \\dfrac/\\tfrac inside matrices", () => {
     const html = slideMarkdownToSafeHtml(
-      "$\\begin{bmatrix} \\dfrac{11}{2} \\\\ \\tfrac{1}{2} \\\\ -4 \\end{bmatrix}$",
+      "$\\begin{bmatrix} \\dfrac{11}{2} \\\\ \\tfrac{1}{2} \\\\ -4 \\end{bmatrix}$"
     )
     expect(html).not.toContain("ddfrac")
     expect(html).not.toContain("dtfrac")
