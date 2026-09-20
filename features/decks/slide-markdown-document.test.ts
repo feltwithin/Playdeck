@@ -17,7 +17,7 @@ import {
 } from "@/features/decks/slide-markdown-document"
 
 function viewsFromParsed(
-  slides: ReturnType<typeof parseMarkdownDocumentToSlides>,
+  slides: ReturnType<typeof parseMarkdownDocumentToSlides>
 ): DeckSlideView[] {
   return slides.map((s, i) => ({
     id: `test-slide-${i}`,
@@ -52,7 +52,10 @@ describe("parseMarkdownDocumentToSlides", () => {
     const md = `Plain line one\r\n\r\nPlain line two\r\n---\r\n\r\n# Titled\r\n\r\ninside\r\n`
     const slides = parseMarkdownDocumentToSlides(md)
     expect(slides).toHaveLength(2)
-    expect(slides[0]).toEqual({ title: "", body: "Plain line one\n\nPlain line two" })
+    expect(slides[0]).toEqual({
+      title: "",
+      body: "Plain line one\n\nPlain line two",
+    })
     expect(slides[1]).toEqual({ title: "Titled", body: "inside" })
   })
 
@@ -99,7 +102,9 @@ describe("markdownMatchesSlides", () => {
 
   it("returns false when slide body differs", () => {
     const md = `# T\n\nalpha\n`
-    const other = viewsFromParsed(parseMarkdownDocumentToSlides(`# T\n\nbeta\n`))
+    const other = viewsFromParsed(
+      parseMarkdownDocumentToSlides(`# T\n\nbeta\n`)
+    )
     expect(markdownMatchesSlides(md, other)).toBe(false)
   })
 
@@ -183,7 +188,7 @@ describe("tryParsePollFromSlideBody", () => {
 1. A
 2. B
 
-oops extra`),
+oops extra`)
     ).toBeNull()
   })
 })
@@ -210,7 +215,7 @@ describe("deckSlidesToRevealModels + poll", () => {
     const models = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
     expect(models[0].poll?.title).toBe("Poll")
     expect(models[0].poll?.pollKey).toBe(
-      computePollKey({ title: "Poll", prompt: "Q?", options: ["A", "B"] }),
+      computePollKey({ title: "Poll", prompt: "Q?", options: ["A", "B"] })
     )
   })
 
@@ -231,11 +236,14 @@ describe("deckSlidesToRevealModels + poll", () => {
   })
 
   it("keeps pollKey stable when notes appended", () => {
-    const base = [{ title: "P", body: "? Q?\n\n1. A\n2. B" }];
-    const withNotes = [{ title: "P", body: "? Q?\n\n1. A\n2. B\n\n::: notes\nHi\n:::" }];
-    expect(deckSlidesToRevealModels(withNotes)[0]?.poll?.pollKey)
-      .toBe(deckSlidesToRevealModels(base)[0]?.poll?.pollKey);
-    expect(deckSlidesToRevealModels(withNotes)[0]?.html).not.toContain("Hi");
+    const base = [{ title: "P", body: "? Q?\n\n1. A\n2. B" }]
+    const withNotes = [
+      { title: "P", body: "? Q?\n\n1. A\n2. B\n\n::: notes\nHi\n:::" },
+    ]
+    expect(deckSlidesToRevealModels(withNotes)[0]?.poll?.pollKey).toBe(
+      deckSlidesToRevealModels(base)[0]?.poll?.pollKey
+    )
+    expect(deckSlidesToRevealModels(withNotes)[0]?.html).not.toContain("Hi")
   })
 })
 
@@ -254,12 +262,18 @@ describe("presenterRevealSlidesFromSources", () => {
   it("falls back to deck when live markdown is empty or whitespace", () => {
     const md = `# T\n\nbody\n`
     const views = viewsFromParsed(parseMarkdownDocumentToSlides(md))
-    const a = presenterRevealSlidesFromSources({ liveMarkdown: "", deckViews: views })
+    const a = presenterRevealSlidesFromSources({
+      liveMarkdown: "",
+      deckViews: views,
+    })
     const b = presenterRevealSlidesFromSources({
       liveMarkdown: "   \n",
       deckViews: views,
     })
-    const c = presenterRevealSlidesFromSources({ liveMarkdown: undefined, deckViews: views })
+    const c = presenterRevealSlidesFromSources({
+      liveMarkdown: undefined,
+      deckViews: views,
+    })
     expect(a).toEqual(c)
     expect(b).toEqual(c)
   })
@@ -329,20 +343,20 @@ describe("presenterRevealSlidesFromSources", () => {
   it("remote imported image src is eligible for Reveal full-bleed background URL", () => {
     const liveMd = `# Canvas\n\n#import https://cdn.example.com/slide-1.webp\n`
     const models = deckSlidesToRevealModels(
-      parseMarkdownDocumentToSlides(liveMd),
+      parseMarkdownDocumentToSlides(liveMd)
     )
     expect(
-      importedSlideRevealBackgroundUrl(models[0]!.importedImage!.src),
+      importedSlideRevealBackgroundUrl(models[0]!.importedImage!.src)
     ).toBe("https://cdn.example.com/slide-1.webp")
   })
 
   it("local imported image src is not eligible for Reveal background until remote URL", () => {
     const liveMd = `# Canvas\n\n#import local://abc\n`
     const models = deckSlidesToRevealModels(
-      parseMarkdownDocumentToSlides(liveMd),
+      parseMarkdownDocumentToSlides(liveMd)
     )
     expect(
-      importedSlideRevealBackgroundUrl(models[0]!.importedImage!.src),
+      importedSlideRevealBackgroundUrl(models[0]!.importedImage!.src)
     ).toBeNull()
   })
 })
@@ -354,7 +368,7 @@ describe("deckSlidesToRevealModels per-slide cache", () => {
     const first = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
     const edited = "# One\n\nhello edited\n---\n\n# Two\n\nworld\n"
     const second = deckSlidesToRevealModels(
-      parseMarkdownDocumentToSlides(edited),
+      parseMarkdownDocumentToSlides(edited)
     )
     expect(second.length).toBe(2)
     // Edited slide gets a fresh model; untouched slide keeps its ref so
@@ -362,5 +376,49 @@ describe("deckSlidesToRevealModels per-slide cache", () => {
     expect(second[0]).not.toBe(first[0])
     expect(second[1]).toBe(first[1])
     expect(second[1]!.html).toBe(first[1]!.html)
+  })
+})
+
+describe("deckSlidesToRevealModels lazy html", () => {
+  it("defers the markdown render until html is read", () => {
+    clearRevealModelCache()
+    const models = deckSlidesToRevealModels(
+      parseMarkdownDocumentToSlides("# One\n\nhello")
+    )
+    const descriptor = Object.getOwnPropertyDescriptor(models[0], "html")
+    expect(typeof descriptor?.get).toBe("function")
+    expect(descriptor?.enumerable).toBe(true)
+
+    // First read runs the pipeline; later reads reuse the cached string.
+    const html = models[0]!.html
+    expect(html).toContain("hello")
+    expect(models[0]!.html).toBe(html)
+  })
+
+  it("keeps empty html a plain value on interactive slides", () => {
+    clearRevealModelCache()
+    const models = deckSlidesToRevealModels(
+      parseMarkdownDocumentToSlides("? Pick one?\n\n1. A\n2. B")
+    )
+    expect(
+      Object.getOwnPropertyDescriptor(models[0], "html")?.get
+    ).toBeUndefined()
+    expect(models[0]!.html).toBe("")
+  })
+})
+
+describe("deckSlidesToRevealModels labels", () => {
+  it("labels heading-less math and prose slides for the outline", () => {
+    clearRevealModelCache()
+    const models = deckSlidesToRevealModels(
+      parseMarkdownDocumentToSlides(
+        "$$\nx = 1\n$$\n---\n\nFirst, we find the coefficient matrix.\n---\n\n# Stated\n\nbody"
+      )
+    )
+    expect(models.map((m) => m.label)).toEqual([
+      "Equation",
+      "First, we find the coefficient matrix.",
+      "Stated",
+    ])
   })
 })

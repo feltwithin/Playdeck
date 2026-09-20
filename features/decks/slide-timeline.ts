@@ -15,6 +15,8 @@ export type RevealSlideModel = {
   title: string
   /** Non-interactive slides: rendered HTML. Interactive slides use their specific block. */
   html: string
+  /** Plain-text outline/presenter label (title, prompt, or first body line). */
+  label: string
   /**
    * `#import` / `#image` slides. Remote URLs use Reveal section backgrounds (full-bleed);
    * `local://` or empty src uses the imported slide frame until upload finishes.

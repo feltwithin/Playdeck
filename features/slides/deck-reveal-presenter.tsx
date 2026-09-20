@@ -79,14 +79,26 @@ export type DeckLiveControls = {
   onClosePoll?: (pollKey: string) => void | Promise<void>
   onStartQuestion?: (
     questionKey: string,
-    opts?: { durationSec?: number; correctOptionIndex?: number },
+    opts?: { durationSec?: number; correctOptionIndex?: number }
   ) => void | Promise<void>
-  onStopQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
-  onExpireQuestion?: (questionKey: string, correctOptionIndex?: number) => void | Promise<void>
+  onStopQuestion?: (
+    questionKey: string,
+    correctOptionIndex?: number
+  ) => void | Promise<void>
+  onExpireQuestion?: (
+    questionKey: string,
+    correctOptionIndex?: number
+  ) => void | Promise<void>
   /** Task D: bump the open question's deadline by extraSec (default 10s). */
-  onExtendQuestion?: (questionKey: string, extraSec?: number) => void | Promise<void>
+  onExtendQuestion?: (
+    questionKey: string,
+    extraSec?: number
+  ) => void | Promise<void>
   /** Start a countdown on an open untimed question. */
-  onSetQuestionDeadline?: (questionKey: string, durationSec: number) => void | Promise<void>
+  onSetQuestionDeadline?: (
+    questionKey: string,
+    durationSec: number
+  ) => void | Promise<void>
   /** Task D: reopen the question with a fresh window; clears its answers. */
   onRestartQuestion?: (questionKey: string) => void | Promise<void>
 }
@@ -134,9 +146,7 @@ export function RevealSlideBody({
   const show = Math.abs(slideIndex - activeIndex) <= LAZY_RADIUS
 
   if (slide.poll || slide.question || slide.interactiveError || slide.code) {
-    return (
-      <div className="h-0 w-0 overflow-hidden opacity-0" aria-hidden />
-    )
+    return <div className="h-0 w-0 overflow-hidden opacity-0" aria-hidden />
   }
 
   if (!show) {
@@ -144,9 +154,7 @@ export function RevealSlideBody({
       slide.importedImage &&
       importedSlideRevealBackgroundUrl(slide.importedImage.src)
     ) {
-      return (
-        <div className="h-0 w-0 overflow-hidden opacity-0" aria-hidden />
-      )
+      return <div className="h-0 w-0 overflow-hidden opacity-0" aria-hidden />
     }
     return (
       <div
@@ -162,7 +170,7 @@ export function RevealSlideBody({
     const bgUrl = importedSlideRevealBackgroundUrl(slide.importedImage.src)
     if (bgUrl) {
       return (
-        <div className="flex h-full w-full min-h-0 flex-col">
+        <div className="flex h-full min-h-0 w-full flex-col">
           <span className="sr-only">
             {slide.title.trim() || "Imported slide"}
           </span>
@@ -180,14 +188,9 @@ export function RevealSlideBody({
     )
   }
 
-  const inner =
-    slide.html.trim() === ""
-      ? "<p>Empty slide</p>"
-      : slide.html
+  const inner = slide.html.trim() === "" ? "<p>Empty slide</p>" : slide.html
 
-  return (
-    <div className="w-full" dangerouslySetInnerHTML={{ __html: inner }} />
-  )
+  return <div className="w-full" dangerouslySetInnerHTML={{ __html: inner }} />
 }
 
 // Memoized: presenter re-renders on every Jazz snapshot (each vote).
@@ -217,7 +220,10 @@ function QuestionHeaderControls({
   correctOptionIndex?: number
   state: "idle" | "open" | "revealed"
   deadlineMs?: number | null
-  onStart?: (opts?: { durationSec?: number; correctOptionIndex?: number }) => void
+  onStart?: (opts?: {
+    durationSec?: number
+    correctOptionIndex?: number
+  }) => void
   onStop?: () => void
   onExpire?: () => void
   onExtend?: () => void
@@ -226,7 +232,9 @@ function QuestionHeaderControls({
   disabled?: boolean
   disabledTitle?: string
 }) {
-  const [durationSec, setDurationSec] = useState<number>(() => loadQuestionDurationPreference())
+  const [durationSec, setDurationSec] = useState<number>(() =>
+    loadQuestionDurationPreference()
+  )
   const [timerOpen, setTimerOpen] = useState(false)
   const secondsLeft = useQuestionCountdown(deadlineMs)
   const latestOnExpire = useRef(onExpire)
@@ -268,7 +276,7 @@ function QuestionHeaderControls({
       if (r && typeof (r as Promise<void>).then === "function") {
         ;(r as Promise<void>).then(
           () => {},
-          () => setPending(null),
+          () => setPending(null)
         )
       }
     } catch {
@@ -326,7 +334,9 @@ function QuestionHeaderControls({
               role="timer"
               aria-live="polite"
               aria-label={
-                secondsLeft != null ? `${secondsLeft} seconds left` : "Question open"
+                secondsLeft != null
+                  ? `${secondsLeft} seconds left`
+                  : "Question open"
               }
               className="ml-1 inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
             >
@@ -340,7 +350,9 @@ function QuestionHeaderControls({
                 size="sm"
                 className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 disabled={disabled || activePending !== null}
-                title={disabled ? disabledTitle : "Add 10 seconds to this question"}
+                title={
+                  disabled ? disabledTitle : "Add 10 seconds to this question"
+                }
                 onClick={() => void onExtend()}
               >
                 <Plus className="mr-1 h-3.5 w-3.5" />
@@ -387,11 +399,15 @@ function QuestionHeaderControls({
             size="sm"
             className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
             disabled={disabled || activePending !== null}
-            title={disabled ? disabledTitle : "Restart this question (clears current answers)"}
+            title={
+              disabled
+                ? disabledTitle
+                : "Restart this question (clears current answers)"
+            }
             onClick={() => {
               if (
                 window.confirm(
-                  "Restart this question? Current answers will be cleared.",
+                  "Restart this question? Current answers will be cleared."
                 )
               ) {
                 void onRestart()
@@ -468,7 +484,9 @@ function PollHeaderControls({
           disabled={disabled}
           title={disabled ? disabledTitle : undefined}
           onClick={() => {
-            setCountdownEnd(Date.now() + HEADER_QUESTION_COUNTDOWN_SECONDS * 1000)
+            setCountdownEnd(
+              Date.now() + HEADER_QUESTION_COUNTDOWN_SECONDS * 1000
+            )
             setTimeLeft(HEADER_QUESTION_COUNTDOWN_SECONDS)
           }}
         >
@@ -518,19 +536,20 @@ export function DeckRevealPresenter({
   // A2 v1: presenter points-board visibility is local UI state only
   // (no new Jazz fields). Audience has its own collapsible copy.
   const [showPointsBoard, setShowPointsBoard] = useState(false)
-  const [lobbyBlockNotice, setLobbyBlockNotice] =
-    useState<(LobbyBlockReason & { id: number }) | null>(null)
+  const [lobbyBlockNotice, setLobbyBlockNotice] = useState<
+    (LobbyBlockReason & { id: number }) | null
+  >(null)
 
   const revealRef = useRef<HTMLDivElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const deckApiRef = useRef<RevealApi | null>(null)
   const initialIndexRef = useRef(initialSlideIndex)
-  const onSlideChangedHandlerRef = useRef<() => void>(() => { })
+  const onSlideChangedHandlerRef = useRef<() => void>(() => {})
   const liveSlideSyncRef = useRef<((index: number) => void) | undefined>(
-    undefined,
+    undefined
   )
   const onSlideChangeRef = useRef<((index: number) => void) | undefined>(
-    undefined,
+    undefined
   )
 
   const numSlides = slides.length
@@ -541,13 +560,13 @@ export function DeckRevealPresenter({
   const presenterPollCounts = usePollTally(
     liveBundle?.pollVotes,
     presenterPoll?.pollKey ?? "",
-    presenterPoll?.options.length ?? 0,
+    presenterPoll?.options.length ?? 0
   )
   const presenterQuestion = slides[activeIndex]?.question ?? null
   const presenterQuestionCountsRaw = useQuestionTally(
     liveBundle?.questionSubmissions,
     presenterQuestion?.questionKey ?? "",
-    presenterQuestion?.options.length ?? 0,
+    presenterQuestion?.options.length ?? 0
   )
   const presenterSubmissions = liveBundle?.questionSubmissions
   const presenterQuestionKey = presenterQuestion?.questionKey ?? ""
@@ -556,7 +575,7 @@ export function DeckRevealPresenter({
       presenterSubmissions && presenterQuestionKey
         ? countQuestionAnswers(presenterSubmissions, presenterQuestionKey)
         : 0,
-    [presenterSubmissions, presenterQuestionKey],
+    [presenterSubmissions, presenterQuestionKey]
   )
   // Individual points board (local UI state only; see showPointsBoard).
   // Rows come from useIndividualLeaderboard (playPoints desc, name tiebreak).
@@ -578,7 +597,7 @@ export function DeckRevealPresenter({
             key={i}
             className={cn(
               "flex items-center justify-center",
-              slide.importedImage ? "p-0!" : "p-4!",
+              slide.importedImage ? "p-0!" : "p-4!"
             )}
             data-background-color={SLIDE_PAPER}
             {...(importedBgUrl
@@ -598,12 +617,14 @@ export function DeckRevealPresenter({
           </section>
         )
       }),
-    [slides, activeIndex],
+    [slides, activeIndex]
   )
 
   useEffect(() => {
     liveSlideSyncRef.current =
-      live?.isActive && live.onSlideIndexSync ? live.onSlideIndexSync : undefined
+      live?.isActive && live.onSlideIndexSync
+        ? live.onSlideIndexSync
+        : undefined
   }, [live?.isActive, live?.onSlideIndexSync])
 
   useEffect(() => {
@@ -629,7 +650,7 @@ export function DeckRevealPresenter({
         router.replace(`${pathname}?${next.toString()}`, { scroll: false })
       }, 350)
     },
-    [pathname, router],
+    [pathname, router]
   )
 
   useEffect(() => {
@@ -697,7 +718,7 @@ export function DeckRevealPresenter({
         if (cancelled || !deck) return
         const start = Math.min(
           initialIndexRef.current,
-          Math.max(0, numSlides - 1),
+          Math.max(0, numSlides - 1)
         )
         deck.slide(start, 0)
         deckApiRef.current = deck
@@ -805,7 +826,7 @@ export function DeckRevealPresenter({
       liveSlideSyncRef.current?.(clamped)
       onSlideChangeRef.current?.(clamped)
     },
-    [numSlides, replaceSlideQuery],
+    [numSlides, replaceSlideQuery]
   )
 
   const onGridPickSlide = useCallback(
@@ -813,7 +834,7 @@ export function DeckRevealPresenter({
       goToSlide(i)
       setView("slide")
     },
-    [goToSlide],
+    [goToSlide]
   )
 
   useEffect(() => {
@@ -849,7 +870,8 @@ export function DeckRevealPresenter({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [role, onToggleNotes])
 
-  const activeSlideForHeader = view === "slide" ? slides[activeIndex] : undefined
+  const activeSlideForHeader =
+    view === "slide" ? slides[activeIndex] : undefined
   // Derive from the live active slide so notes stay in sync on navigation
   // (independent of grid view, which nulls activeSlideForHeader).
   // The explicit `notes` prop (presenter branch) acts as an override/fallback.
@@ -860,18 +882,18 @@ export function DeckRevealPresenter({
     activeQuestionForHeader && live?.isActive && live.liveSession
       ? questionStatus(
           live.liveSession.questionStates,
-          activeQuestionForHeader.questionKey,
+          activeQuestionForHeader.questionKey
         )
       : null
   const headerPollClosed =
     activePollForHeader && live?.isActive && live.liveSession
       ? isPollClosed(
           live.liveSession.session?.closedPollKeys,
-          activePollForHeader.pollKey,
+          activePollForHeader.pollKey
         )
       : null
   const isLobbyOverlayVisible = Boolean(
-    live?.isActive && live.liveSession?.session?.isLobbyVisible,
+    live?.isActive && live.liveSession?.session?.isLobbyVisible
   )
   const headerControlsDisabled = isLobbyOverlayVisible
   const headerControlsDisabledTitle = isLobbyOverlayVisible
@@ -879,17 +901,13 @@ export function DeckRevealPresenter({
     : undefined
   // Follow the live open question across slides so Launch cannot sit next to
   // End & Reveal. Idle Launch only when nothing is open.
-  const {
-    headerOpenQuestionKey,
-    headerOpenDeadlineMs,
-    headerOpenState,
-  } = usePresenterOpenQuestion({
-    questionStates: liveBundle?.questionStates,
-    activeQuestionKey: activeQuestionForHeader?.questionKey ?? null,
-    activeQuestionState: headerQuestionState,
-  })
-  const openLiveKey =
-    headerOpenState === "open" ? headerOpenQuestionKey : null
+  const { headerOpenQuestionKey, headerOpenDeadlineMs, headerOpenState } =
+    usePresenterOpenQuestion({
+      questionStates: liveBundle?.questionStates,
+      activeQuestionKey: activeQuestionForHeader?.questionKey ?? null,
+      activeQuestionState: headerQuestionState,
+    })
+  const openLiveKey = headerOpenState === "open" ? headerOpenQuestionKey : null
   const controllingQuestionKey =
     openLiveKey ??
     (headerQuestionState === "idle"
@@ -936,12 +954,7 @@ export function DeckRevealPresenter({
       return
     }
     goNext()
-  }, [
-    isLobbyOverlayVisible,
-    lobbyBlockReason,
-    showLobbyBlockFeedback,
-    goNext,
-  ])
+  }, [isLobbyOverlayVisible, lobbyBlockReason, showLobbyBlockFeedback, goNext])
 
   const visibleLobbyBlockNotice =
     lobbyBlockReason &&
@@ -981,7 +994,12 @@ export function DeckRevealPresenter({
     }
     window.addEventListener("keydown", onKeyDown, true)
     return () => window.removeEventListener("keydown", onKeyDown, true)
-  }, [isLobbyOverlayVisible, lobbyBlockReason, handleLobbyPrev, handleLobbyNext])
+  }, [
+    isLobbyOverlayVisible,
+    lobbyBlockReason,
+    handleLobbyPrev,
+    handleLobbyNext,
+  ])
 
   if (numSlides < 1) {
     return (
@@ -1021,8 +1039,7 @@ export function DeckRevealPresenter({
                 : undefined
             }
             disabled={
-              view === "grid" ||
-              (activeIndex <= 0 && !lobbyBlockReason)
+              view === "grid" || (activeIndex <= 0 && !lobbyBlockReason)
             }
             onClick={handleLobbyPrev}
           >
@@ -1113,7 +1130,7 @@ export function DeckRevealPresenter({
                                   correctOptionIndex:
                                     opts?.correctOptionIndex ??
                                     controllingCorrectOptionIndex,
-                                },
+                                }
                               )
                           : undefined
                       }
@@ -1122,16 +1139,18 @@ export function DeckRevealPresenter({
                           ? () =>
                               void live.onStopQuestion?.(
                                 controllingQuestionKey,
-                                controllingCorrectOptionIndex,
+                                controllingCorrectOptionIndex
                               )
                           : undefined
                       }
                       onExpire={
-                        live.onExpireQuestion ?? live.onStopQuestion
+                        (live.onExpireQuestion ?? live.onStopQuestion)
                           ? () =>
-                              void (live.onExpireQuestion ?? live.onStopQuestion)?.(
+                              void (
+                                live.onExpireQuestion ?? live.onStopQuestion
+                              )?.(
                                 controllingQuestionKey,
-                                controllingCorrectOptionIndex,
+                                controllingCorrectOptionIndex
                               )
                           : undefined
                       }
@@ -1140,7 +1159,7 @@ export function DeckRevealPresenter({
                           ? () =>
                               void live.onExtendQuestion?.(
                                 controllingQuestionKey,
-                                10,
+                                10
                               )
                           : undefined
                       }
@@ -1149,7 +1168,7 @@ export function DeckRevealPresenter({
                           ? (durationSec) =>
                               void live.onSetQuestionDeadline?.(
                                 controllingQuestionKey,
-                                durationSec,
+                                durationSec
                               )
                           : undefined
                       }
@@ -1157,7 +1176,7 @@ export function DeckRevealPresenter({
                         live.onRestartQuestion
                           ? () =>
                               void live.onRestartQuestion?.(
-                                controllingQuestionKey,
+                                controllingQuestionKey
                               )
                           : undefined
                       }
@@ -1172,7 +1191,7 @@ export function DeckRevealPresenter({
                         live.onClosePoll
                           ? () =>
                               void live.onClosePoll?.(
-                                activePollForHeader.pollKey,
+                                activePollForHeader.pollKey
                               )
                           : undefined
                       }
@@ -1182,14 +1201,22 @@ export function DeckRevealPresenter({
                   ) : null}
                   <Button
                     type="button"
-                    variant={live.liveSession?.session?.isLobbyVisible ? "default" : "secondary"}
+                    variant={
+                      live.liveSession?.session?.isLobbyVisible
+                        ? "default"
+                        : "secondary"
+                    }
                     size="sm"
                     className={
                       live.liveSession?.session?.isLobbyVisible
                         ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
                         : "ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
                     }
-                    onClick={() => void live.onSetLobbyVisible?.(!live.liveSession?.session?.isLobbyVisible)}
+                    onClick={() =>
+                      void live.onSetLobbyVisible?.(
+                        !live.liveSession?.session?.isLobbyVisible
+                      )
+                    }
                   >
                     <Users className="mr-1.5 h-3.5 w-3.5" />
                     Lobby
@@ -1269,14 +1296,15 @@ export function DeckRevealPresenter({
 
       <div className="relative min-h-0 flex-1">
         {loadError ? (
-          <p className="p-6 text-center text-sm text-destructive">{loadError}</p>
+          <p className="p-6 text-center text-sm text-destructive">
+            {loadError}
+          </p>
         ) : (
           <>
             <div
               className={cn(
                 "absolute inset-0 z-0 flex flex-col",
-                view !== "slide" &&
-                "pointer-events-none invisible opacity-0",
+                view !== "slide" && "pointer-events-none invisible opacity-0"
               )}
               aria-hidden={view !== "slide"}
             >
@@ -1328,23 +1356,23 @@ export function DeckRevealPresenter({
                                   length:
                                     slides[activeIndex].poll!.options.length,
                                 },
-                                () => 0,
+                                () => 0
                               )
                         }
                         myVote={null}
                         name={`present-poll-${activeIndex}`}
                         pollClosed={isPollClosed(
                           live.liveSession.session?.closedPollKeys,
-                          slides[activeIndex].poll!.pollKey,
+                          slides[activeIndex].poll!.pollKey
                         )}
                         onClosePoll={
                           live.onClosePoll
                             ? () => {
-                              const close = live.onClosePoll
-                              if (close) {
-                                close(slides[activeIndex].poll!.pollKey)
+                                const close = live.onClosePoll
+                                if (close) {
+                                  close(slides[activeIndex].poll!.pollKey)
+                                }
                               }
-                            }
                             : undefined
                         }
                       />
@@ -1357,7 +1385,7 @@ export function DeckRevealPresenter({
                           {
                             length: slides[activeIndex].poll!.options.length,
                           },
-                          () => 0,
+                          () => 0
                         )}
                         myVote={null}
                         name={`present-poll-${activeIndex}`}
@@ -1381,7 +1409,7 @@ export function DeckRevealPresenter({
                         const bundle = live.liveSession
                         const state = questionStatus(
                           bundle.questionStates,
-                          question.questionKey,
+                          question.questionKey
                         )
                         const resultsVisible = state === "revealed"
                         // Memoized for the visible slide (same key as presenterQuestion here).
@@ -1389,7 +1417,7 @@ export function DeckRevealPresenter({
                           ? presenterQuestionCountsRaw
                           : Array.from(
                               { length: question.options.length },
-                              () => 0,
+                              () => 0
                             )
 
                         return (
@@ -1403,27 +1431,29 @@ export function DeckRevealPresenter({
                               counts={counts}
                               answeredCount={presenterQuestionAnswered}
                               myAnswer={null}
-                            onStart={
-                              live.onStartQuestion
-                                ? () =>
-                                    void live.onStartQuestion?.(
-                                      question.questionKey,
-                                      {
-                                        durationSec: loadQuestionDurationPreference(),
-                                        correctOptionIndex: question.correctOptionIndex,
-                                      },
-                                    )
-                                : undefined
-                            }
-                            onStop={
-                              live.onStopQuestion
-                                ? () =>
-                                    void live.onStopQuestion?.(
-                                      question.questionKey,
-                                      question.correctOptionIndex,
-                                    )
-                                : undefined
-                            }
+                              onStart={
+                                live.onStartQuestion
+                                  ? () =>
+                                      void live.onStartQuestion?.(
+                                        question.questionKey,
+                                        {
+                                          durationSec:
+                                            loadQuestionDurationPreference(),
+                                          correctOptionIndex:
+                                            question.correctOptionIndex,
+                                        }
+                                      )
+                                  : undefined
+                              }
+                              onStop={
+                                live.onStopQuestion
+                                  ? () =>
+                                      void live.onStopQuestion?.(
+                                        question.questionKey,
+                                        question.correctOptionIndex
+                                      )
+                                  : undefined
+                              }
                             />
                           </div>
                         )
@@ -1436,9 +1466,10 @@ export function DeckRevealPresenter({
                         state="idle"
                         counts={Array.from(
                           {
-                            length: slides[activeIndex].question!.options.length,
+                            length:
+                              slides[activeIndex].question!.options.length,
                           },
-                          () => 0,
+                          () => 0
                         )}
                         answeredCount={0}
                         myAnswer={null}
@@ -1468,14 +1499,22 @@ export function DeckRevealPresenter({
                       </p>
                     </div>
                   ) : null}
-                  <div className="mb-8 text-center shrink-0">
-                    <p className="mb-2 text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">Go to <span className="text-foreground">play.joshing.us</span> and enter code</p>
-                    <h1 className="text-8xl font-black tracking-tighter text-primary sm:text-[10rem] leading-none">{live.joinCode || "—"}</h1>
+                  <div className="mb-8 shrink-0 text-center">
+                    <p className="mb-2 text-2xl font-medium tracking-tight text-muted-foreground sm:text-3xl">
+                      Go to{" "}
+                      <span className="text-foreground">play.joshing.us</span>{" "}
+                      and enter code
+                    </p>
+                    <h1 className="text-8xl leading-none font-black tracking-tighter text-primary sm:text-[10rem]">
+                      {live.joinCode || "—"}
+                    </h1>
                   </div>
 
                   <div className="w-full max-w-4xl">
                     <div className="mb-6 flex items-center justify-between">
-                      <h2 className="text-xl font-semibold opacity-90">Players Joined</h2>
+                      <h2 className="text-xl font-semibold opacity-90">
+                        Players Joined
+                      </h2>
                       <span className="rounded-full bg-primary/20 px-3 py-1 font-mono text-sm font-bold text-primary">
                         {lobbyPlayers.length}
                       </span>
@@ -1483,7 +1522,9 @@ export function DeckRevealPresenter({
 
                     {lobbyPlayers.length === 0 ? (
                       <div className="flex h-32 items-center justify-center rounded-xl border-2 border-dashed border-muted bg-muted/10">
-                        <p className="animate-pulse text-muted-foreground">Waiting for players to join...</p>
+                        <p className="animate-pulse text-muted-foreground">
+                          Waiting for players to join...
+                        </p>
                       </div>
                     ) : (
                       <div className="flex flex-wrap gap-3">
@@ -1496,7 +1537,7 @@ export function DeckRevealPresenter({
                               <span>{p.name}</span>
                               <button
                                 onClick={() => void live.onKickPlayer?.(p.uid)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100"
+                                className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive hover:text-white"
                                 title="Kick Player"
                               >
                                 <X className="h-3 w-3" />
@@ -1507,7 +1548,6 @@ export function DeckRevealPresenter({
                       </div>
                     )}
                   </div>
-
                 </div>
               </div>
             ) : null}
@@ -1549,15 +1589,17 @@ export function DeckRevealPresenter({
                       className={cn(
                         "flex flex-col gap-2 rounded-md border bg-card p-2 text-left text-sm transition-colors",
                         "hover:border-ring/60 hover:bg-muted/40",
-                        i === activeIndex && "border-ring ring-1 ring-ring/30",
+                        i === activeIndex && "border-ring ring-1 ring-ring/30"
                       )}
                     >
                       <div className="flex items-start justify-between gap-2 px-0.5">
-                        <span className="tabular-nums text-xs text-muted-foreground">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {i + 1}
                         </span>
                         <span className="line-clamp-1 min-w-0 text-xs font-medium">
-                          {slide.title.trim() || `Slide ${i + 1}`}
+                          {slide.label.trim() !== ""
+                            ? slide.label
+                            : `Slide ${i + 1}`}
                         </span>
                       </div>
                       <GridSlideThumbnail slide={slide} index={i} live={live} />

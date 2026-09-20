@@ -1,4 +1,5 @@
 import { parseImportedSlideBody } from "@/features/decks/parse-slide-import"
+import { deriveSlideLabel } from "@/features/decks/slide-label"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 import {
   computePollKey,
@@ -22,7 +23,9 @@ const HEADING_LINE_RE = /^#{1,2}\s+(.+)$/
  * Do not put a standalone `---` on its own line inside fenced code blocks (MVP limitation).
  * Treats missing `md` like empty string (e.g. Jazz field not synced yet).
  */
-export function parseMarkdownDocumentToSlides(md?: string | null): ParsedSlide[] {
+export function parseMarkdownDocumentToSlides(
+  md?: string | null
+): ParsedSlide[] {
   const normalized = (md ?? "").replace(/\r\n/g, "\n")
   if (normalized.trim() === "") return []
 
@@ -76,7 +79,7 @@ function slideRowToChunk(slide: DeckSlideView): string {
 /** True when `md` parses to the same slide title/body pairs as `slides` (ignores ids and timestamps). */
 export function markdownMatchesSlides(
   md: string,
-  slides: DeckSlideView[],
+  slides: DeckSlideView[]
 ): boolean {
   const parsed = parseMarkdownDocumentToSlides(md)
   if (parsed.length !== slides.length) return false
@@ -107,7 +110,7 @@ export function presenterRevealSlidesFromSources(args: {
 
 /** Same mapping as Present mode: HTML from body Markdown; poll slides use `poll` and empty `html`. */
 export function deckSlidesToRevealModels(
-  slides: ParsedSlide[],
+  slides: ParsedSlide[]
 ): RevealSlideModel[] {
   return slides.map((s) => revealModelForSlide(s.title, s.body))
 }
@@ -140,6 +143,29 @@ function revealModelForSlide(title: string, body: string): RevealSlideModel {
   return model
 }
 
+/**
+ * Defers the marked + KaTeX + DOMPurify pipeline (the hottest synchronous
+ * cost in the editor) until a slide is actually rendered. The outline
+ * virtualizer, preview `SlideBody`, and presenter only read `html` for
+ * on-screen slides, so long decks no longer pay for every slide up front.
+ * `html` stays enumerable, so spreads/serialization still see a string.
+ */
+function withLazyHtml(
+  model: RevealSlideModel,
+  markdown: string
+): RevealSlideModel {
+  let html: string | undefined
+  Object.defineProperty(model, "html", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      html ??= slideMarkdownToSafeHtml(markdown)
+      return html
+    },
+  })
+  return model
+}
+
 function buildRevealModel(title: string, body: string): RevealSlideModel {
   // Strip presenter-only `::: notes` before all other parsing so
   // pollKey/questionKey stay stable and notes never reach audience HTML.
@@ -150,6 +176,7 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
     return {
       title,
       html: "",
+      label: deriveSlideLabel({ title, body: stripped, image: true }),
       importedImage: null,
       poll: null,
       question: null,
@@ -163,6 +190,7 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
     return {
       title,
       html: "",
+      label: deriveSlideLabel({ title, body: stripped, image: true }),
       importedImage: imported.block,
       poll: null,
       question: null,
@@ -181,6 +209,7 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
     return {
       title,
       html: "",
+      label: deriveSlideLabel({ title, body: stripped }),
       importedImage: null,
       poll: null,
       question: null,
@@ -194,6 +223,11 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
     return {
       title,
       html: "",
+      label: deriveSlideLabel({
+        title,
+        body: stripped,
+        prompt: question.block.prompt,
+      }),
       importedImage: null,
       poll: null,
       question: question.block,
@@ -208,6 +242,12 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
     return {
       title,
       html: "",
+      label: deriveSlideLabel({
+        title,
+        body: stripped,
+        code: true,
+        codeLanguage: rawCode.language,
+      }),
       importedImage: null,
       poll: null,
       question: null,
@@ -221,18 +261,22 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
   if (!raw) {
     const t = title.trim()
     const md = t !== "" ? `# ${t}\n\n${stripped}` : stripped
-    return {
-      title,
-      html: slideMarkdownToSafeHtml(md),
-      importedImage: null,
-      poll: null,
-      question: null,
-      code: null,
-      interactiveError: null,
-      notes,
-    }
+    return withLazyHtml(
+      {
+        title,
+        html: "",
+        label: deriveSlideLabel({ title, body: stripped }),
+        importedImage: null,
+        poll: null,
+        question: null,
+        code: null,
+        interactiveError: null,
+        notes,
+      },
+      md
+    )
   }
-  const mergedTitle = (raw.title?.trim() || title.trim()) || undefined
+  const mergedTitle = raw.title?.trim() || title.trim() || undefined
   const poll = {
     type: "poll" as const,
     prompt: raw.prompt,
@@ -247,6 +291,11 @@ function buildRevealModel(title: string, body: string): RevealSlideModel {
   return {
     title,
     html: "",
+    label: deriveSlideLabel({
+      title: mergedTitle ?? title,
+      body: stripped,
+      prompt: raw.prompt,
+    }),
     importedImage: null,
     poll,
     question: null,

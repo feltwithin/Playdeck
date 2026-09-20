@@ -47,6 +47,7 @@ describe("DeckRevealPreview", () => {
           {
             title: "Code",
             html: '<div class="slide-codeblock" data-language="ts"><div class="slide-codeblock-header"><span class="slide-codeblock-language">ts</span></div><pre class="slide-codeblock-pre"><code class="slide-codeblock-code language-ts">const a = 1</code></pre></div>',
+            label: "Code",
             importedImage: null,
             poll: null,
             question: null,
@@ -56,7 +57,7 @@ describe("DeckRevealPreview", () => {
           },
         ]}
         slidesContentKey="code-slide"
-      />,
+      />
     )
 
     await waitFor(() => {
@@ -68,6 +69,7 @@ describe("DeckRevealPreview", () => {
   const textSlide = (title: string): RevealSlideModel => ({
     title,
     html: `<h1>${title}</h1>`,
+    label: title,
     importedImage: null,
     poll: null,
     question: null,
@@ -82,7 +84,7 @@ describe("DeckRevealPreview", () => {
         slides={[textSlide("A"), textSlide("B"), textSlide("C")]}
         slidesContentKey="controlled-start"
         activeSlideIndex={2}
-      />,
+      />
     )
 
     await waitFor(() => {
@@ -98,7 +100,7 @@ describe("DeckRevealPreview", () => {
         slidesContentKey="controlled-follow"
         activeSlideIndex={0}
         onActiveSlideChange={onActiveSlideChange}
-      />,
+      />
     )
 
     await waitFor(() => {
@@ -112,7 +114,7 @@ describe("DeckRevealPreview", () => {
         slidesContentKey="controlled-follow"
         activeSlideIndex={1}
         onActiveSlideChange={onActiveSlideChange}
-      />,
+      />
     )
 
     await waitFor(() => {
