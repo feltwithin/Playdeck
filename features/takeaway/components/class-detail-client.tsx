@@ -17,6 +17,7 @@ import {
   useClassMembers,
   useTakeaways,
 } from "@/features/takeaway/use-takeaway"
+import type { ClassDoc } from "@/features/takeaway/types"
 import {
   Alert,
   AlertDescription,
@@ -115,26 +116,6 @@ function CreateTakeawayDialog({ classId }: { classId: string }) {
 export function ClassDetailClient({ classId }: Props) {
   const { user } = useAuthUser()
   const classState = useClass(user?.uid, classId)
-  const membersState = useClassMembers(classId)
-  const takeawaysState = useTakeaways(classId)
-  const [codePending, startCodeTransition] = useTransition()
-  const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [deletePending, startDeleteTransition] = useTransition()
-
-  const members = useMemo(() => {
-    const items = [...membersState.data]
-    items.sort((a, b) => a.name.localeCompare(b.name))
-    return items
-  }, [membersState.data])
-
-  const takeaways = useMemo(() => {
-    const items = [...takeawaysState.data]
-    items.sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    )
-    return items
-  }, [takeawaysState.data])
 
   if (classState.loading) {
     return (
@@ -181,6 +162,43 @@ export function ClassDetailClient({ classId }: Props) {
       </div>
     )
   }
+
+  return <ClassDetailContent classId={classId} klass={klass} />
+}
+
+type ContentProps = {
+  classId: string
+  klass: ClassDoc
+}
+
+/**
+ * Rendered only once the class row is loaded, so the members/takeaways
+ * subscriptions are created after a query on this connection has already
+ * delivered and the class row (which the members read policy depends on) is
+ * available locally.
+ */
+function ClassDetailContent({ classId, klass }: ContentProps) {
+  const { user } = useAuthUser()
+  const membersState = useClassMembers(user?.uid, classId)
+  const takeawaysState = useTakeaways(user?.uid, classId)
+  const [codePending, startCodeTransition] = useTransition()
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [deletePending, startDeleteTransition] = useTransition()
+
+  const members = useMemo(() => {
+    const items = [...membersState.data]
+    items.sort((a, b) => a.name.localeCompare(b.name))
+    return items
+  }, [membersState.data])
+
+  const takeaways = useMemo(() => {
+    const items = [...takeawaysState.data]
+    items.sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    )
+    return items
+  }, [takeawaysState.data])
 
   function copyCode() {
     void navigator.clipboard.writeText(klass.joinCode).then(
@@ -264,6 +282,22 @@ export function ClassDetailClient({ classId }: Props) {
         </div>
         {membersState.loading ? (
           <Skeleton className="h-20 w-full" />
+        ) : membersState.error ? (
+          <Alert variant="error">
+            <AlertTitle>Could not load members</AlertTitle>
+            <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span>{membersState.error.message}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                onClick={membersState.retry}
+              >
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
         ) : members.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No students yet. Share the join code.
@@ -291,6 +325,22 @@ export function ClassDetailClient({ classId }: Props) {
         </h2>
         {takeawaysState.loading ? (
           <Skeleton className="h-24 w-full" />
+        ) : takeawaysState.error ? (
+          <Alert variant="error">
+            <AlertTitle>Could not load TakeAways</AlertTitle>
+            <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span>{takeawaysState.error.message}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                onClick={takeawaysState.retry}
+              >
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
         ) : takeaways.length === 0 ? (
           <EmptyState
             title="No TakeAways yet"

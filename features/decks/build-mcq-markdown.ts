@@ -4,6 +4,8 @@ export type McqFormInput = {
   prompt: string
   options: string[]
   correctIndex: number
+  /** Optional answer explanation shown when the question ends. */
+  explanation?: string
 }
 
 export const MCQ_SLIDE_TITLE = "Question"
@@ -21,6 +23,7 @@ function stripCorrectMarker(text: string): string {
 /** Serialize the minimal MCQ form to a `# Question` slide chunk. */
 export function buildMcqSlideChunk(input: McqFormInput): string {
   const prompt = input.prompt.trim()
+  const explanation = (input.explanation ?? "").trim()
   const lines = input.options
     .slice(0, MCQ_MAX_OPTIONS)
     .map((opt, i) => {
@@ -29,13 +32,16 @@ export function buildMcqSlideChunk(input: McqFormInput): string {
       return `${i + 1}. ${text}${marker}`
     })
     .join("\n")
-  return `# ${MCQ_SLIDE_TITLE}\n\n? ${prompt}\n\n${lines}\n`
+  const explainChunk =
+    explanation !== "" ? `\n**Explain:** ${explanation}\n` : ""
+  return `# ${MCQ_SLIDE_TITLE}\n\n? ${prompt}\n\n${lines}\n${explainChunk}`
 }
 
 export type McqFormValidation = {
   isValid: boolean
   promptError?: string
   optionErrors: (string | undefined)[]
+  explanationError?: string
 }
 
 export function validateMcqForm(input: McqFormInput): McqFormValidation {
@@ -46,6 +52,9 @@ export function validateMcqForm(input: McqFormInput): McqFormValidation {
     if (/\n---\n/.test(opt)) return "Options cannot contain a slide break."
     return undefined
   })
+  const explanationError = /\n---\n/.test(input.explanation ?? "")
+    ? "Explanation cannot contain a slide break (---)."
+    : undefined
   const countOk =
     input.options.length >= MCQ_MIN_OPTIONS &&
     input.options.length <= MCQ_MAX_OPTIONS
@@ -57,21 +66,29 @@ export function validateMcqForm(input: McqFormInput): McqFormValidation {
     !promptBreak &&
     countOk &&
     correctOk &&
+    explanationError === undefined &&
     optionErrors.every((e) => e === undefined)
   if (promptBreak) {
     return {
       isValid: false,
       promptError: "Prompt cannot contain a slide break (---).",
       optionErrors,
+      ...(explanationError ? { explanationError } : {}),
     }
   }
   if (!countOk) {
-    return { isValid: false, promptError, optionErrors }
+    return {
+      isValid: false,
+      ...(promptError ? { promptError } : {}),
+      optionErrors,
+      ...(explanationError ? { explanationError } : {}),
+    }
   }
   return {
     isValid,
     ...(promptError ? { promptError } : {}),
     optionErrors,
+    ...(explanationError ? { explanationError } : {}),
   }
 }
 

@@ -24,7 +24,7 @@ type Props = {
 export function StudentClassCatalog({ classId }: Props) {
   const { user } = useAuthUser()
   const classState = useClass(user?.uid, classId)
-  const takeawaysState = useTakeaways(classId)
+  const takeawaysState = useTakeaways(user?.uid, classId)
 
   const takeaways = useMemo(() => {
     const items = [...takeawaysState.data]

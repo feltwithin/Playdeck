@@ -36,12 +36,16 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
   const [prompt, setPrompt] = useState("")
   const [options, setOptions] = useState<string[]>(EMPTY_OPTIONS)
   const [correctIndex, setCorrectIndex] = useState(0)
+  const [explanation, setExplanation] = useState("")
+  const [showRevealPreview, setShowRevealPreview] = useState(false)
   const [pasteError, setPasteError] = useState<string | null>(null)
 
   const resetForm = () => {
     setPrompt("")
     setOptions(EMPTY_OPTIONS)
     setCorrectIndex(0)
+    setExplanation("")
+    setShowRevealPreview(false)
     setPasteError(null)
   }
 
@@ -51,8 +55,8 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
   }
 
   const validation = useMemo(
-    () => validateMcqForm({ prompt, options, correctIndex }),
-    [prompt, options, correctIndex],
+    () => validateMcqForm({ prompt, options, correctIndex, explanation }),
+    [prompt, options, correctIndex, explanation],
   )
 
   const previewBlock = useMemo(() => {
@@ -65,6 +69,7 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
       correctIndex >= 0 && correctIndex < safeOptions.length
         ? correctIndex
         : 0
+    const safeExplanation = explanation.trim()
     return {
       type: "question" as const,
       questionKey: computeQuestionKey({
@@ -72,12 +77,14 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
         prompt: safePrompt,
         options: safeOptions.map((o) => o.text),
         correctOptionIndex: safeCorrect,
+        ...(safeExplanation !== "" ? { explanation: safeExplanation } : {}),
       }),
       prompt: safePrompt,
       options: safeOptions,
       correctOptionIndex: safeCorrect,
+      ...(safeExplanation !== "" ? { explanation: safeExplanation } : {}),
     }
-  }, [prompt, options, correctIndex])
+  }, [prompt, options, correctIndex, explanation])
 
   const previewCounts = useMemo(
     () => previewBlock.options.map(() => 0),
@@ -108,7 +115,7 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
 
   const handleInsert = () => {
     if (!validation.isValid) return
-    onInsert(buildMcqSlideChunk({ prompt, options, correctIndex }))
+    onInsert(buildMcqSlideChunk({ prompt, options, correctIndex, explanation }))
     resetForm()
     onOpenChange(false)
   }
@@ -261,10 +268,47 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
                 </Button>
               </div>
             </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="mcq-explanation"
+                className="text-sm font-medium text-foreground"
+              >
+                Answer explanation{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </label>
+              <Textarea
+                id="mcq-explanation"
+                aria-label="Answer explanation"
+                placeholder="Explain why the correct answer is right — shown after the question ends."
+                value={explanation}
+                onChange={(e) => setExplanation(e.target.value)}
+                rows={2}
+                aria-invalid={validation.explanationError ? true : undefined}
+              />
+              {validation.explanationError ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {validation.explanationError}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="flex min-w-0 flex-col gap-2">
-            <p className="text-sm font-medium text-foreground">Live preview</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-foreground">Live preview</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={showRevealPreview}
+                onClick={() => setShowRevealPreview((v) => !v)}
+              >
+                {showRevealPreview ? "Edit question" : "Preview answer"}
+              </Button>
+            </div>
             <div
               aria-label="Live preview"
               className="rounded-md border border-border/80 bg-card/40 p-3"
@@ -272,10 +316,11 @@ export function McqBuilderDialog({ open, onOpenChange, onInsert }: Props) {
               <QuestionSlideCard
                 block={previewBlock}
                 variant="preview"
-                state="idle"
+                layout="overlay"
+                state={showRevealPreview ? "revealed" : "idle"}
                 counts={previewCounts}
                 answeredCount={0}
-                myAnswer={null}
+                myAnswer={showRevealPreview ? previewBlock.correctOptionIndex : null}
               />
             </div>
           </div>

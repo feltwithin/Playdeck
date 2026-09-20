@@ -43,7 +43,7 @@ import type { DeckSlideView } from "@/features/decks/deck-types"
 export type UseLiveControlsArgs = {
   db: Db | null
   user: LiveUser | null
-  deck: { title: string } | null
+  deck: { title: string; markdown?: string } | null
   views: DeckSlideView[]
   deckId: string
   channel?: string
@@ -74,7 +74,7 @@ export function useLiveControls({
   const [closeSignal, setCloseSignal] = useState(0)
   const [isExiting, setIsExiting] = useState(false)
   const [channelSlideIndex, setChannelSlideIndex] = useState<number | null>(
-    null,
+    null
   )
   const [presenterIndex, setPresenterIndex] = useState(initialSlideIndex)
 
@@ -135,7 +135,7 @@ export function useLiveControls({
       if (role === "audience") return
       channelRef.current?.post({ type: "slide", index })
     },
-    [channel, role],
+    [channel, role]
   )
 
   const leaveAudienceView = useCallback(() => {
@@ -144,6 +144,15 @@ export function useLiveControls({
   }, [])
 
   const viewsLength = views.length
+
+  // Prefer the stored markdown (source of truth; preserves the author's
+  // formatting) over re-serializing derived slides.
+  const liveSourceMarkdown = useMemo(() => {
+    const stored = deck?.markdown
+    return stored != null && stored.trim() !== ""
+      ? stored
+      : slidesToMarkdownDocument(views)
+  }, [deck, views])
 
   const bundle: LiveBundle | null = useMemo(
     () =>
@@ -166,7 +175,7 @@ export function useLiveControls({
       cols.questionStates.data,
       cols.questionSubmissions.data,
       cols.questionResults.data,
-    ],
+    ]
   )
 
   const liveMarkdown = bundle?.session?.markdown
@@ -188,7 +197,7 @@ export function useLiveControls({
       isStartingLiveRef.current = true
       setIsStartingLive(true)
       try {
-        const markdown = slidesToMarkdownDocument(views)
+        const markdown = liveSourceMarkdown
         const created = await goLive(
           db,
           user.uid,
@@ -196,12 +205,13 @@ export function useLiveControls({
           deck.title,
           markdown,
           views.length,
-          currentSlideIndex,
+          currentSlideIndex
         )
         if (!created.ok) {
           toast.error("Could not start live session", {
             description:
-              toErrorMessage(created.error) ?? "Could not start the live session.",
+              toErrorMessage(created.error) ??
+              "Could not start the live session.",
           })
           return
         }
@@ -215,15 +225,14 @@ export function useLiveControls({
           // Logging must never throw.
         }
         toast.error("Could not start live session", {
-          description:
-            toErrorMessage(e) ?? "Could not start the live session.",
+          description: toErrorMessage(e) ?? "Could not start the live session.",
         })
       } finally {
         isStartingLiveRef.current = false
         setIsStartingLive(false)
       }
     },
-    [db, user, deck, views, role, deckId],
+    [db, user, deck, role, deckId, liveSourceMarkdown, views.length]
   )
 
   const handleGoLive = useCallback(
@@ -232,7 +241,7 @@ export function useLiveControls({
       if (!db || !user || !deck) return
       if (isStartingLiveRef.current) return
 
-      const markdown = slidesToMarkdownDocument(views)
+      const markdown = liveSourceMarkdown
       const pendingImportedIds = extractLocalImportedSlideIds(markdown)
       if (pendingImportedIds.length > 0) {
         setPendingImportConfirm({
@@ -244,7 +253,7 @@ export function useLiveControls({
       }
       await runGoLive(currentSlideIndex)
     },
-    [db, user, deck, views, role, runGoLive],
+    [db, user, deck, role, runGoLive, liveSourceMarkdown]
   )
 
   const handleConfirmPendingImports = useCallback(async () => {
@@ -272,7 +281,7 @@ export function useLiveControls({
             liveSessionId,
             liveMarkdown,
             `local://${importId}`,
-            result.remoteUrl,
+            result.remoteUrl
           ).catch(() => {})
         })
       }
@@ -296,7 +305,7 @@ export function useLiveControls({
         // best-effort sync
       }
     },
-    [db, liveSessionId, liveSlideCount, role],
+    [db, liveSessionId, liveSlideCount, role]
   )
 
   const handleChangeCode = useCallback(
@@ -312,7 +321,7 @@ export function useLiveControls({
         return { ok: false, error: "Network error" }
       }
     },
-    [db, user, liveSessionId, role],
+    [db, user, liveSessionId, role]
   )
 
   const handleClosePoll = useCallback(
@@ -324,13 +333,13 @@ export function useLiveControls({
           description: toErrorMessage(r.error) ?? "Could not close the poll.",
         })
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleStartQuestion = useCallback(
     async (
       questionKey: string,
-      opts?: { durationSec?: number; correctOptionIndex?: number },
+      opts?: { durationSec?: number; correctOptionIndex?: number }
     ) => {
       if (!db || !user || !liveSessionId) return
       const result = await startQuestion(
@@ -338,7 +347,7 @@ export function useLiveControls({
         liveSessionId,
         user.uid,
         questionKey,
-        opts,
+        opts
       )
       if (!result.ok) {
         toast.error("Could not start question", {
@@ -347,7 +356,7 @@ export function useLiveControls({
         })
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleStopQuestion = useCallback(
@@ -358,7 +367,7 @@ export function useLiveControls({
         liveSessionId,
         user.uid,
         questionKey,
-        correctOptionIndex,
+        correctOptionIndex
       )
       if (!result.ok) {
         toast.error("Could not stop question", {
@@ -367,7 +376,7 @@ export function useLiveControls({
         })
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleExpireQuestion = useCallback(
@@ -378,7 +387,7 @@ export function useLiveControls({
         liveSessionId,
         questionKey,
         Date.now(),
-        correctOptionIndex,
+        correctOptionIndex
       )
       if (!result.ok) {
         if (!result.error.includes("not-expired")) {
@@ -389,7 +398,7 @@ export function useLiveControls({
         }
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleExtendQuestion = useCallback(
@@ -400,7 +409,7 @@ export function useLiveControls({
         liveSessionId,
         user.uid,
         questionKey,
-        extraSec,
+        extraSec
       )
       if (!result.ok) {
         toast.error("Could not extend time", {
@@ -413,7 +422,7 @@ export function useLiveControls({
         toast.success(`+${extraSec}s added`)
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleSetQuestionDeadline = useCallback(
@@ -424,7 +433,7 @@ export function useLiveControls({
         liveSessionId,
         user.uid,
         questionKey,
-        durationSec,
+        durationSec
       )
       if (!result.ok) {
         toast.error("Could not set timer", {
@@ -433,7 +442,7 @@ export function useLiveControls({
         })
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleRestartQuestion = useCallback(
@@ -443,7 +452,7 @@ export function useLiveControls({
         db,
         liveSessionId,
         user.uid,
-        questionKey,
+        questionKey
       )
       if (!result.ok) {
         toast.error("Could not restart question", {
@@ -454,7 +463,7 @@ export function useLiveControls({
         toast.success("Question restarted — answers cleared")
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleSetLobbyVisible = useCallback(
@@ -466,7 +475,7 @@ export function useLiveControls({
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const handleKickPlayer = useCallback(
@@ -478,7 +487,7 @@ export function useLiveControls({
         // best-effort
       }
     },
-    [db, user, liveSessionId],
+    [db, user, liveSessionId]
   )
 
   const tearDownLiveSession = useCallback(async () => {
@@ -506,7 +515,7 @@ export function useLiveControls({
         // best-effort broadcast
       }
     },
-    [role],
+    [role]
   )
 
   // Explicit Exit: end the Jazz session (presenter/full), then ask the peer

@@ -56,7 +56,6 @@ describe("deck permissions (presenter-private)", () => {
       db.insert(app.decks, {
         ownerId: PRESENTER,
         title: "Test",
-        slides: [],
         updatedAt: "t",
       })
     )
@@ -85,7 +84,6 @@ describe("deck permissions (presenter-private)", () => {
         .insert(app.decks, {
           ownerId: OTHER,
           title: "Mine",
-          slides: [],
           updatedAt: "t",
         })
         .wait({ tier: "edge" })
@@ -95,7 +93,6 @@ describe("deck permissions (presenter-private)", () => {
       db.insert(app.decks, {
         ownerId: PRESENTER,
         title: "Squat",
-        slides: [],
         updatedAt: "t",
       })
     )
@@ -433,5 +430,40 @@ describe("TakeAway class permissions", () => {
     await guestDb.expectDenied((db) =>
       db.update(app.takeaways, takeaway.id, { title: "Hijacked" })
     )
+  })
+
+  test("owner reads the roster via the class-owned policy", async () => {
+    const klass = await testApp.seed((db) =>
+      db.insert(app.classes, {
+        ownerId: PRESENTER,
+        name: "Period 2",
+        joinCode: "660011",
+        createdAt: "t",
+        updatedAt: "t",
+      })
+    )
+
+    // A student self-joins (allowed: uid = own account).
+    await expect(
+      guestDb
+        .insert(app.classMembers, {
+          classId: klass.id,
+          uid: GUEST,
+          name: "Guest",
+          joinedAt: "t",
+        })
+        .wait({ tier: "edge" })
+    ).resolves.toBeDefined()
+
+    // The presenter is not a member; the read passes via classes.exists.
+    // (The class detail page's live subscription uses the same policy.)
+    await expect(
+      presenterDb.all(app.classMembers.where({ classId: klass.id }))
+    ).resolves.toHaveLength(1)
+
+    // A stranger sees nothing.
+    await expect(
+      otherDb.all(app.classMembers.where({ classId: klass.id }))
+    ).resolves.toEqual([])
   })
 })

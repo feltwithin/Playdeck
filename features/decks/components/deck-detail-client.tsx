@@ -3,7 +3,6 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 
-import { deckSlidesToViews } from "@/features/decks/deck-map"
 import { DeckMarkdownWorkspace } from "@/features/decks/components/deck-markdown-workspace"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { useDeck } from "@/features/live/use-decks"
@@ -37,13 +36,11 @@ export function DeckDetailClient({ deckId }: { deckId: string }) {
     return <RedirectToDecks />
   }
 
-  const slides = deckSlidesToViews(deck)
-
   return (
     <DeckMarkdownWorkspace
       deckId={deckId}
       initialTitle={deck.title}
-      slides={slides}
+      markdown={deck.markdown}
     />
   )
 }

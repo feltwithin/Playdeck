@@ -186,6 +186,7 @@ export const GridSlideThumbnail = memo(function GridSlideThumbnail({
             counts={counts}
             answeredCount={answeredCount}
             myAnswer={null}
+            showExplanation={false}
           />
         </ThumbOverlayShell>
       </ScaledSlideCanvas>

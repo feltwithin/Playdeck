@@ -58,17 +58,15 @@ export function ClassesPageClient() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <PresenterProductSwitcher />
-          <h1
-            className={cn(
-              "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
-            )}
-          >
-            TakeAway
-          </h1>
-        </div>
+      <div className="relative mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <PresenterProductSwitcher className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2" />
+        <h1
+          className={cn(
+            "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
+          )}
+        >
+          TakeAway
+        </h1>
         <PresenterAccountMenu displayName={displayName} />
       </div>
 

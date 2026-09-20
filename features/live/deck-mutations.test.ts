@@ -1,31 +1,47 @@
 import { describe, expect, it } from "vitest"
 
-import { markdownToSlideItems } from "@/features/live/deck-mutations"
+import {
+  mapDeckRow,
+  markdownToSlideItems,
+} from "@/features/live/deck-mutations"
 
 describe("markdownToSlideItems", () => {
-  it("reuses previous ids by index so autosaves don't churn identity", () => {
+  it("parses slides with position-stable ids", () => {
     const md = "# One\n\na\n---\n\n# Two\n\nb\n"
-    const prev = [
-      { id: "keep-1" },
-      { id: "keep-2" },
-    ]
-    const items = markdownToSlideItems(md, prev)
-    expect(items.map((s) => s.id)).toEqual(["keep-1", "keep-2"])
+    const items = markdownToSlideItems(md)
+    expect(items.map((s) => s.id)).toEqual(["slide_0", "slide_1"])
     expect(items[0]).toMatchObject({ title: "One", body: "a" })
+    expect(items[1]).toMatchObject({ title: "Two", body: "b" })
   })
 
-  it("mints fresh ids only for new positions", () => {
-    const md = "# One\n\na\n---\n\n# Two\n\nb\n"
-    const prev = [{ id: "keep-1" }]
-    const items = markdownToSlideItems(md, prev)
-    expect(items[0]!.id).toBe("keep-1")
-    expect(typeof items[1]!.id).toBe("string")
-    expect(items[1]!.id).not.toBe("keep-1")
+  it("returns no items for empty markdown", () => {
+    expect(markdownToSlideItems("")).toEqual([])
+  })
+})
+
+describe("mapDeckRow", () => {
+  it("derives slides from the stored markdown", () => {
+    const deck = mapDeckRow("deck-1", {
+      title: "Stored",
+      markdown: "# From markdown\n\nbody\n",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    })
+    expect(deck.markdown).toBe("# From markdown\n\nbody\n")
+    expect(deck.slides).toEqual([
+      { id: "slide_0", title: "From markdown", body: "body" },
+    ])
   })
 
-  it("mints fresh ids when no previous items are passed", () => {
-    const items = markdownToSlideItems("# Solo\n\nx\n")
-    expect(items.length).toBe(1)
-    expect(typeof items[0]!.id).toBe("string")
+  it("falls back to empty markdown and slides when the column is missing", () => {
+    const deck = mapDeckRow("deck-2", { title: "Empty" })
+    expect(deck.markdown).toBe("")
+    expect(deck.slides).toEqual([])
+    expect(deck.title).toBe("Empty")
+  })
+
+  it("falls back to Untitled and a generated timestamp", () => {
+    const deck = mapDeckRow("deck-3", {})
+    expect(deck.title).toBe("Untitled")
+    expect(deck.updatedAt).not.toBe("")
   })
 })

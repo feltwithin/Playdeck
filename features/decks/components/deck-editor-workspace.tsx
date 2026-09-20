@@ -12,7 +12,7 @@ import {
 
 import dynamic from "next/dynamic"
 
-import { replaceSlidesFromMarkdown } from "@/features/live/deck-mutations"
+import { updateDeckMarkdown } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getJazzDb } from "@/features/live/jazz-provider"
 import {
@@ -26,14 +26,11 @@ import {
   extractLocalImportedSlideIds,
   replaceImportedSlideSource,
 } from "@/features/decks/parse-slide-import"
-import type { DeckSlideView } from "@/features/decks/deck-types"
 import { uploadSlideImage } from "@/features/decks/uploadthing-image-upload"
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
 import {
   deckSlidesToRevealModels,
-  markdownMatchesSlides,
   parseMarkdownDocumentToSlides,
-  slidesToMarkdownDocument,
 } from "@/features/decks/slide-markdown-document"
 import type { DeckEditorApi } from "@/features/decks/components/deck-markdown-editor"
 import { McqBuilderDialog } from "@/features/decks/components/mcq-builder-dialog"
@@ -46,10 +43,7 @@ import {
 import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 import { useDebouncedValue } from "@/features/decks/use-debounced-value"
-import {
-  cn,
-  toast,
-} from "@/design-system"
+import { cn, toast } from "@/design-system"
 import { getPastedImageBlobs } from "@/features/decks/clipboard-image-utils"
 import {
   deleteToken,
@@ -70,7 +64,7 @@ const PREVIEW_DEBOUNCE_MS = 250
 const DeckMarkdownEditor = dynamic(
   () =>
     import("@/features/decks/components/deck-markdown-editor").then(
-      (m) => m.DeckMarkdownEditor,
+      (m) => m.DeckMarkdownEditor
     ),
   {
     ssr: false,
@@ -83,12 +77,11 @@ const DeckMarkdownEditor = dynamic(
         Loading editor…
       </div>
     ),
-  },
+  }
 )
 
-function initialMarkdown(slides: DeckSlideView[]): string {
-  if (slides.length === 0) return "# Slide\n\n"
-  return slidesToMarkdownDocument(slides)
+function initialEditorMarkdown(markdown: string): string {
+  return markdown.trim() !== "" ? markdown : "# Slide\n\n"
 }
 
 /** Cheap content hash for Reveal re-init. Replaces serializing every
@@ -104,7 +97,8 @@ function hashMarkdown(s: string): string {
 
 type Props = {
   deckId: string
-  slides: DeckSlideView[]
+  /** Raw lesson markdown from the deck row (source of truth). */
+  markdown: string
   onEditorStateChange?: (state: {
     isDirty: boolean
     hasPendingUploads: boolean
@@ -114,13 +108,15 @@ type Props = {
 
 export function DeckEditorWorkspace({
   deckId,
-  slides,
+  markdown: storedMarkdown,
   onEditorStateChange,
 }: Props) {
   const { user } = useAuthUser()
-  const [markdown, setMarkdown] = useState(() => initialMarkdown(slides))
+  const [markdown, setMarkdown] = useState(() =>
+    initialEditorMarkdown(storedMarkdown)
+  )
   const [lastSavedMarkdown, setLastSavedMarkdown] = useState(() =>
-    initialMarkdown(slides),
+    initialEditorMarkdown(storedMarkdown)
   )
   const [error, setError] = useState<string | undefined>()
   const [pendingImportedUploads, setPendingImportedUploads] = useState(0)
@@ -131,7 +127,7 @@ export function DeckEditorWorkspace({
   const [mcqBuilderOpen, setMcqBuilderOpen] = useState(false)
   const [activeSlide, setActiveSlide] = useState(0)
   const [jumpTo, setJumpTo] = useState<{ index: number; nonce: number } | null>(
-    null,
+    null
   )
   const editorApiRef = useRef<DeckEditorApi | null>(null)
 
@@ -139,37 +135,29 @@ export function DeckEditorWorkspace({
   const lastSavedRef = useRef(lastSavedMarkdown)
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const userRef = useRef(user)
-  const serverSlidesRef = useRef(slides)
   const activeSlideRef = useRef(activeSlide)
   const handleImageUploadRef = useRef<ImageUploadFn | null>(null)
+  const saveInFlightRef = useRef(false)
+  const pendingSaveRef = useRef<string | null>(null)
+  const saveRef = useRef<(current: string) => void>(() => {})
   /* eslint-disable react-hooks/refs -- sync refs during render avoids autosave / image-upload races */
   userRef.current = user
-  serverSlidesRef.current = slides
   activeSlideRef.current = activeSlide
   // Sync refs immediately (not in effect) to avoid race conditions
   markdownRef.current = markdown
   lastSavedRef.current = lastSavedMarkdown
   /* eslint-enable react-hooks/refs */
 
-  const slidesSyncKey = useMemo(
-    // Content only: slide ids are reused across saves and updatedAt is
-    // deck-level, so neither may invalidate the clean/dirty comparison.
-    () => slides.map((s) => `${s.title}	${s.body}`).join("\n"),
-    [slides],
-  )
-
-  // External sync: only apply if local is clean and content actually differs
+  // External sync: only apply if local is clean and content actually differs.
   useEffect(() => {
-    // Only sync from server if we haven't made local changes
     if (markdown !== lastSavedMarkdown) return
-    const next = initialMarkdown(slides)
+    const next = initialEditorMarkdown(storedMarkdown)
     if (next === markdown) return
-    if (markdownMatchesSlides(markdown, slides)) return
     startTransition(() => {
       setMarkdown(next)
       setLastSavedMarkdown(next)
     })
-  }, [slidesSyncKey, slides, markdown, lastSavedMarkdown])
+  }, [storedMarkdown, markdown, lastSavedMarkdown])
 
   const saveMarkdown = useCallback(
     (current: string) => {
@@ -181,24 +169,34 @@ export function DeckEditorWorkspace({
       const db = getJazzDb()
       if (!db) return
 
+      // Serialize writes: never let two saves land on the same deck row at
+      // once, and coalesce edits made while a save is in flight.
+      if (saveInFlightRef.current) {
+        pendingSaveRef.current = current
+        return
+      }
+      saveInFlightRef.current = true
+
       startSaveTransition(async () => {
-        const r = await replaceSlidesFromMarkdown(
-          db,
-          uid,
-          deckId,
-          current,
-          serverSlidesRef.current,
-        )
+        const r = await updateDeckMarkdown(db, uid, deckId, current)
+        saveInFlightRef.current = false
         if (!r.ok) {
           setError(r.error)
-          return
+        } else {
+          setError(undefined)
+          setLastSavedMarkdown(current)
         }
-        setError(undefined)
-        setLastSavedMarkdown(current)
+        const next = pendingSaveRef.current
+        pendingSaveRef.current = null
+        if (next != null && next !== current) saveRef.current(next)
       })
     },
-    [deckId],
+    [deckId]
   )
+
+  useEffect(() => {
+    saveRef.current = saveMarkdown
+  }, [saveMarkdown])
 
   // Save newly resolved images immediately so refresh/live snapshots can't race them.
   useEffect(() => {
@@ -254,7 +252,7 @@ export function DeckEditorWorkspace({
 
   const parsed = useMemo(
     () => parseMarkdownDocumentToSlides(markdown),
-    [markdown],
+    [markdown]
   )
   // Phase 3: debounce the expensive marked+sanitize pipeline so typing stays
   // responsive; outline/preview/thumbnails lag ≤150ms by design. Cheap
@@ -262,32 +260,32 @@ export function DeckEditorWorkspace({
   const debouncedMarkdown = useDebouncedValue(markdown, PREVIEW_DEBOUNCE_MS)
   const debouncedParsed = useMemo(
     () => parseMarkdownDocumentToSlides(debouncedMarkdown),
-    [debouncedMarkdown],
+    [debouncedMarkdown]
   )
   const nonEmptyParsed = useMemo(
     () =>
       debouncedParsed.filter(
-        (s) => s.title.trim() !== "" || s.body.trim() !== "",
+        (s) => s.title.trim() !== "" || s.body.trim() !== ""
       ),
-    [debouncedParsed],
+    [debouncedParsed]
   )
   const revealModels = useMemo(
     () => deckSlidesToRevealModels(nonEmptyParsed),
-    [nonEmptyParsed],
+    [nonEmptyParsed]
   )
   const outlineModels = useMemo(
     () => deckSlidesToRevealModels(debouncedParsed),
-    [debouncedParsed],
+    [debouncedParsed]
   )
   const slidesContentKey = useMemo(
     () => hashMarkdown(debouncedMarkdown),
-    [debouncedMarkdown],
+    [debouncedMarkdown]
   )
 
   const isDirty = markdown !== lastSavedMarkdown
   const hasPendingUploads = useMemo(
     () => hasPendingImageUpload(markdown) || pendingImportedUploads > 0,
-    [markdown, pendingImportedUploads],
+    [markdown, pendingImportedUploads]
   )
 
   // Local imported-slide ids, derived from debounced content so the
@@ -295,7 +293,7 @@ export function DeckEditorWorkspace({
   // keystroke.
   const importedSlideIdsKey = useMemo(
     () => extractLocalImportedSlideIds(debouncedMarkdown).sort().join(","),
-    [debouncedMarkdown],
+    [debouncedMarkdown]
   )
 
   useEffect(() => {
@@ -308,11 +306,11 @@ export function DeckEditorWorkspace({
         return
       }
       const records = await Promise.all(
-        importIds.map((id) => getImportedSlideRecord(id)),
+        importIds.map((id) => getImportedSlideRecord(id))
       )
       if (!active) return
       setPendingImportedUploads(
-        records.filter((record) => !record || record.remoteUrl == null).length,
+        records.filter((record) => !record || record.remoteUrl == null).length
       )
     }
 
@@ -325,7 +323,7 @@ export function DeckEditorWorkspace({
           const next = replaceImportedSlideSource(
             current,
             `local://${importId}`,
-            url,
+            url
           )
           return next === current ? current : next
         })
@@ -341,7 +339,9 @@ export function DeckEditorWorkspace({
     void runFullSync()
 
     const unsubscribe = subscribeToImportedSlideChanges((importId) => {
-      if (!extractLocalImportedSlideIds(markdownRef.current).includes(importId)) {
+      if (
+        !extractLocalImportedSlideIds(markdownRef.current).includes(importId)
+      ) {
         return
       }
       void (async () => {
@@ -375,7 +375,9 @@ export function DeckEditorWorkspace({
 
   // Derived clamped index — avoids setState-in-effect when doc shrinks
   const clampedActive =
-    parsed.length === 0 ? 0 : Math.min(Math.max(0, activeSlide), parsed.length - 1)
+    parsed.length === 0
+      ? 0
+      : Math.min(Math.max(0, activeSlide), parsed.length - 1)
 
   // Outline space (`parsed`, empties included) -> preview space
   // (`revealModels`, empties filtered) for the controlled preview index.
@@ -402,7 +404,7 @@ export function DeckEditorWorkspace({
         }
       }
     },
-    [parsed],
+    [parsed]
   )
 
   const handleOutlineSelect = useCallback((index: number) => {
@@ -419,7 +421,7 @@ export function DeckEditorWorkspace({
         return prev === clamped ? prev : Math.max(0, clamped)
       })
     },
-    [parsed.length],
+    [parsed.length]
   )
 
   const handleReady = useCallback((api: DeckEditorApi) => {
@@ -430,48 +432,46 @@ export function DeckEditorWorkspace({
     setMcqBuilderOpen(true)
   }, [])
 
-  const handleMcqInsert = useCallback(
-    (chunk: string) => {
-      const api = editorApiRef.current
-      setMode("write")
-      if (api) {
-        api.insertSlideChunkAtCursor(chunk)
-        return
-      }
-      setMarkdown((m) => insertSlideChunkAtOffset(m, m.length, chunk))
-    },
-    [],
-  )
+  const handleMcqInsert = useCallback((chunk: string) => {
+    const api = editorApiRef.current
+    setMode("write")
+    if (api) {
+      api.insertSlideChunkAtCursor(chunk)
+      return
+    }
+    setMarkdown((m) => insertSlideChunkAtOffset(m, m.length, chunk))
+  }, [])
 
-  const handleSyntaxAction = useCallback(
-    (insert: SyntaxInsert) => {
-      const api = editorApiRef.current
-      setMode("write")
-      switch (insert.kind) {
-        case "new-slide":
-        case "append-slide":
-          if (api) {
-            api.appendSlideChunk(insert.chunk)
-          } else {
-            setMarkdown((m) => {
-              const t = m.trimEnd()
-              if (!t) return insert.chunk
-              return `${t}\n---\n\n${insert.chunk}`
-            })
-          }
-          break
-        case "insert-text":
-          if (api) api.insertTextAtCursor(insert.text)
-          else setMarkdown((m) => `${m}${insert.text}`)
-          break
-        case "wrap":
-          if (api)
-            api.wrapSelection(insert.before, insert.after, insert.placeholder ?? "")
-          break
-      }
-    },
-    [],
-  )
+  const handleSyntaxAction = useCallback((insert: SyntaxInsert) => {
+    const api = editorApiRef.current
+    setMode("write")
+    switch (insert.kind) {
+      case "new-slide":
+      case "append-slide":
+        if (api) {
+          api.appendSlideChunk(insert.chunk)
+        } else {
+          setMarkdown((m) => {
+            const t = m.trimEnd()
+            if (!t) return insert.chunk
+            return `${t}\n---\n\n${insert.chunk}`
+          })
+        }
+        break
+      case "insert-text":
+        if (api) api.insertTextAtCursor(insert.text)
+        else setMarkdown((m) => `${m}${insert.text}`)
+        break
+      case "wrap":
+        if (api)
+          api.wrapSelection(
+            insert.before,
+            insert.after,
+            insert.placeholder ?? ""
+          )
+        break
+    }
+  }, [])
 
   const handleImageUpload: ImageUploadFn = useCallback(
     async (blob, options) => {
@@ -497,7 +497,7 @@ export function DeckEditorWorkspace({
         return { error: msg }
       }
     },
-    [setError],
+    [setError]
   )
 
   useEffect(() => {
@@ -516,7 +516,7 @@ export function DeckEditorWorkspace({
       if (target?.closest?.(".playdeck-monaco")) return
       if (
         target?.closest?.(
-          'input, textarea, [contenteditable="true"], [role="dialog"]',
+          'input, textarea, [contenteditable="true"], [role="dialog"]'
         )
       ) {
         return
@@ -526,14 +526,14 @@ export function DeckEditorWorkspace({
         "[playdeck:paste:page] defaultPrevented=",
         e.defaultPrevented,
         "target=",
-        (e.target as HTMLElement | null)?.tagName ?? "?",
+        (e.target as HTMLElement | null)?.tagName ?? "?"
       )
       const blobs = getPastedImageBlobs(e)
       console.debug(
         "[playdeck:paste:page] types=",
         [...(e.clipboardData?.types ?? [])],
         "blobs=",
-        blobs.length,
+        blobs.length
       )
       if (blobs.length === 0) return
       e.preventDefault()
@@ -543,10 +543,7 @@ export function DeckEditorWorkspace({
       const activeIdx =
         parsedNow.length === 0
           ? 0
-          : Math.min(
-              Math.max(0, activeSlideRef.current),
-              parsedNow.length - 1,
-            )
+          : Math.min(Math.max(0, activeSlideRef.current), parsedNow.length - 1)
       const activeBody = parsedNow[activeIdx]?.body ?? ""
       const isImportSlide =
         parseImportedSlideBody(activeBody).kind === "imported-image"
@@ -582,13 +579,13 @@ export function DeckEditorWorkspace({
             const change = replaceSlideBodyAtPosition(
               markdownRef.current,
               anchor,
-              result.markdown,
+              result.markdown
             )
             setMarkdown(
               (prev) =>
                 prev.slice(0, change.from) +
                 change.insert +
-                prev.slice(change.to),
+                prev.slice(change.to)
             )
           })
           .catch((err: unknown) => {
@@ -647,11 +644,11 @@ export function DeckEditorWorkspace({
     ? null
     : hasPendingUploads
       ? "Syncing slide media…"
-    : pending
-      ? "Syncing…"
-      : isDirty
-        ? "Draft unsaved"
-        : "Changes saved"
+      : pending
+        ? "Syncing…"
+        : isDirty
+          ? "Draft unsaved"
+          : "Changes saved"
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f5f4f0]">
@@ -683,7 +680,7 @@ export function DeckEditorWorkspace({
                     "rounded-full px-3 py-1 text-[12px] font-medium capitalize transition-colors",
                     mode === m
                       ? "bg-white text-neutral-900 shadow-sm"
-                      : "text-neutral-500 hover:text-neutral-700",
+                      : "text-neutral-500 hover:text-neutral-700"
                   )}
                 >
                   {m === "write" ? "Write" : "Preview"}

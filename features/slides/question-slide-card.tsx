@@ -103,7 +103,7 @@ function QuestionResultsRow({
       aria-valuenow={Math.round(clampedPct)}
       aria-label={`Option ${indexLabel}: ${formatPercent(frac)}`}
       className={cn(
-        "relative overflow-hidden rounded-none border bg-card",
+        "relative overflow-hidden rounded-md border bg-card",
         isCorrect
           ? "border-emerald-500/60 bg-emerald-500/[0.08] dark:border-emerald-400/50 dark:bg-emerald-500/10"
           : "border-border/90",
@@ -177,6 +177,8 @@ type QuestionSlideCardProps = {
   submitPending?: boolean
   submitError?: string | null
   accountReady?: boolean
+  /** Hide the explanation panel (e.g. scaled thumbnails). */
+  showExplanation?: boolean
   onStart?: () => void
   onStop?: () => void
   /** Presenter overlay only: CTA after reveal to advance to the next question. */
@@ -200,6 +202,7 @@ export function QuestionSlideCard({
   submitPending,
   submitError,
   accountReady = true,
+  showExplanation = true,
   onStart,
   onStop,
   onPresenterNextQuestion,
@@ -212,6 +215,10 @@ export function QuestionSlideCard({
     () => shuffledQuestionRows(block, audienceAccountId, variant),
     [audienceAccountId, block, variant]
   )
+  const explanationHtml = useMemo(() => {
+    const explanation = block.explanation?.trim()
+    return explanation ? slideMarkdownToSafeHtml(explanation) : ""
+  }, [block.explanation])
 
   const audienceAnswerRows = useMemo(() => {
     if (
@@ -278,7 +285,7 @@ export function QuestionSlideCard({
         "w-full",
         overlay
           ? "m-auto max-w-2xl px-0 py-0"
-          : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4"
+          : "max-w-4xl rounded-md border border-border/80 bg-card/40 px-4 py-4"
       )}
     >
       {overlay ? (
@@ -383,7 +390,7 @@ export function QuestionSlideCard({
                         onSubmit(row.canonicalIndex)
                       }}
                       className={cn(
-                        "relative w-full overflow-hidden rounded-none border border-border/90 bg-card text-left transition-colors motion-reduce:transition-none",
+                        "relative w-full overflow-hidden rounded-md border border-border/90 bg-card text-left transition-colors motion-reduce:transition-none",
                         submitDisabled
                           ? "cursor-not-allowed opacity-60"
                           : "cursor-pointer hover:border-ring/50 hover:bg-muted/25 active:scale-[0.99] motion-reduce:active:scale-100"
@@ -427,7 +434,7 @@ export function QuestionSlideCard({
                       aria-label={`Option ${displayIndex + 1}${isMyPick ? " — your choice" : ""}`}
                       data-question-locked-option={isMyPick ? "active" : "inactive"}
                       className={cn(
-                        "relative overflow-hidden rounded-none border text-left",
+                        "relative overflow-hidden rounded-md border text-left",
                         isMyPick
                           ? "border-primary bg-muted/20 ring-2 ring-primary/35"
                           : "border-border/90 bg-card opacity-80"
@@ -474,7 +481,7 @@ export function QuestionSlideCard({
             >
               {displayRows.map((row, displayIndex) => (
                 <li key={row.canonicalIndex}>
-                  <div className="relative overflow-hidden rounded-none border border-border/90 bg-card">
+                  <div className="relative overflow-hidden rounded-md border border-border/90 bg-card">
                     <div className="relative z-10 flex gap-3 px-4 py-4">
                       <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
                         {displayIndex + 1}
@@ -496,6 +503,25 @@ export function QuestionSlideCard({
               ))}
             </ul>
           )}
+
+          {showResults && showExplanation && explanationHtml ? (
+            <section
+              aria-label="Answer explanation"
+              className="w-full rounded-md border border-border bg-card p-4 text-left"
+            >
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                Explanation
+              </p>
+              <div
+                className={cn(
+                  "mt-2 leading-relaxed text-foreground",
+                  overlay ? "text-base" : "text-sm",
+                  "[&_p]:mb-2 [&_p:last-child]:mb-0"
+                )}
+                dangerouslySetInnerHTML={{ __html: explanationHtml }}
+              />
+            </section>
+          ) : null}
         </div>
       ) : null}
 
@@ -552,7 +578,7 @@ export function QuestionSlideCard({
             type="button"
             variant="default"
             size="lg"
-            className="rounded-none px-8"
+            className="px-8"
             onClick={onPresenterNextQuestion}
           >
             {presenterNextQuestionLabel}

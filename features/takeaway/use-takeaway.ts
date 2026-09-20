@@ -2,9 +2,13 @@
 
 import { useMemo } from "react"
 
-import { isJazzConfigured } from "@/features/live/jazz-config"
+import { getJazzServerUrl, isJazzConfigured } from "@/features/live/jazz-config"
 import { useJazzDb } from "@/features/live/jazz-provider"
-import { useLiveCollection, useLiveDoc } from "@/features/live/hooks"
+import {
+  useLiveCollection,
+  useLiveDoc,
+  useLiveSubscription,
+} from "@/features/live/hooks"
 import {
   classById,
   classesByOwner,
@@ -92,22 +96,52 @@ export function useClass(
   return state
 }
 
-export function useClassMembers(classId: string | null | undefined) {
-  const db = useJazzDb()
-  const q = useMemo(() => {
-    if (!db || !classId) return null
-    return membersByClass(classId)
-  }, [db, classId])
-  return useLiveCollection(q, (row) => mapClassMemberDoc(row.id, row))
+/**
+ * Presenter-side roster. Member rows live on other devices, and the read
+ * policy depends on the class row (`classes.exists`), so the initial read
+ * comes from the server rather than an empty local replica. `useLiveSubscription`
+ * owns the subscription so a stalled open can be retried instead of staying
+ * pending in the shared query cache. Local-only mode (no sync server) keeps
+ * the default local tier, which settles from the local replica.
+ */
+const MEMBERS_QUERY_OPTIONS = getJazzServerUrl()
+  ? ({ tier: "edge" } as const)
+  : undefined
+
+export function useClassMembers(
+  uid: string | null | undefined,
+  classId: string | null | undefined
+) {
+  const q = useMemo(
+    () => (classId ? membersByClass(classId) : null),
+    [classId]
+  )
+  const state = useLiveSubscription(uid, q, MEMBERS_QUERY_OPTIONS)
+  return useMemo(
+    () => ({
+      ...state,
+      data: state.data.map((row) => mapClassMemberDoc(row.id, row)),
+    }),
+    [state]
+  )
 }
 
-export function useTakeaways(classId: string | null | undefined) {
-  const db = useJazzDb()
-  const q = useMemo(() => {
-    if (!db || !classId) return null
-    return takeawaysByClass(classId)
-  }, [db, classId])
-  return useLiveCollection(q, (row) => mapTakeawayDoc(row.id, row))
+export function useTakeaways(
+  uid: string | null | undefined,
+  classId: string | null | undefined
+) {
+  const q = useMemo(
+    () => (classId ? takeawaysByClass(classId) : null),
+    [classId]
+  )
+  const state = useLiveSubscription(uid, q)
+  return useMemo(
+    () => ({
+      ...state,
+      data: state.data.map((row) => mapTakeawayDoc(row.id, row)),
+    }),
+    [state]
+  )
 }
 
 export function useTakeaway(takeawayId: string | null | undefined) {

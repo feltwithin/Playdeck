@@ -189,7 +189,6 @@ export function setupSharedJazzServer(sync: SharedJazzSync): void {
       probeDb.insert(app.decks, {
         ownerId: crypto.randomUUID(),
         title: `probe-${nonce}`,
-        slides: [],
         updatedAt: "t",
       })
       const rows = await probeDb.all(

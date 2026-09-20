@@ -188,6 +188,122 @@ $$
     expect(result.block.options).toHaveLength(2)
   })
 
+  it("parses an optional **Explain:** answer explanation", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? What is $x^2$ when $x=3$?
+
+1. $9$ {correct}
+2. $6$
+
+**Explain:** Substitute $x=3$: $3^2=9$.
+
+Second paragraph with **markdown**.
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.explanation).toBe(
+      "Substitute $x=3$: $3^2=9$.\n\nSecond paragraph with **markdown**.",
+    )
+    expect(result.block.questionKey).toBe(
+      computeQuestionKey({
+        title: "Question",
+        prompt: "What is $x^2$ when $x=3$?",
+        options: ["$9$", "$6$"],
+        correctOptionIndex: 0,
+        explanation:
+          "Substitute $x=3$: $3^2=9$.\n\nSecond paragraph with **markdown**.",
+      }),
+    )
+  })
+
+  it("leaves explanation undefined when omitted", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+2. Two
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.explanation).toBeUndefined()
+  })
+
+  it("does not swallow **Explain:** into the last answer", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+2. Two
+**Explain:** Because one.
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.options[1]?.text).toBe("Two")
+    expect(result.block.explanation).toBe("Because one.")
+  })
+
+  it("accepts a plain Explain: marker", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+2. Two
+
+Explain: Because one.
+`,
+    })
+
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.explanation).toBe("Because one.")
+  })
+
+  it("rejects an empty **Explain:** marker", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `? Pick one.
+
+1. One {correct}
+2. Two
+
+**Explain:**
+`,
+    })
+
+    expect(result).toEqual({
+      kind: "invalid-question",
+      block: {
+        type: "question",
+        message: "Question explanations must not be empty.",
+      },
+    })
+  })
+
+  it("changes the question key when only the explanation changes", () => {
+    const base = {
+      title: "Question",
+      prompt: "Pick one.",
+      options: ["One", "Two"],
+      correctOptionIndex: 0,
+    }
+    expect(computeQuestionKey({ ...base, explanation: "First" })).not.toBe(
+      computeQuestionKey({ ...base, explanation: "Second" }),
+    )
+    expect(computeQuestionKey(base)).not.toBe(
+      computeQuestionKey({ ...base, explanation: "First" }),
+    )
+  })
+
   it("still rejects trailing content separated by a blank line", () => {
     const result = parseQuestionSlideBody({
       slideTitle: "Question",
@@ -205,7 +321,7 @@ Extra paragraph
       block: {
         type: "question",
         message:
-          "Question slides may only contain an optional `##` kicker, the prompt, and the answers.",
+          "Question slides may only contain an optional `##` kicker, the prompt, the answers, and an optional `**Explain:**` line.",
       },
     })
   })

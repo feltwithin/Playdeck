@@ -19,6 +19,7 @@ describe("McqBuilderDialog", () => {
     expect(screen.getByLabelText(/question prompt/i)).toBeInTheDocument()
     expect(screen.getByLabelText("Option 1")).toBeInTheDocument()
     expect(screen.getByLabelText("Option 4")).toBeInTheDocument()
+    expect(screen.getByLabelText(/answer explanation/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/live preview/i)).toBeInTheDocument()
   })
 
@@ -69,6 +70,70 @@ describe("McqBuilderDialog", () => {
     expect(screen.queryByLabelText("Option 4")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: /add option/i }))
     expect(screen.getByLabelText("Option 4")).toBeInTheDocument()
+  })
+
+  it("inserts the optional answer explanation into the chunk", () => {
+    const { onInsert } = openDialog()
+
+    fireEvent.change(screen.getByLabelText(/question prompt/i), {
+      target: { value: "Pick one" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 1"), {
+      target: { value: "one" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 2"), {
+      target: { value: "two" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 3"), {
+      target: { value: "three" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 4"), {
+      target: { value: "four" },
+    })
+    fireEvent.change(screen.getByLabelText(/answer explanation/i), {
+      target: { value: "Because one." },
+    })
+
+    const insert = screen.getByRole("button", { name: /insert/i })
+    expect(insert).toBeEnabled()
+    fireEvent.click(insert)
+
+    const chunk = (onInsert as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string
+    expect(chunk).toContain("**Explain:** Because one.")
+  })
+
+  it("previews the reveal with the correct answer and explanation", () => {
+    openDialog()
+
+    fireEvent.change(screen.getByLabelText(/question prompt/i), {
+      target: { value: "Pick one" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 1"), {
+      target: { value: "one" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 2"), {
+      target: { value: "two" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 3"), {
+      target: { value: "three" },
+    })
+    fireEvent.change(screen.getByLabelText("Option 4"), {
+      target: { value: "four" },
+    })
+    fireEvent.change(screen.getByLabelText(/answer explanation/i), {
+      target: { value: "Because one." },
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: /preview answer/i }))
+
+    const preview = screen.getByLabelText(/live preview/i)
+    const rows = [
+      ...preview.querySelectorAll<HTMLElement>("[data-question-result]"),
+    ].map((node) => node.dataset.questionResult)
+    expect(rows.length).toBe(4)
+    expect(rows.filter((tone) => tone === "correct").length).toBe(1)
+    expect(preview.textContent).toContain("Explanation")
+    expect(preview.textContent).toContain("Because one.")
   })
 
   it("pastes a prebuilt question into the prompt and options", async () => {

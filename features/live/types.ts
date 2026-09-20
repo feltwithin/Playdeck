@@ -10,6 +10,9 @@ export interface DeckDoc {
   id: string
   title: string
   updatedAt: string
+  /** Raw lesson markdown (source of truth; empty when unavailable). */
+  markdown: string
+  /** Derived for editor/preview/present; rebuilt from `markdown`. */
   slides: DeckSlideItem[]
 }
 
@@ -76,4 +79,3 @@ export interface QuestionResultDoc {
   answeredCount: number
   correctOptionIndex?: number | null
 }
-

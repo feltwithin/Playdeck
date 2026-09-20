@@ -59,6 +59,6 @@ A11y: poll/question options use `fieldset/legend`, errors use `role=alert`, load
 
 ## Authoring Markdown
 
-- `---` splits slides, `?` prompt + `A/B/C` = poll, `Q:` + options + `✓` = question
+- `---` splits slides, `?` prompt + `A/B/C` = poll, `?` prompt + `{correct}` = question, optional `**Explain:**` shown when the question ends
 - `/image` + Enter inserts UploadThing image token, paste/drop supported
 - Slide ranges/badges: `slide-marker-utils.ts` (pure, tested)

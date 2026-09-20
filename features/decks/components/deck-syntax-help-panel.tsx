@@ -26,7 +26,7 @@ function slideChunk(title: string, body: string): string {
 }
 
 const POLL_CHUNK = `# Poll\n\n? Your question here?\n\n1. First choice\n2. Second choice\n`
-const MCQ_CHUNK = `# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n`
+const MCQ_CHUNK = `# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n\n**Explain:** Explain why the correct answer is right.\n`
 const CODE_CHUNK = `# Code\n\n\`\`\`python\nprint("hello")\n\`\`\`\n`
 const COLS_2_CHUNK = `::: cols-2\nLeft content\n|||\nRight content\n:::\n`
 const COLS_3_CHUNK = `::: cols-3\nFirst column\n|||\nSecond column\n|||\nThird column\n:::\n`

@@ -1,6 +1,7 @@
 /**
  * Question slide body (under the slide `#` title): optional `##` kicker, `?` prompt,
- * `1.`…`n.` answers (2–6), and exactly one `{correct}` marker.
+ * `1.`…`n.` answers (2–6), exactly one `{correct}` marker, and an optional
+ * `**Explain:** …` answer explanation after the answers.
  *
  * Each answer starts on its `N.` line and may continue on following lines
  * (for multi-line TeX like `\matrix{...}` split across lines). Continuation
@@ -8,6 +9,10 @@
  * joined with `\n`. A blank line ends the current answer (consistent with
  * inline `$…$` math, which cannot span a blank line). Blank lines between
  * answers are allowed. `{correct}` may appear on any line of the answer.
+ *
+ * The explanation marker is `**Explain:**` (or `Explain:`, case-insensitive)
+ * on its own line after the answers; the rest of the slide body is the
+ * explanation Markdown, shown when the question ends.
  */
 
 export type QuestionOption = {
@@ -22,6 +27,8 @@ export type QuestionBlock = {
   prompt: string
   options: readonly QuestionOption[]
   correctOptionIndex: number
+  /** Markdown shown with the results when the question ends. */
+  explanation?: string
 }
 
 export type InvalidQuestionBlock = {
@@ -35,6 +42,7 @@ export type ParseQuestionResult =
   | { kind: "not-question" }
 
 const CORRECT_MARKER_RE = /\{correct\}/gi
+const EXPLAIN_MARKER_RE = /^(?:\*\*Explain:\*\*|Explain:)\s*(.*)$/i
 
 /** Minimal valid question body for editor snippets. */
 export const DEFAULT_QUESTION_SLIDE_BODY = `## Warm-up
@@ -45,6 +53,8 @@ export const DEFAULT_QUESTION_SLIDE_BODY = `## Warm-up
 2. Second choice
 3. Third choice
 4. Fourth choice
+
+**Explain:** Explain why the correct answer is right.
 `
 
 /** Full slide chunk (title + body) for “Add question” in the deck editor. */
@@ -64,12 +74,14 @@ export function computeQuestionKey(parts: {
   prompt: string
   options: readonly string[]
   correctOptionIndex: number
+  explanation?: string
 }): string {
   const t = (parts.title ?? "").trim()
   const k = (parts.kicker ?? "").trim()
   const p = parts.prompt.trim()
   const opts = parts.options.map((o) => o.trim()).join("\u001e")
-  const s = `${t}\u001f${k}\u001f${p}\u001f${opts}\u001f${parts.correctOptionIndex}`
+  const e = (parts.explanation ?? "").trim()
+  const s = `${t}\u001f${k}\u001f${p}\u001f${opts}\u001f${parts.correctOptionIndex}\u001f${e}`
   let h = 5381
   for (let i = 0; i < s.length; i++) {
     h = (h * 33) ^ s.charCodeAt(i)
@@ -176,6 +188,7 @@ function parseQuestionSegment(args: {
       const cont = lines[j] ?? ""
       if (cont.trim() === "") break
       if (/^\s*\d+\.(?:\s|$)/.test(cont)) break
+      if (EXPLAIN_MARKER_RE.test(cont.trim())) break
       rawParts.push(cont)
       j++
     }
@@ -217,10 +230,25 @@ function parseQuestionSegment(args: {
   }
 
   while (i < lines.length && lines[i].trim() === "") i++
+  let explanation: string | undefined
   if (i < lines.length) {
-    return invalidQuestion(
-      "Question slides may only contain an optional `##` kicker, the prompt, and the answers.",
-    )
+    const explainMatch = EXPLAIN_MARKER_RE.exec(lines[i]?.trim() ?? "")
+    if (!explainMatch) {
+      return invalidQuestion(
+        "Question slides may only contain an optional `##` kicker, the prompt, the answers, and an optional `**Explain:**` line.",
+      )
+    }
+    const explainParts: string[] = [explainMatch[1] ?? ""]
+    i++
+    while (i < lines.length) {
+      explainParts.push(lines[i] ?? "")
+      i++
+    }
+    const text = explainParts.join("\n").trim()
+    if (!text) {
+      return invalidQuestion("Question explanations must not be empty.")
+    }
+    explanation = text
   }
 
   const title = slideTitle?.trim() || undefined
@@ -230,6 +258,7 @@ function parseQuestionSegment(args: {
     prompt,
     options: options.map((option) => option.text),
     correctOptionIndex,
+    ...(explanation != null ? { explanation } : {}),
   })
 
   return {
@@ -241,6 +270,7 @@ function parseQuestionSegment(args: {
       prompt,
       options,
       correctOptionIndex,
+      ...(explanation != null ? { explanation } : {}),
     },
   }
 }

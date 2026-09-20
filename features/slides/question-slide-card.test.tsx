@@ -97,6 +97,75 @@ describe("QuestionSlideCard", () => {
     expect(screen.getByText("6 responses")).toBeInTheDocument()
   })
 
+  it("shows the answer explanation in the reveal", () => {
+    const explainedQuestion: QuestionBlock = {
+      ...baseQuestion,
+      explanation: "Hanoi has been the capital since 1945.",
+    }
+    render(
+      <QuestionSlideCard
+        block={explainedQuestion}
+        variant="audience"
+        state="revealed"
+        layout="overlay"
+        counts={[3, 1, 2, 0]}
+        answeredCount={6}
+        myAnswer={2}
+        audienceAccountId="audience_1"
+      />,
+    )
+
+    expect(screen.getByText("Explanation")).toBeInTheDocument()
+    expect(
+      screen.getByText(/Hanoi has been the capital since 1945\./),
+    ).toBeInTheDocument()
+  })
+
+  it("hides the explanation while the question is open", () => {
+    const explainedQuestion: QuestionBlock = {
+      ...baseQuestion,
+      explanation: "Hanoi has been the capital since 1945.",
+    }
+    render(
+      <QuestionSlideCard
+        block={explainedQuestion}
+        variant="audience"
+        state="open"
+        layout="overlay"
+        counts={[0, 0, 0, 0]}
+        answeredCount={0}
+        myAnswer={null}
+        audienceAccountId="audience_1"
+      />,
+    )
+
+    expect(screen.queryByText("Explanation")).not.toBeInTheDocument()
+  })
+
+  it("can hide the explanation panel (scaled thumbnails)", () => {
+    const explainedQuestion: QuestionBlock = {
+      ...baseQuestion,
+      explanation: "Hanoi has been the capital since 1945.",
+    }
+    render(
+      <QuestionSlideCard
+        block={explainedQuestion}
+        variant="presenter"
+        state="revealed"
+        layout="overlay"
+        counts={[3, 1, 2, 0]}
+        answeredCount={6}
+        myAnswer={null}
+        showExplanation={false}
+      />,
+    )
+
+    expect(screen.queryByText("Explanation")).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/Hanoi has been the capital since 1945\./),
+    ).not.toBeInTheDocument()
+  })
+
   it("uses compact rows with green correct indicator for presenter reveal", () => {
     const { container } = render(
       <QuestionSlideCard

@@ -41,6 +41,44 @@ describe("buildMcqSlideChunk", () => {
     expect(chunk.match(/\{correct\}/g)).toHaveLength(1)
     expect(chunk).toContain("2. two {correct}")
   })
+
+  it("appends an **Explain:** answer explanation when provided", () => {
+    const chunk = buildMcqSlideChunk({
+      prompt: "What is $x^2$ when $x=3$?",
+      options: ["$9$", "$6$"],
+      correctIndex: 0,
+      explanation: " Substitute $x=3$: $3^2=9$. ",
+    })
+
+    expect(chunk).toBe(
+      `# Question\n\n? What is $x^2$ when $x=3$?\n\n1. $9$ {correct}\n2. $6$\n\n**Explain:** Substitute $x=3$: $3^2=9$.\n`,
+    )
+  })
+
+  it("omits the explanation line when the field is blank", () => {
+    const chunk = buildMcqSlideChunk({
+      prompt: "Pick one",
+      options: ["a", "b"],
+      correctIndex: 0,
+      explanation: "   ",
+    })
+    expect(chunk).not.toContain("**Explain:**")
+  })
+
+  it("round-trips the explanation through the question parser", () => {
+    const chunk = buildMcqSlideChunk({
+      prompt: "Pick one",
+      options: ["one", "two"],
+      correctIndex: 1,
+      explanation: "Because two.",
+    })
+    const body = chunk.replace(/^# Question\n\n/, "")
+    const parsed = parseQuestionSlideBody({ slideTitle: "Question", body })
+    expect(parsed.kind).toBe("question")
+    if (parsed.kind !== "question") return
+    expect(parsed.block.explanation).toBe("Because two.")
+    expect(parsed.block.correctOptionIndex).toBe(1)
+  })
 })
 
 describe("validateMcqForm", () => {
@@ -72,6 +110,18 @@ describe("validateMcqForm", () => {
       correctIndex: 0,
     })
     expect(result.isValid).toBe(true)
+    expect(result.explanationError).toBeUndefined()
+  })
+
+  it("rejects an explanation containing a slide break", () => {
+    const result = validateMcqForm({
+      prompt: "2 + 2?",
+      options: ["Four", "Five"],
+      correctIndex: 0,
+      explanation: "first\n---\nsecond",
+    })
+    expect(result.isValid).toBe(false)
+    expect(result.explanationError).toBeDefined()
   })
 })
 

@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react"
 import Link from "next/link"
 
-import type { DeckSlideView } from "@/features/decks/deck-types"
 import { EditableDeckTitle } from "@/features/decks/components/editable-deck-title"
 import { DeckEditorWorkspace } from "@/features/decks/components/deck-editor-workspace"
 import { PresentMenu } from "@/features/presenter-view/present-menu"
@@ -13,13 +12,13 @@ import { ChevronLeft } from "lucide-react"
 type Props = {
   deckId: string
   initialTitle: string
-  slides: DeckSlideView[]
+  markdown: string
 }
 
 export function DeckMarkdownWorkspace({
   deckId,
   initialTitle,
-  slides,
+  markdown,
 }: Props) {
   const presentHref = `/presenter/decks/${deckId}/present`
   const [editorState, setEditorState] = useState({
@@ -28,18 +27,15 @@ export function DeckMarkdownWorkspace({
     isSaving: false,
   })
 
-  const handleEditorStateChange = useCallback(
-    (next: typeof editorState) => {
-      setEditorState((prev) =>
-        prev.isDirty === next.isDirty &&
-          prev.hasPendingUploads === next.hasPendingUploads &&
-          prev.isSaving === next.isSaving
-          ? prev
-          : next,
-      )
-    },
-    [],
-  )
+  const handleEditorStateChange = useCallback((next: typeof editorState) => {
+    setEditorState((prev) =>
+      prev.isDirty === next.isDirty &&
+      prev.hasPendingUploads === next.hasPendingUploads &&
+      prev.isSaving === next.isSaving
+        ? prev
+        : next
+    )
+  }, [])
 
   const presentDisabled =
     editorState.isDirty || editorState.hasPendingUploads || editorState.isSaving
@@ -55,7 +51,7 @@ export function DeckMarkdownWorkspace({
             href="/presenter/decks"
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "shrink-0 text-neutral-500 hover:text-neutral-800",
+              "shrink-0 text-neutral-500 hover:text-neutral-800"
             )}
             aria-label="Back to decks"
           >
@@ -84,7 +80,7 @@ export function DeckMarkdownWorkspace({
       <DeckEditorWorkspace
         key={deckId}
         deckId={deckId}
-        slides={slides}
+        markdown={markdown}
         onEditorStateChange={handleEditorStateChange}
       />
     </div>

@@ -16,7 +16,8 @@ const schema = {
   decks: s.table({
     ownerId: s.uuid(),
     title: s.string(),
-    slides: s.json(),
+    /** Raw lesson markdown — the source of truth. Slides are derived on read. */
+    markdown: s.string().optional(),
     updatedAt: s.string(),
     createdAt: s.string().optional(),
   }),
