@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { useDeck } from "@/features/live/use-decks"
 import { deckSlidesToViews } from "@/features/decks/deck-map"
@@ -49,7 +49,7 @@ export function PresentDeckClient({
   const router = useRouter()
   const backHref = `/presenter/decks/${deckId}`
   const { user, loading: authLoading } = useAuthUser()
-  const db = getJazzDb()
+  const db = getConvexDb()
   const deckState = useDeck(user?.uid, deckId)
 
   const deck = deckState.data

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { Plus } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { createClassFromName } from "@/features/takeaway/takeaway-mutations"
 import {
   Alert,
@@ -70,7 +70,7 @@ export function CreateClassDialog({
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     const fd = new FormData(e.currentTarget)
     const name = (fd.get("name") as string) ?? ""

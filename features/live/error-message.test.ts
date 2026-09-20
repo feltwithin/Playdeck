@@ -1,50 +1,30 @@
 import { describe, expect, test } from "vitest"
+import { ConvexError } from "convex/values"
 
-import { PersistedWriteRejectedError } from "jazz-tools"
-
-import {
-  isTransportError,
-  toErrorMessage,
-} from "@/features/live/live-session-mutations"
-
-describe("isTransportError", () => {
-  test("detects raw DOM Event", () => {
-    expect(isTransportError(new Event("error"))).toBe(true)
-  })
-
-  test("detects Error wrapping [object Event]", () => {
-    expect(isTransportError(new Error("[object Event]"))).toBe(true)
-    expect(isTransportError(new Error("[object ErrorEvent]"))).toBe(true)
-  })
-
-  test("rejects normal errors and values", () => {
-    expect(isTransportError(new Error("Session not found."))).toBe(false)
-    expect(isTransportError("boom")).toBe(false)
-    expect(isTransportError(null)).toBe(false)
-  })
-})
+import { toErrorMessage } from "@/features/live/live-session-mutations"
 
 describe("toErrorMessage", () => {
+  test("returns ConvexError string payloads verbatim", () => {
+    expect(toErrorMessage(new ConvexError("Session not found."))).toBe(
+      "Session not found."
+    )
+  })
+
   test("returns normal Error messages verbatim", () => {
     expect(toErrorMessage(new Error("Session not found."))).toBe(
-      "Session not found.",
+      "Session not found."
     )
   })
 
   test("returns string rejections verbatim", () => {
-    expect(
-      toErrorMessage("Query: unknown column liveSessions.deckId"),
-    ).toBe("Query: unknown column liveSessions.deckId")
+    expect(toErrorMessage("Query: unknown column liveSessions.deckId")).toBe(
+      "Query: unknown column liveSessions.deckId"
+    )
   })
 
-  test("maps an Error wrapping a DOM Event to null", () => {
-    // Browsers surface transport failures as `new Error(event)` whose message
-    // stringifies to "[object Event]" — never show that in a toast.
+  test("maps stringified DOM Events to null", () => {
     expect(toErrorMessage(new Error("[object Event]"))).toBeNull()
     expect(toErrorMessage(new Error("[object ErrorEvent]"))).toBeNull()
-  })
-
-  test("maps a raw DOM Event rejection to null", () => {
     expect(toErrorMessage(new Event("error"))).toBeNull()
   })
 
@@ -62,14 +42,7 @@ describe("toErrorMessage", () => {
     expect(toErrorMessage(crossRealm)).toBe("Something broke.")
   })
 
-  test("does not mistake PersistedWriteRejectedError for display text", () => {
-    // Authority rejections carry ACL noise; callers map them to a contextual
-    // fallback instead. The raw message must stay out of toasts.
-    const e = new PersistedWriteRejectedError(
-      "tx" as never,
-      "code",
-      "reason",
-    )
-    expect(toErrorMessage(e)).toBeNull()
+  test("maps object-shaped ConvexError payloads to null", () => {
+    expect(toErrorMessage(new ConvexError({ code: "no" }))).toBeNull()
   })
 })

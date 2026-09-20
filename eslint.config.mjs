@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Isolated git worktrees are separate checkouts, not app code.
+    ".worktrees/**",
   ]),
 ]);
 

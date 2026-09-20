@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState, useTransition } from "react"
 import { ArrowLeft } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { LessonBlockRunner } from "@/features/takeaway/components/lesson-block-runner"
 import {
   displayBlocksFromParse,
@@ -74,7 +74,7 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
   )
 
   const save = useCallback(() => {
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     startTransition(async () => {
       const r = await updateTakeaway(db, user.uid, takeawayId, {

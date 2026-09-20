@@ -15,8 +15,8 @@ vi.mock("@/features/live/auth-provider", () => ({
   }),
 }))
 
-vi.mock("@/features/live/jazz-provider", () => ({
-  getJazzDb: () => ({}),
+vi.mock("@/features/live/convex-provider", () => ({
+  getConvexDb: () => ({}),
 }))
 
 const memberships = vi.hoisted(() => ({

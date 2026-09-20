@@ -6,7 +6,7 @@ import { useMemo, useRef, useState, useTransition } from "react"
 import { ArrowLeft, Copy, Plus, RefreshCw, Trash2, Users } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import {
   changeClassJoinCode,
   createTakeawayFromTitle,
@@ -53,7 +53,7 @@ function CreateTakeawayDialog({ classId }: { classId: string }) {
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     const fd = new FormData(e.currentTarget)
     const title = (fd.get("title") as string) ?? ""
@@ -208,7 +208,7 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
   }
 
   function rotateCode() {
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     startCodeTransition(async () => {
       const r = await changeClassJoinCode(db, classId, user.uid)
@@ -221,7 +221,7 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
   }
 
   function onDeleteTakeaway() {
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user || !deleteId) return
     startDeleteTransition(async () => {
       const r = await deleteTakeawayById(db, user.uid, deleteId)

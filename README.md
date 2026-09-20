@@ -1,36 +1,37 @@
 # PlayDeck
 
-Live interactive slide decks. Present with Reveal.js, engage 100+ concurrent audience members via Jazz live sessions (polls, questions), author in Markdown with Monaco.
+Live interactive slide decks. Present with Reveal.js, engage 100+ concurrent audience members via Convex live sessions (polls, questions), author in Markdown with Monaco.
 
 ## Stack
 
 - Next.js 16.2.1, React 19, Tailwind 4
-- Jazz v2 alpha (local-first relational sync + local-first identities), UploadThing for images
+- Convex (reactive database + functions), Clerk auth, UploadThing for images
 - Reveal.js 6 presenter/audience, Monaco markdown editor, Sonner toasts
-- Vitest + Testing Library, local Jazz authority tests + permission tests
+- Vitest + Testing Library, `convex-test` backend suites + component tests
 
 ## Quickstart
 
 ```bash
 pnpm install
-pnpm dev          # next dev --turbopack (withJazz: embedded server + schema push)
+npx convex dev    # sync schema/functions to the dev deployment (keep running)
+pnpm dev          # next dev --turbopack
 pnpm build        # next build --webpack
 pnpm typecheck    # tsc --noEmit
 pnpm lint         # eslint
 pnpm test         # vitest run
 ```
 
-Jazz schema lives in `schema.ts` + row-level permissions in `permissions.ts` (env vars `NEXT_PUBLIC_JAZZ_APP_ID` / `NEXT_PUBLIC_JAZZ_SERVER_URL`; the `withJazz` Next plugin generates them into `.env` on first dev run). Data layer in `features/live/` (`jazz-provider.tsx`, `auth-provider.tsx`, mutations, hooks).
+Backend lives in `convex/`: `schema.ts` (tables + indexes), `decks.ts`, `liveSessions.ts`, `players.ts`, `polls.ts`, `questions.ts`, `takeaway.ts`, plus shared pure helpers in `convex/lib/`. Auth is Clerk (`convex/auth.config.ts` verifies the `convex` JWT template). The client data layer lives in `features/live/` (`convex-provider.tsx`, `auth-provider.tsx`, `use-*.ts`, mutation adapters).
 
-For production (or any schema change on a shared app): `pnpm dlx jazz-tools@alpha deploy <appId>` publishes the migration + schema + permissions in one step. After a column type change (e.g. `deckId` string→uuid), clear the browser’s IndexedDB for that Jazz `appId` so the client does not keep a stale schema view.
+Convex deployment env: `npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<instance>.clerk.accounts.dev`. Client env in `.env.local`: `NEXT_PUBLIC_CONVEX_URL` (+ `CONVEX_DEPLOYMENT`). Deploy with `npx convex deploy`.
 
-## Jazz live flow
+## Live flow
 
 1. Presenter creates deck at `/presenter/decks`, edits Markdown (`features/decks/components/deck-markdown-editor.tsx` — Monaco, lazy-loaded SSR-off).
 2. Presenter opens `/presenter/decks/[deckId]/present` → `PresentDeckClient` → **Go Live**:
-   - `goLive(db, uid, deckId, title, markdown, slideCount, index)` inserts or resumes a `liveSessions` row (one live session per presenter+deck) with a join code on the same row
+   - `goLive` inserts or resumes a `liveSessions` row (one live session per presenter+deck) with a join code on the same row
    - Audience joins at `/join?code=XXXXXX` via `resolveJoinCode` (6-digit code)
-3. Everyone gets an automatic local-first Jazz identity; presenters/students sign in with Clerk. Contested mutations in `live-session-mutations.ts` use `db.exclusiveTransaction` + compare-and-set (`openQuestionKey`, `awardsSettled`).
+3. Everyone signs in with Clerk; Convex derives the identity server-side. Contested writes run as serializable Convex mutations with compare-and-set guards (`openQuestionKey`, `awardsSettled`), and question expiry is scheduled server-side (`ctx.scheduler`).
 4. Countdowns are server-authoritative: `deadlineMs - Date.now()` at 500ms tick, shared by `deck-reveal-presenter.tsx` and `live-reveal-follower.tsx`. Expiry is idempotent `open → revealed`.
 5. Explicit End Live / Exit sets `status: "ended"` and clears `joinCode`. Refresh does **not** end the class — windows re-attach by querying the live row for the deck.
 
@@ -38,16 +39,15 @@ Tables: `liveSessions`, `players`, `pollVotes`, `questionStates`, `questionSubmi
 
 ## Auth model
 
-Local-first identities for everyone — audience joins with just a display name, no signup. Presenter profiles (name + email) are per-device in `localStorage`; email passwords are accepted but not verified, so the same email on another device is a separate profile. Verified JWT issuance is explicitly future work.
+Clerk owns identity for everyone (students and presenters). The Convex identity is the JWT `tokenIdentifier`, stored in `ownerId` / `presenterId` / `uid` fields; roles come from Clerk metadata and are enforced in the UI (`PresenterAuthGuard`), while every server function authorizes by ownership.
 
 ## Permissions + large-event smoke
 
 ```bash
-pnpm exec vitest run test/jazz-permissions.test.ts
-pnpm exec vitest run features/live/live-transactions.test.ts features/live/live-questions.test.ts
+pnpm exec vitest run convex
 ```
 
-Permissions enforce: presenter-private `decks`, presenter-only session/result writes, self-only votes/answers (presenter reads tallies), world-readable live sessions (the join code is the capability).
+Authorization is enforced inside Convex functions: presenter-private `decks`, presenter-only session/result writes, self-only votes/answers (presenter reads tallies), authenticated reads for live sessions (the join code is the capability).
 
 Smoke: 2 presenters + 30 guests, concurrent votes, kill presenter mid-timer, rejoin — expect no overfill, no negative points, consistent countdown.
 

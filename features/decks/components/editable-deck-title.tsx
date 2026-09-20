@@ -10,7 +10,7 @@ import {
 
 import { updateDeckTitle } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { cn } from "@/design-system"
 
 const heroTitleClassName = cn(
@@ -89,7 +89,7 @@ export function EditableDeckTitle({
       return
     }
     if (!user) return
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db) return
     startTransition(async () => {
       const r = await updateDeckTitle(db, user.uid, deckId, trimmed)

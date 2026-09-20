@@ -4,6 +4,8 @@ import "./globals.css"
 import "katex/dist/katex.min.css"
 import { fontDisplay, fontMono, fontSans } from "@/design-system/fonts/next"
 import { ThemeProvider, Toaster } from "@/design-system"
+import { ConvexAppProvider } from "@/features/live/convex-provider"
+import { ConvexAuthProvider } from "@/features/live/auth-provider"
 
 export default function RootLayout({
   children,
@@ -19,10 +21,14 @@ export default function RootLayout({
     >
       <body className={fontSans.className}>
         <ClerkProvider appearance={{ theme: shadcn }}>
-          <ThemeProvider>
-            {children}
-            <Toaster position="top-center" richColors closeButton />
-          </ThemeProvider>
+          <ConvexAppProvider>
+            <ConvexAuthProvider>
+              <ThemeProvider>
+                {children}
+                <Toaster position="top-center" richColors closeButton />
+              </ThemeProvider>
+            </ConvexAuthProvider>
+          </ConvexAppProvider>
         </ClerkProvider>
       </body>
     </html>

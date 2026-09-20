@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react"
 
 import { createDeckFromTitle } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import {
   Alert,
   AlertDescription,
@@ -81,7 +81,7 @@ export function CreateDeckDialog({
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     const fd = new FormData(e.currentTarget)
     const title = (fd.get("title") as string) ?? ""

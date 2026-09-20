@@ -112,21 +112,5 @@ export function extractLocalImportedSlideIds(markdown: string): string[] {
   return [...ids]
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-}
+export { replaceImportedSlideSource } from "@/convex/lib/slideSource"
 
-export function replaceImportedSlideSource(
-  markdown: string,
-  fromSrc: string,
-  toSrc: string,
-): string {
-  const escapedFromSrc = escapeRegExp(fromSrc)
-  const pattern = new RegExp(
-    `^(\\s*#(?:import|image)\\s+)${escapedFromSrc}(\\s*)$`,
-    "gim",
-  )
-  return markdown.replace(pattern, (_match, prefix: string, suffix: string) => {
-    return `${prefix}${toSrc}${suffix}`
-  })
-}

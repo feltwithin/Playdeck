@@ -20,7 +20,7 @@ import {
   parseMarkdownDocumentToSlides,
 } from "@/features/decks/slide-markdown-document"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { resolveJoinCode } from "@/features/live/live-session-mutations"
 import { clearJoinViewerSessionStorage } from "@/features/live/join-session-storage"
 import type { LiveBundle } from "@/features/live/live-bundle"
@@ -240,7 +240,7 @@ export default function JoinPage() {
 
     setBusy(true)
     try {
-      const db = getJazzDb()
+      const db = getConvexDb()
       if (!db) {
         setError("Not connected. Try again in a moment.")
         return

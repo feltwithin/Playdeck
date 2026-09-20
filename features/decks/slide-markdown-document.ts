@@ -21,7 +21,7 @@ const HEADING_LINE_RE = /^#{1,2}\s+(.+)$/
 /**
  * Split deck Markdown on `\n---\n`. First `#` / `##` line in each chunk is the slide title.
  * Do not put a standalone `---` on its own line inside fenced code blocks (MVP limitation).
- * Treats missing `md` like empty string (e.g. Jazz field not synced yet).
+ * Treats missing `md` like empty string (e.g. field not synced yet).
  */
 export function parseMarkdownDocumentToSlides(
   md?: string | null

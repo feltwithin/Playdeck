@@ -1,0 +1,80 @@
+import { v } from "convex/values"
+
+import { mutation, query } from "./_generated/server"
+import { fail, requirePresenterSession, requireUser } from "./lib/identity"
+
+const MAX_PLAYERS = 500
+
+export const list = query({
+  args: { sessionId: v.id("liveSessions") },
+  handler: async (ctx, args) => {
+    await requireUser(ctx)
+    return await ctx.db
+      .query("players")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .take(MAX_PLAYERS)
+  },
+})
+
+/** Join (or rename in) a live session. Idempotent per identity. */
+export const join = mutation({
+  args: { sessionId: v.id("liveSessions"), name: v.string() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx)
+    const session = await ctx.db.get("liveSessions", args.sessionId)
+    if (!session) fail("Session not found.")
+    if (session.presenterId === user.uid) return null
+    const existing = await ctx.db
+      .query("players")
+      .withIndex("by_sessionId_and_uid", (q) =>
+        q.eq("sessionId", args.sessionId).eq("uid", user.uid)
+      )
+      .first()
+    const trimmed = args.name.trim()
+    if (existing) {
+      if (trimmed && existing.name !== trimmed) {
+        await ctx.db.patch("players", existing._id, { name: trimmed })
+      }
+      return null
+    }
+    await ctx.db.insert("players", {
+      sessionId: args.sessionId,
+      uid: user.uid,
+      name: trimmed || "Player",
+      playPoints: 0,
+    })
+    return null
+  },
+})
+
+/** Presenter moderation: remove a player and their votes/answers. */
+export const kick = mutation({
+  args: { sessionId: v.id("liveSessions"), targetUid: v.string() },
+  handler: async (ctx, args) => {
+    await requirePresenterSession(ctx, args.sessionId)
+    const votes = await ctx.db
+      .query("pollVotes")
+      .withIndex("by_sessionId_and_uid", (q) =>
+        q.eq("sessionId", args.sessionId).eq("uid", args.targetUid)
+      )
+      .take(MAX_PLAYERS)
+    for (const vote of votes) await ctx.db.delete("pollVotes", vote._id)
+    const submissions = await ctx.db
+      .query("questionSubmissions")
+      .withIndex("by_sessionId_and_uid", (q) =>
+        q.eq("sessionId", args.sessionId).eq("uid", args.targetUid)
+      )
+      .take(MAX_PLAYERS)
+    for (const submission of submissions) {
+      await ctx.db.delete("questionSubmissions", submission._id)
+    }
+    const player = await ctx.db
+      .query("players")
+      .withIndex("by_sessionId_and_uid", (q) =>
+        q.eq("sessionId", args.sessionId).eq("uid", args.targetUid)
+      )
+      .first()
+    if (player) await ctx.db.delete("players", player._id)
+    return null
+  },
+})

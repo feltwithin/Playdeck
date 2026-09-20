@@ -1,27 +1,11 @@
 "use client"
 
-import { useMemo } from "react"
+import { useCallback } from "react"
+import { useQuery } from "convex/react"
 
-import { getJazzServerUrl, isJazzConfigured } from "@/features/live/jazz-config"
-import { useJazzDb } from "@/features/live/jazz-provider"
-import {
-  useLiveCollection,
-  useLiveDoc,
-  useLiveSubscription,
-} from "@/features/live/hooks"
-import {
-  classById,
-  classesByOwner,
-  memberByClassUid,
-  membersByClass,
-  membershipsByUid,
-  takeawayById,
-  takeawaysByClass,
-} from "@/features/live/refs"
-import {
-  isAwaitingJazzIdentity,
-  isMissingJazzUid,
-} from "@/features/live/use-decks"
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
+import { EMPTY_ARRAY, useMappedQuery } from "@/features/live/query-state"
 import {
   mapClassDoc,
   mapClassMemberDoc,
@@ -33,165 +17,101 @@ import type {
   TakeawayDoc,
 } from "@/features/takeaway/types"
 
-const MISSING_UID_ERROR = new Error("Jazz identity is not available.")
-
-export function useClasses(uid: string | null | undefined) {
-  const db = useJazzDb()
-  const configured = isJazzConfigured()
-  const missingUid = isMissingJazzUid(configured, uid)
-  const awaiting = isAwaitingJazzIdentity(configured, uid, db)
-  const q = useMemo(() => {
-    if (!db || !uid) return null
-    return classesByOwner(uid)
-  }, [db, uid])
-  const state = useLiveCollection(q, (row) => mapClassDoc(row.id, row))
-  if (missingUid) {
-    return {
-      loading: false as const,
-      data: [] as ClassDoc[],
-      error: MISSING_UID_ERROR,
-      retry: state.retry,
-    }
-  }
-  if (awaiting) {
-    return {
-      loading: true as const,
-      data: [] as ClassDoc[],
-      error: null,
-      retry: state.retry,
-    }
-  }
-  return state
+export function useClasses(_uid?: string | null) {
+  const rows = useQuery(api.takeaway.listOwnedClasses)
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapClassDoc(row._id, row)),
+    []
+  )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as ClassDoc[])
 }
 
 export function useClass(
-  uid: string | null | undefined,
+  _uid: string | null | undefined,
   classId: string | null | undefined
 ) {
-  const db = useJazzDb()
-  const configured = isJazzConfigured()
-  const missingUid = isMissingJazzUid(configured, uid)
-  const awaiting = isAwaitingJazzIdentity(configured, uid, db)
-  const q = useMemo(() => {
-    if (!db || !classId) return null
-    return classById(classId)
-  }, [db, classId])
-  const state = useLiveDoc(q, (row) => mapClassDoc(row.id, row))
-  if (missingUid) {
-    return {
-      loading: false as const,
-      data: null,
-      error: MISSING_UID_ERROR,
-      retry: state.retry,
-    }
-  }
-  if (awaiting) {
-    return {
-      loading: true as const,
-      data: null,
-      error: null,
-      retry: state.retry,
-    }
-  }
-  return state
+  const doc = useQuery(
+    api.takeaway.getClass,
+    classId ? { classId: classId as Id<"classes"> } : "skip"
+  )
+  const map = useCallback(
+    (row: Exclude<typeof doc, undefined>) =>
+      row ? mapClassDoc(row._id, row) : null,
+    []
+  )
+  return useMappedQuery(doc, map, null as ClassDoc | null, !!classId)
 }
 
-/**
- * Presenter-side roster. Member rows live on other devices, and the read
- * policy depends on the class row (`classes.exists`), so the initial read
- * comes from the server rather than an empty local replica. `useLiveSubscription`
- * owns the subscription so a stalled open can be retried instead of staying
- * pending in the shared query cache. Local-only mode (no sync server) keeps
- * the default local tier, which settles from the local replica.
- */
-const MEMBERS_QUERY_OPTIONS = getJazzServerUrl()
-  ? ({ tier: "edge" } as const)
-  : undefined
-
 export function useClassMembers(
-  uid: string | null | undefined,
+  _uid: string | null | undefined,
   classId: string | null | undefined
 ) {
-  const q = useMemo(
-    () => (classId ? membersByClass(classId) : null),
-    [classId]
+  const rows = useQuery(
+    api.takeaway.listMembers,
+    classId ? { classId: classId as Id<"classes"> } : "skip"
   )
-  const state = useLiveSubscription(uid, q, MEMBERS_QUERY_OPTIONS)
-  return useMemo(
-    () => ({
-      ...state,
-      data: state.data.map((row) => mapClassMemberDoc(row.id, row)),
-    }),
-    [state]
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapClassMemberDoc(row._id, row)),
+    []
   )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as ClassMemberDoc[], !!classId)
 }
 
 export function useTakeaways(
-  uid: string | null | undefined,
+  _uid: string | null | undefined,
   classId: string | null | undefined
 ) {
-  const q = useMemo(
-    () => (classId ? takeawaysByClass(classId) : null),
-    [classId]
+  const rows = useQuery(
+    api.takeaway.listTakeaways,
+    classId ? { classId: classId as Id<"classes"> } : "skip"
   )
-  const state = useLiveSubscription(uid, q)
-  return useMemo(
-    () => ({
-      ...state,
-      data: state.data.map((row) => mapTakeawayDoc(row.id, row)),
-    }),
-    [state]
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapTakeawayDoc(row._id, row)),
+    []
   )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as TakeawayDoc[], !!classId)
 }
 
 export function useTakeaway(takeawayId: string | null | undefined) {
-  const db = useJazzDb()
-  const q = useMemo(() => {
-    if (!db || !takeawayId) return null
-    return takeawayById(takeawayId)
-  }, [db, takeawayId])
-  return useLiveDoc(q, (row) => mapTakeawayDoc(row.id, row))
+  const doc = useQuery(
+    api.takeaway.getTakeaway,
+    takeawayId ? { takeawayId: takeawayId as Id<"takeaways"> } : "skip"
+  )
+  const map = useCallback(
+    (row: Exclude<typeof doc, undefined>) =>
+      row ? mapTakeawayDoc(row._id, row) : null,
+    []
+  )
+  return useMappedQuery(doc, map, null as TakeawayDoc | null, !!takeawayId)
 }
 
-export function useMemberships(uid: string | null | undefined) {
-  const db = useJazzDb()
-  const configured = isJazzConfigured()
-  const missingUid = isMissingJazzUid(configured, uid)
-  const awaiting = isAwaitingJazzIdentity(configured, uid, db)
-  const q = useMemo(() => {
-    if (!db || !uid) return null
-    return membershipsByUid(uid)
-  }, [db, uid])
-  const state = useLiveCollection(q, (row) => mapClassMemberDoc(row.id, row))
-  if (missingUid) {
-    return {
-      loading: false as const,
-      data: [] as ClassMemberDoc[],
-      error: MISSING_UID_ERROR,
-      retry: state.retry,
-    }
-  }
-  if (awaiting) {
-    return {
-      loading: true as const,
-      data: [] as ClassMemberDoc[],
-      error: null,
-      retry: state.retry,
-    }
-  }
-  return state
+export function useMemberships(_uid?: string | null) {
+  const rows = useQuery(api.takeaway.listMemberships)
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapClassMemberDoc(row._id, row)),
+    []
+  )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as ClassMemberDoc[])
 }
 
 export function useClassMembership(
   classId: string | null | undefined,
-  uid: string | null | undefined
+  _uid?: string | null
 ) {
-  const db = useJazzDb()
-  const q = useMemo(() => {
-    if (!db || !classId || !uid) return null
-    return memberByClassUid(classId, uid)
-  }, [db, classId, uid])
-  return useLiveDoc(q, (row) => mapClassMemberDoc(row.id, row))
+  const doc = useQuery(
+    api.takeaway.getMembership,
+    classId ? { classId: classId as Id<"classes"> } : "skip"
+  )
+  const map = useCallback(
+    (row: Exclude<typeof doc, undefined>) =>
+      row ? mapClassMemberDoc(row._id, row) : null,
+    []
+  )
+  return useMappedQuery(doc, map, null as ClassMemberDoc | null, !!classId)
 }
 
 export type { ClassDoc, ClassMemberDoc, TakeawayDoc }

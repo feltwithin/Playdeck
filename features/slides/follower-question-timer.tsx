@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { Timer } from "lucide-react"
 
 import { closeExpiredQuestion } from "@/features/live/live-session-mutations"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { useQuestionCountdown } from "@/features/slides/use-question-countdown"
 
 // Grace before followers attempt the fallback expiry close, giving the
@@ -40,7 +40,7 @@ export function FollowerQuestionTimer({
     const overdueMs = Date.now() - deadlineMs
     const delayMs = Math.max(0, FOLLOWER_CLOSE_GRACE_MS - overdueMs) + Math.random() * 1200
     const t = window.setTimeout(() => {
-      const db = getJazzDb()
+      const db = getConvexDb()
       if (!db) return
       // Best-effort audience close: status-only flip, presenter settles awards.
       // Failures (e.g. presenter already stopped) are safe to ignore.

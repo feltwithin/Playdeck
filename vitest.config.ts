@@ -18,9 +18,7 @@ export default defineConfig({
     setupFiles: ["./test/setup.ts"],
     include: ["**/*.{test,spec}.{ts,tsx}"],
     exclude: ["node_modules", ".worktrees/**"],
-    // Jazz authority tests boot real in-memory servers per test (see
-    // features/live/*.test.ts + test/jazz-permissions.test.ts); bound fork
-    // parallelism so concurrent servers can't OOM the workers.
+    // Convex tests declare `// @vitest-environment edge-runtime` per file.
     pool: "forks",
     poolOptions: { forks: { maxForks: 2 } },
   },

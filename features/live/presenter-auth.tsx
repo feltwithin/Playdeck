@@ -23,7 +23,7 @@ function AuthLoading() {
 
 /**
  * Dashboard-only gate. Auth catch-alls (/presenter/sign-in|sign-up) live
- * outside Jazz so Clerk's SSO callback can mount immediately.
+ * outside the dashboard tree so Clerk's SSO callback can mount immediately.
  */
 export function PresenterAuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -31,14 +31,11 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
   const clerk = useClerk()
   const { isLoaded: clerkLoaded, isSignedIn } = useClerkAuth()
   const { user: clerkUser, isLoaded: clerkUserLoaded } = useClerkUser()
-  const { user, loading: jazzLoading } = useAuthUser()
+  const { user, loading: authLoading } = useAuthUser()
   // Render the loading fallback until after mount so SSR HTML matches the
   // first client render (auth state is client-only).
   const [mounted, setMounted] = useState(false)
   const [switching, setSwitching] = useState(false)
-  // After the first ready teacher session, keep the dashboard mounted through
-  // a brief Jazz re-link instead of swapping back to AuthLoading.
-  const [hadReadySession, setHadReadySession] = useState(false)
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mount flag syncs SSR HTML with first client render (auth state is client-only)
@@ -48,19 +45,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
   const role = getRoleFromClerkUser(clerkUser)
   const isTeacher = role === "teacher"
   const needsRoleChoice = isSignedIn && !!user && role == null
-  // First paint still waits on Jazz; later re-links do not blank the page.
-  const bootstrapping =
-    !mounted ||
-    !clerkLoaded ||
-    !clerkUserLoaded ||
-    (jazzLoading && !hadReadySession)
-  const loading = bootstrapping
-
-  useEffect(() => {
-    if (bootstrapping) return
-    if (!isSignedIn || !user || !isTeacher || needsRoleChoice) return
-    setHadReadySession(true)
-  }, [bootstrapping, isSignedIn, user, isTeacher, needsRoleChoice])
+  const loading = !mounted || !clerkLoaded || !clerkUserLoaded || authLoading
 
   useEffect(() => {
     if (loading) return
@@ -74,18 +59,12 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!mounted || !clerkLoaded) return
     if (isSignedIn) return
-    setHadReadySession(false)
     router.replace("/presenter/sign-in")
   }, [isSignedIn, mounted, clerkLoaded, router])
 
   if (loading) return <AuthLoading />
 
   if (!isSignedIn) return <AuthLoading />
-
-  // Brief Jazz re-link: keep the last good dashboard tree mounted.
-  if (hadReadySession && (!user || jazzLoading)) {
-    return <>{children}</>
-  }
 
   if (!user) return <AuthLoading />
 

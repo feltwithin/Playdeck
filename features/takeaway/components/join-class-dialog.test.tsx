@@ -19,8 +19,8 @@ vi.mock("@/features/live/auth-provider", () => ({
   }),
 }))
 
-vi.mock("@/features/live/jazz-provider", () => ({
-  getJazzDb: () => ({}),
+vi.mock("@/features/live/convex-provider", () => ({
+  getConvexDb: () => ({}),
 }))
 
 vi.mock("@/features/takeaway/takeaway-mutations", () => ({

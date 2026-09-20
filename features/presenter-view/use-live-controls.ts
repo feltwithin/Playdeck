@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import type { Db } from "jazz-tools"
+import type { ConvexReactClient } from "convex/react"
 import type { LiveUser } from "@/features/live/auth-provider"
 
 import {
@@ -41,7 +41,7 @@ import { toast } from "@/design-system"
 import type { DeckSlideView } from "@/features/decks/deck-types"
 
 export type UseLiveControlsArgs = {
-  db: Db | null
+  db: ConvexReactClient | null
   user: LiveUser | null
   deck: { title: string; markdown?: string } | null
   views: DeckSlideView[]
@@ -78,8 +78,8 @@ export function useLiveControls({
   )
   const [presenterIndex, setPresenterIndex] = useState(initialSlideIndex)
 
-  // Durable attach: both presenter and audience windows query Jazz for the
-  // live row for this deck. No localStorage handoff / orphan cleanup.
+  // Durable attach: both presenter and audience windows query Convex for
+  // the live row for this deck. No localStorage handoff / orphan cleanup.
   const deckLive = useLiveSessionForDeck(user?.uid ?? null, deckId)
   const liveSessionId = deckLive.data?.id ?? null
   const joinCode = deckLive.data?.joinCode ?? null
@@ -518,7 +518,7 @@ export function useLiveControls({
     [role]
   )
 
-  // Explicit Exit: end the Jazz session (presenter/full), then ask the peer
+  // Explicit Exit: end the live session (presenter/full), then ask the peer
   // window to close. Unload alone does NOT end the session (durable).
   const handleExitAndClose = useCallback(async () => {
     if (exitingRef.current) return

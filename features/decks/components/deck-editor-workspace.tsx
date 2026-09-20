@@ -14,7 +14,7 @@ import dynamic from "next/dynamic"
 
 import { updateDeckMarkdown } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import {
   createLocalImportedSlideRecord,
   ensureImportedSlideUploaded,
@@ -166,7 +166,7 @@ export function DeckEditorWorkspace({
       if (current === lastSaved) return
       if (hasPendingImageUpload(current)) return
       if (!uid) return
-      const db = getJazzDb()
+      const db = getConvexDb()
       if (!db) return
 
       // Serialize writes: never let two saves land on the same deck row at

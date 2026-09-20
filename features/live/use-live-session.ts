@@ -1,10 +1,10 @@
 "use client"
 
-import { useMemo } from "react"
+import { useCallback } from "react"
+import { useQuery } from "convex/react"
 
-import { useJazzDb } from "@/features/live/jazz-provider"
-import { useLiveCollection, useLiveDoc } from "@/features/live/hooks"
-
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import {
   mapLiveSessionDoc,
   mapPlayerDoc,
@@ -13,119 +13,160 @@ import {
   mapQuestionStateDoc,
   mapQuestionSubmissionDoc,
 } from "@/features/live/live-session-mutations"
-import {
-  liveSessionById,
-  liveSessionByPresenterDeck,
-  playersBySession,
-  pollVotesBySession,
-  resultsBySession,
-  questionStatesBySession,
-  submissionsBySession,
-} from "@/features/live/refs"
+import { EMPTY_ARRAY, useMappedQuery } from "@/features/live/query-state"
+import type {
+  LiveSessionDoc,
+  PlayerDoc,
+  PollVoteDoc,
+  QuestionResultDoc,
+  QuestionStateDoc,
+  QuestionSubmissionDoc,
+} from "@/features/live/types"
 
 export function useLiveSession(sessionId: string | null | undefined) {
-  const db = useJazzDb()
-  const q = useMemo(
-    () => (db && sessionId ? liveSessionById(sessionId) : null),
-    [db, sessionId],
+  const doc = useQuery(
+    api.liveSessions.get,
+    sessionId ? { sessionId: sessionId as Id<"liveSessions"> } : "skip"
   )
-  return useLiveDoc(q, (row) => mapLiveSessionDoc(row.id, row))
+  const map = useCallback(
+    (row: Exclude<typeof doc, undefined>) =>
+      row ? mapLiveSessionDoc(row._id, row) : null,
+    []
+  )
+  return useMappedQuery(doc, map, null as LiveSessionDoc | null, !!sessionId)
 }
 
 /** Subscribe to the presenter's live session for a deck (durable attach). */
 export function useLiveSessionForDeck(
-  presenterId: string | null | undefined,
-  deckId: string | null | undefined,
+  _presenterId: string | null | undefined,
+  deckId: string | null | undefined
 ) {
-  const db = useJazzDb()
-  const q = useMemo(
-    () =>
-      db && presenterId && deckId
-        ? liveSessionByPresenterDeck(presenterId, deckId)
-        : null,
-    [db, presenterId, deckId],
+  const doc = useQuery(
+    api.liveSessions.getForDeck,
+    deckId ? { deckId } : "skip"
   )
-  return useLiveDoc(q, (row) => mapLiveSessionDoc(row.id, row))
+  const map = useCallback(
+    (row: Exclude<typeof doc, undefined>) =>
+      row ? mapLiveSessionDoc(row._id, row) : null,
+    []
+  )
+  return useMappedQuery(doc, map, null as LiveSessionDoc | null, !!deckId)
 }
 
 export type LiveSessionCollectionsOpts = {
-  /** When set, poll votes are filtered server-side to this poll. Omit for full tally (presenter/grid). */
+  /** When set, poll votes are filtered server-side to this poll. */
   activePollKey?: string | null
-  /** When set, submissions are filtered server-side to this question. Omit for full tally. */
+  /** When set, submissions are filtered server-side to this question. */
   activeQuestionKey?: string | null
-  /**
-   * Non-presenter viewers may only read their own answer rows (permissions
-   * deny unfiltered lists). Pass the viewer's uid with viewerIsPresenter:
-   * false to scope that subscription. Presenters (default) keep full tallies.
-   */
+  /** @deprecated Server scopes submissions by the authenticated identity. */
   viewerUid?: string | null
+  /** @deprecated Server derives presenter status from the identity. */
   viewerIsPresenter?: boolean
 }
 
 export function useLiveSessionCollections(
   sessionId: string | null | undefined,
-  opts?: LiveSessionCollectionsOpts,
+  opts?: LiveSessionCollectionsOpts
 ) {
-  const db = useJazzDb()
-  const activePollKey = opts?.activePollKey ?? null
-  const activeQuestionKey = opts?.activeQuestionKey ?? null
-  const viewerUid = opts?.viewerUid ?? null
-  const viewerIsPresenter = opts?.viewerIsPresenter ?? true
-  const queries = useMemo(() => {
-    if (!db || !sessionId) return null
-    const submissions = !viewerIsPresenter
-      ? viewerUid
-        ? submissionsBySession(sessionId, {
-            questionKey: activeQuestionKey,
-            uid: viewerUid,
-          })
-        : null
-      : submissionsBySession(sessionId, {
-          questionKey: activeQuestionKey,
-        })
-    return {
-      players: playersBySession(sessionId),
-      pollVotes: pollVotesBySession(sessionId, {
-        pollKey: activePollKey,
-      }),
-      questionStates: questionStatesBySession(sessionId),
-      questionSubmissions: submissions,
-      questionResults: resultsBySession(sessionId),
-    }
-  }, [db, sessionId, activePollKey, activeQuestionKey, viewerUid, viewerIsPresenter])
+  const activePollKey = opts?.activePollKey ?? undefined
+  const activeQuestionKey = opts?.activeQuestionKey ?? undefined
+  const id = sessionId
+    ? ({ sessionId: sessionId as Id<"liveSessions"> } as const)
+    : null
 
-  const players = useLiveCollection(queries?.players ?? null, (row) =>
-    mapPlayerDoc(row.id, row),
+  const playersRows = useQuery(api.players.list, id ?? "skip")
+  const voteRows = useQuery(
+    api.polls.listVotes,
+    id ? { ...id, pollKey: activePollKey } : "skip"
   )
-  const pollVotes = useLiveCollection(queries?.pollVotes ?? null, (row) =>
-    mapPollVoteDoc(row.id, row),
+  const stateRows = useQuery(api.questions.listStates, id ?? "skip")
+  const submissionRows = useQuery(
+    api.questions.listSubmissions,
+    id ? { ...id, questionKey: activeQuestionKey } : "skip"
   )
-  const questionStates = useLiveCollection(queries?.questionStates ?? null, (row) =>
-    mapQuestionStateDoc(row.id, row),
+  const resultRows = useQuery(api.questions.listResults, id ?? "skip")
+
+  const mapPlayers = useCallback(
+    (rows: NonNullable<typeof playersRows>) =>
+      rows.map((row) => mapPlayerDoc(row._id, row)),
+    []
   )
-  const questionSubmissions = useLiveCollection(
-    queries?.questionSubmissions ?? null,
-    (row) => mapQuestionSubmissionDoc(row.id, row),
+  const mapVotes = useCallback(
+    (rows: NonNullable<typeof voteRows>) =>
+      rows.map((row) => mapPollVoteDoc(row._id, row)),
+    []
   )
-  const questionResults = useLiveCollection(
-    queries?.questionResults ?? null,
-    (row) => mapQuestionResultDoc(row.id, row),
+  const mapStates = useCallback(
+    (rows: NonNullable<typeof stateRows>) =>
+      rows.map((row) => mapQuestionStateDoc(row._id, row)),
+    []
   )
-  return { players, pollVotes, questionStates, questionSubmissions, questionResults }
+  const mapSubmissions = useCallback(
+    (rows: NonNullable<typeof submissionRows>) =>
+      rows.map((row) => mapQuestionSubmissionDoc(row._id, row)),
+    []
+  )
+  const mapResults = useCallback(
+    (rows: NonNullable<typeof resultRows>) =>
+      rows.map((row) => mapQuestionResultDoc(row._id, row)),
+    []
+  )
+
+  const enabled = id !== null
+  const players = useMappedQuery(
+    playersRows,
+    mapPlayers,
+    EMPTY_ARRAY as PlayerDoc[],
+    enabled
+  )
+  const pollVotes = useMappedQuery(
+    voteRows,
+    mapVotes,
+    EMPTY_ARRAY as PollVoteDoc[],
+    enabled
+  )
+  const questionStates = useMappedQuery(
+    stateRows,
+    mapStates,
+    EMPTY_ARRAY as QuestionStateDoc[],
+    enabled
+  )
+  const questionSubmissions = useMappedQuery(
+    submissionRows,
+    mapSubmissions,
+    EMPTY_ARRAY as QuestionSubmissionDoc[],
+    enabled
+  )
+  const questionResults = useMappedQuery(
+    resultRows,
+    mapResults,
+    EMPTY_ARRAY as QuestionResultDoc[],
+    enabled
+  )
+
+  return {
+    players,
+    pollVotes,
+    questionStates,
+    questionSubmissions,
+    questionResults,
+  }
 }
 
 /**
- * Lightweight pre-join subscription: only players (for username-taken check).
- * Use on the code/name entry steps so we don't open the other collection
- * listeners twice (see app/join/page.tsx double-sub fix).
+ * Lightweight pre-join subscription: only players (username-taken check).
  */
 export function useJoinSessionPlayers(
-  sessionId: string | null | undefined,
+  sessionId: string | null | undefined
 ) {
-  const db = useJazzDb()
-  const q = useMemo(() => {
-    if (!db || !sessionId) return null
-    return playersBySession(sessionId)
-  }, [db, sessionId])
-  return useLiveCollection(q, (row) => mapPlayerDoc(row.id, row))
+  const rows = useQuery(
+    api.players.list,
+    sessionId ? { sessionId: sessionId as Id<"liveSessions"> } : "skip"
+  )
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapPlayerDoc(row._id, row)),
+    []
+  )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as PlayerDoc[], !!sessionId)
 }

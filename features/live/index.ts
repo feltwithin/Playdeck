@@ -1,15 +1,14 @@
 export {
-  JazzAuthProvider,
+  ConvexAppProvider,
+  getConvexDb,
+  isConvexConfigured,
+} from "./convex-provider"
+export {
+  ConvexAuthProvider,
   useAuthUser,
   useDisplayName,
   type LiveUser,
 } from "./auth-provider"
-export { JazzAppProvider, useJazzAccountId, useJazzDb, type Db } from "./jazz-provider"
-export {
-  getJazzAppId,
-  getJazzServerUrl,
-  isJazzConfigured,
-} from "./jazz-config"
 export * from "./types"
 export {
   aggregatePollCounts,

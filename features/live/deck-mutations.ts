@@ -1,8 +1,9 @@
-import type { Db } from "jazz-tools"
+import type { ConvexReactClient } from "convex/react"
 
-import { app } from "@/schema"
-import { deckById } from "@/features/live/refs"
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import type { DeckDoc, DeckSlideItem } from "@/features/live/types"
+import { toErrorMessage } from "@/features/live/mutation-errors"
 import { parseMarkdownDocumentToSlides } from "@/features/decks/slide-markdown-document"
 
 export function nowIso(): string {
@@ -52,7 +53,7 @@ export function markdownToSlideItems(markdown: string): DeckSlideItem[] {
   }))
 }
 
-/** Map a Jazz deck row to the plain `DeckDoc` shape used across the UI. */
+/** Map a Convex deck document to the plain `DeckDoc` shape used across the UI. */
 export function mapDeckRow(
   id: string,
   row: {
@@ -71,97 +72,72 @@ export function mapDeckRow(
   }
 }
 
-/** Legacy mapper (plain record) — kept for tests and non-Jazz callers. */
-export function mapDeckDoc(id: string, data: Record<string, unknown>): DeckDoc {
-  return mapDeckRow(id, data)
-}
-
 export async function createDeckFromTitle(
-  db: Db,
-  uid: string,
+  db: ConvexReactClient | null,
+  _uid: string,
   title: string
 ): Promise<{ ok: true; deckId: string } | { ok: false; error: string }> {
   const v = validateDeckTitle(title)
   if (!v.ok) return v
-  const now = nowIso()
+  if (!db) return { ok: false, error: "Not connected." }
   try {
-    // Local-first: the insert applies instantly and syncs in the background.
-    // (Never `wait` on edge/global here — that would hang while offline.)
-    const { value } = db.insert(app.decks, {
-      ownerId: uid,
-      title: v.title,
-      markdown: `# ${v.title}\n\n`,
-      updatedAt: now,
-      createdAt: now,
-    })
-    return { ok: true, deckId: value.id }
+    const { deckId } = await db.mutation(api.decks.create, { title: v.title })
+    return { ok: true, deckId }
   } catch (e) {
-    return {
-      ok: false,
-      error: e instanceof Error ? e.message : "Create failed.",
-    }
+    return { ok: false, error: toErrorMessage(e) ?? "Create failed." }
   }
 }
 
 export async function updateDeckTitle(
-  db: Db,
-  uid: string,
+  db: ConvexReactClient | null,
+  _uid: string,
   deckId: string,
   title: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const v = validateDeckTitle(title)
   if (!v.ok) return v
+  if (!db) return { ok: false, error: "Not connected." }
   try {
-    const existing = await db.one(deckById(deckId))
-    if (!existing || existing.ownerId !== uid) {
-      return { ok: false, error: "Deck not found." }
-    }
-    db.update(app.decks, existing.id, { title: v.title, updatedAt: nowIso() })
+    await db.mutation(api.decks.updateTitle, {
+      deckId: deckId as Id<"decks">,
+      title: v.title,
+    })
     return { ok: true }
   } catch (e) {
-    return {
-      ok: false,
-      error: e instanceof Error ? e.message : "Update failed.",
-    }
+    return { ok: false, error: toErrorMessage(e) ?? "Update failed." }
   }
 }
 
 export async function updateDeckMarkdown(
-  db: Db,
-  uid: string,
+  db: ConvexReactClient | null,
+  _uid: string,
   deckId: string,
   markdown: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const v = validateDeckMarkdown(markdown)
   if (!v.ok) return v
+  if (!db) return { ok: false, error: "Not connected." }
   try {
-    const existing = await db.one(deckById(deckId))
-    if (!existing || existing.ownerId !== uid) {
-      return { ok: false, error: "Deck not found." }
-    }
-    db.update(app.decks, existing.id, { markdown, updatedAt: nowIso() })
+    await db.mutation(api.decks.updateMarkdown, {
+      deckId: deckId as Id<"decks">,
+      markdown,
+    })
     return { ok: true }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Save failed." }
+    return { ok: false, error: toErrorMessage(e) ?? "Save failed." }
   }
 }
 
 export async function deleteDeckById(
-  db: Db,
-  uid: string,
+  db: ConvexReactClient | null,
+  _uid: string,
   deckId: string
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!db) return { ok: false, error: "Not connected." }
   try {
-    const existing = await db.one(deckById(deckId))
-    if (!existing || existing.ownerId !== uid) {
-      return { ok: false, error: "Deck not found." }
-    }
-    db.delete(app.decks, existing.id)
+    await db.mutation(api.decks.remove, { deckId: deckId as Id<"decks"> })
     return { ok: true }
   } catch (e) {
-    return {
-      ok: false,
-      error: e instanceof Error ? e.message : "Delete failed.",
-    }
+    return { ok: false, error: toErrorMessage(e) ?? "Delete failed." }
   }
 }

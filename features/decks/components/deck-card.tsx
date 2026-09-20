@@ -6,7 +6,7 @@ import { Trash2 } from "lucide-react"
 
 import { deleteDeckById } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import {
   Button,
   Dialog,
@@ -37,7 +37,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
   const href = `/presenter/decks/${deck.id}`
 
   function onDelete() {
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     startTransition(async () => {
       const r = await deleteDeckById(db, user.uid, deck.id)

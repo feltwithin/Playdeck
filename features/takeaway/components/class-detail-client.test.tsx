@@ -32,8 +32,8 @@ vi.mock("@/features/live/auth-provider", () => ({
   }),
 }))
 
-vi.mock("@/features/live/jazz-provider", () => ({
-  getJazzDb: () => null,
+vi.mock("@/features/live/convex-provider", () => ({
+  getConvexDb: () => null,
 }))
 
 vi.mock("next/navigation", () => ({

@@ -1,11 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const signInAnonymous = vi.fn()
-const clearAuthError = vi.fn()
 const replace = vi.fn()
-let authError: Error | null = new Error("offline")
 let mockSignedIn = true
+let mockLoading = false
+let mockUser: { uid: string } | null = { uid: "user-1" }
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
@@ -16,22 +15,14 @@ vi.mock("@clerk/nextjs", () => ({
   SignInButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
-vi.mock("@/features/live/jazz-provider", () => ({
-  JazzAppProvider: ({ children }: { children: React.ReactNode }) => children,
-  useJazzDb: () => null,
-  useJazzAccountId: () => null,
-  getJazzDb: () => null,
-}))
-
 vi.mock("@/features/live/auth-provider", () => ({
-  JazzAuthProvider: ({ children }: { children: React.ReactNode }) => children,
   useAuthUser: () => ({
-    user: null,
-    loading: false,
+    user: mockUser,
+    loading: mockLoading,
     configured: true,
-    authError,
-    clearAuthError,
-    signInAnonymous,
+    authError: null,
+    clearAuthError: () => {},
+    signOut: async () => {},
   }),
 }))
 
@@ -41,28 +32,35 @@ describe("JoinAuthBootstrap", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockSignedIn = true
-    authError = new Error("offline")
-    // Hang so attemptInFlight stays true while the user can still click retry
-    // (retry is visible because authError is already set).
-    signInAnonymous.mockReturnValue(new Promise(() => {}))
+    mockLoading = false
+    mockUser = { uid: "user-1" }
   })
 
-  it("starts a new sign-in when retry is clicked while a previous attempt is in flight", async () => {
+  it("renders children once the Convex identity is ready", async () => {
     render(
       <JoinLayout>
         <div>joined</div>
-      </JoinLayout>,
+      </JoinLayout>
     )
 
     await waitFor(() => {
-      expect(signInAnonymous).toHaveBeenCalledTimes(1)
+      expect(screen.getByText("joined")).toBeInTheDocument()
     })
+    expect(replace).not.toHaveBeenCalled()
+  })
 
-    fireEvent.click(screen.getByRole("button", { name: /try again/i }))
+  it("waits for the Convex identity before rendering children", () => {
+    mockLoading = true
+    mockUser = null
 
-    await waitFor(() => {
-      expect(signInAnonymous).toHaveBeenCalledTimes(2)
-    })
+    render(
+      <JoinLayout>
+        <div>joined</div>
+      </JoinLayout>
+    )
+
+    expect(screen.queryByText("joined")).not.toBeInTheDocument()
+    expect(screen.getByRole("status")).toBeInTheDocument()
   })
 
   it("redirects unsigned-in users to student sign-in", async () => {
@@ -71,10 +69,9 @@ describe("JoinAuthBootstrap", () => {
     render(
       <JoinLayout>
         <div>joined</div>
-      </JoinLayout>,
+      </JoinLayout>
     )
 
-    expect(screen.queryByText("Sign in to join")).not.toBeInTheDocument()
     expect(screen.queryByText("joined")).not.toBeInTheDocument()
     await waitFor(() => {
       expect(replace).toHaveBeenCalledWith("/student/sign-in")

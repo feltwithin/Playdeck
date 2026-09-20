@@ -4,7 +4,7 @@ Next.js
 TypeScript
 Tailwind + shadcn/ui
 reveal.js
-UploadThing (slide image hosting); Jazz (deck sync)
+UploadThing (slide image hosting); Convex (deck sync)
 Monaco
 Judge0 CE
 

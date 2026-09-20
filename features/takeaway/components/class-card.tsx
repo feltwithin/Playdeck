@@ -5,7 +5,7 @@ import { useState, useTransition } from "react"
 import { Trash2 } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { deleteClassById } from "@/features/takeaway/takeaway-mutations"
 import type { ClassDoc } from "@/features/takeaway/types"
 import {
@@ -33,7 +33,7 @@ export function ClassCard({ klass }: Props) {
   const href = `/presenter/takeaway/${klass.id}`
 
   function onDelete() {
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db || !user) return
     startTransition(async () => {
       const r = await deleteClassById(db, user.uid, klass.id)

@@ -34,7 +34,7 @@ import {
 } from "@/features/live/live-session-mutations"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import { resultForQuestion } from "@/features/live/live-bundle"
-import { getJazzDb } from "@/features/live/jazz-provider"
+import { getConvexDb } from "@/features/live/convex-provider"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { RevealSlideBody } from "@/features/slides/deck-reveal-presenter"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
@@ -207,7 +207,7 @@ export function LiveRevealFollower({
       return
     }
 
-    const db = getJazzDb()
+    const db = getConvexDb()
     if (!db) return
     joinInFlightRef.current = true
     void joinLiveSession(db, sessionId, uid, displayName).finally(() => {
@@ -577,7 +577,7 @@ export function LiveRevealFollower({
                     onVote={(optionIndex) => {
                       setVoteError(null)
                       startVote(async () => {
-                        const db = getJazzDb()
+                        const db = getConvexDb()
                         if (!db) {
                           setVoteError(
                             "Still connecting. Try again in a moment.",
@@ -656,7 +656,7 @@ export function LiveRevealFollower({
                         onSubmit={(optionIndex) => {
                           setQuestionErrorState({ questionKey: question.questionKey, message: null })
                           startQuestionSubmit(async () => {
-                            const db = getJazzDb()
+                            const db = getConvexDb()
                             if (!db) {
                               setQuestionErrorState({ questionKey: question.questionKey, message: "Connecting..." })
                               return
