@@ -88,6 +88,7 @@ const McqCard = memo(function McqCard({
   submitted,
   onSelect,
   onSubmit,
+  onRetry,
 }: {
   block: McqLessonBlock
   index: number
@@ -96,6 +97,7 @@ const McqCard = memo(function McqCard({
   submitted: boolean
   onSelect: (blockIndex: number, option: number) => void
   onSubmit: (blockIndex: number) => void
+  onRetry: (blockIndex: number) => void
 }) {
   const rendered = useMemo(() => renderLessonBlock(block), [block])
   const correct = submitted && selected === rendered.correctIndex
@@ -170,15 +172,27 @@ const McqCard = memo(function McqCard({
 
       {submitted ? (
         <div className="mt-4 space-y-3 border-t border-border/60 pt-4">
-          <p
-            className={cn(
-              "text-sm font-medium",
-              correct && "text-emerald-700 dark:text-emerald-400",
-              wrong && "text-destructive"
-            )}
-          >
-            {correct ? "Correct." : wrong ? "Incorrect." : null}
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p
+              className={cn(
+                "text-sm font-medium",
+                correct && "text-emerald-700 dark:text-emerald-400",
+                wrong && "text-destructive"
+              )}
+            >
+              {correct ? "Correct." : wrong ? "Incorrect." : null}
+            </p>
+            {wrong ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => onRetry(index)}
+              >
+                Retry
+              </Button>
+            ) : null}
+          </div>
           {rendered.explanationHtml ? (
             <div className="text-sm leading-relaxed text-muted-foreground">
               <span className="font-medium text-foreground">Explain: </span>
@@ -226,6 +240,17 @@ export function LessonBlockRunner({
     })
   }, [])
 
+  const handleRetry = useCallback((blockIndex: number) => {
+    setMcqMap((prev) => {
+      const base = prev[blockIndex]
+      if (!base || !base.submitted) return prev
+      return {
+        ...prev,
+        [blockIndex]: EMPTY_MCQ_STATE,
+      }
+    })
+  }, [])
+
   if (total === 0) return null
 
   return (
@@ -258,6 +283,7 @@ export function LessonBlockRunner({
                 submitted={st.submitted}
                 onSelect={handleSelect}
                 onSubmit={handleSubmit}
+                onRetry={handleRetry}
               />
             </LazyLessonCard>
           )

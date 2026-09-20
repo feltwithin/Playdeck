@@ -65,4 +65,38 @@ describe("LessonBlockRunner", () => {
     expect(screen.getByText("Incorrect.")).toBeInTheDocument()
     expect(screen.getByText(/Because one\./)).toBeInTheDocument()
   })
+
+  it("offers Retry after a wrong answer but not after a correct one", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
+
+    const radios = screen.getAllByRole("radio")
+
+    fireEvent.click(radios[1])
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole("radio")[6])
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(1)
+  })
+
+  it("resets the card so a new answer can be submitted after Retry", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
+
+    const radios = screen.getAllByRole("radio")
+
+    fireEvent.click(radios[1])
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    expect(screen.getByText("Incorrect.")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+
+    expect(screen.queryByText("Incorrect.")).toBeNull()
+    expect(radios[1]).not.toBeChecked()
+    expect(radios[1]).toBeEnabled()
+
+    fireEvent.click(radios[0])
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    expect(screen.getByText("Correct.")).toBeInTheDocument()
+  })
 })

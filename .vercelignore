@@ -1,0 +1,12 @@
+.env
+.env.*
+.agents
+.claude
+.cursor
+.freebuff
+.worktrees
+test
+*.md
+.next
+tsconfig.tsbuildinfo
+.DS_Store
