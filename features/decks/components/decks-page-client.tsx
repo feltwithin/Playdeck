@@ -10,6 +10,7 @@ import { useDecks } from "@/features/live/use-decks"
 import {
   PresenterAccountMenu,
   PresenterDeckSearch,
+  PresenterProductSwitcher,
 } from "@/features/presenter-shell"
 import {
   Alert,
@@ -80,13 +81,16 @@ export function DecksPageClient({ searchQuery }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1
-          className={cn(
-            "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
-          )}
-        >
-          Decks
-        </h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <PresenterProductSwitcher />
+          <h1
+            className={cn(
+              "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
+            )}
+          >
+            Decks
+          </h1>
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
           <Suspense
             fallback={

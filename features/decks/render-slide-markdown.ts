@@ -2,7 +2,10 @@ import DOMPurify from "isomorphic-dompurify"
 import { marked } from "marked"
 import type { Tokens } from "marked"
 
-import { extractSlideMath, restoreSlideMath } from "@/features/decks/render-slide-math"
+import {
+  extractSlideMath,
+  restoreSlideMath,
+} from "@/features/decks/render-slide-math"
 import {
   buildColumnsHtml,
   parseColumnOpening,
@@ -55,7 +58,7 @@ function parseCodeFenceInfo(info: string | undefined): ParsedCodeFenceInfo {
   let lineNumbers: string | null = null
 
   const attrMatch = remaining.match(
-    /\bdata-line-numbers\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s]+))/i,
+    /\bdata-line-numbers\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s]+))/i
   )
   if (attrMatch) {
     lineNumbers =
@@ -86,19 +89,16 @@ marked.use({
     code({ text, lang, escaped }: Tokens.Code) {
       const fenceInfo = parseCodeFenceInfo(lang)
       const langToken =
-        fenceInfo.language !== ""
-          ? safeFenceLangToken(fenceInfo.language)
-          : ""
-      const langClass =
-        langToken !== ""
-          ? `language-${langToken}`
-          : ""
+        fenceInfo.language !== "" ? safeFenceLangToken(fenceInfo.language) : ""
+      const langClass = langToken !== "" ? `language-${langToken}` : ""
       const lineNumbersAttr =
         fenceInfo.lineNumbers != null && fenceInfo.lineNumbers !== ""
           ? ` data-line-numbers="${escapeHtmlAttribute(fenceInfo.lineNumbers)}"`
           : ""
       const wrapperDataAttrs = [
-        langToken !== "" ? ` data-language="${escapeHtmlAttribute(langToken)}"` : "",
+        langToken !== ""
+          ? ` data-language="${escapeHtmlAttribute(langToken)}"`
+          : "",
         lineNumbersAttr,
       ].join("")
       const languageBadge =
@@ -136,7 +136,9 @@ marked.use({
 // presenter + follower re-renders). `marked.parse` + KaTeX + DOMPurify are
 // the hottest synchronous costs in the editor; identical markdown strings
 // are common across outline/preview/thumbnail renders of the same doc.
-const SAFE_HTML_CACHE_MAX = 200
+// Sized so a whole blocked lesson (hundreds of fragments) stays resident and
+// re-renders can't thrash the cache.
+const SAFE_HTML_CACHE_MAX = 1000
 const safeHtmlCache = new Map<string, string>()
 
 function safeHtmlCacheGet(key: string): string | undefined {
@@ -278,9 +280,8 @@ function splitColumnsTopLevel(inner: string): string[] {
   let current: string[] = []
   let inFence = false
   let depth = 0
-  const isOpening =
-    (line: string): boolean =>
-      parseColumnOpening(line) != null || parseAlignOpening(line) != null
+  const isOpening = (line: string): boolean =>
+    parseColumnOpening(line) != null || parseAlignOpening(line) != null
   for (const line of lines) {
     if (isRichFenceLine(line)) {
       inFence = !inFence
@@ -338,7 +339,7 @@ function renderRichMarkdown(markdown: string, depth: number): string {
     if (before.trim() !== "") parts.push(coreMarkdownToSafeHtml(before))
     if (block.kind === "cols") {
       const renderedCols = splitColumnsTopLevel(block.inner).map((col) =>
-        col.trim() === "" ? "" : renderRichMarkdown(col, depth + 1),
+        col.trim() === "" ? "" : renderRichMarkdown(col, depth + 1)
       )
       parts.push(buildColumnsHtml(block.layout, renderedCols))
     } else {

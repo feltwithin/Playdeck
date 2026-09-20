@@ -58,24 +58,26 @@ describe("deck permissions (presenter-private)", () => {
         title: "Test",
         slides: [],
         updatedAt: "t",
-      }),
+      })
     )
 
     // Owner reads + writes.
     await expect(
-      presenterDb.all(app.decks.where({ id: deck.id })),
+      presenterDb.all(app.decks.where({ id: deck.id }))
     ).resolves.toHaveLength(1)
     await expect(
-      presenterDb.update(app.decks, deck.id, { title: "Renamed" }).wait({ tier: "edge" }),
+      presenterDb
+        .update(app.decks, deck.id, { title: "Renamed" })
+        .wait({ tier: "edge" })
     ).resolves.toBeUndefined()
 
     // Strangers see nothing and cannot write. Updates throw synchronously:
     // without read permission the client cannot even stage the write.
     await expect(
-      otherDb.all(app.decks.where({ id: deck.id })),
+      otherDb.all(app.decks.where({ id: deck.id }))
     ).resolves.toEqual([])
     expect(() =>
-      otherDb.update(app.decks, deck.id, { title: "Hijacked" }),
+      otherDb.update(app.decks, deck.id, { title: "Hijacked" })
     ).toThrow()
     // Anyone may own *their own* decks…
     await expect(
@@ -86,7 +88,7 @@ describe("deck permissions (presenter-private)", () => {
           slides: [],
           updatedAt: "t",
         })
-        .wait({ tier: "edge" }),
+        .wait({ tier: "edge" })
     ).resolves.toBeDefined()
     // …but not forge one under someone else's account.
     await otherDb.expectDenied((db) =>
@@ -95,7 +97,7 @@ describe("deck permissions (presenter-private)", () => {
         title: "Squat",
         slides: [],
         updatedAt: "t",
-      }),
+      })
     )
   })
 })
@@ -115,11 +117,11 @@ describe("session permissions (public read, presenter write)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
 
     await expect(
-      guestDb.all(app.liveSessions.where({ id: session.id })),
+      guestDb.all(app.liveSessions.where({ id: session.id }))
     ).resolves.toHaveLength(1)
 
     await expect(
@@ -130,13 +132,15 @@ describe("session permissions (public read, presenter write)", () => {
           name: "Guest",
           playPoints: 0,
         })
-        .wait({ tier: "edge" }),
+        .wait({ tier: "edge" })
     ).resolves.toBeDefined()
     await guestDb.expectDenied((db) =>
-      db.update(app.liveSessions, session.id, { activeSlideIndex: 3 }),
+      db.update(app.liveSessions, session.id, { activeSlideIndex: 3 })
     )
     await expect(
-      presenterDb.update(app.liveSessions, session.id, { activeSlideIndex: 3 }).wait({ tier: "edge" }),
+      presenterDb
+        .update(app.liveSessions, session.id, { activeSlideIndex: 3 })
+        .wait({ tier: "edge" })
     ).resolves.toBeUndefined()
   })
 })
@@ -156,7 +160,7 @@ describe("player permissions (self-join, presenter moderation)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
 
     await expect(
@@ -167,7 +171,7 @@ describe("player permissions (self-join, presenter moderation)", () => {
           name: "Guest",
           playPoints: 0,
         })
-        .wait({ tier: "edge" }),
+        .wait({ tier: "edge" })
     ).resolves.toBeDefined()
     // Cannot forge another player's row.
     await guestDb.expectDenied((db) =>
@@ -176,7 +180,7 @@ describe("player permissions (self-join, presenter moderation)", () => {
         uid: OTHER,
         name: "Forged",
         playPoints: 0,
-      }),
+      })
     )
   })
 })
@@ -196,7 +200,7 @@ describe("vote permissions (own votes, in-place re-vote)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
     const vote = await testApp.seed((db) =>
       db.insert(app.pollVotes, {
@@ -204,14 +208,16 @@ describe("vote permissions (own votes, in-place re-vote)", () => {
         uid: GUEST,
         pollKey: "p1",
         optionIndex: 0,
-      }),
+      })
     )
 
     await expect(
-      guestDb.update(app.pollVotes, vote.id, { optionIndex: 2 }).wait({ tier: "edge" }),
+      guestDb
+        .update(app.pollVotes, vote.id, { optionIndex: 2 })
+        .wait({ tier: "edge" })
     ).resolves.toBeUndefined()
     await otherDb.expectDenied((db) =>
-      db.update(app.pollVotes, vote.id, { optionIndex: 1 }),
+      db.update(app.pollVotes, vote.id, { optionIndex: 1 })
     )
   })
 })
@@ -231,7 +237,7 @@ describe("submission permissions (owner + presenter only)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
     await testApp.seed((db) =>
       db.insert(app.questionSubmissions, {
@@ -239,14 +245,14 @@ describe("submission permissions (owner + presenter only)", () => {
         uid: GUEST,
         questionKey: "q1",
         optionIndex: 0,
-      }),
+      })
     )
 
     await expect(
-      otherDb.all(app.questionSubmissions.where({ sessionId: session.id })),
+      otherDb.all(app.questionSubmissions.where({ sessionId: session.id }))
     ).resolves.toEqual([])
     await expect(
-      presenterDb.all(app.questionSubmissions.where({ sessionId: session.id })),
+      presenterDb.all(app.questionSubmissions.where({ sessionId: session.id }))
     ).resolves.toHaveLength(1)
   })
 })
@@ -266,7 +272,7 @@ describe("presenter-published tables (results, states)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
 
     await guestDb.expectDenied((db) =>
@@ -275,14 +281,14 @@ describe("presenter-published tables (results, states)", () => {
         questionKey: "q1",
         counts: [1],
         answeredCount: 1,
-      }),
+      })
     )
     await guestDb.expectDenied((db) =>
       db.insert(app.questionStates, {
         sessionId: session.id,
         questionKey: "q1",
         status: "open",
-      }),
+      })
     )
   })
 
@@ -300,18 +306,20 @@ describe("presenter-published tables (results, states)", () => {
         joinCode: "",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
     const state = await testApp.seed((db) =>
       db.insert(app.questionStates, {
         sessionId: session.id,
         questionKey: "q1",
         status: "open",
-      }),
+      })
     )
 
     await expect(
-      guestDb.update(app.questionStates, state.id, { status: "revealed" }).wait({ tier: "edge" }),
+      guestDb
+        .update(app.questionStates, state.id, { status: "revealed" })
+        .wait({ tier: "edge" })
     ).resolves.toBeUndefined()
   })
 })
@@ -331,14 +339,16 @@ describe("session joinCode (public read, presenter write)", () => {
         joinCode: "482917",
         createdAt: "t",
         updatedAt: "t",
-      }),
+      })
     )
 
     await expect(
-      guestDb.all(app.liveSessions.where({ joinCode: "482917", status: "live" })),
+      guestDb.all(
+        app.liveSessions.where({ joinCode: "482917", status: "live" })
+      )
     ).resolves.toHaveLength(1)
     await guestDb.expectDenied((db) =>
-      db.update(app.liveSessions, session.id, { joinCode: "" }),
+      db.update(app.liveSessions, session.id, { joinCode: "" })
     )
     await expect(
       presenterDb
@@ -346,7 +356,7 @@ describe("session joinCode (public read, presenter write)", () => {
           status: "ended",
           joinCode: "",
         })
-        .wait({ tier: "edge" }),
+        .wait({ tier: "edge" })
     ).resolves.toBeUndefined()
   })
 
@@ -368,10 +378,60 @@ describe("session joinCode (public read, presenter write)", () => {
         joinCode: code,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      }),
+      })
     )
 
     const resolved = await resolveJoinCode(guestDb, code)
     expect(resolved).toEqual({ ok: true, sessionId: session.id })
+  })
+})
+
+describe("TakeAway class permissions", () => {
+  test("member can read takeaways; stranger cannot", async () => {
+    const klass = await testApp.seed((db) =>
+      db.insert(app.classes, {
+        ownerId: PRESENTER,
+        name: "Period 1",
+        joinCode: "551122",
+        createdAt: "t",
+        updatedAt: "t",
+      })
+    )
+    const takeaway = await testApp.seed((db) =>
+      db.insert(app.takeaways, {
+        classId: klass.id,
+        ownerId: PRESENTER,
+        title: "Review",
+        markdown: "## Hi\n\nBody",
+        createdAt: "t",
+        updatedAt: "t",
+      })
+    )
+
+    // Stranger sees nothing.
+    await expect(
+      otherDb.all(app.takeaways.where({ id: takeaway.id }))
+    ).resolves.toEqual([])
+
+    // Guest joins as member, then can read.
+    await expect(
+      guestDb
+        .insert(app.classMembers, {
+          classId: klass.id,
+          uid: GUEST,
+          name: "Guest",
+          joinedAt: "t",
+        })
+        .wait({ tier: "edge" })
+    ).resolves.toBeDefined()
+
+    await expect(
+      guestDb.all(app.takeaways.where({ id: takeaway.id }))
+    ).resolves.toHaveLength(1)
+
+    // Guest still cannot edit the takeaway.
+    await guestDb.expectDenied((db) =>
+      db.update(app.takeaways, takeaway.id, { title: "Hijacked" })
+    )
   })
 })

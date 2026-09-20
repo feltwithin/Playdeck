@@ -82,6 +82,30 @@ const schema = {
     correctOptionIndex: s.int().optional(),
   }),
 
+  /** Persistent TakeAway class. `joinCode` is the capability for student redeem. */
+  classes: s.table({
+    ownerId: s.uuid(),
+    name: s.string(),
+    joinCode: s.string(),
+    createdAt: s.string(),
+    updatedAt: s.string(),
+  }),
+
+  classMembers: s.table({
+    classId: s.ref("classes"),
+    uid: s.uuid(),
+    name: s.string(),
+    joinedAt: s.string(),
+  }),
+
+  takeaways: s.table({
+    classId: s.ref("classes"),
+    ownerId: s.uuid(),
+    title: s.string(),
+    markdown: s.string(),
+    createdAt: s.string(),
+    updatedAt: s.string(),
+  }),
 }
 
 type AppSchema = s.Schema<typeof schema>
@@ -94,5 +118,8 @@ export type PollVoteRow = s.RowOf<typeof app.pollVotes>
 export type QuestionStateRow = s.RowOf<typeof app.questionStates>
 export type QuestionSubmissionRow = s.RowOf<typeof app.questionSubmissions>
 export type QuestionResultRow = s.RowOf<typeof app.questionResults>
+export type ClassRow = s.RowOf<typeof app.classes>
+export type ClassMemberRow = s.RowOf<typeof app.classMembers>
+export type TakeawayRow = s.RowOf<typeof app.takeaways>
 
 export type PlayDeckApp = typeof app

@@ -1,0 +1,68 @@
+import { fireEvent, render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("@/features/decks/render-slide-markdown", () => ({
+  slideMarkdownToSafeHtml: vi.fn((md: string) => `<p>${md}</p>`),
+}))
+
+import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { LessonBlockRunner } from "@/features/takeaway/components/lesson-block-runner"
+import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
+
+const renderMock = vi.mocked(slideMarkdownToSafeHtml)
+
+const blocks: LessonBlock[] = [
+  {
+    type: "mcq",
+    prompt: "Q1 prompt",
+    options: ["a", "b", "c", "d", "e"],
+    correctIndex: 0,
+    explanation: "Because one.",
+  },
+  {
+    type: "mcq",
+    prompt: "Q2 prompt",
+    options: ["a", "b", "c", "d", "e"],
+    correctIndex: 1,
+    explanation: "Because two.",
+  },
+]
+
+/** prompt + 5 options + explanation per MCQ. */
+const FRAGMENTS_PER_MCQ = 7
+
+beforeEach(() => {
+  renderMock.mockClear()
+})
+
+describe("LessonBlockRunner", () => {
+  it("renders each markdown fragment exactly once at mount", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
+
+    expect(renderMock).toHaveBeenCalledTimes(blocks.length * FRAGMENTS_PER_MCQ)
+  })
+
+  it("does not re-render markdown when picking an option or submitting", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
+    const mountCalls = renderMock.mock.calls.length
+    const radios = screen.getAllByRole("radio")
+
+    fireEvent.click(radios[0])
+    expect(radios[0]).toBeChecked()
+    expect(renderMock).toHaveBeenCalledTimes(mountCalls)
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    expect(screen.getByText("Correct.")).toBeInTheDocument()
+    expect(renderMock).toHaveBeenCalledTimes(mountCalls)
+  })
+
+  it("shows Incorrect plus the explanation for a wrong answer", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
+
+    fireEvent.click(screen.getAllByRole("radio")[1])
+    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+
+    expect(screen.getByText("Incorrect.")).toBeInTheDocument()
+    expect(screen.getByText(/Because one\./)).toBeInTheDocument()
+  })
+})

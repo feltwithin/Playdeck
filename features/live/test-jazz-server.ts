@@ -67,6 +67,9 @@ export const openPermissions = s.definePermissions(app, ({ policy }) => {
     "questionStates",
     "questionSubmissions",
     "questionResults",
+    "classes",
+    "classMembers",
+    "takeaways",
   ] as const) {
     policy[table].allowRead.always()
     policy[table].allowInsert.always()
@@ -115,7 +118,9 @@ function gatedDb(raw: Db): Db {
   const mutex = new DbMutex()
   const handler: ProxyHandler<Db> = {
     get(target, prop: string | symbol, _receiver: unknown) {
-      const value = (target as unknown as Record<string | symbol, unknown>)[prop]
+      const value = (target as unknown as Record<string | symbol, unknown>)[
+        prop
+      ]
       if (prop === "one" || prop === "all") {
         const fn = value as (...args: never[]) => Promise<unknown>
         return (...args: never[]) => mutex.run(() => fn.apply(target, args))
@@ -187,10 +192,12 @@ export function setupSharedJazzServer(sync: SharedJazzSync): void {
         slides: [],
         updatedAt: "t",
       })
-      const rows = await probeDb.all(app.decks.where({ title: `probe-${nonce}` }))
+      const rows = await probeDb.all(
+        app.decks.where({ title: `probe-${nonce}` })
+      )
       if (rows.length !== 1) {
         throw new Error(
-          `Shared Jazz probe failed: expected 1 deck, saw ${rows.length}`,
+          `Shared Jazz probe failed: expected 1 deck, saw ${rows.length}`
         )
       }
     } finally {
@@ -199,7 +206,8 @@ export function setupSharedJazzServer(sync: SharedJazzSync): void {
   }, 120000)
 
   beforeEach(async () => {
-    if (!server) throw new Error("Shared Jazz server not started (beforeAll failed?)")
+    if (!server)
+      throw new Error("Shared Jazz server not started (beforeAll failed?)")
     // Let any prior teardown settle before attaching a fresh client.
     await quiesce()
     let stored: string | null = null

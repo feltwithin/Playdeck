@@ -103,8 +103,10 @@
   }
 }
 
-/* Slide math (KaTeX). Display blocks scroll when they overflow. */
-.slide-math-display {
+/* Slide math (KaTeX). Display blocks scroll when they overflow. Scoped to
+   `.reveal` on purpose: document contexts (TakeAway `.lesson-md`) get plain
+   flow styles instead of inheriting a pannable scroll container. */
+.reveal .slide-math-display {
   max-width: 100%;
   overflow: auto;
   overscroll-behavior: contain;

@@ -30,7 +30,12 @@ vi.mock("@/features/live/use-live-session", () => ({
     players: { data: [], loading: false, error: null, retry: vi.fn() },
     pollVotes: { data: [], loading: false, error: null, retry: vi.fn() },
     questionStates: { data: [], loading: false, error: null, retry: vi.fn() },
-    questionSubmissions: { data: [], loading: false, error: null, retry: vi.fn() },
+    questionSubmissions: {
+      data: [],
+      loading: false,
+      error: null,
+      retry: vi.fn(),
+    },
     questionResults: { data: [], loading: false, error: null, retry: vi.fn() },
   }),
 }))
@@ -68,10 +73,17 @@ describe("JoinPage", () => {
   it("shows the chooser instead of auto-connecting from localStorage", () => {
     render(<JoinPage />)
 
-    expect(screen.getByPlaceholderText("000000")).toBeInTheDocument()
+    expect(screen.getAllByPlaceholderText("000000")).toHaveLength(1)
     expect(screen.getByText("PlayDeck TakeAway")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /drive in/i })).toHaveAttribute(
+      "href",
+      "/join/takeaway"
+    )
     expect(
-      screen.queryByText(/Could not connect to this session/i),
+      screen.queryByRole("button", { name: /join class/i })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/Could not connect to this session/i)
     ).not.toBeInTheDocument()
   })
 })

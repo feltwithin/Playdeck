@@ -291,7 +291,7 @@ export default function JoinPage() {
     setError(null)
     // Default to the verified Clerk profile name so signed-in students
     // don't have to retype it (still editable via the input).
-    const trimmedName = (displayName.trim() || clerkSuggestedName).slice(0, 20)
+    const trimmedName = displayName.trim() || clerkSuggestedName
 
     if (!trimmedName) {
       setError("Enter your name.")
@@ -391,6 +391,7 @@ export default function JoinPage() {
                   placeholder="e.g. Alex"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
+                  maxLength={20}
                   autoComplete="name"
                   disabled={busy}
                   aria-invalid={error ? true : undefined}
@@ -507,19 +508,19 @@ export default function JoinPage() {
               PlayDeck TakeAway
             </CardTitle>
             <CardDescription className="text-[0.8125rem] leading-snug">
-              Review and practice after class. Coming soon.
+              Access your classes and TakeAway lessons.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className={cn("w-full border-border bg-background")}
-              disabled
+          <CardContent className="mt-auto">
+            <Link
+              href="/join/takeaway"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "w-full border-border bg-background"
+              )}
             >
-              Coming soon
-            </Button>
+              Drive in
+            </Link>
           </CardContent>
         </Card>
       </div>

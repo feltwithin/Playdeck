@@ -14,7 +14,7 @@ import type {
 
 export function isPollClosed(
   closedKeys: string[] | undefined | null,
-  pollKey: string,
+  pollKey: string
 ): boolean {
   if (!closedKeys) return false
   return closedKeys.includes(pollKey)
@@ -23,21 +23,23 @@ export function isPollClosed(
 export function aggregatePollCounts(
   votes: Pick<PollVoteDoc, "pollKey" | "optionIndex">[] | undefined | null,
   pollKey: string,
-  optionCount: number,
+  optionCount: number
 ): number[] {
   const counts = Array.from({ length: optionCount }, () => 0)
   if (!votes) return counts
   for (const v of votes) {
     if (v.pollKey !== pollKey) continue
-    if (v.optionIndex >= 0 && v.optionIndex < optionCount) counts[v.optionIndex]++
+    if (v.optionIndex >= 0 && v.optionIndex < optionCount)
+      counts[v.optionIndex]++
   }
   return counts
 }
 
 export function myPollVote(
-  votes: Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
+  votes:
+    Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
   uid: string,
-  pollKey: string,
+  pollKey: string
 ): number | null {
   if (!votes) return null
   for (const v of votes) {
@@ -66,7 +68,7 @@ export function validatePollVote(args: {
 
 export function questionStatus(
   states: Pick<QuestionStateDoc, "questionKey" | "status">[] | undefined | null,
-  questionKey: string,
+  questionKey: string
 ): QuestionLiveStatus {
   if (!states) return "idle"
   for (const s of states) {
@@ -77,7 +79,7 @@ export function questionStatus(
 
 export function hasAnotherOpenQuestion(
   states: Pick<QuestionStateDoc, "questionKey" | "status">[] | undefined | null,
-  questionKey?: string,
+  questionKey?: string
 ): boolean {
   if (!states) return false
   for (const s of states) {
@@ -93,7 +95,7 @@ export const MIN_QUESTION_DURATION_SEC = 5
 export const MAX_QUESTION_DURATION_SEC = 120
 
 export function validateQuestionDuration(
-  durationSec: unknown,
+  durationSec: unknown
 ): { ok: true; durationSec: number } | { ok: false; error: string } {
   if (
     typeof durationSec !== "number" ||
@@ -112,7 +114,7 @@ export function validateQuestionDuration(
 
 export function getQuestionSecondsLeft(
   deadlineMs: number | null | undefined,
-  nowMs: number,
+  nowMs: number
 ): number | null {
   if (typeof deadlineMs !== "number" || Number.isNaN(deadlineMs)) return null
   return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000))
@@ -121,7 +123,7 @@ export function getQuestionSecondsLeft(
 export function isQuestionExpired(
   status: QuestionLiveStatus,
   deadlineMs: number | null | undefined,
-  nowMs: number,
+  nowMs: number
 ): boolean {
   if (status !== "open") return false
   if (typeof deadlineMs !== "number" || Number.isNaN(deadlineMs)) return false
@@ -129,14 +131,17 @@ export function isQuestionExpired(
 }
 
 export function findQuestionState(
-  states: Pick<
-    QuestionStateDoc,
-    "questionKey" | "status" | "deadlineMs" | "durationSec"
-  >[] | undefined | null,
-  questionKey: string,
+  states:
+    | Pick<
+        QuestionStateDoc,
+        "questionKey" | "status" | "deadlineMs" | "durationSec" | "openedAtMs"
+      >[]
+    | undefined
+    | null,
+  questionKey: string
 ): Pick<
   QuestionStateDoc,
-  "questionKey" | "status" | "deadlineMs" | "durationSec"
+  "questionKey" | "status" | "deadlineMs" | "durationSec" | "openedAtMs"
 > | null {
   if (!states) return null
   for (const s of states) {
@@ -151,7 +156,7 @@ export function myQuestionAnswer(
     | undefined
     | null,
   uid: string,
-  questionKey: string,
+  questionKey: string
 ): number | null {
   if (!subs) return null
   for (const s of subs) {
@@ -162,7 +167,7 @@ export function myQuestionAnswer(
 
 export function countQuestionAnswers(
   subs: Pick<QuestionSubmissionDoc, "uid" | "questionKey">[] | undefined | null,
-  questionKey: string,
+  questionKey: string
 ): number {
   if (!subs) return 0
   const users = new Set<string>()
@@ -178,7 +183,7 @@ export function aggregateQuestionCounts(
     | undefined
     | null,
   questionKey: string,
-  optionCount: number,
+  optionCount: number
 ): number[] {
   const counts = Array.from({ length: optionCount }, () => 0)
   if (!subs) return counts
@@ -198,11 +203,11 @@ export function aggregateQuestionCounts(
 export function usePollTally(
   votes: Pick<PollVoteDoc, "pollKey" | "optionIndex">[] | undefined | null,
   pollKey: string,
-  optionCount: number,
+  optionCount: number
 ): number[] {
   return useMemo(
     () => aggregatePollCounts(votes, pollKey, optionCount),
-    [votes, pollKey, optionCount],
+    [votes, pollKey, optionCount]
   )
 }
 
@@ -213,19 +218,20 @@ export function useQuestionTally(
     | undefined
     | null,
   questionKey: string,
-  optionCount: number,
+  optionCount: number
 ): number[] {
   return useMemo(
     () => aggregateQuestionCounts(subs, questionKey, optionCount),
-    [subs, questionKey, optionCount],
+    [subs, questionKey, optionCount]
   )
 }
 
 /** Memoized lookup of the current user's vote for a poll. */
 export function useMyPollVote(
-  votes: Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
+  votes:
+    Pick<PollVoteDoc, "uid" | "pollKey" | "optionIndex">[] | undefined | null,
   uid: string,
-  pollKey: string,
+  pollKey: string
 ): number | null {
   return useMemo(() => myPollVote(votes, uid, pollKey), [votes, uid, pollKey])
 }
@@ -250,7 +256,7 @@ export type IndividualLeaderboardRow = {
  * stability. Pure — safe for vitest.
  */
 export function computeIndividualLeaderboard(
-  players: Pick<PlayerDoc, "uid" | "name" | "playPoints">[] | undefined | null,
+  players: Pick<PlayerDoc, "uid" | "name" | "playPoints">[] | undefined | null
 ): IndividualLeaderboardRow[] {
   if (!players || players.length === 0) return []
   const rows: IndividualLeaderboardRow[] = players.map((p) => ({
@@ -267,7 +273,7 @@ export function computeIndividualLeaderboard(
 
 /** Memoized individual leaderboard; stable ref while players are unchanged. */
 export function useIndividualLeaderboard(
-  players: Pick<PlayerDoc, "uid" | "name" | "playPoints">[] | undefined | null,
+  players: Pick<PlayerDoc, "uid" | "name" | "playPoints">[] | undefined | null
 ): IndividualLeaderboardRow[] {
   return useMemo(() => computeIndividualLeaderboard(players), [players])
 }
@@ -294,8 +300,15 @@ export function computeExtendedDeadline(args: {
   | { ok: true; deadlineMs: number; clamped: boolean }
   | { ok: false; error: string } {
   const extraSec = args.extraSec ?? QUESTION_EXTEND_DEFAULT_SEC
-  if (!Number.isInteger(extraSec) || extraSec <= 0 || extraSec > MAX_QUESTION_DURATION_SEC) {
-    return { ok: false, error: `Extension must be 1-${MAX_QUESTION_DURATION_SEC}s.` }
+  if (
+    !Number.isInteger(extraSec) ||
+    extraSec <= 0 ||
+    extraSec > MAX_QUESTION_DURATION_SEC
+  ) {
+    return {
+      ok: false,
+      error: `Extension must be 1-${MAX_QUESTION_DURATION_SEC}s.`,
+    }
   }
   const { openedAtMs, deadlineMs } = args
   if (
@@ -310,7 +323,10 @@ export function computeExtendedDeadline(args: {
   const desired = deadlineMs + extraSec * 1000
   const next = Math.min(desired, maxDeadlineMs)
   if (next <= deadlineMs) {
-    return { ok: false, error: "This question is already at the maximum duration." }
+    return {
+      ok: false,
+      error: "This question is already at the maximum duration.",
+    }
   }
   return { ok: true, deadlineMs: next, clamped: next < desired }
 }
