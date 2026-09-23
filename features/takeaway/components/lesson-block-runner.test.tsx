@@ -99,4 +99,51 @@ describe("LessonBlockRunner", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
     expect(screen.getByText("Correct.")).toBeInTheDocument()
   })
+
+  describe("reveal blocks", () => {
+    const revealBlocks: LessonBlock[] = [
+      {
+        type: "reveal",
+        prompt: "Reveal prompt",
+        steps: ["Step one", "Step two"],
+        answer: "Final answer",
+      },
+    ]
+
+    it("reveals one step at a time, then the answer", () => {
+      render(<LessonBlockRunner blocks={revealBlocks} lessonId="lesson-1" />)
+      const mountCalls = renderMock.mock.calls.length
+
+      expect(screen.queryByText("Step one")).toBeNull()
+
+      fireEvent.click(screen.getByRole("button", { name: "Reveal answer" }))
+      expect(screen.getByText("Step one")).toBeInTheDocument()
+      expect(screen.queryByText("Step two")).toBeNull()
+      expect(screen.getByText("1 of 3")).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole("button", { name: "Next step" }))
+      expect(screen.getByText("Step two")).toBeInTheDocument()
+      expect(screen.queryByText("Final answer")).toBeNull()
+
+      fireEvent.click(screen.getByRole("button", { name: "Show answer" }))
+      expect(screen.getByText("Final answer")).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Show all" })).toBeNull()
+      expect(renderMock).toHaveBeenCalledTimes(mountCalls)
+    })
+
+    it("shows everything with Show all and resets with Hide", () => {
+      render(<LessonBlockRunner blocks={revealBlocks} lessonId="lesson-1" />)
+
+      fireEvent.click(screen.getByRole("button", { name: "Show all" }))
+      expect(screen.getByText("Step one")).toBeInTheDocument()
+      expect(screen.getByText("Step two")).toBeInTheDocument()
+      expect(screen.getByText("Final answer")).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole("button", { name: "Hide" }))
+      expect(screen.queryByText("Step one")).toBeNull()
+      expect(
+        screen.getByRole("button", { name: "Reveal answer" })
+      ).toBeInTheDocument()
+    })
+  })
 })

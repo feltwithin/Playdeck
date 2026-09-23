@@ -9,6 +9,11 @@
  *   - Options: lines `1.` … `5.` (ordered, one line each).
  *   - `**Correct:**` followed by `1`–`5` or `A`–`E` (case-insensitive).
  *   - `**Explain:**` followed by explanation (rest of block; may span lines).
+ * - Reveal block (open question, stepped solution):
+ *   - Optional `## Title`
+ *   - Prompt: first line starts with `?`; continuation lines until the first `**Step:**`.
+ *   - One or more `**Step:**` markers; each step runs until the next marker (may span lines).
+ *   - Optional final `**Answer:**` (rest of block), shown as the last step.
  */
 
 export type ContentBlock = {
@@ -26,7 +31,15 @@ export type McqBlock = {
   explanation: string
 }
 
-export type LessonBlock = ContentBlock | McqBlock
+export type RevealBlock = {
+  type: "reveal"
+  title?: string
+  prompt: string
+  steps: string[]
+  answer?: string
+}
+
+export type LessonBlock = ContentBlock | McqBlock | RevealBlock
 
 export type ParseLessonMarkdownResult =
   { ok: true; blocks: LessonBlock[] } | { ok: false; error: string }
@@ -47,6 +60,97 @@ function segmentLooksIncompleteMcq(text: string): boolean {
   if (/\*\*Correct:\*\*/i.test(t) || /^Correct:\s*\S/m.test(t)) return true
   if (/\*\*Explain:\*\*/i.test(t) && /^\s*\d+\.\s/m.test(t)) return true
   return false
+}
+
+const STEP_RE = /^\*\*Step:\*\*\s*(.*)$/
+const ANSWER_RE = /^\*\*Answer:\*\*\s*(.*)$/
+
+function segmentLooksLikeReveal(text: string): boolean {
+  return /^\s*\*\*Step:\*\*/m.test(text)
+}
+
+function parseRevealSegment(
+  text: string
+): { ok: true; block: RevealBlock } | { ok: false; reason: string } {
+  const lines = text.replace(/\r\n/g, "\n").split("\n")
+  let i = 0
+  while (i < lines.length && lines[i].trim() === "") i++
+
+  let title: string | undefined
+  const h2 = /^##\s+(.+)$/.exec(lines[i]?.trim() ?? "")
+  if (h2) {
+    title = h2[1].trim()
+    i++
+    while (i < lines.length && lines[i].trim() === "") i++
+  }
+
+  if (i >= lines.length || !lines[i].trim().startsWith("?")) {
+    return {
+      ok: false,
+      reason: "Reveal block requires a prompt line starting with ?.",
+    }
+  }
+  const firstPrompt = lines[i]
+    .trim()
+    .replace(/^\?+\s*/, "")
+    .trim()
+  if (!firstPrompt) {
+    return { ok: false, reason: "Prompt text is empty after ?." }
+  }
+  const promptParts: string[] = [firstPrompt]
+  i++
+  while (i < lines.length && !STEP_RE.test(lines[i].trim())) {
+    if (ANSWER_RE.test(lines[i].trim())) {
+      return { ok: false, reason: "**Answer:** must come after a **Step:**." }
+    }
+    promptParts.push(lines[i])
+    i++
+  }
+  const prompt = promptParts.join("\n").trim()
+
+  const steps: string[] = []
+  let answer: string | undefined
+  let current: string[] | null = null
+  const flushStep = (): string | null => {
+    if (current == null) return null
+    const body = current.join("\n").trim()
+    if (!body) return `Step ${steps.length + 1} is empty.`
+    steps.push(body)
+    current = null
+    return null
+  }
+
+  while (i < lines.length) {
+    const tr = lines[i].trim()
+    const stepMatch = STEP_RE.exec(tr)
+    const answerMatch = ANSWER_RE.exec(tr)
+    if (stepMatch) {
+      const err = flushStep()
+      if (err) return { ok: false, reason: err }
+      current = [stepMatch[1]]
+    } else if (answerMatch) {
+      const err = flushStep()
+      if (err) return { ok: false, reason: err }
+      const body = [answerMatch[1], ...lines.slice(i + 1)].join("\n").trim()
+      if (!body) return { ok: false, reason: "Answer must not be empty." }
+      answer = body
+      break
+    } else {
+      current?.push(lines[i])
+    }
+    i++
+  }
+  const err = flushStep()
+  if (err) return { ok: false, reason: err }
+
+  const block: RevealBlock = {
+    type: "reveal",
+    ...(title != null ? { title } : {}),
+    prompt,
+    steps,
+    ...(answer != null ? { answer } : {}),
+  }
+  return { ok: true, block }
 }
 
 function parseMcqSegment(
@@ -207,7 +311,7 @@ function parseContentSegment(text: string): ContentBlock {
 
 /**
  * Parse TakeAway markdown into stacked cards. Empty → no blocks.
- * Incomplete MCQ segments fail; plain content always succeeds.
+ * Incomplete MCQ or reveal segments fail; plain content always succeeds.
  */
 export function parseLessonMarkdownToBlocks(
   markdown: string
@@ -230,6 +334,18 @@ export function parseLessonMarkdownToBlocks(
 
   for (let s = 0; s < segments.length; s++) {
     const segment = segments[s]
+    if (segmentLooksLikeReveal(segment)) {
+      const revealTry = parseRevealSegment(segment)
+      if (!revealTry.ok) {
+        return {
+          ok: false,
+          error: `Invalid reveal block (segment ${s + 1}): ${revealTry.reason}`,
+        }
+      }
+      blocks.push(revealTry.block)
+      continue
+    }
+
     const mcqTry = parseMcqSegment(segment)
     if (mcqTry.ok) {
       blocks.push(mcqTry.block)
