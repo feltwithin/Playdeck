@@ -34,7 +34,9 @@ const slides = [
 describe("gameQuestionsFromSlides", () => {
   it("keeps only question slides, numbered in deck order", () => {
     const questions = gameQuestionsFromSlides(slides)
-    expect(questions.map((x) => [x.slideIndex, x.number, x.question.questionKey])).toEqual([
+    expect(
+      questions.map((x) => [x.slideIndex, x.number, x.question.questionKey])
+    ).toEqual([
       [1, 1, "q1"],
       [3, 2, "q2"],
       [4, 3, "q3"],
@@ -48,20 +50,26 @@ describe("nextUnplayedQuestion", () => {
   const questions = gameQuestionsFromSlides(slides)
 
   it("starts with the first question", () => {
-    expect(nextUnplayedQuestion(questions, new Set(), null)?.question.questionKey).toBe("q1")
+    expect(
+      nextUnplayedQuestion(questions, new Set(), null)?.question.questionKey
+    ).toBe("q1")
   })
 
   it("moves forward from the current question", () => {
     expect(
-      nextUnplayedQuestion(questions, new Set(["q1"]), "q1")?.question.questionKey
+      nextUnplayedQuestion(questions, new Set(["q1"]), "q1")?.question
+        .questionKey
     ).toBe("q2")
   })
 
   it("wraps back to skipped questions, then reports done", () => {
     expect(
-      nextUnplayedQuestion(questions, new Set(["q2", "q3"]), "q3")?.question.questionKey
+      nextUnplayedQuestion(questions, new Set(["q2", "q3"]), "q3")?.question
+        .questionKey
     ).toBe("q1")
-    expect(nextUnplayedQuestion(questions, new Set(["q1", "q2", "q3"]), "q3")).toBeNull()
+    expect(
+      nextUnplayedQuestion(questions, new Set(["q1", "q2", "q3"]), "q3")
+    ).toBeNull()
   })
 })
 

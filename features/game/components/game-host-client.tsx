@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { useMutation } from "convex/react"
+import { MotionConfig } from "framer-motion"
 import { ArrowLeft, Users } from "lucide-react"
 
 import { api } from "@/convex/_generated/api"
@@ -15,8 +16,14 @@ import {
 } from "@/features/decks/slide-markdown-document"
 import {
   buildGameLeaderboard,
+  previousGameLeaderboard,
   type GameLeaderboardRow,
 } from "@/features/game/game-leaderboard"
+import {
+  useCueOnChange,
+  useGameSound,
+  useTimerCues,
+} from "@/features/game/game-sound"
 import {
   findGameQuestion,
   gameQuestionsFromSlides,
@@ -62,7 +69,9 @@ import {
   GamePodiumScreen,
   GameQuestionScreen,
   GameRevealScreen,
+  PhaseTransition,
 } from "./game-screens"
+import { SoundToggle } from "./sound-toggle"
 
 const DURATION_CHOICES = [10, 20, 30, 45, 60, 90, 120] as const
 
@@ -104,21 +113,26 @@ export function GameHostClient({ deckId }: { deckId: string }) {
   const playAgainMutation = useMutation(api.game.playAgain)
 
   /** Serialize host actions and surface failures as toasts. */
-  const run = useCallback(async (label: string, action: () => Promise<unknown>) => {
-    setBusy(true)
-    try {
-      await action()
-    } catch (e) {
-      toast.error(label, { description: toErrorMessage(e) ?? undefined })
-    } finally {
-      setBusy(false)
-    }
-  }, [])
+  const run = useCallback(
+    async (label: string, action: () => Promise<unknown>) => {
+      setBusy(true)
+      try {
+        await action()
+      } catch (e) {
+        toast.error(label, { description: toErrorMessage(e) ?? undefined })
+      } finally {
+        setBusy(false)
+      }
+    },
+    []
+  )
 
   const openLobby = useCallback(async () => {
     if (!deck) return
     const markdown =
-      deck.markdown.trim() !== "" ? deck.markdown : slidesToMarkdownDocument(views)
+      deck.markdown.trim() !== ""
+        ? deck.markdown
+        : slidesToMarkdownDocument(views)
     await run("Could not open the game", async () => {
       const result = await goLive(
         getConvexDb(),
@@ -166,7 +180,10 @@ export function GameHostClient({ deckId }: { deckId: string }) {
     return (
       <Centered>
         <p>Deck not found.</p>
-        <Link href="/presenter/decks" className={buttonVariants({ variant: "outline" })}>
+        <Link
+          href="/presenter/decks"
+          className={buttonVariants({ variant: "outline" })}
+        >
           Back to decks
         </Link>
       </Centered>
@@ -176,7 +193,8 @@ export function GameHostClient({ deckId }: { deckId: string }) {
   const backHref = `/presenter/decks/${deckId}`
 
   if (!isGame || !session || !sessionId) {
-    const slidesSessionLive = session?.status === "live" && session.mode !== "game"
+    const slidesSessionLive =
+      session?.status === "live" && session.mode !== "game"
     return (
       <Centered>
         <p className="text-sm text-muted-foreground">Game mode</p>
@@ -189,8 +207,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
         ) : (
           <>
             <p className="text-muted-foreground">
-              {questions.length} {questions.length === 1 ? "question" : "questions"} ·
-              content slides are skipped
+              {questions.length}{" "}
+              {questions.length === 1 ? "question" : "questions"} · content
+              slides are skipped
             </p>
             <DurationPicker value={durationSec} onChange={setDurationSec} />
             {slidesSessionLive ? (
@@ -235,8 +254,16 @@ export function GameHostClient({ deckId }: { deckId: string }) {
       total={total}
       stateDeadlineMs={state?.deadlineMs ?? null}
       stateDurationSec={state?.durationSec ?? null}
-      answeredCount={questionKey ? countQuestionAnswers(cols.questionSubmissions.data, questionKey) : 0}
-      result={questionKey ? resultForQuestion(cols.questionResults.data, questionKey) : null}
+      answeredCount={
+        questionKey
+          ? countQuestionAnswers(cols.questionSubmissions.data, questionKey)
+          : 0
+      }
+      result={
+        questionKey
+          ? resultForQuestion(cols.questionResults.data, questionKey)
+          : null
+      }
       players={players}
       leaderboard={leaderboard}
       onKick={(uid) =>
@@ -246,8 +273,14 @@ export function GameHostClient({ deckId }: { deckId: string }) {
       }
       controls={
         <>
-          {phase === "lobby" || phase === "reveal" || phase === "leaderboard" ? (
-            <DurationPicker value={durationSec} onChange={setDurationSec} compact />
+          {phase === "lobby" ||
+          phase === "reveal" ||
+          phase === "leaderboard" ? (
+            <DurationPicker
+              value={durationSec}
+              onChange={setDurationSec}
+              compact
+            />
           ) : null}
           <div className="flex-1" />
           {phase !== "podium" && phase !== "lobby" ? (
@@ -255,7 +288,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
               variant="ghost"
               disabled={busy}
               onClick={() =>
-                void run("Could not finish the game", () => finishMutation({ sessionId }))
+                void run("Could not finish the game", () =>
+                  finishMutation({ sessionId })
+                )
               }
             >
               Finish game
@@ -265,7 +300,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
             <Button
               size="lg"
               disabled={busy || !next || players.length === 0}
-              title={players.length === 0 ? "Waiting for players to join" : undefined}
+              title={
+                players.length === 0 ? "Waiting for players to join" : undefined
+              }
               onClick={() => next && startQuestion(next)}
             >
               Start game
@@ -275,7 +312,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
               size="lg"
               variant="outline"
               disabled={busy}
-              onClick={() => void run("Could not skip", () => advanceMutation({ sessionId }))}
+              onClick={() =>
+                void run("Could not skip", () => advanceMutation({ sessionId }))
+              }
             >
               Skip countdown
             </Button>
@@ -285,7 +324,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
               variant="outline"
               disabled={busy}
               onClick={() =>
-                void run("Could not end the question", () => advanceMutation({ sessionId }))
+                void run("Could not end the question", () =>
+                  advanceMutation({ sessionId })
+                )
               }
             >
               End question now
@@ -295,14 +336,20 @@ export function GameHostClient({ deckId }: { deckId: string }) {
               size="lg"
               disabled={busy}
               onClick={() =>
-                void run("Could not show the leaderboard", () => advanceMutation({ sessionId }))
+                void run("Could not show the leaderboard", () =>
+                  advanceMutation({ sessionId })
+                )
               }
             >
               Leaderboard
             </Button>
           ) : phase === "leaderboard" ? (
             next ? (
-              <Button size="lg" disabled={busy} onClick={() => startQuestion(next)}>
+              <Button
+                size="lg"
+                disabled={busy}
+                onClick={() => startQuestion(next)}
+              >
                 Next question ({next.number}/{total})
               </Button>
             ) : (
@@ -310,7 +357,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
                 size="lg"
                 disabled={busy}
                 onClick={() =>
-                  void run("Could not finish the game", () => finishMutation({ sessionId }))
+                  void run("Could not finish the game", () =>
+                    finishMutation({ sessionId })
+                  )
                 }
               >
                 Final results
@@ -323,7 +372,9 @@ export function GameHostClient({ deckId }: { deckId: string }) {
                 variant="outline"
                 disabled={busy}
                 onClick={() =>
-                  void run("Could not restart", () => playAgainMutation({ sessionId }))
+                  void run("Could not restart", () =>
+                    playAgainMutation({ sessionId })
+                  )
                 }
               >
                 Play again
@@ -342,7 +393,11 @@ export function GameHostClient({ deckId }: { deckId: string }) {
                   Confirm end session
                 </Button>
               ) : (
-                <Button size="lg" disabled={busy} onClick={() => setConfirmEnd(true)}>
+                <Button
+                  size="lg"
+                  disabled={busy}
+                  onClick={() => setConfirmEnd(true)}
+                >
                   End session
                 </Button>
               )}
@@ -396,13 +451,37 @@ function HostStage({
     phase === "question" ? stateDeadlineMs : null
   )
 
+  const sound = useGameSound("host")
+  useTimerCues(sound.play, phase, countdownLeft, questionLeft)
+  useCueOnChange(phase, sound.play, (next) =>
+    next === "reveal" ? "reveal" : null
+  )
+  useCueOnChange(playerCount, sound.play, (next, prev) =>
+    phase === "lobby" && next > prev ? "join" : null
+  )
+
   let screen: React.ReactNode
   if (phase === "podium") {
-    screen = <GamePodiumScreen rows={leaderboard} />
+    screen = (
+      <GamePodiumScreen
+        rows={leaderboard}
+        onStep={(step) => {
+          if (step === 1 || step === 2) sound.play("reveal")
+          if (step === 3) sound.play("fanfare")
+        }}
+      />
+    )
   } else if (phase === "leaderboard") {
-    screen = <GameLeaderboardScreen rows={leaderboard} />
+    screen = (
+      <GameLeaderboardScreen
+        rows={leaderboard}
+        previousRows={previousGameLeaderboard(players)}
+      />
+    )
   } else if (phase === "lobby" || !current) {
-    screen = <GameLobbyScreen joinCode={joinCode} players={players} onKick={onKick} />
+    screen = (
+      <GameLobbyScreen joinCode={joinCode} players={players} onKick={onKick} />
+    )
   } else if (phase === "countdown") {
     screen = (
       <GameCountdownScreen
@@ -437,31 +516,50 @@ function HostStage({
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex items-center gap-4 border-b px-4 py-2 text-sm">
-        <Link
-          href={backHref}
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">Deck</span>
-        </Link>
-        <span className="min-w-0 flex-1 truncate font-medium">{deckTitle}</span>
-        {joinCode && phase !== "lobby" ? (
-          <span className="font-mono tabular-nums text-muted-foreground">
-            PIN <span className="font-semibold text-foreground">{joinCode}</span>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-svh flex-col overflow-x-hidden bg-background">
+        <header className="flex items-center gap-4 border-b px-4 py-2 text-sm">
+          <Link
+            href={backHref}
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "-ml-2"
+            )}
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">Deck</span>
+          </Link>
+          <span className="min-w-0 flex-1 truncate font-medium">
+            {deckTitle}
           </span>
-        ) : null}
-        <span className="flex items-center gap-1 text-muted-foreground">
-          <Users className="size-4" aria-hidden="true" />
-          <span className="tabular-nums">{playerCount}</span>
-        </span>
-      </header>
-      <main className="flex flex-1 flex-col">{screen}</main>
-      <footer className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
-        {controls}
-      </footer>
-    </div>
+          {joinCode && phase !== "lobby" ? (
+            <span className="font-mono text-muted-foreground tabular-nums">
+              PIN{" "}
+              <span className="font-semibold text-foreground">{joinCode}</span>
+            </span>
+          ) : null}
+          <span className="flex items-center gap-1 text-muted-foreground">
+            <Users className="size-4" aria-hidden="true" />
+            <span className="tabular-nums">{playerCount}</span>
+          </span>
+          <SoundToggle
+            enabled={sound.enabled}
+            onToggle={sound.toggle}
+            className="-mr-2"
+          />
+        </header>
+        <main className="flex flex-1 flex-col">
+          <PhaseTransition
+            phaseKey={`${phase}:${current?.question.questionKey ?? ""}`}
+          >
+            {screen}
+          </PhaseTransition>
+        </main>
+        <footer className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
+          {controls}
+        </footer>
+      </div>
+    </MotionConfig>
   )
 }
 
@@ -478,7 +576,9 @@ function DurationPicker({
     ? DURATION_CHOICES
     : [...DURATION_CHOICES, value].sort((a, b) => a - b)
   return (
-    <label className={cn("flex items-center gap-2 text-sm", !compact && "text-base")}>
+    <label
+      className={cn("flex items-center gap-2 text-sm", !compact && "text-base")}
+    >
       <span className="text-muted-foreground">Time per question</span>
       <select
         className="rounded-md border bg-background px-2 py-1"

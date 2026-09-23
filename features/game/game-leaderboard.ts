@@ -1,7 +1,4 @@
-import {
-  compareForLeaderboard,
-  rankPlayers,
-} from "@/convex/lib/gameRanking"
+import { compareForLeaderboard, rankPlayers } from "@/convex/lib/gameRanking"
 import type { PlayerDoc } from "@/features/live/types"
 
 export type GameLeaderboardRow = {
@@ -37,6 +34,22 @@ export function buildGameLeaderboard(
       streak: player.streak,
     }
   })
+}
+
+/**
+ * Standings as they were before the last question, so the leaderboard can
+ * show the old order first and animate rows into their new places.
+ */
+export function previousGameLeaderboard(
+  players: readonly PlayerDoc[]
+): GameLeaderboardRow[] {
+  return buildGameLeaderboard(
+    players.map((player) => ({
+      ...player,
+      playPoints: player.playPoints - (player.lastQuestionPoints ?? 0),
+      prevRank: null,
+    }))
+  )
 }
 
 /** "1st", "2nd", "3rd", "11th", "22nd"… */

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest"
 
 import type { PlayerDoc } from "@/features/live/types"
 
-import { buildGameLeaderboard, ordinal, pointsBehindNext } from "./game-leaderboard"
+import {
+  buildGameLeaderboard,
+  ordinal,
+  pointsBehindNext,
+  previousGameLeaderboard,
+} from "./game-leaderboard"
 
 function player(
   uid: string,
@@ -47,6 +52,21 @@ describe("buildGameLeaderboard", () => {
       ["b", -1],
       ["c", null],
     ])
+  })
+})
+
+describe("previousGameLeaderboard", () => {
+  it("rewinds the last question's points", () => {
+    const rows = previousGameLeaderboard([
+      { ...player("a", 1500), lastQuestionPoints: 1000 },
+      { ...player("b", 900), lastQuestionPoints: 0 },
+    ])
+    expect(rows.map((r) => [r.uid, r.playPoints, r.rank, r.rankDelta])).toEqual(
+      [
+        ["b", 900, 1, null],
+        ["a", 500, 2, null],
+      ]
+    )
   })
 })
 

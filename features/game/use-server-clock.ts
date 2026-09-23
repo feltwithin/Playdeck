@@ -17,11 +17,16 @@ export type ClockSample = {
  * Offset (server − client) from the sample with the shortest round trip,
  * assuming the server read its clock halfway through (NTP-style).
  */
-export function estimateClockOffset(samples: readonly ClockSample[]): number | null {
+export function estimateClockOffset(
+  samples: readonly ClockSample[]
+): number | null {
   let best: ClockSample | null = null
   for (const sample of samples) {
     if (!(sample.receivedAt >= sample.sentAt)) continue
-    if (!best || sample.receivedAt - sample.sentAt < best.receivedAt - best.sentAt) {
+    if (
+      !best ||
+      sample.receivedAt - sample.sentAt < best.receivedAt - best.sentAt
+    ) {
       best = sample
     }
   }
@@ -78,7 +83,9 @@ export function secondsUntil(endMs: number, nowMs: number): number {
  * Whole seconds left until `endMs` on the server's clock. Polls 5×/s for
  * precision but only re-renders when the displayed second changes.
  */
-export function useServerSecondsLeft(endMs: number | null | undefined): number | null {
+export function useServerSecondsLeft(
+  endMs: number | null | undefined
+): number | null {
   const offsetMs = useServerClockOffset()
   const [secondsLeft, setSecondsLeft] = useState<number | null>(() =>
     endMs == null ? null : secondsUntil(endMs, Date.now() + offsetMs)
@@ -89,7 +96,8 @@ export function useServerSecondsLeft(endMs: number | null | undefined): number |
       queueMicrotask(() => setSecondsLeft(null))
       return
     }
-    const tick = () => setSecondsLeft(secondsUntil(endMs, Date.now() + offsetMs))
+    const tick = () =>
+      setSecondsLeft(secondsUntil(endMs, Date.now() + offsetMs))
     queueMicrotask(tick)
     const id = window.setInterval(tick, 200)
     return () => window.clearInterval(id)

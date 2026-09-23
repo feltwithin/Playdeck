@@ -6,12 +6,7 @@ import { cn } from "@/design-system"
  * them apart. Text colors are chosen for WCAG AA on each tile.
  */
 export type AnswerShapeName =
-  | "triangle"
-  | "diamond"
-  | "circle"
-  | "square"
-  | "star"
-  | "hexagon"
+  "triangle" | "diamond" | "circle" | "square" | "star" | "hexagon"
 
 export const ANSWER_STYLES: readonly {
   shape: AnswerShapeName
@@ -19,12 +14,42 @@ export const ANSWER_STYLES: readonly {
   tile: string
   bar: string
 }[] = [
-  { shape: "triangle", label: "Red triangle", tile: "bg-rose-600 text-white", bar: "bg-rose-600" },
-  { shape: "diamond", label: "Blue diamond", tile: "bg-sky-700 text-white", bar: "bg-sky-700" },
-  { shape: "circle", label: "Yellow circle", tile: "bg-amber-400 text-neutral-950", bar: "bg-amber-400" },
-  { shape: "square", label: "Green square", tile: "bg-emerald-700 text-white", bar: "bg-emerald-700" },
-  { shape: "star", label: "Purple star", tile: "bg-violet-600 text-white", bar: "bg-violet-600" },
-  { shape: "hexagon", label: "Teal hexagon", tile: "bg-teal-700 text-white", bar: "bg-teal-700" },
+  {
+    shape: "triangle",
+    label: "Red triangle",
+    tile: "bg-rose-600 text-white",
+    bar: "bg-rose-600",
+  },
+  {
+    shape: "diamond",
+    label: "Blue diamond",
+    tile: "bg-sky-700 text-white",
+    bar: "bg-sky-700",
+  },
+  {
+    shape: "circle",
+    label: "Yellow circle",
+    tile: "bg-amber-400 text-neutral-950",
+    bar: "bg-amber-400",
+  },
+  {
+    shape: "square",
+    label: "Green square",
+    tile: "bg-emerald-700 text-white",
+    bar: "bg-emerald-700",
+  },
+  {
+    shape: "star",
+    label: "Purple star",
+    tile: "bg-violet-600 text-white",
+    bar: "bg-violet-600",
+  },
+  {
+    shape: "hexagon",
+    label: "Teal hexagon",
+    tile: "bg-teal-700 text-white",
+    bar: "bg-teal-700",
+  },
 ]
 
 export function answerStyle(index: number) {

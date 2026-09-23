@@ -1,12 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
-import { buildGameLeaderboard } from "@/features/game/game-leaderboard"
+import {
+  buildGameLeaderboard,
+  previousGameLeaderboard,
+} from "@/features/game/game-leaderboard"
 import type { PlayerDoc } from "@/features/live/types"
 
 import {
   GameLeaderboardScreen,
+  GamePodiumScreen,
   GameQuestionScreen,
   GameRevealScreen,
 } from "./game-screens"
@@ -25,7 +29,9 @@ const question: QuestionBlock = {
   explanation: "Two pairs make four.",
 }
 
-function renderQuestion(props: Partial<Parameters<typeof GameQuestionScreen>[0]> = {}) {
+function renderQuestion(
+  props: Partial<Parameters<typeof GameQuestionScreen>[0]> = {}
+) {
   const onAnswer = vi.fn()
   render(
     <GameQuestionScreen
@@ -62,10 +68,9 @@ describe("GameQuestionScreen", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button).toBeDisabled()
     }
-    expect(screen.getByRole("button", { name: /Green square/ })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    )
+    expect(
+      screen.getByRole("button", { name: /Green square/ })
+    ).toHaveAttribute("aria-pressed", "true")
     fireEvent.keyDown(window, { key: "1" })
     expect(onAnswer).not.toHaveBeenCalled()
     expect(screen.getByText(/Answer locked in/)).toBeInTheDocument()
@@ -95,7 +100,12 @@ describe("GameRevealScreen", () => {
   }
 
   it("celebrates a correct answer with points and streak", () => {
-    render(<GameRevealScreen {...base} me={{ selectedIndex: 1, points: 1100, streak: 2 }} />)
+    render(
+      <GameRevealScreen
+        {...base}
+        me={{ selectedIndex: 1, points: 1100, streak: 2 }}
+      />
+    )
     expect(screen.getByRole("status")).toHaveTextContent("Correct")
     expect(screen.getByText("+1100")).toBeInTheDocument()
     expect(screen.getByText(/Answer streak 2/)).toBeInTheDocument()
@@ -105,10 +115,18 @@ describe("GameRevealScreen", () => {
 
   it("distinguishes a wrong answer from no answer", () => {
     const { rerender } = render(
-      <GameRevealScreen {...base} me={{ selectedIndex: 0, points: 0, streak: 0 }} />
+      <GameRevealScreen
+        {...base}
+        me={{ selectedIndex: 0, points: 0, streak: 0 }}
+      />
     )
     expect(screen.getByRole("status")).toHaveTextContent("Incorrect")
-    rerender(<GameRevealScreen {...base} me={{ selectedIndex: null, points: 0, streak: 0 }} />)
+    rerender(
+      <GameRevealScreen
+        {...base}
+        me={{ selectedIndex: null, points: 0, streak: 0 }}
+      />
+    )
     expect(screen.getByRole("status")).toHaveTextContent("Time's up")
   })
 })
@@ -125,7 +143,9 @@ describe("GameLeaderboardScreen", () => {
   }))
 
   it("shows the top five plus the viewer's own row and gap", () => {
-    render(<GameLeaderboardScreen rows={buildGameLeaderboard(players)} meUid="p6" />)
+    render(
+      <GameLeaderboardScreen rows={buildGameLeaderboard(players)} meUid="p6" />
+    )
     const items = screen.getAllByRole("listitem")
     // 5 top rows, then "me" (the ⋯ separator is hidden from assistive tech).
     expect(items).toHaveLength(6)
@@ -134,5 +154,100 @@ describe("GameLeaderboardScreen", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "You're 7th — 100 points behind Player 5"
     )
+  })
+})
+
+describe("timed sequences", () => {
+  function p(
+    uid: string,
+    playPoints: number,
+    lastQuestionPoints: number
+  ): PlayerDoc {
+    return {
+      id: uid,
+      uid,
+      name: uid,
+      playPoints,
+      streak: 0,
+      lastQuestionPoints,
+      prevRank: null,
+    }
+  }
+
+  it("shows the old standings, then reorders to the new ones", () => {
+    vi.useFakeTimers()
+    try {
+      // Bo overtakes Ada on the last question.
+      const players = [p("Ada", 1200, 200), p("Bo", 1500, 1000)]
+      render(
+        <GameLeaderboardScreen
+          rows={buildGameLeaderboard(players)}
+          previousRows={previousGameLeaderboard(players)}
+        />
+      )
+      const names = () =>
+        screen
+          .getAllByRole("listitem")
+          .map((li) => li.textContent?.match(/Ada|Bo/)?.[0])
+      expect(names()).toEqual(["Ada", "Bo"])
+      act(() => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(names()).toEqual(["Bo", "Ada"])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("reveals the podium 3rd → 2nd → 1st, then the viewer's summary", () => {
+    vi.useFakeTimers()
+    try {
+      const rows = buildGameLeaderboard([
+        p("Gold", 3000, 0),
+        p("Silver", 2000, 0),
+        p("Bronze", 1000, 0),
+        p("Me", 500, 0),
+      ])
+      const onStep = vi.fn()
+      render(<GamePodiumScreen rows={rows} meUid="Me" onStep={onStep} />)
+      const hidden = (name: string) =>
+        screen.getByText(name).closest("li")?.getAttribute("aria-hidden") ===
+        "true"
+      expect([hidden("Bronze"), hidden("Silver"), hidden("Gold")]).toEqual([
+        true,
+        true,
+        true,
+      ])
+
+      act(() => {
+        vi.advanceTimersByTime(700)
+      })
+      expect([hidden("Bronze"), hidden("Silver"), hidden("Gold")]).toEqual([
+        false,
+        true,
+        true,
+      ])
+
+      // Each step's timer is scheduled after the previous step renders.
+      act(() => {
+        vi.advanceTimersByTime(1300)
+      })
+      expect([hidden("Silver"), hidden("Gold")]).toEqual([false, true])
+      act(() => {
+        vi.advanceTimersByTime(1600)
+      })
+      expect(hidden("Gold")).toBe(false)
+      expect(screen.queryByRole("status")).toBeNull()
+
+      act(() => {
+        vi.advanceTimersByTime(900)
+      })
+      expect(onStep.mock.calls.map(([step]) => step)).toEqual([1, 2, 3, 4])
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "You finished 4th with 500 points."
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

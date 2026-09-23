@@ -1,7 +1,16 @@
 "use client"
 
-import { useEffect } from "react"
-import { ArrowDown, ArrowUp, Check, Flame, Trophy, Users, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Flame,
+  Trophy,
+  Users,
+  X,
+} from "lucide-react"
 
 import { cn } from "@/design-system"
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
@@ -11,16 +20,46 @@ import {
   pointsBehindNext,
 } from "@/features/game/game-leaderboard"
 
+import { AnimatedNumber } from "./animated-number"
 import { AnswerShape, answerStyle } from "./answer-shape"
+import { Confetti } from "./confetti"
 import { GameMarkdown } from "./markdown"
 
 /**
  * Presentational game screens shared by the host stage and the player view.
  * No data fetching here: the host/player roots derive props from the live
  * bundle, so every screen is a pure function of server state.
+ *
+ * Motion: roots wrap these in <MotionConfig reducedMotion="user">, which
+ * turns transform/layout animation off for reduced-motion users; staged
+ * sequences (leaderboard reorder, podium) also skip ahead explicitly.
  */
 
 type RosterPlayer = { uid: string; name: string }
+
+/** Crossfade between phases; key by phase (+ question) so each swap animates. */
+export function PhaseTransition({
+  phaseKey,
+  children,
+}: {
+  phaseKey: string
+  children: React.ReactNode
+}) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={phaseKey}
+        className="flex flex-1 flex-col"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -16 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  )
+}
 
 export function GameLobbyScreen({
   joinCode,
@@ -69,27 +108,34 @@ export function GameLobbyScreen({
           <p className="text-muted-foreground">Waiting for players…</p>
         ) : (
           <ul className="flex flex-wrap justify-center gap-2">
-            {players.map((player) => (
-              <li
-                key={player.uid}
-                className={cn(
-                  "flex items-center gap-1 rounded-full bg-muted px-4 py-2 text-base font-medium",
-                  player.uid === meUid && "bg-foreground text-background"
-                )}
-              >
-                {player.name}
-                {onKick ? (
-                  <button
-                    type="button"
-                    onClick={() => onKick(player.uid)}
-                    className="-mr-2 ml-1 rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
-                    aria-label={`Remove ${player.name}`}
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </li>
-            ))}
+            <AnimatePresence initial={false}>
+              {players.map((player) => (
+                <motion.li
+                  key={player.uid}
+                  layout
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.5, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 28 }}
+                  className={cn(
+                    "flex items-center gap-1 rounded-full bg-muted px-4 py-2 text-base font-medium",
+                    player.uid === meUid && "bg-foreground text-background"
+                  )}
+                >
+                  {player.name}
+                  {onKick ? (
+                    <button
+                      type="button"
+                      onClick={() => onKick(player.uid)}
+                      className="-mr-2 ml-1 rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                      aria-label={`Remove ${player.name}`}
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </motion.li>
+              ))}
+            </AnimatePresence>
           </ul>
         )}
       </div>
@@ -139,7 +185,17 @@ export function GameCountdownScreen({
         role="timer"
         aria-live="assertive"
       >
-        {secondsLeft != null && secondsLeft > 0 ? secondsLeft : "Go!"}
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={secondsLeft ?? "go"}
+            initial={{ scale: 1.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.4, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 22 }}
+          >
+            {secondsLeft != null && secondsLeft > 0 ? secondsLeft : "Go!"}
+          </motion.span>
+        </AnimatePresence>
       </div>
     </div>
   )
@@ -167,16 +223,20 @@ export function TimerBadge({
           style={{ width: `${fraction * 100}%` }}
         />
       </div>
-      <span
+      <motion.span
+        key={urgent ? secondsLeft : "calm"}
         role="timer"
         aria-label={`${secondsLeft} seconds left`}
+        initial={urgent ? { scale: 1.25 } : false}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 500, damping: 18 }}
         className={cn(
           "flex size-12 items-center justify-center rounded-full bg-foreground font-mono text-xl font-bold text-background tabular-nums",
           urgent && "bg-rose-600 text-white"
         )}
       >
         {secondsLeft}
-      </span>
+      </motion.span>
     </div>
   )
 }
@@ -204,7 +264,8 @@ export function GameQuestionScreen({
   answeredCount?: number
   playerCount?: number
 }) {
-  const canAnswer = onAnswer != null && selectedIndex == null && secondsLeft !== 0
+  const canAnswer =
+    onAnswer != null && selectedIndex == null && secondsLeft !== 0
   const optionCount = question.options.length
 
   // Number keys 1–n answer instantly, like tapping a tile.
@@ -276,37 +337,58 @@ export function GameQuestionScreen({
           const tileClass = cn(
             "flex min-h-20 items-center gap-4 rounded-xl px-5 py-4 shadow-sm",
             style.tile,
-            answered && !isPicked && "opacity-30",
-            isPicked && "ring-4 ring-foreground ring-offset-2 ring-offset-background"
+            isPicked &&
+              "ring-4 ring-foreground ring-offset-2 ring-offset-background"
           )
+          // Tiles deal in one after another, then dim/pop on lock-in.
+          const tileMotion = {
+            initial: { opacity: 0, y: 18, scale: 0.96 },
+            animate: {
+              opacity: answered && !isPicked ? 0.3 : 1,
+              y: 0,
+              scale: isPicked ? 1.02 : 1,
+            },
+            transition: {
+              type: "spring" as const,
+              stiffness: 420,
+              damping: 30,
+              delay: answered ? 0 : index * 0.06,
+            },
+          }
           if (!onAnswer) {
             return (
-              <div key={index} className={tileClass}>
+              <motion.div key={index} className={tileClass} {...tileMotion}>
                 <span className="sr-only">{style.label}:</span>
                 {content}
-              </div>
+              </motion.div>
             )
           }
           return (
-            <button
+            <motion.button
               key={index}
               type="button"
               disabled={!canAnswer}
               onClick={() => onAnswer(index)}
               aria-pressed={isPicked}
+              whileHover={canAnswer ? { scale: 1.015 } : undefined}
+              whileTap={canAnswer ? { scale: 0.97 } : undefined}
+              {...tileMotion}
               className={cn(
                 tileClass,
-                "touch-manipulation transition-transform focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/50 enabled:hover:brightness-110 enabled:active:scale-[0.98] disabled:cursor-default motion-reduce:transition-none"
+                "touch-manipulation focus-visible:ring-4 focus-visible:ring-foreground/50 focus-visible:outline-none enabled:hover:brightness-110 disabled:cursor-default"
               )}
             >
               <span className="sr-only">{style.label}:</span>
               {content}
-            </button>
+            </motion.button>
           )
         })}
       </div>
       {onAnswer ? (
-        <p className="text-center text-sm text-muted-foreground" aria-live="polite">
+        <p
+          className="text-center text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {answered
             ? "Answer locked in — waiting for everyone else…"
             : secondsLeft === 0
@@ -358,7 +440,10 @@ export function GameRevealScreen({
         markdown={question.prompt}
         className="mx-auto max-w-4xl text-center font-display text-xl sm:text-3xl"
       />
-      <ul className="mx-auto grid w-full max-w-5xl gap-2" aria-label="Answer breakdown">
+      <ul
+        className="mx-auto grid w-full max-w-5xl gap-2"
+        aria-label="Answer breakdown"
+      >
         {question.options.map((option, index) => {
           const style = answerStyle(index)
           const count = counts[index] ?? 0
@@ -368,7 +453,9 @@ export function GameRevealScreen({
               key={index}
               className={cn(
                 "flex items-center gap-3 rounded-xl border-2 border-transparent p-2",
-                isCorrect ? "border-emerald-600 bg-emerald-600/10" : "opacity-60"
+                isCorrect
+                  ? "border-emerald-600 bg-emerald-600/10"
+                  : "opacity-60"
               )}
             >
               <span
@@ -386,12 +473,15 @@ export function GameRevealScreen({
                   className="block truncate text-base font-medium sm:text-lg"
                 />
                 <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={cn(
-                      "h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none",
-                      style.bar
-                    )}
-                    style={{ width: `${(count / max) * 100}%` }}
+                  <motion.div
+                    className={cn("h-full rounded-full", style.bar)}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(count / max) * 100}%` }}
+                    transition={{
+                      duration: 0.7,
+                      ease: "easeOut",
+                      delay: 0.15 + index * 0.05,
+                    }}
                   />
                 </div>
               </div>
@@ -399,7 +489,10 @@ export function GameRevealScreen({
                 {count}
               </span>
               {isCorrect ? (
-                <Check className="size-6 text-emerald-600" aria-label="Correct answer" />
+                <Check
+                  className="size-6 text-emerald-600"
+                  aria-label="Correct answer"
+                />
               ) : (
                 <span className="size-6" aria-hidden="true" />
               )}
@@ -427,19 +520,36 @@ function RoundResultBanner({
   const answered = me.selectedIndex != null
   const correct = answered && me.selectedIndex === correctIndex
   return (
-    <div
+    <motion.div
       role="status"
+      initial={{ scale: 0.6, opacity: 0, rotate: correct ? -3 : 0 }}
+      animate={
+        correct
+          ? { scale: 1, opacity: 1, rotate: 0 }
+          : { scale: 1, opacity: 1, x: [0, -10, 10, -6, 6, 0] }
+      }
+      transition={{
+        default: { type: "spring", stiffness: 380, damping: 18 },
+        // Springs take two keyframes; the "nope" shake is a plain tween.
+        x: { duration: 0.45, ease: "easeInOut", delay: 0.1 },
+      }}
       className={cn(
         "mx-auto flex w-full max-w-md flex-col items-center gap-1 rounded-2xl px-6 py-5 text-center text-white",
         correct ? "bg-emerald-700" : "bg-rose-700"
       )}
     >
       <p className="flex items-center gap-2 text-3xl font-bold">
-        {correct ? <Check className="size-8" aria-hidden="true" /> : <X className="size-8" aria-hidden="true" />}
+        {correct ? (
+          <Check className="size-8" aria-hidden="true" />
+        ) : (
+          <X className="size-8" aria-hidden="true" />
+        )}
         {correct ? "Correct" : answered ? "Incorrect" : "Time's up"}
       </p>
       {correct && me.points != null ? (
-        <p className="font-mono text-2xl font-semibold tabular-nums">+{me.points}</p>
+        <p className="font-mono text-2xl font-semibold tabular-nums">
+          +{me.points}
+        </p>
       ) : null}
       {correct && me.streak >= 2 ? (
         <p className="flex items-center gap-1 text-sm font-medium">
@@ -453,12 +563,13 @@ function RoundResultBanner({
           You&apos;ll get the next one.
         </p>
       ) : null}
-    </div>
+    </motion.div>
   )
 }
 
 function RankDelta({ delta }: { delta: number | null }) {
-  if (delta == null || delta === 0) return <span className="w-10" aria-hidden="true" />
+  if (delta == null || delta === 0)
+    return <span className="w-10" aria-hidden="true" />
   const up = delta > 0
   return (
     <span
@@ -468,60 +579,120 @@ function RankDelta({ delta }: { delta: number | null }) {
       )}
       aria-label={up ? `Up ${delta}` : `Down ${-delta}`}
     >
-      {up ? <ArrowUp className="size-3.5" aria-hidden="true" /> : <ArrowDown className="size-3.5" aria-hidden="true" />}
+      {up ? (
+        <ArrowUp className="size-3.5" aria-hidden="true" />
+      ) : (
+        <ArrowDown className="size-3.5" aria-hidden="true" />
+      )}
       {Math.abs(delta)}
     </span>
   )
 }
 
+/** How long the old standings hold before rows slide into the new order. */
+const LEADERBOARD_REORDER_DELAY_MS = 900
+
 export function GameLeaderboardScreen({
   rows,
+  previousRows,
   meUid,
   limit = 5,
 }: {
   rows: readonly GameLeaderboardRow[]
+  /** Standings before the last question; enables the reorder animation. */
+  previousRows?: readonly GameLeaderboardRow[]
   meUid?: string
   limit?: number
 }) {
-  const top = rows.slice(0, limit)
-  const me = meUid ? rows.find((row) => row.uid === meUid) : undefined
+  const reduceMotion = useReducedMotion()
+  const [reordered, setReordered] = useState(previousRows == null)
+  useEffect(() => {
+    if (reordered) return
+    const id = window.setTimeout(
+      () => setReordered(true),
+      LEADERBOARD_REORDER_DELAY_MS
+    )
+    return () => window.clearTimeout(id)
+  }, [reordered])
+  const showCurrent = reordered || reduceMotion === true || previousRows == null
+  const shown = showCurrent ? rows : previousRows
+
+  const top = shown.slice(0, limit)
+  const me = meUid ? shown.find((row) => row.uid === meUid) : undefined
   const meOutsideTop = me != null && !top.some((row) => row.uid === me.uid)
+  const finalMe = meUid ? rows.find((row) => row.uid === meUid) : undefined
   const behind = meUid ? pointsBehindNext(rows, meUid) : null
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-6 px-4 py-8 sm:px-8">
       <h2 className="font-display text-4xl">Leaderboard</h2>
       <ol className="w-full max-w-2xl space-y-2">
-        {top.map((row) => (
-          <LeaderboardRow key={row.uid} row={row} isMe={row.uid === meUid} />
-        ))}
-        {meOutsideTop ? (
-          <>
-            <li aria-hidden="true" className="text-center text-muted-foreground">
+        <AnimatePresence initial={false}>
+          {top.map((row) => (
+            <LeaderboardRow
+              key={row.uid}
+              row={row}
+              isMe={row.uid === meUid}
+              showDelta={showCurrent}
+            />
+          ))}
+          {meOutsideTop ? (
+            <motion.li
+              key="gap"
+              layout
+              aria-hidden="true"
+              className="text-center text-muted-foreground"
+            >
               ⋯
-            </li>
-            <LeaderboardRow row={me} isMe />
-          </>
-        ) : null}
+            </motion.li>
+          ) : null}
+          {meOutsideTop ? (
+            <LeaderboardRow
+              key={me.uid}
+              row={me}
+              isMe
+              showDelta={showCurrent}
+            />
+          ) : null}
+        </AnimatePresence>
       </ol>
-      {me ? (
-        <p className="text-center text-muted-foreground" role="status">
-          You&apos;re {ordinal(me.rank)}
+      {showCurrent && finalMe ? (
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center text-muted-foreground"
+          role="status"
+        >
+          You&apos;re {ordinal(finalMe.rank)}
           {behind ? (
             <>
-              {" "}— {behind.points} points behind {behind.name}
+              {" "}
+              — {behind.points} points behind {behind.name}
             </>
-          ) : me.rank === 1 ? (
+          ) : finalMe.rank === 1 ? (
             " — keep it up!"
           ) : null}
-        </p>
+        </motion.p>
       ) : null}
     </div>
   )
 }
 
-function LeaderboardRow({ row, isMe }: { row: GameLeaderboardRow; isMe: boolean }) {
+function LeaderboardRow({
+  row,
+  isMe,
+  showDelta,
+}: {
+  row: GameLeaderboardRow
+  isMe: boolean
+  showDelta: boolean
+}) {
   return (
-    <li
+    <motion.li
+      layout
+      initial={{ opacity: 0, x: -24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
       aria-current={isMe ? "true" : undefined}
       className={cn(
         "flex items-center gap-4 rounded-xl bg-muted px-5 py-3 text-lg",
@@ -531,27 +702,56 @@ function LeaderboardRow({ row, isMe }: { row: GameLeaderboardRow; isMe: boolean 
       <span className="w-8 font-mono font-bold tabular-nums">{row.rank}</span>
       <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
       {row.streak >= 2 ? (
-        <span className="flex items-center gap-0.5 text-sm text-orange-500" aria-label={`Streak ${row.streak}`}>
+        <span
+          className="flex items-center gap-0.5 text-sm text-orange-500"
+          aria-label={`Streak ${row.streak}`}
+        >
           <Flame className="size-4" aria-hidden="true" />
           {row.streak}
         </span>
       ) : null}
-      <span className="font-mono font-semibold tabular-nums">{row.playPoints}</span>
-      <RankDelta delta={row.rankDelta} />
-    </li>
+      <AnimatedNumber
+        value={row.playPoints}
+        className="font-mono font-semibold tabular-nums"
+      />
+      <RankDelta delta={showDelta ? row.rankDelta : null} />
+    </motion.li>
   )
 }
 
 const PODIUM_ORDER = [1, 0, 2] as const // 2nd, 1st, 3rd left→right
 const PODIUM_HEIGHT = ["h-48", "h-36", "h-28"] as const
 
+/** Podium reveal steps: 1 → 3rd, 2 → 2nd, 3 → 1st (+ confetti), 4 → summary. */
+export const PODIUM_FINAL_STEP = 4
+const PODIUM_STEP_DELAYS_MS = [700, 1300, 1600, 900] as const
+
 export function GamePodiumScreen({
   rows,
   meUid,
+  onStep,
 }: {
   rows: readonly GameLeaderboardRow[]
   meUid?: string
+  /** Fired as each place is revealed (host plays sound on these). */
+  onStep?: (step: number) => void
 }) {
+  const reduceMotion = useReducedMotion()
+  const [step, setStep] = useState(0)
+  const onStepRef = useRef(onStep)
+  useEffect(() => {
+    onStepRef.current = onStep
+  })
+  useEffect(() => {
+    if (step > 0) onStepRef.current?.(step)
+    if (step >= PODIUM_FINAL_STEP) return
+    const id = window.setTimeout(
+      () => setStep((s) => s + 1),
+      reduceMotion ? 0 : PODIUM_STEP_DELAYS_MS[step]
+    )
+    return () => window.clearTimeout(id)
+  }, [step, reduceMotion])
+  const isRevealed = (place: number) => step >= 3 - place
   const me = meUid ? rows.find((row) => row.uid === meUid) : undefined
   return (
     <div className="flex w-full flex-1 flex-col items-center gap-8 px-4 py-8">
@@ -565,33 +765,71 @@ export function GamePodiumScreen({
         <ol className="flex w-full max-w-3xl items-end justify-center gap-3">
           {PODIUM_ORDER.map((place) => {
             const row = rows[place]
-            if (!row) return <li key={place} className="flex-1" aria-hidden="true" />
+            if (!row)
+              return <li key={place} className="flex-1" aria-hidden="true" />
+            const revealed = isRevealed(place)
             return (
-              <li key={row.uid} className="flex flex-1 flex-col items-center gap-2 text-center">
-                <span className="max-w-full truncate text-lg font-semibold">{row.name}</span>
-                <span className="font-mono text-sm tabular-nums text-muted-foreground">
-                  {row.playPoints} pts
-                </span>
-                <div
+              <li
+                key={row.uid}
+                className="flex flex-1 flex-col items-center justify-end gap-2 text-center"
+                aria-hidden={revealed ? undefined : true}
+              >
+                <motion.div
+                  className="flex max-w-full flex-col items-center"
+                  initial={false}
+                  animate={
+                    revealed
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0, y: 12, scale: 0.8 }
+                  }
+                  transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 18,
+                    delay: revealed ? 0.35 : 0,
+                  }}
+                >
+                  <span className="max-w-full truncate text-lg font-semibold">
+                    {row.name}
+                  </span>
+                  <span className="font-mono text-sm text-muted-foreground tabular-nums">
+                    {row.playPoints} pts
+                  </span>
+                </motion.div>
+                <motion.div
                   className={cn(
-                    "flex w-full items-start justify-center rounded-t-xl pt-3 font-display text-4xl text-white",
+                    "flex w-full origin-bottom items-start justify-center rounded-t-xl pt-3 font-display text-4xl text-white",
                     PODIUM_HEIGHT[place],
-                    place === 0 ? "bg-amber-500" : place === 1 ? "bg-slate-400" : "bg-orange-700"
+                    place === 0
+                      ? "bg-amber-500"
+                      : place === 1
+                        ? "bg-slate-400"
+                        : "bg-orange-700"
                   )}
+                  initial={false}
+                  animate={{ scaleY: revealed ? 1 : 0.08 }}
+                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
                   aria-label={`${ordinal(row.rank)} place`}
                 >
-                  {row.rank}
-                </div>
+                  {revealed ? row.rank : null}
+                </motion.div>
               </li>
             )
           })}
         </ol>
       )}
-      {me ? (
-        <p className="text-lg" role="status">
-          You finished <span className="font-semibold">{ordinal(me.rank)}</span> with{" "}
-          <span className="font-mono tabular-nums">{me.playPoints}</span> points.
-        </p>
+      {step >= 3 && rows.length > 0 ? <Confetti /> : null}
+      {me && step >= PODIUM_FINAL_STEP ? (
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-lg"
+          role="status"
+        >
+          You finished <span className="font-semibold">{ordinal(me.rank)}</span>{" "}
+          with <span className="font-mono tabular-nums">{me.playPoints}</span>{" "}
+          points.
+        </motion.p>
       ) : null}
     </div>
   )

@@ -2,10 +2,19 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { MotionConfig } from "framer-motion"
 
 import { buttonVariants, toast } from "@/design-system"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
-import { buildGameLeaderboard } from "@/features/game/game-leaderboard"
+import {
+  buildGameLeaderboard,
+  previousGameLeaderboard,
+} from "@/features/game/game-leaderboard"
+import {
+  useCueOnChange,
+  useGameSound,
+  useTimerCues,
+} from "@/features/game/game-sound"
 import {
   findGameQuestion,
   gameQuestionsFromSlides,
@@ -21,6 +30,7 @@ import {
   myQuestionAnswer,
 } from "@/features/live/live-session-state"
 
+import { AnimatedNumber } from "./animated-number"
 import {
   GameCountdownScreen,
   GameLeaderboardScreen,
@@ -28,7 +38,9 @@ import {
   GamePodiumScreen,
   GameQuestionScreen,
   GameRevealScreen,
+  PhaseTransition,
 } from "./game-screens"
+import { SoundToggle } from "./sound-toggle"
 
 export type GamePlayerProps = {
   sessionId: string
@@ -80,9 +92,19 @@ export function GamePlayer({
   const pendingIndex = pending?.key === questionKey ? pending.index : null
   const selectedIndex = lockedAnswer ?? pendingIndex
 
+  const sound = useGameSound("player")
+  useTimerCues(sound.play, phase, countdownLeft, questionLeft)
+  useCueOnChange(phase, sound.play, (next) => {
+    if (next !== "reveal" || !current) return null
+    return lockedAnswer === current.question.correctOptionIndex
+      ? "correct"
+      : "wrong"
+  })
+
   const handleAnswer = async (optionIndex: number) => {
     if (!current || selectedIndex != null) return
     const key = current.question.questionKey
+    sound.play("lock")
     setPending({ key, index: optionIndex })
     const result = await submitQuestionAnswer(getConvexDb(), sessionId, uid, {
       questionKey: key,
@@ -105,7 +127,9 @@ export function GamePlayer({
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-          <h2 className="font-display text-3xl">You were removed from this game</h2>
+          <h2 className="font-display text-3xl">
+            You were removed from this game
+          </h2>
           <Link href="/join" className={buttonVariants({ variant: "outline" })}>
             Join another game
           </Link>
@@ -123,7 +147,11 @@ export function GamePlayer({
       ) : phase === "leaderboard" ? (
         <GameLeaderboardScreen rows={leaderboard} meUid={uid} />
       ) : (
-        <GameLobbyScreen joinCode={session?.joinCode ?? null} players={bundle.players} meUid={uid} />
+        <GameLobbyScreen
+          joinCode={session?.joinCode ?? null}
+          players={bundle.players}
+          meUid={uid}
+        />
       )
   } else if (phase === "countdown") {
     screen = (
@@ -164,7 +192,13 @@ export function GamePlayer({
       />
     )
   } else if (phase === "leaderboard") {
-    screen = <GameLeaderboardScreen rows={leaderboard} meUid={uid} />
+    screen = (
+      <GameLeaderboardScreen
+        rows={leaderboard}
+        previousRows={previousGameLeaderboard(bundle.players)}
+        meUid={uid}
+      />
+    )
   } else {
     screen = <GamePodiumScreen rows={leaderboard} meUid={uid} />
   }
@@ -172,17 +206,26 @@ export function GamePlayer({
   return (
     <Shell
       footer={
-        me ? (
-          <>
-            <span className="truncate font-medium">{me.name}</span>
-            <span className="font-mono tabular-nums">{me.playPoints} pts</span>
-          </>
-        ) : (
-          <span className="truncate font-medium">{displayName}</span>
-        )
+        <>
+          <span className="min-w-0 flex-1 truncate font-medium">
+            {me?.name ?? displayName}
+          </span>
+          {me ? (
+            <span className="font-mono tabular-nums">
+              <AnimatedNumber value={me.playPoints} /> pts
+            </span>
+          ) : null}
+          <SoundToggle
+            enabled={sound.enabled}
+            onToggle={sound.toggle}
+            className="-mr-2"
+          />
+        </>
       }
     >
-      {screen}
+      <PhaseTransition phaseKey={`${phase}:${questionKey}`}>
+        {screen}
+      </PhaseTransition>
     </Shell>
   )
 }
@@ -195,13 +238,15 @@ function Shell({
   footer?: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
-      <main className="flex flex-1 flex-col">{children}</main>
-      {footer ? (
-        <footer className="flex items-center justify-between gap-4 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm">
-          {footer}
-        </footer>
-      ) : null}
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-svh flex-col overflow-x-hidden bg-background">
+        <main className="flex flex-1 flex-col">{children}</main>
+        {footer ? (
+          <footer className="flex items-center gap-4 border-t px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-sm">
+            {footer}
+          </footer>
+        ) : null}
+      </div>
+    </MotionConfig>
   )
 }
