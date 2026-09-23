@@ -5,7 +5,9 @@ import type { Id } from "@/convex/_generated/dataModel"
 import { nowIso } from "@/features/live/deck-mutations"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 import type {
+  GamePhase,
   LiveSessionDoc,
+  LiveSessionMode,
   PlayerDoc,
   PollVoteDoc,
   QuestionResultDoc,
@@ -65,6 +67,15 @@ export function mapLiveSessionDoc(
       typeof data.joinCode === "string" && data.joinCode.length > 0
         ? data.joinCode
         : null,
+    mode: data.mode === "game" ? "game" : "slides",
+    gamePhase:
+      data.mode === "game" && isGamePhase(data.gamePhase) ? data.gamePhase : null,
+    gameQuestionKey:
+      typeof data.gameQuestionKey === "string" ? data.gameQuestionKey : null,
+    phaseEndsAtMs:
+      typeof data.phaseEndsAtMs === "number" && Number.isFinite(data.phaseEndsAtMs)
+        ? data.phaseEndsAtMs
+        : null,
     createdAt: typeof data.createdAt === "string" ? data.createdAt : nowIso(),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : nowIso(),
   }
@@ -79,7 +90,24 @@ export function mapPlayerDoc(
     uid: typeof data.uid === "string" ? data.uid : id,
     name: typeof data.name === "string" ? data.name : "Player",
     playPoints: typeof data.playPoints === "number" ? data.playPoints : 0,
+    streak: typeof data.streak === "number" ? data.streak : 0,
+    lastQuestionPoints:
+      typeof data.lastQuestionPoints === "number" ? data.lastQuestionPoints : null,
+    prevRank: typeof data.prevRank === "number" ? data.prevRank : null,
   }
+}
+
+const GAME_PHASES: readonly GamePhase[] = [
+  "lobby",
+  "countdown",
+  "question",
+  "reveal",
+  "leaderboard",
+  "podium",
+]
+
+function isGamePhase(value: unknown): value is GamePhase {
+  return GAME_PHASES.includes(value as GamePhase)
 }
 
 export function mapPollVoteDoc(
@@ -109,6 +137,7 @@ export function mapQuestionStateDoc(
     openedAtMs: numOrNull(data.openedAtMs),
     deadlineMs: numOrNull(data.deadlineMs),
     durationSec: numOrNull(data.durationSec),
+    revealedAtMs: numOrNull(data.revealedAtMs),
     correctOptionIndex:
       typeof optIdx === "number" && Number.isInteger(optIdx) ? optIdx : null,
     awardsSettled:
@@ -167,7 +196,8 @@ export async function goLive(
   deckTitle: string,
   markdown: string,
   slideCount: number,
-  activeSlideIndex: number
+  activeSlideIndex: number,
+  mode: LiveSessionMode = "slides"
 ): Promise<
   { ok: true; sessionId: string; code: string } | { ok: false; error: string }
 > {
@@ -179,6 +209,7 @@ export async function goLive(
       markdown,
       slideCount,
       activeSlideIndex,
+      mode,
     })
     return { ok: true, sessionId: result.sessionId, code: result.code }
   } catch (e) {

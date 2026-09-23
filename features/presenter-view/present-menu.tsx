@@ -31,6 +31,11 @@ export function PresentMenu({
     router.push(presentHref)
   }
 
+  const handleHostGame = () => {
+    setOpen(false)
+    router.push(`/presenter/decks/${deckId}/game`)
+  }
+
   const handlePresenterView = () => {
     const channel = `pd-${deckId}-${Date.now().toString(36)}`
     const encodedChannel = encodeURIComponent(channel)
@@ -111,6 +116,16 @@ export function PresentMenu({
               <span className="text-sm font-medium">Presenter view</span>
               <span className="text-xs text-muted-foreground">
                 Full controls with presenter notes
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleHostGame}
+              className={menuItemClassName}
+            >
+              <span className="text-sm font-medium">Host as game</span>
+              <span className="text-xs text-muted-foreground">
+                Kahoot-style quiz from this deck&apos;s questions
               </span>
             </button>
           </PopoverPrimitive.Popup>

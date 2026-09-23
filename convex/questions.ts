@@ -4,8 +4,13 @@ import { internal } from "./_generated/api"
 import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
 import { internalMutation, mutation, query } from "./_generated/server"
+import { rankPlayers } from "./lib/gameRanking"
 import { fail, requirePresenterSession, requireUser } from "./lib/identity"
-import { scoreKahootAnswer } from "./lib/kahootScore"
+import {
+  kahootStreakBonus,
+  questionSpeedWindowMs,
+  scoreKahootAnswer,
+} from "./lib/kahootScore"
 import {
   computeExtendedDeadline,
   MAX_QUESTION_DURATION_SEC,
@@ -17,6 +22,12 @@ import {
 const MAX_SUBMISSIONS = 1000
 const MAX_STATES = 100
 const MAX_PLAYERS = 500
+
+/**
+ * Answers may land this long after deadlineMs: covers the network hop for a
+ * click made as the timer hits zero. Speed scoring still clamps to the window.
+ */
+export const SUBMIT_GRACE_MS = 500
 
 type QuestionState = Doc<"questionStates">
 
@@ -91,7 +102,7 @@ export const listResults = query({
   },
 })
 
-async function getState(
+export async function getState(
   ctx: MutationCtx,
   sessionId: Id<"liveSessions">,
   questionKey: string
@@ -144,16 +155,17 @@ async function settleAwards(
   sessionId: Id<"liveSessions">,
   questionKey: string,
   state: QuestionState,
-  correctOptionIndex: number | null
+  correctOptionIndex: number | null,
+  revealAtMs: number
 ): Promise<number> {
   if (correctOptionIndex == null) return 0
   const submissions = await readSubmissions(ctx, sessionId, questionKey)
-  const durationMs =
-    state.deadlineMs != null && state.openedAtMs != null
-      ? Math.max(0, state.deadlineMs - state.openedAtMs)
-      : state.durationSec != null && state.durationSec > 0
-        ? state.durationSec * 1000
-        : null
+  const durationMs = questionSpeedWindowMs({
+    openedAtMs: state.openedAtMs,
+    deadlineMs: state.deadlineMs,
+    durationSec: state.durationSec,
+    revealedAtMs: revealAtMs,
+  })
   const firstByUid = new Map<string, Doc<"questionSubmissions">>()
   for (const submission of submissions) {
     if (submission.optionIndex !== correctOptionIndex) continue
@@ -184,6 +196,62 @@ async function settleAwards(
       playPoints: player.playPoints + points,
     })
     awardedCount++
+  }
+  return awardedCount
+}
+
+/**
+ * Game-mode settle: speed points + streak bonus for correct answers, streak
+ * reset for everyone else, and a pre-round rank snapshot for ▲/▼ deltas.
+ * Touches every player row (one write each), never a shared document.
+ */
+async function settleGameRound(
+  ctx: MutationCtx,
+  sessionId: Id<"liveSessions">,
+  questionKey: string,
+  state: QuestionState,
+  correctOptionIndex: number | null,
+  revealAtMs: number
+): Promise<number> {
+  const submissions = await readSubmissions(ctx, sessionId, questionKey)
+  const durationMs = questionSpeedWindowMs({
+    openedAtMs: state.openedAtMs,
+    deadlineMs: state.deadlineMs,
+    durationSec: state.durationSec,
+    revealedAtMs: revealAtMs,
+  })
+  const firstByUid = new Map<string, Doc<"questionSubmissions">>()
+  for (const submission of submissions) {
+    if (!firstByUid.has(submission.uid)) firstByUid.set(submission.uid, submission)
+  }
+  const players = await ctx.db
+    .query("players")
+    .withIndex("by_sessionId", (q) => q.eq("sessionId", sessionId))
+    .take(MAX_PLAYERS)
+  const ranksBefore = rankPlayers(players)
+  let awardedCount = 0
+  for (const player of players) {
+    const submission = firstByUid.get(player.uid)
+    const correct =
+      correctOptionIndex != null && submission?.optionIndex === correctOptionIndex
+    const streak = correct ? (player.streak ?? 0) + 1 : 0
+    let points = 0
+    if (correct) {
+      const elapsedMs =
+        submission.submittedAtMs != null && state.openedAtMs != null
+          ? submission.submittedAtMs - state.openedAtMs
+          : null
+      points =
+        scoreKahootAnswer({ correct: true, elapsedMs, durationMs }) +
+        kahootStreakBonus(streak)
+      awardedCount++
+    }
+    await ctx.db.patch("players", player._id, {
+      playPoints: player.playPoints + points,
+      streak,
+      lastQuestionPoints: points,
+      prevRank: ranksBefore.get(player.uid),
+    })
   }
   return awardedCount
 }
@@ -235,7 +303,7 @@ async function publishResult(
  * Reveal + settle awards + publish aggregates in one transaction.
  * Idempotence is the caller's job: only call once per unsettled state.
  */
-async function revealAndSettle(
+export async function revealAndSettle(
   ctx: MutationCtx,
   session: Doc<"liveSessions">,
   state: QuestionState,
@@ -243,23 +311,32 @@ async function revealAndSettle(
 ): Promise<number> {
   const correct =
     correctOptionIndexOverride ?? state.correctOptionIndex ?? null
+  const revealAtMs = Date.now()
   await cancelExpiry(ctx, state)
   await ctx.db.patch("questionStates", state._id, {
     status: "revealed",
     awardsSettled: true,
+    revealedAtMs: revealAtMs,
     expiryJobId: undefined,
   })
-  if (session.openQuestionKey === state.questionKey) {
+  const isGameRound =
+    session.mode === "game" && session.gameQuestionKey === state.questionKey
+  if (session.openQuestionKey === state.questionKey || isGameRound) {
     await ctx.db.patch("liveSessions", session._id, {
       openQuestionKey: undefined,
+      ...(isGameRound
+        ? { gamePhase: "reveal" as const, phaseEndsAtMs: undefined }
+        : {}),
     })
   }
-  const awardedCount = await settleAwards(
+  const settle = isGameRound ? settleGameRound : settleAwards
+  const awardedCount = await settle(
     ctx,
     session._id,
     state.questionKey,
     state,
-    correct
+    correct,
+    revealAtMs
   )
   await publishResult(ctx, session._id, state.questionKey, correct)
   return awardedCount
@@ -275,83 +352,90 @@ export const start = mutation({
   handler: async (ctx, args) => {
     const session = await requirePresenterSession(ctx, args.sessionId)
     if (!args.questionKey) fail("Missing question.")
+    failIfGameMode(session)
     let durationSec: number | null = null
     if (args.durationSec != null) {
       const check = validateQuestionDuration(args.durationSec)
       if (!check.ok) fail(check.error)
       durationSec = check.durationSec
     }
-    const correctOptionIndex = args.correctOptionIndex
-    if (
-      correctOptionIndex != null &&
-      (!Number.isInteger(correctOptionIndex) ||
-        correctOptionIndex < 0 ||
-        correctOptionIndex > 20)
-    ) {
+    const correctOptionIndex = args.correctOptionIndex ?? null
+    if (correctOptionIndex != null && !isValidCorrectOptionIndex(correctOptionIndex)) {
       fail("Invalid correct option.")
     }
-    const openStates = await ctx.db
-      .query("questionStates")
-      .withIndex("by_sessionId_and_status", (q) =>
-        q.eq("sessionId", args.sessionId).eq("status", "open")
-      )
-      .take(MAX_STATES)
-    if (openStates.some((state) => state.questionKey !== args.questionKey)) {
-      fail(
-        "Another question is already open. Stop it before starting a new one."
-      )
-    }
-    const state = await getState(ctx, args.sessionId, args.questionKey)
-    if (state?.status === "revealed") {
-      fail("This question has already been revealed.")
-    }
-    if (state?.status === "open" && session.openQuestionKey === args.questionKey) {
-      return null
-    }
-    const openedAtMs = Date.now()
-    const deadlineMs = durationSec == null ? null : openedAtMs + durationSec * 1000
-    if (state) {
-      const expiryJobId = await scheduleExpiry(
-        ctx,
-        args.sessionId,
-        args.questionKey,
-        deadlineMs
-      )
-      await cancelExpiry(ctx, state)
-      await ctx.db.patch("questionStates", state._id, {
-        status: "open",
-        openedAtMs,
-        deadlineMs: deadlineMs ?? undefined,
-        durationSec: durationSec ?? undefined,
-        correctOptionIndex: correctOptionIndex ?? undefined,
-        awardsSettled: false,
-        expiryJobId,
-      })
-    } else {
-      const expiryJobId = await scheduleExpiry(
-        ctx,
-        args.sessionId,
-        args.questionKey,
-        deadlineMs
-      )
-      await ctx.db.insert("questionStates", {
-        sessionId: args.sessionId,
-        questionKey: args.questionKey,
-        status: "open",
-        openedAtMs,
-        deadlineMs: deadlineMs ?? undefined,
-        durationSec: durationSec ?? undefined,
-        correctOptionIndex: correctOptionIndex ?? undefined,
-        awardsSettled: false,
-        expiryJobId,
-      })
-    }
-    await ctx.db.patch("liveSessions", session._id, {
-      openQuestionKey: args.questionKey,
+    await openQuestion(ctx, session, {
+      questionKey: args.questionKey,
+      durationSec,
+      correctOptionIndex,
     })
     return null
   },
 })
+
+/** Game sessions open questions only through the phase machine (convex/game.ts). */
+function failIfGameMode(session: Doc<"liveSessions">): void {
+  if (session.mode === "game") {
+    fail("This session is in game mode. Use the game controls instead.")
+  }
+}
+
+export function isValidCorrectOptionIndex(index: number): boolean {
+  return Number.isInteger(index) && index >= 0 && index <= 20
+}
+
+/**
+ * Open (or re-open an idle) question: one open question per session,
+ * revealed questions stay closed. Shared by `start` and the game countdown.
+ * Returns the deadline (null = untimed).
+ */
+export async function openQuestion(
+  ctx: MutationCtx,
+  session: Doc<"liveSessions">,
+  args: {
+    questionKey: string
+    durationSec: number | null
+    correctOptionIndex: number | null
+  }
+): Promise<{ deadlineMs: number | null }> {
+  const sessionId = session._id
+  const { questionKey, durationSec, correctOptionIndex } = args
+  const openStates = await ctx.db
+    .query("questionStates")
+    .withIndex("by_sessionId_and_status", (q) =>
+      q.eq("sessionId", sessionId).eq("status", "open")
+    )
+    .take(MAX_STATES)
+  if (openStates.some((state) => state.questionKey !== questionKey)) {
+    fail("Another question is already open. Stop it before starting a new one.")
+  }
+  const state = await getState(ctx, sessionId, questionKey)
+  if (state?.status === "revealed") {
+    fail("This question has already been revealed.")
+  }
+  if (state?.status === "open" && session.openQuestionKey === questionKey) {
+    return { deadlineMs: state.deadlineMs ?? null }
+  }
+  const openedAtMs = Date.now()
+  const deadlineMs = durationSec == null ? null : openedAtMs + durationSec * 1000
+  const expiryJobId = await scheduleExpiry(ctx, sessionId, questionKey, deadlineMs)
+  const fields = {
+    status: "open" as const,
+    openedAtMs,
+    deadlineMs: deadlineMs ?? undefined,
+    durationSec: durationSec ?? undefined,
+    correctOptionIndex: correctOptionIndex ?? undefined,
+    awardsSettled: false,
+    expiryJobId,
+  }
+  if (state) {
+    await cancelExpiry(ctx, state)
+    await ctx.db.patch("questionStates", state._id, fields)
+  } else {
+    await ctx.db.insert("questionStates", { sessionId, questionKey, ...fields })
+  }
+  await ctx.db.patch("liveSessions", sessionId, { openQuestionKey: questionKey })
+  return { deadlineMs }
+}
 
 export const stop = mutation({
   args: {
@@ -574,6 +658,7 @@ export const restart = mutation({
   handler: async (ctx, args) => {
     const session = await requirePresenterSession(ctx, args.sessionId)
     if (!args.questionKey) fail("Missing question.")
+    failIfGameMode(session)
     const state = await getState(ctx, args.sessionId, args.questionKey)
     if (!state) fail("This question has not been started yet.")
     if (state.status !== "open" && state.status !== "revealed") {
@@ -647,6 +732,7 @@ export const restart = mutation({
       durationSec: durationSec ?? undefined,
       correctOptionIndex: correctOptionIndex ?? undefined,
       awardsSettled: false,
+      revealedAtMs: undefined,
       expiryJobId,
     })
     await ctx.db.patch("liveSessions", session._id, {
@@ -675,6 +761,13 @@ export const submit = mutation({
     const state = await getState(ctx, args.sessionId, args.questionKey)
     if (!state || state.status !== "open") {
       fail("This question is not accepting answers right now.")
+    }
+    // The expiry job can lag the deadline; don't let answers slip into that gap.
+    if (
+      state.deadlineMs != null &&
+      Date.now() > state.deadlineMs + SUBMIT_GRACE_MS
+    ) {
+      fail("Time's up — this question is no longer accepting answers.")
     }
     const existing = await ctx.db
       .query("questionSubmissions")

@@ -3,6 +3,7 @@ import type {
   ContentBlock,
   LessonBlock,
   McqBlock,
+  RevealBlock,
 } from "@/features/takeaway/parse-lesson-blocks"
 
 export type RenderedContentBlock = {
@@ -20,7 +21,18 @@ export type RenderedMcqBlock = {
   correctIndex: number
 }
 
-export type RenderedLessonBlock = RenderedContentBlock | RenderedMcqBlock
+export type RenderedRevealBlock = {
+  type: "reveal"
+  titleHtml: string
+  promptHtml: string
+  stepHtml: string[]
+  answerHtml: string
+}
+
+export type RenderedLessonBlock =
+  | RenderedContentBlock
+  | RenderedMcqBlock
+  | RenderedRevealBlock
 
 /** Render one markdown fragment, skipping blank strings (avoids cache churn). */
 function htmlFor(markdown: string): string {
@@ -33,6 +45,7 @@ function htmlFor(markdown: string): string {
  */
 export function renderLessonBlock(block: ContentBlock): RenderedContentBlock
 export function renderLessonBlock(block: McqBlock): RenderedMcqBlock
+export function renderLessonBlock(block: RevealBlock): RenderedRevealBlock
 export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock
 export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
   if (block.type === "content") {
@@ -40,6 +53,15 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
       type: "content",
       titleHtml: htmlFor(block.title ?? ""),
       bodyHtml: htmlFor(block.markdown),
+    }
+  }
+  if (block.type === "reveal") {
+    return {
+      type: "reveal",
+      titleHtml: htmlFor(block.title ?? ""),
+      promptHtml: htmlFor(block.prompt),
+      stepHtml: block.steps.map(htmlFor),
+      answerHtml: htmlFor(block.answer ?? ""),
     }
   }
   return {

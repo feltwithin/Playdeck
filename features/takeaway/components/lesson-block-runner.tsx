@@ -10,6 +10,7 @@ import { Button, cn } from "@/design-system"
 
 type ContentLessonBlock = Extract<LessonBlock, { type: "content" }>
 type McqLessonBlock = Extract<LessonBlock, { type: "mcq" }>
+type RevealLessonBlock = Extract<LessonBlock, { type: "reveal" }>
 
 type McqUiState = {
   selected: number | null
@@ -209,6 +210,123 @@ const McqCard = memo(function McqCard({
   )
 })
 
+const RevealCard = memo(function RevealCard({
+  block,
+  index,
+  shown,
+  onNext,
+  onShowAll,
+  onHide,
+}: {
+  block: RevealLessonBlock
+  index: number
+  /** How many steps are visible (the answer counts as the last step). */
+  shown: number
+  onNext: (blockIndex: number) => void
+  onShowAll: (blockIndex: number, total: number) => void
+  onHide: (blockIndex: number) => void
+}) {
+  const rendered = useMemo(() => renderLessonBlock(block), [block])
+  const hasAnswer = rendered.answerHtml !== ""
+  const total = rendered.stepHtml.length + (hasAnswer ? 1 : 0)
+  const visibleSteps = rendered.stepHtml.slice(0, shown)
+  const answerVisible = hasAnswer && shown >= total
+  const done = shown >= total
+
+  return (
+    <article className="rounded-xl border border-border/80 bg-card/40 px-4 py-4">
+      <header className="mb-3 flex items-start justify-between gap-2">
+        <h2 className="font-display text-base font-semibold tracking-tight text-foreground">
+          {rendered.titleHtml ? (
+            <SafeHtml html={rendered.titleHtml} inline />
+          ) : (
+            "Question"
+          )}
+        </h2>
+        <button
+          type="button"
+          className="shrink-0 rounded-md p-1 text-muted-foreground"
+          aria-label="Help"
+          disabled
+        >
+          <CircleHelp className="size-4" aria-hidden />
+        </button>
+      </header>
+
+      <div className="mb-4">
+        <SafeHtml html={rendered.promptHtml} />
+      </div>
+
+      {shown > 0 ? (
+        <ol className="mb-4 space-y-3 border-t border-border/60 pt-4">
+          {visibleSteps.map((stepHtml, i) => (
+            <li
+              key={i}
+              className="flex gap-3 animate-in fade-in slide-in-from-top-1 duration-200"
+            >
+              <span
+                className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[0.7rem] font-medium text-muted-foreground tabular-nums"
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <SafeHtml
+                html={stepHtml}
+                className="min-w-0 flex-1 overflow-x-auto"
+              />
+            </li>
+          ))}
+          {answerVisible ? (
+            <li className="rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-3 py-2.5 animate-in fade-in slide-in-from-top-1 duration-200 dark:border-emerald-400/30 dark:bg-emerald-400/5">
+              <span className="mb-1 block text-xs font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                Answer
+              </span>
+              <SafeHtml html={rendered.answerHtml} className="overflow-x-auto" />
+            </li>
+          ) : null}
+        </ol>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {shown === 0 ? (
+          <Button type="button" size="sm" onClick={() => onNext(index)}>
+            Reveal answer
+          </Button>
+        ) : null}
+        {shown > 0 && !done ? (
+          <Button type="button" size="sm" onClick={() => onNext(index)}>
+            {shown === total - 1 && hasAnswer ? "Show answer" : "Next step"}
+          </Button>
+        ) : null}
+        {!done ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => onShowAll(index, total)}
+          >
+            Show all
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onHide(index)}
+          >
+            Hide
+          </Button>
+        )}
+        {shown > 0 ? (
+          <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+            {Math.min(shown, total)} of {total}
+          </span>
+        ) : null}
+      </div>
+    </article>
+  )
+})
+
 export function LessonBlockRunner({
   blocks,
   lessonId,
@@ -216,6 +334,7 @@ export function LessonBlockRunner({
   scrollRoot = null,
 }: Props) {
   const [mcqMap, setMcqMap] = useState<Record<number, McqUiState>>({})
+  const [revealMap, setRevealMap] = useState<Record<number, number>>({})
   const total = blocks.length
 
   const handleSelect = useCallback((blockIndex: number, option: number) => {
@@ -251,6 +370,28 @@ export function LessonBlockRunner({
     })
   }, [])
 
+  const handleRevealNext = useCallback((blockIndex: number) => {
+    setRevealMap((prev) => ({
+      ...prev,
+      [blockIndex]: (prev[blockIndex] ?? 0) + 1,
+    }))
+  }, [])
+
+  const handleRevealAll = useCallback((blockIndex: number, count: number) => {
+    setRevealMap((prev) =>
+      prev[blockIndex] === count ? prev : { ...prev, [blockIndex]: count }
+    )
+  }, [])
+
+  const handleRevealHide = useCallback((blockIndex: number) => {
+    setRevealMap((prev) => {
+      if (!prev[blockIndex]) return prev
+      const next = { ...prev }
+      delete next[blockIndex]
+      return next
+    })
+  }, [])
+
   if (total === 0) return null
 
   return (
@@ -265,6 +406,24 @@ export function LessonBlockRunner({
                 estimatedHeight={280}
               >
                 <ContentCard block={block} />
+              </LazyLessonCard>
+            )
+          }
+          if (block.type === "reveal") {
+            return (
+              <LazyLessonCard
+                key={`r-${index}`}
+                root={scrollRoot}
+                estimatedHeight={240}
+              >
+                <RevealCard
+                  block={block}
+                  index={index}
+                  shown={revealMap[index] ?? 0}
+                  onNext={handleRevealNext}
+                  onShowAll={handleRevealAll}
+                  onHide={handleRevealHide}
+                />
               </LazyLessonCard>
             )
           }

@@ -48,6 +48,34 @@ describe("QuestionSlideCard", () => {
     expect(screen.queryByText("Live")).not.toBeInTheDocument()
   })
 
+  it("mirrors the upcoming prompt without options on the audience idle screen", () => {
+    render(
+      <QuestionSlideCard
+        block={baseQuestion}
+        variant="audience"
+        state="idle"
+        layout="overlay"
+        counts={[0, 0, 0, 0]}
+        answeredCount={0}
+        myAnswer={null}
+        audienceAccountId="audience_1"
+      />,
+    )
+
+    expect(screen.getByText("Question")).toBeInTheDocument()
+    expect(screen.getByText("Warm-up")).toBeInTheDocument()
+    expect(
+      screen.getByText("What is the capital of Vietnam?"),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/answer options appear when the question starts/i),
+    ).toBeInTheDocument()
+    // Options stay hidden until the presenter launches the question.
+    expect(screen.queryByText("Hanoi")).not.toBeInTheDocument()
+    expect(screen.queryByText("Da Nang")).not.toBeInTheDocument()
+    expect(screen.queryByText(/Eyes on the screen/i)).not.toBeInTheDocument()
+  })
+
   it("shows compact results with correct highlight for audience reveal", () => {
     const { container } = render(
       <QuestionSlideCard

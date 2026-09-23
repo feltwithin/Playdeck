@@ -29,6 +29,7 @@ import {
   useLiveSession,
   useLiveSessionCollections,
 } from "@/features/live/use-live-session"
+import { GamePlayer } from "@/features/game/components/game-player"
 import { LiveRevealFollower } from "@/features/slides/live-reveal-follower"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
@@ -190,15 +191,25 @@ function JoinLiveSessionView({
       title="Live view crashed"
       onReset={onReturnToCodeEntry}
     >
-      <LiveRevealFollower
-        sessionId={sessionId}
-        uid={uid}
-        displayName={displayName}
-        deckTitle={session.deckTitle}
-        slides={slides}
-        activeSlideIndex={session.activeSlideIndex}
-        bundle={bundle}
-      />
+      {session.mode === "game" ? (
+        <GamePlayer
+          sessionId={sessionId}
+          uid={uid}
+          displayName={displayName}
+          slides={slides}
+          bundle={bundle}
+        />
+      ) : (
+        <LiveRevealFollower
+          sessionId={sessionId}
+          uid={uid}
+          displayName={displayName}
+          deckTitle={session.deckTitle}
+          slides={slides}
+          activeSlideIndex={session.activeSlideIndex}
+          bundle={bundle}
+        />
+      )}
     </SlideErrorBoundary>
   )
 }

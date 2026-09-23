@@ -65,4 +65,22 @@ describe("renderLessonBlock", () => {
     })
     expect(renderMock).toHaveBeenCalledTimes(8)
   })
+
+  it("pre-renders every reveal step and the answer once", () => {
+    const rendered = renderLessonBlock({
+      type: "reveal" as const,
+      prompt: "Q",
+      steps: ["S1", "S2"],
+      answer: "A",
+    })
+
+    expect(rendered).toEqual({
+      type: "reveal",
+      titleHtml: "",
+      promptHtml: "<p>Q</p>",
+      stepHtml: ["<p>S1</p>", "<p>S2</p>"],
+      answerHtml: "<p>A</p>",
+    })
+    expect(renderMock).toHaveBeenCalledTimes(4)
+  })
 })

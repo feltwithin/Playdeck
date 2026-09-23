@@ -17,7 +17,10 @@ import { Star, Trophy } from "lucide-react"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import { SCORING_COPY } from "@/features/slides/scoring-copy"
-import { scoreKahootAnswer } from "@/features/live/kahoot-score"
+import {
+  questionSpeedWindowMs,
+  scoreKahootAnswer,
+} from "@/features/live/kahoot-score"
 import {
   findQuestionState,
   isPollClosed,
@@ -237,12 +240,12 @@ export function LiveRevealFollower({
           s.uid === userId && s.questionKey === activeQuestionKeyForTally,
       )
       const openedAtMs = state?.openedAtMs ?? null
-      const durationMs =
-        state?.deadlineMs != null && openedAtMs != null
-          ? Math.max(0, state.deadlineMs - openedAtMs)
-          : state?.durationSec != null && state.durationSec > 0
-            ? state.durationSec * 1000
-            : null
+      const durationMs = questionSpeedWindowMs({
+        openedAtMs,
+        deadlineMs: state?.deadlineMs,
+        durationSec: state?.durationSec,
+        revealedAtMs: state?.revealedAtMs,
+      })
       const elapsedMs =
         sub?.submittedAtMs != null && openedAtMs != null
           ? sub.submittedAtMs - openedAtMs
