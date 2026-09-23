@@ -106,7 +106,7 @@ describe("question lifecycle", () => {
   })
 
   test("stop reveals, awards the first correct answer, and is idempotent", async () => {
-    const { asPresenter, asA, asB, sessionId, startQuestion } = await setup()
+    const { t, asPresenter, asA, asB, sessionId, startQuestion } = await setup()
     await startQuestion()
     await asA.mutation(api.questions.submit, {
       sessionId,
@@ -119,6 +119,29 @@ describe("question lifecycle", () => {
       questionKey: QUESTION_KEY,
       optionIndex: 0,
       optionCount: 4,
+    })
+    // Pin the open window so the untimed speed score is deterministic:
+    // Ada answered at the instant the question opened -> full base points.
+    await t.run(async (ctx) => {
+      const state = await ctx.db
+        .query("questionStates")
+        .withIndex("by_sessionId_and_questionKey", (q) =>
+          q.eq("sessionId", sessionId).eq("questionKey", QUESTION_KEY)
+        )
+        .unique()
+      const openedAtMs = Date.now() - 20_000
+      await ctx.db.patch("questionStates", state!._id, { openedAtMs })
+      const submissions = await ctx.db
+        .query("questionSubmissions")
+        .withIndex("by_sessionId_and_questionKey", (q) =>
+          q.eq("sessionId", sessionId).eq("questionKey", QUESTION_KEY)
+        )
+        .take(10)
+      for (const submission of submissions) {
+        await ctx.db.patch("questionSubmissions", submission._id, {
+          submittedAtMs: openedAtMs,
+        })
+      }
     })
     const first = await asPresenter.mutation(api.questions.stop, {
       sessionId,
@@ -144,6 +167,70 @@ describe("question lifecycle", () => {
     expect(results[0]?.counts).toEqual([1, 1])
     expect(results[0]?.answeredCount).toBe(2)
     expect(results[0]?.correctOptionIndex).toBe(1)
+  })
+
+  test("untimed manual stop scores by the actual open window", async () => {
+    const { t, asPresenter, asA, asB, sessionId, startQuestion } = await setup()
+    await startQuestion()
+    await asA.mutation(api.questions.submit, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      optionIndex: 1,
+      optionCount: 4,
+    })
+    await asB.mutation(api.questions.submit, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      optionIndex: 1,
+      optionCount: 4,
+    })
+    // Ada answered 5s in, Bo 25s in, and the presenter stops at ~40s.
+    await t.run(async (ctx) => {
+      const state = await ctx.db
+        .query("questionStates")
+        .withIndex("by_sessionId_and_questionKey", (q) =>
+          q.eq("sessionId", sessionId).eq("questionKey", QUESTION_KEY)
+        )
+        .unique()
+      const openedAtMs = Date.now() - 40_000
+      await ctx.db.patch("questionStates", state!._id, { openedAtMs })
+      const players = await ctx.db
+        .query("players")
+        .withIndex("by_sessionId", (q) => q.eq("sessionId", sessionId))
+        .take(10)
+      const adaUid = players.find((p) => p.name === "Ada")?.uid
+      const submissions = await ctx.db
+        .query("questionSubmissions")
+        .withIndex("by_sessionId_and_questionKey", (q) =>
+          q.eq("sessionId", sessionId).eq("questionKey", QUESTION_KEY)
+        )
+        .take(10)
+      for (const submission of submissions) {
+        const offsetMs = submission.uid === adaUid ? 5_000 : 25_000
+        await ctx.db.patch("questionSubmissions", submission._id, {
+          submittedAtMs: openedAtMs + offsetMs,
+        })
+      }
+    })
+    const stopped = await asPresenter.mutation(api.questions.stop, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+    })
+    expect(stopped.awardedCount).toBe(2)
+
+    const players = await asPresenter.query(api.players.list, { sessionId })
+    const ada = players.find((p) => p.name === "Ada")
+    const bo = players.find((p) => p.name === "Bo")
+    expect(ada?.playPoints).toBeGreaterThan(900)
+    expect(ada?.playPoints).toBeLessThanOrEqual(1000)
+    expect(bo?.playPoints).toBeGreaterThanOrEqual(500)
+    expect(bo?.playPoints).toBeLessThan(700)
+    expect(ada!.playPoints).toBeGreaterThan(bo!.playPoints)
+
+    const states = await asPresenter.query(api.questions.listStates, {
+      sessionId,
+    })
+    expect(typeof states[0]?.revealedAtMs).toBe("number")
   })
 
   test("guests only read their own submissions; presenter reads all", async () => {
@@ -197,6 +284,7 @@ describe("question lifecycle", () => {
     })
     expect(states[0]?.status).toBe("open")
     expect(states[0]?.awardsSettled).toBe(false)
+    expect(states[0]?.revealedAtMs).toBeUndefined()
     await expect(
       asPresenter.query(api.questions.listResults, { sessionId })
     ).resolves.toHaveLength(0)

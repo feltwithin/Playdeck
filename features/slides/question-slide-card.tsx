@@ -255,15 +255,34 @@ export function QuestionSlideCard({
     showAudienceSelection ||
     showAudienceLocked
 
-  // Keep full-screen takeover for idle; selection + locked + results use
-  // the single compact centered card below.
+  // Keep full-screen takeover for idle, but mirror the presenter's idle view:
+  // the upcoming prompt is visible while answer options stay hidden until the
+  // presenter launches the question. Selection + locked + results use the
+  // single compact centered card below.
   if (overlay && variant === "audience" && showIdle) {
     return (
       <article className="flex h-full min-h-0 w-full flex-col">
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p className="text-2xl font-bold text-foreground">Get ready!</p>
-          <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
-            The next question is coming right up. Eyes on the screen!
+        <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col items-start justify-center px-6 text-left">
+          <div className="flex flex-col items-start gap-1 text-left">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+              Question
+            </p>
+            {block.kicker ? (
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground/90 uppercase">
+                {block.kicker}
+              </p>
+            ) : null}
+          </div>
+          <div className="mt-3 w-full text-left text-pretty font-display text-xl leading-[1.35] font-medium tracking-[-0.01em] md:text-2xl md:leading-[1.3]">
+            <div
+              className="question-overlay-prompt max-w-none w-full text-left"
+              dangerouslySetInnerHTML={{
+                __html: slideMarkdownToSafeHtml(block.prompt),
+              }}
+            />
+          </div>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Get ready — answer options appear when the question starts.
           </p>
         </div>
         {submitError ? (

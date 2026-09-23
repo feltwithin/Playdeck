@@ -109,14 +109,24 @@ export function findQuestionState(
   states:
     | Pick<
         QuestionStateDoc,
-        "questionKey" | "status" | "deadlineMs" | "durationSec" | "openedAtMs"
+        | "questionKey"
+        | "status"
+        | "deadlineMs"
+        | "durationSec"
+        | "openedAtMs"
+        | "revealedAtMs"
       >[]
     | undefined
     | null,
   questionKey: string
 ): Pick<
   QuestionStateDoc,
-  "questionKey" | "status" | "deadlineMs" | "durationSec" | "openedAtMs"
+  | "questionKey"
+  | "status"
+  | "deadlineMs"
+  | "durationSec"
+  | "openedAtMs"
+  | "revealedAtMs"
 > | null {
   if (!states) return null
   for (const s of states) {

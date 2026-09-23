@@ -22,6 +22,16 @@ export interface DeckListItem {
   updated_at: string
 }
 
+export type LiveSessionMode = "slides" | "game"
+
+export type GamePhase =
+  | "lobby"
+  | "countdown"
+  | "question"
+  | "reveal"
+  | "leaderboard"
+  | "podium"
+
 export interface LiveSessionDoc {
   id: string
   deckId: string
@@ -33,6 +43,12 @@ export interface LiveSessionDoc {
   presenterUid: string
   closedPollKeys: string[]
   joinCode: string | null
+  mode: LiveSessionMode
+  /** Server-owned game phase; null outside game mode. */
+  gamePhase: GamePhase | null
+  gameQuestionKey: string | null
+  /** Server clock when the countdown ends. */
+  phaseEndsAtMs: number | null
   createdAt: string
   updatedAt: string
 }
@@ -42,6 +58,12 @@ export interface PlayerDoc {
   uid: string
   name: string
   playPoints: number
+  /** Game mode: consecutive correct answers. */
+  streak: number
+  /** Game mode: points earned on the last revealed question. */
+  lastQuestionPoints: number | null
+  /** Game mode: rank before the last revealed question. */
+  prevRank: number | null
 }
 
 export interface PollVoteDoc {
@@ -56,7 +78,7 @@ export interface QuestionSubmissionDoc {
   uid: string
   questionKey: string
   optionIndex: number
-  /** Client clock at submit; used for Kahoot speed scoring on reveal. */
+  /** Server clock at submit; used for Kahoot speed scoring on reveal. */
   submittedAtMs?: number | null
 }
 
@@ -67,6 +89,8 @@ export interface QuestionStateDoc {
   openedAtMs?: number | null
   deadlineMs?: number | null
   durationSec?: number | null
+  /** Server clock at settle; untimed speed window ends here. */
+  revealedAtMs?: number | null
   correctOptionIndex?: number | null
   awardsSettled?: boolean | null
 }

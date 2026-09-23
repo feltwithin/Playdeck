@@ -9,6 +9,9 @@
  */
 
 import type * as decks from "../decks.js";
+import type * as game from "../game.js";
+import type * as lib_gameRanking from "../lib/gameRanking.js";
+import type * as lib_gameState from "../lib/gameState.js";
 import type * as lib_identity from "../lib/identity.js";
 import type * as lib_joinCodes from "../lib/joinCodes.js";
 import type * as lib_kahootScore from "../lib/kahootScore.js";
@@ -30,6 +33,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   decks: typeof decks;
+  game: typeof game;
+  "lib/gameRanking": typeof lib_gameRanking;
+  "lib/gameState": typeof lib_gameState;
   "lib/identity": typeof lib_identity;
   "lib/joinCodes": typeof lib_joinCodes;
   "lib/kahootScore": typeof lib_kahootScore;

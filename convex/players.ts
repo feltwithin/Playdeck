@@ -4,6 +4,8 @@ import { mutation, query } from "./_generated/server"
 import { fail, requirePresenterSession, requireUser } from "./lib/identity"
 
 const MAX_PLAYERS = 500
+/** Matches the /join input cap; enforced here so leaderboards stay tidy. */
+const MAX_NAME_LENGTH = 20
 
 export const list = query({
   args: { sessionId: v.id("liveSessions") },
@@ -30,7 +32,7 @@ export const join = mutation({
         q.eq("sessionId", args.sessionId).eq("uid", user.uid)
       )
       .first()
-    const trimmed = args.name.trim()
+    const trimmed = args.name.trim().slice(0, MAX_NAME_LENGTH)
     if (existing) {
       if (trimmed && existing.name !== trimmed) {
         await ctx.db.patch("players", existing._id, { name: trimmed })
