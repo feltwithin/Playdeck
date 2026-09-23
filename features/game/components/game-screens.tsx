@@ -1,0 +1,598 @@
+"use client"
+
+import { useEffect } from "react"
+import { ArrowDown, ArrowUp, Check, Flame, Trophy, Users, X } from "lucide-react"
+
+import { cn } from "@/design-system"
+import type { QuestionBlock } from "@/features/decks/parse-slide-question"
+import {
+  type GameLeaderboardRow,
+  ordinal,
+  pointsBehindNext,
+} from "@/features/game/game-leaderboard"
+
+import { AnswerShape, answerStyle } from "./answer-shape"
+import { GameMarkdown } from "./markdown"
+
+/**
+ * Presentational game screens shared by the host stage and the player view.
+ * No data fetching here: the host/player roots derive props from the live
+ * bundle, so every screen is a pure function of server state.
+ */
+
+type RosterPlayer = { uid: string; name: string }
+
+export function GameLobbyScreen({
+  joinCode,
+  players,
+  meUid,
+  onKick,
+}: {
+  joinCode: string | null
+  players: readonly RosterPlayer[]
+  /** Player view: highlights "you". Omit on the host stage. */
+  meUid?: string
+  /** Host only: remove a player from the lobby. */
+  onKick?: (uid: string) => void
+}) {
+  const me = meUid ? players.find((p) => p.uid === meUid) : null
+  return (
+    <div className="flex w-full flex-1 flex-col items-center gap-8 px-6 py-10 text-center">
+      {meUid ? (
+        <div className="space-y-2">
+          <p className="text-lg text-muted-foreground">You&apos;re in!</p>
+          <p className="font-display text-4xl sm:text-5xl">{me?.name ?? "…"}</p>
+          <p className="text-muted-foreground">
+            See your name on the big screen? Waiting for the host to start.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-lg text-muted-foreground">
+            Join at <span className="font-medium text-foreground">/join</span>{" "}
+            with game PIN
+          </p>
+          <p className="font-mono text-6xl font-bold tracking-[0.2em] tabular-nums sm:text-8xl">
+            {joinCode ?? "······"}
+          </p>
+        </div>
+      )}
+
+      <div className="w-full max-w-4xl">
+        <p className="mb-4 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground">
+          <Users className="size-4" aria-hidden="true" />
+          <span aria-live="polite">
+            {players.length} {players.length === 1 ? "player" : "players"}
+          </span>
+        </p>
+        {players.length === 0 ? (
+          <p className="text-muted-foreground">Waiting for players…</p>
+        ) : (
+          <ul className="flex flex-wrap justify-center gap-2">
+            {players.map((player) => (
+              <li
+                key={player.uid}
+                className={cn(
+                  "flex items-center gap-1 rounded-full bg-muted px-4 py-2 text-base font-medium",
+                  player.uid === meUid && "bg-foreground text-background"
+                )}
+              >
+                {player.name}
+                {onKick ? (
+                  <button
+                    type="button"
+                    onClick={() => onKick(player.uid)}
+                    className="-mr-2 ml-1 rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
+                    aria-label={`Remove ${player.name}`}
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function QuestionHeader({
+  number,
+  total,
+  right,
+}: {
+  number: number
+  total: number
+  right?: React.ReactNode
+}) {
+  return (
+    <div className="flex w-full items-center justify-between gap-4 text-sm font-medium text-muted-foreground">
+      <span>
+        Question {number} of {total}
+      </span>
+      {right}
+    </div>
+  )
+}
+
+export function GameCountdownScreen({
+  question,
+  number,
+  total,
+  secondsLeft,
+}: {
+  question: QuestionBlock
+  number: number
+  total: number
+  secondsLeft: number | null
+}) {
+  return (
+    <div className="flex w-full flex-1 flex-col items-center gap-10 px-6 py-8">
+      <QuestionHeader number={number} total={total} />
+      <GameMarkdown
+        markdown={question.prompt}
+        className="max-w-4xl text-center font-display text-3xl sm:text-5xl"
+      />
+      <div
+        className="flex size-32 items-center justify-center rounded-full bg-foreground font-mono text-6xl font-bold text-background tabular-nums"
+        role="timer"
+        aria-live="assertive"
+      >
+        {secondsLeft != null && secondsLeft > 0 ? secondsLeft : "Go!"}
+      </div>
+    </div>
+  )
+}
+
+export function TimerBadge({
+  secondsLeft,
+  durationSec,
+}: {
+  secondsLeft: number | null
+  durationSec: number | null
+}) {
+  if (secondsLeft == null) return null
+  const urgent = secondsLeft <= 5
+  const fraction =
+    durationSec && durationSec > 0 ? Math.min(1, secondsLeft / durationSec) : 1
+  return (
+    <div className="flex items-center gap-3">
+      <div className="hidden h-2 w-32 overflow-hidden rounded-full bg-muted sm:block">
+        <div
+          className={cn(
+            "h-full rounded-full bg-foreground transition-[width] duration-1000 ease-linear motion-reduce:transition-none",
+            urgent && "bg-rose-600"
+          )}
+          style={{ width: `${fraction * 100}%` }}
+        />
+      </div>
+      <span
+        role="timer"
+        aria-label={`${secondsLeft} seconds left`}
+        className={cn(
+          "flex size-12 items-center justify-center rounded-full bg-foreground font-mono text-xl font-bold text-background tabular-nums",
+          urgent && "bg-rose-600 text-white"
+        )}
+      >
+        {secondsLeft}
+      </span>
+    </div>
+  )
+}
+
+export function GameQuestionScreen({
+  question,
+  number,
+  total,
+  secondsLeft,
+  durationSec,
+  selectedIndex,
+  onAnswer,
+  answeredCount,
+  playerCount,
+}: {
+  question: QuestionBlock
+  number: number
+  total: number
+  secondsLeft: number | null
+  durationSec: number | null
+  /** Player's locked answer (or optimistic pick). */
+  selectedIndex?: number | null
+  /** Player only; omit to render read-only tiles (host stage). */
+  onAnswer?: (optionIndex: number) => void
+  answeredCount?: number
+  playerCount?: number
+}) {
+  const canAnswer = onAnswer != null && selectedIndex == null && secondsLeft !== 0
+  const optionCount = question.options.length
+
+  // Number keys 1–n answer instantly, like tapping a tile.
+  useEffect(() => {
+    if (!canAnswer) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select, [contenteditable=true]")
+      ) {
+        return
+      }
+      const n = Number.parseInt(event.key, 10)
+      if (Number.isInteger(n) && n >= 1 && n <= optionCount) {
+        event.preventDefault()
+        onAnswer(n - 1)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [canAnswer, onAnswer, optionCount])
+
+  const answered = selectedIndex != null
+  return (
+    <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
+      <QuestionHeader
+        number={number}
+        total={total}
+        right={
+          <div className="flex items-center gap-4">
+            {answeredCount != null && playerCount != null ? (
+              <span aria-live="polite" className="tabular-nums">
+                {answeredCount}/{playerCount} answered
+              </span>
+            ) : null}
+            <TimerBadge secondsLeft={secondsLeft} durationSec={durationSec} />
+          </div>
+        }
+      />
+      <GameMarkdown
+        markdown={question.prompt}
+        className="mx-auto max-w-4xl text-center font-display text-2xl sm:text-4xl"
+      />
+      <div
+        role={onAnswer ? "group" : undefined}
+        aria-label={onAnswer ? "Answers" : undefined}
+        className="mx-auto grid w-full max-w-5xl flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2"
+      >
+        {question.options.map((option, index) => {
+          const style = answerStyle(index)
+          const isPicked = selectedIndex === index
+          const content = (
+            <>
+              <AnswerShape index={index} className="size-8" />
+              <GameMarkdown
+                as="span"
+                markdown={option.text}
+                className="flex-1 text-left text-lg font-semibold sm:text-2xl"
+              />
+              {onAnswer ? (
+                <kbd className="hidden rounded bg-black/15 px-2 py-0.5 font-mono text-sm sm:inline">
+                  {index + 1}
+                </kbd>
+              ) : null}
+            </>
+          )
+          const tileClass = cn(
+            "flex min-h-20 items-center gap-4 rounded-xl px-5 py-4 shadow-sm",
+            style.tile,
+            answered && !isPicked && "opacity-30",
+            isPicked && "ring-4 ring-foreground ring-offset-2 ring-offset-background"
+          )
+          if (!onAnswer) {
+            return (
+              <div key={index} className={tileClass}>
+                <span className="sr-only">{style.label}:</span>
+                {content}
+              </div>
+            )
+          }
+          return (
+            <button
+              key={index}
+              type="button"
+              disabled={!canAnswer}
+              onClick={() => onAnswer(index)}
+              aria-pressed={isPicked}
+              className={cn(
+                tileClass,
+                "touch-manipulation transition-transform focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-foreground/50 enabled:hover:brightness-110 enabled:active:scale-[0.98] disabled:cursor-default motion-reduce:transition-none"
+              )}
+            >
+              <span className="sr-only">{style.label}:</span>
+              {content}
+            </button>
+          )
+        })}
+      </div>
+      {onAnswer ? (
+        <p className="text-center text-sm text-muted-foreground" aria-live="polite">
+          {answered
+            ? "Answer locked in — waiting for everyone else…"
+            : secondsLeft === 0
+              ? "Time's up!"
+              : "Tap an answer or press its number key."}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export type PlayerRoundResult = {
+  selectedIndex: number | null
+  points: number | null
+  streak: number
+}
+
+export function GameRevealScreen({
+  question,
+  number,
+  total,
+  counts,
+  answeredCount,
+  me,
+}: {
+  question: QuestionBlock
+  number: number
+  total: number
+  counts: readonly number[]
+  answeredCount: number
+  /** Player view: their own outcome banner. */
+  me?: PlayerRoundResult
+}) {
+  const correctIndex = question.correctOptionIndex
+  const max = Math.max(1, ...counts)
+  return (
+    <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
+      <QuestionHeader
+        number={number}
+        total={total}
+        right={
+          <span className="tabular-nums">
+            {answeredCount} {answeredCount === 1 ? "answer" : "answers"}
+          </span>
+        }
+      />
+      {me ? <RoundResultBanner me={me} correctIndex={correctIndex} /> : null}
+      <GameMarkdown
+        markdown={question.prompt}
+        className="mx-auto max-w-4xl text-center font-display text-xl sm:text-3xl"
+      />
+      <ul className="mx-auto grid w-full max-w-5xl gap-2" aria-label="Answer breakdown">
+        {question.options.map((option, index) => {
+          const style = answerStyle(index)
+          const count = counts[index] ?? 0
+          const isCorrect = index === correctIndex
+          return (
+            <li
+              key={index}
+              className={cn(
+                "flex items-center gap-3 rounded-xl border-2 border-transparent p-2",
+                isCorrect ? "border-emerald-600 bg-emerald-600/10" : "opacity-60"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                  style.tile
+                )}
+              >
+                <AnswerShape index={index} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <GameMarkdown
+                  as="span"
+                  markdown={option.text}
+                  className="block truncate text-base font-medium sm:text-lg"
+                />
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none",
+                      style.bar
+                    )}
+                    style={{ width: `${(count / max) * 100}%` }}
+                  />
+                </div>
+              </div>
+              <span className="w-10 text-right font-mono text-lg font-semibold tabular-nums">
+                {count}
+              </span>
+              {isCorrect ? (
+                <Check className="size-6 text-emerald-600" aria-label="Correct answer" />
+              ) : (
+                <span className="size-6" aria-hidden="true" />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {question.explanation ? (
+        <GameMarkdown
+          markdown={question.explanation}
+          className="mx-auto max-w-3xl rounded-xl bg-muted px-5 py-4 text-base [&_p+p]:mt-2"
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function RoundResultBanner({
+  me,
+  correctIndex,
+}: {
+  me: PlayerRoundResult
+  correctIndex: number
+}) {
+  const answered = me.selectedIndex != null
+  const correct = answered && me.selectedIndex === correctIndex
+  return (
+    <div
+      role="status"
+      className={cn(
+        "mx-auto flex w-full max-w-md flex-col items-center gap-1 rounded-2xl px-6 py-5 text-center text-white",
+        correct ? "bg-emerald-700" : "bg-rose-700"
+      )}
+    >
+      <p className="flex items-center gap-2 text-3xl font-bold">
+        {correct ? <Check className="size-8" aria-hidden="true" /> : <X className="size-8" aria-hidden="true" />}
+        {correct ? "Correct" : answered ? "Incorrect" : "Time's up"}
+      </p>
+      {correct && me.points != null ? (
+        <p className="font-mono text-2xl font-semibold tabular-nums">+{me.points}</p>
+      ) : null}
+      {correct && me.streak >= 2 ? (
+        <p className="flex items-center gap-1 text-sm font-medium">
+          <Flame className="size-4" aria-hidden="true" />
+          Answer streak {me.streak}
+        </p>
+      ) : null}
+      {!correct ? (
+        <p className="text-sm opacity-90">
+          {me.streak === 0 && answered ? "Streak lost. " : ""}
+          You&apos;ll get the next one.
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function RankDelta({ delta }: { delta: number | null }) {
+  if (delta == null || delta === 0) return <span className="w-10" aria-hidden="true" />
+  const up = delta > 0
+  return (
+    <span
+      className={cn(
+        "flex w-10 items-center justify-end gap-0.5 text-sm font-semibold tabular-nums",
+        up ? "text-emerald-600" : "text-rose-600"
+      )}
+      aria-label={up ? `Up ${delta}` : `Down ${-delta}`}
+    >
+      {up ? <ArrowUp className="size-3.5" aria-hidden="true" /> : <ArrowDown className="size-3.5" aria-hidden="true" />}
+      {Math.abs(delta)}
+    </span>
+  )
+}
+
+export function GameLeaderboardScreen({
+  rows,
+  meUid,
+  limit = 5,
+}: {
+  rows: readonly GameLeaderboardRow[]
+  meUid?: string
+  limit?: number
+}) {
+  const top = rows.slice(0, limit)
+  const me = meUid ? rows.find((row) => row.uid === meUid) : undefined
+  const meOutsideTop = me != null && !top.some((row) => row.uid === me.uid)
+  const behind = meUid ? pointsBehindNext(rows, meUid) : null
+  return (
+    <div className="flex w-full flex-1 flex-col items-center gap-6 px-4 py-8 sm:px-8">
+      <h2 className="font-display text-4xl">Leaderboard</h2>
+      <ol className="w-full max-w-2xl space-y-2">
+        {top.map((row) => (
+          <LeaderboardRow key={row.uid} row={row} isMe={row.uid === meUid} />
+        ))}
+        {meOutsideTop ? (
+          <>
+            <li aria-hidden="true" className="text-center text-muted-foreground">
+              ⋯
+            </li>
+            <LeaderboardRow row={me} isMe />
+          </>
+        ) : null}
+      </ol>
+      {me ? (
+        <p className="text-center text-muted-foreground" role="status">
+          You&apos;re {ordinal(me.rank)}
+          {behind ? (
+            <>
+              {" "}— {behind.points} points behind {behind.name}
+            </>
+          ) : me.rank === 1 ? (
+            " — keep it up!"
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function LeaderboardRow({ row, isMe }: { row: GameLeaderboardRow; isMe: boolean }) {
+  return (
+    <li
+      aria-current={isMe ? "true" : undefined}
+      className={cn(
+        "flex items-center gap-4 rounded-xl bg-muted px-5 py-3 text-lg",
+        isMe && "bg-foreground text-background"
+      )}
+    >
+      <span className="w-8 font-mono font-bold tabular-nums">{row.rank}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{row.name}</span>
+      {row.streak >= 2 ? (
+        <span className="flex items-center gap-0.5 text-sm text-orange-500" aria-label={`Streak ${row.streak}`}>
+          <Flame className="size-4" aria-hidden="true" />
+          {row.streak}
+        </span>
+      ) : null}
+      <span className="font-mono font-semibold tabular-nums">{row.playPoints}</span>
+      <RankDelta delta={row.rankDelta} />
+    </li>
+  )
+}
+
+const PODIUM_ORDER = [1, 0, 2] as const // 2nd, 1st, 3rd left→right
+const PODIUM_HEIGHT = ["h-48", "h-36", "h-28"] as const
+
+export function GamePodiumScreen({
+  rows,
+  meUid,
+}: {
+  rows: readonly GameLeaderboardRow[]
+  meUid?: string
+}) {
+  const me = meUid ? rows.find((row) => row.uid === meUid) : undefined
+  return (
+    <div className="flex w-full flex-1 flex-col items-center gap-8 px-4 py-8">
+      <h2 className="flex items-center gap-3 font-display text-4xl">
+        <Trophy className="size-8 text-amber-500" aria-hidden="true" />
+        Final results
+      </h2>
+      {rows.length === 0 ? (
+        <p className="text-muted-foreground">Nobody played this time.</p>
+      ) : (
+        <ol className="flex w-full max-w-3xl items-end justify-center gap-3">
+          {PODIUM_ORDER.map((place) => {
+            const row = rows[place]
+            if (!row) return <li key={place} className="flex-1" aria-hidden="true" />
+            return (
+              <li key={row.uid} className="flex flex-1 flex-col items-center gap-2 text-center">
+                <span className="max-w-full truncate text-lg font-semibold">{row.name}</span>
+                <span className="font-mono text-sm tabular-nums text-muted-foreground">
+                  {row.playPoints} pts
+                </span>
+                <div
+                  className={cn(
+                    "flex w-full items-start justify-center rounded-t-xl pt-3 font-display text-4xl text-white",
+                    PODIUM_HEIGHT[place],
+                    place === 0 ? "bg-amber-500" : place === 1 ? "bg-slate-400" : "bg-orange-700"
+                  )}
+                  aria-label={`${ordinal(row.rank)} place`}
+                >
+                  {row.rank}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {me ? (
+        <p className="text-lg" role="status">
+          You finished <span className="font-semibold">{ordinal(me.rank)}</span> with{" "}
+          <span className="font-mono tabular-nums">{me.playPoints}</span> points.
+        </p>
+      ) : null}
+    </div>
+  )
+}
