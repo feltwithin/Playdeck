@@ -5,6 +5,7 @@ import { useMemo } from "react"
 import { ArrowLeft } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
+import { StudentReviewsSection } from "@/features/reviews/components/student-reviews-section"
 import { useClass, useTakeaways } from "@/features/takeaway/use-takeaway"
 import {
   Alert,
@@ -108,6 +109,8 @@ export function StudentClassCatalog({ classId }: Props) {
           ))}
         </ul>
       )}
+
+      <StudentReviewsSection classId={classId} />
     </div>
   )
 }

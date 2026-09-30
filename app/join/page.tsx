@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react"
 import Link from "next/link"
+import { useQuery } from "convex/react"
 
 import {
   Button,
@@ -19,6 +20,9 @@ import {
   deckSlidesToRevealModels,
   parseMarkdownDocumentToSlides,
 } from "@/features/decks/slide-markdown-document"
+import { api } from "@/convex/_generated/api"
+import { FullNameGate } from "@/features/live/full-name-gate"
+import { unlockAudio } from "@/features/game/game-sound"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
 import { resolveJoinCode } from "@/features/live/live-session-mutations"
@@ -45,6 +49,8 @@ function JoinLiveSessionView({
   onReturnToCodeEntry: () => void
 }) {
   const sessionState = useLiveSession(sessionId)
+  // undefined while loading, null when the student hasn't saved a full name.
+  const savedFullName = useQuery(api.studentNames.getMine)
   const collections = useLiveSessionCollections(sessionId, {
     viewerUid: uid,
     viewerIsPresenter: false,
@@ -97,6 +103,25 @@ function JoinLiveSessionView({
         </Button>
       </div>
     )
+  }
+
+  // Students already in the room when the toggle flips on aren't interrupted.
+  const alreadyJoined = collections.players.data.some((p) => p.uid === uid)
+  if (session.requireFullNames && session.status === "live" && !alreadyJoined) {
+    if (savedFullName === undefined || collections.players.loading) {
+      return (
+        <div
+          role="status"
+          className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
+        >
+          Connecting to session…
+        </div>
+      )
+    }
+    // No follower mounts (so no player row is created) until the name is saved.
+    if (savedFullName === null) {
+      return <FullNameGate onBack={onReturnToCodeEntry} />
+    }
   }
 
   if (typeof session.markdown !== "string") {
@@ -352,6 +377,8 @@ export default function JoinPage() {
       return
     }
 
+    // Inside the join click: lets the "you were picked" sound play later.
+    unlockAudio()
     setBusy(true)
     try {
       setDisplayName(trimmedName)

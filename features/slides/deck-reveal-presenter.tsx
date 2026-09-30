@@ -39,10 +39,16 @@ import {
   type LobbyBlockReason,
 } from "@/features/slides/lobby-navigation-guard"
 import { Button, buttonVariants, cn } from "@/design-system"
+import { useMutation } from "convex/react"
+
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
+import { StudentPickerPanel } from "@/features/slides/student-picker-panel"
 import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  Dices,
   Loader2,
   Minimize2,
   NotebookPen,
@@ -536,6 +542,8 @@ export function DeckRevealPresenter({
   // A2 v1: presenter points-board visibility is local UI state only
   // (no new Jazz fields). Audience has its own collapsible copy.
   const [showPointsBoard, setShowPointsBoard] = useState(false)
+  const [showPicker, setShowPicker] = useState(false)
+  const setRequireFullNames = useMutation(api.liveSessions.setRequireFullNames)
   const [lobbyBlockNotice, setLobbyBlockNotice] = useState<
     (LobbyBlockReason & { id: number }) | null
   >(null)
@@ -1223,6 +1231,22 @@ export function DeckRevealPresenter({
                   </Button>
                   <Button
                     type="button"
+                    variant={showPicker ? "default" : "secondary"}
+                    size="sm"
+                    aria-pressed={showPicker}
+                    title="Pick a student fairly"
+                    className={
+                      showPicker
+                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+                        : "ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
+                    }
+                    onClick={() => setShowPicker((v) => !v)}
+                  >
+                    <Dices className="mr-1.5 h-3.5 w-3.5" />
+                    Pick
+                  </Button>
+                  <Button
+                    type="button"
                     variant={showPointsBoard ? "default" : "outline"}
                     size="sm"
                     aria-pressed={showPointsBoard}
@@ -1295,6 +1319,13 @@ export function DeckRevealPresenter({
       </header>
 
       <div className="relative min-h-0 flex-1">
+        {showPicker && live?.isActive && live.liveSession?.session ? (
+          <StudentPickerPanel
+            sessionId={live.liveSession.session.id}
+            currentPickUid={live.liveSession.session.pick?.uid ?? null}
+            onClose={() => setShowPicker(false)}
+          />
+        ) : null}
         {loadError ? (
           <p className="p-6 text-center text-sm text-destructive">
             {loadError}
@@ -1515,6 +1546,24 @@ export function DeckRevealPresenter({
                       <h2 className="text-xl font-semibold opacity-90">
                         Players Joined
                       </h2>
+                      <label className="flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          checked={
+                            live.liveSession?.session?.requireFullNames ?? false
+                          }
+                          onChange={(e) => {
+                            const sid = live.liveSession?.session?.id
+                            if (sid) {
+                              void setRequireFullNames({
+                                sessionId: sid as Id<"liveSessions">,
+                                required: e.target.checked,
+                              })
+                            }
+                          }}
+                        />
+                        Require full names
+                      </label>
                       <span className="rounded-full bg-primary/20 px-3 py-1 font-mono text-sm font-bold text-primary">
                         {lobbyPlayers.length}
                       </span>

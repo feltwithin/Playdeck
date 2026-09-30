@@ -16,7 +16,7 @@ export function GameMarkdown({
   const html = useMemo(() => slideMarkdownToSafeHtml(markdown), [markdown])
   return (
     <Tag
-      className={cn("[&_p]:m-0", className)}
+      className={cn("md-lists [&_p]:m-0", className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   )

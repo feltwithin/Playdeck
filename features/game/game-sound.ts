@@ -11,7 +11,15 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
  */
 
 export type GameCue =
-  "join" | "tick" | "go" | "lock" | "reveal" | "correct" | "wrong" | "fanfare"
+  | "join"
+  | "tick"
+  | "go"
+  | "lock"
+  | "reveal"
+  | "correct"
+  | "wrong"
+  | "fanfare"
+  | "pick"
 
 type Note = {
   freq: number
@@ -43,6 +51,12 @@ const CUES: Record<GameCue, Note[]> = {
   wrong: [
     { freq: 233, at: 0, dur: 0.18, type: "sawtooth", gain: 0.06 },
     { freq: 185, at: 0.16, dur: 0.3, type: "sawtooth", gain: 0.06 },
+  ],
+  pick: [
+    { freq: 784, at: 0, dur: 0.12, type: "triangle", gain: 0.2 },
+    { freq: 1047, at: 0.14, dur: 0.12, type: "triangle", gain: 0.2 },
+    { freq: 784, at: 0.4, dur: 0.12, type: "triangle", gain: 0.2 },
+    { freq: 1047, at: 0.54, dur: 0.3, type: "triangle", gain: 0.22 },
   ],
   fanfare: [
     { freq: 523, at: 0, dur: 0.14, type: "triangle" },
@@ -92,6 +106,17 @@ function playNotes(notes: readonly Note[]): void {
     osc.start(t0)
     osc.stop(t1 + 0.02)
   }
+}
+
+/** Play a cue regardless of the mute preference (e.g. "you were picked"). */
+export function playCueNow(cue: GameCue): void {
+  playNotes(CUES[cue])
+}
+
+/** Start the AudioContext; call inside a user gesture so later cues can play. */
+export function unlockAudio(): void {
+  const ac = getAudioContext()
+  if (ac && ac.state === "suspended") void ac.resume().catch(() => {})
 }
 
 // --- Mute preference (per device, per role) --------------------------------

@@ -6,6 +6,7 @@ import { fontDisplay, fontMono, fontSans } from "@/design-system/fonts/next"
 import { ThemeProvider, Toaster } from "@/design-system"
 import { ConvexAppProvider } from "@/features/live/convex-provider"
 import { ConvexAuthProvider } from "@/features/live/auth-provider"
+import { ImpersonationBanner } from "@/components/impersonation-banner"
 
 export default function RootLayout({
   children,
@@ -25,6 +26,7 @@ export default function RootLayout({
             <ConvexAuthProvider>
               <ThemeProvider>
                 {children}
+                <ImpersonationBanner />
                 <Toaster position="top-center" richColors closeButton />
               </ThemeProvider>
             </ConvexAuthProvider>

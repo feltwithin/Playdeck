@@ -38,6 +38,7 @@ import {
 import type { LiveBundle } from "@/features/live/live-bundle"
 import { resultForQuestion } from "@/features/live/live-bundle"
 import { getConvexDb } from "@/features/live/convex-provider"
+import { PickedBanner, usePickPing } from "@/features/live/use-pick-ping"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { RevealSlideBody } from "@/features/slides/deck-reveal-presenter"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
@@ -101,6 +102,7 @@ export function LiveRevealFollower({
 
   const session = bundle.session
   const players = bundle.players
+  const pickPing = usePickPing(session?.pick ?? null, uid)
 
   // Phase 3: memoize O(votes) tallies for the visible slide only.
   const activePoll = slides[revealIndex]?.poll ?? null
@@ -433,6 +435,7 @@ export function LiveRevealFollower({
 
   return (
     <div className="relative flex min-h-svh flex-col bg-background">
+      {pickPing.picked ? <PickedBanner onDismiss={pickPing.dismiss} /> : null}
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{deckTitle}</p>

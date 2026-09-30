@@ -49,6 +49,10 @@ export interface LiveSessionDoc {
   gameQuestionKey: string | null
   /** Server clock when the countdown ends. */
   phaseEndsAtMs: number | null
+  /** Students must save a full name before joining. */
+  requireFullNames: boolean
+  /** Fair-picker round: `uid` is the student currently drawn. */
+  pick: { uid: string | null; drawnAtMs: number } | null
   createdAt: string
   updatedAt: string
 }

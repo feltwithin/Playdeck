@@ -39,6 +39,15 @@ function sessionId(id: string): Id<"liveSessions"> {
 // Mappers (Convex document -> plain UI types)
 // ---------------------------------------------------------------------------
 
+function mapPick(raw: unknown): LiveSessionDoc["pick"] {
+  if (!raw || typeof raw !== "object") return null
+  const { uid, drawnAtMs } = raw as { uid?: unknown; drawnAtMs?: unknown }
+  return {
+    uid: typeof uid === "string" ? uid : null,
+    drawnAtMs: typeof drawnAtMs === "number" ? drawnAtMs : 0,
+  }
+}
+
 export function mapLiveSessionDoc(
   id: string,
   data: Record<string, unknown>
@@ -76,6 +85,8 @@ export function mapLiveSessionDoc(
       typeof data.phaseEndsAtMs === "number" && Number.isFinite(data.phaseEndsAtMs)
         ? data.phaseEndsAtMs
         : null,
+    requireFullNames: data.requireFullNames === true,
+    pick: mapPick(data.pick),
     createdAt: typeof data.createdAt === "string" ? data.createdAt : nowIso(),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : nowIso(),
   }

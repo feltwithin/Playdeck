@@ -533,7 +533,7 @@ export function QuestionSlideCard({
               </p>
               <div
                 className={cn(
-                  "mt-2 leading-relaxed text-foreground",
+                  "lesson-md mt-2 leading-relaxed text-foreground",
                   overlay ? "text-base" : "text-sm",
                   "[&_p]:mb-2 [&_p:last-child]:mb-0"
                 )}

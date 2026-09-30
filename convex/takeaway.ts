@@ -6,6 +6,7 @@ import { mutation, query } from "./_generated/server"
 import { fail, requireUser } from "./lib/identity"
 import { generateJoinCode, normalizeJoinCode } from "./lib/joinCodes"
 import { nowIso } from "./lib/time"
+import { deleteClassReviews } from "./reviews"
 
 const MAX_CLASSES = 100
 const MAX_MEMBERS = 500
@@ -221,6 +222,7 @@ export const deleteClass = mutation({
     for (const takeaway of takeaways) {
       await ctx.db.delete("takeaways", takeaway._id)
     }
+    await deleteClassReviews(ctx, args.classId)
     await ctx.db.delete("classes", args.classId)
     return null
   },

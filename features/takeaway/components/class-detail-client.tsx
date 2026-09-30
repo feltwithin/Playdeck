@@ -7,6 +7,7 @@ import { ArrowLeft, Copy, Plus, RefreshCw, Trash2, Users } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
+import { ClassReviewsSection } from "@/features/reviews/components/class-reviews-section"
 import {
   changeClassJoinCode,
   createTakeawayFromTitle,
@@ -379,6 +380,8 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
           </ul>
         )}
       </section>
+
+      <ClassReviewsSection classId={classId} />
 
       <Dialog
         open={deleteId != null}

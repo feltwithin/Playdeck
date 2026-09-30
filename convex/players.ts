@@ -32,6 +32,13 @@ export const join = mutation({
         q.eq("sessionId", args.sessionId).eq("uid", user.uid)
       )
       .first()
+    if (session.requireFullNames && !existing) {
+      const fullName = await ctx.db
+        .query("studentNames")
+        .withIndex("by_uid", (q) => q.eq("uid", user.uid))
+        .unique()
+      if (!fullName) fail("Enter your full name to join this session.")
+    }
     const trimmed = args.name.trim().slice(0, MAX_NAME_LENGTH)
     if (existing) {
       if (trimmed && existing.name !== trimmed) {

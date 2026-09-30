@@ -6,11 +6,13 @@ const isPublicPresenterAuth = createRouteMatcher([
   "/presenter/sign-up(.*)",
 ])
 const isOnboardingRoute = createRouteMatcher(["/onboarding(.*)"])
+const isAdminRoute = createRouteMatcher(["/admin(.*)"])
 
 export default clerkMiddleware(async (auth, req) => {
   // Auth-only protection; teacher-vs-student enforcement lives in
   // PresenterAuthGuard (client) so no Clerk JWT template change is needed.
-  if (isOnboardingRoute(req)) {
+  // Admin pages also run requireAdmin() server-side (404 unless allowed).
+  if (isOnboardingRoute(req) || isAdminRoute(req)) {
     await auth.protect()
     return
   }

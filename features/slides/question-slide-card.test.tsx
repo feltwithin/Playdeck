@@ -149,6 +149,25 @@ describe("QuestionSlideCard", () => {
     ).toBeInTheDocument()
   })
 
+  it("renders Markdown lists in the explanation", () => {
+    render(
+      <QuestionSlideCard
+        block={{ ...baseQuestion, explanation: "Note that\n\n- first\n\n- second" }}
+        variant="audience"
+        state="revealed"
+        layout="overlay"
+        counts={[3, 1, 2, 0]}
+        answeredCount={6}
+        myAnswer={2}
+        audienceAccountId="audience_1"
+      />,
+    )
+
+    const panel = screen.getByRole("region", { name: "Answer explanation" })
+    expect(panel.querySelectorAll("ul > li")).toHaveLength(2)
+    expect(panel.querySelector(".lesson-md")).not.toBeNull()
+  })
+
   it("hides the explanation while the question is open", () => {
     const explainedQuestion: QuestionBlock = {
       ...baseQuestion,

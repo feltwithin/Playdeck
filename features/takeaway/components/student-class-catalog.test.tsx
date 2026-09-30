@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
+vi.mock("@/features/reviews/components/student-reviews-section", () => ({
+  StudentReviewsSection: () => null,
+}))
+
 vi.mock("@/features/live/auth-provider", () => ({
   useAuthUser: () => ({
     user: { uid: "u1", displayName: "Alex" },

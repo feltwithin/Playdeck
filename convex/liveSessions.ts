@@ -272,3 +272,15 @@ export const changeJoinCode = mutation({
     return { code: newCode }
   },
 })
+
+/** Presenter toggle: students must save a full name before joining. */
+export const setRequireFullNames = mutation({
+  args: { sessionId: v.id("liveSessions"), required: v.boolean() },
+  handler: async (ctx, args) => {
+    await requirePresenterSession(ctx, args.sessionId)
+    await ctx.db.patch("liveSessions", args.sessionId, {
+      requireFullNames: args.required,
+    })
+    return null
+  },
+})
