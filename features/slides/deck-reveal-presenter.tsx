@@ -604,6 +604,7 @@ export function DeckRevealPresenter({
   const [showPicker, setShowPicker] = useState(false)
   const [showAnswers, setShowAnswers] = useState(false)
   const setRequireFullNames = useMutation(api.liveSessions.setRequireFullNames)
+  const setInstantFeedback = useMutation(api.liveSessions.setInstantFeedback)
   const [lobbyBlockNotice, setLobbyBlockNotice] = useState<
     (LobbyBlockReason & { id: number }) | null
   >(null)
@@ -1372,6 +1373,23 @@ export function DeckRevealPresenter({
                             }}
                           >
                             Require full names
+                          </MenuCheckboxItem>
+                          <MenuCheckboxItem
+                            checked={
+                              live.liveSession?.session?.instantFeedback ??
+                              false
+                            }
+                            onCheckedChange={(checked) => {
+                              const sid = live.liveSession?.session?.id
+                              if (sid) {
+                                void setInstantFeedback({
+                                  sessionId: sid as Id<"liveSessions">,
+                                  enabled: checked,
+                                })
+                              }
+                            }}
+                          >
+                            Show answers immediately
                           </MenuCheckboxItem>
                           <MenuSeparator />
                           <MenuItem

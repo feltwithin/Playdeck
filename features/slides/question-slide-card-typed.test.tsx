@@ -36,7 +36,9 @@ const typedQuestion: QuestionBlock = {
   ],
   correctOptionIndex: 0,
   explanation: "Divide by 2.",
-  input: { answers: [{ kind: "expression", latex: "\\frac{3}{4}" }] },
+  input: {
+    fields: [{ answers: [{ kind: "expression", latex: "\\frac{3}{4}" }] }],
+  },
 }
 
 describe("QuestionSlideCard typed answers", () => {
@@ -60,10 +62,50 @@ describe("QuestionSlideCard typed answers", () => {
       target: { value: "0.75" },
     })
     fireEvent.click(submit)
-    expect(onSubmitInput).toHaveBeenCalledWith({
-      kind: "expression",
-      latex: "0.75",
+    expect(onSubmitInput).toHaveBeenCalledWith([
+      { kind: "expression", latex: "0.75" },
+    ])
+  })
+
+  it("submits one response per labelled input", () => {
+    const onSubmitInput = vi.fn()
+    render(
+      <QuestionSlideCard
+        block={{
+          ...typedQuestion,
+          input: {
+            fields: [
+              { label: "$k =$", answers: [{ kind: "expression", latex: "4" }] },
+              { label: "$k =$", answers: [{ kind: "expression", latex: "6" }] },
+            ],
+            anyOrder: true,
+          },
+        }}
+        variant="audience"
+        state="open"
+        layout="overlay"
+        counts={[0, 0]}
+        answeredCount={0}
+        myAnswer={null}
+        onSubmitInput={onSubmitInput}
+      />
+    )
+    expect(
+      screen.getByText("Enter the answers in any order.")
+    ).toBeInTheDocument()
+    const submit = screen.getByRole("button", { name: "Submit answer" })
+    fireEvent.change(screen.getByLabelText("Answer 1"), {
+      target: { value: "6" },
     })
+    expect(submit).toBeDisabled()
+    fireEvent.change(screen.getByLabelText("Answer 2"), {
+      target: { value: "4" },
+    })
+    fireEvent.click(submit)
+    expect(onSubmitInput).toHaveBeenCalledWith([
+      { kind: "expression", latex: "6" },
+      { kind: "expression", latex: "4" },
+    ])
   })
 
   it("shows the locked answer while the question is open", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { fieldsToLatex, labelToLatex } from "@/features/math-input/answer"
 import {
   expressionsEquivalent,
   gradeInput,
@@ -45,62 +46,128 @@ describe("expressionsEquivalent", () => {
 
 describe("gradeInput", () => {
   const matrix = {
-    answers: [
+    fields: [
       {
-        kind: "matrix" as const,
-        rows: [
-          ["1", "0.5"],
-          ["0", "-3"],
+        answers: [
+          {
+            kind: "matrix" as const,
+            rows: [
+              ["1", "0.5"],
+              ["0", "-3"],
+            ],
+          },
         ],
       },
     ],
   }
 
   it("accepts an equivalent matrix", async () => {
-    const res = await gradeInput(matrix, {
-      kind: "matrix",
-      rows: [
-        ["1", "\\frac{1}{2}"],
-        ["0", "-3"],
-      ],
-    })
+    const res = await gradeInput(matrix, [
+      {
+        kind: "matrix",
+        rows: [
+          ["1", "\\frac{1}{2}"],
+          ["0", "-3"],
+        ],
+      },
+    ])
     expect(res).toBe("correct")
   })
 
   it("rejects a matrix of the wrong size", async () => {
-    const res = await gradeInput(matrix, {
-      kind: "matrix",
-      rows: [
-        ["1", "0.5", "0"],
-        ["0", "-3", "0"],
-      ],
-    })
+    const res = await gradeInput(matrix, [
+      {
+        kind: "matrix",
+        rows: [
+          ["1", "0.5", "0"],
+          ["0", "-3", "0"],
+        ],
+      },
+    ])
     expect(res).toBe("incorrect")
   })
 
   it("rejects a matrix with one wrong cell", async () => {
-    const res = await gradeInput(matrix, {
-      kind: "matrix",
-      rows: [
-        ["1", "0.5"],
-        ["0", "3"],
-      ],
-    })
+    const res = await gradeInput(matrix, [
+      {
+        kind: "matrix",
+        rows: [
+          ["1", "0.5"],
+          ["0", "3"],
+        ],
+      },
+    ])
     expect(res).toBe("incorrect")
   })
 
   it("accepts any of several answers", async () => {
     const block = {
-      answers: [
-        { kind: "expression" as const, latex: "2" },
-        { kind: "expression" as const, latex: "-2" },
+      fields: [
+        {
+          answers: [
+            { kind: "expression" as const, latex: "2" },
+            { kind: "expression" as const, latex: "-2" },
+          ],
+        },
       ],
     }
-    expect(await gradeInput(block, { kind: "expression", latex: "-2" })).toBe(
-      "correct"
+    expect(await gradeInput(block, [expr("-2")])).toBe("correct")
+    expect(await gradeInput(block, [expr("4")])).toBe("incorrect")
+  })
+
+  const twoValues = (anyOrder: boolean) => ({
+    fields: [
+      { label: "$k =$", answers: [expr("4")] },
+      { label: "$k =$", answers: [expr("6")] },
+    ],
+    ...(anyOrder ? { anyOrder } : {}),
+  })
+
+  it("grades several inputs in place", async () => {
+    const spec = twoValues(false)
+    expect(await gradeInput(spec, [expr("4"), expr("12/2")])).toBe("correct")
+    expect(await gradeInput(spec, [expr("6"), expr("4")])).toBe("incorrect")
+  })
+
+  it("grades several inputs in any order, each used once", async () => {
+    const spec = twoValues(true)
+    expect(await gradeInput(spec, [expr("6"), expr("4")])).toBe("correct")
+    expect(await gradeInput(spec, [expr("4"), expr("6")])).toBe("correct")
+    expect(await gradeInput(spec, [expr("4"), expr("4")])).toBe("incorrect")
+  })
+
+  it("rejects the wrong number of responses", async () => {
+    expect(await gradeInput(twoValues(true), [expr("4")])).toBe("incorrect")
+  })
+})
+
+describe("fieldsToLatex", () => {
+  it("labels each field and sorts any-order responses", () => {
+    const spec = {
+      fields: [
+        { label: "$k =$", answers: [expr("4")] },
+        { label: "$k =$", answers: [expr("6")] },
+      ],
+      anyOrder: true,
+    }
+    expect(fieldsToLatex(spec, [expr("6"), expr("4")])).toBe(
+      "k = 4,\\quad k = 6"
     )
-    expect(await gradeInput(block, { kind: "expression", latex: "4" })).toBe(
-      "incorrect"
+  })
+
+  it("keeps a single unlabeled answer as-is", () => {
+    expect(
+      fieldsToLatex({ fields: [{ answers: [expr("4")] }] }, [expr("4")])
+    ).toBe("4")
+  })
+
+  it("wraps label text outside math", () => {
+    expect(labelToLatex("Smaller root, $x_1 =$")).toBe(
+      "\\text{Smaller root,} x_1 ="
     )
   })
 })
+
+function expr(latex: string) {
+  return { kind: "expression" as const, latex }
+}

@@ -14,9 +14,13 @@ import {
 
 import { Button, cn } from "@/design-system"
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
-import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import {
+  expectedAnswerLatex,
+  isSingleInput,
+  type MathAnswer,
+} from "@/features/math-input/answer"
 import { LatexMath } from "@/features/math-input/components/latex-math"
-import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
+import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import {
   type GameLeaderboardRow,
   ordinal,
@@ -266,7 +270,7 @@ export function GameQuestionScreen({
   /** Player only; omit to render read-only tiles (host stage). */
   onAnswer?: (optionIndex: number) => void
   /** Player only, typed-answer questions. */
-  onInputAnswer?: (response: MathAnswer) => void
+  onInputAnswer?: (responses: MathAnswer[]) => void
   answeredCount?: number
   playerCount?: number
 }) {
@@ -426,16 +430,19 @@ function TypedGameAnswer({
 }: {
   question: QuestionBlock
   locked: boolean
-  onSubmit?: (response: MathAnswer) => void
+  onSubmit?: (responses: MathAnswer[]) => void
 }) {
-  const [response, setResponse] = useState<MathAnswer | null>(null)
-  const kind = question.input?.answers[0]?.kind ?? "expression"
+  const [response, setResponse] = useState<MathAnswer[] | null>(null)
+  const input = question.input
+  const kind = input?.fields[0]?.answers[0]?.kind ?? "expression"
   if (!onSubmit) {
     return (
       <p className="mx-auto w-full max-w-3xl flex-1 rounded-xl border-2 border-dashed border-border px-6 py-10 text-center text-xl text-muted-foreground sm:text-2xl">
-        {kind === "matrix"
-          ? "Type the matrix on your device"
-          : "Type your answer on your device"}
+        {input && !isSingleInput(input)
+          ? "Type your answers on your device"
+          : kind === "matrix"
+            ? "Type the matrix on your device"
+            : "Type your answer on your device"}
       </p>
     )
   }
@@ -447,12 +454,14 @@ function TypedGameAnswer({
         if (response && !locked) onSubmit(response)
       }}
     >
-      <MathAnswerInput
-        kind={kind}
-        onChange={setResponse}
-        disabled={locked}
-        className="w-full text-xl"
-      />
+      {input ? (
+        <MathAnswerFields
+          spec={input}
+          onChange={setResponse}
+          disabled={locked}
+          className="w-full text-xl"
+        />
+      ) : null}
       <Button type="submit" size="lg" disabled={locked || response == null}>
         Submit answer
       </Button>
@@ -506,7 +515,7 @@ export function GameRevealScreen({
             Answer
           </span>
           <LatexMath
-            latex={answerToLatex(question.input.answers[0])}
+            latex={expectedAnswerLatex(question.input)}
             display
             className="text-xl sm:text-2xl"
           />

@@ -1,6 +1,10 @@
 import type { ComputeEngine, Expression } from "@cortex-js/compute-engine"
 
-import type { MathAnswer, MathAnswerSpec } from "@/features/math-input/answer"
+import type {
+  MathAnswer,
+  MathAnswerSpec,
+  MathInputField,
+} from "@/features/math-input/answer"
 
 /**
  * Equivalence grading for typed lesson answers. Expressions are parsed by
@@ -159,15 +163,56 @@ function answerMatches(
   )
 }
 
-/** Correct when the response matches any accepted answer. */
+function fieldMatches(
+  ce: ComputeEngine,
+  field: MathInputField,
+  response: InputResponse,
+  tolerance?: number
+): boolean {
+  return field.answers.some((answer) =>
+    answerMatches(ce, answer, response, tolerance)
+  )
+}
+
+/** Can each response be given its own field (one-to-one)? */
+function matchAnyOrder(
+  ce: ComputeEngine,
+  fields: readonly MathInputField[],
+  responses: readonly InputResponse[],
+  tolerance?: number
+): boolean {
+  const ok = responses.map((response) =>
+    fields.map((field) => fieldMatches(ce, field, response, tolerance))
+  )
+  const used = fields.map(() => false)
+  const assign = (r: number): boolean => {
+    if (r === responses.length) return true
+    for (let f = 0; f < fields.length; f++) {
+      if (used[f] || !ok[r][f]) continue
+      used[f] = true
+      if (assign(r + 1)) return true
+      used[f] = false
+    }
+    return false
+  }
+  return assign(0)
+}
+
+/**
+ * Correct when there is one response per field and each matches one of its
+ * field's accepted answers: in place, or (`anyOrder`) one field each.
+ */
 export async function gradeInput(
   spec: MathAnswerSpec,
-  response: InputResponse
+  responses: readonly InputResponse[]
 ): Promise<GradeResult> {
+  if (responses.length !== spec.fields.length) return "incorrect"
   const ce = await loadComputeEngine()
-  const ok = spec.answers.some((answer) =>
-    answerMatches(ce, answer, response, spec.tolerance)
-  )
+  const ok = spec.anyOrder
+    ? matchAnyOrder(ce, spec.fields, responses, spec.tolerance)
+    : spec.fields.every((field, i) =>
+        fieldMatches(ce, field, responses[i], spec.tolerance)
+      )
   return ok ? "correct" : "incorrect"
 }
 

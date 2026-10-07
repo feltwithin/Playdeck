@@ -56,6 +56,7 @@ export default defineSchema({
     phaseJobId: v.optional(v.id("_scheduled_functions")),
     /** Students must have a saved full name before joining. */
     requireFullNames: v.optional(v.boolean()),
+    instantFeedback: v.optional(v.boolean()),
     /**
      * Fair-picker round. `uid` is the student currently drawn (their device
      * pings); `skippedUids` are those marked "didn't pick" this round.

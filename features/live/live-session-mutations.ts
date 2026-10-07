@@ -8,7 +8,7 @@ import {
   type QuestionBlock,
 } from "@/features/decks/parse-slide-question"
 import { nowIso } from "@/features/live/deck-mutations"
-import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import { fieldsToLatex, type MathAnswer } from "@/features/math-input/answer"
 import { gradeInput } from "@/features/math-input/math-equivalence"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 import type {
@@ -93,6 +93,7 @@ export function mapLiveSessionDoc(
         ? data.phaseEndsAtMs
         : null,
     requireFullNames: data.requireFullNames === true,
+    instantFeedback: data.instantFeedback === true,
     pick: mapPick(data.pick),
     createdAt: typeof data.createdAt === "string" ? data.createdAt : nowIso(),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : nowIso(),
@@ -623,21 +624,36 @@ export async function submitTypedQuestionAnswer(
   sessionIdValue: string,
   uid: string,
   question: Pick<QuestionBlock, "questionKey" | "options" | "input">,
-  response: MathAnswer
+  responses: MathAnswer[]
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!question.input) {
     return { ok: false, error: "This question takes a typed answer." }
   }
+  const graded = await gradeTypedQuestionResponse(question.input, responses)
+  return await submitQuestionAnswer(db, sessionIdValue, uid, {
+    questionKey: question.questionKey,
+    optionIndex: graded.optionIndex,
+    optionCount: question.options.length,
+    answerLatex: graded.answerLatex,
+  })
+}
+
+/**
+ * Grade a typed answer on this device and map it to the synthetic
+ * Correct/Incorrect option. Grading failures count as incorrect.
+ */
+export async function gradeTypedQuestionResponse(
+  input: NonNullable<QuestionBlock["input"]>,
+  responses: MathAnswer[]
+): Promise<{ optionIndex: number; answerLatex: string }> {
   let correct = false
   try {
-    correct = (await gradeInput(question.input, response)) === "correct"
+    correct = (await gradeInput(input, responses)) === "correct"
   } catch {
     correct = false
   }
-  return await submitQuestionAnswer(db, sessionIdValue, uid, {
-    questionKey: question.questionKey,
+  return {
     optionIndex: correct ? INPUT_CORRECT_INDEX : INPUT_INCORRECT_INDEX,
-    optionCount: question.options.length,
-    answerLatex: answerToLatex(response),
-  })
+    answerLatex: fieldsToLatex(input, responses),
+  }
 }

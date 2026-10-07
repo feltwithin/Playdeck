@@ -212,7 +212,7 @@ function parseInputSegment(
 
   const parsed = parseAnswerSection(lines.slice(i))
   if (!parsed.ok) return parsed
-  const { answers, tolerance, explanation } = parsed.section
+  const { fields, tolerance, anyOrder, explanation } = parsed.section
   if (explanation == null) {
     return { ok: false, reason: "Expected **Explain:** … after **Answer:**." }
   }
@@ -221,8 +221,9 @@ function parseInputSegment(
     type: "input",
     ...(title != null ? { title } : {}),
     prompt,
-    answers,
+    fields,
     ...(tolerance != null ? { tolerance } : {}),
+    ...(anyOrder ? { anyOrder } : {}),
     explanation,
   }
   return { ok: true, block }

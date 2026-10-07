@@ -103,6 +103,7 @@ export function LiveRevealFollower({
 
   const session = bundle.session
   const players = bundle.players
+  const instantFeedback = session?.instantFeedback === true
   const pickPing = usePickPing(session?.pick ?? null, uid)
 
   // Phase 3: memoize O(votes) tallies for the visible slide only.
@@ -224,16 +225,23 @@ export function LiveRevealFollower({
   // Student feedback: submit already toasts "Answer locked". When the
   // visible question is revealed, toast only Correct/Incorrect — never the
   // answer text. Skips when they did not answer; fires once per questionKey.
+  // With instant feedback on, the toast fires as soon as the answer lands
+  // (no points yet — those settle when the question ends).
   useEffect(() => {
     if (!activeQuestionKeyForTally) return
-    if (activeQuestionState !== "revealed") return
+    const instant = instantFeedback && activeQuestionState === "open"
+    if (activeQuestionState !== "revealed" && !instant) return
     if (myQuestionResponse == null) return
     if (revealedToastedRef.current.has(activeQuestionKeyForTally)) return
     revealedToastedRef.current.add(activeQuestionKeyForTally)
     const isCorrect =
       activeQuestion?.correctOptionIndex != null &&
       myQuestionResponse === activeQuestion.correctOptionIndex
-    if (isCorrect) {
+    if (isCorrect && instant) {
+      toast.success("Correct!", {
+        id: `question-result-${activeQuestionKeyForTally}`,
+      })
+    } else if (isCorrect) {
       const state = findQuestionState(
         bundle.questionStates,
         activeQuestionKeyForTally,
@@ -273,6 +281,7 @@ export function LiveRevealFollower({
     activeQuestionState,
     bundle.questionStates,
     followerSubmissions,
+    instantFeedback,
     myQuestionResponse,
     userId,
   ])
@@ -653,6 +662,7 @@ export function LiveRevealFollower({
                         variant="audience"
                         state={state}
                         resultsVisible={state === "revealed"}
+                        instantFeedback={instantFeedback}
                         counts={counts}
                         answeredCount={answered}
                         myAnswer={mine}
@@ -669,7 +679,7 @@ export function LiveRevealFollower({
                               )?.answerLatex ?? null)
                             : null
                         }
-                        onSubmitInput={(response) => {
+                        onSubmitInput={(responses) => {
                           setQuestionErrorState({ questionKey: question.questionKey, message: null })
                           startQuestionSubmit(async () => {
                             const db = getConvexDb()
@@ -682,7 +692,7 @@ export function LiveRevealFollower({
                               sessionId,
                               uid,
                               question,
-                              response,
+                              responses,
                             )
                             if (!result.ok) {
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })

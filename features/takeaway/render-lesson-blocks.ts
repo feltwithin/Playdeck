@@ -1,5 +1,5 @@
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
-import { answerToMarkdown } from "@/features/math-input/answer"
+import { expectedAnswerLatex } from "@/features/math-input/answer"
 import type {
   ContentBlock,
   InputBlock,
@@ -74,7 +74,7 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
       titleHtml: htmlFor(block.title ?? ""),
       promptHtml: htmlFor(block.prompt),
       explanationHtml: htmlFor(block.explanation),
-      answerHtml: htmlFor(answerToMarkdown(block.answers[0])),
+      answerHtml: htmlFor(`$$${expectedAnswerLatex(block)}$$`),
     }
   }
   if (block.type === "reveal") {

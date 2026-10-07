@@ -51,6 +51,8 @@ export interface LiveSessionDoc {
   phaseEndsAtMs: number | null
   /** Students must save a full name before joining. */
   requireFullNames: boolean
+  /** Students see their own result right after answering. */
+  instantFeedback: boolean
   /** Fair-picker round: `uid` is the student currently drawn. */
   pick: { uid: string | null; drawnAtMs: number } | null
   createdAt: string

@@ -122,7 +122,7 @@ export function GamePlayer({
     }
   }
 
-  const handleInputAnswer = async (response: MathAnswer) => {
+  const handleInputAnswer = async (responses: MathAnswer[]) => {
     if (!current || selectedIndex != null) return
     const question = current.question
     sound.play("lock")
@@ -133,7 +133,7 @@ export function GamePlayer({
       sessionId,
       uid,
       question,
-      response
+      responses
     )
     if (!result.ok) {
       setPending(null)
@@ -197,7 +197,7 @@ export function GamePlayer({
         durationSec={state?.durationSec ?? null}
         selectedIndex={selectedIndex}
         onAnswer={(index) => void handleAnswer(index)}
-        onInputAnswer={(response) => void handleInputAnswer(response)}
+        onInputAnswer={(responses) => void handleInputAnswer(responses)}
       />
     )
   } else if (phase === "reveal") {

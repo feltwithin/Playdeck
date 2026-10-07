@@ -160,9 +160,13 @@ Then simplify.`
         type: "input",
         title: "Check: simplify",
         prompt: "Simplify $\\dfrac{6}{8}$.",
-        answers: [
-          { kind: "expression", latex: "\\frac{3}{4}" },
-          { kind: "expression", latex: "0.75" },
+        fields: [
+          {
+            answers: [
+              { kind: "expression", latex: "\\frac{3}{4}" },
+              { kind: "expression", latex: "0.75" },
+            ],
+          },
         ],
         tolerance: 0.01,
         explanation: "Divide top and bottom by 2.\n\nThen simplify.",
@@ -185,12 +189,16 @@ Then simplify.`
     if (!result.ok) return
     expect(result.blocks[0]).toMatchObject({
       type: "input",
-      answers: [
+      fields: [
         {
-          kind: "matrix",
-          rows: [
-            ["1", "\\frac{1}{2}"],
-            ["0", "-3"],
+          answers: [
+            {
+              kind: "matrix",
+              rows: [
+                ["1", "\\frac{1}{2}"],
+                ["0", "-3"],
+              ],
+            },
           ],
         },
       ],

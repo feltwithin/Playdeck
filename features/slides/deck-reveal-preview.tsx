@@ -10,6 +10,8 @@ import {
   useImportedSlidePrefetch,
 } from "@/features/slides/imported-slide-frame"
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
+import type { QuestionBlock } from "@/features/decks/parse-slide-question"
+import { gradeTypedQuestionResponse } from "@/features/live/live-session-mutations"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
@@ -26,6 +28,61 @@ const LAZY_RADIUS = 2
 function clampSlideIndex(index: number, count: number): number {
   if (count < 1) return 0
   return Math.min(Math.max(0, index), count - 1)
+}
+
+/**
+ * Question slide as a student sees it: answerable, with their own result
+ * shown right away. Keyed by questionKey so switching slides resets it.
+ */
+function PreviewQuestion({ block }: { block: QuestionBlock }) {
+  const [answer, setAnswer] = useState<{
+    index: number
+    latex: string | null
+  } | null>(null)
+  const [grading, setGrading] = useState(false)
+
+  return (
+    <>
+      <QuestionSlideCard
+        layout="overlay"
+        block={block}
+        variant="audience"
+        state="open"
+        instantFeedback
+        counts={block.options.map(() => 0)}
+        answeredCount={0}
+        myAnswer={answer?.index ?? null}
+        myAnswerLatex={answer?.latex ?? null}
+        submitPending={grading}
+        onSubmit={(index) => setAnswer({ index, latex: null })}
+        onSubmitInput={(responses) => {
+          if (!block.input) return
+          setGrading(true)
+          void gradeTypedQuestionResponse(block.input, responses)
+            .then((graded) =>
+              setAnswer({
+                index: graded.optionIndex,
+                latex: graded.answerLatex,
+              }),
+            )
+            .finally(() => setGrading(false))
+        }}
+      />
+      <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
+        <span>Preview — this is what students see.</span>
+        {answer ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setAnswer(null)}
+          >
+            Try again
+          </Button>
+        ) : null}
+      </div>
+    </>
+  )
 }
 
 export type DeckRevealPreviewProps = {
@@ -397,19 +454,9 @@ export function DeckRevealPreview({
               >
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
                   <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
-                    <QuestionSlideCard
-                      layout="overlay"
+                    <PreviewQuestion
+                      key={slides[activeIndex].question!.questionKey}
                       block={slides[activeIndex].question!}
-                      variant="preview"
-                      state="idle"
-                      counts={Array.from(
-                        {
-                          length: slides[activeIndex].question!.options.length,
-                        },
-                        () => 0,
-                      )}
-                      answeredCount={0}
-                      myAnswer={null}
                     />
                   </div>
                 </div>

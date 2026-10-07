@@ -41,7 +41,7 @@ describe("parseQuestionSlideBody", () => {
           "HyperText Machine Link",
         ],
         correctOptionIndex: 0,
-      }),
+      })
     )
   })
 
@@ -205,7 +205,7 @@ Second paragraph with **markdown**.
     expect(result.kind).toBe("question")
     if (result.kind !== "question") return
     expect(result.block.explanation).toBe(
-      "Substitute $x=3$: $3^2=9$.\n\nSecond paragraph with **markdown**.",
+      "Substitute $x=3$: $3^2=9$.\n\nSecond paragraph with **markdown**."
     )
     expect(result.block.questionKey).toBe(
       computeQuestionKey({
@@ -215,7 +215,7 @@ Second paragraph with **markdown**.
         correctOptionIndex: 0,
         explanation:
           "Substitute $x=3$: $3^2=9$.\n\nSecond paragraph with **markdown**.",
-      }),
+      })
     )
   })
 
@@ -297,10 +297,10 @@ Explain: Because one.
       correctOptionIndex: 0,
     }
     expect(computeQuestionKey({ ...base, explanation: "First" })).not.toBe(
-      computeQuestionKey({ ...base, explanation: "Second" }),
+      computeQuestionKey({ ...base, explanation: "Second" })
     )
     expect(computeQuestionKey(base)).not.toBe(
-      computeQuestionKey({ ...base, explanation: "First" }),
+      computeQuestionKey({ ...base, explanation: "First" })
     )
   })
 
@@ -335,7 +335,7 @@ Extra paragraph
 1. Still regular
 2. Still regular
 `,
-      }),
+      })
     ).toEqual({ kind: "not-question" })
   })
 })
@@ -353,7 +353,7 @@ describe("deckSlidesToRevealModels with question parsing", () => {
 2. HighText Markdown Language
 3. HyperTransfer Machine Language
 4. HyperText Machine Link
-`),
+`)
     )
 
     expect(slides[0]?.question).not.toBeNull()
@@ -369,7 +369,7 @@ describe("deckSlidesToRevealModels with question parsing", () => {
 
 1. One
 2. Two
-`),
+`)
     )
 
     expect(slides[0]?.question).toBeNull()
@@ -401,7 +401,7 @@ describe("typed-answer questions", () => {
       correctOptionIndex: 0,
       explanation: "Divide by $2$.",
       input: {
-        answers: [{ kind: "expression", latex: "\\frac{3}{4}" }],
+        fields: [{ answers: [{ kind: "expression", latex: "\\frac{3}{4}" }] }],
         tolerance: 0.01,
       },
     })
@@ -416,7 +416,7 @@ describe("typed-answer questions", () => {
     })
     expect(result.kind).toBe("question")
     if (result.kind !== "question") return
-    expect(result.block.input?.answers).toEqual([
+    expect(result.block.input?.fields[0]?.answers).toEqual([
       {
         kind: "matrix",
         rows: [
@@ -439,6 +439,64 @@ describe("typed-answer questions", () => {
       throw new Error("expected questions")
     }
     expect(typed.block.questionKey).not.toBe(other.block.questionKey)
+  })
+
+  it("parses several labelled inputs in any order", () => {
+    const result = parseQuestionSlideBody({
+      body: `? Find all possible values of $k$.
+
+**Input:** $k =$
+**Answer:** 4
+**Input:** $k =$
+**Answer:** 6
+**Order:** any
+
+**Explain:** Solve the quadratic.`,
+    })
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.prompt).toBe("Find all possible values of $k$.")
+    expect(result.block.input).toEqual({
+      fields: [
+        { label: "$k =$", answers: [{ kind: "expression", latex: "4" }] },
+        { label: "$k =$", answers: [{ kind: "expression", latex: "6" }] },
+      ],
+      anyOrder: true,
+    })
+    expect(result.block.explanation).toBe("Solve the quadratic.")
+  })
+
+  it("keys inputs by their order flag", () => {
+    const body = (order: string) =>
+      `? Q?\n\n**Input:** $x =$\n**Answer:** 1\n**Input:** $y =$\n**Answer:** 2${order}`
+    const ordered = parseQuestionSlideBody({ body: body("") })
+    const any = parseQuestionSlideBody({ body: body("\n**Order:** any") })
+    if (ordered.kind !== "question" || any.kind !== "question") {
+      throw new Error("expected questions")
+    }
+    expect(ordered.block.input?.anyOrder).toBeUndefined()
+    expect(ordered.block.questionKey).not.toBe(any.block.questionKey)
+  })
+
+  it.each([
+    [
+      "an answer before the first input",
+      "**Answer:** 1\n**Input:** $x =$\n**Answer:** 2",
+    ],
+    [
+      "an input without an answer",
+      "**Input:** $x =$\n**Input:** $y =$\n**Answer:** 2",
+    ],
+    ["an unknown order", "**Input:** $x =$\n**Answer:** 1\n**Order:** sorted"],
+    [
+      "too many inputs",
+      Array.from({ length: 7 }, (_, i) => `**Input:**\n**Answer:** ${i}`).join(
+        "\n"
+      ),
+    ],
+  ])("rejects %s", (_, section) => {
+    const result = parseQuestionSlideBody({ body: `? Q?\n\n${section}` })
+    expect(result.kind).toBe("invalid-question")
   })
 
   it("rejects mixing numbered answers and **Answer:**", () => {
@@ -466,7 +524,6 @@ describe("typed-answer questions", () => {
 **Explain:** Replace the second column.`
     const [model] = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
     expect(model?.interactiveError).toBeNull()
-    expect(model?.question?.input?.answers[0]?.kind).toBe("matrix")
+    expect(model?.question?.input?.fields[0]?.answers[0]?.kind).toBe("matrix")
   })
 })
-

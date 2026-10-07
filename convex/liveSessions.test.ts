@@ -215,4 +215,29 @@ describe("live sessions", () => {
     })
     expect(session?.isLobbyVisible).toBe(false)
   })
+
+  test("only the presenter can toggle instant feedback", async () => {
+    const { asPresenter, asGuest, deckId } = await setup()
+    const { sessionId } = await asPresenter.mutation(api.liveSessions.goLive, {
+      deckId,
+      deckTitle: "Algebra",
+      markdown: "# One",
+      slideCount: 1,
+      activeSlideIndex: 0,
+    })
+    await asPresenter.mutation(api.liveSessions.setInstantFeedback, {
+      sessionId,
+      enabled: true,
+    })
+    const session = await asPresenter.query(api.liveSessions.get, {
+      sessionId,
+    })
+    expect(session?.instantFeedback).toBe(true)
+    await expect(
+      asGuest.mutation(api.liveSessions.setInstantFeedback, {
+        sessionId,
+        enabled: false,
+      })
+    ).rejects.toThrow()
+  })
 })

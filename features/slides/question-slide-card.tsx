@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import { Check, X } from "lucide-react"
 
 import {
@@ -8,9 +8,13 @@ import {
   type QuestionBlock,
 } from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
-import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import {
+  expectedAnswerLatex,
+  isSingleInput,
+  type MathAnswer,
+} from "@/features/math-input/answer"
 import { LatexMath } from "@/features/math-input/components/latex-math"
-import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
+import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import { Button, cn } from "@/design-system"
 
 export type QuestionSlideVariant = "preview" | "audience" | "presenter"
@@ -187,6 +191,78 @@ function groupTypedAnswers(
 
 const TYPED_ANSWER_LIST_LIMIT = 8
 
+/** The viewer's own Correct/Incorrect line (audience). */
+function MyResultLine({
+  correct,
+  children,
+}: {
+  correct: boolean
+  children?: ReactNode
+}) {
+  return (
+    <p
+      className={cn(
+        "flex flex-wrap items-center gap-2 text-sm",
+        correct ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"
+      )}
+    >
+      {correct ? (
+        <Check className="size-4" aria-hidden />
+      ) : (
+        <X className="size-4" aria-hidden />
+      )}
+      <span className="font-medium">{correct ? "Correct" : "Incorrect"}</span>
+      {children}
+    </p>
+  )
+}
+
+/** Correct answer box plus, for the audience, how the viewer did. */
+function TypedOwnResult({
+  input,
+  variant,
+  myAnswer,
+  myAnswerLatex,
+}: {
+  input: NonNullable<QuestionBlock["input"]>
+  variant: QuestionSlideVariant
+  myAnswer: number | null
+  myAnswerLatex: string | null
+}) {
+  return (
+    <>
+      <section
+        aria-label="Correct answer"
+        className="rounded-md border border-emerald-500/60 bg-emerald-500/[0.08] px-4 py-3 dark:border-emerald-400/50 dark:bg-emerald-500/10"
+      >
+        <p className="text-[11px] font-semibold tracking-[0.2em] text-emerald-700 uppercase dark:text-emerald-300">
+          Answer
+        </p>
+        <LatexMath
+          latex={expectedAnswerLatex(input)}
+          display
+          className="mt-1 text-foreground"
+        />
+      </section>
+      {variant === "audience" ? (
+        myAnswer != null ? (
+          <MyResultLine correct={myAnswer === INPUT_CORRECT_INDEX}>
+            {myAnswerLatex ? (
+              <span className="text-foreground">
+                — you answered <LatexMath latex={myAnswerLatex} />
+              </span>
+            ) : null}
+          </MyResultLine>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            You didn&apos;t answer this one.
+          </p>
+        )
+      ) : null}
+    </>
+  )
+}
+
 /** Body of a typed-answer question for every variant/state. */
 function TypedAnswerBody({
   block,
@@ -194,6 +270,7 @@ function TypedAnswerBody({
   variant,
   overlay,
   showResults,
+  showSelfResult,
   showSelection,
   showLocked,
   showPresenterIdle,
@@ -211,6 +288,8 @@ function TypedAnswerBody({
   variant: QuestionSlideVariant
   overlay: boolean
   showResults: boolean
+  /** Instant feedback: own result only, no class tallies. */
+  showSelfResult: boolean
   showSelection: boolean
   showLocked: boolean
   showPresenterIdle: boolean
@@ -221,10 +300,10 @@ function TypedAnswerBody({
   submittedAnswers?: readonly SubmittedTypedAnswer[]
   submitDisabled: boolean
   submitPending: boolean
-  onSubmitInput?: (response: MathAnswer) => void
+  onSubmitInput?: (responses: MathAnswer[]) => void
 }) {
-  const [response, setResponse] = useState<MathAnswer | null>(null)
-  const kind = input.answers[0]?.kind ?? "expression"
+  const [response, setResponse] = useState<MathAnswer[] | null>(null)
+  const kind = input.fields[0]?.answers[0]?.kind ?? "expression"
   const spacing = overlay ? "mb-6" : "mb-4"
 
   if (showResults) {
@@ -234,49 +313,12 @@ function TypedAnswerBody({
         : []
     return (
       <div className={cn("w-full space-y-3 text-left", spacing)}>
-        <section
-          aria-label="Correct answer"
-          className="rounded-md border border-emerald-500/60 bg-emerald-500/[0.08] px-4 py-3 dark:border-emerald-400/50 dark:bg-emerald-500/10"
-        >
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-emerald-700 uppercase dark:text-emerald-300">
-            Answer
-          </p>
-          <LatexMath
-            latex={answerToLatex(input.answers[0])}
-            display
-            className="mt-1 text-foreground"
-          />
-        </section>
-        {variant === "audience" ? (
-          myAnswer != null ? (
-            <p
-              className={cn(
-                "flex flex-wrap items-center gap-2 text-sm",
-                myAnswer === INPUT_CORRECT_INDEX
-                  ? "text-emerald-700 dark:text-emerald-300"
-                  : "text-destructive"
-              )}
-            >
-              {myAnswer === INPUT_CORRECT_INDEX ? (
-                <Check className="size-4" aria-hidden />
-              ) : (
-                <X className="size-4" aria-hidden />
-              )}
-              <span className="font-medium">
-                {myAnswer === INPUT_CORRECT_INDEX ? "Correct" : "Incorrect"}
-              </span>
-              {myAnswerLatex ? (
-                <span className="text-foreground">
-                  — you answered <LatexMath latex={myAnswerLatex} />
-                </span>
-              ) : null}
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              You didn&apos;t answer this one.
-            </p>
-          )
-        ) : null}
+        <TypedOwnResult
+          input={input}
+          variant={variant}
+          myAnswer={myAnswer}
+          myAnswerLatex={myAnswerLatex}
+        />
         <ul aria-label="Question results" className="space-y-3">
           {block.options.map((option, index) => (
             <li key={index}>
@@ -337,6 +379,19 @@ function TypedAnswerBody({
     )
   }
 
+  if (showSelfResult) {
+    return (
+      <div className={cn("w-full space-y-3 text-left", spacing)}>
+        <TypedOwnResult
+          input={input}
+          variant={variant}
+          myAnswer={myAnswer}
+          myAnswerLatex={myAnswerLatex}
+        />
+      </div>
+    )
+  }
+
   if (showSelection) {
     return (
       <form
@@ -346,8 +401,8 @@ function TypedAnswerBody({
           if (response && !submitDisabled) onSubmitInput?.(response)
         }}
       >
-        <MathAnswerInput
-          kind={kind}
+        <MathAnswerFields
+          spec={input}
           onChange={setResponse}
           disabled={submitPending}
           className="text-base"
@@ -389,9 +444,11 @@ function TypedAnswerBody({
         spacing
       )}
     >
-      {kind === "matrix"
-        ? "Students type a matrix on their device (they choose its size)."
-        : "Students type their answer on their device."}
+      {!isSingleInput(input)
+        ? `Students type ${input.fields.length} answers on their device.`
+        : kind === "matrix"
+          ? "Students type a matrix on their device (they choose its size)."
+          : "Students type their answer on their device."}
     </p>
   )
 }
@@ -411,7 +468,7 @@ type QuestionSlideCardProps = {
   audienceHideCanonicalOptionIndex?: number | null
   onSubmit?: (canonicalIndex: number) => void
   /** Typed-answer questions: submit what the student entered. */
-  onSubmitInput?: (response: MathAnswer) => void
+  onSubmitInput?: (responses: MathAnswer[]) => void
   /** Typed-answer questions: the viewer's submitted LaTeX. */
   myAnswerLatex?: string | null
   /** Typed-answer questions, presenter results: every submitted answer. */
@@ -421,6 +478,8 @@ type QuestionSlideCardProps = {
   accountReady?: boolean
   /** Hide the explanation panel (e.g. scaled thumbnails). */
   showExplanation?: boolean
+  /** Audience: show the viewer's own result as soon as they answer. */
+  instantFeedback?: boolean
   onStart?: () => void
   onStop?: () => void
   /** Presenter overlay only: CTA after reveal to advance to the next question. */
@@ -448,6 +507,7 @@ export function QuestionSlideCard({
   submitError,
   accountReady = true,
   showExplanation = true,
+  instantFeedback = false,
   onStart,
   onStop,
   onPresenterNextQuestion,
@@ -481,9 +541,18 @@ export function QuestionSlideCard({
   const showIdle = variant !== "preview" && state === "idle"
   const showAudienceSelection =
     variant === "audience" && state === "open" && myAnswer == null
-  const showAudienceLocked =
-    variant === "audience" && state === "open" && myAnswer != null
   const showResults = resultsVisible ?? state === "revealed"
+  const showAudienceSelfResult =
+    variant === "audience" &&
+    state === "open" &&
+    myAnswer != null &&
+    instantFeedback &&
+    !showResults
+  const showAudienceLocked =
+    variant === "audience" &&
+    state === "open" &&
+    myAnswer != null &&
+    !showAudienceSelfResult
   const showPresenterQuestion = variant === "presenter" && state === "open"
   const showPresenterIdle = variant === "presenter" && state === "idle"
   const totalAnswers = counts.reduce((sum, count) => sum + count, 0)
@@ -498,6 +567,7 @@ export function QuestionSlideCard({
     showPresenterQuestion ||
     showPresenterIdle ||
     showAudienceSelection ||
+    showAudienceSelfResult ||
     showAudienceLocked
 
   // Keep full-screen takeover for idle, but mirror the presenter's idle view:
@@ -625,6 +695,7 @@ export function QuestionSlideCard({
               variant={variant}
               overlay={overlay}
               showResults={showResults}
+              showSelfResult={showAudienceSelfResult}
               showSelection={showAudienceSelection}
               showLocked={showAudienceLocked}
               showPresenterIdle={showPresenterIdle}
@@ -702,6 +773,63 @@ export function QuestionSlideCard({
                 ))}
               </ul>
             </fieldset>
+          ) : showAudienceSelfResult ? (
+            <div
+              className={cn(
+                "w-full space-y-3 text-left",
+                overlay ? "mb-6" : "mb-4"
+              )}
+            >
+              <MyResultLine correct={myAnswer === block.correctOptionIndex} />
+              <ul aria-label="Your result" className="space-y-3">
+                {displayRows.map((row, displayIndex) => {
+                  const isMyPick = myAnswer === row.canonicalIndex
+                  return (
+                    <li key={row.canonicalIndex}>
+                      <div
+                        aria-current={isMyPick ? "true" : undefined}
+                        aria-label={`Option ${displayIndex + 1}${row.isCorrect ? " — correct answer" : ""}${isMyPick ? " — your choice" : ""}`}
+                        className={cn(
+                          "relative flex gap-3 overflow-hidden rounded-md border px-4 py-4 text-left",
+                          row.isCorrect
+                            ? "border-emerald-500/60 bg-emerald-500/[0.08] dark:border-emerald-400/50 dark:bg-emerald-500/10"
+                            : "border-border/90 bg-card",
+                          isMyPick && "ring-2 ring-primary/35",
+                          !row.isCorrect && !isMyPick && "opacity-70"
+                        )}
+                      >
+                        <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
+                          {displayIndex + 1}
+                        </span>
+                        <div
+                          className={cn(
+                            "min-w-0 flex-1 text-base leading-snug text-foreground",
+                            isMyPick && "font-medium"
+                          )}
+                          data-question-option-text
+                        >
+                          <InlineMd
+                            markdown={row.text}
+                            className="[&_p]:mb-0 [&_p]:inline"
+                          />
+                        </div>
+                        {row.isCorrect ? (
+                          <Check
+                            className="mt-1 size-4 shrink-0 text-emerald-600"
+                            aria-hidden
+                          />
+                        ) : isMyPick ? (
+                          <X
+                            className="mt-1 size-4 shrink-0 text-destructive"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ) : showAudienceLocked ? (
             <ul
               aria-label="Your answer is locked in"
@@ -789,7 +917,9 @@ export function QuestionSlideCard({
             </ul>
           )}
 
-          {showResults && showExplanation && explanationHtml ? (
+          {(showResults || showAudienceSelfResult) &&
+          showExplanation &&
+          explanationHtml ? (
             <section
               aria-label="Answer explanation"
               className="w-full rounded-md border border-border bg-card p-4 text-left"
@@ -808,6 +938,17 @@ export function QuestionSlideCard({
             </section>
           ) : null}
         </div>
+      ) : null}
+
+      {showAudienceSelfResult ? (
+        <p
+          className={cn(
+            "text-muted-foreground",
+            overlay ? "text-left text-xs" : "mb-2 text-xs"
+          )}
+        >
+          Class results appear when the question ends.
+        </p>
       ) : null}
 
       {variant === "presenter" && state === "idle" ? (

@@ -9,6 +9,8 @@ export type AnswerRow = {
   name: string
   /** Shown under the name when it differs from it. */
   username: string | null
+  /** False for a submission from a student who has since left. */
+  inRoom: boolean
   status: AnswerStatus
   /** 1-based option number, matching the slide's numbering (MCQ only). */
   optionNumber: number | null
@@ -55,7 +57,8 @@ export function buildAnswerRows(args: {
   const toRow = (
     uid: string,
     name: string,
-    username: string | null
+    username: string | null,
+    inRoom = true
   ): AnswerRow => {
     const sub = byUid.get(uid)
     if (!sub) {
@@ -63,6 +66,7 @@ export function buildAnswerRows(args: {
         uid,
         name,
         username,
+        inRoom,
         status: "waiting",
         optionNumber: null,
         optionText: null,
@@ -75,6 +79,7 @@ export function buildAnswerRows(args: {
       uid,
       name,
       username,
+      inRoom,
       status:
         sub.optionIndex === block.correctOptionIndex ? "correct" : "incorrect",
       optionNumber: typed ? null : sub.optionIndex + 1,
@@ -98,7 +103,7 @@ export function buildAnswerRows(args: {
     )
   }
   for (const uid of byUid.keys()) {
-    if (!seen.has(uid)) rows.push(toRow(uid, "(left the session)", null))
+    if (!seen.has(uid)) rows.push(toRow(uid, "(left the session)", null, false))
   }
   return sortAnswerRows(rows, "result")
 }
@@ -136,4 +141,21 @@ export function summarizeAnswerRows(rows: readonly AnswerRow[]) {
     incorrect,
     waiting: rows.length - correct - incorrect,
   }
+}
+
+/**
+ * A random student still in the room with the given result. Skips
+ * `excludeUid` when anyone else qualifies, so re-rolling changes the name.
+ */
+export function pickRandomAnswerRow(
+  rows: readonly AnswerRow[],
+  status: "correct" | "incorrect",
+  excludeUid: string | null,
+  random: () => number = Math.random
+): AnswerRow | null {
+  const pool = rows.filter((r) => r.inRoom && r.status === status)
+  const fresh =
+    pool.length > 1 ? pool.filter((r) => r.uid !== excludeUid) : pool
+  if (fresh.length === 0) return null
+  return fresh[Math.floor(random() * fresh.length)] ?? null
 }

@@ -4,6 +4,7 @@ import type { QuestionBlock } from "@/features/decks/parse-slide-question"
 import type { QuestionSubmissionDoc } from "@/features/live/types"
 import {
   buildAnswerRows,
+  pickRandomAnswerRow,
   sortAnswerRows,
   summarizeAnswerRows,
 } from "@/features/slides/presenter-answers"
@@ -140,5 +141,40 @@ describe("sortAnswerRows / summarizeAnswerRows", () => {
       incorrect: 1,
       waiting: 2,
     })
+  })
+})
+
+describe("pickRandomAnswerRow", () => {
+  const rows = buildAnswerRows({
+    block: mcq,
+    roster,
+    openedAtMs: null,
+    submissions: [sub("a", 0), sub("b", 1), sub("c", 1), sub("gone", 1)],
+  })
+
+  it("only draws students in the room with the requested result", () => {
+    for (const r of [0, 0.5, 0.99]) {
+      const pick = pickRandomAnswerRow(rows, "correct", null, () => r)
+      expect(["b", "c"]).toContain(pick?.uid)
+    }
+    expect(pickRandomAnswerRow(rows, "incorrect", null)?.uid).toBe("a")
+  })
+
+  it("returns null when nobody qualifies", () => {
+    const none = buildAnswerRows({
+      block: mcq,
+      roster,
+      openedAtMs: null,
+      submissions: [sub("gone", 0)],
+    })
+    expect(pickRandomAnswerRow(none, "incorrect", null)).toBeNull()
+    expect(pickRandomAnswerRow(none, "correct", null)).toBeNull()
+  })
+
+  it("skips the excluded student unless they are the only one", () => {
+    for (const r of [0, 0.5, 0.99]) {
+      expect(pickRandomAnswerRow(rows, "correct", "b", () => r)?.uid).toBe("c")
+    }
+    expect(pickRandomAnswerRow(rows, "incorrect", "a")?.uid).toBe("a")
   })
 })

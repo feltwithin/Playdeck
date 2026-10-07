@@ -174,7 +174,7 @@ describe("LessonBlockRunner", () => {
       {
         type: "input",
         prompt: "Simplify 6/8.",
-        answers: [{ kind: "expression", latex: "\\frac{3}{4}" }],
+        fields: [{ answers: [{ kind: "expression", latex: "\\frac{3}{4}" }] }],
         explanation: "Divide by 2.",
       },
     ]
@@ -212,12 +212,16 @@ describe("LessonBlockRunner", () => {
         {
           type: "input",
           prompt: "Write I.",
-          answers: [
+          fields: [
             {
-              kind: "matrix",
-              rows: [
-                ["1", "0"],
-                ["0", "1"],
+              answers: [
+                {
+                  kind: "matrix",
+                  rows: [
+                    ["1", "0"],
+                    ["0", "1"],
+                  ],
+                },
               ],
             },
           ],

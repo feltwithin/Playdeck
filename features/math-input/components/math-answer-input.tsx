@@ -92,6 +92,8 @@ type Props = {
   /** The complete response, or null while any field is still empty. */
   onChange: (response: MathAnswer | null) => void
   disabled?: boolean
+  /** Accessible name of the expression field. */
+  ariaLabel?: string
   className?: string
 }
 
@@ -104,6 +106,7 @@ export function MathAnswerInput({
   kind,
   onChange,
   disabled = false,
+  ariaLabel = "Your answer",
   className,
 }: Props) {
   const [latex, setLatex] = useState("")
@@ -144,7 +147,7 @@ export function MathAnswerInput({
         value={latex}
         onChange={setLatex}
         disabled={disabled}
-        ariaLabel="Your answer"
+        ariaLabel={ariaLabel}
         className={cn("max-w-md", className)}
       />
     )

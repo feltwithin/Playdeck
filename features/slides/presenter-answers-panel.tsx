@@ -1,10 +1,10 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type Ref } from "react"
 import { useQuery } from "convex/react"
-import { ArrowDown, Check, ListChecks, X } from "lucide-react"
+import { ArrowDown, Check, Dices, ListChecks, X } from "lucide-react"
 
-import { cn } from "@/design-system"
+import { Button, cn } from "@/design-system"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -14,6 +14,7 @@ import type { QuestionSubmissionDoc } from "@/features/live/types"
 import { LatexMath } from "@/features/math-input/components/latex-math"
 import {
   buildAnswerRows,
+  pickRandomAnswerRow,
   sortAnswerRows,
   summarizeAnswerRows,
   type AnswerRow,
@@ -66,6 +67,28 @@ export function PresenterAnswersPanel({
     )
   }, [block, roster, submissions, openedAtMs, sortKey])
   const summary = summarizeAnswerRows(rows)
+
+  // Presenter-only random pick, scoped to the current question.
+  const questionKey = block?.questionKey ?? null
+  const [pick, setPick] = useState<{
+    questionKey: string | null
+    uid: string
+    status: "correct" | "incorrect"
+  } | null>(null)
+  const pickedRow =
+    pick && pick.questionKey === questionKey
+      ? (rows.find((r) => r.uid === pick.uid) ?? null)
+      : null
+  const pickedRowRef = useRef<HTMLTableRowElement | null>(null)
+
+  function drawPick(status: "correct" | "incorrect") {
+    const row = pickRandomAnswerRow(rows, status, pickedRow?.uid ?? null)
+    setPick(row ? { questionKey, uid: row.uid, status } : null)
+  }
+
+  useEffect(() => {
+    pickedRowRef.current?.scrollIntoView({ block: "nearest" })
+  }, [pickedRow?.uid])
 
   let emptyMessage: string | null = null
   if (!block) emptyMessage = "No question on this slide."
@@ -130,6 +153,69 @@ export function PresenterAnswersPanel({
                 }}
               />
             </div>
+            {status !== "idle" ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={summary.correct === 0}
+                  onClick={() => drawPick("correct")}
+                  className="text-emerald-700 dark:text-emerald-400"
+                >
+                  <Dices className="h-4 w-4" /> Random right
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={summary.incorrect === 0}
+                  onClick={() => drawPick("incorrect")}
+                  className="text-red-700 dark:text-red-400"
+                >
+                  <Dices className="h-4 w-4" /> Random wrong
+                </Button>
+              </div>
+            ) : null}
+            {pickedRow && pick ? (
+              <div
+                aria-live="polite"
+                className="mt-3 flex items-center gap-3 rounded-lg bg-primary/10 px-3 py-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xl font-bold">{pickedRow.name}</p>
+                  <p
+                    className={cn(
+                      "text-xs font-medium",
+                      pickedRow.status === "correct"
+                        ? "text-emerald-700 dark:text-emerald-400"
+                        : "text-red-700 dark:text-red-400"
+                    )}
+                  >
+                    {pickedRow.status === "correct"
+                      ? "Got it right"
+                      : "Got it wrong"}
+                    {pickedRow.username ? (
+                      <span className="ml-1.5 text-muted-foreground">
+                        {pickedRow.username}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => drawPick(pick.status)}
+                >
+                  <Dices className="h-4 w-4" /> Again
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setPick(null)}
+                  aria-label="Clear pick"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
@@ -160,7 +246,14 @@ export function PresenterAnswersPanel({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <AnswerTableRow key={row.uid} row={row} />
+                  <AnswerTableRow
+                    key={row.uid}
+                    row={row}
+                    picked={row.uid === pickedRow?.uid}
+                    rowRef={
+                      row.uid === pickedRow?.uid ? pickedRowRef : undefined
+                    }
+                  />
                 ))}
               </tbody>
             </table>
@@ -205,14 +298,25 @@ function SortHeader({
   )
 }
 
-function AnswerTableRow({ row }: { row: AnswerRow }) {
+function AnswerTableRow({
+  row,
+  picked,
+  rowRef,
+}: {
+  row: AnswerRow
+  picked: boolean
+  rowRef?: Ref<HTMLTableRowElement>
+}) {
   return (
     <tr
+      ref={rowRef}
       data-answer-status={row.status}
+      data-picked={picked || undefined}
       className={cn(
         "border-b border-border/60 align-top",
         row.status === "correct" && "bg-emerald-500/[0.07]",
-        row.status === "incorrect" && "bg-red-500/[0.08]"
+        row.status === "incorrect" && "bg-red-500/[0.08]",
+        picked && "bg-primary/15 outline-2 -outline-offset-2 outline-primary"
       )}
     >
       <td className="px-3 py-2">

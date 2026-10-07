@@ -16,7 +16,8 @@
  *
  * Typed-answer (math input) questions replace the numbered answers with one
  * or more `**Answer:**` lines (plus optional `**Tolerance:**` and
- * `**Explain:**`); see `features/math-input/answer.ts`. They carry `input`
+ * `**Explain:**`), or several `**Input:**` fields each with its answers
+ * (plus optional `**Order:** any`); see `features/math-input/answer.ts`. They carry `input`
  * and two synthetic options — "Correct" (index 0) and "Incorrect" — so the
  * live pipeline (submissions, tallies, scoring) treats them like an MCQ:
  * the student's device grades the typed answer and submits 0 or 1.
@@ -26,6 +27,7 @@ import {
   answerToLatex,
   hasAnswerMarker,
   isAnswerSectionMarker,
+  isSingleInput,
   parseAnswerSection,
   type MathAnswerSpec,
 } from "@/features/math-input/answer"
@@ -321,22 +323,29 @@ function parseInputQuestion(args: {
 }): ParseQuestionResult {
   const parsed = parseAnswerSection(args.lines)
   if (!parsed.ok) return invalidQuestion(parsed.reason)
-  const { answers, tolerance, explanation } = parsed.section
+  const { fields, tolerance, anyOrder, explanation } = parsed.section
   const input: MathAnswerSpec = {
-    answers,
+    fields,
     ...(tolerance != null ? { tolerance } : {}),
+    ...(anyOrder ? { anyOrder } : {}),
   }
   const title = args.slideTitle?.trim() || undefined
+  // Single-input keys are unchanged from before inputs existed.
+  const answerKeys = isSingleInput(input)
+    ? fields[0].answers.map(answerToLatex)
+    : [
+        anyOrder ? "\u0000any" : "\u0000ordered",
+        ...fields.map(
+          (field) =>
+            `${field.label ?? ""}\u001d${field.answers.map(answerToLatex).join("\u001d")}`
+        ),
+      ]
   const questionKey = computeQuestionKey({
     title,
     kicker: args.kicker,
     prompt: args.prompt,
     // Distinct from any MCQ: the answers stand in for the options.
-    options: [
-      "\u0000input",
-      ...answers.map(answerToLatex),
-      String(tolerance ?? ""),
-    ],
+    options: ["\u0000input", ...answerKeys, String(tolerance ?? "")],
     correctOptionIndex: INPUT_CORRECT_INDEX,
     ...(explanation != null ? { explanation } : {}),
   })

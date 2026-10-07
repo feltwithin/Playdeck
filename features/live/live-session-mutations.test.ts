@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest"
 
-import { mapLiveSessionDoc } from "@/features/live/live-session-mutations"
+import {
+  gradeTypedQuestionResponse,
+  mapLiveSessionDoc,
+} from "@/features/live/live-session-mutations"
+import {
+  INPUT_CORRECT_INDEX,
+  INPUT_INCORRECT_INDEX,
+} from "@/features/decks/parse-slide-question"
 
 describe("mapLiveSessionDoc", () => {
   test("treats empty joinCode as unset (null)", () => {
@@ -37,5 +44,24 @@ describe("mapLiveSessionDoc", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     })
     expect(doc.joinCode).toBe("482917")
+  })
+})
+
+describe("gradeTypedQuestionResponse", () => {
+  const input = { fields: [{ answers: [{ kind: "expression" as const, latex: "2x" }] }] }
+
+  test("equivalent expression maps to the Correct option", async () => {
+    const graded = await gradeTypedQuestionResponse(input, [
+      { kind: "expression", latex: "x+x" },
+    ])
+    expect(graded.optionIndex).toBe(INPUT_CORRECT_INDEX)
+    expect(graded.answerLatex).toContain("x+x")
+  })
+
+  test("wrong expression maps to the Incorrect option", async () => {
+    const graded = await gradeTypedQuestionResponse(input, [
+      { kind: "expression", latex: "3x" },
+    ])
+    expect(graded.optionIndex).toBe(INPUT_INCORRECT_INDEX)
   })
 })

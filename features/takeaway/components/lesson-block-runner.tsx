@@ -4,7 +4,7 @@ import { memo, useCallback, useMemo, useState } from "react"
 import { CircleHelp } from "lucide-react"
 
 import type { MathAnswer } from "@/features/math-input/answer"
-import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
+import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import { gradeInput } from "@/features/math-input/math-equivalence"
 import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
@@ -349,12 +349,12 @@ const InputCard = memo(function InputCard({
   onSubmit: (
     blockIndex: number,
     block: InputLessonBlock,
-    response: MathAnswer
+    responses: MathAnswer[]
   ) => void
   onRetry: (blockIndex: number) => void
 }) {
   const rendered = useMemo(() => renderLessonBlock(block), [block])
-  const [response, setResponse] = useState<MathAnswer | null>(null)
+  const [response, setResponse] = useState<MathAnswer[] | null>(null)
   const [answerShown, setAnswerShown] = useState(false)
 
   const locked = status !== "idle"
@@ -388,8 +388,8 @@ const InputCard = memo(function InputCard({
         <SafeHtml html={rendered.promptHtml} />
       </div>
 
-      <MathAnswerInput
-        kind={block.answers[0]?.kind ?? "expression"}
+      <MathAnswerFields
+        spec={block}
         onChange={setResponse}
         disabled={locked}
         className="mb-4"
@@ -515,9 +515,9 @@ export function LessonBlockRunner({
   }, [])
 
   const handleInputSubmit = useCallback(
-    (blockIndex: number, block: InputLessonBlock, response: MathAnswer) => {
+    (blockIndex: number, block: InputLessonBlock, responses: MathAnswer[]) => {
       setInputMap((prev) => ({ ...prev, [blockIndex]: "checking" }))
-      gradeInput(block, response)
+      gradeInput(block, responses)
         .catch((): InputStatus => "incorrect")
         .then((result: InputStatus) => {
           setInputMap((prev) =>

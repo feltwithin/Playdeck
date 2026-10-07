@@ -273,6 +273,18 @@ export const changeJoinCode = mutation({
   },
 })
 
+/** Presenter toggle: students see their own result right after answering. */
+export const setInstantFeedback = mutation({
+  args: { sessionId: v.id("liveSessions"), enabled: v.boolean() },
+  handler: async (ctx, args) => {
+    await requirePresenterSession(ctx, args.sessionId)
+    await ctx.db.patch("liveSessions", args.sessionId, {
+      instantFeedback: args.enabled,
+    })
+    return null
+  },
+})
+
 /** Presenter toggle: students must save a full name before joining. */
 export const setRequireFullNames = mutation({
   args: { sessionId: v.id("liveSessions"), required: v.boolean() },
