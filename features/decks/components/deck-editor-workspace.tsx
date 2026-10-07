@@ -11,6 +11,7 @@ import {
 } from "react"
 
 import dynamic from "next/dynamic"
+import type * as monaco from "monaco-editor"
 
 import { updateDeckMarkdown } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"
@@ -34,7 +35,6 @@ import {
 } from "@/features/decks/slide-markdown-document"
 import type { DeckEditorApi } from "@/features/decks/components/deck-markdown-editor"
 import { McqBuilderDialog } from "@/features/decks/components/mcq-builder-dialog"
-import { insertSlideChunkAtOffset } from "@/features/decks/build-mcq-markdown"
 import { DeckSlideOutlinePanel } from "@/features/decks/components/deck-slide-outline-panel"
 import {
   DeckSyntaxHelpPanel,
@@ -130,6 +130,14 @@ export function DeckEditorWorkspace({
     null
   )
   const editorApiRef = useRef<DeckEditorApi | null>(null)
+  // Insert requested while Monaco wasn't live (Preview, or still loading):
+  // run it as soon as the Write editor reports ready.
+  const pendingEditorActionRef = useRef<((api: DeckEditorApi) => void) | null>(
+    null
+  )
+  // Write editor's cursor/scroll, saved when it unmounts for Preview and
+  // restored when Write mounts again.
+  const writeViewRef = useRef<monaco.editor.ICodeEditorViewState | null>(null)
 
   const markdownRef = useRef(markdown)
   const lastSavedRef = useRef(lastSavedMarkdown)
@@ -424,54 +432,67 @@ export function DeckEditorWorkspace({
     [parsed.length]
   )
 
-  const handleReady = useCallback((api: DeckEditorApi) => {
+  const handleReady = useCallback((api: DeckEditorApi | null) => {
     editorApiRef.current = api
+    const pendingAction = pendingEditorActionRef.current
+    if (api && pendingAction) {
+      pendingEditorActionRef.current = null
+      pendingAction(api)
+    }
   }, [])
+
+  // Run an editor action now, or switch to Write and run it once mounted.
+  const runInEditor = useCallback((action: (api: DeckEditorApi) => void) => {
+    setMode("write")
+    const api = editorApiRef.current
+    if (api) {
+      action(api)
+      return
+    }
+    pendingEditorActionRef.current = action
+  }, [])
+
+  const handleSaveViewState = useCallback(
+    (state: monaco.editor.ICodeEditorViewState) => {
+      writeViewRef.current = state
+    },
+    []
+  )
 
   const handleOpenMcqBuilder = useCallback(() => {
     setMcqBuilderOpen(true)
   }, [])
 
-  const handleMcqInsert = useCallback((chunk: string) => {
-    const api = editorApiRef.current
-    setMode("write")
-    if (api) {
-      api.insertSlideChunkAtCursor(chunk)
-      return
-    }
-    setMarkdown((m) => insertSlideChunkAtOffset(m, m.length, chunk))
-  }, [])
+  const handleMcqInsert = useCallback(
+    (chunk: string) => {
+      runInEditor((api) => api.insertSlideChunkAtCursor(chunk))
+    },
+    [runInEditor]
+  )
 
-  const handleSyntaxAction = useCallback((insert: SyntaxInsert) => {
-    const api = editorApiRef.current
-    setMode("write")
-    switch (insert.kind) {
-      case "new-slide":
-      case "append-slide":
-        if (api) {
-          api.appendSlideChunk(insert.chunk)
-        } else {
-          setMarkdown((m) => {
-            const t = m.trimEnd()
-            if (!t) return insert.chunk
-            return `${t}\n---\n\n${insert.chunk}`
-          })
+  const handleSyntaxAction = useCallback(
+    (insert: SyntaxInsert) => {
+      runInEditor((api) => {
+        switch (insert.kind) {
+          case "new-slide":
+          case "append-slide":
+            api.appendSlideChunk(insert.chunk)
+            break
+          case "insert-text":
+            api.insertTextAtCursor(insert.text)
+            break
+          case "wrap":
+            api.wrapSelection(
+              insert.before,
+              insert.after,
+              insert.placeholder ?? ""
+            )
+            break
         }
-        break
-      case "insert-text":
-        if (api) api.insertTextAtCursor(insert.text)
-        else setMarkdown((m) => `${m}${insert.text}`)
-        break
-      case "wrap":
-        if (api)
-          api.wrapSelection(
-            insert.before,
-            insert.after,
-            insert.placeholder ?? ""
-          )
-        break
-    }
-  }, [])
+      })
+    },
+    [runInEditor]
+  )
 
   const handleImageUpload: ImageUploadFn = useCallback(
     async (blob, options) => {
@@ -699,6 +720,10 @@ export function DeckEditorWorkspace({
                 onActiveSlideChange={handleActiveSlideChange}
                 jumpTo={jumpTo}
                 onReady={handleReady}
+                // eslint-disable-next-line react-hooks/refs -- read once at mount; the editor remounts each time Write is shown
+                initialViewState={writeViewRef.current}
+                initialSlideIndex={clampedActive}
+                onSaveViewState={handleSaveViewState}
               />
             ) : (
               <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f5f4f0]">

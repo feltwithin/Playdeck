@@ -46,7 +46,18 @@ type Props = {
   className?: string
   onActiveSlideChange?: (index: number) => void
   jumpTo?: { index: number; nonce: number } | null
-  onReady?: (api: DeckEditorApi) => void
+  /** Called with the API once Monaco has mounted, and with `null` on
+   * unmount, so callers never hold an API for a dead editor. */
+  onReady?: (api: DeckEditorApi | null) => void
+  /** Cursor/selection/scroll to restore on mount (e.g. back from Preview). */
+  initialViewState?: monaco.editor.ICodeEditorViewState | null
+  /** Slide to land on at mount; wins over `initialViewState` if it differs. */
+  initialSlideIndex?: number
+  /** Called on unmount with the editor's view state and active slide. */
+  onSaveViewState?: (
+    state: monaco.editor.ICodeEditorViewState,
+    slideIndex: number,
+  ) => void
 }
 
 const MONACO_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
@@ -121,6 +132,9 @@ export function DeckMarkdownEditor({
   onActiveSlideChange,
   jumpTo,
   onReady,
+  initialViewState,
+  initialSlideIndex,
+  onSaveViewState,
 }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const pendingInsertAtRef = useRef<number | null>(null)
@@ -139,6 +153,9 @@ export function DeckMarkdownEditor({
   // Uncontrolled Monaco: the model is the source of truth after mount.
   // `value` is only the initial content + external sync signal.
   const initialValueRef = useRef(value)
+  // Mount-time restore inputs, captured once like `initialValueRef`.
+  const initialViewStateRef = useRef(initialViewState)
+  const initialSlideIndexRef = useRef(initialSlideIndex)
   const badgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Cache slide ranges by model version so cursor moves (no content
   // change) never re-split the document.
@@ -152,9 +169,15 @@ export function DeckMarkdownEditor({
   const onChangeRef = useRef(onChange)
   const onImageUploadRef = useRef(onImageUpload)
   const onActiveSlideChangeRef = useRef(onActiveSlideChange)
+  const onSaveViewStateRef = useRef(onSaveViewState)
   onChangeRef.current = onChange
   onImageUploadRef.current = onImageUpload
   onActiveSlideChangeRef.current = onActiveSlideChange
+  onSaveViewStateRef.current = onSaveViewState
+  const onReadyRef = useRef(onReady)
+  onReadyRef.current = onReady
+  // Latest imperative API; handed to the parent only once Monaco is live.
+  const apiRef = useRef<DeckEditorApi | null>(null)
 
   const notifyChange = useCallback((text: string) => {
     notifiedRef.current = text
@@ -445,15 +468,55 @@ export function DeckMarkdownEditor({
     handleEditorWillMount(m)
   }, [])
 
+  const jumpToSlide = useCallback((index: number) => {
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!editor || !model) return
+    const docText = model.getValue()
+    const ranges = getSlideRanges(docText)
+    const r = ranges[Math.min(Math.max(0, index), Math.max(0, ranges.length - 1))]
+    if (!r) return
+    const line = findBadgeLineNumber(docText, r.from, r.to)
+    editor.revealLineInCenter(line)
+    editor.setPosition({ lineNumber: line, column: 1 })
+    editor.focus()
+  }, [])
+
   const handleMount: OnMount = useCallback(
     (editor, m) => {
       editorRef.current = editor
       monacoRef.current = m
       decorationsRef.current = editor.createDecorationsCollection()
+
+      // Back from Preview: restore the exact cursor/selection/scroll, unless
+      // the user moved to a different slide there — then land on that one.
+      const viewState = initialViewStateRef.current
+      if (viewState) {
+        editor.restoreViewState(viewState)
+        editor.focus()
+      }
+      const targetSlide = initialSlideIndexRef.current
+      if (targetSlide != null) {
+        const model = editor.getModel()
+        const pos = editor.getPosition()
+        const cursorSlide =
+          model && pos
+            ? findSlideIndexForOffset(
+                getSlideRanges(model.getValue()),
+                model.getOffsetAt(pos),
+              )
+            : 0
+        if (cursorSlide !== targetSlide) jumpToSlide(targetSlide)
+      }
+
+      // Seeds lastActiveRef from the real cursor (not a stale 0) before the
+      // parent is told which slide is active.
       doBadgeRefresh()
       queueMicrotask(() =>
         onActiveSlideChangeRef.current?.(lastActiveRef.current),
       )
+      // Exposed only now: before mount every API call would be a no-op.
+      if (apiRef.current) onReadyRef.current?.(apiRef.current)
 
       disposablesRef.current.push(
         // Cheap active-slide tracking only — badges/decorations refresh
@@ -569,7 +632,13 @@ export function DeckMarkdownEditor({
         })
       }
     },
-    [doBadgeRefresh, updateActiveSlide, uploadImportedSlideAt, uploadInlineAt],
+    [
+      doBadgeRefresh,
+      jumpToSlide,
+      updateActiveSlide,
+      uploadImportedSlideAt,
+      uploadInlineAt,
+    ],
   )
 
   // Dispose listeners/decorations on unmount to avoid leaks.
@@ -579,6 +648,18 @@ export function DeckMarkdownEditor({
         clearTimeout(badgeTimerRef.current)
         badgeTimerRef.current = null
       }
+      // Our cleanup runs before <Editor>'s own dispose (parent-first), but
+      // don't let a disposed editor break unmount if that ever changes.
+      let viewState: monaco.editor.ICodeEditorViewState | null = null
+      try {
+        viewState = editorRef.current?.saveViewState() ?? null
+      } catch {
+        viewState = null
+      }
+      if (viewState) {
+        onSaveViewStateRef.current?.(viewState, lastActiveRef.current)
+      }
+      onReadyRef.current?.(null)
       for (const fn of domCleanupRef.current) fn()
       domCleanupRef.current = []
       for (const d of disposablesRef.current) d.dispose()
@@ -715,31 +796,17 @@ export function DeckMarkdownEditor({
     editor.focus()
   }, [notifyChange])
 
-  const jumpToSlide = useCallback((index: number) => {
-    const editor = editorRef.current
-    const model = editor?.getModel()
-    if (!editor || !model) return
-    const docText = model.getValue()
-    const ranges = getSlideRanges(docText)
-    const r = ranges[Math.min(Math.max(0, index), Math.max(0, ranges.length - 1))]
-    if (!r) return
-    const line = findBadgeLineNumber(docText, r.from, r.to)
-    editor.revealLineInCenter(line)
-    editor.setPosition({ lineNumber: line, column: 1 })
-    editor.focus()
-  }, [])
-
-  // Expose imperative API to parent (outline + syntax panel)
-  const onReadyRef = useRef(onReady)
-  onReadyRef.current = onReady
+  // Expose imperative API to parent (outline + syntax panel). Before
+  // Monaco mounts this only stashes it; handleMount hands it over.
   useEffect(() => {
-    onReadyRef.current?.({
+    apiRef.current = {
       insertTextAtCursor,
       wrapSelection,
       appendSlideChunk,
       insertSlideChunkAtCursor,
       jumpToSlide,
-    })
+    }
+    if (editorRef.current) onReadyRef.current?.(apiRef.current)
   }, [
     insertTextAtCursor,
     wrapSelection,
