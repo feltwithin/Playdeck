@@ -5,6 +5,28 @@ vi.mock("@/features/decks/render-slide-markdown", () => ({
   slideMarkdownToSafeHtml: vi.fn((md: string) => `<p>${md}</p>`),
 }))
 
+// MathLive needs a real browser; a plain input stands in for <math-field>.
+vi.mock("@/features/math-input/components/math-field", () => ({
+  MathField: ({
+    value,
+    onChange,
+    disabled,
+    ariaLabel,
+  }: {
+    value: string
+    onChange: (latex: string) => void
+    disabled?: boolean
+    ariaLabel: string
+  }) => (
+    <input
+      aria-label={ariaLabel}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  ),
+}))
+
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { LessonBlockRunner } from "@/features/takeaway/components/lesson-block-runner"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
@@ -144,6 +166,80 @@ describe("LessonBlockRunner", () => {
       expect(
         screen.getByRole("button", { name: "Reveal answer" })
       ).toBeInTheDocument()
+    })
+  })
+
+  describe("input blocks", () => {
+    const expressionBlocks: LessonBlock[] = [
+      {
+        type: "input",
+        prompt: "Simplify 6/8.",
+        answers: [{ kind: "expression", latex: "\\frac{3}{4}" }],
+        explanation: "Divide by 2.",
+      },
+    ]
+
+    it("grades an equivalent form as correct", async () => {
+      render(<LessonBlockRunner blocks={expressionBlocks} lessonId="l" />)
+      const submit = screen.getByRole("button", { name: "Submit" })
+      expect(submit).toBeDisabled()
+
+      fireEvent.change(screen.getByLabelText("Your answer"), {
+        target: { value: "0.75" },
+      })
+      fireEvent.click(submit)
+
+      expect(await screen.findByText("Correct.")).toBeInTheDocument()
+      expect(screen.getByText(/Divide by 2\./)).toBeInTheDocument()
+    })
+
+    it("keeps the typed answer editable after Retry", async () => {
+      render(<LessonBlockRunner blocks={expressionBlocks} lessonId="l" />)
+      const field = screen.getByLabelText("Your answer")
+      fireEvent.change(field, { target: { value: "0.7" } })
+      fireEvent.click(screen.getByRole("button", { name: "Submit" }))
+
+      expect(await screen.findByText("Incorrect.")).toBeInTheDocument()
+      expect(field).toBeDisabled()
+
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+      expect(field).toBeEnabled()
+      expect(field).toHaveValue("0.7")
+    })
+
+    it("lets the student size the matrix and grades by cell", async () => {
+      const matrixBlocks: LessonBlock[] = [
+        {
+          type: "input",
+          prompt: "Write I.",
+          answers: [
+            {
+              kind: "matrix",
+              rows: [
+                ["1", "0"],
+                ["0", "1"],
+              ],
+            },
+          ],
+          explanation: "Identity.",
+        },
+      ]
+      render(<LessonBlockRunner blocks={matrixBlocks} lessonId="l" />)
+      expect(screen.getAllByLabelText(/^Row \d, column \d$/)).toHaveLength(4)
+
+      fireEvent.click(screen.getByRole("button", { name: "More columns" }))
+      expect(screen.getAllByLabelText(/^Row \d, column \d$/)).toHaveLength(6)
+      fireEvent.click(screen.getByRole("button", { name: "Fewer columns" }))
+
+      const fill = (label: string, value: string) =>
+        fireEvent.change(screen.getByLabelText(label), { target: { value } })
+      fill("Row 1, column 1", "\\frac{2}{2}")
+      fill("Row 1, column 2", "0")
+      fill("Row 2, column 1", "0")
+      fill("Row 2, column 2", "1")
+      fireEvent.click(screen.getByRole("button", { name: "Submit" }))
+
+      expect(await screen.findByText("Correct.")).toBeInTheDocument()
     })
   })
 })

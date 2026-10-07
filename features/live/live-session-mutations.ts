@@ -2,7 +2,14 @@ import type { ConvexReactClient } from "convex/react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import {
+  INPUT_CORRECT_INDEX,
+  INPUT_INCORRECT_INDEX,
+  type QuestionBlock,
+} from "@/features/decks/parse-slide-question"
 import { nowIso } from "@/features/live/deck-mutations"
+import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import { gradeInput } from "@/features/math-input/math-equivalence"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 import type {
   GamePhase,
@@ -170,6 +177,7 @@ export function mapQuestionSubmissionDoc(
       typeof submittedAtMs === "number" && Number.isFinite(submittedAtMs)
         ? submittedAtMs
         : null,
+    answerLatex: typeof data.answerLatex === "string" ? data.answerLatex : null,
   }
 }
 
@@ -580,7 +588,13 @@ export async function submitQuestionAnswer(
   db: Db,
   sessionIdValue: string,
   _uid: string,
-  args: { questionKey: string; optionIndex: number; optionCount: number }
+  args: {
+    questionKey: string
+    optionIndex: number
+    optionCount: number
+    /** Typed-answer questions: the LaTeX the student entered. */
+    answerLatex?: string
+  }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!db) return { ok: false, error: NOT_CONNECTED }
   try {
@@ -589,6 +603,7 @@ export async function submitQuestionAnswer(
       questionKey: args.questionKey,
       optionIndex: args.optionIndex,
       optionCount: args.optionCount,
+      ...(args.answerLatex != null ? { answerLatex: args.answerLatex } : {}),
     })
     return { ok: true }
   } catch (e) {
@@ -597,4 +612,32 @@ export async function submitQuestionAnswer(
       error: toErrorMessage(e) ?? "Could not submit your answer.",
     }
   }
+}
+
+/**
+ * Typed-answer questions: grade on this device (Compute Engine is
+ * client-only), then submit the outcome as option 0/1 with the LaTeX.
+ */
+export async function submitTypedQuestionAnswer(
+  db: Db,
+  sessionIdValue: string,
+  uid: string,
+  question: Pick<QuestionBlock, "questionKey" | "options" | "input">,
+  response: MathAnswer
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!question.input) {
+    return { ok: false, error: "This question takes a typed answer." }
+  }
+  let correct = false
+  try {
+    correct = (await gradeInput(question.input, response)) === "correct"
+  } catch {
+    correct = false
+  }
+  return await submitQuestionAnswer(db, sessionIdValue, uid, {
+    questionKey: question.questionKey,
+    optionIndex: correct ? INPUT_CORRECT_INDEX : INPUT_INCORRECT_INDEX,
+    optionCount: question.options.length,
+    answerLatex: answerToLatex(response),
+  })
 }

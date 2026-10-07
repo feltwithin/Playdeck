@@ -476,6 +476,16 @@ export function upgradeMatrixFractions(tex: string, baseDepth = 0): string {
   return out
 }
 
+/** Environments KaTeX only accepts in display mode (`align*` inside `$…$`
+ * would otherwise render as red error text). */
+const DISPLAY_ONLY_ENV =
+  /\\begin\{(?:align|alignat|gather|equation|split|CD)\*?\}/
+
+/** True when inline TeX needs display mode to parse at all. */
+export function needsDisplayMode(tex: string): boolean {
+  return DISPLAY_ONLY_ENV.test(tex)
+}
+
 /**
  * Swap placeholders back for rendered KaTeX HTML. Runs after `marked` and
  * before sanitizing. Display placeholders occupy their own `<p>` (we emitted
@@ -488,12 +498,15 @@ export function restoreSlideMath(
 ): string {
   let out = html
   for (const m of maths) {
+    // Inline math holding a display-only environment is typeset in display
+    // mode but kept in the text flow (inline-block wrapper, not a `<p>`).
+    const promoted = !m.displayMode && needsDisplayMode(m.tex)
     let rendered: string
     try {
       rendered = katex.renderToString(
         convertBboxToColorbox(upgradeMatrixFractions(m.tex)),
         {
-          displayMode: m.displayMode,
+          displayMode: m.displayMode || promoted,
           throwOnError: false,
           strict: false,
           trust: false,
@@ -505,7 +518,9 @@ export function restoreSlideMath(
     }
     const finalHtml = m.displayMode
       ? `<div class="slide-math-display">${rendered}</div>`
-      : rendered
+      : promoted
+        ? `<span class="slide-math-inline-display">${rendered}</span>`
+        : rendered
     if (m.displayMode) {
       out = out.replace(
         new RegExp(`<p>\\s*${m.token}\\s*</p>`, "g"),

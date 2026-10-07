@@ -137,4 +137,110 @@ $$a_n = \\frac{5/n}{1+2/n}$$
     if (result.ok) return
     expect(result.error).toMatch(/Step 1 is empty/)
   })
+
+  it("parses an expression input block with tolerance and several answers", () => {
+    const md = `## Check: simplify
+
+? Simplify $\\dfrac{6}{8}$.
+
+**Answer:** $\\frac{3}{4}$
+**Answer:** 0.75
+
+**Tolerance:** 0.01
+
+**Explain:** Divide top and bottom by 2.
+
+Then simplify.`
+
+    const result = parseLessonMarkdownToBlocks(md)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.blocks).toEqual([
+      {
+        type: "input",
+        title: "Check: simplify",
+        prompt: "Simplify $\\dfrac{6}{8}$.",
+        answers: [
+          { kind: "expression", latex: "\\frac{3}{4}" },
+          { kind: "expression", latex: "0.75" },
+        ],
+        tolerance: 0.01,
+        explanation: "Divide top and bottom by 2.\n\nThen simplify.",
+      },
+    ])
+  })
+
+  it("parses a multi-line matrix answer", () => {
+    const md = `? Compute $AB$.
+
+**Answer:** $\\begin{pmatrix}
+1 & \\frac{1}{2} \\\\
+0 & -3
+\\end{pmatrix}$
+
+**Explain:** Multiply rows by columns.`
+
+    const result = parseLessonMarkdownToBlocks(md)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.blocks[0]).toMatchObject({
+      type: "input",
+      answers: [
+        {
+          kind: "matrix",
+          rows: [
+            ["1", "\\frac{1}{2}"],
+            ["0", "-3"],
+          ],
+        },
+      ],
+    })
+  })
+
+  it("rejects a ragged matrix answer", () => {
+    const md = `? Compute $A$.
+
+**Answer:** $\\begin{bmatrix}1 & 2 \\\\ 3\\end{bmatrix}$
+
+**Explain:** Hmm.`
+    const result = parseLessonMarkdownToBlocks(md)
+    expect(result).toEqual({
+      ok: false,
+      error:
+        "Invalid input block (segment 1): Matrix answer rows have different lengths.",
+    })
+  })
+
+  it("rejects an input block without an explanation", () => {
+    const result = parseLessonMarkdownToBlocks(`? What is $2+2$?
+
+**Answer:** 4`)
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error).toMatch(/Explain/)
+  })
+
+  it("rejects mixing matrix and expression answers", () => {
+    const result = parseLessonMarkdownToBlocks(`? Q?
+
+**Answer:** 4
+**Answer:** $\\begin{pmatrix}4\\end{pmatrix}$
+
+**Explain:** E.`)
+    expect(result.ok).toBe(false)
+  })
+
+  it("keeps **Answer:** after steps as a reveal block", () => {
+    const result = parseLessonMarkdownToBlocks(`? Find $x$.
+
+**Step:** Solve.
+
+**Answer:** $x = 2$`)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.blocks[0]).toMatchObject({
+      type: "reveal",
+      answer: "$x = 2$",
+    })
+  })
 })

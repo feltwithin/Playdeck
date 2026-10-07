@@ -14,7 +14,21 @@
  *   - Prompt: first line starts with `?`; continuation lines until the first `**Step:**`.
  *   - One or more `**Step:**` markers; each step runs until the next marker (may span lines).
  *   - Optional final `**Answer:**` (rest of block), shown as the last step.
+ * - Input block (typed answer, graded by equivalence; no options, no steps):
+ *   - Optional `## Title`
+ *   - Prompt: first line starts with `?`; continuation lines until the first marker.
+ *   - One or more `**Answer:**` (LaTeX, `$…$` optional). A `pmatrix`/`bmatrix`/
+ *     `matrix` answer makes it a matrix input; anything else is an expression.
+ *   - Optional `**Tolerance:**` (absolute, e.g. `0.01`).
+ *   - `**Explain:**` (rest of block), required.
  */
+
+import {
+  hasAnswerMarker,
+  isAnswerSectionMarker,
+  parseAnswerSection,
+  type MathAnswerSpec,
+} from "@/features/math-input/answer"
 
 export type ContentBlock = {
   type: "content"
@@ -39,7 +53,14 @@ export type RevealBlock = {
   answer?: string
 }
 
-export type LessonBlock = ContentBlock | McqBlock | RevealBlock
+export type InputBlock = MathAnswerSpec & {
+  type: "input"
+  title?: string
+  prompt: string
+  explanation: string
+}
+
+export type LessonBlock = ContentBlock | McqBlock | RevealBlock | InputBlock
 
 export type ParseLessonMarkdownResult =
   { ok: true; blocks: LessonBlock[] } | { ok: false; error: string }
@@ -149,6 +170,60 @@ function parseRevealSegment(
     prompt,
     steps,
     ...(answer != null ? { answer } : {}),
+  }
+  return { ok: true, block }
+}
+
+function parseInputSegment(
+  text: string
+): { ok: true; block: InputBlock } | { ok: false; reason: string } {
+  const lines = text.replace(/\r\n/g, "\n").split("\n")
+  let i = 0
+  while (i < lines.length && lines[i].trim() === "") i++
+
+  let title: string | undefined
+  const h2 = /^##\s+(.+)$/.exec(lines[i]?.trim() ?? "")
+  if (h2) {
+    title = h2[1].trim()
+    i++
+    while (i < lines.length && lines[i].trim() === "") i++
+  }
+
+  if (i >= lines.length || !lines[i].trim().startsWith("?")) {
+    return {
+      ok: false,
+      reason: "Input block requires a prompt line starting with ?.",
+    }
+  }
+  const firstPrompt = lines[i]
+    .trim()
+    .replace(/^\?+\s*/, "")
+    .trim()
+  if (!firstPrompt) {
+    return { ok: false, reason: "Prompt text is empty after ?." }
+  }
+  const promptParts: string[] = [firstPrompt]
+  i++
+  while (i < lines.length && !isAnswerSectionMarker(lines[i])) {
+    promptParts.push(lines[i])
+    i++
+  }
+  const prompt = promptParts.join("\n").trim()
+
+  const parsed = parseAnswerSection(lines.slice(i))
+  if (!parsed.ok) return parsed
+  const { answers, tolerance, explanation } = parsed.section
+  if (explanation == null) {
+    return { ok: false, reason: "Expected **Explain:** … after **Answer:**." }
+  }
+
+  const block: InputBlock = {
+    type: "input",
+    ...(title != null ? { title } : {}),
+    prompt,
+    answers,
+    ...(tolerance != null ? { tolerance } : {}),
+    explanation,
   }
   return { ok: true, block }
 }
@@ -311,7 +386,7 @@ function parseContentSegment(text: string): ContentBlock {
 
 /**
  * Parse TakeAway markdown into stacked cards. Empty → no blocks.
- * Incomplete MCQ or reveal segments fail; plain content always succeeds.
+ * Incomplete MCQ, reveal or input segments fail; plain content always succeeds.
  */
 export function parseLessonMarkdownToBlocks(
   markdown: string
@@ -343,6 +418,18 @@ export function parseLessonMarkdownToBlocks(
         }
       }
       blocks.push(revealTry.block)
+      continue
+    }
+
+    if (hasAnswerMarker(segment)) {
+      const inputTry = parseInputSegment(segment)
+      if (!inputTry.ok) {
+        return {
+          ok: false,
+          error: `Invalid input block (segment ${s + 1}): ${inputTry.reason}`,
+        }
+      }
+      blocks.push(inputTry.block)
       continue
     }
 

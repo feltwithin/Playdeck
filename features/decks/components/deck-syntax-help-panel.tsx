@@ -26,6 +26,7 @@ function slideChunk(title: string, body: string): string {
 }
 
 const POLL_CHUNK = `# Poll\n\n? Your question here?\n\n1. First choice\n2. Second choice\n`
+const TYPED_ANSWER_CHUNK = `# Question\n\n? Simplify $\\dfrac{6}{8}$.\n\n**Answer:** $\\frac{3}{4}$\n\n**Explain:** Divide top and bottom by $2$. Any equivalent form counts.\n`
 const MCQ_CHUNK = `# Question\n\n## Warm-up\n\n? Your question here?\n\n1. Correct answer {correct}\n2. Second choice\n3. Third choice\n4. Fourth choice\n\n**Explain:** Explain why the correct answer is right.\n`
 const CODE_CHUNK = `# Code\n\n\`\`\`python\nprint("hello")\n\`\`\`\n`
 const COLS_2_CHUNK = `::: cols-2\nLeft content\n|||\nRight content\n:::\n`
@@ -158,6 +159,7 @@ const SECTIONS: Section[] = [
     rows: [
       { icon: "◉", label: "? Poll slide", hint: "", action: { kind: "append-slide", chunk: POLL_CHUNK } },
       { icon: "?", label: "? MCQ {correct}", hint: "", action: { kind: "append-slide", chunk: MCQ_CHUNK } },
+      { icon: "√", label: "? Typed answer **Answer:**", hint: "", action: { kind: "append-slide", chunk: TYPED_ANSWER_CHUNK } },
       { icon: "</>", label: "``` Code slide", hint: "", action: { kind: "append-slide", chunk: CODE_CHUNK } },
     ],
   },

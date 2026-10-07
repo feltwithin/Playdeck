@@ -156,6 +156,16 @@ describe("slideMarkdownToSafeHtml — KaTeX math", () => {
     expect(html).not.toContain("<p><div")
   })
 
+  it("typesets display-only environments inside inline $...$", () => {
+    const html = slideMarkdownToSafeHtml(
+      "$\\begin{align*}D_{y} &=\\begin{vmatrix}-6 & -46 \\\\6 & 20\\end{vmatrix}\\end{align*}$"
+    )
+    expect(html).toContain('class="slide-math-inline-display"')
+    expect(html).toContain("katex-display")
+    expect(html).not.toContain("katex-error")
+    expect(html).not.toContain('class="slide-math-display"')
+  })
+
   it("keeps MathML output through sanitization", () => {
     const html = slideMarkdownToSafeHtml("$x^2$")
     expect(html).toContain("<math")

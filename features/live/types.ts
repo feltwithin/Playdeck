@@ -84,6 +84,8 @@ export interface QuestionSubmissionDoc {
   optionIndex: number
   /** Server clock at submit; used for Kahoot speed scoring on reveal. */
   submittedAtMs?: number | null
+  /** Typed-answer questions: the LaTeX the student entered. */
+  answerLatex?: string | null
 }
 
 export interface QuestionStateDoc {

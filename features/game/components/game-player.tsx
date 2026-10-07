@@ -5,7 +5,9 @@ import Link from "next/link"
 import { MotionConfig } from "framer-motion"
 
 import { buttonVariants, toast } from "@/design-system"
+import { INPUT_INCORRECT_INDEX } from "@/features/decks/parse-slide-question"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
+import type { MathAnswer } from "@/features/math-input/answer"
 import {
   buildGameLeaderboard,
   previousGameLeaderboard,
@@ -24,7 +26,10 @@ import { usePlayerPresence } from "@/features/game/use-player-presence"
 import { getConvexDb } from "@/features/live/convex-provider"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import { resultForQuestion } from "@/features/live/live-bundle"
-import { submitQuestionAnswer } from "@/features/live/live-session-mutations"
+import {
+  submitQuestionAnswer,
+  submitTypedQuestionAnswer,
+} from "@/features/live/live-session-mutations"
 import {
   findQuestionState,
   myQuestionAnswer,
@@ -117,6 +122,25 @@ export function GamePlayer({
     }
   }
 
+  const handleInputAnswer = async (response: MathAnswer) => {
+    if (!current || selectedIndex != null) return
+    const question = current.question
+    sound.play("lock")
+    // Lock the screen at once; the real outcome (0/1) comes back on the row.
+    setPending({ key: question.questionKey, index: INPUT_INCORRECT_INDEX })
+    const result = await submitTypedQuestionAnswer(
+      getConvexDb(),
+      sessionId,
+      uid,
+      question,
+      response
+    )
+    if (!result.ok) {
+      setPending(null)
+      toast.error(result.error)
+    }
+  }
+
   const leaderboard = useMemo(
     () => buildGameLeaderboard(bundle.players),
     [bundle.players]
@@ -173,6 +197,7 @@ export function GamePlayer({
         durationSec={state?.durationSec ?? null}
         selectedIndex={selectedIndex}
         onAnswer={(index) => void handleAnswer(index)}
+        onInputAnswer={(response) => void handleInputAnswer(response)}
       />
     )
   } else if (phase === "reveal") {

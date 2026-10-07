@@ -465,3 +465,41 @@ describe("question lifecycle", () => {
     expect(submissions).toHaveLength(0)
   })
 })
+
+describe("typed-answer submissions", () => {
+  test("stores the typed LaTeX with the graded outcome", async () => {
+    const { asA, asPresenter, sessionId, startQuestion } = await setup()
+    await startQuestion()
+    await asA.mutation(api.questions.submit, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      optionIndex: 0,
+      optionCount: 2,
+      answerLatex: "\\frac{3}{4}",
+    })
+    const rows = await asPresenter.query(api.questions.listSubmissions, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+    })
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({
+      optionIndex: 0,
+      answerLatex: "\\frac{3}{4}",
+    })
+  })
+
+  test("rejects an empty or oversized typed answer", async () => {
+    const { asA, sessionId, startQuestion } = await setup()
+    await startQuestion()
+    const submit = (answerLatex: string) =>
+      asA.mutation(api.questions.submit, {
+        sessionId,
+        questionKey: QUESTION_KEY,
+        optionIndex: 1,
+        optionCount: 2,
+        answerLatex,
+      })
+    await expect(submit("  ")).rejects.toThrow("empty or too long")
+    await expect(submit("1".repeat(4001))).rejects.toThrow("empty or too long")
+  })
+})

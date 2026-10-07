@@ -1,0 +1,180 @@
+import type { ComputeEngine, Expression } from "@cortex-js/compute-engine"
+
+import type { MathAnswer, MathAnswerSpec } from "@/features/math-input/answer"
+
+/**
+ * Equivalence grading for typed lesson answers. Expressions are parsed by
+ * Compute Engine (lazy-loaded), then compared numerically: constants
+ * directly, expressions with variables by sampling random points. So `3/4`,
+ * `0.75`, `\frac68` and `x=0.75` all match `\frac34`, and `2(x+1)` matches
+ * `2x+2`.
+ */
+
+/** What the student submitted: one LaTeX string, or a grid of LaTeX cells. */
+export type InputResponse =
+  { kind: "expression"; latex: string } | { kind: "matrix"; rows: string[][] }
+
+export type GradeResult = "correct" | "incorrect"
+
+const RELATIVE_EPSILON = 1e-9
+const SAMPLE_ATTEMPTS = 12
+const SAMPLES_WANTED = 6
+const SAMPLES_REQUIRED = 3
+
+let enginePromise: Promise<ComputeEngine> | null = null
+
+export function loadComputeEngine(): Promise<ComputeEngine> {
+  enginePromise ??= import("@cortex-js/compute-engine").then(
+    (mod) => new mod.ComputeEngine()
+  )
+  return enginePromise
+}
+
+/** Small deterministic PRNG so grading is reproducible. */
+function mulberry32(seed: number): () => number {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function hasError(expr: Expression): boolean {
+  if (!expr.isValid) return true
+  const op = expr.operator
+  return op === "Error" || op === "Nothing"
+}
+
+/** Drop a leading `x =` so students may write the answer as an equation. */
+function stripAssignment(expr: Expression): Expression {
+  // Structural check instead of `isFunction`, which would need a static
+  // (non-lazy) import of Compute Engine.
+  if (expr.operator !== "Equal" || !("ops" in expr)) return expr
+  const [lhs, rhs] = (expr as { ops: ReadonlyArray<Expression> }).ops
+  if (lhs && rhs && (lhs.operator === "Symbol" || lhs.operator === "String")) {
+    return rhs
+  }
+  return expr
+}
+
+function numericValue(expr: Expression): number | null {
+  const n = expr.N()
+  const re = n.re
+  const im = n.im
+  if (!Number.isFinite(re) || !Number.isFinite(im)) return null
+  // Complex results are never accepted as a real answer.
+  if (Math.abs(im) > RELATIVE_EPSILON * Math.max(1, Math.abs(re))) return null
+  return re
+}
+
+function close(a: number, b: number, tolerance?: number): boolean {
+  if (tolerance != null && tolerance > 0) {
+    return Math.abs(a - b) <= tolerance + RELATIVE_EPSILON
+  }
+  return (
+    Math.abs(a - b) <= RELATIVE_EPSILON * Math.max(1, Math.abs(a), Math.abs(b))
+  )
+}
+
+function parse(ce: ComputeEngine, latex: string): Expression | null {
+  const trimmed = latex.trim()
+  if (!trimmed) return null
+  const expr = ce.parse(trimmed)
+  if (hasError(expr)) return null
+  return expr
+}
+
+/** Synchronous core; `ce` must already be loaded. */
+export function expressionsEquivalentWith(
+  ce: ComputeEngine,
+  expectedLatex: string,
+  studentLatex: string,
+  tolerance?: number
+): boolean {
+  const expectedRaw = parse(ce, expectedLatex)
+  const studentRaw = parse(ce, studentLatex)
+  if (!expectedRaw || !studentRaw) return false
+  const expected = stripAssignment(expectedRaw)
+  // Only strip the student's `x =` when the expected answer is not itself an
+  // equation; equations as answers are compared as written.
+  const student =
+    expectedRaw.operator === "Equal" ? studentRaw : stripAssignment(studentRaw)
+
+  const vars = [...new Set([...expected.unknowns, ...student.unknowns])]
+  if (vars.length === 0) {
+    const a = numericValue(expected)
+    const b = numericValue(student)
+    return a != null && b != null && close(a, b, tolerance)
+  }
+
+  const rand = mulberry32(0x5eed)
+  let matched = 0
+  for (let attempt = 0; attempt < SAMPLE_ATTEMPTS; attempt++) {
+    const point: Record<string, number> = {}
+    for (const v of vars) point[v] = Math.round((rand() * 6 - 3) * 1000) / 1000
+    const a = numericValue(expected.subs(point))
+    const b = numericValue(student.subs(point))
+    // Skip points where either side is undefined (poles, sqrt of negatives).
+    if (a == null || b == null) continue
+    if (!close(a, b, tolerance)) return false
+    matched++
+    if (matched >= SAMPLES_WANTED) break
+  }
+  return matched >= SAMPLES_REQUIRED
+}
+
+export async function expressionsEquivalent(
+  expectedLatex: string,
+  studentLatex: string,
+  tolerance?: number
+): Promise<boolean> {
+  const ce = await loadComputeEngine()
+  return expressionsEquivalentWith(ce, expectedLatex, studentLatex, tolerance)
+}
+
+function answerMatches(
+  ce: ComputeEngine,
+  answer: MathAnswer,
+  response: InputResponse,
+  tolerance?: number
+): boolean {
+  if (answer.kind === "expression") {
+    return (
+      response.kind === "expression" &&
+      expressionsEquivalentWith(ce, answer.latex, response.latex, tolerance)
+    )
+  }
+  if (response.kind !== "matrix") return false
+  const expected = answer.rows
+  const got = response.rows
+  if (expected.length !== got.length) return false
+  return expected.every(
+    (row, r) =>
+      row.length === got[r].length &&
+      row.every((cell, c) =>
+        expressionsEquivalentWith(ce, cell, got[r][c], tolerance)
+      )
+  )
+}
+
+/** Correct when the response matches any accepted answer. */
+export async function gradeInput(
+  spec: MathAnswerSpec,
+  response: InputResponse
+): Promise<GradeResult> {
+  const ce = await loadComputeEngine()
+  const ok = spec.answers.some((answer) =>
+    answerMatches(ce, answer, response, spec.tolerance)
+  )
+  return ok ? "correct" : "incorrect"
+}
+
+/** Authoring check: does an expected answer parse cleanly? */
+export async function answerParses(answer: MathAnswer): Promise<boolean> {
+  const ce = await loadComputeEngine()
+  const cells =
+    answer.kind === "expression" ? [answer.latex] : answer.rows.flat()
+  return cells.every((cell) => parse(ce, cell) != null)
+}

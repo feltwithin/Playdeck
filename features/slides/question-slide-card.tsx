@@ -1,9 +1,16 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
+import { Check, X } from "lucide-react"
 
-import type { QuestionBlock } from "@/features/decks/parse-slide-question"
+import {
+  INPUT_CORRECT_INDEX,
+  type QuestionBlock,
+} from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import { LatexMath } from "@/features/math-input/components/latex-math"
+import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
 import { Button, cn } from "@/design-system"
 
 export type QuestionSlideVariant = "preview" | "audience" | "presenter"
@@ -160,6 +167,235 @@ function QuestionResultsRow({
   )
 }
 
+export type SubmittedTypedAnswer = { latex: string; correct: boolean }
+
+/** Group identical submissions; most common first. */
+function groupTypedAnswers(
+  answers: readonly SubmittedTypedAnswer[]
+): { latex: string; correct: boolean; count: number }[] {
+  const byLatex = new Map<string, { latex: string; correct: boolean; count: number }>()
+  for (const answer of answers) {
+    const key = answer.latex.replace(/\s+/g, "")
+    const row = byLatex.get(key)
+    if (row) row.count++
+    else byLatex.set(key, { latex: answer.latex, correct: answer.correct, count: 1 })
+  }
+  return [...byLatex.values()].sort(
+    (a, b) => b.count - a.count || Number(b.correct) - Number(a.correct)
+  )
+}
+
+const TYPED_ANSWER_LIST_LIMIT = 8
+
+/** Body of a typed-answer question for every variant/state. */
+function TypedAnswerBody({
+  block,
+  input,
+  variant,
+  overlay,
+  showResults,
+  showSelection,
+  showLocked,
+  showPresenterIdle,
+  counts,
+  totalAnswers,
+  myAnswer,
+  myAnswerLatex,
+  submittedAnswers,
+  submitDisabled,
+  submitPending,
+  onSubmitInput,
+}: {
+  block: QuestionBlock
+  input: NonNullable<QuestionBlock["input"]>
+  variant: QuestionSlideVariant
+  overlay: boolean
+  showResults: boolean
+  showSelection: boolean
+  showLocked: boolean
+  showPresenterIdle: boolean
+  counts: number[]
+  totalAnswers: number
+  myAnswer: number | null
+  myAnswerLatex: string | null
+  submittedAnswers?: readonly SubmittedTypedAnswer[]
+  submitDisabled: boolean
+  submitPending: boolean
+  onSubmitInput?: (response: MathAnswer) => void
+}) {
+  const [response, setResponse] = useState<MathAnswer | null>(null)
+  const kind = input.answers[0]?.kind ?? "expression"
+  const spacing = overlay ? "mb-6" : "mb-4"
+
+  if (showResults) {
+    const grouped =
+      variant === "presenter" && submittedAnswers
+        ? groupTypedAnswers(submittedAnswers)
+        : []
+    return (
+      <div className={cn("w-full space-y-3 text-left", spacing)}>
+        <section
+          aria-label="Correct answer"
+          className="rounded-md border border-emerald-500/60 bg-emerald-500/[0.08] px-4 py-3 dark:border-emerald-400/50 dark:bg-emerald-500/10"
+        >
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-emerald-700 uppercase dark:text-emerald-300">
+            Answer
+          </p>
+          <LatexMath
+            latex={answerToLatex(input.answers[0])}
+            display
+            className="mt-1 text-foreground"
+          />
+        </section>
+        {variant === "audience" ? (
+          myAnswer != null ? (
+            <p
+              className={cn(
+                "flex flex-wrap items-center gap-2 text-sm",
+                myAnswer === INPUT_CORRECT_INDEX
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-destructive"
+              )}
+            >
+              {myAnswer === INPUT_CORRECT_INDEX ? (
+                <Check className="size-4" aria-hidden />
+              ) : (
+                <X className="size-4" aria-hidden />
+              )}
+              <span className="font-medium">
+                {myAnswer === INPUT_CORRECT_INDEX ? "Correct" : "Incorrect"}
+              </span>
+              {myAnswerLatex ? (
+                <span className="text-foreground">
+                  — you answered <LatexMath latex={myAnswerLatex} />
+                </span>
+              ) : null}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              You didn&apos;t answer this one.
+            </p>
+          )
+        ) : null}
+        <ul aria-label="Question results" className="space-y-3">
+          {block.options.map((option, index) => (
+            <li key={index}>
+              <QuestionResultsRow
+                indexLabel={index + 1}
+                row={{
+                  canonicalIndex: index,
+                  text: option.text,
+                  isCorrect: option.isCorrect,
+                }}
+                count={counts[index] ?? 0}
+                totalAnswers={totalAnswers}
+                isMyPick={myAnswer === index}
+              />
+            </li>
+          ))}
+        </ul>
+        {grouped.length > 0 ? (
+          <section aria-label="Submitted answers" className="space-y-2">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+              What students entered
+            </p>
+            <ul className="space-y-1.5">
+              {grouped.slice(0, TYPED_ANSWER_LIST_LIMIT).map((row) => (
+                <li
+                  key={row.latex}
+                  className="flex items-center gap-3 rounded-md border border-border/80 bg-card px-3 py-2"
+                >
+                  {row.correct ? (
+                    <Check
+                      className="size-4 shrink-0 text-emerald-600"
+                      aria-label="Correct"
+                    />
+                  ) : (
+                    <X
+                      className="size-4 shrink-0 text-destructive"
+                      aria-label="Incorrect"
+                    />
+                  )}
+                  <LatexMath
+                    latex={row.latex}
+                    className="min-w-0 flex-1 overflow-x-auto"
+                  />
+                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                    ×{row.count}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {grouped.length > TYPED_ANSWER_LIST_LIMIT ? (
+              <p className="text-xs text-muted-foreground">
+                +{grouped.length - TYPED_ANSWER_LIST_LIMIT} other answers
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+      </div>
+    )
+  }
+
+  if (showSelection) {
+    return (
+      <form
+        className={cn("w-full space-y-3 text-left", spacing)}
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (response && !submitDisabled) onSubmitInput?.(response)
+        }}
+      >
+        <MathAnswerInput
+          kind={kind}
+          onChange={setResponse}
+          disabled={submitPending}
+          className="text-base"
+        />
+        <Button type="submit" disabled={submitDisabled || response == null}>
+          {submitPending ? "Submitting…" : "Submit answer"}
+        </Button>
+      </form>
+    )
+  }
+
+  if (showLocked) {
+    return (
+      <div
+        className={cn(
+          "w-full rounded-md border border-primary bg-muted/20 px-4 py-3 text-left ring-2 ring-primary/35",
+          spacing
+        )}
+      >
+        <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          Your answer
+        </p>
+        {myAnswerLatex ? (
+          <LatexMath latex={myAnswerLatex} display className="mt-1" />
+        ) : null}
+        <p className="mt-2 text-xs text-muted-foreground">
+          Locked in — results appear when the question ends.
+        </p>
+      </div>
+    )
+  }
+
+  if (showPresenterIdle) return null
+
+  return (
+    <p
+      className={cn(
+        "w-full rounded-md border border-dashed border-border px-4 py-3 text-left text-sm text-muted-foreground",
+        spacing
+      )}
+    >
+      {kind === "matrix"
+        ? "Students type a matrix on their device (they choose its size)."
+        : "Students type their answer on their device."}
+    </p>
+  )
+}
+
 type QuestionSlideCardProps = {
   block: QuestionBlock
   variant: QuestionSlideVariant
@@ -174,6 +410,12 @@ type QuestionSlideCardProps = {
   /** When set, that option is omitted from the audience answer grid (e.g. 1/4 power-up). */
   audienceHideCanonicalOptionIndex?: number | null
   onSubmit?: (canonicalIndex: number) => void
+  /** Typed-answer questions: submit what the student entered. */
+  onSubmitInput?: (response: MathAnswer) => void
+  /** Typed-answer questions: the viewer's submitted LaTeX. */
+  myAnswerLatex?: string | null
+  /** Typed-answer questions, presenter results: every submitted answer. */
+  submittedAnswers?: readonly SubmittedTypedAnswer[]
   submitPending?: boolean
   submitError?: string | null
   accountReady?: boolean
@@ -199,6 +441,9 @@ export function QuestionSlideCard({
   audienceAccountId,
   audienceHideCanonicalOptionIndex,
   onSubmit,
+  onSubmitInput,
+  myAnswerLatex,
+  submittedAnswers,
   submitPending,
   submitError,
   accountReady = true,
@@ -282,7 +527,9 @@ export function QuestionSlideCard({
             />
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Get ready — answer options appear when the question starts.
+            {block.input
+              ? "Get ready — you'll type your answer when the question starts."
+              : "Get ready — answer options appear when the question starts."}
           </p>
         </div>
         {submitError ? (
@@ -371,7 +618,26 @@ export function QuestionSlideCard({
             ) : null}
           </div>
 
-          {showResults ? (
+          {block.input ? (
+            <TypedAnswerBody
+              block={block}
+              input={block.input}
+              variant={variant}
+              overlay={overlay}
+              showResults={showResults}
+              showSelection={showAudienceSelection}
+              showLocked={showAudienceLocked}
+              showPresenterIdle={showPresenterIdle}
+              counts={counts}
+              totalAnswers={totalAnswers}
+              myAnswer={myAnswer}
+              myAnswerLatex={myAnswerLatex ?? null}
+              submittedAnswers={submittedAnswers}
+              submitDisabled={!onSubmitInput || !accountReady || !!submitPending}
+              submitPending={!!submitPending}
+              onSubmitInput={onSubmitInput}
+            />
+          ) : showResults ? (
             <ul
               aria-label="Question results"
               className={cn(

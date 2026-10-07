@@ -11,6 +11,8 @@ import {
   parseMarkdownDocumentToSlides,
 } from "@/features/decks/slide-markdown-document"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { answerToMarkdown, type MathAnswer } from "@/features/math-input/answer"
+import { answerParses } from "@/features/math-input/math-equivalence"
 import { parseLessonMarkdownToBlocks } from "@/features/takeaway/parse-lesson-blocks"
 
 type Report = {
@@ -27,6 +29,8 @@ const requested = process.env.PLAYDECK_VALIDATE_MODE ?? ""
 function detectMode(md: string): "deck" | "lesson" {
   if (requested === "deck" || requested === "lesson") return requested
   if (/^\*\*(Correct|Step):\*\*/m.test(md)) return "lesson"
+  // Both formats use **Answer:**; only decks have `# Slide title` lines.
+  if (/^\*\*Answer:\*\*/m.test(md) && !/^#\s/m.test(md)) return "lesson"
   return "deck"
 }
 
@@ -39,6 +43,17 @@ function checkMath(where: string, markdown: string, r: Report) {
   }
   if (/PLAYDECKMATH\d+END/.test(html)) {
     r.errors.push(`${where}: unrendered math placeholder leaked into HTML.`)
+  }
+}
+
+/** Deck answers collected synchronously, parse-checked after the walk. */
+const pendingAnswerChecks: { where: string; answer: MathAnswer }[] = []
+
+async function flushAnswerChecks(r: Report) {
+  for (const { where, answer } of pendingAnswerChecks) {
+    if (!(await answerParses(answer))) {
+      r.errors.push(`${where}: the grader cannot parse this answer as math.`)
+    }
   }
 }
 
@@ -69,7 +84,15 @@ function validateDeck(md: string, r: Report) {
       } else seenKeys.set(q.questionKey, i + 1)
       if (!q.explanation) r.warnings.push(`${at}: question has no **Explain:**.`)
       checkMath(`${at} prompt`, q.prompt, r)
-      q.options.forEach((o, n) => checkMath(`${at} answer ${n + 1}`, o.text, r))
+      if (q.input) {
+        bump(r, "typed")
+        for (const [n, a] of q.input.answers.entries()) {
+          checkMath(`${at} answer ${n + 1}`, answerToMarkdown(a), r)
+          pendingAnswerChecks.push({ where: `${at} answer ${n + 1}`, answer: a })
+        }
+      } else {
+        q.options.forEach((o, n) => checkMath(`${at} answer ${n + 1}`, o.text, r))
+      }
       if (q.explanation) checkMath(`${at} explanation`, q.explanation, r)
       return
     }
@@ -91,13 +114,13 @@ function validateDeck(md: string, r: Report) {
   if (models.length === 0) r.errors.push("No slides found.")
 }
 
-function validateLesson(md: string, r: Report) {
+async function validateLesson(md: string, r: Report) {
   const parsed = parseLessonMarkdownToBlocks(md)
   if (!parsed.ok) {
     r.errors.push(parsed.error)
     return
   }
-  parsed.blocks.forEach((b, i) => {
+  for (const [i, b] of parsed.blocks.entries()) {
     const at = `Card ${i + 1}${b.title ? ` "${b.title}"` : ""}`
     bump(r, b.type)
     if (b.type === "content") {
@@ -113,21 +136,34 @@ function validateLesson(md: string, r: Report) {
       checkMath(`${at} prompt`, b.prompt, r)
       b.options.forEach((o, n) => checkMath(`${at} option ${n + 1}`, o, r))
       checkMath(`${at} explanation`, b.explanation, r)
+    } else if (b.type === "input") {
+      checkMath(`${at} prompt`, b.prompt, r)
+      checkMath(`${at} explanation`, b.explanation, r)
+      for (const [n, a] of b.answers.entries()) {
+        checkMath(`${at} answer ${n + 1}`, answerToMarkdown(a), r)
+        if (!(await answerParses(a))) {
+          r.errors.push(
+            `${at} answer ${n + 1}: the grader cannot parse this answer as math.`
+          )
+        }
+      }
     } else {
       checkMath(`${at} prompt`, b.prompt, r)
       b.steps.forEach((s, n) => checkMath(`${at} step ${n + 1}`, s, r))
       if (b.answer) checkMath(`${at} answer`, b.answer, r)
     }
-  })
+  }
   if (parsed.blocks.length === 0) r.errors.push("No cards found.")
 }
 
-it("validates the PlayDeck markdown file", () => {
+it("validates the PlayDeck markdown file", async () => {
   const md = fs.readFileSync(file, "utf8")
   const r: Report = { mode: detectMode(md), errors: [], warnings: [], counts: {} }
   try {
-    if (r.mode === "deck") validateDeck(md, r)
-    else validateLesson(md, r)
+    if (r.mode === "deck") {
+      validateDeck(md, r)
+      await flushAnswerChecks(r)
+    } else await validateLesson(md, r)
   } catch (e) {
     r.errors.push(`Validator crashed: ${(e as Error).message}`)
   }

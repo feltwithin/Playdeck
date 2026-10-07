@@ -1,13 +1,23 @@
 "use client"
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
+import { INPUT_CORRECT_INDEX } from "@/features/decks/parse-slide-question"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import {
   countQuestionAnswers,
+  findQuestionState,
   isPollClosed,
   questionStatus,
   useIndividualLeaderboard,
@@ -38,17 +48,32 @@ import {
   getLobbyBlockReason,
   type LobbyBlockReason,
 } from "@/features/slides/lobby-navigation-guard"
-import { Button, buttonVariants, cn } from "@/design-system"
+import {
+  Button,
+  buttonVariants,
+  cn,
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Tooltip,
+  TooltipProvider,
+} from "@/design-system"
 import { useMutation } from "convex/react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import { PresenterAnswersPanel } from "@/features/slides/presenter-answers-panel"
 import { StudentPickerPanel } from "@/features/slides/student-picker-panel"
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
   Dices,
+  ListChecks,
   Loader2,
   Minimize2,
   NotebookPen,
@@ -313,7 +338,7 @@ function QuestionHeaderControls({
         type="button"
         variant="default"
         size="sm"
-        className="ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+        className={HEADER_PRIMARY}
         disabled={disabled || activePending !== null}
         aria-busy={activePending === "start" || undefined}
         title={disabled ? disabledTitle : undefined}
@@ -344,7 +369,7 @@ function QuestionHeaderControls({
                   ? `${secondsLeft} seconds left`
                   : "Question open"
               }
-              className="ml-1 inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
+              className="inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
             >
               <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
               {secondsLeft != null ? `${secondsLeft}s` : "Open"}
@@ -354,7 +379,7 @@ function QuestionHeaderControls({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 disabled={disabled || activePending !== null}
                 title={
                   disabled ? disabledTitle : "Add 10 seconds to this question"
@@ -382,9 +407,9 @@ function QuestionHeaderControls({
         {onStop ? (
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             size="sm"
-            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className={HEADER_PRIMARY}
             disabled={disabled || activePending !== null}
             aria-busy={activePending === "stop" || undefined}
             title={disabled ? disabledTitle : undefined}
@@ -401,9 +426,10 @@ function QuestionHeaderControls({
         {onRestart ? (
           <Button
             type="button"
-            variant="outline"
-            size="sm"
-            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Restart question"
+            className={HEADER_GHOST}
             disabled={disabled || activePending !== null}
             title={
               disabled
@@ -420,8 +446,7 @@ function QuestionHeaderControls({
               }
             }}
           >
-            <RotateCcw className="mr-1 h-3.5 w-3.5" />
-            Restart
+            <RotateCcw className="h-3.5 w-3.5" />
           </Button>
         ) : null}
       </>
@@ -429,6 +454,40 @@ function QuestionHeaderControls({
   }
 
   return null
+}
+
+const HEADER_GHOST = "text-white/70 hover:bg-white/10 hover:text-white"
+const HEADER_PRIMARY =
+  "bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
+const HEADER_OUTLINE =
+  "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+
+function HeaderToggle({
+  label,
+  active,
+  onClick,
+  children,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Tooltip label={label}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={label}
+        aria-pressed={active}
+        className={cn(HEADER_GHOST, active && "bg-white/15 text-white")}
+        onClick={onClick}
+      >
+        {children}
+      </Button>
+    </Tooltip>
+  )
 }
 
 function PollHeaderControls({
@@ -476,7 +535,7 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="ml-1 border-amber-400/40 bg-transparent text-amber-300 hover:bg-white/10 hover:text-amber-200"
+          className="border-amber-400/40 bg-transparent text-amber-300 hover:bg-white/10 hover:text-amber-200"
           onClick={() => setCountdownEnd(null)}
         >
           {timeLeft}s
@@ -486,7 +545,7 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           disabled={disabled}
           title={disabled ? disabledTitle : undefined}
           onClick={() => {
@@ -502,9 +561,9 @@ function PollHeaderControls({
       )}
       <Button
         type="button"
-        variant="outline"
+        variant="default"
         size="sm"
-        className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+        className={HEADER_PRIMARY}
         disabled={disabled}
         title={disabled ? disabledTitle : undefined}
         onClick={() => void onClosePoll()}
@@ -543,6 +602,7 @@ export function DeckRevealPresenter({
   // (no new Jazz fields). Audience has its own collapsible copy.
   const [showPointsBoard, setShowPointsBoard] = useState(false)
   const [showPicker, setShowPicker] = useState(false)
+  const [showAnswers, setShowAnswers] = useState(false)
   const setRequireFullNames = useMutation(api.liveSessions.setRequireFullNames)
   const [lobbyBlockNotice, setLobbyBlockNotice] = useState<
     (LobbyBlockReason & { id: number }) | null
@@ -578,6 +638,17 @@ export function DeckRevealPresenter({
   )
   const presenterSubmissions = liveBundle?.questionSubmissions
   const presenterQuestionKey = presenterQuestion?.questionKey ?? ""
+  const presenterTypedAnswers = useMemo(() => {
+    if (!presenterQuestion?.input || !presenterSubmissions) return undefined
+    return presenterSubmissions
+      .filter(
+        (row) => row.questionKey === presenterQuestionKey && row.answerLatex
+      )
+      .map((row) => ({
+        latex: row.answerLatex!,
+        correct: row.optionIndex === INPUT_CORRECT_INDEX,
+      }))
+  }, [presenterQuestion, presenterSubmissions, presenterQuestionKey])
   const presenterQuestionAnswered = useMemo(
     () =>
       presenterSubmissions && presenterQuestionKey
@@ -932,6 +1003,16 @@ export function DeckRevealPresenter({
     : controllingQuestionKey
       ? "idle"
       : null
+  // Answers panel follows the open question, else the current slide's.
+  const answersQuestionKey =
+    headerOpenQuestionKey ?? slides[activeIndex]?.question?.questionKey ?? null
+  const answersQuestionBlock = answersQuestionKey
+    ? (slides.find((s) => s.question?.questionKey === answersQuestionKey)
+        ?.question ?? null)
+    : null
+  const answersQuestionState = answersQuestionKey
+    ? findQuestionState(liveBundle?.questionStates, answersQuestionKey)
+    : undefined
   const lobbyPlayers = live?.liveSession?.players ?? []
   const lobbyBlockReason = getLobbyBlockReason({
     isLobbyVisible: isLobbyOverlayVisible,
@@ -1009,6 +1090,8 @@ export function DeckRevealPresenter({
     handleLobbyNext,
   ])
 
+  const isAudience = role === "audience"
+
   if (numSlides < 1) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center">
@@ -1034,288 +1117,308 @@ export function DeckRevealPresenter({
             Slide {activeIndex + 1} / {numSlides}
           </p>
         </div>
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Previous slide"
-            className="text-white/80 hover:bg-white/10 hover:text-white"
-            title={
-              isLobbyOverlayVisible && lobbyBlockReason
-                ? "Back: exit lobby"
-                : undefined
-            }
-            disabled={
-              view === "grid" || (activeIndex <= 0 && !lobbyBlockReason)
-            }
-            onClick={handleLobbyPrev}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Next slide"
-            className="text-white/80 hover:bg-white/10 hover:text-white"
-            title={
-              isLobbyOverlayVisible && lobbyBlockReason
-                ? lobbyBlockReason.message
-                : undefined
-            }
-            disabled={
-              view === "grid" ||
-              (activeIndex >= numSlides - 1 && !lobbyBlockReason)
-            }
-            onClick={handleLobbyNext}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={view === "grid" ? "Slide view" : "Grid view"}
-            aria-pressed={view === "grid"}
-            className="text-white/80 hover:bg-white/10 hover:text-white aria-pressed:bg-white/15 aria-pressed:text-white"
-            onClick={toggleGrid}
-          >
-            <LayoutGrid className="h-4 w-4" />
-          </Button>
-          {role !== "audience" && onToggleNotes ? (
-            <Button
-              type="button"
-              variant={notesOpen ? "secondary" : "ghost"}
-              size="sm"
-              className={
-                notesOpen
-                  ? "ml-1 border-white/10 bg-white/15 text-white hover:bg-white/20 hover:text-white"
-                  : "ml-1 text-white/80 hover:bg-white/10 hover:text-white"
-              }
-              aria-label={notesOpen ? "Hide notes" : "Show notes"}
-              aria-pressed={notesOpen}
-              title="Toggle speaker notes (N)"
-              onClick={onToggleNotes}
-            >
-              <NotebookPen className="h-4 w-4" />
-              <span className="ml-1.5 hidden sm:inline">Notes</span>
-            </Button>
-          ) : null}
-          {live && role !== "audience" ? (
-            <>
-              {!live.isActive ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
-                  disabled={live.isStartingLive}
-                  aria-busy={live.isStartingLive || undefined}
-                  onClick={() => void live.onGoLive(activeIndex)}
-                >
-                  {live.isStartingLive ? (
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+        <TooltipProvider>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Previous slide"
+                className={HEADER_GHOST}
+                title={
+                  isLobbyOverlayVisible && lobbyBlockReason
+                    ? "Back: exit lobby"
+                    : undefined
+                }
+                disabled={
+                  view === "grid" || (activeIndex <= 0 && !lobbyBlockReason)
+                }
+                onClick={handleLobbyPrev}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Next slide"
+                className={HEADER_GHOST}
+                title={
+                  isLobbyOverlayVisible && lobbyBlockReason
+                    ? lobbyBlockReason.message
+                    : undefined
+                }
+                disabled={
+                  view === "grid" ||
+                  (activeIndex >= numSlides - 1 && !lobbyBlockReason)
+                }
+                onClick={handleLobbyNext}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              <HeaderToggle
+                label={view === "grid" ? "Slide view" : "Grid view"}
+                active={view === "grid"}
+                onClick={toggleGrid}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </HeaderToggle>
+            </div>
+
+            {(!isAudience && onToggleNotes) ||
+            (live?.isActive && !isAudience) ? (
+              <>
+                <span className="h-5 w-px bg-white/10" aria-hidden />
+                <div className="flex items-center gap-0.5">
+                  {!isAudience && onToggleNotes ? (
+                    <HeaderToggle
+                      label="Speaker notes (N)"
+                      active={notesOpen}
+                      onClick={onToggleNotes}
+                    >
+                      <NotebookPen className="h-4 w-4" />
+                    </HeaderToggle>
+                  ) : null}
+                  {live?.isActive && !isAudience ? (
+                    <>
+                      <HeaderToggle
+                        label="Lobby"
+                        active={Boolean(
+                          live.liveSession?.session?.isLobbyVisible
+                        )}
+                        onClick={() =>
+                          void live.onSetLobbyVisible?.(
+                            !live.liveSession?.session?.isLobbyVisible
+                          )
+                        }
+                      >
+                        <Users className="h-4 w-4" />
+                      </HeaderToggle>
+                      <HeaderToggle
+                        label="Pick a student"
+                        active={showPicker}
+                        onClick={() => {
+                          setShowAnswers(false)
+                          setShowPicker((v) => !v)
+                        }}
+                      >
+                        <Dices className="h-4 w-4" />
+                      </HeaderToggle>
+                      <HeaderToggle
+                        label="Student answers"
+                        active={showAnswers}
+                        onClick={() => {
+                          setShowPicker(false)
+                          setShowAnswers((v) => !v)
+                        }}
+                      >
+                        <ListChecks className="h-4 w-4" />
+                      </HeaderToggle>
+                      <HeaderToggle
+                        label="Leaderboard"
+                        active={showPointsBoard}
+                        onClick={() => setShowPointsBoard((v) => !v)}
+                      >
+                        <Trophy className="h-4 w-4" />
+                      </HeaderToggle>
+                    </>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
+
+            {live && !isAudience ? (
+              <>
+                <span className="h-5 w-px bg-white/10" aria-hidden />
+                <div className="flex items-center gap-1.5">
+                  {!live.isActive ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      className={HEADER_PRIMARY}
+                      disabled={live.isStartingLive}
+                      aria-busy={live.isStartingLive || undefined}
+                      onClick={() => void live.onGoLive(activeIndex)}
+                    >
+                      {live.isStartingLive ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Radio className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      {live.isStartingLive ? "Starting…" : "Go Live"}
+                    </Button>
                   ) : (
-                    <Radio className="mr-1.5 h-3.5 w-3.5" />
+                    <>
+                      {controllingQuestionKey && controllingState ? (
+                        <QuestionHeaderControls
+                          questionKey={controllingQuestionKey}
+                          correctOptionIndex={controllingCorrectOptionIndex}
+                          state={controllingState}
+                          deadlineMs={openLiveKey ? headerOpenDeadlineMs : null}
+                          onStart={
+                            !openLiveKey && live.onStartQuestion
+                              ? (opts) =>
+                                  void live.onStartQuestion?.(
+                                    controllingQuestionKey,
+                                    {
+                                      correctOptionIndex:
+                                        opts?.correctOptionIndex ??
+                                        controllingCorrectOptionIndex,
+                                    }
+                                  )
+                              : undefined
+                          }
+                          onStop={
+                            live.onStopQuestion
+                              ? () =>
+                                  void live.onStopQuestion?.(
+                                    controllingQuestionKey,
+                                    controllingCorrectOptionIndex
+                                  )
+                              : undefined
+                          }
+                          onExpire={
+                            (live.onExpireQuestion ?? live.onStopQuestion)
+                              ? () =>
+                                  void (
+                                    live.onExpireQuestion ?? live.onStopQuestion
+                                  )?.(
+                                    controllingQuestionKey,
+                                    controllingCorrectOptionIndex
+                                  )
+                              : undefined
+                          }
+                          onExtend={
+                            live.onExtendQuestion
+                              ? () =>
+                                  void live.onExtendQuestion?.(
+                                    controllingQuestionKey,
+                                    10
+                                  )
+                              : undefined
+                          }
+                          onSetDeadline={
+                            live.onSetQuestionDeadline
+                              ? (durationSec) =>
+                                  void live.onSetQuestionDeadline?.(
+                                    controllingQuestionKey,
+                                    durationSec
+                                  )
+                              : undefined
+                          }
+                          onRestart={
+                            live.onRestartQuestion
+                              ? () =>
+                                  void live.onRestartQuestion?.(
+                                    controllingQuestionKey
+                                  )
+                              : undefined
+                          }
+                          disabled={headerControlsDisabled}
+                          disabledTitle={headerControlsDisabledTitle}
+                        />
+                      ) : null}
+                      {activePollForHeader && headerPollClosed === false ? (
+                        <PollHeaderControls
+                          key={activePollForHeader.pollKey}
+                          onClosePoll={
+                            live.onClosePoll
+                              ? () =>
+                                  void live.onClosePoll?.(
+                                    activePollForHeader.pollKey
+                                  )
+                              : undefined
+                          }
+                          disabled={headerControlsDisabled}
+                          disabledTitle={headerControlsDisabledTitle}
+                        />
+                      ) : null}
+                      <Menu>
+                        <MenuTrigger
+                          render={
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className={HEADER_OUTLINE}
+                              aria-label="Live session menu"
+                            />
+                          }
+                        >
+                          <span className="mr-1.5 h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                          Live
+                          {live.joinCode ? (
+                            <span className="ml-1.5 font-mono text-white/60 tabular-nums">
+                              {live.joinCode}
+                            </span>
+                          ) : null}
+                          <ChevronDown className="ml-1 h-3.5 w-3.5 text-white/60" />
+                        </MenuTrigger>
+                        <MenuContent>
+                          <MenuCheckboxItem
+                            checked={
+                              live.liveSession?.session?.requireFullNames ??
+                              false
+                            }
+                            onCheckedChange={(checked) => {
+                              const sid = live.liveSession?.session?.id
+                              if (sid) {
+                                void setRequireFullNames({
+                                  sessionId: sid as Id<"liveSessions">,
+                                  required: checked,
+                                })
+                              }
+                            }}
+                          >
+                            Require full names
+                          </MenuCheckboxItem>
+                          <MenuSeparator />
+                          <MenuItem
+                            variant="destructive"
+                            onClick={() => void live.onEndLive()}
+                          >
+                            End live session
+                          </MenuItem>
+                        </MenuContent>
+                      </Menu>
+                    </>
                   )}
-                  {live.isStartingLive ? "Starting…" : "Go Live"}
-                </Button>
-              ) : (
-                <>
-                  {controllingQuestionKey && controllingState ? (
-                    <QuestionHeaderControls
-                      questionKey={controllingQuestionKey}
-                      correctOptionIndex={controllingCorrectOptionIndex}
-                      state={controllingState}
-                      deadlineMs={openLiveKey ? headerOpenDeadlineMs : null}
-                      onStart={
-                        !openLiveKey && live.onStartQuestion
-                          ? (opts) =>
-                              void live.onStartQuestion?.(
-                                controllingQuestionKey,
-                                {
-                                  correctOptionIndex:
-                                    opts?.correctOptionIndex ??
-                                    controllingCorrectOptionIndex,
-                                }
-                              )
-                          : undefined
-                      }
-                      onStop={
-                        live.onStopQuestion
-                          ? () =>
-                              void live.onStopQuestion?.(
-                                controllingQuestionKey,
-                                controllingCorrectOptionIndex
-                              )
-                          : undefined
-                      }
-                      onExpire={
-                        (live.onExpireQuestion ?? live.onStopQuestion)
-                          ? () =>
-                              void (
-                                live.onExpireQuestion ?? live.onStopQuestion
-                              )?.(
-                                controllingQuestionKey,
-                                controllingCorrectOptionIndex
-                              )
-                          : undefined
-                      }
-                      onExtend={
-                        live.onExtendQuestion
-                          ? () =>
-                              void live.onExtendQuestion?.(
-                                controllingQuestionKey,
-                                10
-                              )
-                          : undefined
-                      }
-                      onSetDeadline={
-                        live.onSetQuestionDeadline
-                          ? (durationSec) =>
-                              void live.onSetQuestionDeadline?.(
-                                controllingQuestionKey,
-                                durationSec
-                              )
-                          : undefined
-                      }
-                      onRestart={
-                        live.onRestartQuestion
-                          ? () =>
-                              void live.onRestartQuestion?.(
-                                controllingQuestionKey
-                              )
-                          : undefined
-                      }
-                      disabled={headerControlsDisabled}
-                      disabledTitle={headerControlsDisabledTitle}
-                    />
-                  ) : null}
-                  {activePollForHeader && headerPollClosed === false ? (
-                    <PollHeaderControls
-                      key={activePollForHeader.pollKey}
-                      onClosePoll={
-                        live.onClosePoll
-                          ? () =>
-                              void live.onClosePoll?.(
-                                activePollForHeader.pollKey
-                              )
-                          : undefined
-                      }
-                      disabled={headerControlsDisabled}
-                      disabledTitle={headerControlsDisabledTitle}
-                    />
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant={
-                      live.liveSession?.session?.isLobbyVisible
-                        ? "default"
-                        : "secondary"
-                    }
-                    size="sm"
-                    className={
-                      live.liveSession?.session?.isLobbyVisible
-                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
-                        : "ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
-                    }
-                    onClick={() =>
-                      void live.onSetLobbyVisible?.(
-                        !live.liveSession?.session?.isLobbyVisible
-                      )
-                    }
-                  >
-                    <Users className="mr-1.5 h-3.5 w-3.5" />
-                    Lobby
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={showPicker ? "default" : "secondary"}
-                    size="sm"
-                    aria-pressed={showPicker}
-                    title="Pick a student fairly"
-                    className={
-                      showPicker
-                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
-                        : "ml-1 border border-white/10 bg-white/10 text-white hover:bg-white/15 hover:text-white"
-                    }
-                    onClick={() => setShowPicker((v) => !v)}
-                  >
-                    <Dices className="mr-1.5 h-3.5 w-3.5" />
-                    Pick
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={showPointsBoard ? "default" : "outline"}
-                    size="sm"
-                    aria-pressed={showPointsBoard}
-                    title="Toggle the leaderboard on this board (local only)"
-                    className={
-                      showPointsBoard
-                        ? "ml-1 bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
-                        : "ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                    }
-                    onClick={() => setShowPointsBoard((v) => !v)}
-                  >
-                    <Trophy className="mr-1.5 h-3.5 w-3.5" />
-                    Points
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                    onClick={() => void live.onEndLive()}
-                  >
-                    End Live
-                  </Button>
-                </>
-              )}
-            </>
-          ) : null}
-          {role === "presenter" ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="ml-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              aria-label="Exit presenter view"
-              title={
+                </div>
+              </>
+            ) : null}
+
+            <Tooltip
+              label={
                 live?.isActive
-                  ? "End the live session and close both windows"
-                  : "Close both windows"
+                  ? "Exit: end live session and close both windows"
+                  : "Exit: close both windows"
               }
-              disabled={isExiting}
-              onClick={handleExit}
             >
-              <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-              {isExiting ? "Exiting…" : "Exit"}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="ml-2 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
-              aria-label={
-                role === "audience"
-                  ? "Exit audience display"
-                  : "Exit presentation"
-              }
-              title={
-                live?.isActive
-                  ? "End the live session and close both windows"
-                  : "Close both windows"
-              }
-              disabled={isExiting}
-              onClick={handleExit}
-            >
-              <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-              {isExiting ? "Exiting…" : "Exit"}
-            </Button>
-          )}
-        </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className={HEADER_GHOST}
+                aria-label={
+                  role === "presenter"
+                    ? "Exit presenter view"
+                    : role === "audience"
+                      ? "Exit audience display"
+                      : "Exit presentation"
+                }
+                disabled={isExiting}
+                onClick={handleExit}
+              >
+                {isExiting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Minimize2 className="h-4 w-4" />
+                )}
+              </Button>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
       </header>
 
       <div className="relative min-h-0 flex-1">
@@ -1324,6 +1427,19 @@ export function DeckRevealPresenter({
             sessionId={live.liveSession.session.id}
             currentPickUid={live.liveSession.session.pick?.uid ?? null}
             onClose={() => setShowPicker(false)}
+          />
+        ) : null}
+        {showAnswers && live?.isActive && live.liveSession?.session ? (
+          <PresenterAnswersPanel
+            sessionId={live.liveSession.session.id}
+            block={answersQuestionBlock}
+            status={
+              answersQuestionState?.status ??
+              (answersQuestionBlock ? "idle" : null)
+            }
+            submissions={liveBundle?.questionSubmissions}
+            openedAtMs={answersQuestionState?.openedAtMs}
+            onClose={() => setShowAnswers(false)}
           />
         ) : null}
         {loadError ? (
@@ -1462,6 +1578,7 @@ export function DeckRevealPresenter({
                               counts={counts}
                               answeredCount={presenterQuestionAnswered}
                               myAnswer={null}
+                              submittedAnswers={presenterTypedAnswers}
                               onStart={
                                 live.onStartQuestion
                                   ? () =>
@@ -1542,28 +1659,10 @@ export function DeckRevealPresenter({
                   </div>
 
                   <div className="w-full max-w-4xl">
-                    <div className="mb-6 flex items-center justify-between">
+                    <div className="mb-6 flex items-center gap-3">
                       <h2 className="text-xl font-semibold opacity-90">
                         Players Joined
                       </h2>
-                      <label className="flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          checked={
-                            live.liveSession?.session?.requireFullNames ?? false
-                          }
-                          onChange={(e) => {
-                            const sid = live.liveSession?.session?.id
-                            if (sid) {
-                              void setRequireFullNames({
-                                sessionId: sid as Id<"liveSessions">,
-                                required: e.target.checked,
-                              })
-                            }
-                          }}
-                        />
-                        Require full names
-                      </label>
                       <span className="rounded-full bg-primary/20 px-3 py-1 font-mono text-sm font-bold text-primary">
                         {lobbyPlayers.length}
                       </span>

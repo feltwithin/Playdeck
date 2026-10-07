@@ -154,6 +154,11 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
         prompt, exactly five <code className="rounded bg-muted px-1">1.</code>–
         <code className="rounded bg-muted px-1">5.</code> options, then{" "}
         <code className="rounded bg-muted px-1">**Correct:**</code> and{" "}
+        <code className="rounded bg-muted px-1">**Explain:**</code>. Typed
+        answer: <code className="rounded bg-muted px-1">?</code> prompt, then{" "}
+        <code className="rounded bg-muted px-1">**Answer:**</code> (an
+        expression, or a <code className="rounded bg-muted px-1">pmatrix</code>{" "}
+        for a matrix) and{" "}
         <code className="rounded bg-muted px-1">**Explain:**</code>.
       </p>
 

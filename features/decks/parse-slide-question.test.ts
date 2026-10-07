@@ -379,3 +379,94 @@ describe("deckSlidesToRevealModels with question parsing", () => {
     })
   })
 })
+
+describe("typed-answer questions", () => {
+  it("parses **Answer:** lines as a typed question with synthetic options", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Question",
+      body: `## Fractions
+
+? Simplify $\\dfrac{6}{8}$.
+
+**Answer:** $\\frac{3}{4}$
+**Tolerance:** 0.01
+
+**Explain:** Divide by $2$.`,
+    })
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block).toMatchObject({
+      kicker: "Fractions",
+      prompt: "Simplify $\\dfrac{6}{8}$.",
+      correctOptionIndex: 0,
+      explanation: "Divide by $2$.",
+      input: {
+        answers: [{ kind: "expression", latex: "\\frac{3}{4}" }],
+        tolerance: 0.01,
+      },
+    })
+    expect(result.block.options.map((o) => o.isCorrect)).toEqual([true, false])
+  })
+
+  it("parses a matrix answer without an explanation", () => {
+    const result = parseQuestionSlideBody({
+      body: `? Compute $AB$.
+
+**Answer:** $\\begin{vmatrix} -6 & -46 \\\\ 6 & 20 \\end{vmatrix}$`,
+    })
+    expect(result.kind).toBe("question")
+    if (result.kind !== "question") return
+    expect(result.block.input?.answers).toEqual([
+      {
+        kind: "matrix",
+        rows: [
+          ["-6", "-46"],
+          ["6", "20"],
+        ],
+      },
+    ])
+    expect(result.block.explanation).toBeUndefined()
+  })
+
+  it("gives typed questions a key distinct from the same prompt as an MCQ", () => {
+    const typed = parseQuestionSlideBody({
+      body: `? What is $2+2$?\n\n**Answer:** 4`,
+    })
+    const other = parseQuestionSlideBody({
+      body: `? What is $2+2$?\n\n**Answer:** 5`,
+    })
+    if (typed.kind !== "question" || other.kind !== "question") {
+      throw new Error("expected questions")
+    }
+    expect(typed.block.questionKey).not.toBe(other.block.questionKey)
+  })
+
+  it("rejects mixing numbered answers and **Answer:**", () => {
+    const result = parseQuestionSlideBody({
+      body: `? Q?\n\n**Answer:** 4\n\n1. Four {correct}\n2. Five`,
+    })
+    expect(result.kind).toBe("invalid-question")
+  })
+
+  it("leaves content slides that only mention **Answer:** alone", () => {
+    const result = parseQuestionSlideBody({
+      slideTitle: "Worked example",
+      body: `Solve $x + 1 = 3$.\n\n**Answer:** $x = 2$`,
+    })
+    expect(result.kind).toBe("not-question")
+  })
+
+  it("parses the pasted Cramer's rule card as a deck slide", () => {
+    const md = `## Question 1
+
+? Consider the system. Enter $D_y$ as a matrix.
+
+**Answer:** $\\begin{vmatrix} -6 & -46 \\\\ 6 & 20 \\end{vmatrix}$
+
+**Explain:** Replace the second column.`
+    const [model] = deckSlidesToRevealModels(parseMarkdownDocumentToSlides(md))
+    expect(model?.interactiveError).toBeNull()
+    expect(model?.question?.input?.answers[0]?.kind).toBe("matrix")
+  })
+})
+

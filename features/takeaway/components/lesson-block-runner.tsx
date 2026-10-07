@@ -3,6 +3,9 @@
 import { memo, useCallback, useMemo, useState } from "react"
 import { CircleHelp } from "lucide-react"
 
+import type { MathAnswer } from "@/features/math-input/answer"
+import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
+import { gradeInput } from "@/features/math-input/math-equivalence"
 import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
 import { renderLessonBlock } from "@/features/takeaway/render-lesson-blocks"
@@ -11,6 +14,9 @@ import { Button, cn } from "@/design-system"
 type ContentLessonBlock = Extract<LessonBlock, { type: "content" }>
 type McqLessonBlock = Extract<LessonBlock, { type: "mcq" }>
 type RevealLessonBlock = Extract<LessonBlock, { type: "reveal" }>
+type InputLessonBlock = Extract<LessonBlock, { type: "input" }>
+
+type InputStatus = "idle" | "checking" | "correct" | "incorrect"
 
 type McqUiState = {
   selected: number | null
@@ -262,7 +268,7 @@ const RevealCard = memo(function RevealCard({
           {visibleSteps.map((stepHtml, i) => (
             <li
               key={i}
-              className="flex gap-3 animate-in fade-in slide-in-from-top-1 duration-200"
+              className="flex animate-in gap-3 duration-200 fade-in slide-in-from-top-1"
             >
               <span
                 className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[0.7rem] font-medium text-muted-foreground tabular-nums"
@@ -277,11 +283,14 @@ const RevealCard = memo(function RevealCard({
             </li>
           ))}
           {answerVisible ? (
-            <li className="rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-3 py-2.5 animate-in fade-in slide-in-from-top-1 duration-200 dark:border-emerald-400/30 dark:bg-emerald-400/5">
+            <li className="animate-in rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-3 py-2.5 duration-200 fade-in slide-in-from-top-1 dark:border-emerald-400/30 dark:bg-emerald-400/5">
               <span className="mb-1 block text-xs font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
                 Answer
               </span>
-              <SafeHtml html={rendered.answerHtml} className="overflow-x-auto" />
+              <SafeHtml
+                html={rendered.answerHtml}
+                className="overflow-x-auto"
+              />
             </li>
           ) : null}
         </ol>
@@ -327,6 +336,140 @@ const RevealCard = memo(function RevealCard({
   )
 })
 
+const InputCard = memo(function InputCard({
+  block,
+  index,
+  status,
+  onSubmit,
+  onRetry,
+}: {
+  block: InputLessonBlock
+  index: number
+  status: InputStatus
+  onSubmit: (
+    blockIndex: number,
+    block: InputLessonBlock,
+    response: MathAnswer
+  ) => void
+  onRetry: (blockIndex: number) => void
+}) {
+  const rendered = useMemo(() => renderLessonBlock(block), [block])
+  const [response, setResponse] = useState<MathAnswer | null>(null)
+  const [answerShown, setAnswerShown] = useState(false)
+
+  const locked = status !== "idle"
+  const submitted = status === "correct" || status === "incorrect"
+
+  const submit = () => {
+    if (response) onSubmit(index, block, response)
+  }
+
+  return (
+    <article className="rounded-xl border border-border/80 bg-card/40 px-4 py-4">
+      <header className="mb-3 flex items-start justify-between gap-2">
+        <h2 className="font-display text-base font-semibold tracking-tight text-foreground">
+          {rendered.titleHtml ? (
+            <SafeHtml html={rendered.titleHtml} inline />
+          ) : (
+            "Question"
+          )}
+        </h2>
+        <button
+          type="button"
+          className="shrink-0 rounded-md p-1 text-muted-foreground"
+          aria-label="Help"
+          disabled
+        >
+          <CircleHelp className="size-4" aria-hidden />
+        </button>
+      </header>
+
+      <div className="mb-4">
+        <SafeHtml html={rendered.promptHtml} />
+      </div>
+
+      <MathAnswerInput
+        kind={block.answers[0]?.kind ?? "expression"}
+        onChange={setResponse}
+        disabled={locked}
+        className="mb-4"
+      />
+
+      {!submitted ? (
+        <Button
+          type="button"
+          size="sm"
+          disabled={response == null || status === "checking"}
+          onClick={submit}
+        >
+          {status === "checking" ? "Checking…" : "Submit"}
+        </Button>
+      ) : null}
+
+      {submitted ? (
+        <div className="mt-4 space-y-3 border-t border-border/60 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p
+              className={cn(
+                "text-sm font-medium",
+                status === "correct" &&
+                  "text-emerald-700 dark:text-emerald-400",
+                status === "incorrect" && "text-destructive"
+              )}
+            >
+              {status === "correct" ? "Correct." : "Incorrect."}
+            </p>
+            {status === "incorrect" ? (
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setAnswerShown((v) => !v)}
+                >
+                  {answerShown ? "Hide answer" : "Show answer"}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setAnswerShown(false)
+                    onRetry(index)
+                  }}
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : null}
+          </div>
+          {status === "incorrect" && answerShown ? (
+            <div className="rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-3 py-2.5 dark:border-emerald-400/30 dark:bg-emerald-400/5">
+              <span className="mb-1 block text-xs font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">
+                Answer
+              </span>
+              <SafeHtml
+                html={rendered.answerHtml}
+                className="overflow-x-auto"
+              />
+            </div>
+          ) : null}
+          {rendered.explanationHtml ? (
+            <div className="text-sm leading-relaxed text-muted-foreground">
+              <span className="font-medium text-foreground">Explain: </span>
+              <SafeHtml
+                html={rendered.explanationHtml}
+                inline
+                className="inline"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  )
+})
+
 export function LessonBlockRunner({
   blocks,
   lessonId,
@@ -335,6 +478,7 @@ export function LessonBlockRunner({
 }: Props) {
   const [mcqMap, setMcqMap] = useState<Record<number, McqUiState>>({})
   const [revealMap, setRevealMap] = useState<Record<number, number>>({})
+  const [inputMap, setInputMap] = useState<Record<number, InputStatus>>({})
   const total = blocks.length
 
   const handleSelect = useCallback((blockIndex: number, option: number) => {
@@ -367,6 +511,31 @@ export function LessonBlockRunner({
         ...prev,
         [blockIndex]: EMPTY_MCQ_STATE,
       }
+    })
+  }, [])
+
+  const handleInputSubmit = useCallback(
+    (blockIndex: number, block: InputLessonBlock, response: MathAnswer) => {
+      setInputMap((prev) => ({ ...prev, [blockIndex]: "checking" }))
+      gradeInput(block, response)
+        .catch((): InputStatus => "incorrect")
+        .then((result: InputStatus) => {
+          setInputMap((prev) =>
+            prev[blockIndex] === "checking"
+              ? { ...prev, [blockIndex]: result }
+              : prev
+          )
+        })
+    },
+    []
+  )
+
+  const handleInputRetry = useCallback((blockIndex: number) => {
+    setInputMap((prev) => {
+      if (prev[blockIndex] == null) return prev
+      const next = { ...prev }
+      delete next[blockIndex]
+      return next
     })
   }, [])
 
@@ -423,6 +592,23 @@ export function LessonBlockRunner({
                   onNext={handleRevealNext}
                   onShowAll={handleRevealAll}
                   onHide={handleRevealHide}
+                />
+              </LazyLessonCard>
+            )
+          }
+          if (block.type === "input") {
+            return (
+              <LazyLessonCard
+                key={`i-${index}`}
+                root={scrollRoot}
+                estimatedHeight={300}
+              >
+                <InputCard
+                  block={block}
+                  index={index}
+                  status={inputMap[index] ?? "idle"}
+                  onSubmit={handleInputSubmit}
+                  onRetry={handleInputRetry}
                 />
               </LazyLessonCard>
             )

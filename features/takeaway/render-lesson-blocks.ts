@@ -1,6 +1,8 @@
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { answerToMarkdown } from "@/features/math-input/answer"
 import type {
   ContentBlock,
+  InputBlock,
   LessonBlock,
   McqBlock,
   RevealBlock,
@@ -29,10 +31,20 @@ export type RenderedRevealBlock = {
   answerHtml: string
 }
 
+export type RenderedInputBlock = {
+  type: "input"
+  titleHtml: string
+  promptHtml: string
+  explanationHtml: string
+  /** The first accepted answer, typeset; shown on request after a miss. */
+  answerHtml: string
+}
+
 export type RenderedLessonBlock =
   | RenderedContentBlock
   | RenderedMcqBlock
   | RenderedRevealBlock
+  | RenderedInputBlock
 
 /** Render one markdown fragment, skipping blank strings (avoids cache churn). */
 function htmlFor(markdown: string): string {
@@ -46,6 +58,7 @@ function htmlFor(markdown: string): string {
 export function renderLessonBlock(block: ContentBlock): RenderedContentBlock
 export function renderLessonBlock(block: McqBlock): RenderedMcqBlock
 export function renderLessonBlock(block: RevealBlock): RenderedRevealBlock
+export function renderLessonBlock(block: InputBlock): RenderedInputBlock
 export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock
 export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
   if (block.type === "content") {
@@ -53,6 +66,15 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
       type: "content",
       titleHtml: htmlFor(block.title ?? ""),
       bodyHtml: htmlFor(block.markdown),
+    }
+  }
+  if (block.type === "input") {
+    return {
+      type: "input",
+      titleHtml: htmlFor(block.title ?? ""),
+      promptHtml: htmlFor(block.prompt),
+      explanationHtml: htmlFor(block.explanation),
+      answerHtml: htmlFor(answerToMarkdown(block.answers[0])),
     }
   }
   if (block.type === "reveal") {

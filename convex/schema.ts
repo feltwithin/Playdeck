@@ -134,6 +134,11 @@ export default defineSchema({
     optionIndex: v.number(),
     /** Server clock at submit; used for Kahoot speed scoring on reveal. */
     submittedAtMs: v.optional(v.number()),
+    /**
+     * Typed-answer questions: what the student entered (LaTeX). Graded on
+     * their device; `optionIndex` holds the outcome (0 correct, 1 incorrect).
+     */
+    answerLatex: v.optional(v.string()),
   })
     .index("by_sessionId", ["sessionId"])
     .index("by_sessionId_and_questionKey", ["sessionId", "questionKey"])

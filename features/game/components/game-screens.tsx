@@ -12,8 +12,11 @@ import {
   X,
 } from "lucide-react"
 
-import { cn } from "@/design-system"
+import { Button, cn } from "@/design-system"
 import type { QuestionBlock } from "@/features/decks/parse-slide-question"
+import { answerToLatex, type MathAnswer } from "@/features/math-input/answer"
+import { LatexMath } from "@/features/math-input/components/latex-math"
+import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
 import {
   type GameLeaderboardRow,
   ordinal,
@@ -251,6 +254,7 @@ export function GameQuestionScreen({
   onAnswer,
   answeredCount,
   playerCount,
+  onInputAnswer,
 }: {
   question: QuestionBlock
   number: number
@@ -261,12 +265,16 @@ export function GameQuestionScreen({
   selectedIndex?: number | null
   /** Player only; omit to render read-only tiles (host stage). */
   onAnswer?: (optionIndex: number) => void
+  /** Player only, typed-answer questions. */
+  onInputAnswer?: (response: MathAnswer) => void
   answeredCount?: number
   playerCount?: number
 }) {
+  const typed = question.input != null
   const canAnswer =
     onAnswer != null && selectedIndex == null && secondsLeft !== 0
-  const optionCount = question.options.length
+  // Typed questions have no tiles, so number keys must not answer them.
+  const optionCount = typed ? 0 : question.options.length
 
   // Number keys 1–n answer instantly, like tapping a tile.
   useEffect(() => {
@@ -311,80 +319,88 @@ export function GameQuestionScreen({
         markdown={question.prompt}
         className="mx-auto max-w-4xl text-center font-display text-2xl sm:text-4xl"
       />
-      <div
-        role={onAnswer ? "group" : undefined}
-        aria-label={onAnswer ? "Answers" : undefined}
-        className="mx-auto grid w-full max-w-5xl flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2"
-      >
-        {question.options.map((option, index) => {
-          const style = answerStyle(index)
-          const isPicked = selectedIndex === index
-          const content = (
-            <>
-              <AnswerShape index={index} className="size-8" />
-              <GameMarkdown
-                as="span"
-                markdown={option.text}
-                className="flex-1 text-left text-lg font-semibold sm:text-2xl"
-              />
-              {onAnswer ? (
-                <kbd className="hidden rounded bg-black/15 px-2 py-0.5 font-mono text-sm sm:inline">
-                  {index + 1}
-                </kbd>
-              ) : null}
-            </>
-          )
-          const tileClass = cn(
-            "flex min-h-20 items-center gap-4 rounded-xl px-5 py-4 shadow-sm",
-            style.tile,
-            isPicked &&
-              "ring-4 ring-foreground ring-offset-2 ring-offset-background"
-          )
-          // Tiles deal in one after another, then dim/pop on lock-in.
-          const tileMotion = {
-            initial: { opacity: 0, y: 18, scale: 0.96 },
-            animate: {
-              opacity: answered && !isPicked ? 0.3 : 1,
-              y: 0,
-              scale: isPicked ? 1.02 : 1,
-            },
-            transition: {
-              type: "spring" as const,
-              stiffness: 420,
-              damping: 30,
-              delay: answered ? 0 : index * 0.06,
-            },
-          }
-          if (!onAnswer) {
+      {typed ? (
+        <TypedGameAnswer
+          question={question}
+          locked={selectedIndex != null || secondsLeft === 0}
+          onSubmit={onInputAnswer}
+        />
+      ) : (
+        <div
+          role={onAnswer ? "group" : undefined}
+          aria-label={onAnswer ? "Answers" : undefined}
+          className="mx-auto grid w-full max-w-5xl flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2"
+        >
+          {question.options.map((option, index) => {
+            const style = answerStyle(index)
+            const isPicked = selectedIndex === index
+            const content = (
+              <>
+                <AnswerShape index={index} className="size-8" />
+                <GameMarkdown
+                  as="span"
+                  markdown={option.text}
+                  className="flex-1 text-left text-lg font-semibold sm:text-2xl"
+                />
+                {onAnswer ? (
+                  <kbd className="hidden rounded bg-black/15 px-2 py-0.5 font-mono text-sm sm:inline">
+                    {index + 1}
+                  </kbd>
+                ) : null}
+              </>
+            )
+            const tileClass = cn(
+              "flex min-h-20 items-center gap-4 rounded-xl px-5 py-4 shadow-sm",
+              style.tile,
+              isPicked &&
+                "ring-4 ring-foreground ring-offset-2 ring-offset-background"
+            )
+            // Tiles deal in one after another, then dim/pop on lock-in.
+            const tileMotion = {
+              initial: { opacity: 0, y: 18, scale: 0.96 },
+              animate: {
+                opacity: answered && !isPicked ? 0.3 : 1,
+                y: 0,
+                scale: isPicked ? 1.02 : 1,
+              },
+              transition: {
+                type: "spring" as const,
+                stiffness: 420,
+                damping: 30,
+                delay: answered ? 0 : index * 0.06,
+              },
+            }
+            if (!onAnswer) {
+              return (
+                <motion.div key={index} className={tileClass} {...tileMotion}>
+                  <span className="sr-only">{style.label}:</span>
+                  {content}
+                </motion.div>
+              )
+            }
             return (
-              <motion.div key={index} className={tileClass} {...tileMotion}>
+              <motion.button
+                key={index}
+                type="button"
+                disabled={!canAnswer}
+                onClick={() => onAnswer(index)}
+                aria-pressed={isPicked}
+                whileHover={canAnswer ? { scale: 1.015 } : undefined}
+                whileTap={canAnswer ? { scale: 0.97 } : undefined}
+                {...tileMotion}
+                className={cn(
+                  tileClass,
+                  "touch-manipulation focus-visible:ring-4 focus-visible:ring-foreground/50 focus-visible:outline-none enabled:hover:brightness-110 disabled:cursor-default"
+                )}
+              >
                 <span className="sr-only">{style.label}:</span>
                 {content}
-              </motion.div>
+              </motion.button>
             )
-          }
-          return (
-            <motion.button
-              key={index}
-              type="button"
-              disabled={!canAnswer}
-              onClick={() => onAnswer(index)}
-              aria-pressed={isPicked}
-              whileHover={canAnswer ? { scale: 1.015 } : undefined}
-              whileTap={canAnswer ? { scale: 0.97 } : undefined}
-              {...tileMotion}
-              className={cn(
-                tileClass,
-                "touch-manipulation focus-visible:ring-4 focus-visible:ring-foreground/50 focus-visible:outline-none enabled:hover:brightness-110 disabled:cursor-default"
-              )}
-            >
-              <span className="sr-only">{style.label}:</span>
-              {content}
-            </motion.button>
-          )
-        })}
-      </div>
-      {onAnswer ? (
+          })}
+        </div>
+      )}
+      {onAnswer || onInputAnswer ? (
         <p
           className="text-center text-sm text-muted-foreground"
           aria-live="polite"
@@ -393,10 +409,54 @@ export function GameQuestionScreen({
             ? "Answer locked in — waiting for everyone else…"
             : secondsLeft === 0
               ? "Time's up!"
-              : "Tap an answer or press its number key."}
+              : typed
+                ? "Type your answer, then submit."
+                : "Tap an answer or press its number key."}
         </p>
       ) : null}
     </div>
+  )
+}
+
+/** Typed-answer question body: a math input (player) or a note (host). */
+function TypedGameAnswer({
+  question,
+  locked,
+  onSubmit,
+}: {
+  question: QuestionBlock
+  locked: boolean
+  onSubmit?: (response: MathAnswer) => void
+}) {
+  const [response, setResponse] = useState<MathAnswer | null>(null)
+  const kind = question.input?.answers[0]?.kind ?? "expression"
+  if (!onSubmit) {
+    return (
+      <p className="mx-auto w-full max-w-3xl flex-1 rounded-xl border-2 border-dashed border-border px-6 py-10 text-center text-xl text-muted-foreground sm:text-2xl">
+        {kind === "matrix"
+          ? "Type the matrix on your device"
+          : "Type your answer on your device"}
+      </p>
+    )
+  }
+  return (
+    <form
+      className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (response && !locked) onSubmit(response)
+      }}
+    >
+      <MathAnswerInput
+        kind={kind}
+        onChange={setResponse}
+        disabled={locked}
+        className="w-full text-xl"
+      />
+      <Button type="submit" size="lg" disabled={locked || response == null}>
+        Submit answer
+      </Button>
+    </form>
   )
 }
 
@@ -440,6 +500,18 @@ export function GameRevealScreen({
         markdown={question.prompt}
         className="mx-auto max-w-4xl text-center font-display text-xl sm:text-3xl"
       />
+      {question.input ? (
+        <div className="mx-auto w-full max-w-3xl rounded-xl border-2 border-emerald-600 bg-emerald-600/10 px-5 py-3 text-center">
+          <span className="text-xs font-semibold tracking-widest text-emerald-700 uppercase dark:text-emerald-400">
+            Answer
+          </span>
+          <LatexMath
+            latex={answerToLatex(question.input.answers[0])}
+            display
+            className="text-xl sm:text-2xl"
+          />
+        </div>
+      ) : null}
       <ul
         className="mx-auto grid w-full max-w-5xl gap-2"
         aria-label="Answer breakdown"
@@ -458,14 +530,16 @@ export function GameRevealScreen({
                   : "opacity-60"
               )}
             >
-              <span
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                  style.tile
-                )}
-              >
-                <AnswerShape index={index} />
-              </span>
+              {question.input ? null : (
+                <span
+                  className={cn(
+                    "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                    style.tile
+                  )}
+                >
+                  <AnswerShape index={index} />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <GameMarkdown
                   as="span"

@@ -22,6 +22,8 @@ import {
 const MAX_SUBMISSIONS = 1000
 const MAX_STATES = 100
 const MAX_PLAYERS = 500
+/** Cap on a typed answer's LaTeX (a 6×6 matrix of short cells fits easily). */
+const MAX_ANSWER_LATEX_LENGTH = 4000
 
 /**
  * Answers may land this long after deadlineMs: covers the network hop for a
@@ -748,11 +750,19 @@ export const submit = mutation({
     questionKey: v.string(),
     optionIndex: v.number(),
     optionCount: v.number(),
+    answerLatex: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
     const valid = validatePollVote(args)
     if (!valid.ok) fail(valid.error)
+    if (
+      args.answerLatex != null &&
+      (args.answerLatex.trim() === "" ||
+        args.answerLatex.length > MAX_ANSWER_LATEX_LENGTH)
+    ) {
+      fail("That answer is empty or too long.")
+    }
     const session = await ctx.db.get("liveSessions", args.sessionId)
     if (!session) fail("Session not found.")
     if (session.presenterId === user.uid) {
@@ -785,6 +795,7 @@ export const submit = mutation({
       questionKey: args.questionKey,
       optionIndex: args.optionIndex,
       submittedAtMs: Date.now(),
+      ...(args.answerLatex != null ? { answerLatex: args.answerLatex } : {}),
     })
     return null
   },

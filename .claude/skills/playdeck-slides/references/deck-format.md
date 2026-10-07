@@ -36,6 +36,24 @@ on more lines.
 - The title need not be "Question"; titles starting with "Question" force strict validation.
   Game-mode decks commonly use the source's own label, e.g. `# Exercise 39`.
 
+## Typed-answer question (students type a value or matrix; graded by equivalence)
+```
+# Question
+
+? Simplify $\dfrac{6}{8}$.
+
+**Answer:** $\frac{3}{4}$
+
+**Explain:** Divide top and bottom by $2$.
+```
+- Same slide as a question, but `**Answer:**` lines **replace** the numbered answers (never both).
+- Students type in a math editor; any equivalent form is correct (`0.75`, `3/4`, `\frac68`, `x=0.75`).
+- A `pmatrix`/`bmatrix`/`matrix` answer makes a matrix input (students pick the size):
+  `**Answer:** $\begin{pmatrix}1 & 2\\ 3 & 4\end{pmatrix}$`.
+- Several `**Answer:**` lines = any one is accepted. Optional `**Tolerance:** 0.01` for rounded answers.
+- `**Explain:**` optional (as for MCQs), last on the slide. Works in live mode and game mode.
+- Answers must be a single value/expression/matrix — not words, sets, intervals or equations.
+
 ## Poll (ungraded audience vote)
 ```
 # Poll

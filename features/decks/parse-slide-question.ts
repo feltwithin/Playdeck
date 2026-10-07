@@ -13,7 +13,22 @@
  * The explanation marker is `**Explain:**` (or `Explain:`, case-insensitive)
  * on its own line after the answers; the rest of the slide body is the
  * explanation Markdown, shown when the question ends.
+ *
+ * Typed-answer (math input) questions replace the numbered answers with one
+ * or more `**Answer:**` lines (plus optional `**Tolerance:**` and
+ * `**Explain:**`); see `features/math-input/answer.ts`. They carry `input`
+ * and two synthetic options — "Correct" (index 0) and "Incorrect" — so the
+ * live pipeline (submissions, tallies, scoring) treats them like an MCQ:
+ * the student's device grades the typed answer and submits 0 or 1.
  */
+
+import {
+  answerToLatex,
+  hasAnswerMarker,
+  isAnswerSectionMarker,
+  parseAnswerSection,
+  type MathAnswerSpec,
+} from "@/features/math-input/answer"
 
 export type QuestionOption = {
   text: string
@@ -29,7 +44,17 @@ export type QuestionBlock = {
   correctOptionIndex: number
   /** Markdown shown with the results when the question ends. */
   explanation?: string
+  /** Typed-answer question: what the student must enter. */
+  input?: MathAnswerSpec
 }
+
+/** Option indices for typed-answer questions (see the module comment). */
+export const INPUT_CORRECT_INDEX = 0
+export const INPUT_INCORRECT_INDEX = 1
+const INPUT_OPTIONS: readonly QuestionOption[] = [
+  { text: "Correct", isCorrect: true },
+  { text: "Incorrect", isCorrect: false },
+]
 
 export type InvalidQuestionBlock = {
   type: "question"
@@ -151,10 +176,14 @@ function parseQuestionSegment(args: {
   const promptParts: string[] = [firstPrompt]
   i++
 
+  const hasInputMarker = hasAnswerMarker(body)
   while (i < lines.length) {
     const line = lines[i] ?? ""
     const trimmed = line.trim()
     if (/^\s*1\.(?:\s|$)/.test(line)) {
+      break
+    }
+    if (hasInputMarker && isAnswerSectionMarker(line)) {
       break
     }
     if (/^\d+\.(?:\s|$)/.test(trimmed)) {
@@ -169,6 +198,15 @@ function parseQuestionSegment(args: {
   const prompt = promptParts.join("\n").trim()
 
   while (i < lines.length && lines[i].trim() === "") i++
+
+  if (hasInputMarker && i < lines.length && isAnswerSectionMarker(lines[i])) {
+    if (hasCorrectMarker) {
+      return invalidQuestion(
+        "Use either numbered answers with `{correct}` or `**Answer:**`, not both.",
+      )
+    }
+    return parseInputQuestion({ slideTitle, kicker, prompt, lines: lines.slice(i) })
+  }
 
   const options: QuestionOption[] = []
   let correctCount = 0
@@ -271,6 +309,48 @@ function parseQuestionSegment(args: {
       options,
       correctOptionIndex,
       ...(explanation != null ? { explanation } : {}),
+    },
+  }
+}
+
+function parseInputQuestion(args: {
+  slideTitle?: string
+  kicker?: string
+  prompt: string
+  lines: string[]
+}): ParseQuestionResult {
+  const parsed = parseAnswerSection(args.lines)
+  if (!parsed.ok) return invalidQuestion(parsed.reason)
+  const { answers, tolerance, explanation } = parsed.section
+  const input: MathAnswerSpec = {
+    answers,
+    ...(tolerance != null ? { tolerance } : {}),
+  }
+  const title = args.slideTitle?.trim() || undefined
+  const questionKey = computeQuestionKey({
+    title,
+    kicker: args.kicker,
+    prompt: args.prompt,
+    // Distinct from any MCQ: the answers stand in for the options.
+    options: [
+      "\u0000input",
+      ...answers.map(answerToLatex),
+      String(tolerance ?? ""),
+    ],
+    correctOptionIndex: INPUT_CORRECT_INDEX,
+    ...(explanation != null ? { explanation } : {}),
+  })
+  return {
+    kind: "question",
+    block: {
+      type: "question",
+      questionKey,
+      ...(args.kicker ? { kicker: args.kicker } : {}),
+      prompt: args.prompt,
+      options: INPUT_OPTIONS,
+      correctOptionIndex: INPUT_CORRECT_INDEX,
+      ...(explanation != null ? { explanation } : {}),
+      input,
     },
   }
 }

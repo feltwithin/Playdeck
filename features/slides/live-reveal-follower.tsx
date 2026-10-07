@@ -33,6 +33,7 @@ import {
 import {
   joinLiveSession,
   submitQuestionAnswer,
+  submitTypedQuestionAnswer,
   upsertPollVote,
 } from "@/features/live/live-session-mutations"
 import type { LiveBundle } from "@/features/live/live-bundle"
@@ -659,6 +660,40 @@ export function LiveRevealFollower({
                         submitError={questionError}
                         submitPending={questionPending}
                         accountReady={accountReady}
+                        myAnswerLatex={
+                          question.input
+                            ? (bundle.questionSubmissions.find(
+                                (row) =>
+                                  row.uid === userId &&
+                                  row.questionKey === question.questionKey,
+                              )?.answerLatex ?? null)
+                            : null
+                        }
+                        onSubmitInput={(response) => {
+                          setQuestionErrorState({ questionKey: question.questionKey, message: null })
+                          startQuestionSubmit(async () => {
+                            const db = getConvexDb()
+                            if (!db) {
+                              setQuestionErrorState({ questionKey: question.questionKey, message: "Connecting..." })
+                              return
+                            }
+                            const result = await submitTypedQuestionAnswer(
+                              db,
+                              sessionId,
+                              uid,
+                              question,
+                              response,
+                            )
+                            if (!result.ok) {
+                              setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
+                            } else {
+                              toast.success("Answer received", {
+                                description: SCORING_COPY.QUESTION_ANSWER_RECEIVED,
+                                id: `question-${question.questionKey}`,
+                              })
+                            }
+                          })
+                        }}
                         onSubmit={(optionIndex) => {
                           setQuestionErrorState({ questionKey: question.questionKey, message: null })
                           startQuestionSubmit(async () => {
