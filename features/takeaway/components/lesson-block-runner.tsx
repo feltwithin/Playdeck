@@ -39,8 +39,18 @@ const MD_BASE =
 const MD_INLINE = "[&_p]:mb-0 [&_p]:inline"
 const MD_PROMPT = "text-lg font-semibold leading-snug sm:text-xl"
 
-/** Options this short (in Markdown characters) sit two to a row. */
-const SHORT_OPTION_CHARS = 48
+/** Options this short (in visible characters) sit two to a row. */
+const SHORT_OPTION_CHARS = 24
+
+/** Rough visible length of an option: Markdown and LaTeX markup removed. */
+function visibleLength(markdown: string): number {
+  return markdown
+    .replace(/\\(begin|end)\{[a-z]*matrix\}/g, "")
+    .replace(/\\[a-zA-Z]+/g, "")
+    .replace(/[$*_`{}\\&^]/g, "")
+    .replace(/\s+/g, " ")
+    .trim().length
+}
 
 const PRAISE = [
   "Nice work.",
@@ -233,7 +243,7 @@ const McqCard = memo(function McqCard({
   const revealCorrect = correct || (wrong && meta.answerShown)
   const feedback: Feedback = correct ? "correct" : wrong ? "incorrect" : null
   const shortOptions = block.options.every(
-    (option) => option.length <= SHORT_OPTION_CHARS
+    (option) => visibleLength(option) <= SHORT_OPTION_CHARS
   )
 
   return (

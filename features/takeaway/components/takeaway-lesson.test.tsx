@@ -34,7 +34,7 @@ function renderLesson() {
 describe("TakeawayLesson", () => {
   it("lists every section in the outline with plain-text labels", () => {
     renderLesson()
-    const outline = screen.getAllByRole("navigation", { name: "Sections" })[0]
+    const outline = screen.getAllByRole("navigation", { name: "Contents" })[0]
     expect(within(outline).getByText("Adding vectors")).toBeInTheDocument()
     expect(within(outline).getByText("Question 1")).toBeInTheDocument()
     expect(
@@ -44,26 +44,19 @@ describe("TakeawayLesson", () => {
     ).toBeInTheDocument()
   })
 
-  it("marks a question done in the outline and progress bar once answered", () => {
+  it("marks a question done in the contents once answered", () => {
     renderLesson()
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-valuenow",
-      "0"
-    )
 
     fireEvent.click(screen.getAllByRole("radio")[1])
     fireEvent.click(screen.getByRole("button", { name: "Check" }))
 
-    const outline = screen.getAllByRole("navigation", { name: "Sections" })[0]
+    const outline = screen.getAllByRole("navigation", { name: "Contents" })[0]
     expect(
       within(outline).getByRole("link", {
         name: /Question 1, Answered correctly/,
       })
     ).toBeInTheDocument()
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-valuenow",
-      "1"
-    )
+
     expect(screen.getByText("Lesson complete")).toBeInTheDocument()
     expect(
       screen.getByText(/You got 1 of 1 question right on the first try/)

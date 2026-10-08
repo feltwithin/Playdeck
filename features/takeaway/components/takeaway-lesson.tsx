@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeft, Check, ListTree, Volume2, VolumeX, X } from "lucide-react"
+import { ArrowLeft, Check, ListTree, Volume2, VolumeX } from "lucide-react"
 
 import { Confetti } from "@/features/game/components/confetti"
 import { useGameSound } from "@/features/game/game-sound"
@@ -23,7 +23,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  ProgressBar,
 } from "@/design-system"
 
 type SectionStatus = "read" | "todo" | "correct" | "missed" | "revealed"
@@ -105,40 +104,7 @@ const STATUS_LABEL: Record<SectionStatus, string> = {
   revealed: "Solution opened",
 }
 
-function StatusMark({ status }: { status: SectionStatus }) {
-  const base = "flex size-5 shrink-0 items-center justify-center rounded-full"
-  if (status === "read") {
-    return (
-      <span className={base} aria-hidden>
-        <span className="size-1.5 rounded-full bg-current opacity-50" />
-      </span>
-    )
-  }
-  if (status === "correct") {
-    return (
-      <span className={cn(base, "bg-success text-success-foreground")}>
-        <Check className="size-3" strokeWidth={3.5} aria-hidden />
-      </span>
-    )
-  }
-  if (status === "missed") {
-    return (
-      <span className={cn(base, "bg-warning text-warning-foreground")}>
-        <X className="size-3" strokeWidth={3.5} aria-hidden />
-      </span>
-    )
-  }
-  if (status === "revealed") {
-    return (
-      <span className={cn(base, "border-2 border-brand bg-brand-soft")}>
-        <span className="size-1.5 rounded-full bg-brand" />
-      </span>
-    )
-  }
-  return <span className={cn(base, "border-2 border-border-strong bg-card")} />
-}
-
-function SectionOutline({
+function ContentsList({
   sections,
   statuses,
   activeIndex,
@@ -167,21 +133,119 @@ function SectionOutline({
                 event.preventDefault()
                 onJump(index)
               }}
-              className={cn(
-                "flex items-start gap-2.5 rounded-xl px-2.5 py-2 text-sm leading-snug font-semibold text-muted-foreground transition-colors duration-150 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/30",
-                "aria-[current=location]:bg-brand-soft aria-[current=location]:text-brand-edge",
-                !section.isQuestion && "font-medium"
-              )}
+              className="flex items-center gap-2 rounded-lg py-1.5 text-[0.9375rem] leading-snug font-medium text-foreground/70 transition-[color,padding] duration-150 ease-(--ease-out) outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/30 aria-[current=location]:pl-4 aria-[current=location]:font-semibold aria-[current=location]:text-brand-edge"
             >
-              <StatusMark status={status} />
               <span className="line-clamp-2 min-w-0 flex-1">
                 {section.label}
               </span>
+              {status === "correct" ? (
+                <Check
+                  className="size-4 shrink-0 text-success"
+                  strokeWidth={3}
+                  aria-hidden
+                />
+              ) : status === "missed" ? (
+                <span
+                  className="size-2 shrink-0 rounded-full bg-warning"
+                  aria-hidden
+                />
+              ) : null}
             </a>
           </li>
         )
       })}
     </ol>
+  )
+}
+
+/**
+ * Desktop contents: a short dash per section pinned to the left edge. The
+ * current section's dash is longer; answered questions turn green or
+ * yellow. Hovering or focusing the dashes opens the full list.
+ */
+function ContentsRail({
+  sections,
+  statuses,
+  activeIndex,
+  onJump,
+}: {
+  sections: Section[]
+  statuses: SectionStatus[]
+  activeIndex: number
+  onJump: (index: number) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const closeTimer = useRef<number | undefined>(undefined)
+
+  const show = () => {
+    window.clearTimeout(closeTimer.current)
+    setOpen(true)
+  }
+  const hideSoon = () => {
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => setOpen(false), 150)
+  }
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
+
+  return (
+    <div
+      className="fixed top-1/2 left-4 z-20 hidden -translate-y-1/2 lg:block xl:left-6"
+      onMouseEnter={show}
+      onMouseLeave={hideSoon}
+      onFocus={show}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setOpen(false)
+      }}
+    >
+      <button
+        type="button"
+        aria-label="Contents"
+        aria-expanded={open}
+        aria-controls="lesson-contents"
+        onClick={() => setOpen((value) => !value)}
+        className="flex flex-col gap-2.5 rounded-xl px-2 py-3 outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
+      >
+        {sections.map((section, index) => (
+          <span
+            key={section.id}
+            className={cn(
+              "h-0.5 w-4 rounded-full bg-border-strong transition-[width,background-color] duration-200 ease-(--ease-out)",
+              statuses[index] === "correct" && "bg-success",
+              statuses[index] === "missed" && "bg-warning",
+              index === activeIndex && "w-6",
+              index === activeIndex &&
+                statuses[index] !== "correct" &&
+                statuses[index] !== "missed" &&
+                "bg-foreground"
+            )}
+          />
+        ))}
+      </button>
+      <div
+        id="lesson-contents"
+        data-open={open}
+        className="absolute top-1/2 left-full ml-1 max-h-[75svh] w-72 origin-left -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 shadow-lift transition-[opacity,scale,visibility] duration-150 ease-(--ease-out) data-[open=false]:invisible data-[open=false]:scale-[0.97] data-[open=false]:opacity-0"
+      >
+        <p className="mb-2 text-sm font-extrabold text-muted-foreground">
+          Contents
+        </p>
+        <nav aria-label="Contents">
+          <ContentsList
+            sections={sections}
+            statuses={statuses}
+            activeIndex={activeIndex}
+            onJump={(index) => {
+              setOpen(false)
+              onJump(index)
+            }}
+          />
+        </nav>
+      </div>
+    </div>
   )
 }
 
@@ -194,8 +258,8 @@ function prefersReducedMotion(): boolean {
 
 /**
  * A TakeAway lesson for students: every section on one scrolling page so it
- * can be skimmed, with a sticky outline of sections (a sheet on phones) that
- * shows where you are and which questions are done.
+ * can be skimmed, with a contents rail on the left (a sheet on smaller
+ * screens) that shows where you are and which questions are done.
  */
 export function TakeawayLesson({
   blocks,
@@ -270,19 +334,10 @@ export function TakeawayLesson({
   const nextAfter = (index: number) =>
     index + 1 < blocks.length ? () => jumpTo(index + 1) : undefined
 
-  const outline = (
-    <SectionOutline
-      sections={sections}
-      statuses={statuses}
-      activeIndex={activeIndex}
-      onJump={jumpTo}
-    />
-  )
-
   return (
     <div className="pattern-dots min-h-svh">
       <header className="sticky top-0 z-30 border-b-2 border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
           <Link
             href={backHref}
             className={cn(
@@ -293,21 +348,7 @@ export function TakeawayLesson({
             <ArrowLeft aria-hidden />
             <span className="truncate">{backLabel}</span>
           </Link>
-          {questionIndexes.length > 0 ? (
-            <>
-              <ProgressBar
-                value={doneCount}
-                max={questionIndexes.length}
-                label={`${doneCount} of ${questionIndexes.length} questions done`}
-                className="min-w-16 flex-1"
-              />
-              <span className="shrink-0 text-sm font-extrabold text-muted-foreground tabular-nums">
-                {doneCount}/{questionIndexes.length}
-              </span>
-            </>
-          ) : (
-            <span className="flex-1" />
-          )}
+          <span className="flex-1" />
           <Button
             type="button"
             variant="outline"
@@ -316,7 +357,7 @@ export function TakeawayLesson({
             onClick={() => setOutlineOpen(true)}
           >
             <ListTree aria-hidden />
-            Sections
+            Contents
           </Button>
           <Button
             type="button"
@@ -333,17 +374,14 @@ export function TakeawayLesson({
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_12rem]">
-        <aside className="hidden lg:block">
-          <nav
-            aria-label="Sections"
-            className="sticky top-24 max-h-[calc(100svh-7.5rem)] overflow-y-auto overscroll-contain pr-1"
-          >
-            <p className="mb-2 px-2.5 text-sm font-extrabold">Sections</p>
-            {outline}
-          </nav>
-        </aside>
+      <ContentsRail
+        sections={sections}
+        statuses={statuses}
+        activeIndex={activeIndex}
+        onJump={jumpTo}
+      />
 
+      <div className="px-4 pt-8 pb-24 sm:px-6">
         <main className="mx-auto w-full max-w-3xl min-w-0 space-y-6">
           <div className="space-y-2 pb-2">
             <h1 className="text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
@@ -453,9 +491,16 @@ export function TakeawayLesson({
       <Dialog open={outlineOpen} onOpenChange={setOutlineOpen}>
         <DialogContent className="max-h-[80svh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Sections</DialogTitle>
+            <DialogTitle>Contents</DialogTitle>
           </DialogHeader>
-          <nav aria-label="Sections">{outline}</nav>
+          <nav aria-label="Contents">
+            <ContentsList
+              sections={sections}
+              statuses={statuses}
+              activeIndex={activeIndex}
+              onJump={jumpTo}
+            />
+          </nav>
         </DialogContent>
       </Dialog>
     </div>
