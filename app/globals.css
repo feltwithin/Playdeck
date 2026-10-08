@@ -651,3 +651,106 @@
 .lesson-math-field-no-keyboard math-field::part(virtual-keyboard-toggle) {
   display: none;
 }
+
+/* Homepage sky: clouds on two drifting layers and a curving music staff. */
+@layer components {
+  .home-page {
+    --home-sky-top: oklch(0.93 0.045 240);
+    --home-sky-bottom: oklch(0.985 0.012 250);
+    --home-cloud-shade: oklch(0.93 0.03 250);
+    background: linear-gradient(
+      180deg,
+      var(--home-sky-top) 0%,
+      var(--home-sky-bottom) 70%
+    );
+  }
+
+  .home-sky-glow {
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 9999px;
+    background: radial-gradient(
+      closest-side,
+      oklch(0.98 0.04 95 / 70%),
+      transparent
+    );
+  }
+
+  .home-cloud-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-cloud-layer-far {
+    animation: home-drift 70s ease-in-out infinite alternate;
+  }
+
+  .home-cloud-layer-near {
+    animation: home-drift 48s ease-in-out infinite alternate-reverse;
+  }
+
+  .home-cloud-layer svg {
+    filter: drop-shadow(0 10px 18px oklch(0.6 0.08 250 / 12%));
+  }
+
+  .home-staff path {
+    fill: none;
+    stroke: color-mix(in oklab, var(--brand) 16%, transparent);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .home-note {
+    fill: color-mix(in oklab, var(--brand) 38%, transparent);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: home-bob 5s ease-in-out infinite;
+  }
+
+  .home-note-b {
+    fill: color-mix(in oklab, var(--chart-5) 40%, transparent);
+    animation-duration: 6.5s;
+    animation-delay: -2s;
+  }
+
+  .home-note-c {
+    fill: color-mix(in oklab, var(--success) 45%, transparent);
+    animation-duration: 5.8s;
+    animation-delay: -3.5s;
+  }
+
+  @keyframes home-drift {
+    from {
+      transform: translateX(-3vw);
+    }
+    to {
+      transform: translateX(3vw);
+    }
+  }
+
+  @keyframes home-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(-4deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-cloud-layer,
+    .home-note {
+      animation: none;
+    }
+  }
+
+  /* Below desktop width the notes would sit on top of the copy. */
+  @media (max-width: 1023px) {
+    .home-notes {
+      display: none;
+    }
+  }
+}
