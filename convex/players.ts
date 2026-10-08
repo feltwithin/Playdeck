@@ -2,6 +2,7 @@ import { v } from "convex/values"
 
 import { mutation, query } from "./_generated/server"
 import { fail, requirePresenterSession, requireUser } from "./lib/identity"
+import { JOIN_CODE_TTL_SECONDS } from "./lib/joinCodes"
 
 const MAX_PLAYERS = 500
 /** Matches the /join input cap; enforced here so leaderboards stay tidy. */
@@ -15,6 +16,39 @@ export const list = query({
       .query("players")
       .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
       .take(MAX_PLAYERS)
+  },
+})
+
+/** Recent player rows checked when looking for a session to rejoin. */
+const RESUME_LOOKBACK = 20
+
+/**
+ * The live session this student is still a player in, so /join can put
+ * them back in after a reload. Kicked players have no row and ended or
+ * stale sessions (same 24h window as join codes) are skipped.
+ */
+export const myActiveSession = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx)
+    const rows = await ctx.db
+      .query("players")
+      .withIndex("by_uid", (q) => q.eq("uid", user.uid))
+      .order("desc")
+      .take(RESUME_LOOKBACK)
+    for (const row of rows) {
+      const session = await ctx.db.get("liveSessions", row.sessionId)
+      if (!session || session.status !== "live") continue
+      const updatedAt = Date.parse(session.updatedAt)
+      if (
+        Number.isFinite(updatedAt) &&
+        Date.now() - updatedAt > JOIN_CODE_TTL_SECONDS * 1000
+      ) {
+        continue
+      }
+      return { sessionId: session._id, name: row.name }
+    }
+    return null
   },
 })
 

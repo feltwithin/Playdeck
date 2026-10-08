@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import { Loader2 } from "lucide-react"
 import { useQuery } from "convex/react"
 
 import {
@@ -32,6 +33,7 @@ import {
   useJoinSessionPlayers,
   useLiveSession,
   useLiveSessionCollections,
+  useMyActiveJoinSession,
 } from "@/features/live/use-live-session"
 import { GamePlayer } from "@/features/game/components/game-player"
 import { LiveRevealFollower } from "@/features/slides/live-reveal-follower"
@@ -265,6 +267,39 @@ export default function JoinPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
+  // A session the student backed out of; don't pull them straight back in.
+  const [declinedResumeId, setDeclinedResumeId] = useState<string | null>(null)
+
+  // After a reload, put the student back into the live session they are
+  // still a player in. Their votes, answers and points live on the server
+  // under their identity, so rejoining picks all of it back up.
+  const activeSession = useMyActiveJoinSession(!sessionId)
+  const [resumed, setResumed] = useState(false)
+  if (
+    !sessionId &&
+    step === 1 &&
+    activeSession &&
+    activeSession.sessionId !== declinedResumeId
+  ) {
+    // Pinned in state so a kick or the session ending shows its own screen
+    // instead of dropping back to code entry.
+    setSessionId(activeSession.sessionId)
+    setDisplayName(activeSession.name)
+    setResumed(true)
+  }
+
+  // No join click on a resumed session, so unlock game sounds on the
+  // student's first tap instead.
+  useEffect(() => {
+    if (!resumed) return
+    const unlock = () => unlockAudio()
+    window.addEventListener("pointerdown", unlock, { once: true })
+    window.addEventListener("keydown", unlock, { once: true })
+    return () => {
+      window.removeEventListener("pointerdown", unlock)
+      window.removeEventListener("keydown", unlock)
+    }
+  }, [resumed])
 
   // Pre-join step only needs players for the username-taken check.
   // The full bundle mounts in JoinLiveSessionView after join,
@@ -328,13 +363,15 @@ export default function JoinPage() {
     } catch {
       // Best-effort cleanup for blocked storage.
     }
+    setDeclinedResumeId(sessionId)
+    setResumed(false)
     setSessionId(null)
     setResolvedSessionId(null)
     setStep(1)
     setCode("")
     setDisplayName("")
     setError(null)
-  }, [])
+  }, [sessionId])
 
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault()
@@ -416,6 +453,22 @@ export default function JoinPage() {
           onReturnToCodeEntry={handleReturnToCodeEntry}
         />
       </SlideErrorBoundary>
+    )
+  }
+
+  // Still checking for a session to rejoin: hold the code entry back so it
+  // doesn't flash before the live view.
+  if (step === 1 && activeSession === undefined) {
+    return (
+      <div
+        className="flex min-h-svh items-center justify-center bg-background"
+        role="status"
+      >
+        <Loader2
+          className="size-8 animate-spin text-muted-foreground"
+          aria-label="Loading"
+        />
+      </div>
     )
   }
 
