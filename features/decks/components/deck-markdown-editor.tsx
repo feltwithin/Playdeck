@@ -7,6 +7,7 @@ import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react"
 import type * as monaco from "monaco-editor"
 
 import { cn, toast } from "@/design-system"
+import { handleEditorWillMount } from "@/features/decks/monaco-paper-theme"
 
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
 import { getDroppedImageBlobs, getPastedImageBlobs } from "@/features/decks/clipboard-image-utils"
@@ -96,33 +97,6 @@ const MONACO_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
 
 // Expensive gutter/decoration work is debounced off the typing hot path.
 const BADGE_REFRESH_MS = 250
-
-function handleEditorWillMount(m: typeof monaco) {
-  // Stored on a ref inside the component too (see below); defining the
-  // theme here keeps beforeMount side-effect free for tests.
-  m.editor.defineTheme("playdeck-paper", {
-    base: "vs",
-    inherit: true,
-    rules: [
-      { token: "markup.heading", foreground: "1f2937", fontStyle: "bold" },
-      { token: "strong", foreground: "1f2937", fontStyle: "bold" },
-      { token: "emphasis", foreground: "33302b", fontStyle: "italic" },
-      { token: "string.link", foreground: "2563eb" },
-    ],
-    colors: {
-      "editor.background": "#f5f4f0",
-      "editor.foreground": "#33302b",
-      "editor.lineHighlightBackground": "#00000000",
-      "editorLineNumber.foreground": "#5b6b8c",
-      "editorLineNumber.activeForeground": "#5b6b8c",
-      "editor.selectionBackground": "#d7e5fb",
-      "editor.inactiveSelectionBackground": "#d7e5fb80",
-      "editorCursor.foreground": "#2563eb",
-      "editorWidget.background": "#ffffff",
-      "editorGutter.background": "#f5f4f0",
-    },
-  })
-}
 
 export function DeckMarkdownEditor({
   value,

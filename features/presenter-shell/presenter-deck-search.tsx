@@ -19,7 +19,7 @@ export function PresenterDeckSearch() {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex h-9 w-full max-w-md items-center gap-2 rounded-sm border border-border bg-muted/40 px-2.5 py-1.5"
+      className="flex h-9 w-full items-center gap-2 rounded-sm border border-border bg-muted/40 px-2.5 py-1.5 transition-[border-color,box-shadow] focus-within:border-ring/80 focus-within:ring-2 focus-within:ring-ring/40"
       role="search"
     >
       <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -33,7 +33,9 @@ export function PresenterDeckSearch() {
         defaultValue={qParam}
         placeholder="Search decks…"
         className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        type="search"
         autoComplete="off"
+        enterKeyHint="search"
       />
     </form>
   )

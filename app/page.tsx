@@ -32,7 +32,7 @@ export default function Page() {
         >
           PlayDeck
         </h1>
-        <p className="text-[0.9375rem] leading-relaxed text-muted-foreground">
+        <p className="text-[0.9375rem] leading-relaxed text-balance text-muted-foreground">
           Better Engagement. Better Learning. Now piloting at Elle.
         </p>
       </header>

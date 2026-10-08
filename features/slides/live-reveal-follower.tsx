@@ -471,9 +471,12 @@ export function LiveRevealFollower({
           })()}
         </div>
         <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
-            <Star className="h-3.5 w-3.5 fill-amber-500/50" />
-            <span className="tabular-nums block pt-px">{playPoints} PlayPoints</span>
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
+            <Star className="h-3.5 w-3.5 fill-amber-500/50" aria-hidden />
+            <span className="block pt-px tabular-nums">
+              {playPoints}
+              <span className="max-[380px]:sr-only"> PlayPoints</span>
+            </span>
           </div>
         </div>
       </header>

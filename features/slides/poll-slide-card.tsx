@@ -104,7 +104,7 @@ function OverlayPollOptionRow({
   return (
     <div
       className={cn(
-        "overflow-hidden border transition-all duration-500 motion-reduce:animate-none motion-reduce:transition-none",
+        "overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:animate-none motion-reduce:transition-none",
         large ? "rounded-md border-2" : "rounded-md border-border/90",
         mode === "selecting" &&
           "bg-card hover:border-ring/50 hover:bg-muted/25",

@@ -75,7 +75,7 @@ describe("JoinPage", () => {
 
     expect(screen.getAllByPlaceholderText("000000")).toHaveLength(1)
     expect(screen.getByText("PlayDeck TakeAway")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /drive in/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /open takeaway/i })).toHaveAttribute(
       "href",
       "/join/takeaway"
     )

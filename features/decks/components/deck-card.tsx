@@ -54,20 +54,23 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
     <article
       className={cn(
         "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-border"
+        "hover:border-foreground/25"
       )}
     >
       <Link
         href={href}
-        className="block cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="block h-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <div className="relative aspect-4/3 bg-muted">
-          <div className="absolute inset-2 rounded-sm border border-border/50 bg-background/90" />
-          {firstSlideTitle ? (
-            <p className="absolute inset-x-4 top-auto bottom-4 line-clamp-2 text-center text-xs font-medium text-muted-foreground">
-              {firstSlideTitle}
-            </p>
-          ) : null}
+          <div className="absolute inset-2 flex items-center justify-center rounded-sm border border-border/50 bg-background/90 px-3">
+            {firstSlideTitle ? (
+              <p className="line-clamp-3 text-center font-display text-sm leading-snug font-medium text-balance text-foreground/80 sm:text-base">
+                {firstSlideTitle}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">No slides yet</p>
+            )}
+          </div>
         </div>
         <div className="space-y-0.5 p-3 pt-2">
           <h3 className="truncate font-heading text-sm font-semibold tracking-tight">
@@ -86,7 +89,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
           size="icon-sm"
           disabled={pending}
           aria-label={`Delete deck ${deck.title || "Untitled"}`}
-          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm md:size-8"
+          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm hover:bg-card md:size-8"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
@@ -94,7 +97,6 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
           }}
         >
           <Trash2 className="h-4 w-4 text-destructive md:h-3.5 md:w-3.5" />
-          <span className="sr-only">Delete deck</span>
         </Button>
       </div>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

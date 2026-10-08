@@ -345,9 +345,9 @@ function QuestionHeaderControls({
         onClick={() => track("start", () => onStart({ correctOptionIndex }))}
       >
         {activePending === "start" ? (
-          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <Play className="mr-1.5 h-3.5 w-3.5" />
+          <Play className="h-3.5 w-3.5" />
         )}
         {activePending === "start" ? "Launching…" : "Launch"}
       </Button>
@@ -416,9 +416,9 @@ function QuestionHeaderControls({
             onClick={() => track("stop", () => onStop())}
           >
             {activePending === "stop" ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Square className="mr-1.5 h-3.5 w-3.5" />
+              <Square className="h-3.5 w-3.5" />
             )}
             {activePending === "stop" ? "Ending…" : "End & Reveal"}
           </Button>
@@ -555,7 +555,7 @@ function PollHeaderControls({
             setTimeLeft(HEADER_QUESTION_COUNTDOWN_SECONDS)
           }}
         >
-          <Timer className="mr-1.5 h-3.5 w-3.5" />
+          <Timer className="h-3.5 w-3.5" />
           Countdown
         </Button>
       )}
@@ -568,7 +568,7 @@ function PollHeaderControls({
         title={disabled ? disabledTitle : undefined}
         onClick={() => void onClosePoll()}
       >
-        <Square className="mr-1.5 h-3.5 w-3.5" />
+        <Square className="h-3.5 w-3.5" />
         End Poll
       </Button>
     </>
@@ -1111,15 +1111,17 @@ export function DeckRevealPresenter({
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[oklch(0.209_0.016_46.7)] px-4 py-3 text-[oklch(0.978_0.005_90)]">
-        <div className="min-w-0 flex-1">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[oklch(0.209_0.016_46.7)] px-3 py-3 text-[oklch(0.978_0.005_90)] sm:gap-3 sm:px-4">
+        <div className="min-w-14 flex-1">
           <p className="truncate text-sm font-medium">{deckTitle}</p>
-          <p className="text-xs text-white/60 tabular-nums">
-            Slide {activeIndex + 1} / {numSlides}
+          <p className="text-xs whitespace-nowrap text-white/60 tabular-nums">
+            <span className="max-sm:hidden">Slide </span>
+            {activeIndex + 1} / {numSlides}
           </p>
         </div>
         <TooltipProvider>
-          <div className="flex items-center gap-3">
+          {/* Scrolls sideways on narrow screens instead of widening the page. */}
+          <div className="-my-1 flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-3 [&>*]:shrink-0">
             <div className="flex items-center gap-0.5">
               <Button
                 type="button"
@@ -1243,9 +1245,9 @@ export function DeckRevealPresenter({
                       onClick={() => void live.onGoLive(activeIndex)}
                     >
                       {live.isStartingLive ? (
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       ) : (
-                        <Radio className="mr-1.5 h-3.5 w-3.5" />
+                        <Radio className="h-3.5 w-3.5" />
                       )}
                       {live.isStartingLive ? "Starting…" : "Go Live"}
                     </Button>
@@ -1698,15 +1700,17 @@ export function DeckRevealPresenter({
                           return (
                             <div
                               key={i}
-                              className="group relative flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-all hover:pr-10"
+                              className="flex max-w-full items-center gap-1.5 rounded-full border border-border bg-card py-1.5 pr-1.5 pl-4 text-sm font-medium"
                             >
-                              <span>{p.name}</span>
+                              <span className="min-w-0 truncate">{p.name}</span>
                               <button
+                                type="button"
                                 onClick={() => void live.onKickPlayer?.(p.uid)}
-                                className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-muted p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-destructive hover:text-white"
-                                title="Kick Player"
+                                className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors outline-none hover:bg-destructive hover:text-white focus-visible:ring-2 focus-visible:ring-ring/40"
+                                aria-label={`Remove ${p.name}`}
+                                title="Remove player"
                               >
-                                <X className="h-3 w-3" />
+                                <X className="h-3 w-3" aria-hidden />
                               </button>
                             </div>
                           )

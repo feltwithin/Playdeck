@@ -61,7 +61,7 @@ export function StudentClassesPageClient() {
           role="status"
           aria-live="polite"
           aria-label="Loading classes"
-          className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
@@ -107,7 +107,7 @@ export function StudentClassesPageClient() {
           action={<JoinClassDialog variant="default" />}
         />
       ) : (
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           <JoinClassDialog variant="tile" />
           {membershipClassIds.map((id) => (
             <StudentJoinedClassCard key={id} classId={id} />

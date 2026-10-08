@@ -76,7 +76,7 @@ function CreateTakeawayDialog({ classId }: { classId: string }) {
       <DialogTrigger
         render={
           <Button type="button">
-            <Plus className="mr-2 size-4" />
+            <Plus className="size-4" />
             New TakeAway
           </Button>
         }
@@ -260,7 +260,7 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
             {klass.joinCode}
           </p>
           <Button type="button" variant="outline" size="sm" onClick={copyCode}>
-            <Copy className="mr-1.5 size-3.5" />
+            <Copy className="size-3.5" />
             Copy
           </Button>
           <Button
@@ -270,7 +270,7 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
             disabled={codePending}
             onClick={rotateCode}
           >
-            <RefreshCw className="mr-1.5 size-3.5" />
+            <RefreshCw className="size-3.5" />
             {codePending ? "Rotating…" : "New code"}
           </Button>
         </div>

@@ -97,9 +97,9 @@ export function QuestionTimerPickerPanel({
         onClick={onStart}
       >
         {startPending ? (
-          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
-          <Play className="mr-1.5 h-3.5 w-3.5" />
+          <Play className="h-3.5 w-3.5" />
         )}
         {startPending ? "Starting…" : `Start ${shownSec}s`}
       </Button>
@@ -140,7 +140,7 @@ export function QuestionTimerPopover({
           />
         }
       >
-        <Timer className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+        <Timer className="h-3.5 w-3.5" aria-hidden />
         Timer
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>

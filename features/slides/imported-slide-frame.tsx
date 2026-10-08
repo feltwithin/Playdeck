@@ -355,7 +355,7 @@ export function ImportedSlideFrame({
   const foregroundFrameClassName = useMemo(
     () =>
       cn(
-        "relative z-20 flex h-full w-full items-center justify-center overflow-hidden transition-all duration-300",
+        "relative z-20 flex h-full w-full items-center justify-center overflow-hidden",
       ),
     [],
   )
@@ -363,7 +363,7 @@ export function ImportedSlideFrame({
   const imageClassName = useMemo(
     () =>
       cn(
-        "transition-all duration-300 h-full w-full",
+        "h-full w-full transition-opacity duration-300 ease-out",
         imageLoaded ? "opacity-100" : "opacity-0",
         fitMode === "soft-cover" && "object-cover",
         fitMode === "hybrid" && "object-contain",

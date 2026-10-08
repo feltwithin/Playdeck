@@ -9,7 +9,7 @@ import { CreateClassDialog } from "@/features/takeaway/components/create-class-d
 import { ClassCard } from "@/features/takeaway/components/class-card"
 import {
   PresenterAccountMenu,
-  PresenterProductSwitcher,
+  PresenterDashboardHeader,
 } from "@/features/presenter-shell"
 import {
   Alert,
@@ -17,7 +17,6 @@ import {
   AlertTitle,
   EmptyState,
   Skeleton,
-  cn,
 } from "@/design-system"
 
 export function ClassesPageClient() {
@@ -33,14 +32,23 @@ export function ClassesPageClient() {
     return items
   }, [classesState.data])
 
+  const displayName = user?.displayName?.trim() || user?.email || "Presenter"
+  const header = (
+    <PresenterDashboardHeader
+      title="TakeAway"
+      account={<PresenterAccountMenu displayName={displayName} />}
+    />
+  )
+
   if (classesState.loading) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+        {header}
         <div
           role="status"
           aria-live="polite"
           aria-label="Loading classes"
-          className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
@@ -54,21 +62,9 @@ export function ClassesPageClient() {
     )
   }
 
-  const displayName = user?.displayName?.trim() || user?.email || "Presenter"
-
   return (
     <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
-      <div className="relative mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <PresenterProductSwitcher className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2" />
-        <h1
-          className={cn(
-            "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
-          )}
-        >
-          TakeAway
-        </h1>
-        <PresenterAccountMenu displayName={displayName} />
-      </div>
+      {header}
 
       {authError ? (
         <Alert variant="error" className="mb-4">
@@ -99,7 +95,7 @@ export function ClassesPageClient() {
           action={<CreateClassDialog variant="default" />}
         />
       ) : (
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           <CreateClassDialog variant="tile" />
           {classes.map((klass) => (
             <ClassCard key={klass.id} klass={klass} />

@@ -557,7 +557,7 @@ export default function JoinPage() {
                 "w-full border-border bg-background"
               )}
             >
-              Drive in
+              Open TakeAway
             </Link>
           </CardContent>
         </Card>
