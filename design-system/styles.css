@@ -340,8 +340,8 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    button.answer-tile:not(:disabled):hover,
-    label.answer-tile:hover,
+    button.answer-tile:not(:disabled):not([data-tone]):hover,
+    label.answer-tile:not([data-tone]):hover,
     .answer-tile:not([data-tone]):has(> label:hover) {
       --tile-border: color-mix(in oklab, var(--brand) 55%, var(--border-strong));
       --tile-bg: color-mix(in oklab, var(--brand-soft) 60%, var(--card));
