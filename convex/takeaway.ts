@@ -78,7 +78,7 @@ export const listMembers = query({
   },
 })
 
-/** Owner or class members may read takeaways. */
+/** Owner or class members may list takeaways (without their markdown). */
 export const listTakeaways = query({
   args: { classId: v.id("classes") },
   handler: async (ctx, args) => {
@@ -94,13 +94,22 @@ export const listTakeaways = query({
         .first()
       if (!membership) return []
     }
-    return await ctx.db
+    const takeaways = await ctx.db
       .query("takeaways")
       .withIndex("by_classId_and_updatedAt", (q) =>
         q.eq("classId", args.classId)
       )
       .order("desc")
       .take(MAX_TAKEAWAYS)
+    // Lists show titles only; lessons load their markdown via getTakeaway.
+    return takeaways.map((takeaway) => ({
+      _id: takeaway._id,
+      classId: takeaway.classId,
+      ownerId: takeaway.ownerId,
+      title: takeaway.title,
+      createdAt: takeaway.createdAt,
+      updatedAt: takeaway.updatedAt,
+    }))
   },
 })
 

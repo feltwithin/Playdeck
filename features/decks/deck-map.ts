@@ -1,16 +1,8 @@
-import type { DeckListItemView, DeckSlideView } from "@/features/decks/deck-types"
+import type { DeckSlideView } from "@/features/decks/deck-types"
 import type { DeckDoc } from "@/features/live/types"
 
 export function coValueId(v: { id: string }): string {
   return v.id
-}
-
-export function deckToListItem(deck: DeckDoc): DeckListItemView {
-  return {
-    id: deck.id,
-    title: deck.title,
-    updated_at: deck.updatedAt,
-  }
 }
 
 export function deckSlidesToViews(deck: DeckDoc): DeckSlideView[] {

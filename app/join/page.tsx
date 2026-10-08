@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import Link from "next/link"
 import { useQuery } from "convex/react"
 
@@ -51,9 +51,26 @@ function JoinLiveSessionView({
   const sessionState = useLiveSession(sessionId)
   // undefined while loading, null when the student hasn't saved a full name.
   const savedFullName = useQuery(api.studentNames.getMine)
+  // Parse once per deck, not on every vote/join/slide update. Stable slide
+  // models also keep GamePlayer's question list memo from recomputing.
+  const markdown = sessionState.data?.markdown
+  const slides = useMemo(
+    () =>
+      typeof markdown === "string"
+        ? deckSlidesToRevealModels(parseMarkdownDocumentToSlides(markdown))
+        : [],
+    [markdown]
+  )
+  // Students only tally the poll on the host's current slide, so subscribe
+  // to that poll's votes alone instead of every vote in the session.
+  const activeSlideIndex = sessionState.data?.activeSlideIndex ?? 0
+  const activePollKey =
+    sessionState.data?.mode === "game"
+      ? null
+      : (slides[activeSlideIndex]?.poll?.pollKey ?? null)
   const collections = useLiveSessionCollections(sessionId, {
-    viewerUid: uid,
-    viewerIsPresenter: false,
+    activePollKey,
+    skipPollVotes: activePollKey == null,
   })
 
   if (sessionState.loading) {
@@ -131,9 +148,6 @@ function JoinLiveSessionView({
       </div>
     )
   }
-
-  const parsedSlides = parseMarkdownDocumentToSlides(session.markdown)
-  const slides = deckSlidesToRevealModels(parsedSlides)
 
   if (slides.length < 1) {
     return (

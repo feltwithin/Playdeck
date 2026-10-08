@@ -258,6 +258,34 @@ export function DeckEditorWorkspace({
     }
   }, [deckId, saveMarkdown])
 
+  // Closing, reloading or backgrounding the tab never unmounts React, so
+  // the debounced autosave would drop the last AUTOSAVE_MS of typing. Flush
+  // it right away, and ask before leaving while edits are still unsaved.
+  useEffect(() => {
+    const flush = () => {
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current)
+        autosaveTimerRef.current = null
+      }
+      saveRef.current(markdownRef.current)
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flush()
+    }
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      flush()
+      if (markdownRef.current !== lastSavedRef.current) {
+        event.preventDefault()
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange)
+    window.addEventListener("beforeunload", onBeforeUnload)
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+      window.removeEventListener("beforeunload", onBeforeUnload)
+    }
+  }, [])
+
   const parsed = useMemo(
     () => parseMarkdownDocumentToSlides(markdown),
     [markdown]

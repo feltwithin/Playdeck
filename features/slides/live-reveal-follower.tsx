@@ -41,7 +41,7 @@ import { resultForQuestion } from "@/features/live/live-bundle"
 import { getConvexDb } from "@/features/live/convex-provider"
 import { PickedBanner, usePickPing } from "@/features/live/use-pick-ping"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { RevealSlideBody } from "@/features/slides/deck-reveal-presenter"
+import { MemoRevealSlideBody } from "@/features/slides/deck-reveal-presenter"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
@@ -513,7 +513,7 @@ export function LiveRevealFollower({
                               }
                             : {})}
                         >
-                          <RevealSlideBody
+                          <MemoRevealSlideBody
                             slide={slide}
                             slideIndex={i}
                             activeIndex={revealIndex}

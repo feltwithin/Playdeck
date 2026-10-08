@@ -2,19 +2,31 @@ import { v } from "convex/values"
 
 import { mutation, query } from "./_generated/server"
 import { fail, requireUser } from "./lib/identity"
+import { firstSlideTitle } from "./lib/slideTitle"
 import { nowIso } from "./lib/time"
 
 const MAX_DECKS = 200
 
+/**
+ * Deck cards for the dashboard: title, timestamp and first slide title.
+ * The markdown stays on the server, so the list payload doesn't grow with
+ * deck size and an autosave doesn't re-send every deck in full.
+ */
 export const listByOwner = query({
   args: {},
   handler: async (ctx) => {
     const user = await requireUser(ctx)
-    return await ctx.db
+    const decks = await ctx.db
       .query("decks")
       .withIndex("by_ownerId_and_updatedAt", (q) => q.eq("ownerId", user.uid))
       .order("desc")
       .take(MAX_DECKS)
+    return decks.map((deck) => ({
+      _id: deck._id,
+      title: deck.title,
+      updatedAt: deck.updatedAt,
+      firstSlideTitle: firstSlideTitle(deck.markdown),
+    }))
   },
 })
 
