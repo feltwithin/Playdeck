@@ -55,9 +55,10 @@ export function FollowerQuestionTimer({
       role="timer"
       aria-live="polite"
       aria-label={`${secondsLeft} seconds left to answer`}
-      className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400"
+      data-urgent={secondsLeft <= 5 ? "true" : undefined}
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-warning-edge/60 bg-warning-soft px-3 text-sm font-extrabold whitespace-nowrap tabular-nums text-warning-foreground transition-colors data-urgent:border-destructive/50 data-urgent:bg-destructive-soft data-urgent:text-destructive"
     >
-      <Timer className="h-3.5 w-3.5" aria-hidden />
+      <Timer className="size-4" aria-hidden />
       {secondsLeft}s left
     </span>
   )

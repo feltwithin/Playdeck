@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState, type CSSProperties } from "react"
+import { useMemo, useRef, useState } from "react"
 
 import type { PollBlock } from "@/features/decks/parse-slide-poll"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
@@ -59,20 +59,11 @@ function pollFraction(
   return 0
 }
 
-function ratioGradientStyle(frac: number): CSSProperties {
-  const pct = `${(frac * 100).toFixed(1)}%`
-  return {
-    background: `linear-gradient(to right, color-mix(in srgb, var(--primary) 15%, transparent) ${pct}, transparent ${pct})`,
-  }
-}
-
 export type PollSlideVariant = "preview" | "audience" | "presenter"
 
 export type PollSlideLayout = "card" | "overlay"
 
 type OverlayOptionMode = "selecting" | "results"
-
-
 
 function OverlayPollOptionRow({
   id,
@@ -103,29 +94,30 @@ function OverlayPollOptionRow({
 }) {
   return (
     <div
+      data-tone={
+        mode === "selecting"
+          ? selected
+            ? "selected"
+            : undefined
+          : isWinner && large
+            ? "correct"
+            : myPick
+              ? "selected"
+              : undefined
+      }
       className={cn(
-        "overflow-hidden border transition-[background-color,border-color,box-shadow] duration-200 ease-out motion-reduce:animate-none motion-reduce:transition-none",
-        large ? "rounded-md border-2" : "rounded-md border-border/90",
+        "answer-tile",
+        large && "rounded-[1.25rem]",
         mode === "selecting" &&
-          "bg-card hover:border-ring/50 hover:bg-muted/25",
-        mode === "selecting" &&
-          selected &&
-          "border-primary bg-muted/20 ring-2 ring-primary/35",
-        mode === "results" && !large && "bg-card",
-        mode === "results" &&
-          large &&
-          (isWinner
-            ? "scale-[1.01] border-primary/60 bg-primary/[0.08] shadow-[0_12px_40px_-12px_var(--primary)]"
-            : "border-border/70 bg-card opacity-90"),
-        mode === "results" && myPick && "ring-2 ring-primary/40"
+          "has-focus-visible:ring-4 has-focus-visible:ring-ring/30"
       )}
     >
       {mode === "selecting" ? (
         <label
           htmlFor={id}
           className={cn(
-            "flex cursor-pointer gap-4",
-            large ? "px-6 py-5 md:px-7 md:py-6" : "gap-3 px-4 py-4"
+            "flex cursor-pointer items-center gap-4",
+            large ? "px-6 py-5 md:px-7 md:py-6" : "gap-3 px-4 py-3.5"
           )}
         >
           <input
@@ -134,12 +126,13 @@ function OverlayPollOptionRow({
             name={name}
             checked={selected}
             onChange={onSelect}
-            className="mt-1 size-4 shrink-0 accent-primary"
+            className="peer sr-only"
           />
+          <span className="answer-key">{optionIndex + 1}</span>
           <div
             className={cn(
               "min-w-0 flex-1 leading-snug",
-              large ? "text-lg font-medium md:text-2xl" : "text-base"
+              large ? "text-lg font-bold md:text-2xl" : "text-base font-medium"
             )}
           >
             <InlineMd
@@ -150,24 +143,26 @@ function OverlayPollOptionRow({
         </label>
       ) : (
         <div
-          className={cn(large ? "px-5 py-5 md:px-7 md:py-6" : "px-4 py-4")}
-          style={ratioGradientStyle(frac)}
+          className={cn(
+            "relative",
+            large ? "px-5 py-5 md:px-7 md:py-6" : "px-4 py-3.5"
+          )}
         >
           <div
+            aria-hidden
+            className="answer-tile-fill"
+            style={{ width: `${(frac * 100).toFixed(1)}%` }}
+          />
+          <div
             className={cn(
-              "flex",
-              large ? "items-center gap-4 md:gap-5" : "gap-3"
+              "relative flex items-center",
+              large ? "gap-4 md:gap-5" : "gap-3"
             )}
           >
             <span
               className={cn(
-                "shrink-0 text-center tabular-nums",
-                large
-                  ? isWinner
-                    ? "flex size-9 items-center justify-center rounded-md bg-primary text-white shadow-lg md:size-11"
-                    : "flex size-9 items-center justify-center rounded-md border border-border/70 bg-background/80 text-sm font-bold text-muted-foreground md:size-11 md:text-base"
-                  : "mt-1 w-4 text-xs font-medium text-muted-foreground",
-                !large && isWinner && "font-semibold text-foreground"
+                "answer-key",
+                large && "size-9 md:size-11 md:text-base"
               )}
             >
               {large && isWinner ? (
@@ -197,7 +192,7 @@ function OverlayPollOptionRow({
                 />
               </div>
               {large && isWinner ? (
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1 text-xs font-bold tracking-[0.12em] text-primary-foreground uppercase shadow-sm">
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1 text-xs font-extrabold text-success-foreground">
                   <Check className="size-3.5" />
                   Leading
                 </span>
@@ -326,19 +321,19 @@ export function PollSlideCard({
         "w-full",
         overlay
           ? "m-auto max-w-2xl px-0 py-0"
-          : "max-w-4xl rounded-none border border-border/80 bg-card/40 px-4 py-4"
+          : "max-w-4xl rounded-2xl border-2 border-border bg-card px-4 py-4"
       )}
     >
       {overlay ? (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Live Poll
+          <p className="inline-flex h-7 items-center rounded-full bg-warning-soft px-3 text-xs font-extrabold text-warning-foreground">
+            Live poll
           </p>
         </div>
       ) : (
         <div className={cn("flex items-start justify-between gap-3")}>
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            Live Poll
+          <p className="inline-flex h-7 items-center rounded-full bg-warning-soft px-3 text-xs font-extrabold text-warning-foreground">
+            Live poll
           </p>
         </div>
       )}
@@ -354,16 +349,16 @@ export function PollSlideCard({
             className={cn(
               "w-full text-center text-balance",
               overlay
-                ? "font-display text-2xl font-medium tracking-[-0.02em] md:text-3xl"
+                ? "font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl"
                 : "text-sm leading-relaxed"
             )}
           >
             <div
               ref={promptRef}
               className={cn(
-                "prose prose-invert prose-p:leading-relaxed max-w-none w-full text-center",
+                "prose prose-invert prose-p:leading-relaxed w-full max-w-none text-center",
                 overlay &&
-                  "poll-overlay-prompt prose-p:text-2xl prose-p:font-medium md:prose-p:text-3xl"
+                  "poll-overlay-prompt prose-p:text-2xl prose-p:font-bold md:prose-p:text-3xl"
               )}
               dangerouslySetInnerHTML={{
                 __html: slideMarkdownToSafeHtml(block.prompt),
@@ -374,10 +369,7 @@ export function PollSlideCard({
 
         {showPollRadios ? (
           <fieldset
-            className={cn(
-              "w-full text-left",
-              overlay ? "mb-8" : "mb-4"
-            )}
+            className={cn("w-full text-left", overlay ? "mb-8" : "mb-4")}
           >
             <legend className="sr-only">Poll options — pick one</legend>
             <ul className="space-y-3 text-left">
@@ -415,12 +407,8 @@ export function PollSlideCard({
                       />
                     ) : (
                       <div
-                        className={cn(
-                          "overflow-hidden rounded-lg border border-border/70 transition-colors motion-reduce:transition-none",
-                          "hover:border-ring/50 hover:bg-muted/25",
-                          selected === i &&
-                            "border-primary bg-muted/20 ring-2 ring-primary/35"
-                        )}
+                        data-tone={selected === i ? "selected" : undefined}
+                        className="answer-tile rounded-xl"
                       >
                         <label
                           htmlFor={id}
@@ -432,7 +420,7 @@ export function PollSlideCard({
                             name={name}
                             checked={selected === i}
                             onChange={() => setSelected(i)}
-                            className="mt-0.5 size-4 shrink-0 accent-foreground"
+                            className="mt-0.5 size-4 shrink-0 accent-(--brand)"
                           />
                           <div className="min-w-0 flex-1">
                             <InlineMd
@@ -464,40 +452,19 @@ export function PollSlideCard({
                     aria-current={isMyPick ? "true" : undefined}
                     aria-label={`Option ${i + 1}${isMyPick ? " — your choice" : ""}`}
                     data-poll-locked-option={isMyPick ? "active" : "inactive"}
-                    className={cn(
-                      "overflow-hidden border text-left",
-                      overlay
-                        ? "rounded-md"
-                        : "rounded-lg border-border/70",
-                      isMyPick
-                        ? "border-primary bg-muted/20 ring-2 ring-primary/35"
-                        : "border-border/90 bg-card opacity-80"
-                    )}
+                    data-tone={isMyPick ? "selected" : "muted"}
+                    className={cn("answer-tile", !overlay && "rounded-xl")}
                   >
                     <div
-                      className={cn(
-                        overlay ? "px-4 py-4" : "px-3 py-2.5"
-                      )}
+                      className={cn(overlay ? "px-4 py-3.5" : "px-3 py-2.5")}
                     >
-                      <div className="flex gap-3">
-                        <span
-                          className={cn(
-                            "shrink-0 text-center tabular-nums",
-                            overlay
-                              ? "mt-1 w-4 text-xs font-medium"
-                              : "w-5 font-medium",
-                            isMyPick
-                              ? "text-foreground"
-                              : "text-muted-foreground"
-                          )}
-                        >
-                          {i + 1}
-                        </span>
+                      <div className="flex items-center gap-3">
+                        <span className="answer-key">{i + 1}</span>
                         <div
                           className={cn(
-                            "min-w-0 flex-1 leading-snug",
+                            "min-w-0 flex-1 leading-snug font-medium",
                             overlay ? "text-base" : "text-sm",
-                            isMyPick && "font-medium"
+                            isMyPick && "font-bold"
                           )}
                         >
                           <InlineMd
@@ -553,14 +520,17 @@ export function PollSlideCard({
                     />
                   ) : (
                     <div
-                      className={cn(
-                        "overflow-hidden rounded-none border border-border/70 px-3 py-2.5",
-                        isWinner && "border-primary/50",
-                        myPick && "ring-2 ring-primary/40"
-                      )}
-                      style={ratioGradientStyle(frac)}
+                      data-tone={
+                        isWinner ? "correct" : myPick ? "selected" : undefined
+                      }
+                      className="answer-tile rounded-xl px-3 py-2.5"
                     >
-                      <div className="flex items-start gap-2 text-sm">
+                      <div
+                        aria-hidden
+                        className="answer-tile-fill"
+                        style={{ width: `${(frac * 100).toFixed(1)}%` }}
+                      />
+                      <div className="relative flex items-start gap-2 text-sm">
                         <span
                           className={cn(
                             "w-5 shrink-0 text-center font-medium text-muted-foreground tabular-nums",
@@ -605,7 +575,7 @@ export function PollSlideCard({
             overlay ? "text-center text-xs" : "mb-2 text-xs"
           )}
         >
-          Draft preview — results will be visible during the live session.
+          Draft preview. Results show during the live session.
         </p>
       ) : null}
 
@@ -623,8 +593,7 @@ export function PollSlideCard({
         <div className="flex justify-end pt-2">
           <Button
             type="button"
-            size={overlay ? "default" : "sm"}
-            className="rounded-none"
+            size={overlay ? "lg" : "sm"}
             disabled={votePending || !voteAccountReady || onVote == null}
             onClick={() => {
               if (selected == null || !onVote) return

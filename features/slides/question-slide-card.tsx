@@ -113,43 +113,28 @@ function QuestionResultsRow({
       aria-valuemax={100}
       aria-valuenow={Math.round(clampedPct)}
       aria-label={`Option ${indexLabel}: ${formatPercent(frac)}`}
-      className={cn(
-        "relative overflow-hidden rounded-md border bg-card",
-        isCorrect
-          ? "border-emerald-500/60 bg-emerald-500/[0.08] dark:border-emerald-400/50 dark:bg-emerald-500/10"
-          : "border-border/90",
-        isMyPick && !isCorrect && "ring-2 ring-primary/40"
-      )}
+      data-tone={isCorrect ? "correct" : isMyPick ? "incorrect" : undefined}
+      className="answer-tile"
     >
       <div
         data-question-result-fill
         aria-hidden="true"
         style={{ width: fillWidth }}
-        className={cn(
-          "absolute inset-y-0 left-0 transition-[width] duration-500 ease-out motion-reduce:transition-none",
-          isCorrect
-            ? "bg-emerald-500/25 dark:bg-emerald-400/25"
-            : "bg-foreground/10"
-        )}
+        className="answer-tile-fill motion-reduce:transition-none"
       />
-      <div className="relative z-10 flex gap-3 px-4 py-4">
-        <span
-          className={cn(
-            "mt-1 w-4 shrink-0 text-center text-xs font-medium tabular-nums",
-            isCorrect
-              ? "text-emerald-700 dark:text-emerald-300"
-              : "text-muted-foreground"
+      <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+        <span className="answer-key">
+          {isCorrect ? (
+            <Check className="size-4" strokeWidth={3} />
+          ) : (
+            indexLabel
           )}
-        >
-          {indexLabel}
         </span>
         <div className="min-w-0 flex-1 text-left">
           <div
             className={cn(
-              "text-base leading-snug",
-              isCorrect
-                ? "font-semibold text-emerald-700 dark:text-emerald-300"
-                : "font-normal text-foreground"
+              "text-base leading-snug text-foreground",
+              isCorrect ? "font-bold" : "font-medium"
             )}
             data-question-option-text
           >
@@ -158,10 +143,8 @@ function QuestionResultsRow({
         </div>
         <span
           className={cn(
-            "shrink-0 text-sm tabular-nums",
-            isCorrect
-              ? "font-semibold text-emerald-700 dark:text-emerald-300"
-              : "text-muted-foreground"
+            "shrink-0 text-sm font-bold tabular-nums",
+            isCorrect ? "text-foreground" : "text-muted-foreground"
           )}
         >
           {formatPercent(frac)}
@@ -177,12 +160,20 @@ export type SubmittedTypedAnswer = { latex: string; correct: boolean }
 function groupTypedAnswers(
   answers: readonly SubmittedTypedAnswer[]
 ): { latex: string; correct: boolean; count: number }[] {
-  const byLatex = new Map<string, { latex: string; correct: boolean; count: number }>()
+  const byLatex = new Map<
+    string,
+    { latex: string; correct: boolean; count: number }
+  >()
   for (const answer of answers) {
     const key = answer.latex.replace(/\s+/g, "")
     const row = byLatex.get(key)
     if (row) row.count++
-    else byLatex.set(key, { latex: answer.latex, correct: answer.correct, count: 1 })
+    else
+      byLatex.set(key, {
+        latex: answer.latex,
+        correct: answer.correct,
+        count: 1,
+      })
   }
   return [...byLatex.values()].sort(
     (a, b) => b.count - a.count || Number(b.correct) - Number(a.correct)
@@ -194,24 +185,47 @@ const TYPED_ANSWER_LIST_LIMIT = 8
 /** The viewer's own Correct/Incorrect line (audience). */
 function MyResultLine({
   correct,
+  note,
   children,
 }: {
   correct: boolean
+  /** Short extra, e.g. points earned ("+925"). */
+  note?: string | null
   children?: ReactNode
 }) {
   return (
     <p
+      data-feedback={correct ? "correct" : "incorrect"}
       className={cn(
-        "flex flex-wrap items-center gap-2 text-sm",
-        correct ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"
+        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 px-4 py-3 text-sm",
+        correct
+          ? "animate-pop border-success bg-success-soft"
+          : "animate-nudge border-warning-edge bg-warning-soft"
       )}
     >
-      {correct ? (
-        <Check className="size-4" aria-hidden />
-      ) : (
-        <X className="size-4" aria-hidden />
-      )}
-      <span className="font-medium">{correct ? "Correct" : "Incorrect"}</span>
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full",
+          correct
+            ? "bg-success text-success-foreground"
+            : "bg-warning text-warning-foreground"
+        )}
+      >
+        {correct ? (
+          <Check className="size-5" strokeWidth={3} />
+        ) : (
+          <X className="size-5" strokeWidth={3} />
+        )}
+      </span>
+      <span className="text-lg font-extrabold">
+        {correct ? "Correct!" : "Not quite"}
+      </span>
+      {note ? (
+        <span className="ml-auto rounded-full bg-card px-2.5 py-0.5 text-sm font-extrabold text-success-edge tabular-nums">
+          {note}
+        </span>
+      ) : null}
       {children}
     </p>
   )
@@ -223,21 +237,22 @@ function TypedOwnResult({
   variant,
   myAnswer,
   myAnswerLatex,
+  myResultNote,
 }: {
   input: NonNullable<QuestionBlock["input"]>
   variant: QuestionSlideVariant
   myAnswer: number | null
   myAnswerLatex: string | null
+  myResultNote?: string | null
 }) {
   return (
     <>
       <section
         aria-label="Correct answer"
-        className="rounded-md border border-emerald-500/60 bg-emerald-500/[0.08] px-4 py-3 dark:border-emerald-400/50 dark:bg-emerald-500/10"
+        className="answer-tile px-4 py-3"
+        data-tone="correct"
       >
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-emerald-700 uppercase dark:text-emerald-300">
-          Answer
-        </p>
+        <p className="text-sm font-bold text-foreground">Answer</p>
         <LatexMath
           latex={expectedAnswerLatex(input)}
           display
@@ -246,10 +261,13 @@ function TypedOwnResult({
       </section>
       {variant === "audience" ? (
         myAnswer != null ? (
-          <MyResultLine correct={myAnswer === INPUT_CORRECT_INDEX}>
+          <MyResultLine
+            correct={myAnswer === INPUT_CORRECT_INDEX}
+            note={myResultNote}
+          >
             {myAnswerLatex ? (
               <span className="text-foreground">
-                — you answered <LatexMath latex={myAnswerLatex} />
+                You answered <LatexMath latex={myAnswerLatex} />
               </span>
             ) : null}
           </MyResultLine>
@@ -278,6 +296,7 @@ function TypedAnswerBody({
   totalAnswers,
   myAnswer,
   myAnswerLatex,
+  myResultNote,
   submittedAnswers,
   submitDisabled,
   submitPending,
@@ -297,6 +316,7 @@ function TypedAnswerBody({
   totalAnswers: number
   myAnswer: number | null
   myAnswerLatex: string | null
+  myResultNote?: string | null
   submittedAnswers?: readonly SubmittedTypedAnswer[]
   submitDisabled: boolean
   submitPending: boolean
@@ -318,6 +338,7 @@ function TypedAnswerBody({
           variant={variant}
           myAnswer={myAnswer}
           myAnswerLatex={myAnswerLatex}
+          myResultNote={myResultNote}
         />
         <ul aria-label="Question results" className="space-y-3">
           {block.options.map((option, index) => (
@@ -338,18 +359,18 @@ function TypedAnswerBody({
         </ul>
         {grouped.length > 0 ? (
           <section aria-label="Submitted answers" className="space-y-2">
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="text-sm font-bold text-foreground">
               What students entered
             </p>
             <ul className="space-y-1.5">
               {grouped.slice(0, TYPED_ANSWER_LIST_LIMIT).map((row) => (
                 <li
                   key={row.latex}
-                  className="flex items-center gap-3 rounded-md border border-border/80 bg-card px-3 py-2"
+                  className="flex items-center gap-3 rounded-xl border-2 border-border bg-card px-3 py-2"
                 >
                   {row.correct ? (
                     <Check
-                      className="size-4 shrink-0 text-emerald-600"
+                      className="size-4 shrink-0 text-success-edge"
                       aria-label="Correct"
                     />
                   ) : (
@@ -407,7 +428,12 @@ function TypedAnswerBody({
           disabled={submitPending}
           className="text-base"
         />
-        <Button type="submit" disabled={submitDisabled || response == null}>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full sm:w-auto"
+          disabled={submitDisabled || response == null}
+        >
           {submitPending ? "Submitting…" : "Submit answer"}
         </Button>
       </form>
@@ -417,19 +443,15 @@ function TypedAnswerBody({
   if (showLocked) {
     return (
       <div
-        className={cn(
-          "w-full rounded-md border border-primary bg-muted/20 px-4 py-3 text-left ring-2 ring-primary/35",
-          spacing
-        )}
+        data-tone="selected"
+        className={cn("answer-tile px-4 py-3", spacing)}
       >
-        <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-          Your answer
-        </p>
+        <p className="text-sm font-bold text-foreground">Your answer</p>
         {myAnswerLatex ? (
           <LatexMath latex={myAnswerLatex} display className="mt-1" />
         ) : null}
         <p className="mt-2 text-xs text-muted-foreground">
-          Locked in — results appear when the question ends.
+          Locked in. Results appear when the question ends.
         </p>
       </div>
     )
@@ -440,7 +462,7 @@ function TypedAnswerBody({
   return (
     <p
       className={cn(
-        "w-full rounded-md border border-dashed border-border px-4 py-3 text-left text-sm text-muted-foreground",
+        "w-full rounded-2xl border-2 border-dashed border-border-strong px-4 py-3 text-left text-sm text-muted-foreground",
         spacing
       )}
     >
@@ -471,6 +493,8 @@ type QuestionSlideCardProps = {
   onSubmitInput?: (responses: MathAnswer[]) => void
   /** Typed-answer questions: the viewer's submitted LaTeX. */
   myAnswerLatex?: string | null
+  /** Audience: short note in the result banner, e.g. points earned. */
+  myResultNote?: string | null
   /** Typed-answer questions, presenter results: every submitted answer. */
   submittedAnswers?: readonly SubmittedTypedAnswer[]
   submitPending?: boolean
@@ -502,6 +526,7 @@ export function QuestionSlideCard({
   onSubmit,
   onSubmitInput,
   myAnswerLatex,
+  myResultNote,
   submittedAnswers,
   submitPending,
   submitError,
@@ -579,18 +604,18 @@ export function QuestionSlideCard({
       <article className="flex h-full min-h-0 w-full flex-col">
         <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col items-start justify-center px-6 text-left">
           <div className="flex flex-col items-start gap-1 text-left">
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="inline-flex h-7 items-center rounded-full bg-brand-soft px-3 text-xs font-extrabold text-brand-edge">
               Question
             </p>
             {block.kicker ? (
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground/90 uppercase">
+              <p className="text-sm font-bold text-muted-foreground">
                 {block.kicker}
               </p>
             ) : null}
           </div>
-          <div className="mt-3 w-full text-left text-pretty font-display text-xl leading-[1.35] font-medium tracking-[-0.01em] md:text-2xl md:leading-[1.3]">
+          <div className="mt-3 w-full text-left font-display text-xl leading-[1.35] font-bold tracking-[-0.015em] text-pretty md:text-2xl md:leading-[1.3]">
             <div
-              className="question-overlay-prompt max-w-none w-full text-left"
+              className="question-overlay-prompt w-full max-w-none text-left"
               dangerouslySetInnerHTML={{
                 __html: slideMarkdownToSafeHtml(block.prompt),
               }}
@@ -598,8 +623,8 @@ export function QuestionSlideCard({
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
             {block.input
-              ? "Get ready — you'll type your answer when the question starts."
-              : "Get ready — answer options appear when the question starts."}
+              ? "Get ready. You'll type your answer when the question starts."
+              : "Get ready. Answer options appear when the question starts."}
           </p>
         </div>
         {submitError ? (
@@ -621,16 +646,16 @@ export function QuestionSlideCard({
         "w-full",
         overlay
           ? "m-auto max-w-2xl px-0 py-0"
-          : "max-w-4xl rounded-md border border-border/80 bg-card/40 px-4 py-4"
+          : "max-w-4xl rounded-2xl border-2 border-border bg-card px-4 py-4"
       )}
     >
       {overlay ? (
         <div className="flex flex-col items-start gap-1 text-left">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+          <p className="inline-flex h-7 items-center rounded-full bg-brand-soft px-3 text-xs font-extrabold text-brand-edge">
             Question
           </p>
           {block.kicker ? (
-            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground/90 uppercase">
+            <p className="text-sm font-bold text-muted-foreground">
               {block.kicker}
             </p>
           ) : null}
@@ -638,11 +663,11 @@ export function QuestionSlideCard({
       ) : (
         <div className={cn("flex items-start justify-between gap-3")}>
           <div className="min-w-0 space-y-2">
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            <p className="inline-flex h-7 items-center rounded-full bg-brand-soft px-3 text-xs font-extrabold text-brand-edge">
               Question
             </p>
             {block.kicker ? (
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground/90 uppercase">
+              <p className="text-sm font-bold text-muted-foreground">
                 {block.kicker}
               </p>
             ) : null}
@@ -662,13 +687,13 @@ export function QuestionSlideCard({
               className={cn(
                 "w-full text-left text-pretty",
                 overlay
-                  ? "font-display text-xl leading-[1.35] font-medium tracking-[-0.01em] md:text-2xl md:leading-[1.3]"
+                  ? "font-display text-xl leading-[1.35] font-bold tracking-[-0.015em] md:text-2xl md:leading-[1.3]"
                   : "text-sm leading-relaxed"
               )}
             >
               <div
                 className={cn(
-                  "question-overlay-prompt max-w-none w-full text-left",
+                  "question-overlay-prompt w-full max-w-none text-left",
                   !overlay && "text-sm leading-relaxed"
                 )}
                 dangerouslySetInnerHTML={{
@@ -703,34 +728,44 @@ export function QuestionSlideCard({
               totalAnswers={totalAnswers}
               myAnswer={myAnswer}
               myAnswerLatex={myAnswerLatex ?? null}
+              myResultNote={myResultNote}
               submittedAnswers={submittedAnswers}
-              submitDisabled={!onSubmitInput || !accountReady || !!submitPending}
+              submitDisabled={
+                !onSubmitInput || !accountReady || !!submitPending
+              }
               submitPending={!!submitPending}
               onSubmitInput={onSubmitInput}
             />
           ) : showResults ? (
-            <ul
-              aria-label="Question results"
+            <div
               className={cn(
                 "w-full space-y-3 text-left",
                 overlay ? "mb-6" : "mb-4"
               )}
             >
-              {displayRows.map((row, displayIndex) => {
-                const count = counts[row.canonicalIndex] ?? 0
-                return (
-                  <li key={row.canonicalIndex}>
-                    <QuestionResultsRow
-                      indexLabel={displayIndex + 1}
-                      row={row}
-                      count={count}
-                      totalAnswers={totalAnswers}
-                      isMyPick={myAnswer === row.canonicalIndex}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
+              {variant === "audience" && myAnswer != null ? (
+                <MyResultLine
+                  correct={myAnswer === block.correctOptionIndex}
+                  note={myResultNote}
+                />
+              ) : null}
+              <ul aria-label="Question results" className="space-y-3">
+                {displayRows.map((row, displayIndex) => {
+                  const count = counts[row.canonicalIndex] ?? 0
+                  return (
+                    <li key={row.canonicalIndex}>
+                      <QuestionResultsRow
+                        indexLabel={displayIndex + 1}
+                        row={row}
+                        count={count}
+                        totalAnswers={totalAnswers}
+                        isMyPick={myAnswer === row.canonicalIndex}
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           ) : showAudienceSelection ? (
             <fieldset className="mb-6 w-full">
               <legend className="sr-only">Question options — pick one</legend>
@@ -746,19 +781,15 @@ export function QuestionSlideCard({
                         onSubmit(row.canonicalIndex)
                       }}
                       className={cn(
-                        "relative w-full overflow-hidden rounded-md border border-border/90 bg-card text-left transition-colors motion-reduce:transition-none",
-                        submitDisabled
-                          ? "cursor-not-allowed opacity-60"
-                          : "cursor-pointer hover:border-ring/50 hover:bg-muted/25 active:scale-[0.99] motion-reduce:active:scale-100"
+                        "answer-tile",
+                        submitDisabled && "cursor-not-allowed"
                       )}
                     >
-                      <span className="relative z-10 flex gap-3 px-4 py-4">
-                        <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
-                          {displayIndex + 1}
-                        </span>
+                      <span className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+                        <span className="answer-key">{displayIndex + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span
-                            className="block text-base leading-snug text-foreground"
+                            className="block text-base leading-snug font-medium text-foreground"
                             data-question-option-text
                           >
                             <InlineMd
@@ -789,22 +820,20 @@ export function QuestionSlideCard({
                       <div
                         aria-current={isMyPick ? "true" : undefined}
                         aria-label={`Option ${displayIndex + 1}${row.isCorrect ? " — correct answer" : ""}${isMyPick ? " — your choice" : ""}`}
-                        className={cn(
-                          "relative flex gap-3 overflow-hidden rounded-md border px-4 py-4 text-left",
+                        data-tone={
                           row.isCorrect
-                            ? "border-emerald-500/60 bg-emerald-500/[0.08] dark:border-emerald-400/50 dark:bg-emerald-500/10"
-                            : "border-border/90 bg-card",
-                          isMyPick && "ring-2 ring-primary/35",
-                          !row.isCorrect && !isMyPick && "opacity-70"
-                        )}
+                            ? "correct"
+                            : isMyPick
+                              ? "incorrect"
+                              : "muted"
+                        }
+                        className="answer-tile flex items-center gap-3 px-4 py-3.5"
                       >
-                        <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
-                          {displayIndex + 1}
-                        </span>
+                        <span className="answer-key">{displayIndex + 1}</span>
                         <div
                           className={cn(
-                            "min-w-0 flex-1 text-base leading-snug text-foreground",
-                            isMyPick && "font-medium"
+                            "min-w-0 flex-1 text-base leading-snug font-medium text-foreground",
+                            (isMyPick || row.isCorrect) && "font-bold"
                           )}
                           data-question-option-text
                         >
@@ -815,12 +844,14 @@ export function QuestionSlideCard({
                         </div>
                         {row.isCorrect ? (
                           <Check
-                            className="mt-1 size-4 shrink-0 text-emerald-600"
+                            className="size-5 shrink-0 text-success-edge"
+                            strokeWidth={3}
                             aria-hidden
                           />
                         ) : isMyPick ? (
                           <X
-                            className="mt-1 size-4 shrink-0 text-destructive"
+                            className="size-5 shrink-0 text-warning-edge"
+                            strokeWidth={3}
                             aria-hidden
                           />
                         ) : null}
@@ -845,30 +876,19 @@ export function QuestionSlideCard({
                     <div
                       aria-current={isMyPick ? "true" : undefined}
                       aria-label={`Option ${displayIndex + 1}${isMyPick ? " — your choice" : ""}`}
-                      data-question-locked-option={isMyPick ? "active" : "inactive"}
-                      className={cn(
-                        "relative overflow-hidden rounded-md border text-left",
-                        isMyPick
-                          ? "border-primary bg-muted/20 ring-2 ring-primary/35"
-                          : "border-border/90 bg-card opacity-80"
-                      )}
+                      data-question-locked-option={
+                        isMyPick ? "active" : "inactive"
+                      }
+                      data-tone={isMyPick ? "selected" : "muted"}
+                      className="answer-tile"
                     >
-                      <div className="relative z-10 flex gap-3 px-4 py-4">
-                        <span
-                          className={cn(
-                            "mt-1 w-4 shrink-0 text-center text-xs font-medium tabular-nums",
-                            isMyPick
-                              ? "text-foreground"
-                              : "text-muted-foreground"
-                          )}
-                        >
-                          {displayIndex + 1}
-                        </span>
+                      <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+                        <span className="answer-key">{displayIndex + 1}</span>
                         <div className="min-w-0 flex-1">
                           <div
                             className={cn(
-                              "text-base leading-snug text-foreground",
-                              isMyPick && "font-medium"
+                              "text-base leading-snug font-medium text-foreground",
+                              isMyPick && "font-bold"
                             )}
                             data-question-option-text
                           >
@@ -894,11 +914,9 @@ export function QuestionSlideCard({
             >
               {displayRows.map((row, displayIndex) => (
                 <li key={row.canonicalIndex}>
-                  <div className="relative overflow-hidden rounded-md border border-border/90 bg-card">
-                    <div className="relative z-10 flex gap-3 px-4 py-4">
-                      <span className="mt-1 w-4 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums">
-                        {displayIndex + 1}
-                      </span>
+                  <div className="answer-tile">
+                    <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+                      <span className="answer-key">{displayIndex + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div
                           className="text-base leading-snug text-foreground"
@@ -922,9 +940,9 @@ export function QuestionSlideCard({
           explanationHtml ? (
             <section
               aria-label="Answer explanation"
-              className="w-full rounded-md border border-border bg-card p-4 text-left"
+              className="w-full rounded-2xl border-2 border-border bg-muted/50 p-4 text-left"
             >
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+              <p className="text-sm font-extrabold text-foreground">
                 Explanation
               </p>
               <div

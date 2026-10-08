@@ -3,15 +3,10 @@
 import { useState } from "react"
 import { useMutation } from "convex/react"
 
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Input,
-} from "@/design-system"
+import { ArrowLeft } from "lucide-react"
+
+import { Button, Input } from "@/design-system"
+import { StagePanel, StudentStage } from "@/features/live/student-stage"
 
 import { api } from "@/convex/_generated/api"
 import {
@@ -50,18 +45,20 @@ export function FullNameGate({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Enter your full name</CardTitle>
-          <CardDescription>
-            Your teacher needs your full name with accents to join this
-            session. Nhập họ tên đầy đủ có dấu. You only do this once.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-            <label htmlFor="full-name" className="text-sm font-medium">
+    <StudentStage>
+      <StagePanel>
+        <header className="flex flex-col gap-1.5">
+          <h1 className="text-2xl font-extrabold tracking-[-0.02em]">
+            Enter your full name
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Your teacher needs your full name with accents to join this session.
+            Nhập họ tên đầy đủ có dấu. You only do this once.
+          </p>
+        </header>
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="full-name" className="text-sm font-bold">
               Full name
             </label>
             <Input
@@ -73,39 +70,42 @@ export function FullNameGate({ onBack }: { onBack: () => void }) {
               autoComplete="name"
               disabled={busy}
               aria-invalid={error ? true : undefined}
+              className="h-14 text-lg font-bold md:text-lg"
             />
-            {needsAccentConfirm ? (
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={noAccents}
-                  onChange={(e) => setNoAccents(e.target.checked)}
-                />
-                My name has no accents
-              </label>
-            ) : null}
-            {error ? (
-              <p className="text-sm text-destructive" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <div className="flex gap-2">
-              <Button type="submit" size="lg" className="flex-1" disabled={busy}>
-                {busy ? "Saving…" : "Save and join"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={onBack}
-                disabled={busy}
-              >
-                ← Back
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+          {needsAccentConfirm ? (
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                className="size-4 accent-(--brand)"
+                checked={noAccents}
+                onChange={(e) => setNoAccents(e.target.checked)}
+              />
+              My name has no accents
+            </label>
+          ) : null}
+          {error ? (
+            <p className="text-sm font-medium text-destructive" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              onClick={onBack}
+              disabled={busy}
+            >
+              <ArrowLeft data-icon="inline-start" />
+              Back
+            </Button>
+            <Button type="submit" size="lg" className="flex-1" disabled={busy}>
+              {busy ? "Saving…" : "Save and join"}
+            </Button>
+          </div>
+        </form>
+      </StagePanel>
+    </StudentStage>
   )
 }

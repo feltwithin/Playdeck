@@ -249,7 +249,7 @@ describe("QuestionSlideCard", () => {
     expect(
       container.querySelectorAll("[data-question-result-tone]").length
     ).toBe(0)
-    expect(screen.queryByText("Correct")).not.toBeInTheDocument()
+    expect(screen.queryByText("Correct!")).not.toBeInTheDocument()
     expect(screen.queryByText("Your choice")).not.toBeInTheDocument()
     expect(screen.queryByText(/votes/)).not.toBeInTheDocument()
     expect(screen.getByText("11 responses")).toBeInTheDocument()
