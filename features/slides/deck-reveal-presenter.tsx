@@ -1114,8 +1114,9 @@ export function DeckRevealPresenter({
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[oklch(0.209_0.016_46.7)] px-3 py-3 text-[oklch(0.978_0.005_90)] sm:gap-3 sm:px-4">
         <div className="min-w-14 flex-1">
           <p className="truncate text-sm font-medium">{deckTitle}</p>
-          <p className="truncate text-xs whitespace-nowrap text-white/60 tabular-nums">
-            Slide {activeIndex + 1} / {numSlides}
+          <p className="text-xs whitespace-nowrap text-white/60 tabular-nums">
+            <span className="max-sm:hidden">Slide </span>
+            {activeIndex + 1} / {numSlides}
           </p>
         </div>
         <TooltipProvider>
