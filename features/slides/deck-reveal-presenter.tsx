@@ -793,6 +793,10 @@ export function DeckRevealPresenter({
           width: 960,
           height: 700,
           margin: 0.04,
+          // Reveal switches to its stacked scroll view whenever the deck is
+          // ≤435px wide (every phone), which shows the next slides below the
+          // current one. Keep the paged, scaled deck at every width.
+          scrollActivationWidth: 0,
         })
         await deck.initialize()
         if (cancelled || !deck) return
