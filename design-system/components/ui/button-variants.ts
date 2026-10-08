@@ -17,6 +17,7 @@ const buttonVariants = cva(
         default: `bg-primary text-primary-foreground [--btn-edge:var(--primary-edge)] hover:bg-primary/90 ${chunky}`,
         brand: `bg-brand text-brand-foreground [--btn-edge:var(--brand-edge)] hover:brightness-105 ${chunky}`,
         success: `bg-success text-success-foreground [--btn-edge:var(--success-edge)] hover:brightness-105 ${chunky}`,
+        warning: `bg-warning text-warning-foreground [--btn-edge:var(--warning-edge)] hover:brightness-105 ${chunky}`,
         outline: `border-border-strong bg-card text-foreground [--btn-edge:var(--border-strong)] hover:border-brand/40 hover:bg-brand-soft/60 aria-expanded:bg-muted aria-expanded:text-foreground ${chunky}`,
         secondary: `bg-secondary text-secondary-foreground [--btn-edge:var(--secondary-edge)] hover:bg-secondary/70 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground ${chunky}`,
         ghost:
