@@ -140,16 +140,37 @@
   margin-bottom: 0;
 }
 
-/* Slide math (KaTeX). Display blocks scroll when they overflow. Scoped to
+/* Slide math (KaTeX). Display blocks scroll sideways when they overflow,
+   never vertically: KaTeX glyphs overhang their line box by a pixel or two,
+   so `overflow: auto` turned every equation into a 1–2px vertical scroller.
+   On touch screens a swipe that starts on the equation then scrolls (and
+   rubber-bands) the equation instead of the page — the "dancing" maths on
+   phones. `overflow-y: hidden` plus a little block padding keeps the
+   overhang visible without a vertical scroll range; `overscroll-behavior-x`
+   stops a sideways swipe at the edge from triggering browser back. Scoped to
    `.reveal` on purpose: document contexts (TakeAway `.lesson-md`) get plain
-   flow styles instead of inheriting a pannable scroll container. */
+   flow styles. */
 .reveal .slide-math-display {
   max-width: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-x pan-y;
-  -webkit-overflow-scrolling: touch;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  padding-block: 0.125em;
   margin: clamp(0.75rem, 2vw, 1.25rem) auto;
+}
+
+@layer components {
+  /* Sideways-only scroll box for markdown/LaTeX that may hold wide maths
+     (worked steps, answers, typed answers). Same reasoning as
+     `.slide-math-display` above: never a vertical scroller. The padding
+     leaves room for KaTeX's sub/superscript overhang (measured up to ~0.36em
+     past the line box) and the matching negative margin keeps layout
+     unchanged. Layered so spacing utilities on the same element still win. */
+  .math-scroll-x {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    padding-block: 0.375em;
+    margin-block: -0.375em;
+  }
 }
 
 /* Inline `$…$` holding a display-only environment (`align*`, `gather`, …):
@@ -157,7 +178,10 @@
 .slide-math-inline-display {
   display: inline-block;
   max-width: 100%;
-  overflow-x: auto;
+  /* `overflow-x: auto` alone computes `overflow-y` to auto too. */
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  padding-block: 0.125em;
   vertical-align: middle;
 }
 .slide-math-inline-display > .katex-display {
@@ -184,7 +208,9 @@
 }
 
 /* Question prompt math: tame KaTeX's 1.21x boost so display math matches
-   the prompt size instead of ballooning. Unlayered on purpose — layered
+   the prompt size instead of ballooning. No max-height: a tall equation
+   grows the prompt and the overlay scrolls, rather than nesting a second
+   vertical scroller inside it. Unlayered on purpose — layered
    rules lose to unlayered katex.min.css. */
 .question-overlay-prompt .katex {
   font-size: 1em;
@@ -192,10 +218,8 @@
 .question-overlay-prompt .slide-math-display {
   margin: 0.5rem 0 0;
   padding: 0.25rem 0;
-  max-height: min(80vh, 42.5rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-x pan-y;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
   text-align: left;
   font-size: 1em;
   line-height: 1.5;
@@ -212,7 +236,7 @@
 /* Question option math: matrices + fractions need a taller line box than
    `leading-snug` text, otherwise numerators/denominators collide once
    Reveal.js scales the slide for presenter fullscreen. Display math inside
-   options scrolls instead of overflowing the card. Unlayered on purpose —
+   options scrolls sideways instead of overflowing the card. Unlayered on purpose —
    layered rules lose to unlayered katex.min.css. */
 [data-question-option-text] {
   line-height: 1.8;
@@ -224,10 +248,8 @@
   margin: 0.25rem 0;
   padding: 0.25rem 0;
   max-width: 100%;
-  max-height: min(80vh, 42.5rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-x pan-y;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
   text-align: left;
   line-height: 1.8;
 }
