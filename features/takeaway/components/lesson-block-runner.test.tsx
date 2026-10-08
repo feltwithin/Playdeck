@@ -73,53 +73,58 @@ describe("LessonBlockRunner", () => {
     expect(radios[0]).toBeChecked()
     expect(renderMock).toHaveBeenCalledTimes(mountCalls)
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
-    expect(screen.getByText("Correct.")).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
+    expect(screen.getByText("Correct!")).toBeInTheDocument()
     expect(renderMock).toHaveBeenCalledTimes(mountCalls)
   })
 
-  it("shows Incorrect plus the explanation for a wrong answer", () => {
+  it("shows Not quite, then the answer and explanation on request", () => {
     render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
 
     fireEvent.click(screen.getAllByRole("radio")[1])
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
 
-    expect(screen.getByText("Incorrect.")).toBeInTheDocument()
+    expect(screen.getByText("Not quite")).toBeInTheDocument()
+    expect(screen.queryByText(/Because one\./)).toBeNull()
+
+    fireEvent.click(screen.getByRole("button", { name: "See answer" }))
     expect(screen.getByText(/Because one\./)).toBeInTheDocument()
   })
 
-  it("offers Retry after a wrong answer but not after a correct one", () => {
+  it("offers Try again after a wrong answer but not after a correct one", () => {
     render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
 
     const radios = screen.getAllByRole("radio")
 
     fireEvent.click(radios[1])
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
-    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
+    expect(
+      screen.getByRole("button", { name: "Try again" })
+    ).toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole("radio")[6])
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
-    expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(1)
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1)
   })
 
-  it("resets the card so a new answer can be submitted after Retry", () => {
+  it("resets the card so a new answer can be submitted after Try again", () => {
     render(<LessonBlockRunner blocks={blocks} lessonId="lesson-1" />)
 
     const radios = screen.getAllByRole("radio")
 
     fireEvent.click(radios[1])
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
-    expect(screen.getByText("Incorrect.")).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
+    expect(screen.getByText("Not quite")).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
 
-    expect(screen.queryByText("Incorrect.")).toBeNull()
+    expect(screen.queryByText("Not quite")).toBeNull()
     expect(radios[1]).not.toBeChecked()
     expect(radios[1]).toBeEnabled()
 
     fireEvent.click(radios[0])
-    fireEvent.click(screen.getAllByRole("button", { name: "Submit" })[0])
-    expect(screen.getByText("Correct.")).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole("button", { name: "Check" })[0])
+    expect(screen.getByText("Correct!")).toBeInTheDocument()
   })
 
   describe("reveal blocks", () => {
@@ -181,7 +186,7 @@ describe("LessonBlockRunner", () => {
 
     it("grades an equivalent form as correct", async () => {
       render(<LessonBlockRunner blocks={expressionBlocks} lessonId="l" />)
-      const submit = screen.getByRole("button", { name: "Submit" })
+      const submit = screen.getByRole("button", { name: "Check" })
       expect(submit).toBeDisabled()
 
       fireEvent.change(screen.getByLabelText("Your answer"), {
@@ -189,20 +194,22 @@ describe("LessonBlockRunner", () => {
       })
       fireEvent.click(submit)
 
-      expect(await screen.findByText("Correct.")).toBeInTheDocument()
+      expect(await screen.findByText("Correct!")).toBeInTheDocument()
+      expect(screen.queryByText(/Divide by 2\./)).toBeNull()
+      fireEvent.click(screen.getByRole("button", { name: "Why?" }))
       expect(screen.getByText(/Divide by 2\./)).toBeInTheDocument()
     })
 
-    it("keeps the typed answer editable after Retry", async () => {
+    it("keeps the typed answer editable after Try again", async () => {
       render(<LessonBlockRunner blocks={expressionBlocks} lessonId="l" />)
       const field = screen.getByLabelText("Your answer")
       fireEvent.change(field, { target: { value: "0.7" } })
-      fireEvent.click(screen.getByRole("button", { name: "Submit" }))
+      fireEvent.click(screen.getByRole("button", { name: "Check" }))
 
-      expect(await screen.findByText("Incorrect.")).toBeInTheDocument()
+      expect(await screen.findByText("Not quite")).toBeInTheDocument()
       expect(field).toBeDisabled()
 
-      fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }))
       expect(field).toBeEnabled()
       expect(field).toHaveValue("0.7")
     })
@@ -241,9 +248,9 @@ describe("LessonBlockRunner", () => {
       fill("Row 1, column 2", "0")
       fill("Row 2, column 1", "0")
       fill("Row 2, column 2", "1")
-      fireEvent.click(screen.getByRole("button", { name: "Submit" }))
+      fireEvent.click(screen.getByRole("button", { name: "Check" }))
 
-      expect(await screen.findByText("Correct.")).toBeInTheDocument()
+      expect(await screen.findByText("Correct!")).toBeInTheDocument()
     })
   })
 })
