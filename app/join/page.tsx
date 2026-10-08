@@ -5,17 +5,9 @@ import Link from "next/link"
 import { Loader2 } from "lucide-react"
 import { useQuery } from "convex/react"
 
-import {
-  Button,
-  buttonVariants,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Input,
-  cn,
-} from "@/design-system"
+import { ArrowLeft } from "lucide-react"
+
+import { Button, buttonVariants, Input } from "@/design-system"
 
 import {
   deckSlidesToRevealModels,
@@ -23,6 +15,7 @@ import {
 } from "@/features/decks/slide-markdown-document"
 import { api } from "@/convex/_generated/api"
 import { FullNameGate } from "@/features/live/full-name-gate"
+import { StagePanel, StudentStage } from "@/features/live/student-stage"
 import { unlockAudio } from "@/features/game/game-sound"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
@@ -474,161 +467,139 @@ export default function JoinPage() {
 
   if (step === 2) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center p-6">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Join a session</CardTitle>
-            <CardDescription>
-              Enter how you want to appear to others.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form className="flex flex-col gap-3" onSubmit={handleJoin}>
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="join-display-name"
-                  className="text-sm font-medium"
-                >
-                  Username
-                </label>
-                <Input
-                  id="join-display-name"
-                  placeholder="e.g. Alex"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  maxLength={20}
-                  autoComplete="name"
-                  disabled={busy}
-                  aria-invalid={error ? true : undefined}
-                />
-              </div>
-              {error ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              {players.error && !error ? (
-                <p className="text-sm text-destructive" role="alert">
-                  Lost connection to session: {players.error.message}
-                </p>
-              ) : null}
-              {players.error ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setError(null)
-                    players.retry()
-                  }}
-                >
-                  Retry connection
-                </Button>
-              ) : null}
-              <div className="flex gap-2">
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="flex-1"
-                  disabled={busy || !accountReady}
-                >
-                  {busy ? "Joining…" : accountReady ? "Join" : "Connecting…"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={handleBackFromUsername}
-                  disabled={busy}
-                >
-                  ← Back
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+      <StudentStage>
+        <StagePanel>
+          <header className="flex flex-col gap-1.5">
+            <h1 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+              What should we call you?
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Your classmates see this name on the leaderboard.
+            </p>
+          </header>
+          <form className="flex flex-col gap-4" onSubmit={handleJoin}>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="join-display-name" className="text-sm font-bold">
+                Username
+              </label>
+              <Input
+                id="join-display-name"
+                placeholder={clerkSuggestedName || "e.g. Alex"}
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                maxLength={20}
+                autoComplete="name"
+                disabled={busy}
+                aria-invalid={error ? true : undefined}
+                className="h-14 text-lg font-bold md:text-lg"
+              />
+            </div>
+            {error ? (
+              <p className="text-sm font-medium text-destructive" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {players.error && !error ? (
+              <p className="text-sm font-medium text-destructive" role="alert">
+                Lost connection to session: {players.error.message}
+              </p>
+            ) : null}
+            {players.error ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setError(null)
+                  players.retry()
+                }}
+              >
+                Retry connection
+              </Button>
+            ) : null}
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              <Button
+                type="button"
+                variant="ghost"
+                size="lg"
+                onClick={handleBackFromUsername}
+                disabled={busy}
+              >
+                <ArrowLeft data-icon="inline-start" />
+                Back
+              </Button>
+              <Button
+                type="submit"
+                size="lg"
+                className="flex-1"
+                disabled={busy || !accountReady}
+              >
+                {busy ? "Joining…" : accountReady ? "Join" : "Connecting…"}
+              </Button>
+            </div>
+          </form>
+        </StagePanel>
+      </StudentStage>
     )
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-10 px-6 py-16">
-      <div className="flex w-full max-w-xl flex-col gap-px overflow-hidden rounded-sm border border-border bg-border sm:flex-row sm:gap-0">
-        <Card className="w-full rounded-none border-0 sm:w-1/2">
-          <CardHeader className="gap-1.5">
-            <CardTitle className="font-sans text-[0.9375rem] font-semibold">
-              Enter a code
-            </CardTitle>
-            <CardDescription className="text-[0.8125rem] leading-snug">
-              Join a live session with the code from your teacher.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={handleSessionCodeSubmit}
-            >
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="join-session-code" className="sr-only">
-                  Session code
-                </label>
-                <Input
-                  id="join-session-code"
-                  placeholder="000000"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoComplete="one-time-code"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  disabled={busy}
-                  aria-invalid={error ? true : undefined}
-                />
-              </div>
-              {error ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <div className="flex gap-2">
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="flex-1"
-                  disabled={busy}
-                >
-                  {busy ? "Checking…" : "Continue"}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+    <StudentStage>
+      <StagePanel>
+        <header className="flex flex-col gap-1.5">
+          <h1 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+            Join a live session
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Enter the code on your teacher&apos;s screen.
+          </p>
+        </header>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={handleSessionCodeSubmit}
+        >
+          <label htmlFor="join-session-code" className="sr-only">
+            Session code
+          </label>
+          <Input
+            id="join-session-code"
+            placeholder="000000"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete="one-time-code"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={busy}
+            aria-invalid={error ? true : undefined}
+            className="h-16 text-center text-3xl font-extrabold tracking-[0.3em] tabular-nums placeholder:text-muted-foreground/35 md:text-3xl"
+          />
+          {error ? (
+            <p className="text-sm font-medium text-destructive" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
+            {busy ? "Checking…" : "Continue"}
+          </Button>
+        </form>
+      </StagePanel>
 
-        <div className="hidden w-px shrink-0 bg-border sm:block" aria-hidden />
-
-        <Card className="w-full rounded-none border-0 sm:w-1/2">
-          <CardHeader className="gap-1.5">
-            <CardTitle className="font-sans text-[0.9375rem] font-semibold">
-              PlayDeck TakeAway
-            </CardTitle>
-            <CardDescription className="text-[0.8125rem] leading-snug">
-              Access your classes and TakeAway lessons.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="mt-auto">
-            <Link
-              href="/join/takeaway"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "w-full border-border bg-background"
-              )}
-            >
-              Open TakeAway
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+      <section className="flex items-center gap-4 rounded-2xl border-2 border-border bg-card/90 p-4 shadow-chunky-sm">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-extrabold">PlayDeck TakeAway</h2>
+          <p className="text-sm text-muted-foreground">
+            Practise with lessons from your classes.
+          </p>
+        </div>
+        <Link
+          href="/join/takeaway"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          Open TakeAway
+        </Link>
+      </section>
+    </StudentStage>
   )
 }

@@ -306,3 +306,232 @@
 .lesson-md .slide-math-display .katex-display {
   margin: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   Answer tiles: pressable choice cards (questions, polls, lessons).
+   Tone is set with data-tone so state styling stays in one place:
+   selected (blue), correct (green), incorrect (yellow, "not quite"), muted.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .answer-tile {
+    --tile-border: var(--border-strong);
+    --tile-edge: var(--border-strong);
+    --tile-bg: var(--card);
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border: 2px solid var(--tile-border);
+    border-radius: 1rem;
+    background: var(--tile-bg);
+    box-shadow: 0 4px 0 var(--tile-edge);
+    text-align: left;
+    transition:
+      transform 150ms var(--ease-out),
+      box-shadow 150ms var(--ease-out),
+      border-color 150ms ease,
+      background-color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button.answer-tile:not(:disabled),
+  label.answer-tile {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button.answer-tile:not(:disabled):hover,
+    label.answer-tile:hover,
+    .answer-tile:not([data-tone]):has(> label:hover) {
+      --tile-border: color-mix(in oklab, var(--brand) 55%, var(--border-strong));
+      --tile-bg: color-mix(in oklab, var(--brand-soft) 60%, var(--card));
+    }
+  }
+
+  button.answer-tile:not(:disabled):active,
+  label.answer-tile:active,
+  .answer-tile:has(> label:active) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--tile-edge);
+  }
+
+  button.answer-tile:focus-visible,
+  label.answer-tile:has(:focus-visible) {
+    outline: none;
+    box-shadow:
+      0 4px 0 var(--tile-edge),
+      0 0 0 4px color-mix(in oklab, var(--ring) 30%, transparent);
+  }
+
+  .answer-tile[data-tone="selected"] {
+    --tile-border: var(--brand);
+    --tile-edge: var(--brand-edge);
+    --tile-bg: var(--brand-soft);
+  }
+
+  .answer-tile[data-tone="correct"] {
+    --tile-border: var(--success);
+    --tile-edge: var(--success-edge);
+    --tile-bg: var(--success-soft);
+  }
+
+  .answer-tile[data-tone="incorrect"] {
+    --tile-border: var(--warning-edge);
+    --tile-edge: var(--warning-edge);
+    --tile-bg: var(--warning-soft);
+  }
+
+  .answer-tile[data-tone="muted"] {
+    opacity: 0.6;
+    box-shadow: 0 2px 0 var(--tile-edge);
+  }
+
+  .answer-tile:disabled:not([data-tone]) {
+    opacity: 0.6;
+  }
+
+  /* Small key chip at the start of a tile: 1, 2, 3 or an icon. */
+  .answer-key {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 2px solid var(--tile-border, var(--border-strong));
+    border-radius: 0.625rem;
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .answer-tile[data-tone="selected"] .answer-key {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: var(--brand-foreground);
+  }
+
+  .answer-tile[data-tone="correct"] .answer-key {
+    border-color: var(--success);
+    background: var(--success);
+    color: var(--success-foreground);
+  }
+
+  .answer-tile[data-tone="incorrect"] .answer-key {
+    border-color: var(--warning-edge);
+    background: var(--warning);
+    color: var(--warning-foreground);
+  }
+
+  /* Result bar inside a tile (share of answers). */
+  .answer-tile-fill {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    transition: width 600ms var(--ease-out);
+  }
+
+  .answer-tile[data-tone="correct"] .answer-tile-fill {
+    background: color-mix(in oklab, var(--success) 22%, transparent);
+  }
+
+  .answer-tile[data-tone="selected"] .answer-tile-fill {
+    background: color-mix(in oklab, var(--brand) 16%, transparent);
+  }
+
+  /* Feedback frame around a question once the viewer's result is known. */
+  .feedback-frame {
+    border: 2px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--card);
+    box-shadow: var(--shadow-chunky);
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .feedback-frame[data-feedback="correct"] {
+    border-color: var(--success);
+    box-shadow: 0 4px 0 var(--success-edge);
+  }
+
+  .feedback-frame[data-feedback="incorrect"] {
+    border-color: var(--warning-edge);
+    box-shadow: 0 4px 0 var(--warning-edge);
+  }
+
+  /* Graph-paper background for student stages. Blue lines, faint. */
+  .pattern-graph {
+    background-color: var(--background);
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--brand) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--brand) 7%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
+  }
+
+  /* Dot grid for quieter surfaces. */
+  .pattern-dots {
+    background-color: var(--background);
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--brand) 16%, transparent) 1.2px,
+      transparent 1.4px
+    );
+    background-size: 22px 22px;
+  }
+
+  /* Pop-in for feedback banners and point bumps. */
+  .animate-pop {
+    animation: pd-pop 420ms var(--ease-spring) both;
+  }
+
+  @keyframes pd-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Gentle sideways nudge for a wrong answer. */
+  .animate-nudge {
+    animation: pd-nudge 360ms var(--ease-out) both;
+  }
+
+  @keyframes pd-nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-5px);
+    }
+    60% {
+      transform: translateX(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pop,
+    .animate-nudge {
+      animation: pd-fade 200ms ease both;
+    }
+
+    .answer-tile,
+    .answer-tile-fill {
+      transition-property: border-color, background-color, opacity;
+    }
+  }
+
+  @keyframes pd-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

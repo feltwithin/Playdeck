@@ -10,9 +10,15 @@ import {
 } from "react"
 
 import type { RevealApi } from "reveal.js"
-import { Button, buttonVariants, cn, toast } from "@/design-system"
+import {
+  Button,
+  buttonVariants,
+  cn,
+  ProgressBar,
+  toast,
+} from "@/design-system"
 import Link from "next/link"
-import { Star, Trophy } from "lucide-react"
+import { Star, Trophy, Volume2, VolumeX } from "lucide-react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
@@ -51,6 +57,8 @@ import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
 import { FollowerQuestionTimer } from "@/features/slides/follower-question-timer"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
+import { useGameSound } from "@/features/game/game-sound"
+import { Confetti } from "@/features/game/components/confetti"
 
 import "reveal.js/reveal.css"
 import "reveal.js/theme/white.css"
@@ -169,6 +177,10 @@ export function LiveRevealFollower({
   // Tracks which revealed questions already fired a correct/incorrect toast,
   // so re-renders and bundle refetches never spam the student.
   const revealedToastedRef = useRef<Set<string>>(new Set())
+  const sound = useGameSound("player")
+  const playCue = sound.play
+  // Bumped on each correct result so <Confetti> remounts for a fresh burst.
+  const [confettiBurst, setConfettiBurst] = useState(0)
 
   // Fresh identity (session or user) gets a fresh join/kick lifecycle.
   useEffect(() => {
@@ -222,11 +234,54 @@ export function LiveRevealFollower({
     })
   }, [bundle.loading, players, sessionId, uid, displayName])
 
-  // Student feedback: submit already toasts "Answer locked". When the
-  // visible question is revealed, toast only Correct/Incorrect — never the
-  // answer text. Skips when they did not answer; fires once per questionKey.
-  // With instant feedback on, the toast fires as soon as the answer lands
-  // (no points yet — those settle when the question ends).
+  // Points this viewer earned on the visible question, once it is revealed
+  // and they got it right. Shown in the question's result banner.
+  const myPointsNote = useMemo(() => {
+    if (!activeQuestionKeyForTally || activeQuestionState !== "revealed") {
+      return null
+    }
+    if (
+      myQuestionResponse == null ||
+      activeQuestion?.correctOptionIndex == null ||
+      myQuestionResponse !== activeQuestion.correctOptionIndex
+    ) {
+      return null
+    }
+    const state = findQuestionState(
+      bundle.questionStates,
+      activeQuestionKeyForTally
+    )
+    const sub = followerSubmissions.find(
+      (s) => s.uid === userId && s.questionKey === activeQuestionKeyForTally
+    )
+    const openedAtMs = state?.openedAtMs ?? null
+    const durationMs = questionSpeedWindowMs({
+      openedAtMs,
+      deadlineMs: state?.deadlineMs,
+      durationSec: state?.durationSec,
+      revealedAtMs: state?.revealedAtMs,
+    })
+    const elapsedMs =
+      sub?.submittedAtMs != null && openedAtMs != null
+        ? sub.submittedAtMs - openedAtMs
+        : null
+    return SCORING_COPY.questionCorrectBonus(
+      scoreKahootAnswer({ correct: true, elapsedMs, durationMs })
+    )
+  }, [
+    activeQuestion,
+    activeQuestionKeyForTally,
+    activeQuestionState,
+    bundle.questionStates,
+    followerSubmissions,
+    myQuestionResponse,
+    userId,
+  ])
+
+  // Student feedback: the question card shows Correct / Not quite in place.
+  // This adds the sound and, for a correct answer, confetti — once per
+  // questionKey, and only when the student answered. With instant feedback
+  // on it fires as soon as the answer lands.
   useEffect(() => {
     if (!activeQuestionKeyForTally) return
     const instant = instantFeedback && activeQuestionState === "open"
@@ -237,54 +292,29 @@ export function LiveRevealFollower({
     const isCorrect =
       activeQuestion?.correctOptionIndex != null &&
       myQuestionResponse === activeQuestion.correctOptionIndex
-    if (isCorrect && instant) {
-      toast.success("Correct!", {
-        id: `question-result-${activeQuestionKeyForTally}`,
-      })
-    } else if (isCorrect) {
-      const state = findQuestionState(
-        bundle.questionStates,
-        activeQuestionKeyForTally,
-      )
-      const sub = followerSubmissions.find(
-        (s) =>
-          s.uid === userId && s.questionKey === activeQuestionKeyForTally,
-      )
-      const openedAtMs = state?.openedAtMs ?? null
-      const durationMs = questionSpeedWindowMs({
-        openedAtMs,
-        deadlineMs: state?.deadlineMs,
-        durationSec: state?.durationSec,
-        revealedAtMs: state?.revealedAtMs,
-      })
-      const elapsedMs =
-        sub?.submittedAtMs != null && openedAtMs != null
-          ? sub.submittedAtMs - openedAtMs
-          : null
-      const points = scoreKahootAnswer({
-        correct: true,
-        elapsedMs,
-        durationMs,
-      })
-      toast.success("Correct!", {
-        description: SCORING_COPY.questionCorrectBonus(points),
-        id: `question-result-${activeQuestionKeyForTally}`,
-      })
-    } else {
-      toast.error("Incorrect", {
-        id: `question-result-${activeQuestionKeyForTally}`,
-      })
+    playCue(isCorrect ? "correct" : "wrong")
+    if (isCorrect) {
+      queueMicrotask(() => setConfettiBurst((n) => n + 1))
     }
   }, [
     activeQuestion,
     activeQuestionKeyForTally,
     activeQuestionState,
-    bundle.questionStates,
-    followerSubmissions,
     instantFeedback,
     myQuestionResponse,
-    userId,
+    playCue,
   ])
+
+  // The viewer's own result on the visible question, once it is known.
+  const activeFeedback: "correct" | "incorrect" | null =
+    activeQuestion != null &&
+    myQuestionResponse != null &&
+    (activeQuestionState === "revealed" ||
+      (instantFeedback && activeQuestionState === "open"))
+      ? myQuestionResponse === activeQuestion.correctOptionIndex
+        ? "correct"
+        : "incorrect"
+      : null
 
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null
   const playPoints = myPlayerRecord?.playPoints ?? 0
@@ -333,7 +363,8 @@ export function LiveRevealFollower({
           embedded: true,
           hash: false,
           controls: false,
-          progress: true,
+          // The header shows our own progress bar.
+          progress: false,
           slideNumber: false,
           transition: "slide",
           backgroundTransition: "fade",
@@ -424,17 +455,21 @@ export function LiveRevealFollower({
 
   if (isKicked) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-primary">You have been kicked</h2>
-        <p className="max-w-sm text-sm text-muted-foreground mb-4">
-          The presenter has removed you from this session.
+      <div className="pattern-dots flex min-h-svh flex-col items-center justify-center p-6">
+        <div className="feedback-frame flex w-full max-w-sm flex-col items-center gap-3 p-8 text-center">
+        <h2 className="text-2xl font-extrabold tracking-tight">
+          You were removed from this session
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          The presenter removed you. Ask them if you think this was a mistake.
         </p>
         <Link
           href="/"
-          className={cn(buttonVariants({ variant: "default" }))}
+          className={cn(buttonVariants({ variant: "default", size: "lg" }), "w-full")}
         >
-          Return to Homepage
+          Go to the home page
         </Link>
+        </div>
       </div>
     )
   }
@@ -448,44 +483,63 @@ export function LiveRevealFollower({
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-background">
+    <div className="pattern-dots relative flex h-svh min-h-[32rem] flex-col">
       {pickPing.picked ? <PickedBanner onDismiss={pickPing.dismiss} /> : null}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{deckTitle}</p>
+      {confettiBurst > 0 ? <Confetti key={confettiBurst} /> : null}
+      <header className="flex shrink-0 items-center gap-3 px-4 pt-3 pb-2 sm:gap-4 sm:px-6 sm:pt-4">
+        <h1 className="hidden max-w-[14rem] shrink-0 truncate text-sm font-bold text-muted-foreground md:block">
+          {deckTitle}
+        </h1>
+        <ProgressBar
+          value={revealIndex + 1}
+          max={numSlides}
+          label={`Slide ${revealIndex + 1} of ${numSlides}`}
+          className="min-w-16 flex-1"
+        />
+        {(() => {
+          const q = slides[revealIndex]?.question
+          if (!q) return null
+          const qs = questionStatus(bundle.questionStates, q.questionKey)
+          if (qs !== "open") return null
+          const timing = findQuestionState(bundle.questionStates, q.questionKey)
+          if (timing?.deadlineMs == null) return null
+          return (
+            <FollowerQuestionTimer
+              sessionId={sessionId}
+              questionKey={q.questionKey}
+              deadlineMs={timing.deadlineMs}
+            />
+          )
+        })()}
+        <div
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 text-sm font-extrabold whitespace-nowrap"
+          title="PlayPoints"
+        >
+          <span key={playPoints} className="animate-pop tabular-nums">
+            {playPoints}
+          </span>
+          <Star className="size-4 fill-warning text-warning-edge" aria-hidden />
+          <span className="sr-only">PlayPoints</span>
         </div>
-        <div className="flex shrink-0 items-center justify-center">
-          {(() => {
-            const q = slides[revealIndex]?.question
-            if (!q) return null
-            const qs = questionStatus(bundle.questionStates, q.questionKey)
-            if (qs !== "open") return null
-            const timing = findQuestionState(
-              bundle.questionStates,
-              q.questionKey
-            )
-            if (timing?.deadlineMs == null) return null
-            return (
-              <FollowerQuestionTimer
-                sessionId={sessionId}
-                questionKey={q.questionKey}
-                deadlineMs={timing.deadlineMs}
-              />
-            )
-          })()}
-        </div>
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-amber-600 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-400">
-            <Star className="h-3.5 w-3.5 fill-amber-500/50" aria-hidden />
-            <span className="block pt-px tabular-nums">
-              {playPoints}
-              <span className="max-[380px]:sr-only"> PlayPoints</span>
-            </span>
-          </div>
-        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-pressed={sound.enabled}
+          aria-label={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+          title={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+          className="text-muted-foreground"
+          onClick={sound.toggle}
+        >
+          {sound.enabled ? <Volume2 /> : <VolumeX />}
+        </Button>
       </header>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
+      <div
+        className="feedback-frame relative min-h-0 flex-1 overflow-hidden"
+        data-feedback={activeFeedback ?? undefined}
+      >
         {loadError ? (
           <p className="p-6 text-center text-sm text-destructive">{loadError}</p>
         ) : (
@@ -535,8 +589,8 @@ export function LiveRevealFollower({
 
             <div className="absolute right-4 bottom-4 z-40 flex w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2">
               {showLeaderboard ? (
-                <div className="w-full rounded-xl border border-border bg-background/95 p-3 shadow-sm backdrop-blur-md">
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="animate-pop w-full origin-bottom-right rounded-2xl border-2 border-border bg-card p-3 shadow-lift">
+                  <p className="mb-2 text-sm font-extrabold text-foreground">
                     Leaderboard
                   </p>
                   <IndividualLeaderboard
@@ -552,20 +606,20 @@ export function LiveRevealFollower({
                 aria-expanded={showLeaderboard}
                 aria-label={showLeaderboard ? "Hide leaderboard" : "Show leaderboard"}
                 title="Points leaderboard (local view)"
-                className="h-8 gap-1.5 bg-background/90 px-2.5 text-xs shadow-sm backdrop-blur-md"
+                className="gap-1.5"
                 onClick={() => setShowLeaderboard((v) => !v)}
               >
-                <Trophy className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+                <Trophy className="text-warning-edge" aria-hidden />
                 {showLeaderboard ? "Hide board" : "Leaderboard"}
               </Button>
             </div>
 
             {slides[revealIndex]?.interactiveError ? (
               <div
-                className="absolute inset-0 z-10 flex flex-col bg-background"
+                className="absolute inset-0 z-10 flex flex-col bg-card"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
                     <InteractiveErrorCard
                       layout="overlay"
@@ -579,10 +633,10 @@ export function LiveRevealFollower({
 
             {slides[revealIndex]?.poll ? (
               <div
-                className="absolute inset-0 z-10 flex flex-col bg-background"
+                className="absolute inset-0 z-10 flex flex-col bg-card"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <PollSlideCard
                     layout="overlay"
                     block={slides[revealIndex].poll!}
@@ -631,10 +685,10 @@ export function LiveRevealFollower({
 
             {slides[revealIndex]?.question ? (
               <div
-                className="absolute inset-0 z-10 flex flex-col bg-background"
+                className="absolute inset-0 z-10 flex flex-col bg-card"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
                     {(() => {
                       const question = slides[revealIndex].question!
@@ -673,6 +727,11 @@ export function LiveRevealFollower({
                         counts={counts}
                         answeredCount={answered}
                         myAnswer={mine}
+                        myResultNote={
+                          question.questionKey === activeQuestion?.questionKey
+                            ? myPointsNote
+                            : null
+                        }
                         audienceAccountId={userId}
                         submitError={questionError}
                         submitPending={questionPending}
@@ -744,10 +803,10 @@ export function LiveRevealFollower({
 
             {slides[revealIndex]?.code ? (
               <div
-                className="absolute inset-0 z-10 flex flex-col bg-background"
+                className="absolute inset-0 z-10 flex flex-col bg-card"
                 role="presentation"
               >
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-6 py-8 md:px-10">
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
                     <CodeSlideCard
                       block={slides[revealIndex].code!}
@@ -759,6 +818,7 @@ export function LiveRevealFollower({
             ) : null}
           </>
         )}
+      </div>
       </div>
     </div>
   )

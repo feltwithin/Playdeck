@@ -37,13 +37,13 @@ export function PickedBanner({ onDismiss }: { onDismiss: () => void }) {
   return (
     <div
       role="alert"
-      className="fixed inset-x-0 top-0 z-[100] flex items-center justify-center gap-4 bg-primary px-4 py-4 text-primary-foreground shadow-lg"
+      className="animate-pop fixed inset-x-3 top-3 z-[100] mx-auto flex max-w-md items-center justify-between gap-4 rounded-2xl border-2 border-brand-edge bg-brand px-5 py-4 text-brand-foreground shadow-[0_4px_0_var(--brand-edge)]"
     >
-      <span className="text-lg font-bold">🎯 You&apos;ve been picked!</span>
+      <span className="text-lg font-extrabold">You&apos;ve been picked!</span>
       <button
         type="button"
         onClick={onDismiss}
-        className="rounded-full bg-white/20 px-3 py-1 text-sm font-medium hover:bg-white/30"
+        className="h-9 rounded-full bg-white px-4 text-sm font-bold text-brand shadow-[0_3px_0_var(--brand-edge)] transition-[transform,box-shadow] duration-150 ease-(--ease-out) active:translate-y-[3px] active:shadow-none"
       >
         Got it
       </button>

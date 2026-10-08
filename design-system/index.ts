@@ -16,6 +16,10 @@ export {
   CardContent,
 } from "./components/ui/card"
 export { Input } from "./components/ui/input"
+export {
+  ProgressBar,
+  type ProgressBarProps,
+} from "./components/ui/progress-bar"
 export { Textarea } from "./components/ui/textarea"
 export { Skeleton } from "./components/ui/skeleton"
 export {

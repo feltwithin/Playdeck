@@ -122,7 +122,7 @@ describe("QuestionSlideCard typed answers", () => {
       />
     )
     expect(screen.getByText("Your answer")).toBeInTheDocument()
-    expect(screen.queryByText("Correct")).toBeNull()
+    expect(screen.queryByText("Correct!")).toBeNull()
     expect(screen.queryByRole("button", { name: "Submit answer" })).toBeNull()
   })
 
@@ -181,8 +181,8 @@ describe("QuestionSlideCard typed answers", () => {
       />
     )
     expect(
-      screen.getByText("Incorrect", { selector: "span" })
+      screen.getByText("Not quite", { selector: "span" })
     ).toBeInTheDocument()
-    expect(screen.getByText(/you answered/)).toBeInTheDocument()
+    expect(screen.getByText(/You answered/)).toBeInTheDocument()
   })
 })

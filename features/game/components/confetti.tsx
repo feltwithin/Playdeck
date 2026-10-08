@@ -3,13 +3,14 @@
 import { useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 
+// Matches the chart tokens: brand blue, green, yellow, orange, purple.
 const COLORS = [
-  "#e11d48",
-  "#0369a1",
-  "#fbbf24",
-  "#047857",
-  "#7c3aed",
-  "#0f766e",
+  "oklch(0.56 0.22 268)",
+  "oklch(0.7 0.19 148)",
+  "oklch(0.85 0.165 85)",
+  "oklch(0.7 0.18 45)",
+  "oklch(0.6 0.2 300)",
+  "oklch(0.75 0.12 230)",
 ]
 const PIECES = 70
 
