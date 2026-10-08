@@ -14,6 +14,10 @@ import { replaceImportedSlideSource } from "./lib/slideSource"
 import { nowIso } from "./lib/time"
 import { clampSlideIndex } from "./lib/validation"
 
+/**
+ * Full session row, markdown included. Kept for clients loaded before
+ * `getState` + `getMarkdown`; new code subscribes to those instead.
+ */
 export const get = query({
   args: { sessionId: v.id("liveSessions") },
   handler: async (ctx, args) => {
@@ -22,12 +26,46 @@ export const get = query({
   },
 })
 
-/** Presenter's live session for a deck (durable re-attach). */
+/**
+ * Session row without the deck markdown. Slide changes, game phases and
+ * picks patch this row often; leaving the markdown out keeps each update
+ * pushed to every follower small.
+ */
+export const getState = query({
+  args: { sessionId: v.id("liveSessions") },
+  handler: async (ctx, args) => {
+    await requireUser(ctx)
+    const session = await ctx.db.get("liveSessions", args.sessionId)
+    if (!session) return null
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { markdown, ...state } = session
+    return state
+  },
+})
+
+/**
+ * Deck markdown frozen at go-live. Re-runs whenever the row changes, but
+ * Convex only pushes a result that differs, so followers receive the deck
+ * again only when the markdown itself changes.
+ */
+export const getMarkdown = query({
+  args: { sessionId: v.id("liveSessions") },
+  handler: async (ctx, args) => {
+    await requireUser(ctx)
+    const session = await ctx.db.get("liveSessions", args.sessionId)
+    return session?.markdown ?? null
+  },
+})
+
+/**
+ * Presenter's live session id and join code for a deck (durable
+ * re-attach). Only these fields, so slide changes don't re-push it.
+ */
 export const getForDeck = query({
   args: { deckId: v.string() },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
-    return await ctx.db
+    const session = await ctx.db
       .query("liveSessions")
       .withIndex("by_presenterId_and_deckId_and_status", (q) =>
         q
@@ -36,6 +74,8 @@ export const getForDeck = query({
           .eq("status", "live")
       )
       .first()
+    if (!session) return null
+    return { _id: session._id, joinCode: session.joinCode ?? null }
   },
 })
 

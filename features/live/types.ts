@@ -16,6 +16,14 @@ export interface DeckDoc {
   slides: DeckSlideItem[]
 }
 
+/** Dashboard row: no markdown, just what a deck card shows. */
+export interface DeckSummary {
+  id: string
+  title: string
+  updatedAt: string
+  firstSlideTitle: string | null
+}
+
 export interface DeckListItem {
   id: string
   title: string

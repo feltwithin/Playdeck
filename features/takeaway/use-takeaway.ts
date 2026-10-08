@@ -15,6 +15,7 @@ import type {
   ClassDoc,
   ClassMemberDoc,
   TakeawayDoc,
+  TakeawaySummary,
 } from "@/features/takeaway/types"
 
 export function useClasses(_uid?: string | null) {
@@ -68,11 +69,15 @@ export function useTakeaways(
     classId ? { classId: classId as Id<"classes"> } : "skip"
   )
   const map = useCallback(
-    (docs: NonNullable<typeof rows>) =>
-      docs.map((row) => mapTakeawayDoc(row._id, row)),
+    (docs: NonNullable<typeof rows>): TakeawaySummary[] =>
+      docs.map((row) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { markdown, ...summary } = mapTakeawayDoc(row._id, row)
+        return summary
+      }),
     []
   )
-  return useMappedQuery(rows, map, EMPTY_ARRAY as TakeawayDoc[], !!classId)
+  return useMappedQuery(rows, map, EMPTY_ARRAY as TakeawaySummary[], !!classId)
 }
 
 export function useTakeaway(takeawayId: string | null | undefined) {
@@ -114,4 +119,4 @@ export function useClassMembership(
   return useMappedQuery(doc, map, null as ClassMemberDoc | null, !!classId)
 }
 
-export type { ClassDoc, ClassMemberDoc, TakeawayDoc }
+export type { ClassDoc, ClassMemberDoc, TakeawayDoc, TakeawaySummary }

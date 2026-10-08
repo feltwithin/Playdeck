@@ -117,6 +117,7 @@ describe("takeaway classes", () => {
       classId,
     })
     expect(visible).toHaveLength(1)
+    expect(visible[0]).not.toHaveProperty("markdown")
   })
 
   test("deleting a class cascades members and takeaways", async () => {

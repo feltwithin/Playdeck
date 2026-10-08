@@ -2,7 +2,6 @@
 
 import { Suspense, useMemo } from "react"
 
-import { deckToListItem } from "@/features/decks/deck-map"
 import { CreateDeckDialog } from "@/features/decks/components/create-deck-dialog"
 import { DeckCard } from "@/features/decks/components/deck-card"
 import { useAuthUser } from "@/features/live/auth-provider"
@@ -29,14 +28,16 @@ export function DecksPageClient({ searchQuery }: Props) {
   const { user, authError, clearAuthError } = useAuthUser()
   const decksState = useDecks(user?.uid)
 
-  const decks = useMemo(() => {
-    const items = decksState.data.map((d) => deckToListItem(d))
-    items.sort(
-      (a, b) =>
-        new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-    )
-    return items
-  }, [decksState.data])
+  // The server already returns decks newest first.
+  const decks = useMemo(
+    () =>
+      decksState.data.map((d) => ({
+        id: d.id,
+        title: d.title,
+        updated_at: d.updatedAt,
+      })),
+    [decksState.data]
+  )
 
   const filtered = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase()
@@ -47,9 +48,7 @@ export function DecksPageClient({ searchQuery }: Props) {
   const previews = useMemo(() => {
     const map = new Map<string, string>()
     for (const deck of decksState.data) {
-      const first = deck.slides[0]
-      const t = first?.title?.trim()
-      if (t) map.set(deck.id, t)
+      if (deck.firstSlideTitle) map.set(deck.id, deck.firstSlideTitle)
     }
     return map
   }, [decksState.data])

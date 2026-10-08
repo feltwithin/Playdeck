@@ -54,6 +54,23 @@ describe("deck ownership", () => {
     )
   })
 
+  test("the deck list carries the first slide title, not the markdown", async () => {
+    const { asOwner, deckId } = await setup()
+    await asOwner.mutation(api.decks.updateMarkdown, {
+      deckId,
+      markdown: "# Intro\n\nHello\n\n---\n\n# Two",
+    })
+    const rows = await asOwner.query(api.decks.listByOwner)
+    expect(rows).toEqual([
+      {
+        _id: deckId,
+        title: "Private",
+        updatedAt: expect.any(String),
+        firstSlideTitle: "Intro",
+      },
+    ])
+  })
+
   test("strangers cannot update or delete a deck", async () => {
     const { asStranger, deckId } = await setup()
     await expect(

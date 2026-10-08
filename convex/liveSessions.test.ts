@@ -49,6 +49,23 @@ describe("live sessions", () => {
     expect(session?.markdown).toContain("# Two")
   })
 
+  test("getState omits the markdown that getMarkdown serves", async () => {
+    const { asPresenter, asGuest, deckId } = await setup()
+    const { sessionId } = await asPresenter.mutation(api.liveSessions.goLive, {
+      deckId,
+      deckTitle: "Algebra",
+      markdown: "# One\n\n---\n\n# Two",
+      slideCount: 2,
+      activeSlideIndex: 1,
+    })
+    const state = await asGuest.query(api.liveSessions.getState, { sessionId })
+    expect(state?.activeSlideIndex).toBe(1)
+    expect(state).not.toHaveProperty("markdown")
+    await expect(
+      asGuest.query(api.liveSessions.getMarkdown, { sessionId })
+    ).resolves.toBe("# One\n\n---\n\n# Two")
+  })
+
   test("goLive rejects decks the caller does not own", async () => {
     const { asGuest, deckId } = await setup()
     await expect(
@@ -185,7 +202,7 @@ describe("live sessions", () => {
     const mine = await asPresenter.query(api.liveSessions.getForDeck, {
       deckId,
     })
-    expect(mine?._id).toBe(sessionId)
+    expect(mine).toEqual({ _id: sessionId, joinCode: expect.stringMatching(/^\d{6}$/) })
     await expect(
       asGuest.query(api.liveSessions.getForDeck, { deckId })
     ).resolves.toBeNull()

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { useQuery } from "convex/react"
 
 import { api } from "@/convex/_generated/api"
@@ -23,11 +23,21 @@ import type {
   QuestionSubmissionDoc,
 } from "@/features/live/types"
 
+/**
+ * Subscribe to a live session. The deck markdown comes from its own query
+ * so slide changes and game phases don't re-send the whole deck.
+ */
 export function useLiveSession(sessionId: string | null | undefined) {
-  const doc = useQuery(
-    api.liveSessions.get,
-    sessionId ? { sessionId: sessionId as Id<"liveSessions"> } : "skip"
-  )
+  const args = sessionId
+    ? { sessionId: sessionId as Id<"liveSessions"> }
+    : ("skip" as const)
+  const state = useQuery(api.liveSessions.getState, args)
+  const markdown = useQuery(api.liveSessions.getMarkdown, args)
+  const doc = useMemo(() => {
+    if (state === undefined || markdown === undefined) return undefined
+    if (state === null) return null
+    return { ...state, markdown: markdown ?? "" }
+  }, [state, markdown])
   const map = useCallback(
     (row: Exclude<typeof doc, undefined>) =>
       row ? mapLiveSessionDoc(row._id, row) : null,
@@ -36,7 +46,9 @@ export function useLiveSession(sessionId: string | null | undefined) {
   return useMappedQuery(doc, map, null as LiveSessionDoc | null, !!sessionId)
 }
 
-/** Subscribe to the presenter's live session for a deck (durable attach). */
+export type LiveSessionRef = { id: string; joinCode: string | null }
+
+/** The presenter's live session id + join code for a deck (durable attach). */
 export function useLiveSessionForDeck(
   _presenterId: string | null | undefined,
   deckId: string | null | undefined
@@ -46,16 +58,29 @@ export function useLiveSessionForDeck(
     deckId ? { deckId } : "skip"
   )
   const map = useCallback(
-    (row: Exclude<typeof doc, undefined>) =>
-      row ? mapLiveSessionDoc(row._id, row) : null,
+    (row: Exclude<typeof doc, undefined>): LiveSessionRef | null =>
+      row
+        ? {
+            id: row._id,
+            joinCode:
+              typeof row.joinCode === "string" && row.joinCode.length > 0
+                ? row.joinCode
+                : null,
+          }
+        : null,
     []
   )
-  return useMappedQuery(doc, map, null as LiveSessionDoc | null, !!deckId)
+  return useMappedQuery(doc, map, null as LiveSessionRef | null, !!deckId)
 }
 
 export type LiveSessionCollectionsOpts = {
   /** When set, poll votes are filtered server-side to this poll. */
   activePollKey?: string | null
+  /**
+   * Skip the poll-vote subscription (audience off a poll slide). Without a
+   * key the server returns every vote in the session.
+   */
+  skipPollVotes?: boolean
   /** When set, submissions are filtered server-side to this question. */
   activeQuestionKey?: string | null
   /** @deprecated Server scopes submissions by the authenticated identity. */
@@ -75,9 +100,10 @@ export function useLiveSessionCollections(
     : null
 
   const playersRows = useQuery(api.players.list, id ?? "skip")
+  const votesEnabled = id !== null && opts?.skipPollVotes !== true
   const voteRows = useQuery(
     api.polls.listVotes,
-    id ? { ...id, pollKey: activePollKey } : "skip"
+    id && votesEnabled ? { ...id, pollKey: activePollKey } : "skip"
   )
   const stateRows = useQuery(api.questions.listStates, id ?? "skip")
   const submissionRows = useQuery(
@@ -123,7 +149,7 @@ export function useLiveSessionCollections(
     voteRows,
     mapVotes,
     EMPTY_ARRAY as PollVoteDoc[],
-    enabled
+    votesEnabled
   )
   const questionStates = useMappedQuery(
     stateRows,

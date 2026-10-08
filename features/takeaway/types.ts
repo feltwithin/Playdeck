@@ -24,3 +24,6 @@ export type TakeawayDoc = {
   createdAt: string
   updatedAt: string
 }
+
+/** List row: a takeaway without its lesson markdown. */
+export type TakeawaySummary = Omit<TakeawayDoc, "markdown">
