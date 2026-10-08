@@ -360,7 +360,7 @@ function TypedAnswerBody({
                   )}
                   <LatexMath
                     latex={row.latex}
-                    className="min-w-0 flex-1 overflow-x-auto"
+                    className="min-w-0 flex-1 math-scroll-x"
                   />
                   <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                     ×{row.count}

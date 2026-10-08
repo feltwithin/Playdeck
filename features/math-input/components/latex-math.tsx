@@ -29,10 +29,22 @@ export const LatexMath = memo(function LatexMath({
       }),
     [latex, display]
   )
+  if (!display) {
+    return (
+      <span
+        className={cn("inline", className)}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    )
+  }
+  // Inner box scrolls sideways only (see `.math-scroll-x`); the outer span
+  // takes the caller's spacing so it can't fight the inner box's margins.
   return (
-    <span
-      className={cn(display ? "block overflow-x-auto" : "inline", className)}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <span className={cn("block", className)}>
+      <span
+        className="math-scroll-x block"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </span>
   )
 })

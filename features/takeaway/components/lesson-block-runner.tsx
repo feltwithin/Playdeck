@@ -278,7 +278,7 @@ const RevealCard = memo(function RevealCard({
               </span>
               <SafeHtml
                 html={stepHtml}
-                className="min-w-0 flex-1 overflow-x-auto"
+                className="min-w-0 flex-1 math-scroll-x"
               />
             </li>
           ))}
@@ -289,7 +289,7 @@ const RevealCard = memo(function RevealCard({
               </span>
               <SafeHtml
                 html={rendered.answerHtml}
-                className="overflow-x-auto"
+                className="math-scroll-x"
               />
             </li>
           ) : null}
@@ -450,7 +450,7 @@ const InputCard = memo(function InputCard({
               </span>
               <SafeHtml
                 html={rendered.answerHtml}
-                className="overflow-x-auto"
+                className="math-scroll-x"
               />
             </div>
           ) : null}
