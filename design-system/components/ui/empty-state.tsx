@@ -24,7 +24,7 @@ function EmptyState({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border bg-card/40 px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-border-strong bg-card/60 px-6 py-12 text-center",
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ function EmptyState({
           {icon}
         </div>
       ) : null}
-      <p className="font-heading text-sm font-semibold tracking-tight">
+      <p className="font-heading text-base font-bold tracking-tight">
         {title}
       </p>
       {description ? (

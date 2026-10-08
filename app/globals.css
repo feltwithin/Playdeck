@@ -3,20 +3,19 @@
 
 @source "../**/*.{ts,tsx}";
 
-/* Slides use the same font pairing as the site itself:
-   - display serif (Newsreader) for titles/headings, like `font-display` page titles
-   - sans (Google Sans Flex) for body, like `font-sans` site body
+/* Slides use the same fonts as the site itself:
+   - sans (Plus Jakarta Sans) for headings and body, headings at a heavy weight
    - mono (Google Sans Code) for code, like `font-mono` site code
    Overrides the reveal.js white theme (Source Sans Pro + generic monospace).
    Unlayered on purpose — layered rules lose to unlayered reveal.css. */
 .reveal {
-  --r-main-font: var(--font-sans), var(--font-sans-flex), system-ui, sans-serif;
-  --r-heading-font: var(--font-display), var(--font-newsreader), Georgia, serif;
+  --r-main-font: var(--font-sans), var(--font-jakarta), system-ui, sans-serif;
+  --r-heading-font: var(--font-display), var(--font-jakarta), system-ui, sans-serif;
   --r-code-font:
     var(--font-mono), var(--font-sans-code), ui-monospace, monospace;
   --r-heading-text-transform: none;
   --r-heading-letter-spacing: -0.02em;
-  --r-heading-font-weight: 500;
+  --r-heading-font-weight: 750;
 }
 
 @layer components {
@@ -26,8 +25,8 @@
     text-wrap: pretty;
     overflow-wrap: anywhere;
     color: var(--foreground);
-    font-family: var(--font-display), Georgia, serif;
-    font-weight: 500;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 650;
     letter-spacing: -0.01em;
   }
 
@@ -42,7 +41,7 @@
   .question-overlay-prompt h1,
   .question-overlay-prompt h2,
   .question-overlay-prompt h3 {
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.25;
   }
 
@@ -86,8 +85,8 @@
     margin: 0;
     text-wrap: balance;
     overflow-wrap: anywhere;
-    font-family: var(--font-display), Georgia, serif;
-    font-weight: 500;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 650;
     letter-spacing: -0.02em;
   }
 
@@ -98,7 +97,7 @@
   .poll-overlay-prompt h1,
   .poll-overlay-prompt h2,
   .poll-overlay-prompt h3 {
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.1;
   }
 }
@@ -454,14 +453,14 @@
 }
 
 .reveal .playdeck-thumb :is(h1, h2, h3, h4) {
-  font-family: var(--font-display), var(--font-newsreader), Georgia, serif;
-  font-weight: 500;
+  font-family: var(--font-display), var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 750;
   letter-spacing: -0.02em;
   text-transform: none;
 }
 
 .reveal .playdeck-thumb :is(p, li, blockquote) {
-  font-family: var(--font-sans-flex), system-ui, sans-serif;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
 }
 
 .reveal .playdeck-thumb h1 {
