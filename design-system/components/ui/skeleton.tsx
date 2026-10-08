@@ -8,7 +8,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
       aria-live="polite"
       aria-label="Loading"
       className={cn(
-        "animate-pulse rounded-md bg-muted motion-reduce:animate-none",
+        "animate-pulse rounded-xl bg-muted motion-reduce:animate-none",
         className
       )}
       {...props}

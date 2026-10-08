@@ -1,10 +1,10 @@
-import { Google_Sans_Code, Google_Sans_Flex, Newsreader } from "next/font/google"
+import { Google_Sans_Code, Plus_Jakarta_Sans } from "next/font/google"
 
-/** Default sans: Google Sans Flex (variable). */
-export const fontSans = Google_Sans_Flex({
+/** Default sans for body and headings: Plus Jakarta Sans (variable 200–800). */
+export const fontSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: "variable",
-  variable: "--font-sans-flex",
+  variable: "--font-jakarta",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 })
@@ -16,12 +16,4 @@ export const fontMono = Google_Sans_Code({
   variable: "--font-sans-code",
   display: "swap",
   fallback: ["ui-monospace", "monospace"],
-})
-
-/** Display serif for wordmarks and primary page titles. */
-export const fontDisplay = Newsreader({
-  subsets: ["latin"],
-  weight: "600",
-  variable: "--font-newsreader",
-  display: "swap",
 })
