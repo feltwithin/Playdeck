@@ -51,15 +51,15 @@ export function DeckMarkdownWorkspace({
             href="/presenter/decks"
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon" }),
-              "shrink-0 text-neutral-500 hover:text-neutral-800"
+              "shrink-0 text-muted-foreground hover:text-foreground"
             )}
             aria-label="Back to decks"
           >
             <ChevronLeft className="size-5" />
           </Link>
         </div>
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-32 sm:px-40">
-          <div className="pointer-events-auto w-full max-w-[min(560px,50vw)] min-w-0">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-22 sm:px-40">
+          <div className="pointer-events-auto w-full max-w-[560px] min-w-0">
             <EditableDeckTitle
               deckId={deckId}
               initialTitle={initialTitle}

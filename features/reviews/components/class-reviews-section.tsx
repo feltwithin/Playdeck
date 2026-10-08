@@ -112,7 +112,7 @@ export function ClassReviewsSection({ classId }: { classId: string }) {
           disabled={progress != null}
           onClick={() => fileRef.current?.click()}
         >
-          <FileUp className="mr-1.5 size-3.5" />
+          <FileUp className="size-3.5" />
           {progress
             ? progress.total
               ? `Uploading ${progress.uploaded}/${progress.total}…`

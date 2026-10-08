@@ -9,8 +9,8 @@ import { useAuthUser } from "@/features/live/auth-provider"
 import { useDecks } from "@/features/live/use-decks"
 import {
   PresenterAccountMenu,
+  PresenterDashboardHeader,
   PresenterDeckSearch,
-  PresenterProductSwitcher,
 } from "@/features/presenter-shell"
 import {
   Alert,
@@ -18,7 +18,6 @@ import {
   AlertTitle,
   EmptyState,
   Skeleton,
-  cn,
 } from "@/design-system"
 import { Layers, SearchX } from "lucide-react"
 
@@ -55,14 +54,35 @@ export function DecksPageClient({ searchQuery }: Props) {
     return map
   }, [decksState.data])
 
+  const displayName = user?.displayName?.trim() || user?.email || "Presenter"
+  const header = (
+    <PresenterDashboardHeader
+      title="Decks"
+      search={
+        <Suspense
+          fallback={
+            <div
+              className="h-9 w-full rounded-sm border border-border bg-muted/30"
+              aria-hidden
+            />
+          }
+        >
+          <PresenterDeckSearch />
+        </Suspense>
+      }
+      account={<PresenterAccountMenu displayName={displayName} />}
+    />
+  )
+
   if (decksState.loading) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+        {header}
         <div
           role="status"
           aria-live="polite"
           aria-label="Loading decks"
-          className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="space-y-2">
@@ -76,33 +96,9 @@ export function DecksPageClient({ searchQuery }: Props) {
     )
   }
 
-  const displayName = user?.displayName?.trim() || user?.email || "Presenter"
-
   return (
     <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
-      <div className="relative mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <PresenterProductSwitcher className="sm:absolute sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2" />
-        <h1
-          className={cn(
-            "flex h-9 items-center font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
-          )}
-        >
-          Decks
-        </h1>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-          <Suspense
-            fallback={
-              <div
-                className="h-9 w-full max-w-md rounded-sm border border-border bg-muted/30"
-                aria-hidden
-              />
-            }
-          >
-            <PresenterDeckSearch />
-          </Suspense>
-          <PresenterAccountMenu displayName={displayName} />
-        </div>
-      </div>
+      {header}
 
       {authError ? (
         <Alert variant="error" className="mb-4">
@@ -139,7 +135,7 @@ export function DecksPageClient({ searchQuery }: Props) {
           description={`No decks match "${searchQuery}". Try a different search.`}
         />
       ) : (
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           <CreateDeckDialog variant="tile" />
           {filtered.map((deck) => (
             <DeckCard

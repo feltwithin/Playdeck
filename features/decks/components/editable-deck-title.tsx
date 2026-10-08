@@ -18,7 +18,7 @@ const heroTitleClassName = cn(
 )
 
 const chromeTitleClassName = cn(
-  "flex min-h-8 w-full max-w-full items-center justify-center text-center text-sm font-normal leading-none tracking-tight text-muted-foreground",
+  "block w-full max-w-full rounded-sm text-center text-sm leading-8 font-normal tracking-tight text-muted-foreground transition-colors hover:text-foreground",
 )
 
 const chromeInputClassName = cn(
@@ -134,7 +134,7 @@ export function EditableDeckTitle({
   if (editing) {
     if (isChrome) {
       return (
-        <div className="flex min-w-0 flex-col items-center">
+        <div className="flex w-full min-w-0 flex-col items-center">
           <input
             ref={inputRef}
             type="text"
@@ -192,12 +192,12 @@ export function EditableDeckTitle({
 
   if (isChrome) {
     return (
-      <div className="flex min-w-0 flex-col items-center">
+      <div className="flex w-full min-w-0 flex-col items-center">
         <h1
           tabIndex={0}
           className={cn(
             chromeTitleClassName,
-            "min-w-0 cursor-text truncate outline-none",
+            "min-w-0 cursor-text truncate outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           )}
           onClick={beginEdit}
           onKeyDown={onHeadingKeyDown}
@@ -215,7 +215,7 @@ export function EditableDeckTitle({
         tabIndex={0}
         className={cn(
           heroTitleClassName,
-          "min-w-0 flex-1 cursor-text outline-none",
+          "min-w-0 flex-1 cursor-text rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         )}
         onClick={beginEdit}
         onKeyDown={onHeadingKeyDown}

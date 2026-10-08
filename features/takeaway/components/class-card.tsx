@@ -50,16 +50,16 @@ export function ClassCard({ klass }: Props) {
     <article
       className={cn(
         "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-border"
+        "hover:border-foreground/25"
       )}
     >
       <Link
         href={href}
-        className="block cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="block h-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
         <div className="relative aspect-4/3 bg-muted">
           <div className="absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-sm border border-border/50 bg-background/90 px-3">
-            <p className="font-mono text-2xl font-semibold tracking-widest text-foreground tabular-nums">
+            <p className="font-mono text-lg font-semibold tracking-widest text-foreground tabular-nums sm:text-2xl">
               {klass.joinCode || "——————"}
             </p>
             <p className="text-xs text-muted-foreground">Join code</p>
@@ -82,7 +82,7 @@ export function ClassCard({ klass }: Props) {
           size="icon-sm"
           disabled={pending}
           aria-label={`Delete class ${klass.name || "Untitled"}`}
-          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm md:size-8"
+          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm hover:bg-card md:size-8"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
@@ -90,7 +90,6 @@ export function ClassCard({ klass }: Props) {
           }}
         >
           <Trash2 className="h-4 w-4 text-destructive md:h-3.5 md:w-3.5" />
-          <span className="sr-only">Delete class</span>
         </Button>
       </div>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

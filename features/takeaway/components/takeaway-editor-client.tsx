@@ -12,6 +12,10 @@ import {
   displayBlocksFromParse,
   parseLessonMarkdownToBlocks,
 } from "@/features/takeaway/parse-lesson-blocks"
+import {
+  handleEditorWillMount,
+  PLAYDECK_PAPER_THEME,
+} from "@/features/decks/monaco-paper-theme"
 import { useDebouncedValue } from "@/features/decks/use-debounced-value"
 import { updateTakeaway } from "@/features/takeaway/takeaway-mutations"
 import { useClass, useTakeaway } from "@/features/takeaway/use-takeaway"
@@ -127,8 +131,8 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
 
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-4 px-5 py-6 md:px-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-2">
           <Link
             href={`/presenter/takeaway/${classId}`}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -139,11 +143,17 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="max-w-md font-display text-lg font-medium"
+            className="max-w-md font-display text-lg font-medium md:text-lg"
             aria-label="TakeAway title"
           />
         </div>
-        <Button type="button" onClick={save} disabled={pending}>
+        <Button
+          type="button"
+          size="lg"
+          className="self-start px-4 sm:self-auto"
+          onClick={save}
+          disabled={pending}
+        >
           {pending ? "Saving…" : "Save"}
         </Button>
       </div>
@@ -170,11 +180,12 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
       ) : null}
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
-        <div className="min-h-[50vh] overflow-hidden rounded-sm border border-border">
+        <div className="h-[50vh] overflow-hidden rounded-sm border border-border lg:h-[70vh]">
           <MonacoEditor
             height="100%"
             defaultLanguage="markdown"
-            theme="vs-dark"
+            theme={PLAYDECK_PAPER_THEME}
+            beforeMount={handleEditorWillMount}
             value={markdown}
             onChange={(v) => setMarkdown(v ?? "")}
             options={{
@@ -189,7 +200,7 @@ export function TakeawayEditorClient({ classId, takeawayId }: Props) {
         </div>
         <div
           ref={setPreviewScrollRoot}
-          className="max-h-[70vh] overflow-y-auto rounded-sm border border-border bg-background p-4"
+          className="max-h-[70vh] overflow-y-auto overscroll-contain rounded-sm border border-border bg-background p-4 lg:h-[70vh]"
         >
           <h2 className="mb-4 font-display text-lg font-semibold tracking-tight">
             {title || "Untitled"}

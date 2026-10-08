@@ -10,6 +10,7 @@ import {
 } from "@clerk/nextjs"
 import { Loader2 } from "lucide-react"
 
+import { buttonVariants } from "@/design-system"
 import { getRoleFromClerkUser } from "@/features/auth/roles"
 import { useAuthUser } from "@/features/live/auth-provider"
 
@@ -85,7 +86,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
     return (
       <div className="flex min-h-svh items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-4 text-center">
-          <h1 className="font-heading text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-medium tracking-[-0.02em] text-balance">
             Teacher account required
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -103,7 +104,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
           <div className="flex flex-col gap-2">
             <Link
               href="/join"
-              className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+              className={buttonVariants({ size: "lg", className: "w-full" })}
             >
               Go to Join a session
             </Link>
@@ -111,7 +112,11 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
               type="button"
               onClick={handleSwitchAccount}
               disabled={switching}
-              className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium disabled:opacity-50"
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "w-full",
+              })}
             >
               {switching ? "Signing out…" : "Switch to a teacher account"}
             </button>
