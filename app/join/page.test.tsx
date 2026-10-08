@@ -1,5 +1,16 @@
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+const activeSession = vi.hoisted(() => ({
+  value: null as { sessionId: string; name: string } | null | undefined,
+}))
+const liveSession = vi.hoisted(() => ({
+  value: {
+    data: null as unknown,
+    loading: false,
+    error: new Error("invalid uuid LZfY2JgiPMAAo6PMWlmZb") as Error | null,
+  },
+}))
 
 vi.mock("@/features/live/auth-provider", () => ({
   useAuthUser: () => ({
@@ -20,12 +31,12 @@ vi.mock("@/features/live/use-live-session", () => ({
     error: null,
     retry: vi.fn(),
   }),
-  useLiveSession: () => ({
-    data: null,
-    loading: false,
-    error: new Error("invalid uuid LZfY2JgiPMAAo6PMWlmZb"),
+  useLiveSession: (sessionId: string | null) => ({
+    ...liveSession.value,
+    sessionId,
     retry: vi.fn(),
   }),
+  useMyActiveJoinSession: () => activeSession.value,
   useLiveSessionCollections: () => ({
     players: { data: [], loading: false, error: null, retry: vi.fn() },
     pollVotes: { data: [], loading: false, error: null, retry: vi.fn() },
@@ -38,6 +49,10 @@ vi.mock("@/features/live/use-live-session", () => ({
     },
     questionResults: { data: [], loading: false, error: null, retry: vi.fn() },
   }),
+}))
+
+vi.mock("convex/react", () => ({
+  useQuery: () => null,
 }))
 
 import JoinPage from "./page"
@@ -68,6 +83,12 @@ describe("JoinPage", () => {
       "playdeck-join-session-started-at": String(Date.now()),
       "playdeck-join-display-name": "Alex",
     })
+    activeSession.value = null
+    liveSession.value = {
+      data: null,
+      loading: false,
+      error: new Error("invalid uuid LZfY2JgiPMAAo6PMWlmZb"),
+    }
   })
 
   it("shows the chooser instead of auto-connecting from localStorage", () => {
@@ -85,5 +106,36 @@ describe("JoinPage", () => {
     expect(
       screen.queryByText(/Could not connect to this session/i)
     ).not.toBeInTheDocument()
+  })
+
+  it("waits for the rejoin lookup before showing code entry", () => {
+    activeSession.value = undefined
+    render(<JoinPage />)
+
+    expect(screen.getByLabelText("Loading")).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText("000000")).not.toBeInTheDocument()
+  })
+
+  it("rejoins the live session the student is still in", () => {
+    activeSession.value = { sessionId: "s1", name: "Ada" }
+    liveSession.value = { data: undefined, loading: true, error: null }
+    render(<JoinPage />)
+
+    expect(screen.getByText("Connecting to session…")).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText("000000")).not.toBeInTheDocument()
+  })
+
+  it("does not pull the student back in after they leave", () => {
+    activeSession.value = { sessionId: "s1", name: "Ada" }
+    liveSession.value = {
+      data: null,
+      loading: false,
+      error: new Error("offline"),
+    }
+    render(<JoinPage />)
+
+    fireEvent.click(screen.getByRole("button", { name: /try another code/i }))
+
+    expect(screen.getByPlaceholderText("000000")).toBeInTheDocument()
   })
 })

@@ -93,7 +93,8 @@ export default defineSchema({
     prevRank: v.optional(v.number()),
   })
     .index("by_sessionId", ["sessionId"])
-    .index("by_sessionId_and_uid", ["sessionId", "uid"]),
+    .index("by_sessionId_and_uid", ["sessionId", "uid"])
+    .index("by_uid", ["uid"]),
 
   pollVotes: defineTable({
     sessionId: v.id("liveSessions"),

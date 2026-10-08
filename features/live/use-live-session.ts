@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useMemo } from "react"
-import { useQuery } from "convex/react"
+import { useQueries, useQuery } from "convex/react"
+import type { FunctionReturnType } from "convex/server"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -195,4 +196,28 @@ export function useJoinSessionPlayers(
     []
   )
   return useMappedQuery(rows, map, EMPTY_ARRAY as PlayerDoc[], !!sessionId)
+}
+
+export type ActiveJoinSession = NonNullable<
+  FunctionReturnType<typeof api.players.myActiveSession>
+>
+
+/**
+ * The live session this student is still a player in, for rejoining after
+ * a reload. `undefined` while loading. A failed lookup reads as `null` so
+ * /join falls back to code entry instead of crashing.
+ */
+export function useMyActiveJoinSession(
+  enabled: boolean
+): ActiveJoinSession | null | undefined {
+  const results = useQueries(
+    enabled
+      ? { active: { query: api.players.myActiveSession, args: {} } }
+      : {}
+  )
+  if (!enabled) return null
+  const value: unknown = results.active
+  if (value === undefined) return undefined
+  if (value instanceof Error || value == null) return null
+  return value as ActiveJoinSession
 }
