@@ -2,10 +2,15 @@
 
 import Link from "next/link"
 import { useMemo } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, BookOpen, ChevronRight } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { StudentReviewsSection } from "@/features/reviews/components/student-reviews-section"
+import { ClassCover } from "@/features/takeaway/components/class-cover"
+import {
+  STUDENT_ROW_CLASS,
+  StudentTakeawayShell,
+} from "@/features/takeaway/components/student-takeaway-shell"
 import { useClass, useTakeaways } from "@/features/takeaway/use-takeaway"
 import {
   Alert,
@@ -20,6 +25,21 @@ import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 type Props = {
   classId: string
+}
+
+function BackToClasses() {
+  return (
+    <Link
+      href="/join/takeaway"
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "-ml-3 text-muted-foreground"
+      )}
+    >
+      <ArrowLeft aria-hidden />
+      Your classes
+    </Link>
+  )
 }
 
 export function StudentClassCatalog({ classId }: Props) {
@@ -38,79 +58,102 @@ export function StudentClassCatalog({ classId }: Props) {
 
   if (classState.loading || takeawaysState.loading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4 px-5 py-10">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <StudentTakeawayShell className="max-w-3xl space-y-4">
+        <Skeleton className="h-36 w-full rounded-3xl" />
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-20 w-full rounded-2xl" />
+      </StudentTakeawayShell>
     )
   }
 
   if (classState.error || !classState.data) {
     return (
-      <div className="mx-auto max-w-4xl px-5 py-10">
+      <StudentTakeawayShell className="max-w-3xl space-y-4">
+        <BackToClasses />
         <Alert variant="error">
           <AlertTitle>Class not found</AlertTitle>
           <AlertDescription>
             {classState.error?.message ?? "Check the code or ask your teacher."}
           </AlertDescription>
         </Alert>
-        <Link
-          href="/join/takeaway"
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "mt-4 inline-flex"
-          )}
-        >
-          Back
-        </Link>
-      </div>
+      </StudentTakeawayShell>
     )
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-5 py-10">
-      <div className="space-y-2">
-        <Link
-          href="/join/takeaway"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          TakeAway
-        </Link>
-        <h1 className="font-display text-2xl font-medium tracking-tight">
-          {classState.data.name}
-        </h1>
+    <StudentTakeawayShell className="max-w-3xl space-y-10">
+      <div className="space-y-4">
+        <BackToClasses />
+        <ClassCover
+          classId={classId}
+          className="h-28 w-full rounded-3xl border-2 border-black/5 sm:h-36"
+        />
+        <div className="space-y-1">
+          <h1 className="text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
+            {classState.data.name}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {takeaways.length} {takeaways.length === 1 ? "lesson" : "lessons"}
+            {classState.data.joinCode ? (
+              <>
+                {", join code "}
+                <span className="font-mono font-bold tracking-wider text-foreground tabular-nums">
+                  {classState.data.joinCode}
+                </span>
+              </>
+            ) : null}
+          </p>
+        </div>
       </div>
 
-      {takeawaysState.error ? (
-        <Alert variant="error">
-          <AlertTitle>Could not load TakeAways</AlertTitle>
-          <AlertDescription>{takeawaysState.error.message}</AlertDescription>
-        </Alert>
-      ) : takeaways.length === 0 ? (
-        <EmptyState
-          title="No TakeAways yet"
-          description="Your teacher has not published any lessons for this class."
-        />
-      ) : (
-        <ul className="divide-y divide-border rounded-sm border border-border">
-          {takeaways.map((t) => (
-            <li key={t.id}>
-              <Link
-                href={`/join/takeaway/${classId}/${t.id}`}
-                className="block px-4 py-3 hover:bg-muted/40"
-              >
-                <span className="block text-sm font-medium">{t.title}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {formatRelativeTimeShort(t.updatedAt)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <section className="space-y-3">
+        <h2 className="text-xl font-extrabold tracking-[-0.02em]">Lessons</h2>
+        {takeawaysState.error ? (
+          <Alert variant="error">
+            <AlertTitle>Could not load TakeAways</AlertTitle>
+            <AlertDescription>{takeawaysState.error.message}</AlertDescription>
+          </Alert>
+        ) : takeaways.length === 0 ? (
+          <EmptyState
+            title="No lessons yet"
+            description="Your teacher hasn't published any TakeAways for this class."
+          />
+        ) : (
+          <ul className="space-y-3">
+            {takeaways.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/join/takeaway/${classId}/${t.id}`}
+                  className={STUDENT_ROW_CLASS}
+                >
+                  <ClassCover
+                    classId={classId}
+                    className="flex size-12 shrink-0 items-center justify-center rounded-xl text-white"
+                  >
+                    <BookOpen
+                      className="size-5 drop-shadow-sm"
+                      strokeWidth={2.5}
+                      aria-hidden
+                    />
+                  </ClassCover>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{t.title}</span>
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      Updated {formatRelativeTimeShort(t.updatedAt)}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="size-5 shrink-0 text-muted-foreground"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <StudentReviewsSection classId={classId} />
-    </div>
+    </StudentTakeawayShell>
   )
 }

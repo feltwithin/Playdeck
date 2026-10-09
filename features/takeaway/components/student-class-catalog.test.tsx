@@ -41,7 +41,7 @@ describe("StudentClassCatalog", () => {
   it("returns to the TakeAway class home", () => {
     render(<StudentClassCatalog classId="class-1" />)
 
-    expect(screen.getByRole("link", { name: /takeaway/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /your classes/i })).toHaveAttribute(
       "href",
       "/join/takeaway"
     )

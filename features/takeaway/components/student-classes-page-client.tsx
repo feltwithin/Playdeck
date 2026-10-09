@@ -1,21 +1,22 @@
 "use client"
 
 import { useMemo } from "react"
-import Link from "next/link"
-import { ArrowLeft, GraduationCap } from "lucide-react"
+import { GraduationCap } from "lucide-react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { useClass, useMemberships } from "@/features/takeaway/use-takeaway"
 import { JoinClassDialog } from "@/features/takeaway/components/join-class-dialog"
 import { StudentClassCard } from "@/features/takeaway/components/student-class-card"
+import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 import {
   Alert,
   AlertDescription,
   AlertTitle,
   EmptyState,
   Skeleton,
-  cn,
 } from "@/design-system"
+
+const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
 
 function StudentJoinedClassCard({ classId }: { classId: string }) {
   const { user } = useAuthUser()
@@ -23,10 +24,10 @@ function StudentJoinedClassCard({ classId }: { classId: string }) {
 
   if (classState.loading) {
     return (
-      <div className="space-y-2">
-        <Skeleton className="aspect-4/3 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
+      <div className="space-y-3 rounded-3xl border-2 border-border bg-card p-0 pb-4">
+        <Skeleton className="aspect-[5/2] w-full rounded-none" />
+        <Skeleton className="mx-4 h-5 w-3/4" />
+        <Skeleton className="mx-4 h-4 w-1/2" />
       </div>
     )
   }
@@ -54,45 +55,45 @@ export function StudentClassesPageClient() {
     return ids
   }, [memberships.data])
 
+  const heading = (
+    <div className="mb-8 space-y-2">
+      <h1 className="text-4xl leading-tight font-extrabold tracking-[-0.03em] sm:text-5xl">
+        Your classes
+      </h1>
+      <p className="max-w-prose text-muted-foreground">
+        TakeAway lessons from your teachers, to practise at your own pace.
+      </p>
+    </div>
+  )
+
   if (memberships.loading) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+      <StudentTakeawayShell>
+        {heading}
         <div
           role="status"
           aria-live="polite"
           aria-label="Loading classes"
-          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+          className={GRID}
         >
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="aspect-4/3 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="space-y-3 rounded-3xl border-2 border-border bg-card pb-4"
+            >
+              <Skeleton className="aspect-[5/2] w-full rounded-none" />
+              <Skeleton className="mx-4 h-5 w-3/4" />
+              <Skeleton className="mx-4 h-4 w-1/2" />
             </div>
           ))}
         </div>
-      </div>
+      </StudentTakeawayShell>
     )
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
-      <div className="mb-8 space-y-2">
-        <Link
-          href="/join"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          Join
-        </Link>
-        <h1
-          className={cn(
-            "font-display text-2xl leading-none font-medium tracking-[-0.02em] text-foreground sm:text-3xl"
-          )}
-        >
-          TakeAway
-        </h1>
-      </div>
+    <StudentTakeawayShell>
+      {heading}
 
       {memberships.error ? (
         <Alert variant="error">
@@ -107,13 +108,13 @@ export function StudentClassesPageClient() {
           action={<JoinClassDialog variant="default" />}
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          <JoinClassDialog variant="tile" />
+        <div className={GRID}>
           {membershipClassIds.map((id) => (
             <StudentJoinedClassCard key={id} classId={id} />
           ))}
+          <JoinClassDialog variant="tile" />
         </div>
       )}
-    </div>
+    </StudentTakeawayShell>
   )
 }

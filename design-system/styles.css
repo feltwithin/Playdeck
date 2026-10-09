@@ -483,6 +483,45 @@
     background-size: 22px 22px;
   }
 
+  /*
+   * Coloured cover with a white pattern, used to tell classes apart.
+   * Set --cover to a chart colour and data-pattern to dots, grid, stripes
+   * or rings.
+   */
+  .cover-pattern {
+    --cover-ink: color-mix(in oklab, white 30%, transparent);
+    background-color: var(--cover, var(--chart-1));
+  }
+
+  .cover-pattern[data-pattern="dots"] {
+    background-image: radial-gradient(var(--cover-ink) 2.5px, transparent 3px);
+    background-size: 20px 20px;
+  }
+
+  .cover-pattern[data-pattern="grid"] {
+    background-image:
+      linear-gradient(var(--cover-ink) 2px, transparent 2px),
+      linear-gradient(90deg, var(--cover-ink) 2px, transparent 2px);
+    background-size: 26px 26px;
+    background-position: -1px -1px;
+  }
+
+  .cover-pattern[data-pattern="stripes"] {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--cover-ink) 0 8px,
+      transparent 8px 22px
+    );
+  }
+
+  .cover-pattern[data-pattern="rings"] {
+    background-image: repeating-radial-gradient(
+      circle at 85% 110%,
+      transparent 0 14px,
+      var(--cover-ink) 14px 20px
+    );
+  }
+
   /* Pop-in for feedback banners and point bumps. */
   .animate-pop {
     animation: pd-pop 420ms var(--ease-spring) both;

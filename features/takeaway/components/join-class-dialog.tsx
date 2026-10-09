@@ -42,31 +42,24 @@ export function JoinClassDialog({
 
   const trigger =
     variant === "tile" ? (
-      <Button
+      <button
         type="button"
-        variant="outline"
         className={cn(
-          "group relative h-full min-h-0 w-full cursor-pointer flex-col items-stretch justify-start overflow-hidden rounded-sm border border-dashed border-border bg-card p-0 font-normal whitespace-normal shadow-none transition-colors",
-          "hover:border-foreground/25 hover:bg-card",
+          "group flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border-strong bg-card/60 p-6 text-center transition-[border-color,background-color,transform] duration-150 ease-(--ease-out) outline-none hover:border-brand hover:bg-brand-soft/50 focus-visible:ring-4 focus-visible:ring-ring/35 active:scale-[0.98]",
           triggerClassName
         )}
       >
-        <div className="relative aspect-4/3 w-full flex-1 bg-muted">
-          <div className="absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-sm border border-border/50 bg-background/90 px-2 py-3 transition-colors group-hover:bg-background">
-            <Plus
-              className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
-              strokeWidth={1.5}
-              aria-hidden
-            />
-            <span className="text-center text-sm leading-none text-muted-foreground transition-colors group-hover:text-foreground">
-              Join class
-            </span>
-          </div>
-        </div>
-      </Button>
+        <span className="flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand-edge transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+          <Plus className="size-6" strokeWidth={2.5} aria-hidden />
+        </span>
+        <span className="text-base font-extrabold">Join class</span>
+        <span className="text-sm text-muted-foreground">
+          Use the 6-digit code from your teacher
+        </span>
+      </button>
     ) : (
-      <Button className={cn(triggerClassName)}>
-        <Plus className="h-4 w-4" />
+      <Button variant="success" size="lg" className={cn(triggerClassName)}>
+        <Plus />
         Join class
       </Button>
     )
@@ -138,10 +131,11 @@ export function JoinClassDialog({
               autoComplete="one-time-code"
               autoCorrect="off"
               spellCheck={false}
+              className="h-14 text-center font-mono text-2xl font-bold tracking-[0.4em]"
             />
           </div>
 
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" variant="success" size="lg" disabled={pending}>
             {pending ? "Joining…" : "Join"}
           </Button>
         </form>

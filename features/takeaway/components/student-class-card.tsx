@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 
+import { ClassCover } from "@/features/takeaway/components/class-cover"
 import type { ClassDoc } from "@/features/takeaway/types"
-import { cn } from "@/design-system"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 type Props = {
@@ -15,31 +15,25 @@ export function StudentClassCard({ klass }: Props) {
   const href = `/join/takeaway/${klass.id}`
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-border"
-      )}
-    >
+    <article className="group relative">
       <Link
         href={href}
-        className="block cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-full flex-col overflow-hidden rounded-3xl border-2 border-border bg-card shadow-chunky transition-[transform,box-shadow,border-color] duration-150 ease-(--ease-out) outline-none hover:border-brand/40 focus-visible:ring-4 focus-visible:ring-ring/35 active:translate-y-1 active:shadow-none"
       >
-        <div className="relative aspect-4/3 bg-muted">
-          <div className="absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-sm border border-border/50 bg-background/90 px-3">
-            <p className="font-mono text-2xl font-semibold tracking-widest text-foreground tabular-nums">
-              {klass.joinCode || "——————"}
-            </p>
-            <p className="text-xs text-muted-foreground">Join code</p>
-          </div>
-        </div>
-        <div className="space-y-0.5 p-3 pt-2">
-          <h3 className="truncate font-heading text-sm font-semibold tracking-tight">
+        <ClassCover classId={klass.id} className="aspect-[5/2] w-full" />
+        <div className="flex flex-1 flex-col gap-2 p-4">
+          <h3 className="line-clamp-2 text-lg leading-snug font-extrabold tracking-[-0.01em]">
             {klass.name || "Untitled"}
           </h3>
-          {when ? (
-            <p className="text-xs text-muted-foreground tabular-nums">{when}</p>
-          ) : null}
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span>Join code</span>
+              <span className="font-mono font-bold tracking-wider text-foreground tabular-nums">
+                {klass.joinCode || "——————"}
+              </span>
+            </span>
+            {when ? <span className="tabular-nums">Updated {when}</span> : null}
+          </div>
         </div>
       </Link>
     </article>
