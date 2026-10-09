@@ -197,8 +197,12 @@ export function GameHostClient({ deckId }: { deckId: string }) {
       session?.status === "live" && session.mode !== "game"
     return (
       <Centered>
-        <p className="text-sm text-muted-foreground">Game mode</p>
-        <h1 className="font-display text-4xl">{deck.title}</h1>
+        <p className="rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand-edge">
+          Game mode
+        </p>
+        <h1 className="max-w-2xl text-4xl font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
+          {deck.title}
+        </h1>
         {questions.length === 0 ? (
           <p className="max-w-md text-muted-foreground">
             This deck has no question slides yet. Add a few questions to play it
@@ -218,7 +222,12 @@ export function GameHostClient({ deckId }: { deckId: string }) {
                 session to game mode and resets its scores (same join code).
               </p>
             ) : null}
-            <Button size="lg" disabled={busy} onClick={() => void openLobby()}>
+            <Button
+              variant="brand"
+              size="lg"
+              disabled={busy}
+              onClick={() => void openLobby()}
+            >
               {busy ? "Opening…" : "Open game lobby"}
             </Button>
           </>
@@ -298,6 +307,7 @@ export function GameHostClient({ deckId }: { deckId: string }) {
           ) : null}
           {phase === "lobby" ? (
             <Button
+              variant="brand"
               size="lg"
               disabled={busy || !next || players.length === 0}
               title={
@@ -333,6 +343,7 @@ export function GameHostClient({ deckId }: { deckId: string }) {
             </Button>
           ) : phase === "reveal" ? (
             <Button
+              variant="brand"
               size="lg"
               disabled={busy}
               onClick={() =>
@@ -346,6 +357,7 @@ export function GameHostClient({ deckId }: { deckId: string }) {
           ) : phase === "leaderboard" ? (
             next ? (
               <Button
+                variant="brand"
                 size="lg"
                 disabled={busy}
                 onClick={() => startQuestion(next)}
@@ -354,6 +366,7 @@ export function GameHostClient({ deckId }: { deckId: string }) {
               </Button>
             ) : (
               <Button
+                variant="brand"
                 size="lg"
                 disabled={busy}
                 onClick={() =>
@@ -394,6 +407,7 @@ export function GameHostClient({ deckId }: { deckId: string }) {
                 </Button>
               ) : (
                 <Button
+                  variant="brand"
                   size="lg"
                   disabled={busy}
                   onClick={() => setConfirmEnd(true)}
@@ -517,8 +531,8 @@ function HostStage({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-svh flex-col overflow-x-hidden bg-background">
-        <header className="flex items-center gap-4 border-b px-4 py-2 text-sm">
+      <div className="pattern-dots flex min-h-svh flex-col overflow-x-hidden">
+        <header className="flex items-center gap-3 px-4 py-3 text-sm">
           <Link
             href={backHref}
             className={cn(
@@ -529,16 +543,13 @@ function HostStage({
             <ArrowLeft className="size-4" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Deck</span>
           </Link>
-          <span className="min-w-0 flex-1 truncate font-medium">
-            {deckTitle}
-          </span>
+          <span className="min-w-0 flex-1 truncate font-bold">{deckTitle}</span>
           {joinCode && phase !== "lobby" ? (
-            <span className="font-mono text-muted-foreground tabular-nums">
-              PIN{" "}
-              <span className="font-semibold text-foreground">{joinCode}</span>
+            <span className="rounded-full border-2 border-border bg-card px-3 py-1 font-bold text-muted-foreground tabular-nums">
+              PIN <span className="font-mono text-foreground">{joinCode}</span>
             </span>
           ) : null}
-          <span className="flex items-center gap-1 text-muted-foreground">
+          <span className="flex items-center gap-1 rounded-full border-2 border-border bg-card px-3 py-1 font-bold text-muted-foreground">
             <Users className="size-4" aria-hidden="true" />
             <span className="tabular-nums">{playerCount}</span>
           </span>
@@ -555,7 +566,7 @@ function HostStage({
             {screen}
           </PhaseTransition>
         </main>
-        <footer className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
+        <footer className="flex flex-wrap items-center gap-2 border-t-2 border-border bg-card px-4 py-3">
           {controls}
         </footer>
       </div>
@@ -579,9 +590,11 @@ function DurationPicker({
     <label
       className={cn("flex items-center gap-2 text-sm", !compact && "text-base")}
     >
-      <span className="text-muted-foreground">Time per question</span>
+      <span className="font-semibold text-muted-foreground">
+        Time per question
+      </span>
       <select
-        className="rounded-md border bg-background px-2 py-1"
+        className="h-10 cursor-pointer rounded-full border-2 border-border bg-card px-3 font-bold transition-colors outline-none hover:border-brand/40 focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-ring/25"
         value={value}
         onChange={(event) => {
           const next = Number.parseInt(event.target.value, 10)
@@ -601,7 +614,7 @@ function DurationPicker({
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-5 p-6 text-center">
+    <div className="pattern-dots flex min-h-svh flex-col items-center justify-center gap-5 p-6 text-center">
       {children}
     </div>
   )

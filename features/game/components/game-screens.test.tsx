@@ -120,7 +120,7 @@ describe("GameRevealScreen", () => {
         me={{ selectedIndex: 0, points: 0, streak: 0 }}
       />
     )
-    expect(screen.getByRole("status")).toHaveTextContent("Incorrect")
+    expect(screen.getByRole("status")).toHaveTextContent("Not quite")
     rerender(
       <GameRevealScreen
         {...base}

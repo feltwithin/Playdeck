@@ -4,6 +4,7 @@ import { cn } from "@/design-system"
  * Kahoot-style answer identity: every option has a color AND a shape, so
  * color-blind players (and the projector across the room) can still tell
  * them apart. Text colors are chosen for WCAG AA on each tile.
+ * `--tile-edge` is the darker shade drawn under a tile as its chunky edge.
  */
 export type AnswerShapeName =
   "triangle" | "diamond" | "circle" | "square" | "star" | "hexagon"
@@ -17,37 +18,37 @@ export const ANSWER_STYLES: readonly {
   {
     shape: "triangle",
     label: "Red triangle",
-    tile: "bg-rose-600 text-white",
+    tile: "bg-rose-600 text-white [--tile-edge:var(--color-rose-800)]",
     bar: "bg-rose-600",
   },
   {
     shape: "diamond",
     label: "Blue diamond",
-    tile: "bg-sky-700 text-white",
-    bar: "bg-sky-700",
+    tile: "bg-blue-600 text-white [--tile-edge:var(--color-blue-800)]",
+    bar: "bg-blue-600",
   },
   {
     shape: "circle",
     label: "Yellow circle",
-    tile: "bg-amber-400 text-neutral-950",
+    tile: "bg-amber-400 text-neutral-950 [--tile-edge:var(--color-amber-600)]",
     bar: "bg-amber-400",
   },
   {
     shape: "square",
     label: "Green square",
-    tile: "bg-emerald-700 text-white",
+    tile: "bg-emerald-700 text-white [--tile-edge:var(--color-emerald-900)]",
     bar: "bg-emerald-700",
   },
   {
     shape: "star",
     label: "Purple star",
-    tile: "bg-violet-600 text-white",
+    tile: "bg-violet-600 text-white [--tile-edge:var(--color-violet-800)]",
     bar: "bg-violet-600",
   },
   {
     shape: "hexagon",
     label: "Teal hexagon",
-    tile: "bg-teal-700 text-white",
+    tile: "bg-teal-700 text-white [--tile-edge:var(--color-teal-900)]",
     bar: "bg-teal-700",
   },
 ]
