@@ -25,11 +25,11 @@ export function PresenterDashboardHeader({
   return (
     <header
       className={cn(
-        "mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 md:mb-8 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+        "mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 md:mb-10 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
         className
       )}
     >
-      <h1 className="col-start-1 row-start-1 flex h-9 items-center truncate font-display text-2xl leading-9 font-medium tracking-[-0.02em] text-foreground sm:text-3xl">
+      <h1 className="col-start-1 row-start-1 flex h-11 items-center truncate text-3xl leading-none font-extrabold tracking-[-0.035em] text-foreground sm:text-4xl">
         {title}
       </h1>
       <PresenterProductSwitcher className="col-span-2 row-start-2 justify-self-start md:col-span-1 md:col-start-2 md:row-start-1 md:justify-self-center" />

@@ -8,7 +8,9 @@ import { useAuthUser } from "@/features/live/auth-provider"
 import { useDecks } from "@/features/live/use-decks"
 import {
   PresenterAccountMenu,
+  DASHBOARD_GRID_CLASS,
   PresenterDashboardHeader,
+  PresenterDashboardPage,
   PresenterDeckSearch,
 } from "@/features/presenter-shell"
 import {
@@ -61,7 +63,7 @@ export function DecksPageClient({ searchQuery }: Props) {
         <Suspense
           fallback={
             <div
-              className="h-9 w-full rounded-sm border border-border bg-muted/30"
+              className="h-11 w-full rounded-full border-2 border-border bg-card"
               aria-hidden
             />
           }
@@ -75,32 +77,37 @@ export function DecksPageClient({ searchQuery }: Props) {
 
   if (decksState.loading) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+      <PresenterDashboardPage>
         {header}
         <div
           role="status"
           aria-live="polite"
           aria-label="Loading decks"
-          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+          className={DASHBOARD_GRID_CLASS}
         >
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="aspect-4/3 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
+            <div
+              key={i}
+              className="overflow-hidden rounded-3xl border-2 border-border bg-card"
+            >
+              <Skeleton className="aspect-[16/10] w-full rounded-none" />
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </PresenterDashboardPage>
     )
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+    <PresenterDashboardPage>
       {header}
 
       {authError ? (
-        <Alert variant="error" className="mb-4">
+        <Alert variant="error" className="mb-6">
           <AlertTitle>Clerk link pending</AlertTitle>
           <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>{authError.message}</span>
@@ -134,7 +141,7 @@ export function DecksPageClient({ searchQuery }: Props) {
           description={`No decks match "${searchQuery}". Try a different search.`}
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className={DASHBOARD_GRID_CLASS}>
           <CreateDeckDialog variant="tile" />
           {filtered.map((deck) => (
             <DeckCard
@@ -145,6 +152,6 @@ export function DecksPageClient({ searchQuery }: Props) {
           ))}
         </div>
       )}
-    </div>
+    </PresenterDashboardPage>
   )
 }

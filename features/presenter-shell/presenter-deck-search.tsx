@@ -13,13 +13,15 @@ export function PresenterDeckSearch() {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
     const q = ((fd.get("q") as string) ?? "").trim()
-    router.push(q ? `/presenter/decks?q=${encodeURIComponent(q)}` : "/presenter/decks")
+    router.push(
+      q ? `/presenter/decks?q=${encodeURIComponent(q)}` : "/presenter/decks"
+    )
   }
 
   return (
     <form
       onSubmit={onSubmit}
-      className="flex h-9 w-full items-center gap-2 rounded-sm border border-border bg-muted/40 px-2.5 py-1.5 transition-[border-color,box-shadow] focus-within:border-ring/80 focus-within:ring-2 focus-within:ring-ring/40"
+      className="flex h-11 w-full items-center gap-2 rounded-full border-2 border-border bg-card px-4 transition-[border-color,box-shadow] duration-150 focus-within:border-brand focus-within:ring-4 focus-within:ring-ring/25"
       role="search"
     >
       <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -32,7 +34,7 @@ export function PresenterDeckSearch() {
         name="q"
         defaultValue={qParam}
         placeholder="Search decks…"
-        className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
         type="search"
         autoComplete="off"
         enterKeyHint="search"

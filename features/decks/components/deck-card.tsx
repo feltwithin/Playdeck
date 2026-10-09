@@ -15,9 +15,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  cn,
+  PatternCover,
   toast,
 } from "@/design-system"
+import { DASHBOARD_CARD_CLASS } from "@/features/presenter-shell"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 type Props = {
@@ -51,52 +52,54 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
   }
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-foreground/25"
-      )}
-    >
+    <article className={DASHBOARD_CARD_CLASS}>
       <Link
         href={href}
-        className="block h-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="flex h-full flex-col rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
       >
-        <div className="relative aspect-4/3 bg-muted">
-          <div className="absolute inset-2 flex items-center justify-center rounded-sm border border-border/50 bg-background/90 px-3">
+        <PatternCover
+          seed={deck.id}
+          className="flex aspect-[16/10] items-end px-3 pt-3 sm:px-5 sm:pt-5"
+        >
+          <div className="flex aspect-video w-full items-center justify-center rounded-t-lg border-2 border-b-0 border-black/10 bg-white px-2 shadow-[0_-2px_0_rgb(0_0_0/0.04)] transition-transform duration-200 ease-(--ease-out) group-hover:-translate-y-1 sm:rounded-t-xl sm:px-4">
             {firstSlideTitle ? (
-              <p className="line-clamp-3 text-center font-display text-sm leading-snug font-medium text-balance text-foreground/80 sm:text-base">
+              <p className="line-clamp-3 text-center text-[11px] leading-snug font-extrabold tracking-[-0.01em] text-balance text-neutral-900 sm:text-sm">
                 {firstSlideTitle}
               </p>
             ) : (
-              <p className="text-xs text-muted-foreground">No slides yet</p>
+              <p className="text-xs font-medium text-neutral-500">
+                No slides yet
+              </p>
             )}
           </div>
-        </div>
-        <div className="space-y-0.5 p-3 pt-2">
-          <h3 className="truncate font-heading text-sm font-semibold tracking-tight">
+        </PatternCover>
+        <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+          <h3 className="line-clamp-2 text-sm leading-snug font-extrabold tracking-[-0.01em] sm:text-base">
             {deck.title || "Untitled"}
           </h3>
           {when ? (
-            <p className="text-xs text-muted-foreground tabular-nums">{when}</p>
+            <p className="mt-auto text-xs text-muted-foreground tabular-nums sm:text-sm">
+              Updated {when}
+            </p>
           ) : null}
         </div>
       </Link>
 
-      <div className="absolute top-2 right-2 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:focus-within:opacity-100">
+      <div className="absolute top-2 right-2 opacity-100 transition-opacity sm:top-3 sm:right-3 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="icon-sm"
           disabled={pending}
           aria-label={`Delete deck ${deck.title || "Untitled"}`}
-          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm hover:bg-card md:size-8"
+          className="size-8 sm:size-9"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
             setConfirmOpen(true)
           }}
         >
-          <Trash2 className="h-4 w-4 text-destructive md:h-3.5 md:w-3.5" />
+          <Trash2 className="size-4 text-destructive" />
         </Button>
       </div>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

@@ -16,9 +16,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  cn,
   toast,
 } from "@/design-system"
+import { DASHBOARD_CARD_CLASS } from "@/features/presenter-shell"
+import { ClassCover } from "@/features/takeaway/components/class-cover"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 type Props = {
@@ -47,49 +48,43 @@ export function ClassCard({ klass }: Props) {
   }
 
   return (
-    <article
-      className={cn(
-        "group relative overflow-hidden rounded-sm border border-border bg-card transition-colors",
-        "hover:border-foreground/25"
-      )}
-    >
+    <article className={DASHBOARD_CARD_CLASS}>
       <Link
         href={href}
-        className="block h-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="flex h-full flex-col rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-ring/35"
       >
-        <div className="relative aspect-4/3 bg-muted">
-          <div className="absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-sm border border-border/50 bg-background/90 px-3">
-            <p className="font-mono text-lg font-semibold tracking-widest text-foreground tabular-nums sm:text-2xl">
-              {klass.joinCode || "——————"}
-            </p>
-            <p className="text-xs text-muted-foreground">Join code</p>
-          </div>
-        </div>
-        <div className="space-y-0.5 p-3 pt-2">
-          <h3 className="truncate font-heading text-sm font-semibold tracking-tight">
+        <ClassCover classId={klass.id} className="aspect-[5/2] w-full" />
+        <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+          <h3 className="line-clamp-2 text-sm leading-snug font-extrabold tracking-[-0.01em] sm:text-base">
             {klass.name || "Untitled"}
           </h3>
-          {when ? (
-            <p className="text-xs text-muted-foreground tabular-nums">{when}</p>
-          ) : null}
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <span>Join code</span>
+              <span className="font-mono font-bold tracking-wider text-foreground tabular-nums">
+                {klass.joinCode || "——————"}
+              </span>
+            </span>
+            {when ? <span className="tabular-nums">Updated {when}</span> : null}
+          </div>
         </div>
       </Link>
 
-      <div className="absolute top-2 right-2 opacity-100 transition-opacity md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:focus-within:opacity-100">
+      <div className="absolute top-2 right-2 opacity-100 transition-opacity sm:top-3 sm:right-3 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="icon-sm"
           disabled={pending}
           aria-label={`Delete class ${klass.name || "Untitled"}`}
-          className="size-9 border border-border/80 bg-card/95 backdrop-blur-sm hover:bg-card md:size-8"
+          className="size-8 sm:size-9"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
             setConfirmOpen(true)
           }}
         >
-          <Trash2 className="h-4 w-4 text-destructive md:h-3.5 md:w-3.5" />
+          <Trash2 className="size-4 text-destructive" />
         </Button>
       </div>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
