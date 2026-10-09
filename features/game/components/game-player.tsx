@@ -151,7 +151,7 @@ export function GamePlayer({
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-          <h2 className="font-display text-3xl">
+          <h2 className="text-3xl font-extrabold tracking-[-0.02em]">
             You were removed from this game
           </h2>
           <Link href="/join" className={buttonVariants({ variant: "outline" })}>
@@ -232,11 +232,11 @@ export function GamePlayer({
     <Shell
       footer={
         <>
-          <span className="min-w-0 flex-1 truncate font-medium">
+          <span className="min-w-0 flex-1 truncate font-bold">
             {me?.name ?? displayName}
           </span>
           {me ? (
-            <span className="font-mono tabular-nums">
+            <span className="rounded-full bg-brand-soft px-3 py-1 font-extrabold text-brand-edge tabular-nums">
               <AnimatedNumber value={me.playPoints} /> pts
             </span>
           ) : null}
@@ -264,10 +264,10 @@ function Shell({
 }) {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-svh flex-col overflow-x-hidden bg-background">
+      <div className="pattern-dots flex min-h-svh flex-col overflow-x-hidden">
         <main className="flex flex-1 flex-col">{children}</main>
         {footer ? (
-          <footer className="flex items-center gap-4 border-t px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-sm">
+          <footer className="flex items-center gap-4 border-t-2 border-border bg-card px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-sm">
             {footer}
           </footer>
         ) : null}
