@@ -28,7 +28,6 @@ import {
 } from "@/features/game/game-leaderboard"
 
 import { AnimatedNumber } from "./animated-number"
-import { AnswerShape, answerStyle } from "./answer-shape"
 import { Confetti } from "./confetti"
 import { GameMarkdown } from "./markdown"
 
@@ -164,7 +163,7 @@ function QuestionHeader({
 }) {
   return (
     <div className="flex w-full items-center justify-between gap-4 text-sm font-bold text-muted-foreground">
-      <span className="rounded-full border-2 border-border bg-card px-3 py-1 tabular-nums">
+      <span className="inline-flex h-7 items-center rounded-full bg-brand-soft px-3 text-xs font-extrabold text-brand-edge tabular-nums">
         Question {number} of {total}
       </span>
       {right}
@@ -188,7 +187,7 @@ export function GameCountdownScreen({
       <QuestionHeader number={number} total={total} />
       <GameMarkdown
         markdown={question.prompt}
-        className="max-w-4xl text-center text-3xl leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-5xl"
+        className="max-w-3xl text-center font-display text-3xl leading-[1.25] font-bold tracking-[-0.015em] text-balance sm:text-5xl"
       />
       <div
         className="flex size-32 items-center justify-center rounded-full bg-brand text-6xl font-extrabold text-brand-foreground tabular-nums shadow-[0_6px_0_var(--brand-edge)]"
@@ -308,25 +307,21 @@ export function GameQuestionScreen({
 
   const answered = selectedIndex != null
   return (
-    <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-      <QuestionHeader
-        number={number}
-        total={total}
-        right={
-          <div className="flex items-center gap-4">
-            {answeredCount != null && playerCount != null ? (
-              <span aria-live="polite" className="tabular-nums">
-                {answeredCount}/{playerCount} answered
-              </span>
-            ) : null}
-            <TimerBadge secondsLeft={secondsLeft} durationSec={durationSec} />
-          </div>
-        }
-      />
-      <GameMarkdown
-        markdown={question.prompt}
-        className="mx-auto max-w-4xl text-center text-2xl leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-4xl"
-      />
+    <GameQuestionFrame
+      number={number}
+      total={total}
+      prompt={question.prompt}
+      right={
+        <div className="flex items-center gap-4">
+          {answeredCount != null && playerCount != null ? (
+            <span aria-live="polite" className="tabular-nums">
+              {answeredCount}/{playerCount} answered
+            </span>
+          ) : null}
+          <TimerBadge secondsLeft={secondsLeft} durationSec={durationSec} />
+        </div>
+      }
+    >
       {typed ? (
         <TypedGameAnswer
           question={question}
@@ -334,89 +329,52 @@ export function GameQuestionScreen({
           onSubmit={onInputAnswer}
         />
       ) : (
-        <div
+        <ul
           role={onAnswer ? "group" : undefined}
           aria-label={onAnswer ? "Answers" : undefined}
-          className="mx-auto grid w-full max-w-5xl flex-1 auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2"
+          className="w-full space-y-3"
         >
           {question.options.map((option, index) => {
-            const style = answerStyle(index)
             const isPicked = selectedIndex === index
+            const tone = isPicked ? "selected" : answered ? "muted" : undefined
             const content = (
-              <>
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
-                  <AnswerShape index={index} className="size-7" />
+              <span className="relative z-10 flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
+                <span className="answer-key sm:size-9 sm:text-base">
+                  {index + 1}
                 </span>
                 <GameMarkdown
                   as="span"
                   markdown={option.text}
-                  className="flex-1 text-left text-lg font-bold sm:text-2xl"
+                  className="min-w-0 flex-1 text-base leading-snug font-medium text-foreground sm:text-xl"
                 />
-                {onAnswer ? (
-                  <kbd className="hidden rounded-lg bg-black/15 px-2 py-0.5 font-mono text-sm font-bold sm:inline">
-                    {index + 1}
-                  </kbd>
-                ) : null}
-              </>
+              </span>
             )
-            const tileClass = cn(
-              "flex min-h-20 items-center gap-4 rounded-2xl px-4 py-4 shadow-[0_5px_0_var(--tile-edge)] sm:px-5",
-              style.tile,
-              isPicked &&
-                "ring-4 ring-foreground ring-offset-4 ring-offset-background"
-            )
-            // Tiles deal in one after another, then dim/pop on lock-in.
-            const tileMotion = {
-              initial: { opacity: 0, y: 18, scale: 0.96 },
-              animate: {
-                opacity: answered && !isPicked ? 0.3 : 1,
-                y: 0,
-                scale: isPicked ? 1.02 : 1,
-              },
-              transition: {
-                type: "spring" as const,
-                stiffness: 420,
-                damping: 30,
-                delay: answered ? 0 : index * 0.06,
-              },
-            }
-            if (!onAnswer) {
-              return (
-                <motion.div key={index} className={tileClass} {...tileMotion}>
-                  <span className="sr-only">{style.label}:</span>
-                  {content}
-                </motion.div>
-              )
-            }
             return (
-              <motion.button
-                key={index}
-                type="button"
-                disabled={!canAnswer}
-                onClick={() => onAnswer(index)}
-                aria-pressed={isPicked}
-                whileHover={canAnswer ? { scale: 1.015 } : undefined}
-                whileTap={canAnswer ? { scale: 0.97 } : undefined}
-                {...tileMotion}
-                className={cn(
-                  tileClass,
-                  "touch-manipulation transition-[filter,box-shadow] duration-150 focus-visible:ring-4 focus-visible:ring-foreground/50 focus-visible:outline-none enabled:hover:brightness-110 enabled:active:shadow-[0_1px_0_var(--tile-edge)] disabled:cursor-default"
+              <li key={index}>
+                {onAnswer ? (
+                  <button
+                    type="button"
+                    disabled={!canAnswer}
+                    onClick={() => onAnswer(index)}
+                    aria-pressed={isPicked}
+                    aria-label={`Answer ${index + 1}`}
+                    data-tone={tone}
+                    className="answer-tile touch-manipulation disabled:cursor-default"
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className="answer-tile">{content}</div>
                 )}
-              >
-                <span className="sr-only">{style.label}:</span>
-                {content}
-              </motion.button>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
       {onAnswer || onInputAnswer ? (
-        <p
-          className="text-center text-sm font-semibold text-muted-foreground"
-          aria-live="polite"
-        >
+        <p className="text-sm text-muted-foreground" aria-live="polite">
           {answered
-            ? "Answer locked in — waiting for everyone else…"
+            ? "Answer locked in. Waiting for everyone else…"
             : secondsLeft === 0
               ? "Time's up!"
               : typed
@@ -424,6 +382,37 @@ export function GameQuestionScreen({
                 : "Tap an answer or press its number key."}
         </p>
       ) : null}
+    </GameQuestionFrame>
+  )
+}
+
+/** Question layout shared with PlayDeck Live: kicker, prompt, then answers. */
+function GameQuestionFrame({
+  number,
+  total,
+  prompt,
+  right,
+  children,
+}: {
+  number: number
+  total: number
+  prompt: string
+  right?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-5 py-6 sm:py-10">
+      <div className="flex items-center justify-between gap-4 text-sm font-bold text-muted-foreground">
+        <span className="inline-flex h-7 items-center rounded-full bg-brand-soft px-3 text-xs font-extrabold text-brand-edge tabular-nums">
+          Question {number} of {total}
+        </span>
+        {right}
+      </div>
+      <GameMarkdown
+        markdown={prompt}
+        className="text-left font-display text-2xl leading-[1.3] font-bold tracking-[-0.015em] text-pretty sm:text-3xl lg:text-4xl"
+      />
+      {children}
     </div>
   )
 }
@@ -443,7 +432,7 @@ function TypedGameAnswer({
   const kind = input?.fields[0]?.answers[0]?.kind ?? "expression"
   if (!onSubmit) {
     return (
-      <p className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center rounded-3xl border-2 border-dashed border-border-strong bg-card/60 px-6 py-10 text-center text-xl font-bold text-muted-foreground sm:text-2xl">
+      <p className="w-full rounded-2xl border-2 border-dashed border-border-strong bg-card/60 px-6 py-10 text-center text-lg font-bold text-muted-foreground sm:text-xl">
         {input && !isSingleInput(input)
           ? "Type your answers on your device"
           : kind === "matrix"
@@ -454,7 +443,7 @@ function TypedGameAnswer({
   }
   return (
     <form
-      className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center gap-4"
+      className="flex w-full flex-col items-start gap-4"
       onSubmit={(event) => {
         event.preventDefault()
         if (response && !locked) onSubmit(response)
@@ -503,94 +492,88 @@ export function GameRevealScreen({
   me?: PlayerRoundResult
 }) {
   const correctIndex = question.correctOptionIndex
-  const max = Math.max(1, ...counts)
+  const totalCounted = counts.reduce((sum, n) => sum + n, 0)
   return (
-    <div className="flex w-full flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-      <QuestionHeader
-        number={number}
-        total={total}
-        right={
-          <span className="tabular-nums">
-            {answeredCount} {answeredCount === 1 ? "answer" : "answers"}
-          </span>
-        }
-      />
+    <GameQuestionFrame
+      number={number}
+      total={total}
+      prompt={question.prompt}
+      right={
+        <span className="tabular-nums">
+          {answeredCount} {answeredCount === 1 ? "answer" : "answers"}
+        </span>
+      }
+    >
       {me ? <RoundResultBanner me={me} correctIndex={correctIndex} /> : null}
-      <GameMarkdown
-        markdown={question.prompt}
-        className="mx-auto max-w-4xl text-center text-xl leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-3xl"
-      />
       {question.input ? (
-        <div className="mx-auto w-full max-w-3xl rounded-2xl border-2 border-success bg-success-soft px-5 py-3 text-center shadow-[0_4px_0_var(--success-edge)]">
-          <span className="text-sm font-bold text-success-edge">Answer</span>
+        <section
+          aria-label="Correct answer"
+          className="answer-tile px-4 py-3"
+          data-tone="correct"
+        >
+          <p className="text-sm font-bold text-foreground">Answer</p>
           <LatexMath
             latex={expectedAnswerLatex(question.input)}
             display
-            className="text-xl sm:text-2xl"
+            className="mt-1 text-xl text-foreground sm:text-2xl"
           />
-        </div>
+        </section>
       ) : null}
-      <ul
-        className="mx-auto grid w-full max-w-5xl gap-2"
-        aria-label="Answer breakdown"
-      >
+      <ul className="w-full space-y-3" aria-label="Answer breakdown">
         {question.options.map((option, index) => {
-          const style = answerStyle(index)
           const count = counts[index] ?? 0
+          const frac = totalCounted > 0 ? count / totalCounted : 0
           const isCorrect = index === correctIndex
+          const isMyPick = me?.selectedIndex === index
           return (
-            <li
-              key={index}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl border-2 bg-card p-2.5",
-                isCorrect
-                  ? "border-success bg-success-soft shadow-[0_4px_0_var(--success-edge)]"
-                  : "border-border opacity-70"
-              )}
-            >
-              {question.input ? null : (
-                <span
-                  className={cn(
-                    "flex size-11 shrink-0 items-center justify-center rounded-xl shadow-[0_3px_0_var(--tile-edge)]",
-                    style.tile
-                  )}
-                >
-                  <AnswerShape index={index} />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <GameMarkdown
-                  as="span"
-                  markdown={option.text}
-                  className="block truncate text-base font-bold sm:text-lg"
+            <li key={index}>
+              <div
+                data-tone={
+                  isCorrect ? "correct" : isMyPick ? "incorrect" : undefined
+                }
+                className="answer-tile"
+              >
+                <motion.div
+                  aria-hidden="true"
+                  className="answer-tile-fill transition-none"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${frac * 100}%` }}
+                  transition={{
+                    duration: 0.7,
+                    ease: [0.23, 1, 0.32, 1],
+                    delay: 0.15 + index * 0.05,
+                  }}
                 />
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
-                  <motion.div
-                    className={cn("h-full rounded-full", style.bar)}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(count / max) * 100}%` }}
-                    transition={{
-                      duration: 0.7,
-                      ease: "easeOut",
-                      delay: 0.15 + index * 0.05,
-                    }}
+                <div className="relative z-10 flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
+                  <span className="answer-key sm:size-9 sm:text-base">
+                    {isCorrect ? (
+                      <Check
+                        className="size-4"
+                        strokeWidth={3}
+                        aria-label="Correct answer"
+                      />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  <GameMarkdown
+                    as="span"
+                    markdown={option.text}
+                    className={cn(
+                      "min-w-0 flex-1 text-base leading-snug text-foreground sm:text-xl",
+                      isCorrect ? "font-bold" : "font-medium"
+                    )}
                   />
+                  <span
+                    className={cn(
+                      "shrink-0 text-sm font-bold tabular-nums sm:text-base",
+                      isCorrect ? "text-foreground" : "text-muted-foreground"
+                    )}
+                  >
+                    {count}
+                  </span>
                 </div>
               </div>
-              <span className="w-10 text-right text-lg font-extrabold tabular-nums">
-                {count}
-              </span>
-              {isCorrect ? (
-                <span
-                  className="flex size-7 items-center justify-center rounded-full bg-success text-success-foreground"
-                  aria-label="Correct answer"
-                  role="img"
-                >
-                  <Check className="size-4" strokeWidth={3} aria-hidden />
-                </span>
-              ) : (
-                <span className="size-7" aria-hidden="true" />
-              )}
             </li>
           )
         })}
@@ -598,10 +581,10 @@ export function GameRevealScreen({
       {question.explanation ? (
         <GameMarkdown
           markdown={question.explanation}
-          className="mx-auto max-w-3xl rounded-2xl border-2 border-brand/20 bg-brand-soft px-5 py-4 text-base [&_p+p]:mt-2"
+          className="rounded-2xl border-2 border-brand/20 bg-brand-soft px-5 py-4 text-base [&_p+p]:mt-2"
         />
       ) : null}
-    </div>
+    </GameQuestionFrame>
   )
 }
 
@@ -615,50 +598,52 @@ function RoundResultBanner({
   const answered = me.selectedIndex != null
   const correct = answered && me.selectedIndex === correctIndex
   return (
-    <motion.div
+    <div
       role="status"
-      initial={{ scale: 0.6, opacity: 0, rotate: correct ? -3 : 0 }}
-      animate={
-        correct
-          ? { scale: 1, opacity: 1, rotate: 0 }
-          : { scale: 1, opacity: 1, x: [0, -10, 10, -6, 6, 0] }
-      }
-      transition={{
-        default: { type: "spring", stiffness: 380, damping: 18 },
-        // Springs take two keyframes; the "nope" shake is a plain tween.
-        x: { duration: 0.45, ease: "easeInOut", delay: 0.1 },
-      }}
+      data-feedback={correct ? "correct" : "incorrect"}
       className={cn(
-        "mx-auto flex w-full max-w-md flex-col items-center gap-1 rounded-3xl px-6 py-5 text-center",
+        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 px-4 py-3 text-sm",
         correct
-          ? "bg-success text-success-foreground shadow-[0_6px_0_var(--success-edge)]"
-          : "bg-warning text-warning-foreground shadow-[0_6px_0_var(--warning-edge)]"
+          ? "animate-pop border-success bg-success-soft"
+          : "animate-nudge border-warning-edge bg-warning-soft"
       )}
     >
-      <p className="flex items-center gap-2 text-3xl font-extrabold tracking-[-0.02em]">
-        {correct ? (
-          <Check className="size-8" aria-hidden="true" />
-        ) : (
-          <X className="size-8" aria-hidden="true" />
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full",
+          correct
+            ? "bg-success text-success-foreground"
+            : "bg-warning text-warning-foreground"
         )}
+      >
+        {correct ? (
+          <Check className="size-5" strokeWidth={3} />
+        ) : (
+          <X className="size-5" strokeWidth={3} />
+        )}
+      </span>
+      <span className="text-lg font-extrabold">
         {correct ? "Correct!" : answered ? "Not quite" : "Time's up"}
-      </p>
+      </span>
       {correct && me.points != null ? (
-        <p className="text-2xl font-extrabold tabular-nums">+{me.points}</p>
+        <span className="rounded-full bg-card px-2.5 py-0.5 text-sm font-extrabold text-success-edge tabular-nums">
+          +{me.points}
+        </span>
       ) : null}
       {correct && me.streak >= 2 ? (
-        <p className="flex items-center gap-1 text-sm font-bold">
+        <span className="ml-auto flex items-center gap-1 font-bold text-orange-600">
           <Flame className="size-4" aria-hidden="true" />
           Answer streak {me.streak}
-        </p>
+        </span>
       ) : null}
       {!correct ? (
-        <p className="text-sm font-semibold opacity-90">
+        <span className="text-muted-foreground">
           {me.streak === 0 && answered ? "Streak lost. " : ""}
           You&apos;ll get the next one.
-        </p>
+        </span>
       ) : null}
-    </motion.div>
+    </div>
   )
 }
 

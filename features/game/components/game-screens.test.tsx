@@ -51,7 +51,7 @@ function renderQuestion(
 describe("GameQuestionScreen", () => {
   it("answers by clicking a tile", () => {
     const { onAnswer } = renderQuestion()
-    fireEvent.click(screen.getByRole("button", { name: /Yellow circle/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Answer 3" }))
     expect(onAnswer).toHaveBeenCalledWith(2)
   })
 
@@ -68,9 +68,10 @@ describe("GameQuestionScreen", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button).toBeDisabled()
     }
-    expect(
-      screen.getByRole("button", { name: /Green square/ })
-    ).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("button", { name: "Answer 4" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
     fireEvent.keyDown(window, { key: "1" })
     expect(onAnswer).not.toHaveBeenCalled()
     expect(screen.getByText(/Answer locked in/)).toBeInTheDocument()
