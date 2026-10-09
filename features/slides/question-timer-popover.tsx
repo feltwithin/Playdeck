@@ -31,7 +31,8 @@ export function QuestionTimerPickerPanel({
   const [draft, setDraft] = useState(() => String(durationSec))
   const draftCheck = validateQuestionDuration(Number(draft))
   const shownSec = draftCheck.ok ? draftCheck.durationSec : durationSec
-  const startDisabled = disabled === true || startPending === true || !draftCheck.ok
+  const startDisabled =
+    disabled === true || startPending === true || !draftCheck.ok
 
   const selectPreset = (preset: number) => {
     setDraft(String(preset))
@@ -136,7 +137,7 @@ export function QuestionTimerPopover({
             disabled={triggerDisabled}
             aria-label="Timer"
             title="Set the question timer"
-            className="ml-1 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            className="ml-1"
           />
         }
       >

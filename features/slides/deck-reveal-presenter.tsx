@@ -336,9 +336,8 @@ function QuestionHeaderControls({
     return (
       <Button
         type="button"
-        variant="default"
+        variant="brand"
         size="sm"
-        className={HEADER_PRIMARY}
         disabled={disabled || activePending !== null}
         aria-busy={activePending === "start" || undefined}
         title={disabled ? disabledTitle : undefined}
@@ -369,7 +368,7 @@ function QuestionHeaderControls({
                   ? `${secondsLeft} seconds left`
                   : "Question open"
               }
-              className="inline-flex items-center rounded-md border border-amber-400/40 px-2 py-1 text-xs font-semibold text-amber-300 tabular-nums"
+              className="inline-flex items-center rounded-full border border-warning-edge bg-warning-soft px-2.5 py-1 text-xs font-bold text-warning-foreground tabular-nums"
             >
               <Timer className="mr-1 h-3.5 w-3.5" aria-hidden />
               {secondsLeft != null ? `${secondsLeft}s` : "Open"}
@@ -379,7 +378,6 @@ function QuestionHeaderControls({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
                 disabled={disabled || activePending !== null}
                 title={
                   disabled ? disabledTitle : "Add 10 seconds to this question"
@@ -409,7 +407,6 @@ function QuestionHeaderControls({
             type="button"
             variant="default"
             size="sm"
-            className={HEADER_PRIMARY}
             disabled={disabled || activePending !== null}
             aria-busy={activePending === "stop" || undefined}
             title={disabled ? disabledTitle : undefined}
@@ -456,11 +453,12 @@ function QuestionHeaderControls({
   return null
 }
 
-const HEADER_GHOST = "text-white/70 hover:bg-white/10 hover:text-white"
-const HEADER_PRIMARY =
-  "bg-white text-[#201a15] hover:bg-white/90 hover:text-[#201a15]"
-const HEADER_OUTLINE =
-  "border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+// The header is a white bar floating on the warm page: quiet ghost icons,
+// an ink pill for the active toggle, and chunky buttons for the main actions.
+const HEADER_GHOST =
+  "rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+const HEADER_ACTIVE =
+  "bg-foreground text-background hover:bg-foreground hover:text-background"
 
 function HeaderToggle({
   label,
@@ -481,7 +479,7 @@ function HeaderToggle({
         size="icon-sm"
         aria-label={label}
         aria-pressed={active}
-        className={cn(HEADER_GHOST, active && "bg-white/15 text-white")}
+        className={cn(HEADER_GHOST, active && HEADER_ACTIVE)}
         onClick={onClick}
       >
         {children}
@@ -535,7 +533,7 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="border-amber-400/40 bg-transparent text-amber-300 hover:bg-white/10 hover:text-amber-200"
+          className="border-warning-edge bg-warning-soft text-warning-foreground tabular-nums hover:bg-warning-soft"
           onClick={() => setCountdownEnd(null)}
         >
           {timeLeft}s
@@ -545,7 +543,6 @@ function PollHeaderControls({
           type="button"
           variant="outline"
           size="sm"
-          className="border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
           disabled={disabled}
           title={disabled ? disabledTitle : undefined}
           onClick={() => {
@@ -563,7 +560,6 @@ function PollHeaderControls({
         type="button"
         variant="default"
         size="sm"
-        className={HEADER_PRIMARY}
         disabled={disabled}
         title={disabled ? disabledTitle : undefined}
         onClick={() => void onClosePoll()}
@@ -1115,17 +1111,17 @@ export function DeckRevealPresenter({
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-[oklch(0.209_0.016_46.7)] px-3 py-3 text-[oklch(0.978_0.005_90)] sm:gap-3 sm:px-4">
+      <header className="mx-2 mt-2 flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-card-foreground shadow-chunky-sm sm:mx-3 sm:mt-3 sm:gap-3 sm:px-4">
         <div className="min-w-14 flex-1">
-          <p className="truncate text-sm font-medium">{deckTitle}</p>
-          <p className="text-xs whitespace-nowrap text-white/60 tabular-nums">
+          <p className="truncate font-display text-sm font-bold">{deckTitle}</p>
+          <p className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
             <span className="max-sm:hidden">Slide </span>
             {activeIndex + 1} / {numSlides}
           </p>
         </div>
         <TooltipProvider>
           {/* Scrolls sideways on narrow screens instead of widening the page. */}
-          <div className="-my-1 flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-3 [&>*]:shrink-0">
+          <div className="-my-1 flex min-w-0 [scrollbar-width:none] items-center gap-2 overflow-x-auto py-1 sm:gap-3 [&>*]:shrink-0">
             <div className="flex items-center gap-0.5">
               <Button
                 type="button"
@@ -1176,7 +1172,7 @@ export function DeckRevealPresenter({
             {(!isAudience && onToggleNotes) ||
             (live?.isActive && !isAudience) ? (
               <>
-                <span className="h-5 w-px bg-white/10" aria-hidden />
+                <span className="h-5 w-px bg-border" aria-hidden />
                 <div className="flex items-center gap-0.5">
                   {!isAudience && onToggleNotes ? (
                     <HeaderToggle
@@ -1237,13 +1233,13 @@ export function DeckRevealPresenter({
 
             {live && !isAudience ? (
               <>
-                <span className="h-5 w-px bg-white/10" aria-hidden />
+                <span className="h-5 w-px bg-border" aria-hidden />
                 <div className="flex items-center gap-1.5">
                   {!live.isActive ? (
                     <Button
                       type="button"
+                      variant="success"
                       size="sm"
-                      className={HEADER_PRIMARY}
                       disabled={live.isStartingLive}
                       aria-busy={live.isStartingLive || undefined}
                       onClick={() => void live.onGoLive(activeIndex)}
@@ -1348,19 +1344,18 @@ export function DeckRevealPresenter({
                               type="button"
                               variant="outline"
                               size="sm"
-                              className={HEADER_OUTLINE}
                               aria-label="Live session menu"
                             />
                           }
                         >
-                          <span className="mr-1.5 h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                          <span className="mr-1.5 h-2 w-2 animate-pulse rounded-full bg-success" />
                           Live
                           {live.joinCode ? (
-                            <span className="ml-1.5 font-mono text-white/60 tabular-nums">
+                            <span className="ml-1.5 font-mono text-muted-foreground tabular-nums">
                               {live.joinCode}
                             </span>
                           ) : null}
-                          <ChevronDown className="ml-1 h-3.5 w-3.5 text-white/60" />
+                          <ChevronDown className="ml-1 h-3.5 w-3.5 text-muted-foreground" />
                         </MenuTrigger>
                         <MenuContent>
                           <MenuCheckboxItem
@@ -1445,7 +1440,7 @@ export function DeckRevealPresenter({
         </TooltipProvider>
       </header>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="relative m-2 min-h-0 flex-1 overflow-hidden rounded-2xl border border-border bg-background shadow-chunky-sm sm:m-3">
         {showPicker && live?.isActive && live.liveSession?.session ? (
           <StudentPickerPanel
             sessionId={live.liveSession.session.id}

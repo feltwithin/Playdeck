@@ -48,7 +48,7 @@ export function StudentPickerPanel({
     <div
       role="dialog"
       aria-label="Pick a student"
-      className="absolute top-14 right-4 z-[60] w-80 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-xl"
+      className="absolute top-14 right-4 z-[60] w-80 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-lift"
     >
       <div className="mb-3 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
@@ -61,7 +61,9 @@ export function StudentPickerPanel({
 
       {drawn ? (
         <div className="mb-4 rounded-lg bg-primary/10 p-4 text-center">
-          <p className="text-2xl font-bold">{drawn.fullName ?? drawn.username}</p>
+          <p className="text-2xl font-bold">
+            {drawn.fullName ?? drawn.username}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {drawn.fullName ? `@${drawn.username} · ` : ""}called {drawn.count}×
           </p>
@@ -79,14 +81,18 @@ export function StudentPickerPanel({
           <div className="flex gap-2">
             <Button
               className="flex-1"
-              onClick={() => run(() => resolve({ sessionId: id, picked: true }))}
+              onClick={() =>
+                run(() => resolve({ sessionId: id, picked: true }))
+              }
             >
               Picked
             </Button>
             <Button
               className="flex-1"
               variant="outline"
-              onClick={() => run(() => resolve({ sessionId: id, picked: false }))}
+              onClick={() =>
+                run(() => resolve({ sessionId: id, picked: false }))
+              }
             >
               Didn&apos;t pick
             </Button>
