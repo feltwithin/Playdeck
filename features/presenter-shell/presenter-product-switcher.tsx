@@ -20,7 +20,7 @@ export function PresenterProductSwitcher({ className }: Props) {
     <nav
       aria-label="Product"
       className={cn(
-        "inline-flex h-9 items-center rounded-full border border-border bg-muted/50 p-0.5 shadow-sm",
+        "inline-flex h-11 items-center gap-1 rounded-full border-2 border-border bg-card p-1 shadow-chunky-sm",
         className
       )}
     >
@@ -28,10 +28,10 @@ export function PresenterProductSwitcher({ className }: Props) {
         href="/presenter/decks"
         aria-current={!onTakeaway ? "page" : undefined}
         className={cn(
-          "inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+          "inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
           !onTakeaway
-            ? "bg-background text-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground"
+            ? "bg-brand text-brand-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         Decks
@@ -40,10 +40,10 @@ export function PresenterProductSwitcher({ className }: Props) {
         href="/presenter/takeaway"
         aria-current={onTakeaway ? "page" : undefined}
         className={cn(
-          "inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+          "inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
           onTakeaway
-            ? "bg-background text-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground"
+            ? "bg-brand text-brand-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         TakeAway

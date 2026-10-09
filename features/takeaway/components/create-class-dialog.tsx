@@ -20,6 +20,10 @@ import {
   DialogTrigger,
   Input,
 } from "@/design-system"
+import {
+  DASHBOARD_TILE_CLASS,
+  DashboardTileContent,
+} from "@/features/presenter-shell"
 
 type Props = {
   triggerClassName?: string
@@ -39,28 +43,16 @@ export function CreateClassDialog({
 
   const trigger =
     variant === "tile" ? (
-      <Button
+      <button
         type="button"
-        variant="outline"
-        className={cn(
-          "group relative h-full min-h-0 w-full cursor-pointer flex-col items-stretch justify-start overflow-hidden rounded-sm border border-dashed border-border bg-card p-0 font-normal whitespace-normal shadow-none transition-colors",
-          "hover:border-foreground/25 hover:bg-card",
-          triggerClassName
-        )}
+        className={cn(DASHBOARD_TILE_CLASS, triggerClassName)}
       >
-        <div className="relative aspect-4/3 w-full flex-1 bg-muted">
-          <div className="absolute inset-2 flex flex-col items-center justify-center gap-2 rounded-sm border border-border/50 bg-background/90 px-2 py-3 transition-colors group-hover:bg-background">
-            <Plus
-              className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
-              strokeWidth={1.5}
-              aria-hidden
-            />
-            <span className="text-center text-sm leading-none text-muted-foreground transition-colors group-hover:text-foreground">
-              New class
-            </span>
-          </div>
-        </div>
-      </Button>
+        <DashboardTileContent
+          icon={<Plus className="size-6" strokeWidth={2.5} aria-hidden />}
+          label="New class"
+          hint="Students join with its 6-digit code"
+        />
+      </button>
     ) : (
       <Button className={cn(triggerClassName)}>
         <Plus className="h-4 w-4" />
@@ -117,7 +109,7 @@ export function CreateClassDialog({
             />
           </div>
 
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" variant="brand" size="lg" disabled={pending}>
             {pending ? "Creating…" : "Create class"}
           </Button>
         </form>

@@ -9,7 +9,9 @@ import { CreateClassDialog } from "@/features/takeaway/components/create-class-d
 import { ClassCard } from "@/features/takeaway/components/class-card"
 import {
   PresenterAccountMenu,
+  DASHBOARD_GRID_CLASS,
   PresenterDashboardHeader,
+  PresenterDashboardPage,
 } from "@/features/presenter-shell"
 import {
   Alert,
@@ -42,32 +44,37 @@ export function ClassesPageClient() {
 
   if (classesState.loading) {
     return (
-      <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+      <PresenterDashboardPage>
         {header}
         <div
           role="status"
           aria-live="polite"
           aria-label="Loading classes"
-          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+          className={DASHBOARD_GRID_CLASS}
         >
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2">
-              <Skeleton className="aspect-4/3 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
+            <div
+              key={i}
+              className="overflow-hidden rounded-3xl border-2 border-border bg-card"
+            >
+              <Skeleton className="aspect-[5/2] w-full rounded-none" />
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </PresenterDashboardPage>
     )
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-6 md:px-8 md:py-8">
+    <PresenterDashboardPage>
       {header}
 
       {authError ? (
-        <Alert variant="error" className="mb-4">
+        <Alert variant="error" className="mb-6">
           <AlertTitle>Clerk link pending</AlertTitle>
           <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>{authError.message}</span>
@@ -95,13 +102,13 @@ export function ClassesPageClient() {
           action={<CreateClassDialog variant="default" />}
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className={DASHBOARD_GRID_CLASS}>
           <CreateClassDialog variant="tile" />
           {classes.map((klass) => (
             <ClassCard key={klass.id} klass={klass} />
           ))}
         </div>
       )}
-    </div>
+    </PresenterDashboardPage>
   )
 }

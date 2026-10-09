@@ -23,6 +23,11 @@ export {
 export { Textarea } from "./components/ui/textarea"
 export { Skeleton } from "./components/ui/skeleton"
 export {
+  PatternCover,
+  patternCover,
+  type CoverPattern,
+} from "./components/ui/pattern-cover"
+export {
   Alert,
   AlertTitle,
   AlertDescription,
