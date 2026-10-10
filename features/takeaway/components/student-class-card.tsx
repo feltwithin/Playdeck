@@ -18,7 +18,7 @@ export function StudentClassCard({ klass }: Props) {
     <article className="group relative">
       <Link
         href={href}
-        className="glass-panel flex h-full flex-col overflow-hidden rounded-3xl text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
+        className="glass-panel flex h-full flex-col overflow-hidden rounded-3xl text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
       >
         <StudentClassCover classId={klass.id} className="aspect-[5/2] w-full" />
         <div className="flex flex-1 flex-col gap-3 p-5">

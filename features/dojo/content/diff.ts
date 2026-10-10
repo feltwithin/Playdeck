@@ -29,7 +29,7 @@ export type PublishDiff = {
   kps: EntityDiff
   lessons: EntityDiff
   items: EntityDiff
-  /** Live items whose answer key changes (re-grade needed once attempts exist). */
+  /** Live items whose answer key changes. Publish blocks these when students have attempts. */
   answerKeyChanges: string[]
   /** Live KPs whose prerequisite set changes (existing progress is kept). */
   prerequisiteChanges: string[]

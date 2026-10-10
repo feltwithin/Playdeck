@@ -73,7 +73,7 @@ One item per screen:
 
 Reuse `TakeawayLesson` / `LessonBlockRunner` with the sliced block list. Checks
 grade locally exactly as TakeAway does. **Nothing about check answers is sent to the
-server.** The end card has **Mark complete** and **Not completed** buttons. Each block has
+server.** The end card has a single **Continue** button (marks the lesson complete); **Exit** in the header records "not completed". Each block has
 a report affordance. Afterwards, return to practice on the same KP (easier items first).
 
 ## 5. Review session

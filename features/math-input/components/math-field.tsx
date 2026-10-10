@@ -65,6 +65,21 @@ export const MathField = memo(function MathField({
       field.addEventListener("input", () => {
         if (field) onChangeRef.current(field.value)
       })
+      // Enter submits the surrounding form; MathLive would swallow it.
+      field.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
+            return
+          }
+          const form = host.closest("form")
+          if (!form) return
+          event.preventDefault()
+          event.stopPropagation()
+          form.requestSubmit()
+        },
+        true
+      )
       host.appendChild(field)
       fieldRef.current = field
       setReady(true)

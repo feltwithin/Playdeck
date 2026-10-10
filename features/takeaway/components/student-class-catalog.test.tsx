@@ -1,5 +1,13 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+const dojo = vi.hoisted(() => ({
+  courses: [] as { id: string; slug: string; title: string }[] | undefined,
+}))
+
+vi.mock("convex/react", () => ({
+  useQuery: () => dojo.courses,
+}))
 
 vi.mock("@/features/reviews/components/student-reviews-section", () => ({
   StudentReviewsSection: () => null,
@@ -38,6 +46,27 @@ vi.mock("@/features/takeaway/use-takeaway", () => ({
 import { StudentClassCatalog } from "@/features/takeaway/components/student-class-catalog"
 
 describe("StudentClassCatalog", () => {
+  beforeEach(() => {
+    dojo.courses = []
+  })
+
+  it("lists the Dojo courses linked to the class", () => {
+    dojo.courses = [{ id: "c1", slug: "statistics", title: "Statistics" }]
+    render(<StudentClassCatalog classId="class-1" />)
+
+    expect(screen.getByRole("heading", { name: "Practice in Dojo" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /statistics/i })).toHaveAttribute(
+      "href",
+      "/dojo/statistics"
+    )
+  })
+
+  it("shows no Dojo section when nothing is linked", () => {
+    render(<StudentClassCatalog classId="class-1" />)
+
+    expect(screen.queryByText("Practice in Dojo")).not.toBeInTheDocument()
+  })
+
   it("returns to the TakeAway class home", () => {
     render(<StudentClassCatalog classId="class-1" />)
 

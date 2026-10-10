@@ -53,7 +53,7 @@ export type QuestionBlock = {
 /** Option indices for typed-answer questions (see the module comment). */
 export const INPUT_CORRECT_INDEX = 0
 export const INPUT_INCORRECT_INDEX = 1
-const INPUT_OPTIONS: readonly QuestionOption[] = [
+export const INPUT_OPTIONS: readonly QuestionOption[] = [
   { text: "Correct", isCorrect: true },
   { text: "Incorrect", isCorrect: false },
 ]

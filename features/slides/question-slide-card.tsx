@@ -273,20 +273,20 @@ function TypedAnswerTile({
       <section
         aria-label={ariaLabel}
         data-tone={tone}
-        className={cn(
-          "answer-tile flex items-start gap-3 px-4 py-3"
-        )}
+        className="answer-tile flex items-center gap-3 px-4 py-2.5"
       >
         <OutcomeKey
           label={null}
           correct={tone === "correct"}
           wrongPick={tone === "incorrect"}
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 text-left">
           <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
             {label}
           </p>
-          <LatexMath latex={latex} display className="mt-1 text-foreground" />
+          <div className="math-scroll-x mt-0.5 text-lg text-foreground">
+            <LatexMath latex={latex} />
+          </div>
         </div>
       </section>
       {pointsNote ? <PointsFloat note={pointsNote} /> : null}
@@ -316,8 +316,10 @@ function TypedOwnResult({
   const answered = audience && myAnswer != null
   const correct = answered && myAnswer === INPUT_CORRECT_INDEX
 
+  const both = answered && Boolean(myAnswerLatex) && !correct
+
   return (
-    <>
+    <div className={cn("w-full", both && "grid gap-3 sm:grid-cols-2")}>
       {answered && myAnswerLatex ? (
         <TypedAnswerTile
           label="Your answer"
@@ -341,7 +343,7 @@ function TypedOwnResult({
           You didn&apos;t answer this one.
         </p>
       ) : null}
-    </>
+    </div>
   )
 }
 
@@ -576,6 +578,8 @@ type QuestionSlideCardProps = {
   showExplanation?: boolean
   /** Audience: show the viewer's own result as soon as they answer. */
   instantFeedback?: boolean
+  /** Line under the instant result. Live decks say class results come later; Dojo passes null. */
+  selfResultFootnote?: string | null
   onStart?: () => void
   onStop?: () => void
   /** Presenter overlay only: CTA after reveal to advance to the next question. */
@@ -605,6 +609,7 @@ export function QuestionSlideCard({
   accountReady = true,
   showExplanation = true,
   instantFeedback = false,
+  selfResultFootnote = "Class results appear when the question ends.",
   onStart,
   onStop,
   onPresenterNextQuestion,
@@ -1021,9 +1026,9 @@ export function QuestionSlideCard({
           explanationHtml ? (
             <section
               aria-label="Answer explanation"
-              className="frost-rise w-full rounded-2xl border-2 border-border bg-muted/50 p-4 text-left in-[.live-frost]:border in-[.live-frost]:border-white/75 in-[.live-frost]:bg-white/45 in-[.live-frost]:shadow-[inset_0_1px_0_rgb(255_255_255/0.8)]"
+              className="frost-rise w-full border-l-2 border-foreground/15 py-0.5 pl-4 text-left"
             >
-              <p className="text-sm font-extrabold text-foreground">
+              <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
                 Explanation
               </p>
               <div
@@ -1039,14 +1044,14 @@ export function QuestionSlideCard({
         </div>
       ) : null}
 
-      {showAudienceSelfResult ? (
+      {showAudienceSelfResult && selfResultFootnote ? (
         <p
           className={cn(
             "text-muted-foreground",
             overlay ? "text-left text-xs" : "mb-2 text-xs"
           )}
         >
-          Class results appear when the question ends.
+          {selfResultFootnote}
         </p>
       ) : null}
 

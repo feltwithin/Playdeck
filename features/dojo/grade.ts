@@ -1,0 +1,89 @@
+import type { ServedItemPayload } from "@/convex/dojo/student/practice"
+import {
+  INPUT_CORRECT_INDEX,
+  INPUT_INCORRECT_INDEX,
+  INPUT_OPTIONS,
+  type QuestionBlock,
+} from "@/features/decks/parse-slide-question"
+import { fieldsToLatex } from "@/features/math-input/answer"
+import { gradeInput, type InputResponse } from "@/features/math-input/math-equivalence"
+
+/**
+ * The client grader for Dojo practice (SPEC decision 6): the browser grades
+ * against the key that shipped with the served item, so feedback is instant.
+ * `submitAttempt` stores the raw response and this result.
+ */
+
+export type DojoResponse =
+  | { kind: "option"; index: number }
+  | { kind: "math"; value: InputResponse[] }
+
+export type DojoGrade = {
+  correct: boolean
+  /** The tagged mistake of a wrong MCQ option (tag + message from the topic). */
+  mistake?: string
+  mistakeMessage?: string
+}
+
+export async function gradeServedItem(
+  item: Pick<ServedItemPayload, "format" | "correctIndex" | "options" | "answerSpec">,
+  response: DojoResponse
+): Promise<DojoGrade> {
+  if (response.kind === "option") {
+    if (item.format !== "mcq" || item.correctIndex === undefined) {
+      throw new Error("This question takes a typed answer.")
+    }
+    const correct = response.index === item.correctIndex
+    const option = item.options?.[response.index]
+    return correct || !option?.mistake
+      ? { correct }
+      : {
+          correct,
+          mistake: option.mistake,
+          mistakeMessage: option.mistakeMessage,
+        }
+  }
+  if (item.format !== "input" || !item.answerSpec) {
+    throw new Error("This question takes a multiple-choice answer.")
+  }
+  const result = await gradeInput(item.answerSpec, response.value)
+  return { correct: result === "correct" }
+}
+
+/** The student's typed answer as one LaTeX string (for their result tile). */
+export function responseLatex(
+  item: Pick<ServedItemPayload, "answerSpec">,
+  response: DojoResponse
+): string | null {
+  if (response.kind !== "math" || !item.answerSpec) return null
+  return fieldsToLatex(item.answerSpec, response.value)
+}
+
+/**
+ * Shapes a served item as the live-deck `QuestionBlock`, so Dojo renders
+ * through the same `QuestionSlideCard` (tiles, KaTeX, typed input, result).
+ * The key includes `servedAtMs`, so each serve reshuffles the options.
+ */
+export function servedItemToQuestionBlock(item: ServedItemPayload): QuestionBlock {
+  const typed = item.format === "input" && item.answerSpec
+  return {
+    type: "question",
+    questionKey: `${item.itemId}:${item.servedAtMs}`,
+    kicker: item.title,
+    prompt: item.prompt,
+    options: typed
+      ? INPUT_OPTIONS
+      : (item.options ?? []).map((o, i) => ({
+          text: o.markdown,
+          isCorrect: i === item.correctIndex,
+        })),
+    correctOptionIndex: typed ? INPUT_CORRECT_INDEX : (item.correctIndex ?? 0),
+    explanation: item.explanation || undefined,
+    ...(typed ? { input: item.answerSpec } : {}),
+  }
+}
+
+/** The question card's own-result index for a typed answer. */
+export function typedResultIndex(correct: boolean): number {
+  return correct ? INPUT_CORRECT_INDEX : INPUT_INCORRECT_INDEX
+}

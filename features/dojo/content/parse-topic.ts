@@ -48,7 +48,13 @@ export type ParsedLesson = {
   line: number
 }
 
-export type ItemOption = { markdown: string; mistake?: string }
+export type ItemOption = {
+  markdown: string
+  /** Mistake tag from `{mistake=tag}`. */
+  mistake?: string
+  /** The tag's message from the topic front matter, resolved at compile time. */
+  mistakeMessage?: string
+}
 
 export type ParsedItem = {
   id: string

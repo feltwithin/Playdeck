@@ -1,0 +1,528 @@
+"use client"
+
+import { useMutation, useQuery } from "convex/react"
+import { AnimatePresence } from "framer-motion"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useCallback, useEffect, useMemo, useState } from "react"
+
+import type { ServeResult, SubmitResult } from "@/convex/dojo/student/practice"
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
+import { Alert, AlertDescription, Button, GlassLoader } from "@/design-system"
+import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
+import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
+import { Confetti } from "@/features/feedback/confetti"
+import { useSound } from "@/features/feedback/sound"
+import { useAuthUser } from "@/features/live/auth-provider"
+import { GlassPanel } from "@/features/live/join-shell"
+import { StageOverlay } from "@/features/slides/frost-stage"
+import { QuestionSlideCard } from "@/features/slides/question-slide-card"
+
+import { ChangeFocusDialog, type CourseMap } from "./change-focus"
+import { FocusHeader, type FocusInfo } from "./focus-header"
+import { OfferPanel } from "./offer-panel"
+import {
+  type DojoGrade,
+  type DojoResponse,
+  gradeServedItem,
+  responseLatex,
+  servedItemToQuestionBlock,
+  typedResultIndex,
+} from "./grade"
+import { SketchLoader } from "./sketch-loader"
+import { SolutionSteps } from "./solution-steps"
+
+type ServedItem = Extract<ServeResult, { kind: "item" }>["item"]
+
+type SavePayload = {
+  responseType: "answer" | "skip" | "dont_know"
+  response?: DojoResponse
+  correct?: boolean
+}
+
+/** What happened on the current item, from the student's side. */
+type Round = {
+  phase: "answered" | "gave_up"
+  response?: DojoResponse
+  grade?: DojoGrade
+  payload: SavePayload
+  save:
+    | { status: "saving" }
+    | { status: "saved"; result: SubmitResult }
+    | { status: "error"; message: string }
+}
+
+const MINUTE_MS = 60_000
+
+function errorMessage(e: unknown): string {
+  const data = (e as { data?: unknown } | null)?.data
+  if (typeof data === "string") return data
+  return "Something went wrong. Try again."
+}
+
+/**
+ * Dojo's main screen: the live viewer's frosted chrome and question card,
+ * with Alcumus-style focus controls. Feedback is graded in the browser from
+ * the key that shipped with the item; the server call only moves the ring.
+ */
+export function DojoPracticeScreen({ slug }: { slug: string }) {
+  const router = useRouter()
+  const params = useSearchParams()
+  const { user } = useAuthUser()
+  const sound = useSound("player")
+
+  // Queries can't read the clock, so the client supplies it, a minute at a time.
+  const [nowMs, setNowMs] = useState(
+    () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS
+  )
+  useEffect(() => {
+    const id = window.setInterval(
+      () => setNowMs(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS),
+      MINUTE_MS
+    )
+    return () => window.clearInterval(id)
+  }, [])
+
+  const map = useQuery(api.dojo.student.course.getCourse, { slug, nowMs })
+  const courseId = map?.course.id
+
+  const serveNext = useMutation(api.dojo.student.practice.serveNext)
+  const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
+
+  const focusParam = params.get("kp") as Id<"dojoKps"> | null
+  const [served, setServed] = useState<ServeResult | null>(null)
+  const [serveError, setServeError] = useState<string | null>(null)
+  const [round, setRound] = useState<Round | null>(null)
+  const [focusOpen, setFocusOpen] = useState(false)
+
+  const load = useCallback(
+    async (kpId: Id<"dojoKps"> | null) => {
+      if (!courseId) return
+      try {
+        const result = await serveNext({ courseId, kpId: kpId ?? undefined })
+        setServed(result)
+        setRound(null)
+      } catch (e) {
+        setServeError(errorMessage(e))
+      }
+    },
+    [courseId, serveNext]
+  )
+
+  // First item, and whenever the focus changes.
+  useEffect(() => {
+    if (!courseId) return
+    let cancelled = false
+    serveNext({ courseId, kpId: focusParam ?? undefined })
+      .then((result) => {
+        if (cancelled) return
+        setServed(result)
+        setRound(null)
+      })
+      .catch((e) => {
+        if (!cancelled) setServeError(errorMessage(e))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [courseId, focusParam, serveNext])
+
+  const item: ServedItem | null = served?.kind === "item" ? served.item : null
+
+  // ── Header data: the KP being practised, from the live map ──
+  const kpById = useMemo(() => {
+    const out = new Map<string, CourseMap["topics"][number]["kps"][number]>()
+    for (const topic of map?.topics ?? []) {
+      for (const kp of topic.kps) out.set(kp.id, kp)
+    }
+    return out
+  }, [map])
+  const focusKp = item
+    ? kpById.get(item.kpId)
+    : focusParam
+      ? kpById.get(focusParam)
+      : undefined
+  const focus: FocusInfo | null = focusKp
+    ? {
+        title: focusKp.title,
+        pPass: focusKp.pPass,
+        passAt: map?.course.passRingTarget ?? 0.8,
+        passed: focusKp.status === "passed",
+      }
+    : null
+
+  // While the next item loads `focus` goes null; hold the last one so the
+  // header bar stays put and then moves, instead of emptying and refilling.
+  const [lastFocus, setLastFocus] = useState<FocusInfo | null>(null)
+  if (
+    focus &&
+    (lastFocus?.title !== focus.title ||
+      lastFocus.pPass !== focus.pPass ||
+      lastFocus.passed !== focus.passed ||
+      lastFocus.passAt !== focus.passAt)
+  ) {
+    setLastFocus(focus)
+  }
+  const shownFocus = focus ?? lastFocus
+
+  // ── Answering ──
+  const save = useCallback(
+    async (payload: SavePayload, forItem: ServedItem) => {
+      if (!courseId) return
+      try {
+        const result = await submitAttempt({
+          courseId,
+          itemId: forItem.itemId,
+          responseType: payload.responseType,
+          response: payload.response,
+          correct: payload.correct,
+          answerHash: forItem.answerHash,
+        })
+        setRound((r) => (r ? { ...r, save: { status: "saved", result } } : r))
+        if (result.passedNow) sound.play("fanfare")
+      } catch (e) {
+        setRound((r) =>
+          r ? { ...r, save: { status: "error", message: errorMessage(e) } } : r
+        )
+      }
+    },
+    [courseId, submitAttempt, sound]
+  )
+
+  async function answer(response: DojoResponse) {
+    if (!item || round) return
+    let grade: DojoGrade
+    try {
+      grade = await gradeServedItem(item, response)
+    } catch {
+      setServeError("Could not check that answer. Reload and try again.")
+      return
+    }
+    sound.play(grade.correct ? "correct" : "wrong")
+    const payload: SavePayload = {
+      responseType: "answer",
+      response,
+      correct: grade.correct,
+    }
+    setRound({
+      phase: "answered",
+      response,
+      grade,
+      payload,
+      save: { status: "saving" },
+    })
+    void save(payload, item)
+  }
+
+  function giveUp() {
+    if (!item || round) return
+    sound.play("reveal")
+    const payload: SavePayload = { responseType: "dont_know" }
+    setRound({ phase: "gave_up", payload, save: { status: "saving" } })
+    void save(payload, item)
+  }
+
+  async function skip() {
+    if (!item || !courseId || round) return
+    try {
+      await submitAttempt({
+        courseId,
+        itemId: item.itemId,
+        responseType: "skip",
+        answerHash: item.answerHash,
+      })
+      setServed(null)
+      await load(focusParam)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    }
+  }
+
+  function next() {
+    if (round?.save.status !== "saved") return
+    const passed = round.save.result.passedNow
+    setServed(null)
+    setRound(null)
+    // A passed focus hands control back to the engine.
+    if (passed && focusParam) {
+      router.replace(`/dojo/${slug}`)
+    } else {
+      void load(focusParam)
+    }
+  }
+
+  // "Quick review": drop the focus so the engine serves the due review.
+  function startReview() {
+    setServed(null)
+    setRound(null)
+    if (focusParam) router.replace(`/dojo/${slug}`)
+    else void load(null)
+  }
+
+  function changeFocus(kpId: Id<"dojoKps"> | null) {
+    setFocusOpen(false)
+    if (kpId === focusParam) return
+    setServed(null)
+    setRound(null)
+    router.replace(kpId ? `/dojo/${slug}?kp=${kpId}` : `/dojo/${slug}`)
+  }
+
+  // ── Render ──
+  if (map === undefined) return <GlassLoader />
+
+  if (map === null) {
+    return (
+      <div className="flex min-h-svh items-center justify-center p-6">
+        <ClearSkyBackground />
+        <GlassPanel className="max-w-sm space-y-3 p-6 text-center text-[#1c2740]">
+          <p className="font-bold">This course isn&apos;t available</p>
+          <p className="text-sm text-[#1c2740]/65">
+            It may not be linked to your class yet.
+          </p>
+          <Link
+            href="/dojo"
+            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#1c2740] text-[0.9375rem] font-semibold text-white"
+          >
+            Back to Dojo
+          </Link>
+        </GlassPanel>
+      </div>
+    )
+  }
+
+  const result = round?.save.status === "saved" ? round.save.result : null
+  const block = item ? servedItemToQuestionBlock(item) : null
+  const typed = item?.format === "input"
+
+  // The card shows an own-result state once the student has answered or given up.
+  let myAnswer: number | null = null
+  let myAnswerLatex: string | null = null
+  if (item && round) {
+    if (round.phase === "answered" && round.response && round.grade) {
+      myAnswer = typed
+        ? typedResultIndex(round.grade.correct)
+        : round.response.kind === "option"
+          ? round.response.index
+          : null
+      myAnswerLatex = responseLatex(item, round.response)
+    } else {
+      // Gave up: show the key. -1 matches no tile, so only the answer is marked.
+      myAnswer = typed ? typedResultIndex(false) : -1
+    }
+  }
+  const wrongAnswer =
+    round?.phase === "answered" && round.grade?.correct === false
+  const solutionSteps = item?.solutionSteps ?? []
+
+  return (
+    <div className="live-frost relative flex h-svh min-h-[32rem] flex-col">
+      <ClearSkyBackground />
+      {result?.passedNow ? <Confetti key={item?.itemId} /> : null}
+
+      <FocusHeader
+        courseTitle={map.course.title}
+        passed={map.totals.passed}
+        total={map.totals.total}
+        focus={shownFocus}
+        onChangeFocus={() => setFocusOpen(true)}
+        soundEnabled={sound.enabled}
+        onToggleSound={sound.toggle}
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
+        <div className="glass-panel frost-stage relative min-h-0 flex-1 overflow-hidden">
+          <AnimatePresence initial={false} mode="wait">
+            <StageOverlay
+              key={
+                item
+                  ? `${item.itemId}:${item.servedAtMs}`
+                  : (served?.kind ?? "loading")
+              }
+            >
+              {!served && !serveError ? (
+                <SketchLoader />
+              ) : (
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
+                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">
+                    {serveError ? (
+                      <Alert variant="error">
+                        <AlertDescription>{serveError}</AlertDescription>
+                      </Alert>
+                    ) : null}
+
+                    {item && block ? (
+                      <>
+                        <QuestionSlideCard
+                          layout="overlay"
+                          variant="audience"
+                          block={block}
+                          state="open"
+                          instantFeedback
+                          selfResultFootnote={null}
+                          counts={block.options.map(() => 0)}
+                          answeredCount={0}
+                          myAnswer={myAnswer}
+                          myAnswerLatex={myAnswerLatex}
+                          audienceAccountId={user?.uid}
+                          accountReady
+                          onSubmit={(index) =>
+                            void answer({ kind: "option", index })
+                          }
+                          onSubmitInput={(value) =>
+                            void answer({ kind: "math", value })
+                          }
+                        />
+
+                        {round?.grade?.mistakeMessage ? (
+                          <Alert variant="warning">
+                            <AlertDescription>
+                              <span
+                                dangerouslySetInnerHTML={{
+                                  __html: slideMarkdownToSafeHtml(
+                                    round.grade.mistakeMessage
+                                  ),
+                                }}
+                              />
+                            </AlertDescription>
+                          </Alert>
+                        ) : null}
+
+                        {round &&
+                        solutionSteps.length > 0 &&
+                        (round.phase === "gave_up" || wrongAnswer) ? (
+                          <SolutionSteps steps={solutionSteps} />
+                        ) : null}
+
+                        {result?.passedNow ? (
+                          <Alert variant="success">
+                            <AlertDescription>
+                              <strong>Passed!</strong>{" "}
+                              {focus?.title ?? "This topic"} is done. Dojo will
+                              bring it back for review before you forget it.
+                            </AlertDescription>
+                          </Alert>
+                        ) : null}
+
+                        {result?.offer ? (
+                          <OfferPanel
+                            offer={result.offer}
+                            slug={slug}
+                            targetKpId={result.kpId}
+                            kpTitle={(id) =>
+                              kpById.get(id)?.title ?? "this topic"
+                            }
+                            onKeepPracticing={next}
+                            keepPracticingDisabled={
+                              round?.save.status !== "saved"
+                            }
+                            onReviewFirst={startReview}
+                          />
+                        ) : null}
+
+                        {round?.save.status === "error" ? (
+                          <Alert variant="error">
+                            <AlertDescription>
+                              {round.save.message}{" "}
+                              <button
+                                type="button"
+                                className="font-bold underline"
+                                onClick={() => {
+                                  setRound((r) =>
+                                    r ? { ...r, save: { status: "saving" } } : r
+                                  )
+                                  void save(round.payload, item)
+                                }}
+                              >
+                                Retry
+                              </button>
+                            </AlertDescription>
+                          </Alert>
+                        ) : null}
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          {round && result?.offer ? null : round ? (
+                            <Button
+                              type="button"
+                              size="lg"
+                              className="w-full"
+                              onClick={next}
+                              disabled={round.save.status !== "saved"}
+                              pending={round.save.status === "saving"}
+                            >
+                              Continue
+                            </Button>
+                          ) : (
+                            <>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => void skip()}
+                              >
+                                Skip
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={giveUp}
+                                title="Counts like a wrong answer and helps Dojo find the right lesson"
+                              >
+                                I don&apos;t know
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    ) : served?.kind === "caught_up" ? (
+                      <div className="space-y-2 text-left">
+                        <h2 className="font-display text-2xl font-medium text-[#1c2740]">
+                          All caught up
+                        </h2>
+                        <p className="text-[#1c2740]/70">
+                          {served.nextReviewMs
+                            ? `Your next review is ${new Date(served.nextReviewMs).toLocaleString()}.`
+                            : "There's nothing left to practise right now."}{" "}
+                          You can still pick a topic to practise.
+                        </p>
+                        <Button
+                          type="button"
+                          onClick={() => setFocusOpen(true)}
+                        >
+                          Change focus
+                        </Button>
+                      </div>
+                    ) : served?.kind === "no_items" ? (
+                      <div className="space-y-2 text-left">
+                        <h2 className="font-display text-2xl font-medium text-[#1c2740]">
+                          No practice here yet
+                        </h2>
+                        <p className="text-[#1c2740]/70">
+                          This topic has no questions available right now. Pick
+                          another.
+                        </p>
+                        <Button
+                          type="button"
+                          onClick={() => setFocusOpen(true)}
+                        >
+                          Change focus
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              )}
+            </StageOverlay>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <ChangeFocusDialog
+        open={focusOpen}
+        onOpenChange={setFocusOpen}
+        map={map}
+        focusKpId={focusParam}
+        onPick={changeFocus}
+      />
+    </div>
+  )
+}

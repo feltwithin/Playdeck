@@ -1,9 +1,12 @@
 "use client"
 
 import Link from "next/link"
+import { useQuery } from "convex/react"
 import { useMemo } from "react"
-import { BookOpen, ChevronRight } from "@react-zero-ui/icon-sprite"
+import { BookOpen, ChevronRight, Target } from "@react-zero-ui/icon-sprite"
 
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { StudentClassCover } from "@/features/takeaway/components/student-class-cover"
 import { StudentReviewsSection } from "@/features/reviews/components/student-reviews-section"
@@ -29,6 +32,10 @@ export function StudentClassCatalog({ classId }: Props) {
   const { user } = useAuthUser()
   const classState = useClass(user?.uid, classId)
   const takeawaysState = useTakeaways(user?.uid, classId)
+  // Empty while Dojo is hidden from this student, so the page never breaks.
+  const dojoCourses = useQuery(api.dojo.student.catalog.listClassCourses, {
+    classId: classId as Id<"classes">,
+  })
 
   const takeaways = useMemo(() => {
     const items = [...takeawaysState.data]
@@ -131,6 +138,35 @@ export function StudentClassCatalog({ classId }: Props) {
           </ul>
         )}
       </section>
+
+      {dojoCourses && dojoCourses.length > 0 ? (
+        <section className="space-y-3">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]">
+            Practice in Dojo
+          </h2>
+          <ul className="space-y-3">
+            {dojoCourses.map((course) => (
+              <li key={course.id}>
+                <Link href={`/dojo/${course.slug}`} className={STUDENT_ROW_CLASS}>
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/70 text-[#1c2740]">
+                    <Target className="size-5" strokeWidth={2.5} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{course.title}</span>
+                    <span className="text-sm text-[#1c2740]/65">
+                      Adaptive practice, one problem at a time
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="size-5 shrink-0 text-[#1c2740]/50"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <StudentReviewsSection classId={classId} />
     </StudentTakeawayShell>

@@ -228,6 +228,8 @@ function JoinLiveSessionView({
 export default function JoinPage() {
   const { user } = useAuthUser()
 
+  // Dojo is rolling out behind DOJO_ENABLED; admins always see it.
+  const dojoEnabled = useQuery(api.dojo.access.whoAmI, {})?.dojoEnabled === true
   const [step, setStep] = useState<1 | 2>(1)
   const [code, setCode] = useState("")
   const [resolvedSessionId, setResolvedSessionId] = useState<string | null>(
@@ -577,22 +579,43 @@ export default function JoinPage() {
             </Link>
           </GlassPanel>
 
-          <GlassPanel
-            index={2}
-            className="flex flex-col justify-center gap-1.5 bg-white/40 p-5"
-          >
-            <div className="flex items-center justify-between gap-2.5">
-              <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em] text-[#1c2740]/85">
-                Dojo
-              </h2>
-              <span className="rounded-full border border-white/70 bg-white/50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-[#1c2740]/60">
-                Coming soon
-              </span>
-            </div>
-            <p className="text-sm leading-snug text-[#1c2740]/60">
-              Practise on your own, at your own pace.
-            </p>
-          </GlassPanel>
+          {dojoEnabled ? (
+            <GlassPanel index={2} className="group flex p-0">
+              <Link
+                href="/dojo"
+                aria-label="Open PlayDeck Dojo"
+                className="group relative flex flex-1 flex-col justify-center gap-1.5 rounded-3xl p-5 outline-none transition-[background-color,transform] duration-200 hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
+              >
+                <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]">
+                  Dojo
+                </h2>
+                <p className="text-sm leading-snug text-[#1c2740]/65">
+                  Practise on your own, at your own pace.
+                </p>
+                <ArrowRight
+                  className="absolute top-1/2 right-5 size-5 -translate-y-1/2 text-[#1c2740]/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  aria-hidden
+                />
+              </Link>
+            </GlassPanel>
+          ) : (
+            <GlassPanel
+              index={2}
+              className="flex flex-col justify-center gap-1.5 bg-white/40 p-5"
+            >
+              <div className="flex items-center justify-between gap-2.5">
+                <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em] text-[#1c2740]/85">
+                  Dojo
+                </h2>
+                <span className="rounded-full border border-white/70 bg-white/50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-[#1c2740]/60">
+                  Coming soon
+                </span>
+              </div>
+              <p className="text-sm leading-snug text-[#1c2740]/60">
+                Practise on your own, at your own pace.
+              </p>
+            </GlassPanel>
+          )}
         </div>
       </div>
     </JoinShell>

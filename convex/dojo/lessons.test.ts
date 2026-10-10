@@ -1,0 +1,385 @@
+/// <reference types="vite/client" />
+// @vitest-environment edge-runtime
+import rateLimiterTest from "@convex-dev/rate-limiter/test"
+import { convexTest } from "convex-test"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+import binomialMd from "../../features/dojo/content/fixtures/binomial.md?raw"
+import combinationsMd from "../../features/dojo/content/fixtures/combinations.md?raw"
+import { api } from "../_generated/api"
+import type { Id } from "../_generated/dataModel"
+import schema from "../schema"
+
+import { replayKp } from "./engine/replay"
+import type { ReplayEvent } from "./engine/replay"
+import { initialModel } from "./engine/update"
+import { modelToFields, toEngineItem } from "./lib/courseModel"
+
+const modules = import.meta.glob("/convex/**/*.ts")
+
+const T0 = Date.UTC(2026, 9, 10, 12, 0, 0)
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.setSystemTime(T0)
+  vi.stubEnv("DOJO_ADMIN_UIDS", "admin")
+  vi.stubEnv("DOJO_ENABLED", "true")
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+})
+
+async function setup() {
+  const t = convexTest(schema, modules)
+  rateLimiterTest.register(t)
+  const asAdmin = t.withIdentity({ tokenIdentifier: "admin" })
+  const { courseId } = await asAdmin.mutation(api.dojo.studio.courses.create, {
+    title: "Statistics",
+    slug: "statistics",
+    description: "",
+  })
+  for (const [topicKey, markdown] of [
+    ["binomial", binomialMd],
+    ["combinations", combinationsMd],
+  ] as const) {
+    await asAdmin.mutation(api.dojo.studio.content.createTopic, { courseId, topicKey, title: topicKey })
+    const source = await asAdmin.query(api.dojo.studio.content.getTopicSource, { courseId, topicKey })
+    await asAdmin.mutation(api.dojo.studio.content.saveTopicSource, { sourceId: source!._id, markdown })
+  }
+  const preview = await asAdmin.action(api.dojo.studio.publish.previewPublish, { courseId })
+  await asAdmin.action(api.dojo.studio.publish.publish, {
+    courseId,
+    expectedSourceHashes: preview.sourceHashes,
+  })
+  return { t, asAdmin, courseId }
+}
+
+type Setup = Awaited<ReturnType<typeof setup>>
+
+/** A class owned by "teacher" with the given students, linked to the course. */
+async function classWith(
+  s: Setup,
+  name: string,
+  joinCode: string,
+  students: string[],
+  link = true
+) {
+  const classId = await s.t.run(async (ctx) => {
+    const id = await ctx.db.insert("classes", {
+      ownerId: "teacher",
+      name,
+      joinCode,
+      createdAt: "2026-10-10T00:00:00.000Z",
+      updatedAt: "2026-10-10T00:00:00.000Z",
+    })
+    for (const uid of students) {
+      await ctx.db.insert("classMembers", {
+        classId: id,
+        uid,
+        name: uid,
+        joinedAt: "2026-10-10T00:00:00.000Z",
+      })
+    }
+    return id
+  })
+  if (link) {
+    await s.asAdmin.mutation(api.dojo.studio.classLinks.linkClass, {
+      courseId: s.courseId,
+      joinCode,
+    })
+  }
+  return classId
+}
+
+function correctResponse(item: {
+  format: "input" | "mcq"
+  correctIndex?: number
+}) {
+  return item.format === "mcq"
+    ? { kind: "option" as const, index: item.correctIndex! }
+    : { kind: "math" as const, value: [{ kind: "expression" as const, latex: "x" }] }
+}
+
+/** Serve and answer correctly until the KP passes (or `max` attempts). */
+async function practiseToPass(
+  s: Setup,
+  student: string,
+  kpId: Id<"dojoKps">,
+  max = 20
+) {
+  const as = s.t.withIdentity({ tokenIdentifier: student })
+  const base = Date.now()
+  for (let i = 0; i < max; i++) {
+    vi.setSystemTime(base + (i + 1) * 3000)
+    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+      kpId,
+    })
+    if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+    const { item } = served
+    const result = await as.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: item.itemId,
+      responseType: "answer",
+      response: correctResponse(item),
+      correct: true,
+      answerHash: item.answerHash,
+    })
+    if (result.passedNow) return { result, attempts: i + 1 }
+  }
+  throw new Error("Never passed")
+}
+
+async function kpId(s: Setup, key: string): Promise<Id<"dojoKps">> {
+  return await s.t.run(async (ctx) => {
+    const kp = await ctx.db
+      .query("dojoKps")
+      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", s.courseId).eq("key", key))
+      .first()
+    return kp!._id
+  })
+}
+
+
+async function dontKnow(s: Setup, student: string, kp: Id<"dojoKps">) {
+  const as = s.t.withIdentity({ tokenIdentifier: student })
+  vi.setSystemTime(Date.now() + 3000)
+  const served = await as.mutation(api.dojo.student.practice.serveNext, {
+    courseId: s.courseId,
+    kpId: kp,
+  })
+  if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+  return await as.mutation(api.dojo.student.practice.submitAttempt, {
+    courseId: s.courseId,
+    itemId: served.item.itemId,
+    responseType: "dont_know",
+    answerHash: served.item.answerHash,
+  })
+}
+
+/** Prerequisites the student has already passed (no card, so no recall check). */
+async function seedPassed(s: Setup, student: string, kps: Id<"dojoKps">[]) {
+  await s.t.run(async (ctx) => {
+    for (const id of kps) {
+      await ctx.db.insert("dojoKpStates", {
+        uid: student,
+        courseId: s.courseId,
+        kpId: id,
+        replayVersion: 0,
+        ...modelToFields({ ...initialModel(), status: "passed", passedAtMs: T0 }),
+      })
+    }
+  })
+}
+
+async function lessonRows(s: Setup, student: string, kp: Id<"dojoKps">) {
+  return await s.t.run(async (ctx) =>
+    ctx.db
+      .query("dojoLessonProgress")
+      .withIndex("by_uid_and_kpId_and_offeredAtMs", (q) => q.eq("uid", student).eq("kpId", kp))
+      .collect()
+  )
+}
+
+describe("lessons, routing and flags (M4)", () => {
+  test("routed lesson → complete → practise → pass → back, then the didn't-help path flags", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const [formula, point, upper, complement] = await Promise.all([
+      kpId(s, "comb-formula"),
+      kpId(s, "binom-point"),
+      kpId(s, "binom-upper"),
+      kpId(s, "binom-complement"),
+    ])
+    await seedPassed(s, "student", [formula, point])
+
+    // Don't know on the complement with binom-upper unpassed → routed to its slice.
+    const first = await dontKnow(s, "student", complement)
+    expect(first.offer).toMatchObject({
+      kind: "lesson",
+      kpId: upper,
+      lessonKey: "binom-L1",
+      reason: "routed_prereq",
+    })
+    // A second one doesn't stack a second offer.
+    const second = await dontKnow(s, "student", complement)
+    expect(second.offer).toMatchObject({ kind: "lesson", kpId: upper })
+    const offered = (await lessonRows(s, "student", upper)).filter((r) => r.status === "offered")
+    expect(offered).toHaveLength(1)
+
+    // The slice: tutorial first, then only binom-upper's blocks.
+    const slice = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      slug: "statistics",
+      lessonKey: "binom-L1",
+      kpId: upper,
+    })
+    expect(slice!.blocks[0].type).toBe("content")
+    expect(slice!.checkKeys).toContain("binom-L1-c2")
+    expect(slice!.checkKeys).not.toContain("binom-L1-c4")
+    const lessonId = slice!.lessonId
+
+    await as.mutation(api.dojo.student.lessons.startLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    await as.mutation(api.dojo.student.lessons.completeLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    // Idempotent: a double submit doesn't widen twice.
+    await as.mutation(api.dojo.student.lessons.completeLesson, { courseId: s.courseId, lessonId, kpId: upper })
+
+    const rows = await lessonRows(s, "student", upper)
+    expect(rows.filter((r) => r.status === "completed")).toHaveLength(1)
+    const exposures = await s.t.run(async (ctx) =>
+      ctx.db
+        .query("dojoExposures")
+        .withIndex("by_uid_and_courseId", (q) => q.eq("uid", "student").eq("courseId", s.courseId))
+        .collect()
+    )
+    expect(exposures.map((e) => e.itemOrCheckKey)).toEqual(["binom-L1-c2"])
+
+    // Second slice of the same lesson no longer repeats the tutorial.
+    const again = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      slug: "statistics",
+      lessonKey: "binom-L1",
+      kpId: complement,
+    })
+    expect(again!.blocks).toHaveLength(slice!.blocks.length - 1)
+
+    // Practise binom-upper to passed; post-lesson attempts are tagged.
+    const { result } = await practiseToPass(s, "student", upper)
+    expect(result.status).toBe("passed")
+    const upperState = await s.t.run(async (ctx) => {
+      const state = await ctx.db
+        .query("dojoKpStates")
+        .withIndex("by_uid_and_kpId", (q) => q.eq("uid", "student").eq("kpId", upper))
+        .first()
+      const attempts = await ctx.db
+        .query("dojoAttempts")
+        .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) => q.eq("uid", "student").eq("kpId", upper))
+        .collect()
+      const items = await ctx.db
+        .query("dojoItems")
+        .withIndex("by_kpId_and_status", (q) => q.eq("kpId", upper))
+        .collect()
+      return {
+        state: state!,
+        attempts,
+        items,
+        kp: (await ctx.db.get("dojoKps", upper))!,
+        course: (await ctx.db.get("dojoCourses", s.courseId))!,
+      }
+    })
+    expect(upperState.attempts[0].afterLessonId).toBe(lessonId)
+    expect(upperState.state.pendingLessonId).toBeUndefined()
+    expect(upperState.state.lastLessonCompletedMs).toBeDefined()
+
+    // Replay equality across attempts and the lesson completion.
+    const events: ReplayEvent[] = [
+      ...upperState.attempts.map((a, seq): ReplayEvent => ({
+        kind: "attempt",
+        seq,
+        atMs: a.answeredAtMs,
+        itemId: a.itemId,
+        mode: a.mode,
+        responseType: a.responseType,
+        correct: a.correct,
+      })),
+      {
+        kind: "lesson_completed",
+        seq: 1000,
+        atMs: rows.find((r) => r.status === "completed")!.completedAtMs!,
+      },
+    ]
+    const replayed = replayKp(
+      events,
+      upperState.kp,
+      new Map(upperState.items.map((i) => [i._id as string, toEngineItem(i)])),
+      upperState.course.settings
+    )
+    expect(replayed.model.status).toBe(upperState.state.status)
+    expect(replayed.model.nAttempts).toBe(upperState.state.nAttempts)
+    replayed.model.posterior.forEach((p, i) =>
+      expect(p).toBeCloseTo(upperState.state.posterior[i], 9)
+    )
+
+    // Back on the complement: its own lesson is offered, completed, then it fails again.
+    const third = await dontKnow(s, "student", complement)
+    expect(third.offer).toMatchObject({ kind: "lesson", kpId: complement, lessonKey: "binom-L1" })
+    await as.mutation(api.dojo.student.lessons.completeLesson, {
+      courseId: s.courseId,
+      lessonId,
+      kpId: complement,
+    })
+
+    let offer: Awaited<ReturnType<typeof dontKnow>>["offer"] = null
+    for (let i = 0; i < 4 && offer?.kind !== "didnt_help"; i++) {
+      offer = (await dontKnow(s, "student", complement)).offer
+    }
+    expect(offer).toMatchObject({
+      kind: "didnt_help",
+      kpId: complement,
+      alternativeLessonKey: "binom-A1",
+      hasClass: true,
+    })
+    const flags = await s.t.run(async (ctx) => ctx.db.query("dojoFlags").collect())
+    expect(flags).toHaveLength(1)
+    expect(flags[0]).toMatchObject({
+      uid: "student",
+      kpId: complement,
+      status: "open",
+      reason: "stuck_after_lesson",
+    })
+
+    // Firing again bumps the same flag (invariant 4).
+    const before = flags[0].triggerCount
+    await dontKnow(s, "student", complement)
+    await dontKnow(s, "student", complement)
+    const after = await s.t.run(async (ctx) => ctx.db.query("dojoFlags").collect())
+    expect(after).toHaveLength(1)
+    expect(after[0].triggerCount).toBeGreaterThan(before)
+
+    // The alternative is now the pending offer on the map.
+    const map = await as.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: Date.now(),
+    })
+    const kp = map!.topics.flatMap((t) => t.kps).find((k) => k.id === complement)!
+    expect(kp.pendingLessonKey).toBe("binom-A1")
+  })
+
+  test("lessons are closed to students without access, and a not-completed offer stays pending", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "666666", ["student"])
+    const upper = await kpId(s, "binom-upper")
+    const lessonId = await s.t.run(async (ctx) => {
+      const lesson = await ctx.db
+        .query("dojoLessons")
+        .withIndex("by_courseId_and_key", (q) => q.eq("courseId", s.courseId).eq("key", "binom-L1"))
+        .first()
+      return lesson!._id
+    })
+
+    const outsider = s.t.withIdentity({ tokenIdentifier: "outsider" })
+    expect(
+      await outsider.query(api.dojo.student.lessons.getLessonSlice, {
+        slug: "statistics",
+        lessonKey: "binom-L1",
+        kpId: upper,
+      })
+    ).toBeNull()
+    await expect(
+      outsider.mutation(api.dojo.student.lessons.completeLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    ).rejects.toThrow(/Course not found/)
+
+    // A KP from another topic doesn't belong to the lesson.
+    const formula = await kpId(s, "comb-formula")
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await expect(
+      as.mutation(api.dojo.student.lessons.startLesson, { courseId: s.courseId, lessonId, kpId: formula })
+    ).rejects.toThrow(/isn't available/)
+
+    // Start, then walk away: the offer is kept for the map banner.
+    await as.mutation(api.dojo.student.lessons.startLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    await as.mutation(api.dojo.student.lessons.abandonLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    const rows = await lessonRows(s, "student", upper)
+    expect(rows.map((r) => r.status).sort()).toEqual(["not_completed", "offered"])
+  })
+})

@@ -188,7 +188,10 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
         format: it.format,
         title: it.title,
         prompt: it.prompt,
-        options: it.options,
+        options: it.options?.map((o) => {
+          const message = o.mistake ? topic.mistakes[o.mistake] : undefined
+          return message ? { ...o, mistakeMessage: message } : o
+        }),
         correctIndex: it.correctIndex,
         answerSpec: it.answerSpec,
         explanation: it.explanation,

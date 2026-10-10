@@ -43,8 +43,10 @@ file fully, then the section files your task touches.
 5. **"Widen uncertainty" on lesson completion** is the chosen option. Completing
    a lesson keeps the posterior mean and increases its spread. No lesson
    answers are used.
-6. **Practice and review are graded on the server.** Practice answers never
-   reach the client before the student submits.
+6. **Practice and review are graded in the browser.** The served item ships with
+   its answer key, so feedback is instant (`features/dojo/grade.ts`). The server stores the
+   raw response and the client's result. A student who forges `correct` only hurts their
+   own model (build-plan.md risks).
 7. **Content format = TakeAway lesson Markdown + Dojo annotations**, parsed by
    the existing TakeAway block parser. It is authored with a **new
    `playdeck-dojo` skill**, not the existing `playdeck-takeaway` skill.
@@ -127,9 +129,9 @@ Key architectural rules:
 - **Published content is immutable per version except for retire and pause flags.**
   Items have stable author keys. Attempts reference item ids, and an item row's
   answer may only change through the answer-key fix flow, which re-grades.
-- **Item answers are never returned by public queries** before the student has
-  submitted that served item. Use a dedicated "student item view" projection
-  everywhere.
+- **Answer keys ship with the served item** (decision 6) and nowhere else: only
+  `serveNext` returns a key, and only for the one item it just picked. Studio and
+  catalog queries never return keys.
 
 ## 5. Existing code to reuse
 
@@ -143,8 +145,8 @@ Key architectural rules:
 | Auth helpers | `convex/lib/identity.ts` (`requireUser`, `fail`) |
 | Design system | `@/design-system`, existing Brilliant-style restyle |
 
-`gradeInput` currently runs in the browser and lazy-loads Compute Engine.
-Running it inside a Convex mutation is **Spike S1** (build-plan.md). Do it first.
+`gradeInput` runs in the browser and lazy-loads Compute Engine. It never runs
+in Convex (Spike S1 was dropped, build-plan.md).
 
 ## 6. Out of scope for v1
 

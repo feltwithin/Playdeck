@@ -1,6 +1,6 @@
 # Dojo handoff
 
-Last updated: 2026-10-10 · Written for the next implementing agent
+Last updated: 2026-10-10 (M5) · Written for the next implementing agent
 
 Read `SPEC.md` first, then `build-plan.md`, then this file. This file covers what is
 done, what is uncommitted, the gotchas found so far, and the exact next steps.
@@ -12,7 +12,10 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | Spikes S1–S3 | Done (`spikes/`). S1 dropped; S2 now backs the skill's `check-answers`; S3 pins `ts-fsrs@5.4.2`. |
 | **M1 Content pipeline** | Committed on branch `dojo/m1-content-pipeline` (63ddaec). Josh's browser check passed (2026-10-10). |
 | **M2 Engine + simulation** | Done on branch `dojo/m2-engine` (on top of M1). All 8 simulation cells pass after the A + B decision (`spikes/simulation.md`). |
-| M3–M8 | Not started. |
+| **M3 Practice loop** | Done on branch `dojo/m3-practice` (uncommitted). Browser check with a real class student is Josh's to do (see §4). |
+| **M4 Lessons + routing + flags** | Done on branch `dojo/m3-practice` (uncommitted, on top of M3). Browser check is Josh's (see §4). |
+| **M5 Teacher class tab + TA inbox** | Done on branch `dojo/m3-practice` (uncommitted, on top of M4). Browser check is Josh's (see §4). |
+| M6–M8 | Not started. |
 
 ### Decisions made during M1 (already written into the spec)
 
@@ -76,6 +79,114 @@ convex/dojo/spikes.ts (+ test)      deleted (ported to engine/fsrs.ts)
 The spec deltas from M2 are listed under engine.md's file layout, and the two new
 `dojoKpStates` fields are in data-model.md §3.
 
+## 2c. Files added in M3
+
+```
+convex/schema.ts                    student state tables (classLinks, exams, enrollments, kpStates, cards,
+                                    served, attempts, exposures, lessonProgress, overrides)
+convex/convex.config.ts             + @convex-dev/rate-limiter (0.4.2)
+convex/dojo/lib/access.ts           requireDojoStudent, effectiveCourseView (overlay intersection)
+convex/dojo/lib/courseModel.ts      rows <-> engine shapes, loadCourseModel (no hyphens in Convex file names)
+convex/dojo/student/practice.ts     serveNext, submitAttempt (the one engine transition + routing + offers)
+convex/dojo/student/course.ts       getCourse (map + Continue), recentAccuracy
+convex/dojo/student/catalog.ts      listCourses, enroll, listClassCourses
+convex/dojo/student/state.ts        loadStudentState, touchEnrollment
+convex/dojo/seed.ts + scripts/dojo-seed.ts   `pnpm dojo:seed` test course (internal functions, dev only)
+convex/dojo/studio/classLinks.ts    admin link/unlink a class by join code (teacher UI is M5)
+convex/dojo/student.test.ts         access, overlay, serve/submit, replay equality, rate limit, publish guard
+features/dojo/grade.ts (+ test)     client grader + served item -> QuestionBlock mapper
+features/dojo/practice-screen.tsx   the main screen (live viewer chrome + Alcumus focus header)
+features/dojo/{focus-header,change-focus,solution-steps,catalog,dojo-gate}.tsx
+features/slides/frost-stage.tsx     FrostProgress + StageOverlay, extracted from the live follower
+app/dojo/{layout,page}.tsx, app/dojo/[slug]/page.tsx
+```
+
+M3 decisions:
+- **The main screen reuses the live viewer.** `QuestionSlideCard` (variant `audience`, layout
+  `overlay`, `instantFeedback`) renders the item; Dojo passes `selfResultFootnote={null}`.
+  `/dojo/[slug]` *is* the practice screen; `?kp=` is the explicit focus, no param = Continue.
+- **Change focus = the course map.** No separate map route.
+- **Mistake messages are compiled onto the option** (`options[].mistakeMessage`), because the
+  tag map in front matter wasn't stored anywhere. Existing published items show as "changed"
+  once on the next publish.
+- Publish now **blocks** answer-key changes on items with attempts (`previewPublish.blockedAnswerKeys`).
+  The re-grade flow that unblocks it is M6.
+- `submitAttempt` runs triggers and routing and **stores** the offer (`needs_lesson`,
+  `pendingLessonId`, an `offered` progress row), but there is no lesson player or flag table yet:
+  the map shows "Lesson ready" and practice continues. `didnt_help` returns without a flag (M4).
+- No report-a-problem link and no leaderboard/stars on the Dojo screen (reports are M6; SPEC
+  says no gamification).
+- Review mode is served when a card is due (the same player), because `stepAttempt` already
+  handles it. The review header/recap UI is M6.
+
+## 2d. Files added in M4
+
+```
+convex/schema.ts                    + dojoFlags; dojoLessonProgress index by_uid_and_lessonId
+convex/dojo/student/lessons.ts      getLessonSlice, startLesson, completeLesson, abandonLesson
+convex/dojo/student/practice.ts     afterLessonId tagging, flag upsert on didnt_help, alternative
+                                    lesson stored as pending, lessonKey/hasClass on offers
+convex/dojo/student/course.ts       getCourse returns pendingLessonKey per KP
+convex/dojo/lessons.test.ts         acceptance scenario, authz, replay equality incl. lesson events
+features/dojo/offer-panel.tsx (+ test)   inline offer panel under the feedback
+features/dojo/lesson-slice-player.tsx    slice player (useLessonBlockState + LessonBlockCard)
+app/dojo/[slug]/lesson/[lessonKey]/page.tsx
+features/dojo/change-focus.tsx      "Start the lesson" link on KPs with a pending lesson
+```
+
+M4 decisions:
+- **The offer is an inline panel, not a modal**, so the worked solution stays readable. Continue
+  doubles as "Keep practicing".
+- **`TakeawayLesson` is untouched.** The slice player is its own shell over `useLessonBlockState`,
+  `LessonBlockCard` and `isBlockDone`. Checks never reach the server (invariant 7); `completeLesson`
+  writes exposures from the slice's own `checkKey`s.
+- **"Not completed" keeps the offer**: the started row becomes `not_completed` and a fresh `offered`
+  row is inserted so a later trigger doesn't stack a second offer.
+- **Flags are created for every `didnt_help`**, class student or not. Only the "your teacher has been
+  let know" line depends on `hasClass`. M5's inbox filters by class membership.
+- **The alternative lesson becomes the pending offer** (progress row + `pendingLessonId`).
+- `review_first`: the primary button drops `?kp=` so Continue serves the due review. The target KP
+  stays `needs_lesson` with no pending lesson until it triggers again.
+- The acceptance script needs the student to complete `binom-complement`'s own slice before the
+  didn't-help step, because "recent completion" is per KP (the test does this).
+- Pre-existing lint error: `features/dojo/sketch-loader.tsx:55` (setState in effect, from M3).
+
+## 2e. Files added in M5
+
+```
+convex/dojo/lib/access.ts           + requireClassOwner, requireLinkedClass, requireClassStudent
+convex/dojo/lib/courseTree.ts       loadCourseTree (non-retired structure), enabledKpIds
+convex/dojo/lib/kpLog.ts            loadKpEvents, posteriorTrend (evidence views only)
+convex/dojo/lib/courseModel.ts      writeCard moved here from student/practice.ts
+convex/dojo/teacher/links.ts        listLinkable, listLinks, linkCourse, unlinkCourse, getOverlay, updateOverlay
+convex/dojo/teacher/exams.ts        listExams, createExam, updateExam, deleteExam
+convex/dojo/teacher/progress.ts     heatmapColumns, classHeatmap (paginated), studentDetail
+convex/dojo/teacher/inbox.ts        listFlags, hotSpots, getFlag, resolveFlag
+convex/dojo/teacher/overrides.ts    markPassed, resetKp, dismissLesson (via engine stepOverride)
+convex/dojo/teacher.test.ts         negative authz suite, overlay, exams, overrides + replay, inbox
+features/dojo/teacher/              dojo-class-tab, linked-courses, overlay-editor, exams-panel,
+                                    progress-heatmap (+ student drawer), inbox-panel (+ test), dojo-link
+app/presenter/(dashboard)/takeaway/[classId]/dojo/page.tsx
+features/takeaway/components/class-detail-client.tsx   + <DojoLink> section
+```
+
+M5 decisions:
+- **The Dojo "tab" is a sub-page** (`/presenter/takeaway/[classId]/dojo`) with its own tabs
+  (Courses · Progress · Inbox); the class page only shows an "Open Dojo" card (with the open-flag
+  count) while Dojo is enabled. The class page itself isn't tabbed.
+- **Teachers are class owners** (`classes.ownerId`); admins pass the same guards. Every
+  student-scoped function checks owner + linked + member (invariant 6).
+- **Overrides** insert a `dojoOverrides` row and apply `stepOverride`. They also clear the pending
+  lesson and close any `offered`/`started` progress row for that KP. They do **not** resolve the
+  flag; the teacher resolves it separately.
+- **Pacing sliders** are bounded (`targetSuccess` 0.5–0.9, retention 0.7–0.97). The effective value
+  is the minimum of the course default and the override, so a slider above the default has no
+  effect; the UI says so.
+- **`studentDetail`** loads attempts for one selected KP (the per-KP index has no cross-KP time order).
+- **Deferred:** the read-only Reports panel and the hot-spot "Tell the course admin" action (need
+  `dojoReports`, M6); the Activity panel and exam readiness preview (M6, need cards/R); admin
+  cross-class views `/studio/dojo/[slug]/{classes,progress,inbox}` (M7).
+
 ## 3. Gotchas learned (read before writing code)
 
 - **Convex guidelines:** read `convex/_generated/ai/guidelines.md` before any Convex work.
@@ -115,17 +226,35 @@ M1 browser check passed. Simulation decision: picker repeat fallback at a 0.15 c
 change and still stores `pBelow: 0.8` in `dojoCourses.settings`. Edit it in the dashboard
 or recreate the course if it matters.
 
-### Step 3: M3 onwards
+### Step 3: M3 browser check (Josh)
 
-Follow `build-plan.md`. Carry these into M3:
-- Add `dojoAttempts` (and the other student-state tables from data-model.md §3, including
-  the M2 fields `consecutiveReviewIncorrect` and `lastLessonCompletedMs`).
-- Replay events need a `seq` tie-breaker: use the row's `_creationTime`.
-- **Then make publish block answer-key changes on items that have attempts**
-  (`convex/dojo/studio/publish.ts`: check `by_itemId` before writing; the review page
-  copy in `features/dojo/studio/publish-review.tsx` says "nothing needs re-grading" and must change).
-- Hide every student entry point behind `whoAmI.dojoEnabled` (admins always see Dojo).
-- The shared client grader goes in `features/dojo/grade.ts` (SPEC §4).
+1. `pnpm dojo:seed` creates, publishes and makes public the Statistics test course on dev
+   (from the M1 fixtures; safe to re-run). No class is needed: students find it under Explore.
+   To test the class path, link a class by join code in the Studio Classes panel.
+2. As a student (class or not): `/dojo` → course → practise a KP to passed on a phone width.
+   Check: feedback appears with no wait, Continue unlocks after the ring moves, Change focus
+   lists the map, I don't know shows the worked solution.
+   (Admins see every published course, so you can also check as yourself.)
+3. `DOJO_ENABLED` stays unset in prod. The dev deployment already has the M3 functions.
+
+### Step 3b: M4 browser check (Josh)
+
+`pnpm dojo:seed`, then as a student: press I don't know on a KP with an unpassed prerequisite →
+offer panel → Start lesson → Mark complete → easier items → pass. Then trigger again within 7 days
+on the same KP to see the solution, the alternative lesson and (class students) the teacher line.
+The flag appears in the `dojoFlags` table.
+
+### Step 3c: M5 browser check (Josh)
+
+`pnpm dojo:seed`, then as a teacher who owns a class with a student: class page → **Open Dojo** →
+Courses: link the Statistics course, turn a KP off (see the dependency warning), set a slider, add an
+exam. As the student, see the KP gone from the map. Trigger a flag (step 3b), then as the teacher:
+Inbox → open it → Mark passed / Resolve with a note. Progress: heatmap, open the student drawer,
+Export CSV. Needs `DOJO_ENABLED=true` on dev, or be signed in as the admin.
+
+### Step 4: M6 onwards
+
+Follow `build-plan.md` (M6: reviews, readiness, reports, re-grade).
 
 ## 5. Open questions for Josh
 

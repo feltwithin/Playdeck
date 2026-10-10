@@ -14,6 +14,7 @@ import {
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
+import { DojoLink } from "@/features/dojo/teacher/dojo-link"
 import { ClassReviewsSection } from "@/features/reviews/components/class-reviews-section"
 import {
   changeClassJoinCode,
@@ -389,6 +390,8 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
       </section>
 
       <ClassReviewsSection classId={classId} />
+
+      <DojoLink classId={classId} />
 
       <Dialog
         open={deleteId != null}

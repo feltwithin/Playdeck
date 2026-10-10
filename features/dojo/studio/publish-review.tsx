@@ -83,7 +83,8 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
   }
 
   const diff = preview?.diff ?? null
-  const blocked = !preview || preview.errors.length > 0 || !diff
+  const attemptedKeys = preview?.blockedAnswerKeys ?? []
+  const blocked = !preview || preview.errors.length > 0 || !diff || attemptedKeys.length > 0
   const upToDate = !!diff?.isEmpty && course.publishedVersion > 0
 
   return (
@@ -145,14 +146,27 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
           ) : null}
 
           {diff && diff.answerKeyChanges.length > 0 ? (
-            <Alert variant="warning">
-              <AlertTitle>Answer keys change on {diff.answerKeyChanges.length} live items</AlertTitle>
+            <Alert variant={attemptedKeys.length > 0 ? "error" : "warning"}>
+              <AlertTitle>
+                {attemptedKeys.length > 0
+                  ? `${attemptedKeys.length} changed answer ${attemptedKeys.length === 1 ? "key has" : "keys have"} student attempts`
+                  : `Answer keys change on ${diff.answerKeyChanges.length} items`}
+              </AlertTitle>
               <AlertDescription>
-                <p>{diff.answerKeyChanges.join(", ")}</p>
-                <p className="mt-1 text-xs">
-                  No student has attempted Dojo items yet, so nothing needs re-grading. Once practice launches,
-                  publishing a key change will require re-grading those attempts.
-                </p>
+                {attemptedKeys.length > 0 ? (
+                  <>
+                    <p>{attemptedKeys.join(", ")}</p>
+                    <p className="mt-1 text-xs">
+                      Publishing would rewrite what those students answered against. Restore the old key, or
+                      retire the item and add a new one. A re-grade flow comes with reviews and reports.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>{diff.answerKeyChanges.join(", ")}</p>
+                    <p className="mt-1 text-xs">No student has attempted these items, so nothing needs re-grading.</p>
+                  </>
+                )}
               </AlertDescription>
             </Alert>
           ) : null}

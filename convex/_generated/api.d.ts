@@ -26,9 +26,24 @@ import type * as dojo_engine_triggers from "../dojo/engine/triggers.js";
 import type * as dojo_engine_types from "../dojo/engine/types.js";
 import type * as dojo_engine_update from "../dojo/engine/update.js";
 import type * as dojo_lib_access from "../dojo/lib/access.js";
+import type * as dojo_lib_courseModel from "../dojo/lib/courseModel.js";
+import type * as dojo_lib_courseTree from "../dojo/lib/courseTree.js";
+import type * as dojo_lib_kpLog from "../dojo/lib/kpLog.js";
+import type * as dojo_seed from "../dojo/seed.js";
+import type * as dojo_student_catalog from "../dojo/student/catalog.js";
+import type * as dojo_student_course from "../dojo/student/course.js";
+import type * as dojo_student_lessons from "../dojo/student/lessons.js";
+import type * as dojo_student_practice from "../dojo/student/practice.js";
+import type * as dojo_student_state from "../dojo/student/state.js";
+import type * as dojo_studio_classLinks from "../dojo/studio/classLinks.js";
 import type * as dojo_studio_content from "../dojo/studio/content.js";
 import type * as dojo_studio_courses from "../dojo/studio/courses.js";
 import type * as dojo_studio_publish from "../dojo/studio/publish.js";
+import type * as dojo_teacher_exams from "../dojo/teacher/exams.js";
+import type * as dojo_teacher_inbox from "../dojo/teacher/inbox.js";
+import type * as dojo_teacher_links from "../dojo/teacher/links.js";
+import type * as dojo_teacher_overrides from "../dojo/teacher/overrides.js";
+import type * as dojo_teacher_progress from "../dojo/teacher/progress.js";
 import type * as dojo_validators from "../dojo/validators.js";
 import type * as lib_fullName from "../lib/fullName.js";
 import type * as lib_identity from "../lib/identity.js";
@@ -74,9 +89,24 @@ declare const fullApi: ApiFromModules<{
   "dojo/engine/types": typeof dojo_engine_types;
   "dojo/engine/update": typeof dojo_engine_update;
   "dojo/lib/access": typeof dojo_lib_access;
+  "dojo/lib/courseModel": typeof dojo_lib_courseModel;
+  "dojo/lib/courseTree": typeof dojo_lib_courseTree;
+  "dojo/lib/kpLog": typeof dojo_lib_kpLog;
+  "dojo/seed": typeof dojo_seed;
+  "dojo/student/catalog": typeof dojo_student_catalog;
+  "dojo/student/course": typeof dojo_student_course;
+  "dojo/student/lessons": typeof dojo_student_lessons;
+  "dojo/student/practice": typeof dojo_student_practice;
+  "dojo/student/state": typeof dojo_student_state;
+  "dojo/studio/classLinks": typeof dojo_studio_classLinks;
   "dojo/studio/content": typeof dojo_studio_content;
   "dojo/studio/courses": typeof dojo_studio_courses;
   "dojo/studio/publish": typeof dojo_studio_publish;
+  "dojo/teacher/exams": typeof dojo_teacher_exams;
+  "dojo/teacher/inbox": typeof dojo_teacher_inbox;
+  "dojo/teacher/links": typeof dojo_teacher_links;
+  "dojo/teacher/overrides": typeof dojo_teacher_overrides;
+  "dojo/teacher/progress": typeof dojo_teacher_progress;
   "dojo/validators": typeof dojo_validators;
   "lib/fullName": typeof lib_fullName;
   "lib/identity": typeof lib_identity;
@@ -124,4 +154,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

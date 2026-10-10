@@ -140,8 +140,85 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
         )}
       </section>
 
+      {course.status === "published" ? <ClassLinksSection courseId={course._id} /> : null}
+
       <SettingsSummary settings={course.settings} />
     </div>
+  )
+}
+
+/** Which classes can practise this course (teacher overlays arrive in M5). */
+function ClassLinksSection({ courseId }: { courseId: Id<"dojoCourses"> }) {
+  const links = useQuery(api.dojo.studio.classLinks.listLinks, { courseId })
+  const link = useMutation(api.dojo.studio.classLinks.linkClass)
+  const unlink = useMutation(api.dojo.studio.classLinks.unlinkClass)
+  const [code, setCode] = useState("")
+  const [pending, startTransition] = useTransition()
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    startTransition(async () => {
+      try {
+        const result = await link({ courseId, joinCode: code })
+        setCode("")
+        toast.success(`Linked to ${result.className}`)
+      } catch (err) {
+        toast.error(toErrorMessage(err) ?? "Could not link the class.")
+      }
+    })
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-lg font-medium">Classes</h2>
+      {links === undefined ? (
+        <Skeleton className="h-16 w-full" />
+      ) : links.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No class is linked yet. Students reach a course through a linked class, or once it is public.
+        </p>
+      ) : (
+        <ul className="divide-y divide-border rounded-sm border border-border">
+          {links.map((l) => (
+            <li key={l.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+              <span className="font-medium">{l.className}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={pending}
+                onClick={() =>
+                  startTransition(async () => {
+                    try {
+                      await unlink({ linkId: l.id })
+                    } catch (err) {
+                      toast.error(toErrorMessage(err) ?? "Could not unlink the class.")
+                    }
+                  })
+                }
+              >
+                Unlink
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={submit} className="flex max-w-sm items-end gap-2">
+        <label className="flex flex-1 flex-col gap-1 text-sm">
+          Class join code
+          <Input
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="123456"
+            inputMode="text"
+            autoComplete="off"
+          />
+        </label>
+        <Button type="submit" variant="outline" disabled={pending || !code.trim()}>
+          Link class
+        </Button>
+      </form>
+    </section>
   )
 }
 

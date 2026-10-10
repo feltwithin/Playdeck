@@ -104,6 +104,33 @@ export const loadItemsPage = internalQuery({
   },
 })
 
+/**
+ * Of these item keys, the ones a student has already attempted. A changed
+ * answer key on such an item would silently rewrite history, so publish blocks
+ * until M6's re-grade flow exists (data-model.md invariant 1).
+ */
+export const itemKeysWithAttempts = internalQuery({
+  args: { courseId: v.id("dojoCourses"), keys: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const attempted: string[] = []
+    for (const key of args.keys) {
+      const item = await ctx.db
+        .query("dojoItems")
+        .withIndex("by_courseId_and_key", (q) =>
+          q.eq("courseId", args.courseId).eq("key", key)
+        )
+        .first()
+      if (!item) continue
+      const attempt = await ctx.db
+        .query("dojoAttempts")
+        .withIndex("by_itemId", (q) => q.eq("itemId", item._id))
+        .first()
+      if (attempt) attempted.push(key)
+    }
+    return attempted
+  },
+})
+
 type Plan = {
   publishedVersion: number
   course: CompiledCourse | null
@@ -111,6 +138,8 @@ type Plan = {
   warnings: CourseIssue[]
   sourceHashes: Record<string, string>
   diff: PublishDiff | null
+  /** Answer-key changes on items that students have attempted. */
+  blockedAnswerKeys: string[]
 }
 
 async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<Plan> {
@@ -142,13 +171,22 @@ async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<P
     lessons: state.lessons,
     items,
   }
+  const diff = compiled.course ? diffCourse(compiled.course, snapshot) : null
+  const blockedAnswerKeys =
+    diff && diff.answerKeyChanges.length > 0
+      ? await ctx.runQuery(internal.dojo.studio.publish.itemKeysWithAttempts, {
+          courseId,
+          keys: diff.answerKeyChanges,
+        })
+      : []
   return {
     publishedVersion: state.publishedVersion,
     course: compiled.course,
     errors: compiled.errors,
     warnings: compiled.warnings,
     sourceHashes: compiled.sourceHashes,
-    diff: compiled.course ? diffCourse(compiled.course, snapshot) : null,
+    diff,
+    blockedAnswerKeys,
   }
 }
 
@@ -167,6 +205,7 @@ export const previewPublish = action({
       warnings: plan.warnings,
       sourceHashes: plan.sourceHashes,
       diff: plan.diff,
+      blockedAnswerKeys: plan.blockedAnswerKeys,
     }
   },
 })
@@ -179,15 +218,34 @@ export const publish = action({
   },
   handler: async (ctx, args): Promise<{ version: number; changed: boolean }> => {
     const adminUid = await requireDojoAdmin(ctx)
-    const plan = await buildPlan(ctx, args.courseId)
-    if (!sameHashes(plan.sourceHashes, args.expectedSourceHashes)) {
-      fail("Topics changed since you reviewed them. Review the publish again.")
-    }
+    return await runPublish(ctx, args.courseId, adminUid, args.expectedSourceHashes)
+  },
+})
+
+/**
+ * Compile, diff and write a course. `expectedSourceHashes` guards a reviewed
+ * preview; the seed script passes null because it writes the sources itself.
+ */
+export async function runPublish(
+  ctx: ActionCtx,
+  courseId: Id<"dojoCourses">,
+  adminUid: string,
+  expectedSourceHashes: Record<string, string> | null
+): Promise<{ version: number; changed: boolean }> {
+  const plan = await buildPlan(ctx, courseId)
+  if (expectedSourceHashes && !sameHashes(plan.sourceHashes, expectedSourceHashes)) {
+    fail("Topics changed since you reviewed them. Review the publish again.")
+  }
     if (!plan.course || !plan.diff || plan.errors.length > 0) {
       fail("Fix the errors before publishing.")
     }
+    if (plan.blockedAnswerKeys.length > 0) {
+      fail(
+        `Students have already attempted ${plan.blockedAnswerKeys.join(", ")}. ` +
+          "Changing an answer key needs the re-grade flow; keep the key, or retire the item and add a new one."
+      )
+    }
     const { course, diff } = plan
-    const courseId = args.courseId
     if (diff.isEmpty && plan.publishedVersion > 0) {
       await ctx.runMutation(internal.dojo.studio.publish.markSourcesPublished, {
         courseId,
@@ -247,8 +305,8 @@ export const publish = action({
       answerKeyChangeKeys: diff.answerKeyChanges,
     })
     return { version, changed: true }
-  },
-})
+}
+
 
 /** Items are found by key within the course; the topic is implied by the KP. */
 function withoutTopicKey({ topicKey, ...item }: CompiledCourse["items"][number]) {

@@ -2,11 +2,13 @@ import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
 
 import {
+  attemptResponseValidator,
   courseSettingsValidator,
   courseStatusValidator,
   itemOptionValidator,
   lessonBlockValidator,
   mathAnswerSpecValidator,
+  triggerReasonValidator,
 } from "./dojo/validators"
 
 /**
@@ -381,4 +383,199 @@ export default defineSchema({
       answerKeyChanges: v.array(v.id("dojoItems")),
     }),
   }).index("by_courseId_and_version", ["courseId", "version"]),
+
+  // ── Dojo ── class links and overlays (data-model.md §2: teacher-owned)
+
+  dojoClassLinks: defineTable({
+    classId: v.id("classes"),
+    courseId: v.id("dojoCourses"),
+    linkedBy: v.string(),
+    linkedAt: v.string(),
+    disabledTopicIds: v.array(v.id("dojoTopics")),
+    disabledKpIds: v.array(v.id("dojoKps")),
+    disabledLessonIds: v.array(v.id("dojoLessons")),
+    settingsOverride: v.object({
+      targetSuccess: v.optional(v.number()),
+      fsrsRequestRetention: v.optional(v.number()),
+    }),
+  })
+    .index("by_classId", ["classId"])
+    .index("by_courseId_and_classId", ["courseId", "classId"]),
+
+  dojoExams: defineTable({
+    classId: v.id("classes"),
+    courseId: v.id("dojoCourses"),
+    title: v.string(),
+    dateMs: v.number(),
+    topics: v.array(v.object({ topicId: v.id("dojoTopics"), weight: v.number() })),
+    aggregation: v.union(v.literal("min"), v.literal("weighted")),
+  })
+    .index("by_classId_and_dateMs", ["classId", "dateMs"])
+    .index("by_courseId_and_dateMs", ["courseId", "dateMs"]),
+
+  // ── Dojo ── student state (data-model.md §3)
+
+  /** A student opted into a public course (class access is implicit). */
+  dojoEnrollments: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    startedAt: v.string(),
+    lastActiveMs: v.number(),
+  })
+    .index("by_uid_and_courseId", ["uid", "courseId"])
+    .index("by_courseId", ["courseId"]),
+
+  /** A missing row means not started, with the prior posterior. */
+  dojoKpStates: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    status: v.union(
+      v.literal("learning"),
+      v.literal("needs_lesson"),
+      v.literal("passed"),
+      v.literal("relearning")
+    ),
+    /** GRID_SIZE (41) probabilities. */
+    posterior: v.array(v.number()),
+    /** Practice + review, excluding skips. */
+    nAttempts: v.number(),
+    consecutiveDontKnow: v.number(),
+    easyRemaining: v.number(),
+    consecutiveReviewIncorrect: v.number(),
+    lastLessonCompletedMs: v.optional(v.number()),
+    pendingLessonId: v.optional(v.id("dojoLessons")),
+    pendingTriggerReason: v.optional(triggerReasonValidator),
+    lastAttemptMs: v.optional(v.number()),
+    passedAtMs: v.optional(v.number()),
+    /** Bumped by each replay. */
+    replayVersion: v.number(),
+  })
+    .index("by_uid_and_kpId", ["uid", "kpId"])
+    .index("by_uid_and_courseId_and_status", ["uid", "courseId", "status"])
+    .index("by_kpId_and_status", ["kpId", "status"]),
+
+  /** FSRS memory state, one per passed KP. */
+  dojoCards: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    dueMs: v.number(),
+    stability: v.number(),
+    difficulty: v.number(),
+    elapsedDays: v.number(),
+    scheduledDays: v.number(),
+    learningSteps: v.number(),
+    reps: v.number(),
+    lapses: v.number(),
+    /** ts-fsrs State: 0 New, 1 Learning, 2 Review, 3 Relearning. */
+    state: v.number(),
+    lastReviewMs: v.optional(v.number()),
+  })
+    .index("by_uid_and_courseId_and_dueMs", ["uid", "courseId", "dueMs"])
+    .index("by_uid_and_kpId", ["uid", "kpId"]),
+
+  /** The one item currently served to a student in a course. The server picks it. */
+  dojoServed: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    itemId: v.id("dojoItems"),
+    mode: v.union(v.literal("practice"), v.literal("review")),
+    targetP: v.number(),
+    servedAtMs: v.number(),
+  }).index("by_uid_and_courseId", ["uid", "courseId"]),
+
+  dojoAttempts: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    itemId: v.id("dojoItems"),
+    mode: v.union(v.literal("practice"), v.literal("review")),
+    responseType: v.union(v.literal("answer"), v.literal("skip"), v.literal("dont_know")),
+    /** Raw response: canonical option index, or the typed math fields. */
+    response: v.optional(attemptResponseValidator),
+    /** Client-graded; undefined for skip. */
+    correct: v.optional(v.boolean()),
+    /** Server-derived from the chosen mcq option. */
+    mistake: v.optional(v.string()),
+    /** The answerHash the client graded against. */
+    answerHash: v.string(),
+    afterLessonId: v.optional(v.id("dojoLessons")),
+    servedAtMs: v.number(),
+    answeredAtMs: v.number(),
+    /** Student filed a wrong_answer_key report. */
+    disputed: v.boolean(),
+    /** Excluded from replay (admin). */
+    voided: v.boolean(),
+  })
+    .index("by_uid_and_kpId_and_answeredAtMs", ["uid", "kpId", "answeredAtMs"])
+    .index("by_itemId", ["itemId"])
+    .index("by_courseId_and_answeredAtMs", ["courseId", "answeredAtMs"])
+    .index("by_afterLessonId", ["afterLessonId"]),
+
+  /** Lesson-check / lesson-viewed exposure. Never holds correctness. */
+  dojoExposures: defineTable({
+    uid: v.string(),
+    itemOrCheckKey: v.string(),
+    courseId: v.id("dojoCourses"),
+    atMs: v.number(),
+  }).index("by_uid_and_courseId", ["uid", "courseId"]),
+
+  dojoLessonProgress: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    lessonId: v.id("dojoLessons"),
+    /** The slice that was served. */
+    kpId: v.id("dojoKps"),
+    status: v.union(
+      v.literal("offered"),
+      v.literal("started"),
+      v.literal("completed"),
+      v.literal("not_completed")
+    ),
+    triggerReason: triggerReasonValidator,
+    offeredAtMs: v.number(),
+    completedAtMs: v.optional(v.number()),
+  })
+    .index("by_uid_and_kpId_and_offeredAtMs", ["uid", "kpId", "offeredAtMs"])
+    .index("by_uid_and_lessonId", ["uid", "lessonId"])
+    .index("by_lessonId_and_status", ["lessonId", "status"]),
+
+  /** TA-inbox entries (M5 reads them). At most one open per (uid, kpId). */
+  dojoFlags: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    reason: v.union(v.literal("stuck_after_lesson"), v.literal("teacher_manual")),
+    status: v.union(v.literal("open"), v.literal("resolved")),
+    createdAtMs: v.number(),
+    /** Bumped when it fires again while open. */
+    lastTriggerMs: v.number(),
+    triggerCount: v.number(),
+    resolvedAtMs: v.optional(v.number()),
+    resolvedBy: v.optional(v.string()),
+    note: v.optional(v.string()),
+  })
+    .index("by_courseId_and_status_and_createdAtMs", [
+      "courseId",
+      "status",
+      "createdAtMs",
+    ])
+    .index("by_uid_and_kpId_and_status", ["uid", "kpId", "status"])
+    .index("by_kpId_and_status", ["kpId", "status"]),
+
+  /** Teacher/admin manual overrides: events in the replay log. */
+  dojoOverrides: defineTable({
+    uid: v.string(),
+    kpId: v.id("dojoKps"),
+    courseId: v.id("dojoCourses"),
+    kind: v.union(
+      v.literal("mark_passed"),
+      v.literal("reset"),
+      v.literal("dismiss_lesson")
+    ),
+    actorUid: v.string(),
+    atMs: v.number(),
+  }).index("by_uid_and_kpId_and_atMs", ["uid", "kpId", "atMs"]),
 })

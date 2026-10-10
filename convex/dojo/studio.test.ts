@@ -230,7 +230,11 @@ describe("dojo publish (M1 acceptance)", () => {
         correctIndex: 1,
         status: "active",
       })
-      expect(mcq.options![0]).toEqual({ markdown: "$0.1493$", mistake: "no-complement" })
+      expect(mcq.options![0]).toEqual({
+        markdown: "$0.1493$",
+        mistake: "no-complement",
+        mistakeMessage: "You computed $P(X<k)$ but did not subtract it from 1.",
+      })
       expect(mcq.solutionSteps).toHaveLength(3)
       const input = items.find((i) => i.key === "bp-001")!
       expect(input.answerSpec!.fields[0].answers[0]).toEqual({ kind: "expression", latex: "\\frac{3}{8}" })

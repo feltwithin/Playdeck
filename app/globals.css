@@ -667,6 +667,47 @@
   animation: lobby-block-shake 0.4s ease-in-out;
 }
 
+/* Dojo between-question loader: a pencil zigzag (up-and-down strokes) sketched
+   left to right, then wiped from the left, repeating. Fades in after a beat so instant serves don't flicker. */
+.dojo-sketch-loader {
+  animation: dojo-sketch-appear 0.2s ease-out 0.15s both;
+}
+
+.dojo-sketch-stroke {
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 6px rgb(74 127 212 / 0.45));
+  animation: dojo-sketch 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes dojo-sketch-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Drawn left to right, then the tail is erased in the same direction. */
+@keyframes dojo-sketch {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dojo-sketch-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lobby-block-shake {
     animation: none;

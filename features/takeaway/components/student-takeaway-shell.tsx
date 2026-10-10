@@ -7,7 +7,7 @@ import { ClearSkyBackground } from "@/design-system/components/clear-sky-backgro
 
 /** Frosted list row for lessons and reviews on the student class page. */
 export const STUDENT_ROW_CLASS =
-  "glass-panel flex items-center gap-4 rounded-2xl p-3 pr-4 text-[#1c2740] transition-[transform,box-shadow] duration-150 ease-(--ease-out) outline-none hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/60 active:translate-y-0 active:scale-[0.99] sm:p-4"
+  "glass-panel flex items-center gap-4 rounded-2xl p-3 pr-4 text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99] sm:p-4"
 
 /**
  * Page frame for the student TakeAway screens: the frosted sky and a back

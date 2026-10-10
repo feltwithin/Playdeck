@@ -1,0 +1,102 @@
+"use client"
+
+import Link from "next/link"
+import { ArrowLeft, Volume2, VolumeX } from "@react-zero-ui/icon-sprite"
+
+import { FrostProgress } from "@/features/slides/frost-stage"
+
+export type FocusInfo = {
+  title: string
+  /** P(θ ≥ passB), 0..1. */
+  pPass: number
+  /** The pass threshold, so the bar can show where "passed" sits. */
+  passAt: number
+  passed: boolean
+}
+
+/**
+ * The practice header, Alcumus-style: the course and how much of it is
+ * passed on the left, the current focus with its progress and "Change focus"
+ * on the right. Same frosted chrome as the live follower's header.
+ */
+export function FocusHeader({
+  courseTitle,
+  passed,
+  total,
+  focus,
+  onChangeFocus,
+  soundEnabled,
+  onToggleSound,
+}: {
+  courseTitle: string
+  passed: number
+  total: number
+  focus: FocusInfo | null
+  onChangeFocus: () => void
+  soundEnabled: boolean
+  onToggleSound: () => void
+}) {
+  return (
+    <header className="relative z-20 shrink-0 px-3 pt-3 pb-2 sm:px-6 sm:pt-4 sm:pb-3">
+      <div className="glass-panel flex items-center gap-3 rounded-3xl p-3 sm:gap-5 sm:px-5">
+        <Link
+          href="/dojo"
+          aria-label="Back to Dojo"
+          title="Back to Dojo"
+          className="frost-chip flex size-9 shrink-0 items-center justify-center rounded-full text-[#1c2740]/70 outline-none hover:text-[#1c2740] focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+        </Link>
+
+        <div className="hidden min-w-0 flex-1 md:block">
+          <h1 className="truncate text-base font-bold tracking-[-0.01em] text-[#1c2740]">
+            {courseTitle}
+          </h1>
+          <div className="mt-1.5 flex items-center gap-3">
+            <FrostProgress
+              value={passed}
+              max={Math.max(total, 1)}
+              label={`${passed} of ${total} topics passed`}
+            />
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-[1.4]">
+          <p className="truncate text-base font-bold tracking-[-0.01em] text-[#1c2740]">
+            <span className="font-semibold text-[#1c2740]/60">Focus: </span>
+            {focus?.title ?? courseTitle}
+          </p>
+          <div className="mt-1.5 flex items-center gap-3">
+            <FrostProgress
+              value={focus ? Math.round(focus.pPass * 100) : 0}
+              max={100}
+              label={
+                focus?.passed
+                  ? "Topic passed"
+                  : `Progress to passing: ${Math.round((focus?.pPass ?? 0) * 100)}%`
+              }
+            />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="frost-chip flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-bold whitespace-nowrap text-[#1c2740] transition-[background-color,transform] duration-200 ease-(--ease-smooth) outline-none hover:bg-white/80 focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95"
+          onClick={onChangeFocus}
+        >
+          Change focus
+        </button>
+        <button
+          type="button"
+          aria-pressed={soundEnabled}
+          aria-label={soundEnabled ? "Mute sounds" : "Turn on sounds"}
+          title={soundEnabled ? "Mute sounds" : "Turn on sounds"}
+          className="frost-chip hidden size-9 shrink-0 items-center justify-center rounded-full text-[#1c2740]/70 transition-[color,transform] duration-150 outline-none hover:text-[#1c2740] focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95 sm:flex [&_svg]:size-4"
+          onClick={onToggleSound}
+        >
+          {soundEnabled ? <Volume2 /> : <VolumeX />}
+        </button>
+      </div>
+    </header>
+  )
+}

@@ -1,0 +1,652 @@
+import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter"
+import { v } from "convex/values"
+
+import type { Doc, Id } from "../../_generated/dataModel"
+import { components } from "../../_generated/api"
+import { type MutationCtx, mutation } from "../../_generated/server"
+import { fail } from "../../lib/identity"
+import { effectiveCourseView, requireDojoStudent } from "../lib/access"
+import type { CourseView } from "../lib/access"
+import {
+  loadActiveItems,
+  loadCourseModel,
+  modelToFields,
+  rowToCard,
+  rowToModel,
+  toEngineItem,
+  writeCard,
+} from "../lib/courseModel"
+import type { CourseModel } from "../lib/courseModel"
+import { pPass } from "../engine/pass"
+import { routeLesson } from "../engine/routing"
+import type { Offer } from "../engine/routing"
+import { nextActivity, pickItem } from "../engine/select"
+import { stepAttempt } from "../engine/step"
+import type {
+  KpModel,
+  Mode,
+  TriggerReason,
+} from "../engine/types"
+import { attemptResponseValidator } from "../validators"
+
+import { loadStudentState, touchEnrollment } from "./state"
+
+/** engine.md §14: one submit per 2 s per student, with room for a short burst. */
+const rateLimiter = new RateLimiter(components.rateLimiter, {
+  dojoSubmit: { kind: "token bucket", rate: 1, period: 2000, capacity: 3 },
+  dojoServe: { kind: "token bucket", rate: 30, period: MINUTE, capacity: 10 },
+})
+
+const MAX_ATTEMPTS_FOR_PICK = 100
+const MAX_EXPOSURES = 500
+
+/** What the client needs to show and grade one item (the key ships; SPEC decision 6). */
+export type ServedItemPayload = {
+  itemId: Id<"dojoItems">
+  kpId: Id<"dojoKps">
+  mode: Mode
+  servedAtMs: number
+  format: "input" | "mcq"
+  title?: string
+  prompt: string
+  /** Canonical order; the client shuffles. */
+  options?: { markdown: string; mistake?: string; mistakeMessage?: string }[]
+  correctIndex?: number
+  answerSpec?: Doc<"dojoItems">["answerSpec"]
+  explanation: string
+  solutionSteps?: string[]
+  answerHash: string
+}
+
+function payload(
+  item: Doc<"dojoItems">,
+  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs">
+): ServedItemPayload {
+  return {
+    itemId: item._id,
+    kpId: item.kpId,
+    mode: served.mode,
+    servedAtMs: served.servedAtMs,
+    format: item.format,
+    title: item.title,
+    prompt: item.prompt,
+    options: item.options,
+    correctIndex: item.correctIndex,
+    answerSpec: item.answerSpec,
+    explanation: item.explanation,
+    solutionSteps: item.solutionSteps,
+    answerHash: item.answerHash,
+  }
+}
+
+export type ServeResult =
+  | { kind: "item"; item: ServedItemPayload }
+  | { kind: "caught_up"; nextReviewMs?: number }
+  | { kind: "no_items"; kpId: Id<"dojoKps"> }
+
+async function requireView(
+  ctx: MutationCtx,
+  uid: string,
+  courseId: Id<"dojoCourses">
+): Promise<CourseView> {
+  const view = await effectiveCourseView(ctx, uid, courseId)
+  if (!view) fail("Course not found.")
+  return view
+}
+
+/**
+ * Picks the student's next item (engine.md §4–5) and records it as the one
+ * served row. Resumes an unanswered item. `kpId` changes the focus: the
+ * unanswered item of another KP is dropped (it never became an attempt).
+ */
+export const serveNext = mutation({
+  args: { courseId: v.id("dojoCourses"), kpId: v.optional(v.id("dojoKps")) },
+  handler: async (ctx, args): Promise<ServeResult> => {
+    const user = await requireDojoStudent(ctx)
+    const view = await requireView(ctx, user.uid, args.courseId)
+    const limited = await rateLimiter.limit(ctx, "dojoServe", { key: user.uid })
+    if (!limited.ok) fail("Too many requests. Wait a moment.")
+    const nowMs = Date.now()
+
+    const servedRow = await ctx.db
+      .query("dojoServed")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", args.courseId)
+      )
+      .first()
+
+    // Resume: the same item, unless the student is changing focus or it was retired.
+    if (servedRow) {
+      const item = await ctx.db.get("dojoItems", servedRow.itemId)
+      const keep =
+        item != null &&
+        item.status === "active" &&
+        (args.kpId == null || args.kpId === servedRow.kpId)
+      if (keep) {
+        await touchEnrollment(ctx, user.uid, view, nowMs)
+        return { kind: "item", item: payload(item, servedRow) }
+      }
+      await ctx.db.delete("dojoServed", servedRow._id)
+    }
+
+    const model = await loadCourseModel(ctx, view)
+    const { states, cards } = await loadStudentState(ctx, user.uid, args.courseId)
+
+    let kpId: Id<"dojoKps">
+    let mode: Mode = "practice"
+    if (args.kpId) {
+      const kp = model.engineKpById.get(args.kpId)
+      if (!kp || !kp.enabled) fail("That topic isn't available.")
+      kpId = args.kpId
+    } else {
+      const activity = nextActivity({
+        kps: model.engineKps,
+        states: new Map([...states].map(([id, row]) => [id, rowToModel(row)])),
+        cards: new Map(
+          [...cards].map(([id, row]) => [id, rowToCard(row)!] as const)
+        ),
+        exams: view.exams,
+        nowMs,
+        settings: view.settings,
+      })
+      if (activity.kind === "caught_up") {
+        return activity.nextReviewMs != null
+          ? { kind: "caught_up", nextReviewMs: activity.nextReviewMs }
+          : { kind: "caught_up" }
+      }
+      if (activity.kind === "served") fail("Unexpected served activity.")
+      kpId = activity.kpId as Id<"dojoKps">
+      if (activity.kind === "review") mode = "review"
+    }
+
+    const items = await loadActiveItems(ctx, kpId)
+    if (items.length === 0) return { kind: "no_items", kpId }
+
+    const attempts = await ctx.db
+      .query("dojoAttempts")
+      .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+        q.eq("uid", user.uid).eq("kpId", kpId)
+      )
+      .order("desc")
+      .take(MAX_ATTEMPTS_FOR_PICK)
+    const exposures = await ctx.db
+      .query("dojoExposures")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", args.courseId)
+      )
+      .take(MAX_EXPOSURES)
+
+    const stateRow = states.get(kpId) ?? null
+    const picked = pickItem({
+      items: items.map(toEngineItem),
+      model: rowToModel(stateRow),
+      mode,
+      settings: view.settings,
+      attempts: attempts.map((a) => ({ itemId: a.itemId, atMs: a.answeredAtMs })),
+      exposedKeys: new Set(exposures.map((e) => e.itemOrCheckKey)),
+      nowMs,
+      seed: `${user.uid}:${nowMs}`,
+    })
+    if (!picked) return { kind: "no_items", kpId }
+    const item = items.find((i) => i._id === picked.item.id)!
+
+    const served = { mode, servedAtMs: nowMs }
+    await ctx.db.insert("dojoServed", {
+      uid: user.uid,
+      courseId: args.courseId,
+      kpId,
+      itemId: item._id,
+      mode,
+      targetP: picked.targetP,
+      servedAtMs: nowMs,
+    })
+    await touchEnrollment(ctx, user.uid, view, nowMs)
+    return { kind: "item", item: payload(item, served) }
+  },
+})
+
+export type SubmitResult = {
+  kpId: Id<"dojoKps">
+  status: KpModel["status"]
+  pPass: number
+  nAttempts: number
+  /** This attempt passed the KP: play the pass moment. */
+  passedNow: boolean
+  offer: SubmitOffer | null
+}
+
+export type SubmitOffer =
+  | {
+      kind: "lesson"
+      lessonId: Id<"dojoLessons">
+      lessonKey: string
+      kpId: Id<"dojoKps">
+      reason: TriggerReason
+    }
+  | { kind: "review_first"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
+  | {
+      kind: "didnt_help"
+      kpId: Id<"dojoKps">
+      alternativeLessonId?: Id<"dojoLessons">
+      alternativeLessonKey?: string
+      /** Belongs to a class: the "your teacher has been let know" line shows. */
+      hasClass: boolean
+    }
+
+/**
+ * engine.md §14. The student's browser already graded the answer
+ * (features/dojo/grade.ts), so feedback never waits for this; the server
+ * stores the raw response, runs the one engine transition and returns the
+ * progress and any lesson offer.
+ */
+export const submitAttempt = mutation({
+  args: {
+    courseId: v.id("dojoCourses"),
+    itemId: v.id("dojoItems"),
+    responseType: v.union(
+      v.literal("answer"),
+      v.literal("skip"),
+      v.literal("dont_know")
+    ),
+    response: v.optional(attemptResponseValidator),
+    correct: v.optional(v.boolean()),
+    answerHash: v.string(),
+  },
+  handler: async (ctx, args): Promise<SubmitResult> => {
+    const user = await requireDojoStudent(ctx)
+    const view = await requireView(ctx, user.uid, args.courseId)
+    const limited = await rateLimiter.limit(ctx, "dojoSubmit", { key: user.uid })
+    if (!limited.ok) fail("Slow down a little.")
+    const nowMs = Date.now()
+
+    const served = await ctx.db
+      .query("dojoServed")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", args.courseId)
+      )
+      .first()
+    if (!served || served.itemId !== args.itemId) {
+      fail("That question is no longer current.")
+    }
+    const item = await ctx.db.get("dojoItems", served.itemId)
+    if (!item) fail("Question not found.")
+
+    // ── Validate what the client sent against the item ──
+    let correct: boolean | undefined
+    let mistake: string | undefined
+    if (args.responseType === "answer") {
+      if (!args.response || args.correct === undefined) {
+        fail("An answer needs a response.")
+      }
+      if (args.response.kind === "option") {
+        const options = item.options ?? []
+        if (
+          item.format !== "mcq" ||
+          !Number.isInteger(args.response.index) ||
+          args.response.index < 0 ||
+          args.response.index >= options.length
+        ) {
+          fail("Invalid option.")
+        }
+        mistake = options[args.response.index].mistake
+      } else if (item.format !== "input") {
+        fail("Invalid response for this question.")
+      }
+      correct = args.correct
+    } else {
+      if (args.response !== undefined) fail("Only answers carry a response.")
+      correct = args.responseType === "dont_know" ? false : undefined
+    }
+
+    const kp = await ctx.db.get("dojoKps", item.kpId)
+    if (!kp) fail("Knowledge point not found.")
+
+    const model = await loadCourseModel(ctx, view)
+    const { states, cards } = await loadStudentState(ctx, user.uid, args.courseId)
+    const stateRow = states.get(kp._id) ?? null
+    const cardRow = cards.get(kp._id) ?? null
+
+    // ── The one engine transition (engine/step.ts) ──
+    const result = stepAttempt(
+      { model: rowToModel(stateRow), card: rowToCard(cardRow) },
+      {
+        atMs: nowMs,
+        mode: served.mode,
+        responseType: args.responseType,
+        correct,
+      },
+      kp,
+      toEngineItem(item),
+      view.settings
+    )
+
+    // ── Writes ──
+    const afterLessonId = await afterLessonFor(
+      ctx,
+      user.uid,
+      kp._id,
+      stateRow?.easyRemaining ?? 0
+    )
+    await ctx.db.insert("dojoAttempts", {
+      uid: user.uid,
+      courseId: args.courseId,
+      kpId: kp._id,
+      itemId: item._id,
+      mode: served.mode,
+      responseType: args.responseType,
+      response: args.response,
+      correct,
+      mistake,
+      answerHash: args.answerHash,
+      ...(afterLessonId ? { afterLessonId } : {}),
+      servedAtMs: served.servedAtMs,
+      answeredAtMs: nowMs,
+      disputed: false,
+      voided: false,
+    })
+    await bumpItemStats(ctx, item, args.responseType, args.response, correct, mistake)
+
+    let offer: Offer | null = null
+    let pending: Pick<Doc<"dojoKpStates">, "pendingLessonId" | "pendingTriggerReason"> =
+      {
+        pendingLessonId: stateRow?.pendingLessonId,
+        pendingTriggerReason: stateRow?.pendingTriggerReason,
+      }
+    if (result.trigger) {
+      offer = await routeAndOffer(ctx, {
+        uid: user.uid,
+        view,
+        model,
+        states,
+        cards,
+        targetKpId: kp._id,
+        targetStatus: result.model.status,
+        reason: result.trigger.reason,
+        nowMs,
+      })
+      if (offer.kind === "lesson") {
+        pending = {
+          pendingLessonId: offer.lessonId as Id<"dojoLessons">,
+          pendingTriggerReason: offer.reason,
+        }
+      } else if (offer.kind === "didnt_help" && offer.alternativeLessonId) {
+        pending = {
+          pendingLessonId: offer.alternativeLessonId as Id<"dojoLessons">,
+          pendingTriggerReason: result.trigger.reason,
+        }
+      }
+    }
+
+    const fields = {
+      ...modelToFields(result.model),
+      pendingLessonId: result.passedNow ? undefined : pending.pendingLessonId,
+      pendingTriggerReason: result.passedNow
+        ? undefined
+        : pending.pendingTriggerReason,
+    }
+    if (stateRow) {
+      await ctx.db.patch("dojoKpStates", stateRow._id, fields)
+    } else {
+      await ctx.db.insert("dojoKpStates", {
+        uid: user.uid,
+        courseId: args.courseId,
+        kpId: kp._id,
+        replayVersion: 0,
+        ...fields,
+      })
+    }
+    if (result.card) {
+      await writeCard(ctx, user.uid, args.courseId, kp._id, cardRow, result.card)
+    }
+    await ctx.db.delete("dojoServed", served._id)
+
+    return {
+      kpId: kp._id,
+      status: result.model.status,
+      pPass: pPass(result.model, kp),
+      nAttempts: result.model.nAttempts,
+      passedNow: result.passedNow,
+      offer: offer ? await toSubmitOffer(ctx, offer, view) : null,
+    }
+  },
+})
+
+async function lessonKeyOf(
+  ctx: MutationCtx,
+  lessonId: string
+): Promise<string> {
+  const lesson = await ctx.db.get("dojoLessons", lessonId as Id<"dojoLessons">)
+  if (!lesson) fail("Lesson not found.")
+  return lesson.key
+}
+
+async function toSubmitOffer(
+  ctx: MutationCtx,
+  offer: Offer,
+  view: CourseView
+): Promise<SubmitOffer> {
+  switch (offer.kind) {
+    case "lesson":
+      return {
+        kind: "lesson",
+        lessonId: offer.lessonId as Id<"dojoLessons">,
+        lessonKey: await lessonKeyOf(ctx, offer.lessonId),
+        kpId: offer.kpId as Id<"dojoKps">,
+        reason: offer.reason,
+      }
+    case "review_first":
+      return {
+        kind: "review_first",
+        kpId: offer.kpId as Id<"dojoKps">,
+        thenKpId: offer.thenKpId as Id<"dojoKps">,
+      }
+    case "didnt_help":
+      return {
+        kind: "didnt_help",
+        kpId: offer.kpId as Id<"dojoKps">,
+        hasClass: view.classIds.length > 0,
+        ...(offer.alternativeLessonId
+          ? {
+              alternativeLessonId: offer.alternativeLessonId as Id<"dojoLessons">,
+              alternativeLessonKey: await lessonKeyOf(
+                ctx,
+                offer.alternativeLessonId
+              ),
+            }
+          : {}),
+      }
+  }
+}
+
+const POST_LESSON_TAGGED_ATTEMPTS = 5
+
+/**
+ * engine.md §5: tag attempts that follow a completed slice, while the easier
+ * items last and for at least the first few, so lesson analytics can compare.
+ */
+async function afterLessonFor(
+  ctx: MutationCtx,
+  uid: string,
+  kpId: Id<"dojoKps">,
+  easyRemaining: number
+): Promise<Id<"dojoLessons"> | undefined> {
+  const progress = await ctx.db
+    .query("dojoLessonProgress")
+    .withIndex("by_uid_and_kpId_and_offeredAtMs", (q) =>
+      q.eq("uid", uid).eq("kpId", kpId)
+    )
+    .order("desc")
+    .take(20)
+  const completed = progress
+    .filter((p) => p.status === "completed" && p.completedAtMs !== undefined)
+    .sort((a, b) => b.completedAtMs! - a.completedAtMs!)[0]
+  if (!completed) return undefined
+  if (easyRemaining > 0) return completed.lessonId
+  const since = await ctx.db
+    .query("dojoAttempts")
+    .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+      q.eq("uid", uid).eq("kpId", kpId).gte("answeredAtMs", completed.completedAtMs!)
+    )
+    .take(POST_LESSON_TAGGED_ATTEMPTS)
+  return since.length < POST_LESSON_TAGGED_ATTEMPTS
+    ? completed.lessonId
+    : undefined
+}
+
+async function bumpItemStats(
+  ctx: MutationCtx,
+  item: Doc<"dojoItems">,
+  responseType: "answer" | "skip" | "dont_know",
+  response: { kind: "option"; index: number } | { kind: "math"; value: unknown } | undefined,
+  correct: boolean | undefined,
+  mistake: string | undefined
+) {
+  const row = await ctx.db
+    .query("dojoItemStats")
+    .withIndex("by_itemId", (q) => q.eq("itemId", item._id))
+    .first()
+  const optionCounts =
+    item.format === "mcq" ? (row?.optionCounts ?? item.options?.map(() => 0) ?? []) : undefined
+  if (optionCounts && response?.kind === "option") {
+    optionCounts[response.index] = (optionCounts[response.index] ?? 0) + 1
+  }
+  const mistakeCounts = { ...(row?.mistakeCounts ?? {}) }
+  if (mistake) mistakeCounts[mistake] = (mistakeCounts[mistake] ?? 0) + 1
+  const next = {
+    attempts: (row?.attempts ?? 0) + (responseType === "skip" ? 0 : 1),
+    correct: (row?.correct ?? 0) + (correct === true ? 1 : 0),
+    dontKnow: (row?.dontKnow ?? 0) + (responseType === "dont_know" ? 1 : 0),
+    skips: (row?.skips ?? 0) + (responseType === "skip" ? 1 : 0),
+    optionCounts,
+    mistakeCounts,
+  }
+  if (row) await ctx.db.patch("dojoItemStats", row._id, next)
+  else await ctx.db.insert("dojoItemStats", { itemId: item._id, ...next })
+}
+
+/**
+ * engine.md §6–7: where a trigger sends the student. Stores the offer (a
+ * `dojoLessonProgress` row, once) and, for `review_first`, makes the
+ * prerequisite's card due now. "Lesson didn't help" upserts the inbox flag
+ * (engine.md §7).
+ */
+async function routeAndOffer(
+  ctx: MutationCtx,
+  input: {
+    uid: string
+    view: CourseView
+    model: CourseModel
+    states: Map<string, Doc<"dojoKpStates">>
+    cards: Map<string, Doc<"dojoCards">>
+    targetKpId: Id<"dojoKps">
+    targetStatus: KpModel["status"]
+    reason: TriggerReason
+    nowMs: number
+  }
+): Promise<Offer> {
+  const { uid, view, model, states, cards, targetKpId, nowMs } = input
+
+  const progress = await ctx.db
+    .query("dojoLessonProgress")
+    .withIndex("by_uid_and_kpId_and_offeredAtMs", (q) => q.eq("uid", uid))
+    .order("desc")
+    .take(300)
+  const completed = progress
+    .filter(
+      (p) => p.status === "completed" && p.courseId === view.course._id
+    )
+    .map((p) => ({
+      lessonId: p.lessonId as string,
+      kpId: p.kpId as string,
+      atMs: p.completedAtMs ?? p.offeredAtMs,
+    }))
+
+  const offer = routeLesson(targetKpId, input.reason, {
+    kps: model.engineKpById,
+    status: (id) =>
+      id === targetKpId ? input.targetStatus : states.get(id as Id<"dojoKps">)?.status,
+    card: (id) => rowToCard(cards.get(id as Id<"dojoKps">) ?? null),
+    lessons: model.lessons,
+    completed,
+    nowMs,
+    settings: view.settings,
+  })
+
+  if (offer.kind === "lesson") {
+    const existing = progress.find(
+      (p) =>
+        p.kpId === offer.kpId &&
+        p.lessonId === offer.lessonId &&
+        p.status === "offered"
+    )
+    if (!existing) {
+      await ctx.db.insert("dojoLessonProgress", {
+        uid,
+        courseId: view.course._id,
+        lessonId: offer.lessonId as Id<"dojoLessons">,
+        kpId: offer.kpId as Id<"dojoKps">,
+        status: "offered",
+        triggerReason: offer.reason,
+        offeredAtMs: nowMs,
+      })
+    }
+  } else if (offer.kind === "review_first") {
+    const card = cards.get(offer.kpId as Id<"dojoKps">)
+    if (card) await ctx.db.patch("dojoCards", card._id, { dueMs: nowMs })
+  } else {
+    await upsertStuckFlag(ctx, uid, view.course._id, offer.kpId as Id<"dojoKps">, nowMs)
+    if (offer.alternativeLessonId) {
+      const existing = progress.find(
+        (p) =>
+          p.kpId === offer.kpId &&
+          p.lessonId === offer.alternativeLessonId &&
+          (p.status === "offered" || p.status === "started")
+      )
+      if (!existing) {
+        await ctx.db.insert("dojoLessonProgress", {
+          uid,
+          courseId: view.course._id,
+          lessonId: offer.alternativeLessonId as Id<"dojoLessons">,
+          kpId: offer.kpId as Id<"dojoKps">,
+          status: "offered",
+          triggerReason: input.reason,
+          offeredAtMs: nowMs,
+        })
+      }
+    }
+  }
+  return offer
+}
+
+/** At most one open flag per (uid, kpId): bump it instead of stacking. */
+async function upsertStuckFlag(
+  ctx: MutationCtx,
+  uid: string,
+  courseId: Id<"dojoCourses">,
+  kpId: Id<"dojoKps">,
+  nowMs: number
+) {
+  const open = await ctx.db
+    .query("dojoFlags")
+    .withIndex("by_uid_and_kpId_and_status", (q) =>
+      q.eq("uid", uid).eq("kpId", kpId).eq("status", "open")
+    )
+    .first()
+  if (open) {
+    await ctx.db.patch("dojoFlags", open._id, {
+      lastTriggerMs: nowMs,
+      triggerCount: open.triggerCount + 1,
+    })
+    return
+  }
+  await ctx.db.insert("dojoFlags", {
+    uid,
+    courseId,
+    kpId,
+    reason: "stuck_after_lesson",
+    status: "open",
+    createdAtMs: nowMs,
+    lastTriggerMs: nowMs,
+    triggerCount: 1,
+  })
+}

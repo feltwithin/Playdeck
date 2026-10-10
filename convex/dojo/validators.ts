@@ -64,10 +64,29 @@ export const courseSettingsValidator = v.object({
 export const itemOptionValidator = v.object({
   markdown: v.string(),
   mistake: v.optional(v.string()),
+  mistakeMessage: v.optional(v.string()),
 })
 
 export const courseStatusValidator = v.union(
   v.literal("draft"),
   v.literal("published"),
   v.literal("archived")
+)
+
+/** Mirrors `TriggerReason` (convex/dojo/engine/types.ts). */
+export const triggerReasonValidator = v.union(
+  v.literal("new_topic"),
+  v.literal("repeated_dont_know"),
+  v.literal("model"),
+  v.literal("review_lapse"),
+  v.literal("routed_prereq"),
+  v.literal("manual")
+)
+
+/** Mirrors `InputResponse` (features/math-input/math-equivalence.ts): one per answer field. */
+export const inputResponseValidator = mathAnswerValidator
+
+export const attemptResponseValidator = v.union(
+  v.object({ kind: v.literal("option"), index: v.number() }),
+  v.object({ kind: v.literal("math"), value: v.array(inputResponseValidator) })
 )
