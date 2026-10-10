@@ -686,4 +686,45 @@ describe("reviews", () => {
       asTeacher.mutation(api.dojo.studio.exams.deleteCourseExam, { examId: exams[0].id })
     ).rejects.toThrow()
   })
+  test("status lists upcoming exams once, unsure without evidence", async () => {
+    const s = await setup()
+    const classId = await classWith(s, "Period 3", "888888", ["student"])
+    const topicId = await s.t.run(async (ctx) =>
+      (
+        await ctx.db
+          .query("dojoTopics")
+          .withIndex("by_courseId_and_key", (q) =>
+            q.eq("courseId", s.courseId).eq("key", "binomial")
+          )
+          .first()
+      )!._id
+    )
+    await s.t.run(async (ctx) => {
+      const exam = {
+        courseId: s.courseId,
+        title: "Midterm",
+        dateMs: T0 + 10 * DAY,
+        topics: [{ topicId, weight: 1 }],
+        aggregation: "min" as const,
+      }
+      // The same exam set by the class and the course, plus a past one.
+      await ctx.db.insert("dojoExams", { ...exam, classId })
+      await ctx.db.insert("dojoExams", exam)
+      await ctx.db.insert("dojoExams", { ...exam, title: "Old quiz", dateMs: T0 - DAY })
+    })
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const { exams } = await as.query(api.dojo.student.status.getStatus, { nowMs: T0 })
+    expect(exams).toHaveLength(1)
+    expect(exams[0]).toMatchObject({
+      courseSlug: "statistics",
+      examTitle: "Midterm",
+      daysLeft: 10,
+      readiness: null,
+    })
+
+    const asOutsider = s.t.withIdentity({ tokenIdentifier: "outsider" })
+    expect(
+      (await asOutsider.query(api.dojo.student.status.getStatus, { nowMs: T0 })).exams
+    ).toEqual([])
+  })
 })

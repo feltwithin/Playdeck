@@ -1,6 +1,6 @@
 import { v } from "convex/values"
 
-import type { Doc, Id } from "../../_generated/dataModel"
+import type { Doc } from "../../_generated/dataModel"
 import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
@@ -8,14 +8,12 @@ import {
   dojoAdminUid,
   effectiveCourseView,
   isDojoEnabled,
-  memberClassIds,
   progressCourseIdOf,
   requireDojoStudent,
 } from "../lib/access"
+import { loadCatalog, MAX_LINKS_PER_CLASS } from "../lib/catalog"
 import { loadCourseTree } from "../lib/courseTree"
 
-const MAX_COURSES = 50
-const MAX_LINKS_PER_CLASS = 30
 /** `loadCourseTree` bounds a fork's KPs per content course, so allow both. */
 const MAX_KPS = 802
 
@@ -27,57 +25,17 @@ export const listCourses = query({
   args: {},
   handler: async (ctx) => {
     const user = await requireDojoStudent(ctx)
+    const { mine, explore } = await loadCatalog(ctx, user.uid)
 
-    const classIds = await memberClassIds(ctx, user.uid)
-    const classNames = new Map<string, string>()
-    const viaClass = new Map<Id<"dojoCourses">, string[]>()
-    for (const classId of classIds) {
-      const klass = await ctx.db.get("classes", classId)
-      if (!klass) continue
-      classNames.set(classId, klass.name)
-      const links = await ctx.db
-        .query("dojoClassLinks")
-        .withIndex("by_classId", (q) => q.eq("classId", classId))
-        .take(MAX_LINKS_PER_CLASS)
-      for (const link of links) {
-        const names = viaClass.get(link.courseId) ?? []
-        names.push(klass.name)
-        viaClass.set(link.courseId, names)
-      }
+    async function summarise(course: Doc<"dojoCourses">) {
+      const tree = await loadCourseTree(ctx, course._id)
+      const kpIds = new Set<string>(tree.kps.map((k) => k._id))
+      return { kpIds, topics: tree.topics.length }
     }
 
-    const enrolled = await ctx.db
-      .query("dojoEnrollments")
-      .withIndex("by_uid_and_courseId", (q) => q.eq("uid", user.uid))
-      .take(MAX_COURSES)
-    const enrolledIds = new Set(enrolled.map((e) => e.courseId))
-
-    const publicCourses = await ctx.db
-      .query("dojoCourses")
-      .withIndex("by_status_and_isPublic", (q) =>
-        q.eq("status", "published").eq("isPublic", true)
-      )
-      .take(MAX_COURSES)
-
-    const mineIds = new Set<Id<"dojoCourses">>([
-      ...viaClass.keys(),
-      ...enrolledIds,
-    ])
-
-    // A fork is listed only while its parent is published, labelled "Based on …".
-    const parentTitles = new Map<string, string | null>()
-    async function basedOn(course: Doc<"dojoCourses">): Promise<string | null | false> {
-      if (!course.fork) return null
-      const parentId = course.fork.parentCourseId
-      if (!parentTitles.has(parentId)) {
-        const parent = await ctx.db.get("dojoCourses", parentId)
-        parentTitles.set(parentId, parent && parent.publishedVersion > 0 ? parent.title : null)
-      }
-      return parentTitles.get(parentId) ?? false
-    }
-
-    async function summarise(course: Doc<"dojoCourses">, parentTitle: string | null) {
-      const kpIds = new Set<string>((await loadCourseTree(ctx, course._id)).kps.map((k) => k._id))
+    const mineOut = []
+    for (const { course, basedOn, classNames } of mine) {
+      const { kpIds, topics } = await summarise(course)
       const passed = (
         await ctx.db
           .query("dojoKpStates")
@@ -89,46 +47,34 @@ export const listCourses = query({
           )
           .take(MAX_KPS)
       ).filter((row) => kpIds.has(row.kpId)).length
-      return {
+      mineOut.push({
         id: course._id,
         slug: course.slug,
         title: course.title,
         description: course.description,
-        basedOn: parentTitle,
+        basedOn,
+        topics,
         total: kpIds.size,
         passed,
-        classNames: viaClass.get(course._id) ?? [],
-      }
-    }
-
-    const mine = []
-    for (const id of mineIds) {
-      const course = await ctx.db.get("dojoCourses", id)
-      if (!course || course.status !== "published" || course.publishedVersion < 1) {
-        continue
-      }
-      // A class link alone is enough; an enrolment only counts for public courses.
-      if (!viaClass.has(id) && !course.isPublic) continue
-      const parentTitle = await basedOn(course)
-      if (parentTitle === false) continue
-      mine.push(await summarise(course, parentTitle))
-    }
-
-    const explore = []
-    for (const c of publicCourses) {
-      if (c.publishedVersion < 1 || mineIds.has(c._id)) continue
-      const parentTitle = await basedOn(c)
-      if (parentTitle === false) continue
-      explore.push({
-        id: c._id,
-        slug: c.slug,
-        title: c.title,
-        description: c.description,
-        basedOn: parentTitle,
+        classNames,
       })
     }
 
-    return { mine, explore }
+    const exploreOut = []
+    for (const { course, basedOn } of explore) {
+      const { kpIds, topics } = await summarise(course)
+      exploreOut.push({
+        id: course._id,
+        slug: course.slug,
+        title: course.title,
+        description: course.description,
+        basedOn,
+        topics,
+        total: kpIds.size,
+      })
+    }
+
+    return { mine: mineOut, explore: exploreOut }
   },
 })
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { StudentClassCover } from "@/features/takeaway/components/student-class-cover"
+import { ClassBanner } from "@/design-system"
 import type { ClassDoc } from "@/features/takeaway/types"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
@@ -20,7 +20,7 @@ export function StudentClassCard({ klass }: Props) {
         href={href}
         className="glass-panel flex h-full flex-col overflow-hidden rounded-3xl text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
       >
-        <StudentClassCover classId={klass.id} className="aspect-[5/2] w-full" />
+        <ClassBanner seed={klass.id} className="aspect-[5/2] w-full" />
         <div className="flex flex-1 flex-col gap-3 p-5">
           <h3 className="line-clamp-2 text-lg leading-snug font-bold tracking-[-0.01em]">
             {klass.name || "Untitled"}

@@ -8,7 +8,7 @@ import { BookOpen, ChevronRight, Target } from "@react-zero-ui/icon-sprite"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
 import { useAuthUser } from "@/features/live/auth-provider"
-import { StudentClassCover } from "@/features/takeaway/components/student-class-cover"
+import { ClassBanner } from "@/design-system"
 import { StudentReviewsSection } from "@/features/reviews/components/student-reviews-section"
 import {
   STUDENT_ROW_CLASS,
@@ -82,8 +82,8 @@ export function StudentClassCatalog({ classId }: Props) {
       className="max-w-3xl space-y-10"
     >
       <div className="space-y-4">
-        <StudentClassCover
-          classId={classId}
+        <ClassBanner
+          seed={classId}
           className="h-28 w-full rounded-3xl border border-white/60 sm:h-36"
         />
         <div className="space-y-1">

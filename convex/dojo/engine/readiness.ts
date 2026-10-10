@@ -105,6 +105,27 @@ export type ExamReadiness = {
   /** "≈ N min a day" to be ready; label it approximate in the UI. */
   minutesPerDay: number
   daysLeft: number
+  /** False while there's too little evidence to trust `readiness` ("Unsure"). */
+  confident: boolean
+}
+
+/** Below these, readiness is shown as "Unsure" rather than a number. */
+export const MIN_STARTED_SHARE = 0.5
+export const MIN_EXAM_ATTEMPTS = 20
+
+/**
+ * Whether the student has done enough in an exam's KPs for its readiness to
+ * mean something: at least half the KPs started and 20 attempts overall.
+ */
+export function examConfidence(
+  models: readonly (KpModel | undefined)[]
+): boolean {
+  if (models.length === 0) return false
+  const started = models.filter((m) => (m?.nAttempts ?? 0) > 0).length
+  const attempts = models.reduce((s, m) => s + (m?.nAttempts ?? 0), 0)
+  return (
+    started >= models.length * MIN_STARTED_SHARE && attempts >= MIN_EXAM_ATTEMPTS
+  )
 }
 
 /**
@@ -170,6 +191,7 @@ export function courseReadiness(input: {
           .slice(0, 3),
         minutesPerDay: plan.minutesPerDay,
         daysLeft: plan.daysLeft,
+        confident: examConfidence(inExam.map((k) => states.get(k.id))),
       }
     })
 }

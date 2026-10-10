@@ -8,6 +8,7 @@ import {
   courseReadiness,
   dailyPlan,
   estAttemptsToPass,
+  examConfidence,
   examReadiness,
   kpReadiness,
   reviewsUntil,
@@ -194,5 +195,26 @@ describe("courseReadiness", () => {
     const past = { ...exam, title: "Quiz", dateMs: NOW - DAY_MS }
     const out = courseReadiness({ ...base, exams: [later, past, exam] })
     expect(out.map((e) => e.title)).toEqual(["Midterm", "Final"])
+  })
+})
+
+describe("examConfidence", () => {
+  const withAttempts = (n: number): KpModel => ({ ...initialModel(), nAttempts: n })
+
+  test("unsure with no KPs or no attempts", () => {
+    expect(examConfidence([])).toBe(false)
+    expect(examConfidence([undefined, undefined])).toBe(false)
+  })
+
+  test("unsure when fewer than half the KPs are started", () => {
+    expect(examConfidence([withAttempts(30), undefined, undefined])).toBe(false)
+  })
+
+  test("unsure under 20 attempts in total", () => {
+    expect(examConfidence([withAttempts(9), withAttempts(10)])).toBe(false)
+  })
+
+  test("confident with half started and 20 attempts", () => {
+    expect(examConfidence([withAttempts(12), withAttempts(8), undefined, undefined])).toBe(true)
   })
 })
