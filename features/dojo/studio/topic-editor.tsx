@@ -337,7 +337,13 @@ function IssuesPanel({
       {topic ? (
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">
-            {topic.title} <span className="font-normal text-muted-foreground">· order {topic.order}</span>
+            {topic.extends ? (
+              <>Adds to the parent topic “{topic.key}”</>
+            ) : (
+              <>
+                {topic.title} <span className="font-normal text-muted-foreground">· order {topic.order}</span>
+              </>
+            )}
           </h3>
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
@@ -349,7 +355,7 @@ function IssuesPanel({
               </tr>
             </thead>
             <tbody>
-              {topic.kps.map((kp) => {
+              {outlineKps(topic).map((kp) => {
                 const items = topic.items.filter((i) => i.kp === kp.key && i.status === "active")
                 const byD = [1, 2, 3, 4, 5].map((d) => items.filter((i) => i.difficulty === d).length)
                 return (
@@ -386,6 +392,14 @@ function IssuesPanel({
   )
 }
 
+/** The topic's KPs, or for an extension the parent KPs its items use. */
+function outlineKps(topic: ParsedTopic): ParsedTopic["kps"] {
+  if (!topic.extends) return topic.kps
+  const lines = new Map<string, number>()
+  for (const item of topic.items) if (!lines.has(item.kp)) lines.set(item.kp, item.line)
+  return [...lines].map(([key, line]) => ({ key, title: "Parent KP", prerequisites: [], line }))
+}
+
 function KpFilter({
   topic,
   value,
@@ -405,7 +419,7 @@ function KpFilter({
       aria-label="Filter by KP"
     >
       <option value="">{allLabel}</option>
-      {topic.kps.map((kp) => (
+      {outlineKps(topic).map((kp) => (
         <option key={kp.key} value={kp.key}>
           {kp.key}
         </option>

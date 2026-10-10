@@ -108,6 +108,13 @@ mistakes:
 
 ```
 
+### Extension sources (forks)
+
+A fork can add items and recap/alternative lessons to a parent topic with an
+**extension source**: front matter `extends: <parentTopicKey>` (and optional `mistakes`),
+no `kps`, no full lesson, and every `kp=` naming a KP of that parent topic. Ids share the
+parent's namespace. See [forks.md §2](forks.md).
+
 ## 2. Keys and ids
 
 - **Topic key** (`topic:`): unique within the course, `[a-z0-9-]+`.

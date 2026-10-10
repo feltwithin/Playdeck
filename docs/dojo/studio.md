@@ -45,6 +45,16 @@ Health at a glance: topics / KPs / items, KPs failing content warnings (fewer th
 items, no easy items, no example), open reports, open flags, last publish, and an
 "unpublished changes" badge per topic.
 
+### 2.2b Forks and course exams (M6d)
+
+- **Fork** (course overview action, not on a fork): title + slug → a new draft course that
+  reads this one live (forks.md). A parent lists its forks.
+- **A fork's overview** shows a "Fork of ⟨parent⟩ (vN)" banner, "This fork's topics" (new
+  topics, plus "Add to a parent topic", which creates an extension source), and "From ⟨parent⟩":
+  on/off toggles for parent topics, KPs and lessons, with per-KP item toggles.
+- **Exams** (any published course): course-level exams with no class, seen by every student
+  who can reach the course. Class exams add to them. Same dialog as the teacher's.
+
 ### 2.3 Curriculum graph
 - A DAG of KPs grouped into topic swimlanes (use a layered layout such as
   `elkjs` or `dagre`, rendered as SVG; read-only, because edits happen in Markdown).

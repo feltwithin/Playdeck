@@ -1,6 +1,6 @@
 # Dojo handoff
 
-Last updated: 2026-10-10 (M6) · Written for the next implementing agent
+Last updated: 2026-10-10 (M6d) · Written for the next implementing agent
 
 Read `SPEC.md` first, then `build-plan.md`, then this file. This file covers what is
 done, what is uncommitted, the gotchas found so far, and the exact next steps.
@@ -16,6 +16,7 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | **M4 Lessons + routing + flags** | Done on branch `dojo/m3-practice` (uncommitted, on top of M3). Browser check is Josh's (see §4). |
 | **M5 Teacher class tab + TA inbox** | Done on branch `dojo/m3-practice` (uncommitted, on top of M4). Browser check is Josh's (see §4). |
 | **M6 Reviews, readiness, reports, re-grade** | Done on branch `dojo/m3-practice` (committed in three stages, M6a–c). Browser check is Josh's (see §4, step 3d). |
+| **M6d Forks + course exams** | Done on branch `dojo/m3-practice` (committed M6d-1 to M6d-3). Browser check is Josh's (see §4, step 3e). |
 | M7–M8 | Not started. |
 
 ### Decisions made during M1 (already written into the spec)
@@ -235,6 +236,40 @@ M6 decisions:
 - Teacher Activity panel and the exam readiness preview on Exams moved to M7.
 - Fixed a broken `class-detail-client` test left by M5 (it didn't stub `DojoLink`).
 
+## 2g. Files added in M6d (forks + course exams)
+
+```
+docs/dojo/forks.md                  the fork design (read it before touching content or state reads)
+convex/schema.ts                    dojoCourses.fork + by_fork_parentCourseId; dojoExams.classId optional,
+                                    by_courseId_and_classId_and_dateMs; dojoItems by_kpId_and_courseId_and_status
+convex/dojo/lib/access.ts           CourseView.contentCourseIds / progressCourseId / disabledItemIds,
+                                    progressCourseIdOf, contentCourseIdsOf, progressCourseIdFor
+convex/dojo/lib/exams.ts            examFields, validateExam, toExamDto (shared by teacher + studio)
+convex/dojo/lib/{courseModel,courseTree}.ts   union over content courses; loadActiveItems(ctx, kpId, view)
+convex/dojo/studio/exams.ts         course-level exams (admin)
+convex/dojo/studio/forks.ts         createFork, listForks, getInherited, listParentItems, updateInherited,
+                                    setItemDisabled
+convex/dojo/studio/content.ts       createExtension; createTopic refuses a parent topic key
+convex/dojo/studio/publish.ts       compile against InheritedContent; parent publish checks its forks
+features/dojo/content/{parse-topic,compile-course}.ts   `extends:` sources, InheritedContent
+features/dojo/studio/fork-panels.tsx                    ForkDialog, ForksSection, ForkBanner,
+                                                        AddToParentTopicDialog, InheritedEditor
+convex/dojo/forks.test.ts                               fork acceptance suite
+```
+
+M6d decisions:
+- **Forks are admin-only, one level, and layered, not copied** (forks.md). Josh chose shared
+  progress and "topics + items + lessons" additions.
+- **The state/content split:** every student-state row uses `view.progressCourseId`, and every
+  content read uses `view.contentCourseIds`. New code that queries by `courseId` must pick one
+  of the two on purpose. `dojoServed` and enrolments stay on the viewed course.
+- **Reports go to the content's owner, and flags to the progress course.** The inbox maps a flag
+  back to the class's linked course.
+- **Course exams** are `dojoExams` rows without `classId`. Teachers can't see or edit them in the
+  class tab (they're the admin's), but students see them added to class exams.
+- `features/dojo/catalog.tsx` got the "Based on ⟨parent⟩" label, but it is **left uncommitted**
+  because the file also holds Josh's in-progress "My reports" removal.
+
 ## 3. Gotchas learned (read before writing code)
 
 - **Convex guidelines:** read `convex/_generated/ai/guidelines.md` before any Convex work.
@@ -309,6 +344,16 @@ exam for the class: Change focus shows readiness and "≈ N min a day". File a r
 (check `/dojo/reports`), as admin open `/studio/dojo/statistics/reports`, accept it, edit the item's
 key in the topic and publish: tick the re-grade box, press "Re-grade now", then check the student's
 `/dojo/reports` for the "You were right" notice.
+
+### Step 3e: M6d browser check (Josh)
+
+`pnpm dojo:seed`, then in Studio open Statistics → **Fork** → "Huong's Statistics" / `huong-stats`.
+In the fork: turn off a KP under "From Statistics" (Save), open a KP's **Items** and turn one off,
+**Add to a parent topic** → combinations (an extra item), **New topic** (e.g. `perms` with a KP that
+requires `combinations/comb-formula`). Publish the fork and make it public. As a student: `/dojo` shows
+"Based on Statistics"; the fork's map has the new topic and not the disabled KP; progress on a shared KP
+shows in both courses. Edit a KP title in Statistics and publish: the fork shows it. Add an exam on the
+fork's overview: Change focus shows readiness without a class.
 
 ### Step 4: M7 onwards
 

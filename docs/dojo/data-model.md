@@ -21,11 +21,16 @@ dojoCourses: defineTable({
   isPublic: v.boolean(),
   settings: courseSettingsValidator, // content-format.md §5
   publishedVersion: v.number(),      // 0 = never published
+  fork: v.optional(v.object({        // forks.md: parent read live, minus these
+    parentCourseId: v.id("dojoCourses"),
+    disabledTopicIds, disabledKpIds, disabledLessonIds, disabledItemIds,
+  })),
   createdAt: v.string(),
   updatedAt: v.string(),
 })
   .index("by_slug", ["slug"])
-  .index("by_status_and_isPublic", ["status", "isPublic"]),
+  .index("by_status_and_isPublic", ["status", "isPublic"])
+  .index("by_fork_parentCourseId", ["fork.parentCourseId"]),
 
 /** Draft source, one per topic. Edited in Studio; compiled on publish. */
 dojoTopicSources: defineTable({
@@ -100,6 +105,7 @@ dojoItems: defineTable({
   contentHash: v.string(),
   answerHash: v.string(),               // hash of correctIndex/answerSpec only
 }).index("by_kpId_and_status", ["kpId", "status"])
+  .index("by_kpId_and_courseId_and_status", ["kpId", "courseId", "status"]) // fork leak guard
   .index("by_courseId_and_key", ["courseId", "key"]),
 
 /** Running counters for Studio. One row per item; updated in submit. */
@@ -166,6 +172,11 @@ still sends the student to it (correctness beats configuration). Studio warns th
 teacher when they disable a KP that enabled KPs depend on.
 
 ## 3. Student state
+
+**Forks (forks.md §4):** every student-state row below, plus `dojoOverrides` and `dojoFlags`,
+carries the **progress course** (`CourseView.progressCourseId`, the parent for a fork), so
+progress is shared between a course and its forks. `dojoServed` and `dojoEnrollments`
+carry the course being viewed.
 
 ```ts
 /** A student opted into a public course (class access is implicit). */

@@ -52,7 +52,10 @@ export function SketchLoader() {
   // Random on the client only (after mount) so SSR markup never mismatches.
   const gradientId = useId()
   const [d, setD] = useState<string | null>(null)
-  useEffect(() => setD(randomScribble()), [])
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setD(randomScribble()))
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
   return (
     <div

@@ -22,6 +22,7 @@ file fully, then the section files your task touches.
 | [studio.md](studio.md) | Admin Studio, teacher class settings, TA inbox, report queue |
 | [authoring-skill.md](authoring-skill.md) | The new `playdeck-dojo` Claude skill |
 | [build-plan.md](build-plan.md) | Milestones, task breakdown, acceptance criteria, risks |
+| [forks.md](forks.md) | Course forks: live parent content, additions, disables, shared progress |
 
 ---
 
@@ -95,6 +96,8 @@ Never accept a uid as an argument for authorization (Convex guidelines).
   `learning`, `needs_lesson`, `passed`, `relearning`).
 - **Card**: the FSRS memory state of a passed KP for a student.
 - **Overlay**: a teacher's per-class settings on a linked course.
+- **Fork**: a course built on a parent course. It reads the parent's published content live,
+  adds its own topics and extension sources, and turns parts off. Progress is shared (forks.md).
 - **Flag**: a TA-inbox entry: "student X is stuck on KP Y after a lesson".
 - **Report**: a student's claim that some content is wrong or unclear.
 
@@ -153,7 +156,8 @@ in Convex (Spike S1 was dropped, build-plan.md).
 - Statistical calibration of item difficulty (stats are shown, not fitted).
 - Cross-course prerequisites.
 - Gamification beyond progress display (no XP, leagues or streak rewards).
-- Teacher-authored content or forks of courses.
+- Teacher-authored content. (Forks of courses are in scope since 2026-10-10, admin-authored:
+  forks.md.)
 - Notifications outside the app (email or push). In-app badges only.
 - Importing the external `## Type: Title (id=…, exampleId=…)` lesson format.
   An importer can come later. Content is authored with the new skill.

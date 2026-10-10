@@ -28,6 +28,13 @@ import type { CourseSettings } from "@/features/dojo/content/settings"
 import { ExamsPanel } from "@/features/dojo/teacher/exams-panel"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
+import {
+  AddToParentTopicDialog,
+  ForkBanner,
+  ForkDialog,
+  ForksSection,
+  InheritedEditor,
+} from "./fork-panels"
 import { courseStatusTone, Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
 
 /** /studio/dojo/[slug] (docs/dojo/studio.md §2.2). */
@@ -116,6 +123,7 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
             >
               {archived ? "Unarchive" : "Archive"}
             </Button>
+            {!course.fork && !archived ? <ForkDialog course={course} /> : null}
             <Link
               href={`/studio/dojo/${course.slug}/reports`}
               className={buttonVariants({ variant: "outline" })}
@@ -129,16 +137,34 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
         }
       />
       {course.description ? <p className="max-w-2xl text-sm">{course.description}</p> : null}
+      {course.fork ? <ForkBanner courseId={course._id} /> : null}
 
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-medium">Topics</h2>
-          <NewTopicDialog courseId={course._id} slug={course.slug} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-medium">
+            {course.fork ? "This fork's topics" : "Topics"}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {course.fork ? (
+              <AddToParentTopicDialog
+                courseId={course._id}
+                slug={course.slug}
+                taken={new Set(topics?.map((t) => t.topicKey) ?? [])}
+              />
+            ) : null}
+            <NewTopicDialog courseId={course._id} slug={course.slug} />
+          </div>
         </div>
         {topics === undefined ? (
           <Skeleton className="h-32 w-full" />
         ) : topics.length === 0 ? (
-          <EmptyState title="No topics yet" description="Add a topic, then write its lessons and practice items." />
+          course.fork ? (
+            <p className="text-sm text-muted-foreground">
+              Nothing added yet. Add a new topic, or extra items and lessons to a parent topic.
+            </p>
+          ) : (
+            <EmptyState title="No topics yet" description="Add a topic, then write its lessons and practice items." />
+          )
         ) : (
           <ul className="divide-y divide-border rounded-sm border border-border">
             {topics.map((topic) => (
@@ -147,6 +173,8 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
           </ul>
         )}
       </section>
+
+      {course.fork ? <InheritedEditor courseId={course._id} /> : <ForksSection courseId={course._id} />}
 
       {course.status === "published" ? <ClassLinksSection courseId={course._id} /> : null}
 
@@ -235,6 +263,8 @@ function ClassLinksSection({ courseId }: { courseId: Id<"dojoCourses"> }) {
 type TopicListRow = {
   _id: Id<"dojoTopicSources">
   topicKey: string
+  /** A fork's additions to a parent topic. */
+  extends: boolean
   updatedAt: string
   published: boolean
   unpublishedChanges: boolean
@@ -249,6 +279,7 @@ function TopicRow({ topic, slug }: { topic: TopicListRow; slug: string }) {
         <Link href={`/studio/dojo/${slug}/content/${topic.topicKey}`} className="font-medium hover:underline">
           {topic.topicKey}
         </Link>
+        {topic.extends ? <Pill>adds to parent topic</Pill> : null}
         {!topic.published ? (
           <Pill tone="warn">never published</Pill>
         ) : topic.unpublishedChanges ? (

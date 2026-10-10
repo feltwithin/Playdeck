@@ -212,13 +212,15 @@ describe("DojoPracticeScreen", () => {
     await waitFor(() => expect(h.serve.mock.calls.length).toBe(callsBefore + 1))
   })
 
-  it("Change focus lists the real map and switches the focus", async () => {
+  it("Change focus offers Auto only, with an advanced-settings note", async () => {
     await showItem()
     fireEvent.click(screen.getByRole("button", { name: "Change focus" }))
     expect(await screen.findByText("Auto (recommended)")).toBeInTheDocument()
     expect(screen.getByText("Keep going: Using the complement")).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: /Probability at a point/ }))
-    expect(h.replace).toHaveBeenCalledWith("/dojo/statistics?kp=kp1")
+    expect(screen.getByText("Advanced Settings Coming Soon")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: /Probability at a point/ })
+    ).not.toBeInTheDocument()
   })
 
   it("shows an honest empty state when everything is caught up", async () => {

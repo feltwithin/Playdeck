@@ -108,7 +108,7 @@ export function ReportSheet({
           <DialogTitle>{sent ? "Thanks" : "Report a problem"}</DialogTitle>
           <DialogDescription>
             {sent
-              ? "The course author will review this. You can follow it under My reports."
+              ? "The course author will review this."
               : "Tell the course author what's wrong with this."}
           </DialogDescription>
         </DialogHeader>

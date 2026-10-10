@@ -484,15 +484,15 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               </Button>
                             </>
                           )}
+                          <button
+                            type="button"
+                            className="ml-auto text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
+                            onClick={() => setReportOpen(true)}
+                          >
+                            Report a problem
+                          </button>
                         </div>
 
-                        <button
-                          type="button"
-                          className="self-start text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
-                          onClick={() => setReportOpen(true)}
-                        >
-                          Report a problem
-                        </button>
                       </>
                     ) : served?.kind === "caught_up" ? (
                       <div className="space-y-2 text-left">
