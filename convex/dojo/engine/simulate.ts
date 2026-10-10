@@ -39,7 +39,7 @@ export type StudentOutcome = {
 }
 
 export const SIM_TARGETS = {
-  lowMedianAttemptsToTrigger: 4,
+  lowMedianAttemptsToTrigger: 5,
   nearShareTriggered: 0.1,
   highMedianAttemptsToPass: 7,
   falsePassShare: 0.05,

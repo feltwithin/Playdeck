@@ -177,7 +177,7 @@ items, a KP with no item at d ≤ 2, or a KP with no item at d ≥ 4.
 | `passProbability` | 0.80 | no |
 | `passMinAttempts` | 5 | no |
 | `triggerC.minAttempts` | 3 | no |
-| `triggerC.pBelow` | 0.80 | no |
+| `triggerC.pBelow` | 0.70 | no |
 | `recallThreshold` (prereq R cutoff) | 0.70 | no |
 | `fsrsRequestRetention` | 0.90 | yes (0.80–0.95) |
 | `lessonRepeatWindowDays` | 7 | no |

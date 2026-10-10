@@ -1,8 +1,29 @@
 # M2 simulation: default settings vs engine.md §13 targets
 
 Date: 2026-10-10 · Run: `pnpm dojo:simulate` (`scripts/dojo-simulate.ts` over
-`convex/dojo/engine/simulate.ts`) · Verdict: **2 of 8 cells miss. Defaults unchanged;
-two proposals below need Josh's decision.**
+`convex/dojo/engine/simulate.ts`) · Verdict: **all 8 cells pass after the decision below.**
+
+## Decision (Josh, 2026-10-10)
+
+A and B each fix their own cell, but applied together (A at 0.25, `pBelow` 0.65) the honest
+near band rose to 13.7%: a lower `pBelow` makes rule C fire for near-pass students too. No
+swept combination of `pBelow` ∈ {0.6, 0.65, 0.7}, `minAttempts` ∈ {3, 4} and repeat cutoff
+∈ {0.15, 0.25} hit both the near-band and the stubborn-low-band targets. Adopted:
+
+- **Proposal A with a 0.15 cutoff** (`select.ts`, engine.md §5). Repeats exclude the 5
+  most recently attempted items in the KP.
+- **`triggerC.pBelow` 0.80 → 0.70** (`settings.ts`, content-format §5).
+- **Target relaxed:** the stubborn low band's median attempts to a trigger is now ≤ 5 (was ≤ 4). Stubborn
+  students never press Don't know, so they are the worst case.
+
+| Metric | Target | honest | stubborn |
+|---|---|---|---|
+| θ* < entryB − 0.5: median attempts to a trigger | ≤ 5 | 1 ✅ | 5 ✅ |
+| θ* ∈ [passB − 0.3, passB): share that ever trigger | ≤ 10.0% | 6.5% ✅ | 5.3% ✅ |
+| θ* ≥ passB + 0.5: median attempts to pass | ≤ 7 | 6 ✅ | 6 ✅ |
+| False passes (θ* < passB − 0.5) | ≤ 5.0% | 1.1% ✅ | 1.6% ✅ |
+
+Everything below is the original M2 run (old defaults), kept as history.
 
 ## Setup
 
@@ -14,7 +35,7 @@ two proposals below need Josh's decision.**
 - False passes are measured over all bands plus a "typical class" with θ\* ~ N(0, 1.5),
   using θ\* at the moment of the pass.
 
-## Results (DEFAULT_COURSE_SETTINGS)
+## Original results (M2 defaults: no repeats, `pBelow` 0.80)
 
 | Metric | Target | honest | stubborn |
 |---|---|---|---|

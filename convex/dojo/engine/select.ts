@@ -14,6 +14,8 @@ const NO_REPEAT_MS = 30 * DAY_MS
 const FALLBACK_REPEAT_MS = 3 * DAY_MS
 const MIN_UNEXPOSED = 3
 const TOP_K = 3
+const MAX_MISS = 0.15
+const RECENT_EXCLUDE = 5
 
 export function targetSuccess(
   model: KpModel,
@@ -67,14 +69,29 @@ export function pickItem(
 
   const targetP = targetSuccess(input.model, input.mode, input.settings)
   const theta = mean(input.model.posterior)
-  const scored = candidates
-    .map((item) => ({
-      item,
-      score: Math.abs(
-        pCorrect(theta, item.b, guessFloor(item.format)) - targetP
-      ),
-    }))
-    .sort((a, b) => a.score - b.score || (a.item.id < b.item.id ? -1 : 1))
+  const score = (list: readonly EngineItem[]) =>
+    list
+      .map((item) => ({
+        item,
+        score: Math.abs(
+          pCorrect(theta, item.b, guessFloor(item.format)) - targetP
+        ),
+      }))
+      .sort((a, b) => a.score - b.score || (a.item.id < b.item.id ? -1 : 1))
+  let scored = score(candidates)
+  if (scored[0].score > MAX_MISS) {
+    // Every unseen item is far off target: repeat an on-target item instead,
+    // avoiding the student's most recent ones (spikes/simulation.md, proposal A).
+    const recent = new Set(
+      [...input.attempts]
+        .sort((a, b) => b.atMs - a.atMs)
+        .map((a) => a.itemId)
+        .filter((id, i, ids) => ids.indexOf(id) === i)
+        .slice(0, RECENT_EXCLUDE)
+    )
+    const repeats = items.filter((i) => !recent.has(i.id))
+    scored = score(repeats.length > 0 ? repeats : items)
+  }
   const best = scored.slice(0, TOP_K)
   const rng = mulberry32(seedFrom(input.seed))
   return { item: pickOne(rng, best).item, targetP }

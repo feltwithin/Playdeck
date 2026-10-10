@@ -10,8 +10,8 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | Stage | State |
 |---|---|
 | Spikes S1–S3 | Done (`spikes/`). S1 dropped; S2 now backs the skill's `check-answers`; S3 pins `ts-fsrs@5.4.2`. |
-| **M1 Content pipeline** | Committed on branch `dojo/m1-content-pipeline` (63ddaec). **Josh's browser check is still pending** (Step 1 below). |
-| **M2 Engine + simulation** | Built and tested on branch `dojo/m2-engine` (on top of M1). **The simulation misses 2 of 8 cells. Josh must decide on proposals A and B** (`spikes/simulation.md`). |
+| **M1 Content pipeline** | Committed on branch `dojo/m1-content-pipeline` (63ddaec). Josh's browser check passed (2026-10-10). |
+| **M2 Engine + simulation** | Done on branch `dojo/m2-engine` (on top of M1). All 8 simulation cells pass after the A + B decision (`spikes/simulation.md`). |
 | M3–M8 | Not started. |
 
 ### Decisions made during M1 (already written into the spec)
@@ -107,25 +107,15 @@ The spec deltas from M2 are listed under engine.md's file layout, and the two ne
 
 ## 4. Next steps, in order
 
-### Step 1: close out M1 (waiting on Josh)
+### Steps 1–2: done (2026-10-10)
 
-1. Josh runs the manual check (it needs his Clerk sign-in, so an agent can't do it):
-   `pnpm dev` → `/studio/dojo` → New course "Statistics" → New topic `combinations`, paste
-   `features/dojo/content/fixtures/combinations.md` → New topic `binomial`, paste
-   `binomial.md` → break a line and check the error marker and preview → fix it → Review &
-   publish → Publish → check the tables in the Convex dashboard → Publish again (expect
-   "Nothing changed"). Fix anything he finds on `dojo/m1-content-pipeline` and rebase M2.
-2. Open PRs only if Josh asks.
+M1 browser check passed. Simulation decision: picker repeat fallback at a 0.15 cutoff,
+`triggerC.pBelow` 0.70, and the stubborn low-band target relaxed to ≤ 5 (see
+`spikes/simulation.md` → Decision). The dev "Statistics" course was created before this
+change and still stores `pBelow: 0.8` in `dojoCourses.settings`. Edit it in the dashboard
+or recreate the course if it matters.
 
-### Step 2: settle the M2 simulation proposals (Josh)
-
-- **A:** a picker spec change that allows repeats when every unseen item is > 0.25 off target.
-  It fixes the honest near band (58.6% → 6.3%).
-- **B:** `triggerC.pBelow` 0.80 → 0.65. It fixes the stubborn low band (6 → 4 attempts).
-If he accepts either, implement it in `select.ts` / `settings.ts` + content-format §5, rerun
-`pnpm dojo:simulate --out docs/dojo/spikes/simulation.md`, and keep the proposal text.
-
-### Step 3: M3 onwards (after Step 2)
+### Step 3: M3 onwards
 
 Follow `build-plan.md`. Carry these into M3:
 - Add `dojoAttempts` (and the other student-state tables from data-model.md §3, including
@@ -139,5 +129,4 @@ Follow `build-plan.md`. Carry these into M3:
 
 ## 5. Open questions for Josh
 
-- Simulation proposals A and B (§4 Step 2, `spikes/simulation.md`).
 - Admin uid confirmed; no extra admins for now.

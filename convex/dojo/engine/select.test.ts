@@ -61,17 +61,47 @@ describe("pickItem", () => {
   })
 
   test("skips items attempted in the last 30 days", () => {
+    const onTarget = pick().item.id
     const recent = items.map((i) => ({ itemId: i.id, atMs: NOW - DAY_MS }))
-    const keep = recent.filter((a) => a.itemId !== "item-24")
-    expect(pick({ attempts: keep }).item.id).toBe("item-24")
+    const keep = recent.filter((a) => a.itemId !== onTarget)
+    expect(pick({ attempts: keep }).item.id).toBe(onTarget)
+  })
+
+  test("repeats an on-target item when every unseen one is far off", () => {
+    const hardest = new Set(["item-20", "item-21", "item-22", "item-23", "item-24"])
+    const attempts = items
+      .filter((i) => !hardest.has(i.id))
+      .map((i, n) => ({ itemId: i.id, atMs: NOW - DAY_MS + n }))
+    for (let s = 0; s < 20; s++) {
+      const { item } = pick({ attempts, seed: `r${s}` })
+      expect(hardest.has(item.id)).toBe(false)
+      expect(Math.abs(pAtPrior(item) - 0.7)).toBeLessThanOrEqual(0.15)
+    }
+  })
+
+  test("the repeat fallback never serves the last 5 attempted items", () => {
+    const hardest = new Set(["item-20", "item-21", "item-22", "item-23", "item-24"])
+    // Attempt the on-target items last, so they are the most recent ones.
+    const byDistance = items
+      .filter((i) => !hardest.has(i.id))
+      .sort((a, b) => Math.abs(pAtPrior(b) - 0.7) - Math.abs(pAtPrior(a) - 0.7))
+    const attempts = byDistance.map((i, n) => ({
+      itemId: i.id,
+      atMs: NOW - DAY_MS + n,
+    }))
+    const lastFive = new Set(byDistance.slice(-5).map((i) => i.id))
+    for (let s = 0; s < 20; s++) {
+      expect(lastFive.has(pick({ attempts, seed: `l${s}` }).item.id)).toBe(false)
+    }
   })
 
   test("falls back to items older than 3 days, then any item", () => {
+    const onTarget = pick().item.id
     const attempts = items.map((i) => ({
       itemId: i.id,
-      atMs: i.id === "item-0" ? NOW - 10 * DAY_MS : NOW - DAY_MS,
+      atMs: i.id === onTarget ? NOW - 10 * DAY_MS : NOW - DAY_MS,
     }))
-    expect(pick({ attempts }).item.id).toBe("item-0")
+    expect(pick({ attempts }).item.id).toBe(onTarget)
     const all = items.map((i) => ({ itemId: i.id, atMs: NOW - 60_000 }))
     expect(pick({ attempts: all })).toBeDefined()
   })

@@ -18,7 +18,7 @@ export const DEFAULT_COURSE_SETTINGS: CourseSettings = {
   postLessonEasyCount: 3,
   passProbability: 0.8,
   passMinAttempts: 5,
-  triggerC: { minAttempts: 3, pBelow: 0.8 },
+  triggerC: { minAttempts: 3, pBelow: 0.7 },
   recallThreshold: 0.7,
   fsrsRequestRetention: 0.9,
   lessonRepeatWindowDays: 7,

@@ -125,6 +125,9 @@ candidates = active items in KP
   minus lesson-exposed items (dojoExposures) — unless that leaves < 3
   if empty: allow items attempted > 3 days ago; if still empty: any active item
 score(item) = |pCorrect(θ̂, item.b, item.c) − target|
+if the best score > 0.15: candidates = active items in KP
+  minus the 5 items this uid attempted most recently in this KP (unless that leaves none),
+  and rescore (repeat an on-target item rather than serve a far-off one)
 pick uniformly at random among the 3 lowest scores (seeded by uid+servedAtMs)
 ```
 
@@ -144,7 +147,7 @@ matching rule:
 |---|---|---|
 | **A. New topic** | `dont_know` on the student's **first** attempt in a KP with no completed lesson slice for it | `new_topic` |
 | **B. Repeated report** | `consecutiveDontKnow ≥ 2` | `repeated_dont_know` |
-| **C. Model estimate** | `nAttempts ≥ 3` and `pBelow(post, kp.entryB) ≥ 0.8` | `model` |
+| **C. Model estimate** | `nAttempts ≥ 3` and `pBelow(post, kp.entryB) ≥ 0.7` | `model` |
 
 `entryB` = 25th percentile of b over active items in the KP (computed at publish).
 `pBelow = Σ post[i] for GRID[i] < entryB`.
@@ -309,12 +312,12 @@ a lesson effect (θ\* += Δ on completion, Δ ~ U(0.3, 1.2)). The item bank is t
 published items of a KP (loaded from a JSON export), or a synthetic bank.
 
 Must report, for the given settings:
-- students with θ\* < entryB − 0.5: median attempts until a trigger fires (target ≤ 4);
+- students with θ\* < entryB − 0.5: median attempts until a trigger fires (target ≤ 5);
 - students with θ\* ∈ [passB − 0.3, passB): the share that ever trigger (target ≤ 10%);
 - students with θ\* ≥ passB + 0.5: median attempts to pass (target ≤ 7);
 - false passes: the share of passes with θ\* < passB − 0.5 (target ≤ 5%).
 
-M2 results and two open proposals: `docs/dojo/spikes/simulation.md`.
+M2 results and the settled proposals: `docs/dojo/spikes/simulation.md`.
 
 Studio's Tuning page (studio.md §2.7) runs the same code in the browser, because the engine
 is pure TS.
