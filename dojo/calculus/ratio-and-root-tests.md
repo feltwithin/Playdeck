@@ -9,14 +9,6 @@ kps:
   - key: root-test
     title: Deciding convergence with the nth root of the terms
     prerequisites: [geometric-series/geometric-series-convergence, limits-of-sequences/limit-by-growth-rates]
-mistakes:
-  ratio-inverted: "The ratio is the later term over the earlier one: $\\left|a_{n+1}/a_n\\right|$."
-  factorial-shift-slip: "Remember $(n+1)! = (n+1)\\,n!$, so the factorials cancel and leave a factor $n+1$."
-  l-equals-one-misread: "When $L = 1$ the test gives no information. The series can converge or diverge."
-  threshold-reversed: "$L < 1$ means convergence and $L > 1$ means divergence. It is the geometric series rule applied to the limit."
-  absolute-value-dropped: "The tests use $|a_n|$ or $|a_{n+1}/a_n|$, so a sign factor like $(-1)^n$ disappears from $L$."
-  root-computation-slip: "Take the $n$th root of every factor. $(c^n)^{1/n} = c$ and $(n^k)^{1/n} \\to 1$."
-  wrong-tool: "This form is easier with the other test. The ratio test suits factorials; the root test suits terms raised to the $n$th power."
 ---
 
 # Lesson: full
@@ -69,11 +61,11 @@ $$\frac{a_{n+1}}{a_n} = \frac{4}{n+1} \to 0.$$
 :: role=check kp=ratio-test id=ratio-test-lesson-check-1b
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n!}{5^{\,n}}$?
 
-1. It converges, since $L = 0$ {mistake=ratio-inverted}
+1. It converges, since $L = 0$
 2. It diverges, since $L = \infty$
-3. It converges, since $L = \tfrac15$ {mistake=factorial-shift-slip}
-4. It is inconclusive, since $L = 1$ {mistake=l-equals-one-misread}
-5. It converges, since the terms are positive {mistake=threshold-reversed}
+3. It converges, since $L = \tfrac15$
+4. It is inconclusive, since $L = 1$
+5. It converges, since the terms are positive
 
 **Correct:** 2
 **Explain:** Write the ratio $\dfrac{a_{n+1}}{a_n} = \dfrac{(n+1)!}{5^{n+1}}\cdot\dfrac{5^{n}}{n!}$. The factorials cancel down to the single factor $n+1$ (because $(n+1)! = (n+1)\,n!$), and the powers of $5$ cancel down to $\dfrac15$. The ratio is $\dfrac{n+1}{5}$, which grows without bound, so $L = \infty > 1$ and the series diverges. Factorials in the numerator beat exponentials, so the terms themselves blow up.
@@ -120,10 +112,10 @@ $$\sqrt[n]{a_n} = \frac{2n+1}{3n+4}.$$
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \frac{2^{\,n}}{n^{\,n}}$?
 
 1. It converges, since $L = 0$
-2. It diverges, since $L = 2$ {mistake=root-computation-slip}
-3. It is inconclusive, since $L = 1$ {mistake=l-equals-one-misread}
-4. It diverges, since $n^n$ is large {mistake=threshold-reversed}
-5. It converges, since $L = 2 > 1$ {mistake=threshold-reversed}
+2. It diverges, since $L = 2$
+3. It is inconclusive, since $L = 1$
+4. It diverges, since $n^n$ is large
+5. It converges, since $L = 2 > 1$
 
 **Correct:** 1
 **Explain:** Both the numerator and denominator are $n$th powers, so write the term as $\left(\dfrac{2}{n}\right)^{n}$. Taking the $n$th root gives $\dfrac{2}{n}$, which tends to $0$. Since $L = 0 < 1$ the root test says the series converges. Note that the base $\dfrac2n$ eventually becomes tiny, which is why this converges far faster than a geometric series.
@@ -181,10 +173,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{3^{\,n}}{n!}$?
 
 1. It converges, since $L = 0$
-2. It diverges, since $L = 3$ {mistake=ratio-inverted}
-3. It is inconclusive {mistake=l-equals-one-misread}
-4. It diverges, since $n!$ grows {mistake=threshold-reversed}
-5. It converges, since $L = 3 < 1$ {mistake=threshold-reversed}
+2. It diverges, since $L = 3$
+3. It is inconclusive
+4. It diverges, since $n!$ grows
+5. It converges, since $L = 3 < 1$
 
 **Correct:** 1
 **Explain:** A factorial in the denominator grows much faster than any exponential, and in the ratio the factorials cancel to leave $\dfrac{1}{n+1}$. The ratio is $\dfrac{3}{n+1} \to 0$, and $0 < 1$, so the series converges.
@@ -214,10 +206,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n!}{7^{\,n}}$?
 
 1. It diverges, since $L = \infty$
-2. It converges, since $L = \tfrac17$ {mistake=factorial-shift-slip}
-3. It converges, since $L = 0$ {mistake=ratio-inverted}
-4. It is inconclusive {mistake=l-equals-one-misread}
-5. It diverges, since $L = 7$ {mistake=factorial-shift-slip}
+2. It converges, since $L = \tfrac17$
+3. It converges, since $L = 0$
+4. It is inconclusive
+5. It diverges, since $L = 7$
 
 **Correct:** 1
 **Explain:** Now the factorial is in the numerator, so the terms grow. The ratio is $\dfrac{n+1}{7}$, which tends to $\infty$, and $L > 1$ means the series diverges. A factorial on top always beats a fixed exponential on the bottom.
@@ -246,10 +238,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n + 1}{3^{\,n}}$?
 
 1. It converges, since $L = \tfrac13$
-2. It diverges, since $L = 3$ {mistake=ratio-inverted}
-3. It is inconclusive {mistake=l-equals-one-misread}
-4. It converges, since $L = 0$ {mistake=factorial-shift-slip}
-5. It diverges, since $L = 1$ {mistake=l-equals-one-misread}
+2. It diverges, since $L = 3$
+3. It is inconclusive
+4. It converges, since $L = 0$
+5. It diverges, since $L = 1$
 
 **Correct:** 1
 **Explain:** The term is a polynomial over $3^n$. The polynomial part has a ratio that tends to $1$, so the limit is decided by the exponential: $L = \dfrac13 < 1$ and the series converges.
@@ -279,10 +271,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n!}{(2n)!}$?
 
 1. It converges, since $L = 0$
-2. It diverges, since $L = \infty$ {mistake=factorial-shift-slip}
-3. It converges, since $L = \tfrac12$ {mistake=factorial-shift-slip}
-4. It is inconclusive {mistake=l-equals-one-misread}
-5. It diverges, since $L = 2$ {mistake=ratio-inverted}
+2. It diverges, since $L = \infty$
+3. It converges, since $L = \tfrac12$
+4. It is inconclusive
+5. It diverges, since $L = 2$
 
 **Correct:** 1
 **Explain:** The ratio contains $\dfrac{(n+1)!}{n!} = n+1$ on top but $\dfrac{(2n)!}{(2n+2)!} = \dfrac{1}{(2n+2)(2n+1)}$ below. Net effect, $\dfrac{n+1}{(2n+2)(2n+1)} = \dfrac{1}{2(2n+1)} \to 0$, so the series converges. The denominator factorial $(2n)!$ grows faster than $n!$.
@@ -300,10 +292,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{3n}{3n^{2} + 7}$?
 
 1. It is inconclusive, since $L = 1$
-2. It converges, since $L = \tfrac13$ {mistake=ratio-inverted}
-3. It diverges, since $L = \tfrac73$ {mistake=ratio-inverted}
-4. It converges, since the terms tend to $0$ {mistake=l-equals-one-misread}
-5. It diverges, since $L = 3$ {mistake=ratio-inverted}
+2. It converges, since $L = \tfrac13$
+3. It diverges, since $L = \tfrac73$
+4. It converges, since the terms tend to $0$
+5. It diverges, since $L = 3$
 
 **Correct:** 1
 **Explain:** This is a rational function of $n$, and for such terms the ratio $\dfrac{a_{n+1}}{a_n}$ always tends to $1$, so $L = 1$ and the ratio test is silent. The ratio test is the wrong tool; a comparison with $\sum\dfrac1n$ is the right one.
@@ -334,11 +326,11 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 :: id=ratio-test-11 kp=ratio-test d=4
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{2^{\,n}\, n!}{n^{\,n}}$?
 
-1. It diverges, since $L = 2e > 1$ {mistake=ratio-inverted}
+1. It diverges, since $L = 2e > 1$
 2. It converges, since $L = \dfrac{2}{e} \approx 0.74 < 1$
-3. It diverges, since $L = 2$ {mistake=factorial-shift-slip}
-4. It converges, since $L = 0$ {mistake=factorial-shift-slip}
-5. It is inconclusive {mistake=l-equals-one-misread}
+3. It diverges, since $L = 2$
+4. It converges, since $L = 0$
+5. It is inconclusive
 
 **Correct:** 2
 **Explain:** The ratio contains $\dfrac{(n+1)!}{n!} = n+1$ in the numerator and $\dfrac{n^n}{(n+1)^{n+1}}$ from the powers, which together give $\dfrac{2}{(1+1/n)^n}$. This tends to $\dfrac{2}{e} \approx 0.74 < 1$, so the series converges.
@@ -369,10 +361,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{2}}$?
 
 1. It is inconclusive, since $L = 1$
-2. It converges, since $L < 1$ {mistake=threshold-reversed}
-3. It diverges, since $L = 1$ {mistake=l-equals-one-misread}
-4. It converges, since $L = 1$ {mistake=l-equals-one-misread}
-5. It diverges, since $L > 1$ {mistake=threshold-reversed}
+2. It converges, since $L < 1$
+3. It diverges, since $L = 1$
+4. It converges, since $L = 1$
+5. It diverges, since $L > 1$
 
 **Correct:** 1
 **Explain:** The ratio of consecutive terms of $\dfrac{1}{n^2}$ is $\left(\dfrac{n}{n+1}\right)^2 \to 1$, so $L = 1$ and the test says nothing. The series does converge, but only a different test (the $p$-series test with $p = 2$) can show it.
@@ -403,10 +395,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the ratio test say about $\displaystyle\sum_{n=1}^{\infty} (-1)^{n}\frac{n}{n+1}$?
 
 1. It is inconclusive, since $L = 1$
-2. It converges, since the signs alternate {mistake=absolute-value-dropped}
-3. It diverges, since $L = -1$ {mistake=absolute-value-dropped}
-4. It converges, since $L = -1 < 1$ {mistake=absolute-value-dropped}
-5. It diverges, since $L > 1$ {mistake=threshold-reversed}
+2. It converges, since the signs alternate
+3. It diverges, since $L = -1$
+4. It converges, since $L = -1 < 1$
+5. It diverges, since $L > 1$
 
 **Correct:** 1
 **Explain:** The ratio test works with absolute values, so the sign $(-1)^n$ disappears and we get $L = \lim\dfrac{n+1}{n}\cdot\dfrac{n+1}{n+2} = 1$. That is inconclusive; the series in fact diverges because its terms do not tend to $0$.
@@ -450,10 +442,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \left(\frac{3}{n}\right)^{n}$?
 
 1. It converges, since $L = 0$
-2. It diverges, since $L = 3$ {mistake=root-computation-slip}
-3. It is inconclusive {mistake=l-equals-one-misread}
-4. It diverges, since $3 > 1$ {mistake=threshold-reversed}
-5. It converges, since $L = 1$ {mistake=l-equals-one-misread}
+2. It diverges, since $L = 3$
+3. It is inconclusive
+4. It diverges, since $3 > 1$
+5. It converges, since $L = 1$
 
 **Correct:** 1
 **Explain:** The term is an $n$th power, $\left(\dfrac3n\right)^n$, so the $n$th root is $\dfrac3n \to 0$. Since $0 < 1$, the series converges very quickly.
@@ -495,10 +487,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=2}^{\infty} \left(\frac{1}{\ln n}\right)^{n}$?
 
 1. It converges, since $L = 0$
-2. It diverges, since $\ln n \to \infty$ {mistake=threshold-reversed}
-3. It is inconclusive {mistake=l-equals-one-misread}
-4. It diverges, since $L = 1$ {mistake=l-equals-one-misread}
-5. It converges, since $L = \infty$ {mistake=threshold-reversed}
+2. It diverges, since $\ln n \to \infty$
+3. It is inconclusive
+4. It diverges, since $L = 1$
+5. It converges, since $L = \infty$
 
 **Correct:** 1
 **Explain:** The term $\left(\dfrac{1}{\ln n}\right)^n$ is an $n$th power, so the root is $\dfrac{1}{\ln n}$. Since $\ln n \to \infty$, $L = 0 < 1$ and the series converges.
@@ -514,10 +506,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \left(\frac{5n}{2n + 1}\right)^{n}$?
 
 1. It diverges, since $L = \tfrac52 > 1$
-2. It converges, since $L = \tfrac25 < 1$ {mistake=threshold-reversed}
-3. It converges, since $L = 5$ {mistake=threshold-reversed}
-4. It is inconclusive {mistake=l-equals-one-misread}
-5. It converges, since the terms are positive {mistake=threshold-reversed}
+2. It converges, since $L = \tfrac25 < 1$
+3. It converges, since $L = 5$
+4. It is inconclusive
+5. It converges, since the terms are positive
 
 **Correct:** 1
 **Explain:** The $n$th root of $\left(\dfrac{5n}{2n+1}\right)^n$ is the base $\dfrac{5n}{2n+1}$, which tends to $\dfrac52$. Since $\dfrac52 > 1$ the series diverges.
@@ -547,10 +539,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \left(1 - \frac{1}{n}\right)^{n^{2}}$?
 
 1. It converges, since $L = \dfrac1e < 1$
-2. It diverges, since $L = 1$ {mistake=l-equals-one-misread}
-3. It is inconclusive, since $1 - \tfrac1n \to 1$ {mistake=l-equals-one-misread}
-4. It diverges, since $L = e$ {mistake=threshold-reversed}
-5. It converges, since $L = 0$ {mistake=root-computation-slip}
+2. It diverges, since $L = 1$
+3. It is inconclusive, since $1 - \tfrac1n \to 1$
+4. It diverges, since $L = e$
+5. It converges, since $L = 0$
 
 **Correct:** 1
 **Explain:** Taking the $n$th root of $\left(1 - \dfrac1n\right)^{n^2}$ leaves $\left(1 - \dfrac1n\right)^{n}$, which tends to $e^{-1} \approx 0.368$. Since this is below $1$, the series converges. The key is that the base tends to $1$ but the exponent is large, so the limit is $e^{-1}$, not $1$.
@@ -579,10 +571,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \left(\frac{n}{n+1}\right)^{n}$?
 
 1. It is inconclusive, since $L = 1$ (and the terms tend to $e^{-1} \ne 0$, so the series diverges by another test)
-2. It converges, since $\dfrac{n}{n+1} < 1$ {mistake=threshold-reversed}
-3. It diverges, since $L = e$ {mistake=root-computation-slip}
-4. It converges, since $L = \tfrac1e$ {mistake=root-computation-slip}
-5. It diverges, since $L > 1$ {mistake=threshold-reversed}
+2. It converges, since $\dfrac{n}{n+1} < 1$
+3. It diverges, since $L = e$
+4. It converges, since $L = \tfrac1e$
+5. It diverges, since $L > 1$
 
 **Correct:** 1
 **Explain:** The root test gives $\sqrt[n]{a_n} = \dfrac{n}{n+1} \to 1$, which is inconclusive. In fact $a_n = \left(\dfrac{n}{n+1}\right)^n \to e^{-1} \ne 0$, so the series diverges by the $n$th-term test.
@@ -599,10 +591,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? What does the root test say about $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n}$?
 
 1. It is inconclusive, since $L = 1$
-2. It converges, since $L < 1$ {mistake=threshold-reversed}
-3. It diverges, since $L = 1$ {mistake=l-equals-one-misread}
-4. It converges, since $L = 1$ {mistake=l-equals-one-misread}
-5. It diverges, since $L > 1$ {mistake=threshold-reversed}
+2. It converges, since $L < 1$
+3. It diverges, since $L = 1$
+4. It converges, since $L = 1$
+5. It diverges, since $L > 1$
 
 **Correct:** 1
 **Explain:** $\sqrt[n]{1/n} = n^{-1/n}$ and $n^{1/n} \to 1$, so $L = 1$ and the root test is inconclusive. The harmonic series diverges, but we need the $p$-series test to see it.
@@ -646,10 +638,10 @@ Since $\ln n \to \infty$, this tends to $0$, so $L = 0 < 1$ and the series conve
 ? Which test is most direct for $\displaystyle\sum_{n=1}^{\infty} \left(\frac{n}{n+1}\right)^{n^{2}}$?
 
 1. The root test, since $\sqrt[n]{a_n} = \left(\frac{n}{n+1}\right)^{n}$
-2. The ratio test, since $a_n$ has a quotient {mistake=wrong-tool}
-3. The alternating series test {mistake=wrong-tool}
-4. The p-series test {mistake=wrong-tool}
-5. The nth-term test only {mistake=wrong-tool}
+2. The ratio test, since $a_n$ has a quotient
+3. The alternating series test
+4. The p-series test
+5. The nth-term test only
 
 **Correct:** 1
 **Explain:** The exponent $n^2$ is exactly what the $n$th root cancels well: it leaves $\left(\dfrac{n}{n+1}\right)^n$, a standard limit. The ratio test would have to compare $(n+1)^2$-powers, which is much messier, so the root test is most direct.

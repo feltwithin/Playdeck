@@ -39,10 +39,6 @@ kps:
   - key: binom-complement
     title: Using the complement
     prerequisites: [binom-upper]
-mistakes:
-  no-complement: "You computed $P(X<k)$ but did not subtract it from 1."
-  swapped-p: "Check which outcome is the success: you used $1-p$ instead of $p$."
-  off-by-one: "Watch the endpoint: $>$ and $\\ge$ include different terms."
 ---
 
 # Lesson: full
@@ -95,23 +91,35 @@ mistakes:
 ---
 
 :: id=bc-014 kp=binom-complement d=3
-? Given $X \sim B(10, 0.3)$, what is $P(X \ge 2)$?
+? Let $X \sim B(10, 0.3)$. Which statements are true?
 
-1. $0.1493$ {mistake=no-complement}
-2. $0.8507$
-3. $0.9718$ {mistake=swapped-p}
-4. $0.6172$ {mistake=off-by-one}
-5. $0.2335$
+I. $P(X \ge 2) = 1 - P(X \le 1)$.
+
+II. $P(X = 0) = 0.3^{10}$.
+
+III. $P(X \ge 2) > 0.8$.
+
+1. I only
+2. I and III only
+3. II only
+4. I and II only
+5. I, II and III
 
 **Correct:** 2
-**Explain:** …
+**Explain:** …first move, in its own short paragraph…
+
+…next move, with the key equation on its own line:
+
+$$P(X \ge 2) = 1 - (0.7^{10} + 10 \cdot 0.3 \cdot 0.7^{9}) \approx 0.8507$$
+
+…the conclusion.
 
 ```
 
 ### Extension sources (forks)
 
 A fork can add items and recap/alternative lessons to a parent topic with an
-**extension source**: front matter `extends: <parentTopicKey>` (and optional `mistakes`),
+**extension source**: front matter `extends: <parentTopicKey>`,
 no `kps`, no full lesson, and every `kp=` naming a KP of that parent topic. Ids share the
 parent's namespace. See [forks.md §2](forks.md).
 
@@ -168,9 +176,8 @@ Allowed formats:
 
 - **input** (TakeAway input block): preferred. No guessing floor. Supports
   `**Tolerance:**`, multiple inputs and matrices, exactly as TakeAway does.
-- **mcq** (TakeAway MCQ block, exactly 5 options). Options may end with
-  `{mistake=<tag>}`, where the tag must exist in the front-matter `mistakes:` map.
-  Choosing that option logs the tag on the attempt and shows its message.
+- **mcq** (TakeAway MCQ block, exactly 5 options). No `{mistake=…}` tags and no
+  `mistakes:` front matter: a wrong pick is simply wrong, and `**Explain:**` teaches.
 - **reveal** blocks are **not allowed** in `# Practice`, because they can't be graded.
 
 Additional item sections, both parsed by the Dojo parser before the block is handed to
@@ -191,24 +198,16 @@ concrete block. To grow a pool, the `playdeck-dojo` skill writes 1–2 seed item
 difficulty band and then variants of them (new numbers, contexts and forms), computing
 each key with its `check-answers` script (authoring-skill.md).
 
-Publish validation warnings (non-blocking): a KP with fewer than 15 active
-items, a KP with no item at d ≤ 2, or a KP with no item at d ≥ 4.
+## 5. Layout: let it breathe
 
-## 5. Course settings (Studio form, stored on `dojoCourses.settings`)
+A single newline renders as a line break and a blank line starts a new paragraph. Use both,
+because a wall of text with inline fractions is hard to read on a phone.
 
-| Setting | Default | Teacher-overridable |
-|---|---|---|
-| `targetSuccess` | 0.70 | yes (0.6–0.85) |
-| `postLessonTargetSuccess` | 0.80 | no |
-| `postLessonEasyCount` | 3 | no |
-| `passProbability` | 0.80 | no |
-| `passMinAttempts` | 5 | no |
-| `triggerC.minAttempts` | 3 | no |
-| `triggerC.pBelow` | 0.70 | no |
-| `recallThreshold` (prereq R cutoff) | 0.70 | no |
-| `fsrsRequestRetention` | 0.90 | yes (0.80–0.95) |
-| `lessonRepeatWindowDays` | 7 | no |
-| `reportAutoPauseCount` | 3 | no |
-
-Settings that teachers can't override can only be changed by the admin, and only after
-running the simulation (studio.md §2.7).
+- **Prompts:** each statement (`I.`, `II.`, `III.`), each series and each given goes on
+  **its own line, with a blank line between them**. Never write `I. … II. … III.` on one line.
+- **`**Explain:**` and steps:** keep the full walkthrough, but write it as **short
+  paragraphs, one move each**, with a blank line between them. A fraction or key equation
+  that the reasoning turns on goes on its own line as `$$…$$`, not as an inline `\frac`
+  in the middle of a sentence.
+- The validator fails on statements that share a line and on an Explain longer than about
+  280 characters with no paragraph break.

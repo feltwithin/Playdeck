@@ -9,13 +9,6 @@ kps:
   - key: limit-comparison-test
     title: Deciding convergence by the limit of a ratio of terms
     prerequisites: [direct-comparison-test, limits-of-sequences/limit-by-growth-rates]
-mistakes:
-  wrong-direction-bound: "A series below a divergent one proves nothing, and a series above a convergent one proves nothing. The bound must point toward the conclusion."
-  benchmark-misread: "Identify the benchmark from the dominant behaviour of the term: highest powers in a fraction, or the largest base in an exponential."
-  limit-zero-or-infinite-misuse: "The basic limit comparison test needs a finite, positive limit $L$. If $L = 0$ or $L = \\infty$ it only works in one direction."
-  constant-matters: "Constants don't change convergence. A positive finite $L$ means both series behave the same way."
-  nth-term-confusion: "Terms tending to $0$ is not enough. Compare with a series whose behaviour you already know."
-  ratio-inverted: "$L = \\lim a_n / b_n$, with the series under test on top."
 ---
 
 # Lesson: full
@@ -52,10 +45,10 @@ The series $\sum \frac{4}{n^3}$ is a constant times a p-series with $p = 3 > 1$,
 ? Which comparison proves that $\displaystyle\sum_{n=1}^{\infty} \frac{1}{3^{n} + 7}$ converges?
 
 1. $\dfrac{1}{3^n + 7} \le \dfrac{1}{3^n}$ and $\sum 3^{-n}$ converges
-2. $\dfrac{1}{3^n + 7} \ge \dfrac{1}{3^n}$ and $\sum 3^{-n}$ converges {mistake=wrong-direction-bound}
-3. $\dfrac{1}{3^n + 7} \le \dfrac{1}{n}$ and $\sum \tfrac1n$ diverges {mistake=wrong-direction-bound}
-4. $\dfrac{1}{3^n + 7} \to 0$ {mistake=nth-term-confusion}
-5. $\dfrac{1}{3^n + 7} \ge \dfrac{1}{n^2}$ and $\sum n^{-2}$ converges {mistake=wrong-direction-bound}
+2. $\dfrac{1}{3^n + 7} \ge \dfrac{1}{3^n}$ and $\sum 3^{-n}$ converges
+3. $\dfrac{1}{3^n + 7} \le \dfrac{1}{n}$ and $\sum \tfrac1n$ diverges
+4. $\dfrac{1}{3^n + 7} \to 0$
+5. $\dfrac{1}{3^n + 7} \ge \dfrac{1}{n^2}$ and $\sum n^{-2}$ converges
 
 **Correct:** 1
 **Explain:** Adding $7$ to the denominator makes the terms smaller than $3^{-n}$, a convergent geometric series.
@@ -65,11 +58,11 @@ The series $\sum \frac{4}{n^3}$ is a constant times a p-series with $p = 3 > 1$,
 :: role=check kp=direct-comparison-test id=direct-comparison-test-lesson-check-1b
 ? What does direct comparison say about $\displaystyle\sum_{n=2}^{\infty} \frac{1}{\sqrt{n} - 1}$?
 
-1. It converges, because the terms tend to $0$ {mistake=nth-term-confusion}
+1. It converges, because the terms tend to $0$
 2. It diverges, since $\dfrac{1}{\sqrt n - 1} \ge \dfrac{1}{\sqrt n}$ and $\sum n^{-1/2}$ diverges
-3. It converges, since $\dfrac{1}{\sqrt n - 1} \le \dfrac{1}{\sqrt n}$ {mistake=wrong-direction-bound}
-4. It is inconclusive {mistake=wrong-direction-bound}
-5. It diverges, since $\sum n^{-2}$ converges {mistake=benchmark-misread}
+3. It converges, since $\dfrac{1}{\sqrt n - 1} \le \dfrac{1}{\sqrt n}$
+4. It is inconclusive
+5. It diverges, since $\sum n^{-2}$ converges
 
 **Correct:** 2
 **Explain:** The denominator $\sqrt n - 1$ is smaller than $\sqrt n$, so each term is larger than $1/\sqrt n$, and $\sum n^{-1/2}$ diverges.
@@ -148,10 +141,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Which statement correctly decides $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{2} + 1}$?
 
 1. It converges, since $\dfrac{1}{n^2+1} \le \dfrac{1}{n^2}$ and $\sum n^{-2}$ converges
-2. It diverges, since $\dfrac{1}{n^2+1} \le \dfrac{1}{n^2}$ {mistake=wrong-direction-bound}
-3. It diverges, since its terms tend to $0$ {mistake=nth-term-confusion}
-4. It converges, since $\dfrac{1}{n^2+1} \ge \dfrac{1}{n^2}$ {mistake=wrong-direction-bound}
-5. It diverges, since $\dfrac{1}{n^2+1} \le \dfrac{1}{n}$ {mistake=wrong-direction-bound}
+2. It diverges, since $\dfrac{1}{n^2+1} \le \dfrac{1}{n^2}$
+3. It diverges, since its terms tend to $0$
+4. It converges, since $\dfrac{1}{n^2+1} \ge \dfrac{1}{n^2}$
+5. It diverges, since $\dfrac{1}{n^2+1} \le \dfrac{1}{n}$
 
 **Correct:** 1
 **Explain:** Adding $1$ to the denominator makes each term smaller than $1/n^2$, a convergent p-series.
@@ -162,10 +155,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Which series is a good convergent benchmark for $\displaystyle\sum_{n=1}^{\infty} \frac{1}{2^{n} + 1}$?
 
 1. $\displaystyle\sum \frac{1}{2^{n}}$
-2. $\displaystyle\sum \frac{1}{n}$ {mistake=benchmark-misread}
-3. $\displaystyle\sum 2^{n}$ {mistake=benchmark-misread}
-4. $\displaystyle\sum \frac{1}{\sqrt{n}}$ {mistake=benchmark-misread}
-5. $\displaystyle\sum 1$ {mistake=benchmark-misread}
+2. $\displaystyle\sum \frac{1}{n}$
+3. $\displaystyle\sum 2^{n}$
+4. $\displaystyle\sum \frac{1}{\sqrt{n}}$
+5. $\displaystyle\sum 1$
 
 **Correct:** 1
 **Explain:** $\dfrac{1}{2^n + 1} \le \dfrac{1}{2^n}$, and $\sum 2^{-n}$ is a convergent geometric series.
@@ -184,10 +177,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{5}{n^{3} + 2}$.
 
 1. Converges, by comparison with $\sum \dfrac{5}{n^3}$
-2. Diverges, by comparison with $\sum \dfrac{5}{n^3}$ {mistake=wrong-direction-bound}
-3. Diverges, since $5$ is large {mistake=constant-matters}
-4. Converges, by comparison with $\sum \dfrac{5}{n}$ {mistake=wrong-direction-bound}
-5. Inconclusive {mistake=wrong-direction-bound}
+2. Diverges, by comparison with $\sum \dfrac{5}{n^3}$
+3. Diverges, since $5$ is large
+4. Converges, by comparison with $\sum \dfrac{5}{n}$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $\dfrac{5}{n^3 + 2} \le \dfrac{5}{n^3}$ and $\sum n^{-3}$ converges.
@@ -198,10 +191,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{n + 2}{n^{2}}$.
 
 1. Diverges, since $\dfrac{n+2}{n^2} \ge \dfrac{1}{n}$ and $\sum \tfrac1n$ diverges
-2. Converges, since $\dfrac{n+2}{n^2} \le \dfrac{3}{n}$ {mistake=wrong-direction-bound}
-3. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
-4. Converges, since $\dfrac{n+2}{n^2} \ge \dfrac{1}{n^2}$ {mistake=wrong-direction-bound}
-5. Diverges, since the terms tend to $1$ {mistake=nth-term-confusion}
+2. Converges, since $\dfrac{n+2}{n^2} \le \dfrac{3}{n}$
+3. Converges, since the terms tend to $0$
+4. Converges, since $\dfrac{n+2}{n^2} \ge \dfrac{1}{n^2}$
+5. Diverges, since the terms tend to $1$
 
 **Correct:** 1
 **Explain:** $\dfrac{n+2}{n^2} \ge \dfrac{n}{n^2} = \dfrac1n$, and the harmonic series diverges.
@@ -211,11 +204,11 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 :: id=direct-comparison-test-06 kp=direct-comparison-test d=2
 ? $\dfrac{1}{n + 3} \le \dfrac{1}{n}$ and $\sum \dfrac1n$ diverges. What does direct comparison say about $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n+3}$?
 
-1. It converges {mistake=wrong-direction-bound}
-2. It diverges {mistake=wrong-direction-bound}
+1. It converges
+2. It diverges
 3. Nothing: a series below a divergent one may do either
-4. It converges to $0$ {mistake=nth-term-confusion}
-5. It diverges because the bound diverges {mistake=wrong-direction-bound}
+4. It converges to $0$
+5. It diverges because the bound diverges
 
 **Correct:** 3
 **Explain:** Being smaller than a divergent series proves nothing. (A different comparison with $\frac{1}{4n}$ would show divergence.)
@@ -226,10 +219,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{\sin^{2} n}{n^{2}}$.
 
 1. Converges, since $0 \le \dfrac{\sin^2 n}{n^2} \le \dfrac{1}{n^2}$
-2. Diverges, since $\sin n$ oscillates {mistake=nth-term-confusion}
-3. Diverges, since $\dfrac{\sin^2 n}{n^2} \le \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-4. Converges to $0$ {mistake=nth-term-confusion}
-5. Inconclusive, since $\sin n$ can be $0$ {mistake=benchmark-misread}
+2. Diverges, since $\sin n$ oscillates
+3. Diverges, since $\dfrac{\sin^2 n}{n^2} \le \dfrac{1}{n}$
+4. Converges to $0$
+5. Inconclusive, since $\sin n$ can be $0$
 
 **Correct:** 1
 **Explain:** $\sin^2 n \le 1$, so the terms are bounded by the convergent p-series $1/n^2$.
@@ -240,10 +233,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{2 + \cos n}{n}$.
 
 1. Diverges, since $\dfrac{2 + \cos n}{n} \ge \dfrac{1}{n}$
-2. Converges, since $\dfrac{2 + \cos n}{n} \le \dfrac{3}{n}$ {mistake=wrong-direction-bound}
-3. Converges, since $\cos n$ is bounded {mistake=benchmark-misread}
-4. Inconclusive, because $\cos n$ changes sign {mistake=benchmark-misread}
-5. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
+2. Converges, since $\dfrac{2 + \cos n}{n} \le \dfrac{3}{n}$
+3. Converges, since $\cos n$ is bounded
+4. Inconclusive, because $\cos n$ changes sign
+5. Converges, since the terms tend to $0$
 
 **Correct:** 1
 **Explain:** $2 + \cos n \ge 1$, so each term is at least $1/n$, and the harmonic series diverges.
@@ -254,10 +247,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=3}^{\infty} \frac{\ln n}{n}$.
 
 1. Diverges, since $\dfrac{\ln n}{n} \ge \dfrac{1}{n}$ for $n \ge 3$
-2. Converges, since $\ln n$ grows slowly {mistake=benchmark-misread}
-3. Converges, since $\dfrac{\ln n}{n} \le \dfrac{1}{\sqrt n}$ {mistake=wrong-direction-bound}
-4. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
-5. Inconclusive {mistake=wrong-direction-bound}
+2. Converges, since $\ln n$ grows slowly
+3. Converges, since $\dfrac{\ln n}{n} \le \dfrac{1}{\sqrt n}$
+4. Converges, since the terms tend to $0$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** For $n \ge 3$, $\ln n > 1$, so the terms exceed $\tfrac1n$ and the series diverges.
@@ -268,10 +261,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{3^{\,n}}{5^{\,n} + 2^{\,n}}$.
 
 1. Converges, since $\dfrac{3^n}{5^n + 2^n} \le \left(\dfrac35\right)^{n}$
-2. Diverges, since $\dfrac{3^n}{5^n+2^n} \ge \left(\dfrac{3}{7}\right)^n$ {mistake=wrong-direction-bound}
-3. Diverges, since $3 > 2$ {mistake=benchmark-misread}
-4. Converges, since $\dfrac{3^n}{5^n + 2^n} \le \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-5. Diverges, since the terms are positive {mistake=nth-term-confusion}
+2. Diverges, since $\dfrac{3^n}{5^n+2^n} \ge \left(\dfrac{3}{7}\right)^n$
+3. Diverges, since $3 > 2$
+4. Converges, since $\dfrac{3^n}{5^n + 2^n} \le \dfrac{1}{n}$
+5. Diverges, since the terms are positive
 
 **Correct:** 1
 **Explain:** Dropping $2^n$ from the denominator makes the fraction larger, $\left(\tfrac35\right)^n$, a convergent geometric series.
@@ -290,10 +283,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{n + 1}{n^{5/2} + 3}$.
 
 1. Converges, since $\dfrac{n+1}{n^{5/2}+3} \le \dfrac{2}{n^{3/2}}$
-2. Diverges, since $\dfrac{n+1}{n^{5/2}+3} \ge \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-3. Diverges, since the exponent $\tfrac52 > 1$ {mistake=benchmark-misread}
-4. Converges, since $\dfrac{n+1}{n^{5/2}+3} \le \dfrac{2}{n}$ {mistake=wrong-direction-bound}
-5. Inconclusive {mistake=wrong-direction-bound}
+2. Diverges, since $\dfrac{n+1}{n^{5/2}+3} \ge \dfrac{1}{n}$
+3. Diverges, since the exponent $\tfrac52 > 1$
+4. Converges, since $\dfrac{n+1}{n^{5/2}+3} \le \dfrac{2}{n}$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $n + 1 \le 2n$ and $n^{5/2} + 3 \ge n^{5/2}$, so the term is at most $\dfrac{2n}{n^{5/2}} = \dfrac{2}{n^{3/2}}$, a convergent p-series.
@@ -304,10 +297,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=2}^{\infty} \frac{1}{\sqrt{n^{2} - 1}}$.
 
 1. Diverges, since $\dfrac{1}{\sqrt{n^2-1}} \ge \dfrac{1}{n}$
-2. Converges, since $\dfrac{1}{\sqrt{n^2-1}} \le \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-3. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
-4. Converges, since $\sqrt{n^2 - 1} < n^2$ {mistake=benchmark-misread}
-5. Inconclusive {mistake=wrong-direction-bound}
+2. Converges, since $\dfrac{1}{\sqrt{n^2-1}} \le \dfrac{1}{n}$
+3. Converges, since the terms tend to $0$
+4. Converges, since $\sqrt{n^2 - 1} < n^2$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $\sqrt{n^2 - 1} < n$ makes each term larger than $\tfrac1n$.
@@ -318,10 +311,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Which comparison shows that $\displaystyle\sum_{n=1}^{\infty} \frac{n!}{n^{\,n}}$ converges? (Hint: for $n \ge 2$, $\dfrac{n!}{n^n} = \dfrac1n\cdot\dfrac{2}{n}\cdots \le \dfrac{2}{n^{2}}$.)
 
 1. $0 < \dfrac{n!}{n^n} \le \dfrac{2}{n^2}$ and $\sum \dfrac{2}{n^2}$ converges
-2. $\dfrac{n!}{n^n} \ge \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-3. $\dfrac{n!}{n^n} \to 1$ {mistake=nth-term-confusion}
-4. $\dfrac{n!}{n^n} \ge \dfrac{2}{n^2}$ {mistake=wrong-direction-bound}
-5. $\dfrac{n!}{n^n} \le \dfrac1n$ {mistake=wrong-direction-bound}
+2. $\dfrac{n!}{n^n} \ge \dfrac{1}{n}$
+3. $\dfrac{n!}{n^n} \to 1$
+4. $\dfrac{n!}{n^n} \ge \dfrac{2}{n^2}$
+5. $\dfrac{n!}{n^n} \le \dfrac1n$
 
 **Correct:** 1
 **Explain:** Writing $n!/n^n = \frac{1}{n}\cdot\frac{2}{n}\cdot\frac{3}{n}\cdots\frac{n}{n}$, each factor from the third on is at most $1$, so the whole is at most $\frac{2}{n^2}$.
@@ -341,10 +334,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{1 + 1/n}}$. (Hint: $n^{1/n} \le 2$ for all $n \ge 1$.)
 
 1. Diverges, since $\dfrac{1}{n^{1+1/n}} \ge \dfrac{1}{2n}$
-2. Converges, since the exponent $1 + \tfrac1n > 1$ {mistake=benchmark-misread}
-3. Converges, since $\dfrac{1}{n^{1+1/n}} \le \dfrac{1}{n}$ {mistake=wrong-direction-bound}
-4. Inconclusive {mistake=wrong-direction-bound}
-5. Converges, since $\dfrac{1}{n^{1+1/n}} \to 0$ {mistake=nth-term-confusion}
+2. Converges, since the exponent $1 + \tfrac1n > 1$
+3. Converges, since $\dfrac{1}{n^{1+1/n}} \le \dfrac{1}{n}$
+4. Inconclusive
+5. Converges, since $\dfrac{1}{n^{1+1/n}} \to 0$
 
 **Correct:** 1
 **Explain:** $n^{1+1/n} = n\cdot n^{1/n} \le 2n$, so the terms are at least $\dfrac{1}{2n}$, and $\sum \dfrac{1}{2n}$ diverges. The exponent is not a fixed $p > 1$; it decreases toward $1$.
@@ -363,10 +356,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Given $L = \dfrac12$ for $a_n = \dfrac{1}{2n+1}$ against $b_n = \dfrac1n$, what do we conclude about $\sum a_n$?
 
 1. It diverges, like $\sum \tfrac1n$
-2. It converges, like $\sum \tfrac1n$ {mistake=benchmark-misread}
-3. It converges, since $L < 1$ {mistake=limit-zero-or-infinite-misuse}
-4. It diverges, since $L \ne 1$ {mistake=limit-zero-or-infinite-misuse}
-5. Nothing, since $L \ne 1$ {mistake=limit-zero-or-infinite-misuse}
+2. It converges, like $\sum \tfrac1n$
+3. It converges, since $L < 1$
+4. It diverges, since $L \ne 1$
+5. Nothing, since $L \ne 1$
 
 **Correct:** 1
 **Explain:** $L$ is finite and positive, so $\sum a_n$ behaves like $\sum b_n$, which diverges. The size of $L$ does not matter.
@@ -385,10 +378,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{3n + 1}{n^{3} + 2}$.
 
 1. Converges, by limit comparison with $\sum \dfrac{1}{n^2}$
-2. Diverges, by limit comparison with $\sum \dfrac1n$ {mistake=benchmark-misread}
-3. Diverges, since $L = 3 > 1$ {mistake=limit-zero-or-infinite-misuse}
-4. Converges, since $L = 3$ is the sum {mistake=constant-matters}
-5. Inconclusive {mistake=limit-zero-or-infinite-misuse}
+2. Diverges, by limit comparison with $\sum \dfrac1n$
+3. Diverges, since $L = 3 > 1$
+4. Converges, since $L = 3$ is the sum
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $L = 3 \in (0, \infty)$ and $\sum n^{-2}$ converges.
@@ -407,10 +400,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=2}^{\infty} \frac{n^{2} + 1}{n^{3} - 1}$.
 
 1. Diverges, by limit comparison with $\sum \dfrac1n$ ($L = 1$)
-2. Converges, by limit comparison with $\sum \dfrac{1}{n^2}$ {mistake=benchmark-misread}
-3. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
-4. Diverges, since $L = 0$ {mistake=limit-zero-or-infinite-misuse}
-5. Converges, since $L = 1$ {mistake=limit-zero-or-infinite-misuse}
+2. Converges, by limit comparison with $\sum \dfrac{1}{n^2}$
+3. Converges, since the terms tend to $0$
+4. Diverges, since $L = 0$
+5. Converges, since $L = 1$
 
 **Correct:** 1
 **Explain:** The dominant part is $n^2/n^3 = 1/n$, and $L = 1$ is finite and positive.
@@ -429,10 +422,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{n + 2}{n^{5/2} + n}$.
 
 1. Converges, since $L = 1$ against $\sum n^{-3/2}$
-2. Diverges, since $L = 1$ against $\sum n^{-1}$ {mistake=benchmark-misread}
-3. Diverges, since the exponent $\tfrac52 > 1$ {mistake=benchmark-misread}
-4. Converges, since $L = 0$ {mistake=limit-zero-or-infinite-misuse}
-5. Inconclusive {mistake=limit-zero-or-infinite-misuse}
+2. Diverges, since $L = 1$ against $\sum n^{-1}$
+3. Diverges, since the exponent $\tfrac52 > 1$
+4. Converges, since $L = 0$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** The term behaves like $n/n^{5/2} = n^{-3/2}$, a convergent p-series.
@@ -455,10 +448,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{5^{\,n} + n}{7^{\,n} + 3}$.
 
 1. Converges, by limit comparison with $\sum \left(\tfrac57\right)^n$
-2. Diverges, since $5^n + n > 7^n + 3$ for some $n$ {mistake=benchmark-misread}
-3. Diverges, since $L = 1$ {mistake=limit-zero-or-infinite-misuse}
-4. Diverges, by limit comparison with $\sum \tfrac1n$ {mistake=benchmark-misread}
-5. Inconclusive {mistake=limit-zero-or-infinite-misuse}
+2. Diverges, since $5^n + n > 7^n + 3$ for some $n$
+3. Diverges, since $L = 1$
+4. Diverges, by limit comparison with $\sum \tfrac1n$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** The term is $\left(\tfrac57\right)^n$ times a factor tending to $1$, and $\sum (5/7)^n$ converges.
@@ -469,10 +462,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \sin\!\left(\frac1n\right)$. (Use $b_n = \tfrac1n$ and the fact that $\dfrac{\sin x}{x} \to 1$ as $x \to 0$.)
 
 1. Diverges, since $L = 1$ against the harmonic series
-2. Converges, since $\sin(1/n) \to 0$ {mistake=nth-term-confusion}
-3. Converges, since $\sin(1/n) \le 1$ {mistake=wrong-direction-bound}
-4. Converges, since $L = 1$ {mistake=limit-zero-or-infinite-misuse}
-5. Inconclusive, since $\sin$ is not a power {mistake=benchmark-misread}
+2. Converges, since $\sin(1/n) \to 0$
+3. Converges, since $\sin(1/n) \le 1$
+4. Converges, since $L = 1$
+5. Inconclusive, since $\sin$ is not a power
 
 **Correct:** 1
 **Explain:** $\dfrac{\sin(1/n)}{1/n} \to 1$, so the series behaves like the harmonic series and diverges.
@@ -495,10 +488,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \ln\!\left(1 + \frac{1}{n^{2}}\right)$. (Use $\dfrac{\ln(1 + x)}{x} \to 1$ as $x \to 0$.)
 
 1. Converges, by limit comparison with $\sum \dfrac{1}{n^2}$
-2. Diverges, since $\ln$ is unbounded {mistake=benchmark-misread}
-3. Diverges, since the terms are positive {mistake=nth-term-confusion}
-4. Converges, since $\ln(1 + x) \le 1$ {mistake=wrong-direction-bound}
-5. Inconclusive {mistake=limit-zero-or-infinite-misuse}
+2. Diverges, since $\ln$ is unbounded
+3. Diverges, since the terms are positive
+4. Converges, since $\ln(1 + x) \le 1$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $\dfrac{\ln(1 + 1/n^2)}{1/n^2} \to 1$ and $\sum n^{-2}$ converges.
@@ -509,10 +502,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \left(\sqrt{n+1} - \sqrt{n}\right)$. (Hint: multiply by the conjugate.)
 
 1. Diverges, by limit comparison with $\sum \dfrac{1}{\sqrt n}$ ($L = \tfrac12$)
-2. Converges, since the terms tend to $0$ {mistake=nth-term-confusion}
-3. Converges, by limit comparison with $\sum \dfrac1{n^2}$ {mistake=benchmark-misread}
-4. Converges, since $L = \tfrac12 < 1$ {mistake=limit-zero-or-infinite-misuse}
-5. Inconclusive {mistake=limit-zero-or-infinite-misuse}
+2. Converges, since the terms tend to $0$
+3. Converges, by limit comparison with $\sum \dfrac1{n^2}$
+4. Converges, since $L = \tfrac12 < 1$
+5. Inconclusive
 
 **Correct:** 1
 **Explain:** $\sqrt{n+1} - \sqrt n = \dfrac{1}{\sqrt{n+1} + \sqrt n}$, and against $\dfrac{1}{\sqrt n}$ the limit is $\tfrac12$. Since $\sum n^{-1/2}$ diverges, so does the series.
@@ -535,10 +528,10 @@ $\dfrac{n+1}{n^2 + 3}$ vs $\dfrac1n$: $L = 1$, so it diverges like the harmonic 
 ? Decide $\displaystyle\sum_{n=1}^{\infty} \frac{\ln n}{n^{3/2}}$. (Use $b_n = \dfrac{1}{n^{5/4}}$.)
 
 1. Converges: $L = 0$ and $\sum n^{-5/4}$ converges
-2. Diverges, since $\ln n \to \infty$ {mistake=benchmark-misread}
-3. Diverges: $L = 0$ and $\sum n^{-5/4}$ converges {mistake=limit-zero-or-infinite-misuse}
-4. Converges, since $L = 1$ {mistake=limit-zero-or-infinite-misuse}
-5. Inconclusive, because $L = 0$ {mistake=limit-zero-or-infinite-misuse}
+2. Diverges, since $\ln n \to \infty$
+3. Diverges: $L = 0$ and $\sum n^{-5/4}$ converges
+4. Converges, since $L = 1$
+5. Inconclusive, because $L = 0$
 
 **Correct:** 1
 **Explain:** $\dfrac{a_n}{b_n} = \dfrac{\ln n}{n^{1/4}} \to 0$. With $L = 0$ and a convergent benchmark, the one-sided limit comparison test gives convergence.

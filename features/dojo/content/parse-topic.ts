@@ -568,7 +568,9 @@ function parseLessonChunk(
     }
     if (!claimId(checkId, line)) return
   }
-  const block = parseSingleBlock(body, line, errors)
+  // Older sources tag lesson-check options too; drop the tags so they never render.
+  const lines = body.map((l) => MISTAKE_OPTION_RE.exec(l)?.[1] ?? l)
+  const block = parseSingleBlock(lines, line, errors)
   if (!block) return
   if (role === "check" && block.type === "content") {
     errors.push({ line, message: "A check block must be an MCQ, input or reveal block." })

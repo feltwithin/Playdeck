@@ -15,14 +15,6 @@ kps:
   - key: repeating-decimals
     title: Writing repeating decimals as fractions
     prerequisites: [infinite-geometric-sum]
-mistakes:
-  first-term-index-slip: "The first term is what you get at the starting index, not automatically $a r^{0}$. Substitute the starting value of $n$."
-  ratio-inverted: "The ratio is a term divided by the term before it, not the other way round."
-  ratio-sign-dropped: "A minus sign in the ratio flips every other term. Keep it in $r$."
-  closed-form-with-ratio-above-one: "The formula $\\frac{a}{1-r}$ only applies when $|r| < 1$. Check the ratio first."
-  boundary-included: "At $|r| = 1$ the series diverges, so the endpoints of the interval are not included."
-  repeating-block-length: "The ratio is $\\frac{1}{10^{m}}$ where $m$ is the length of the repeating block."
-  forgot-non-repeating-part: "Keep the non-repeating digits as a separate term and add it to the repeating part."
 ---
 
 # Lesson: full
@@ -222,10 +214,10 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 ? Which expression equals $3 + 6 + 12 + 24 + \cdots$?
 
 1. $\displaystyle\sum_{n=1}^{\infty} 3\cdot 2^{\,n-1}$
-2. $\displaystyle\sum_{n=1}^{\infty} 3\cdot 2^{\,n}$ {mistake=first-term-index-slip}
-3. $\displaystyle\sum_{n=1}^{\infty} 2\cdot 3^{\,n-1}$ {mistake=ratio-inverted}
-4. $\displaystyle\sum_{n=1}^{\infty} \left(\tfrac12\right)^{n-1}\cdot 3$ {mistake=ratio-inverted}
-5. $\displaystyle\sum_{n=0}^{\infty} 3\cdot 2^{\,n-1}$ {mistake=first-term-index-slip}
+2. $\displaystyle\sum_{n=1}^{\infty} 3\cdot 2^{\,n}$
+3. $\displaystyle\sum_{n=1}^{\infty} 2\cdot 3^{\,n-1}$
+4. $\displaystyle\sum_{n=1}^{\infty} \left(\tfrac12\right)^{n-1}\cdot 3$
+5. $\displaystyle\sum_{n=0}^{\infty} 3\cdot 2^{\,n-1}$
 
 **Correct:** 1
 **Explain:** First term $3$, ratio $2$, and $n$ starts at $1$ so the exponent is $n - 1$. Option 2 starts at $6$.
@@ -260,10 +252,10 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 ? Which expression equals $8 - 4 + 2 - 1 + \cdots$?
 
 1. $\displaystyle\sum_{n=1}^{\infty} 8\left(-\tfrac12\right)^{n-1}$
-2. $\displaystyle\sum_{n=1}^{\infty} 8\left(\tfrac12\right)^{n-1}$ {mistake=ratio-sign-dropped}
-3. $\displaystyle\sum_{n=1}^{\infty} 8\left(-2\right)^{n-1}$ {mistake=ratio-inverted}
-4. $\displaystyle\sum_{n=1}^{\infty} 8\left(-\tfrac12\right)^{n}$ {mistake=first-term-index-slip}
-5. $\displaystyle\sum_{n=0}^{\infty} 8\left(-\tfrac12\right)^{n+1}$ {mistake=first-term-index-slip}
+2. $\displaystyle\sum_{n=1}^{\infty} 8\left(\tfrac12\right)^{n-1}$
+3. $\displaystyle\sum_{n=1}^{\infty} 8\left(-2\right)^{n-1}$
+4. $\displaystyle\sum_{n=1}^{\infty} 8\left(-\tfrac12\right)^{n}$
+5. $\displaystyle\sum_{n=0}^{\infty} 8\left(-\tfrac12\right)^{n+1}$
 
 **Correct:** 1
 **Explain:** Ratio $-4/8 = -\tfrac12$; the series opens with $8$ and uses exponent $n - 1$.
@@ -318,10 +310,10 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 ? Which expression equals $\dfrac14 + \dfrac1{16} + \dfrac1{64} + \cdots$?
 
 1. $\displaystyle\sum_{n=1}^{\infty} \left(\frac14\right)^{n}$
-2. $\displaystyle\sum_{n=1}^{\infty} \frac{1}{4}\cdot\left(\frac14\right)^{n}$ {mistake=first-term-index-slip}
-3. $\displaystyle\sum_{n=0}^{\infty} \left(\frac14\right)^{n}$ {mistake=first-term-index-slip}
-4. $\displaystyle\sum_{n=1}^{\infty} 4^{-n+2}$ {mistake=ratio-inverted}
-5. $\displaystyle\sum_{n=1}^{\infty} \frac{1}{2^{n}}$ {mistake=ratio-inverted}
+2. $\displaystyle\sum_{n=1}^{\infty} \frac{1}{4}\cdot\left(\frac14\right)^{n}$
+3. $\displaystyle\sum_{n=0}^{\infty} \left(\frac14\right)^{n}$
+4. $\displaystyle\sum_{n=1}^{\infty} 4^{-n+2}$
+5. $\displaystyle\sum_{n=1}^{\infty} \frac{1}{2^{n}}$
 
 **Correct:** 1
 **Explain:** At $n = 1$ the term is $\tfrac14$ and each step multiplies by $\tfrac14$. Option 3 starts at $1$; option 2 starts at $\tfrac1{16}$.
@@ -556,10 +548,10 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 ? Does $\displaystyle\sum_{n=0}^{\infty} \left(\frac34\right)^{n}$ converge?
 
 1. Yes, because $|r| < 1$
-2. No, because the terms never reach $0$ {mistake=closed-form-with-ratio-above-one}
-3. No, because $r > 0$ {mistake=boundary-included}
-4. Only if the first term is $1$ {mistake=first-term-index-slip}
-5. Yes, because the first term is positive {mistake=boundary-included}
+2. No, because the terms never reach $0$
+3. No, because $r > 0$
+4. Only if the first term is $1$
+5. Yes, because the first term is positive
 
 **Correct:** 1
 **Explain:** A geometric series converges exactly when $|r| < 1$, and here $r = \tfrac34$.
@@ -569,11 +561,11 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 :: id=geometric-series-convergence-02 kp=geometric-series-convergence d=1
 ? Does $\displaystyle\sum_{n=1}^{\infty} 5\cdot 2^{\,n}$ converge?
 
-1. Yes, because $5 > 0$ {mistake=boundary-included}
-2. Yes, because $2 > 1$ {mistake=closed-form-with-ratio-above-one}
+1. Yes, because $5 > 0$
+2. Yes, because $2 > 1$
 3. No, because $|r| = 2 \ge 1$
-4. Yes, to $-5$ {mistake=closed-form-with-ratio-above-one}
-5. Yes, to $\tfrac{10}{-1}$ {mistake=closed-form-with-ratio-above-one}
+4. Yes, to $-5$
+5. Yes, to $\tfrac{10}{-1}$
 
 **Correct:** 3
 **Explain:** The ratio $2$ has magnitude at least $1$, so the terms do not shrink and the series diverges. The formula $a/(1-r)$ would give a number, but it only applies for $|r| < 1$.
@@ -583,11 +575,11 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 :: id=geometric-series-convergence-03 kp=geometric-series-convergence d=2
 ? Which of these series converge?
 
-1. $\displaystyle\sum \left(-\tfrac{3}{2}\right)^{n}$ {mistake=ratio-sign-dropped}
+1. $\displaystyle\sum \left(-\tfrac{3}{2}\right)^{n}$
 2. $\displaystyle\sum \left(-\tfrac{2}{3}\right)^{n}$
-3. $\displaystyle\sum (-1)^{n}$ {mistake=boundary-included}
-4. $\displaystyle\sum 1^{\,n}$ {mistake=boundary-included}
-5. $\displaystyle\sum \left(\tfrac{5}{4}\right)^{n}$ {mistake=closed-form-with-ratio-above-one}
+3. $\displaystyle\sum (-1)^{n}$
+4. $\displaystyle\sum 1^{\,n}$
+5. $\displaystyle\sum \left(\tfrac{5}{4}\right)^{n}$
 
 **Correct:** 2
 **Explain:** Only option 2 has $|r| < 1$. The ratios $-1$ and $1$ are on the boundary and diverge.
@@ -613,11 +605,11 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 :: id=geometric-series-convergence-06 kp=geometric-series-convergence d=2
 ? What is true of $\displaystyle\sum_{n=0}^{\infty} (-1)^{n}$?
 
-1. It converges to $0$ {mistake=boundary-included}
-2. It converges to $\tfrac12$ {mistake=closed-form-with-ratio-above-one}
+1. It converges to $0$
+2. It converges to $\tfrac12$
 3. It diverges, because $|r| = 1$
-4. It converges to $1$ {mistake=boundary-included}
-5. It diverges to $-\infty$ {mistake=ratio-sign-dropped}
+4. It converges to $1$
+5. It diverges to $-\infty$
 
 **Correct:** 3
 **Explain:** The partial sums are $1, 0, 1, 0, \dots$, which never settle. The formula $\tfrac{1}{1-(-1)} = \tfrac12$ is not valid at $|r| = 1$.
@@ -699,11 +691,11 @@ $0.\overline{5} = \dfrac{5/10}{9/10} = \dfrac59$.
 :: id=geometric-series-convergence-13 kp=geometric-series-convergence d=4
 ? For which real $x$ does $\displaystyle\sum_{n=0}^{\infty} \left(\frac{1}{x^2 + 1}\right)^{n}$ converge?
 
-1. Only $x = 0$ {mistake=boundary-included}
+1. Only $x = 0$
 2. All real $x$ except $x = 0$
-3. All real $x$ {mistake=boundary-included}
-4. Only $|x| > 1$ {mistake=closed-form-with-ratio-above-one}
-5. Only $|x| < 1$ {mistake=closed-form-with-ratio-above-one}
+3. All real $x$
+4. Only $|x| > 1$
+5. Only $|x| < 1$
 
 **Correct:** 2
 **Explain:** The ratio is $\dfrac{1}{x^2+1} \in (0, 1]$, equal to $1$ only when $x = 0$, where the series diverges.

@@ -12,14 +12,6 @@ kps:
   - key: monotonic-by-derivative
     title: Deciding monotonicity by differentiating the term formula
     prerequisites: [monotonic-by-difference-or-ratio]
-mistakes:
-  boundary-inclusion-slip: "The ratio $r = 1$ gives a constant sequence, which converges. The ratio $r = -1$ alternates between $\\pm 1$, which does not."
-  negative-ratio-missed: "A negative ratio flips the sign each step, so the sequence alternates and cannot be monotonic."
-  ratio-size-only: "Size of the ratio decides how fast terms grow or shrink. The sign of the ratio decides whether they alternate."
-  difference-sign-reversed: "$a_{n+1} - a_n > 0$ means increasing. Check you subtracted in that order."
-  turning-point-integer-slip: "The turning point of the formula need not be an integer. Compare the two nearest integers before naming the index."
-  derivative-sign-slip: "A negative derivative means the terms are going down. Check the sign of $f'(x)$ on the range you care about, not at a single point."
-  monotone-bounded-confusion: "Monotonic means always going one way. A sequence that is bounded can still be non-monotonic."
 ---
 
 # Lesson: full
@@ -187,11 +179,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=geometric-sequence-convergence-03 kp=geometric-sequence-convergence d=1
 ? What happens to $a_n = (-3)^n$ as $n \to \infty$?
 
-1. It converges to $0$ {mistake=ratio-size-only}
-2. It diverges to $+\infty$ {mistake=negative-ratio-missed}
-3. It converges to $-3$ {mistake=boundary-inclusion-slip}
+1. It converges to $0$
+2. It diverges to $+\infty$
+3. It converges to $-3$
 4. It diverges, alternating with growing size
-5. It converges to $1$ {mistake=boundary-inclusion-slip}
+5. It converges to $1$
 
 **Correct:** 4
 **Explain:** The ratio $-3$ has magnitude above $1$ (terms grow) and is negative (signs alternate).
@@ -225,11 +217,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=geometric-sequence-convergence-07 kp=geometric-sequence-convergence d=2
 ? For which values of $r$ does $r^n$ converge?
 
-1. $-1 < r < 1$ {mistake=boundary-inclusion-slip}
-2. $-1 \le r \le 1$ {mistake=boundary-inclusion-slip}
+1. $-1 < r < 1$
+2. $-1 \le r \le 1$
 3. $-1 < r \le 1$
-4. $|r| > 1$ {mistake=ratio-size-only}
-5. $r \ge 0$ {mistake=negative-ratio-missed}
+4. $|r| > 1$
+5. $r \ge 0$
 
 **Correct:** 3
 **Explain:** At $r = 1$ the sequence is constant and converges; at $r = -1$ it alternates between $1$ and $-1$ and does not.
@@ -275,11 +267,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=geometric-sequence-convergence-11 kp=geometric-sequence-convergence d=3
 ? A sequence satisfies $a_{n+1} = -\tfrac54\, a_n$ with $a_1 = 8$. What happens to $a_n$?
 
-1. It converges to $0$ {mistake=ratio-size-only}
-2. It diverges to $+\infty$ {mistake=negative-ratio-missed}
+1. It converges to $0$
+2. It diverges to $+\infty$
 3. It diverges, alternating with growing size
-4. It converges to $8$ {mistake=boundary-inclusion-slip}
-5. It converges to $-8$ {mistake=boundary-inclusion-slip}
+4. It converges to $8$
+5. It converges to $-8$
 
 **Correct:** 3
 **Explain:** The ratio $-\tfrac54$ has magnitude above $1$, so terms grow, and it is negative, so they alternate.
@@ -350,10 +342,10 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 ? Is $a_n = 3n - 2$ increasing, decreasing, or neither?
 
 1. Increasing
-2. Decreasing {mistake=difference-sign-reversed}
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=difference-sign-reversed}
-5. Alternating {mistake=negative-ratio-missed}
+2. Decreasing
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 1
 **Explain:** $a_{n+1} - a_n = 3 > 0$ for every $n$.
@@ -379,11 +371,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=monotonic-by-difference-or-ratio-04 kp=monotonic-by-difference-or-ratio d=2
 ? Is $a_n = \dfrac{1}{n + 2}$ increasing, decreasing, or neither?
 
-1. Increasing {mistake=difference-sign-reversed}
+1. Increasing
 2. Decreasing
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=difference-sign-reversed}
-5. Alternating {mistake=negative-ratio-missed}
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 2
 **Explain:** The denominator grows, so each term is smaller than the last.
@@ -393,11 +385,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=monotonic-by-difference-or-ratio-05 kp=monotonic-by-difference-or-ratio d=2
 ? Is $a_n = \dfrac{(-1)^n}{n}$ increasing, decreasing, or neither?
 
-1. Increasing {mistake=monotone-bounded-confusion}
-2. Decreasing {mistake=monotone-bounded-confusion}
+1. Increasing
+2. Decreasing
 3. Neither, because the signs alternate
-4. Constant {mistake=difference-sign-reversed}
-5. Both increasing and decreasing {mistake=monotone-bounded-confusion}
+4. Constant
+5. Both increasing and decreasing
 
 **Correct:** 3
 **Explain:** The terms are $-1, \tfrac12, -\tfrac13, \tfrac14, \dots$, going down then up forever.
@@ -416,10 +408,10 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 ? Is $a_n = \dfrac{n}{n+1}$ increasing, decreasing, or neither?
 
 1. Increasing
-2. Decreasing {mistake=difference-sign-reversed}
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=difference-sign-reversed}
-5. Alternating {mistake=negative-ratio-missed}
+2. Decreasing
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 1
 **Explain:** $a_{n+1} - a_n = \dfrac{1}{(n+1)(n+2)} > 0$. The sequence is also bounded by $1$, but that is a separate fact.
@@ -465,11 +457,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=monotonic-by-difference-or-ratio-11 kp=monotonic-by-difference-or-ratio d=3
 ? What is true of $a_n = (-2)^{\,n}$?
 
-1. Increasing, since $|{-2}| > 1$ {mistake=ratio-size-only}
-2. Decreasing, since the ratio is negative {mistake=difference-sign-reversed}
+1. Increasing, since $|{-2}| > 1$
+2. Decreasing, since the ratio is negative
 3. Not monotonic, since the ratio is negative
-4. Converges to $0$ {mistake=ratio-size-only}
-5. Constant {mistake=difference-sign-reversed}
+4. Converges to $0$
+5. Constant
 
 **Correct:** 3
 **Explain:** The terms $-2, 4, -8, 16, \dots$ alternate in sign, so the sequence goes down then up.
@@ -540,10 +532,10 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 ? Is $a_n = n^2 + 3n$ (for $n \ge 1$) increasing, decreasing, or neither?
 
 1. Increasing
-2. Decreasing {mistake=derivative-sign-slip}
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=derivative-sign-slip}
-5. Alternating {mistake=negative-ratio-missed}
+2. Decreasing
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 1
 **Explain:** $f(x) = x^2 + 3x$ has $f'(x) = 2x + 3 > 0$ for $x \ge 1$.
@@ -561,11 +553,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=monotonic-by-derivative-03 kp=monotonic-by-derivative d=1
 ? Is $a_n = e^{-n}$ increasing, decreasing, or neither?
 
-1. Increasing {mistake=derivative-sign-slip}
+1. Increasing
 2. Decreasing
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=derivative-sign-slip}
-5. Alternating {mistake=negative-ratio-missed}
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 2
 **Explain:** $f(x) = e^{-x}$ has $f'(x) = -e^{-x} < 0$.
@@ -591,11 +583,11 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 :: id=monotonic-by-derivative-06 kp=monotonic-by-derivative d=2
 ? Is $a_n = \dfrac{n+1}{n}$ increasing, decreasing, or neither?
 
-1. Increasing {mistake=derivative-sign-slip}
+1. Increasing
 2. Decreasing
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=derivative-sign-slip}
-5. Alternating {mistake=negative-ratio-missed}
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 2
 **Explain:** $a_n = 1 + \tfrac1n$ and $f'(x) = -1/x^2 < 0$.
@@ -642,10 +634,10 @@ $a_n = n^2 - 6n$: $f'(x) = 2x - 6 > 0$ for $x > 3$, so increasing from $n = 3$.
 ? Is $a_n = \dfrac{n^2}{n+1}$ increasing, decreasing, or neither?
 
 1. Increasing
-2. Decreasing {mistake=derivative-sign-slip}
-3. Neither {mistake=monotone-bounded-confusion}
-4. Constant {mistake=derivative-sign-slip}
-5. Alternating {mistake=negative-ratio-missed}
+2. Decreasing
+3. Neither
+4. Constant
+5. Alternating
 
 **Correct:** 1
 **Explain:** $f'(x) = \dfrac{2x(x+1) - x^2}{(x+1)^2} = \dfrac{x^2 + 2x}{(x+1)^2} > 0$ for $x > 0$.

@@ -16,12 +16,16 @@ if (!topicPath || briefPaths.length === 0) {
 
 const MATH = /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$\n]+\$|\[math\][\s\S]*?\[\/math\]/g;
 const GRAM = 6;
+let breaks = 0;
 
 function parts(text) {
   const math = (text.match(MATH) ?? []).map(norm).filter((m) => m.length >= 14);
   const prose = text
+    // MCQ options that are only answer labels ("I and III only", "None of them") are structure.
+    .replace(/^\d\.\s*(?:I{1,3}|and|only|none|of|them|the|statements|are|true|[,\s])+\s*$/gim, " ")
     .replace(MATH, " ")
-    .replace(/^(:: .*|---|#+ .*|\*\*[A-Za-z]+:\*\*)$/gm, " ")
+    // Block boundaries break runs (a unique token each), so no run spans two items.
+    .replace(/^(:: .*|---|#+ .*|\*\*[A-Za-z]+:\*\*)$/gm, () => ` brk${breaks++} `)
     .replace(/https?:\/\/\S+/g, " ")
     .toLowerCase()
     .replace(/[^a-z0-9\s']/g, " ")
@@ -55,7 +59,7 @@ for (const bp of briefPaths) {
   if (shared.length) {
     fail += shared.length;
     console.log(`\nPROSE overlap with ${bp}: ${shared.length} shared ${GRAM}-word runs`);
-    for (const g of shared.slice(0, 12)) console.log(`  "${g}"`);
+    for (const g of shared.slice(0, process.env.ALL ? 999 : 12)) console.log(`  "${g}"`);
   }
   const briefMath = new Set(brief.math);
   const sameMath = [...new Set(topic.math)].filter((m) => briefMath.has(m));

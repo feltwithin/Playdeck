@@ -34,7 +34,7 @@ import type {
 } from "../engine/types"
 import { attemptResponseValidator } from "../validators"
 
-import { loadStudentState, touchEnrollment } from "./state"
+import { loadStreak, loadStudentState, touchEnrollment } from "./state"
 
 /** engine.md §14: one submit per 2 s per student, with room for a short burst. */
 const rateLimiter = new RateLimiter(components.rateLimiter, {
@@ -230,6 +230,7 @@ export const serveNext = mutation({
         exams: view.exams,
         nowMs,
         settings: view.settings,
+        ...(await loadStreak(ctx, user.uid, states)),
       })
       if (activity.kind === "caught_up") {
         return activity.nextReviewMs != null

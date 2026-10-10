@@ -5,7 +5,7 @@ import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings
 import { initCard } from "./fsrs"
 import { discreteNormal } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
-import { nextActivity, pickItem, type PickInput } from "./select"
+import { INTERLEAVE_RUN, nextActivity, pickItem, type PickInput } from "./select"
 import { syntheticBank } from "./simulate"
 import type { EngineKp, KpModel } from "./types"
 import { initialModel } from "./update"
@@ -239,6 +239,81 @@ describe("nextActivity", () => {
     expect(nextActivity(base)).toMatchObject({ kpId: "a", why: "frontier" })
     const exams = [{ dateMs: NOW + 30 * DAY_MS, topicIds: ["t1"] }]
     expect(nextActivity({ ...base, exams })).toMatchObject({ kpId: "c" })
+  })
+
+  describe("interleaving", () => {
+    // Topic t0 holds a, b; t1 holds c, d. Nothing has prerequisites.
+    const ikps = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0), kp("d", 1, 1)]
+    const ibase = { ...base, kps: ikps }
+
+    test("stays on the streak KP for fewer than INTERLEAVE_RUN items", () => {
+      const states = new Map([["a", state("learning", NOW - 1000)]])
+      const streak = { kpId: "a", count: INTERLEAVE_RUN - 1 }
+      expect(nextActivity({ ...ibase, states, streak })).toMatchObject({
+        kpId: "a",
+        why: "learning",
+      })
+    })
+
+    test("rotates after INTERLEAVE_RUN items, preferring another topic", () => {
+      const states = new Map([["a", state("learning", NOW - 1000)]])
+      const streak = { kpId: "a", count: INTERLEAVE_RUN }
+      for (const seed of ["s1", "s2", "s3", "s4", "s5"]) {
+        const next = nextActivity({ ...ibase, states, streak, seed })
+        // Pool: a (learning) + b, c (frontier, up to MAX_OPEN_KPS). c is the only other topic.
+        expect(next).toMatchObject({ kpId: "c", why: "frontier" })
+      }
+    })
+
+    test("opens frontier KPs up to MAX_OPEN_KPS while one is learning", () => {
+      const states = new Map([["a", state("learning", NOW - 1000)]])
+      const seen = new Set<string>()
+      for (let i = 0; i < 40; i++) {
+        const next = nextActivity({
+          ...ibase,
+          kps: [kp("a", 0, 0), kp("b", 0, 1), kp("c", 0, 2), kp("d", 0, 3)],
+          states,
+          streak: { kpId: "a", count: INTERLEAVE_RUN },
+          seed: `s${i}`,
+        })
+        if (next.kind === "practice") seen.add(next.kpId)
+      }
+      // Same topic, so any other open KP; d is beyond the cap.
+      expect([...seen].sort()).toEqual(["b", "c"])
+    })
+
+    test("relearning comes first when rotating", () => {
+      const states = new Map([
+        ["a", state("learning", NOW - 1000)],
+        ["b", state("relearning", NOW - DAY_MS)],
+      ])
+      const streak = { kpId: "a", count: INTERLEAVE_RUN }
+      expect(nextActivity({ ...ibase, states, streak })).toMatchObject({
+        kpId: "b",
+        why: "relearning",
+      })
+    })
+
+    test("a pool of one keeps serving it", () => {
+      const solo = [kp("a", 0, 0), kp("b", 0, 1, ["a"])]
+      const states = new Map([["a", state("learning", NOW - 1000)]])
+      const streak = { kpId: "a", count: 5 }
+      expect(
+        nextActivity({ ...ibase, kps: solo, states, streak })
+      ).toMatchObject({ kpId: "a" })
+    })
+
+    test("due reviews still come before rotation", () => {
+      const due = initCard(NOW - 30 * DAY_MS, settings.fsrsRequestRetention)
+      const states = new Map([
+        ["a", state("learning", NOW - 1000)],
+        ["d", state("passed")],
+      ])
+      const streak = { kpId: "a", count: 1 }
+      expect(
+        nextActivity({ ...ibase, states, cards: new Map([["d", due]]), streak })
+      ).toEqual({ kind: "review", kpId: "d" })
+    })
   })
 
   test("disabled KPs are skipped; all done → caught up with next due", () => {

@@ -15,13 +15,6 @@ kps:
   - key: finite-series-rules
     title: Constant-multiple, sum and constant-term rules for finite sums
     prerequisites: [sigma-notation]
-mistakes:
-  off-by-one-terms: "Count the terms carefully: from index $a$ to index $b$ there are $b-a+1$ terms, not $b-a$."
-  wrong-general-term: "Test your formula on the first one or two terms. It must reproduce them exactly."
-  alternating-sign-slip: "Check the sign pattern: $(-1)^k$ and $(-1)^{k+1}$ start with opposite signs."
-  constant-summed-once: "A constant added over $n$ terms contributes $n$ copies of itself, not one."
-  product-of-sums: "The sum of products is not the product of the sums. Only sums and constant multiples split."
-  ratio-power-slip: "In $a r^{n-1}$ the exponent is one less than the term number, and the sum formula uses $r^{n}$."
 ---
 
 # Lesson: full
@@ -296,10 +289,10 @@ $\sum_{k=1}^{5}(k + 4) = 15 + 5(4) = 35$.
 ? Which expression equals $3 + 6 + 9 + 12 + 15$?
 
 1. $\displaystyle\sum_{k=1}^{5} 3k$
-2. $\displaystyle\sum_{k=1}^{5} (k + 3)$ {mistake=wrong-general-term}
-3. $\displaystyle\sum_{k=1}^{4} 3k$ {mistake=off-by-one-terms}
-4. $\displaystyle\sum_{k=1}^{5} 3^k$ {mistake=wrong-general-term}
-5. $\displaystyle\sum_{k=2}^{6} 3k$ {mistake=off-by-one-terms}
+2. $\displaystyle\sum_{k=1}^{5} (k + 3)$
+3. $\displaystyle\sum_{k=1}^{4} 3k$
+4. $\displaystyle\sum_{k=1}^{5} 3^k$
+5. $\displaystyle\sum_{k=2}^{6} 3k$
 
 **Correct:** 1
 **Explain:** The $k$th term is $3k$, and $k$ runs from $1$ to $5$. Option 2 gives $4, 5, 6, 7, 8$; option 3 stops at $12$; option 5 gives $6 + 9 + 12 + 15 + 18$.
@@ -829,11 +822,11 @@ $\sum_{k=1}^{5}(k + 4) = 15 + 5(4) = 35$.
 :: id=finite-series-rules-12 kp=finite-series-rules d=3
 ? Which statement is true for all sequences $a_k$ and $b_k$?
 
-1. $\displaystyle\sum_{k=1}^{n} a_k b_k = \Bigl(\sum a_k\Bigr)\Bigl(\sum b_k\Bigr)$ {mistake=product-of-sums}
+1. $\displaystyle\sum_{k=1}^{n} a_k b_k = \Bigl(\sum a_k\Bigr)\Bigl(\sum b_k\Bigr)$
 2. $\displaystyle\sum_{k=1}^{n} (a_k + b_k) = \sum a_k + \sum b_k$
-3. $\displaystyle\sum_{k=1}^{n} (a_k + 3) = \sum a_k + 3$ {mistake=constant-summed-once}
-4. $\displaystyle\sum_{k=1}^{n} a_k^2 = \Bigl(\sum a_k\Bigr)^2$ {mistake=product-of-sums}
-5. $\displaystyle\sum_{k=1}^{n} \frac{a_k}{b_k} = \frac{\sum a_k}{\sum b_k}$ {mistake=product-of-sums}
+3. $\displaystyle\sum_{k=1}^{n} (a_k + 3) = \sum a_k + 3$
+4. $\displaystyle\sum_{k=1}^{n} a_k^2 = \Bigl(\sum a_k\Bigr)^2$
+5. $\displaystyle\sum_{k=1}^{n} \frac{a_k}{b_k} = \frac{\sum a_k}{\sum b_k}$
 
 **Correct:** 2
 **Explain:** Only sums and constant multiples split. Option 3 forgets that $3$ is added $n$ times, giving $\sum a_k + 3n$.

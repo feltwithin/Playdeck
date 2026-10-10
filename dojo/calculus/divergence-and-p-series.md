@@ -9,14 +9,6 @@ kps:
   - key: p-series-test
     title: Deciding convergence of p-series and the harmonic series
     prerequisites: [infinite-series-basics/partial-sums-and-convergence]
-mistakes:
-  nth-term-converse: "Terms tending to $0$ does not prove convergence. The nth-term test can only prove divergence."
-  inconclusive-misread: "When the terms tend to $0$ this test says nothing. Neither convergence nor divergence follows from it."
-  limit-not-computed: "Compute the limit of the terms first. If it is not $0$ (or does not exist), the series diverges."
-  p-boundary-included: "At $p = 1$ you have $1 + \\frac12 + \\frac13 + \\cdots$, and that diverges. Convergence needs $p > 1$ strictly."
-  p-direction-reversed: "Larger $p$ makes the terms shrink faster, so convergence needs $p$ large, not small."
-  root-exponent-misread: "Rewrite roots as fractional powers first: $\\sqrt{n} = n^{1/2}$, $\\sqrt[3]{n^2} = n^{2/3}$."
-  sum-of-terms-versus-limit: "Convergence of a series is about its partial sums. Being able to say the terms are small is not the same thing."
 ---
 
 # Lesson: full
@@ -47,11 +39,11 @@ For the second, $a_n \to 0$, so the test is **inconclusive**. Another test would
 :: role=check kp=nth-term-test id=nth-term-test-lesson-check-1
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{5n - 3}{2n + 7}$?
 
-1. It converges, because the terms are bounded {mistake=nth-term-converse}
+1. It converges, because the terms are bounded
 2. It diverges, because the terms tend to $\tfrac52$
-3. It is inconclusive, because the terms tend to $0$ {mistake=limit-not-computed}
-4. It converges to $\tfrac52$ {mistake=sum-of-terms-versus-limit}
-5. It diverges, because the terms tend to $\infty$ {mistake=limit-not-computed}
+3. It is inconclusive, because the terms tend to $0$
+4. It converges to $\tfrac52$
+5. It diverges, because the terms tend to $\infty$
 
 **Correct:** 2
 **Explain:** The degrees match, so $a_n \to \tfrac52 \ne 0$ and the series diverges.
@@ -61,11 +53,11 @@ For the second, $a_n \to 0$, so the test is **inconclusive**. Another test would
 :: role=check kp=nth-term-test id=nth-term-test-lesson-check-1b
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{\ln n}{n^{2}}$?
 
-1. It diverges {mistake=limit-not-computed}
-2. It converges {mistake=nth-term-converse}
+1. It diverges
+2. It converges
 3. It is inconclusive, because the terms tend to $0$
-4. It diverges, because $\ln n \to \infty$ {mistake=limit-not-computed}
-5. It converges to $0$ {mistake=sum-of-terms-versus-limit}
+4. It diverges, because $\ln n \to \infty$
+5. It converges to $0$
 
 **Correct:** 3
 **Explain:** $\dfrac{\ln n}{n^2} \to 0$, so the test cannot decide.
@@ -136,10 +128,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n}{n + 1}$?
 
 1. It diverges, because the terms tend to $1$
-2. It converges, because the terms are below $1$ {mistake=nth-term-converse}
-3. It is inconclusive {mistake=limit-not-computed}
-4. It converges to $1$ {mistake=sum-of-terms-versus-limit}
-5. It converges, because the terms tend to a limit {mistake=nth-term-converse}
+2. It converges, because the terms are below $1$
+3. It is inconclusive
+4. It converges to $1$
+5. It converges, because the terms tend to a limit
 
 **Correct:** 1
 **Explain:** $\dfrac{n}{n+1} \to 1 \ne 0$.
@@ -149,11 +141,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-02 kp=nth-term-test d=1
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{2}}$?
 
-1. It diverges {mistake=limit-not-computed}
-2. It converges {mistake=nth-term-converse}
+1. It diverges
+2. It converges
 3. It is inconclusive, because the terms tend to $0$
-4. It converges to $0$ {mistake=sum-of-terms-versus-limit}
-5. It diverges, because the terms decrease {mistake=limit-not-computed}
+4. It converges to $0$
+5. It diverges, because the terms decrease
 
 **Correct:** 3
 **Explain:** The terms tend to $0$, so the test gives no information. (The series happens to converge, which a different test proves.)
@@ -172,10 +164,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} (-1)^{n}$?
 
 1. It diverges, because the terms do not tend to $0$
-2. It converges, because the terms alternate {mistake=nth-term-converse}
-3. It is inconclusive {mistake=inconclusive-misread}
-4. It converges to $0$ {mistake=sum-of-terms-versus-limit}
-5. It converges, because the terms are bounded {mistake=nth-term-converse}
+2. It converges, because the terms alternate
+3. It is inconclusive
+4. It converges to $0$
+5. It converges, because the terms are bounded
 
 **Correct:** 1
 **Explain:** The terms $-1, 1, -1, 1, \dots$ have no limit, so the series diverges.
@@ -185,11 +177,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-05 kp=nth-term-test d=2
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n}{n^{2} + 1}$?
 
-1. It diverges, because $\tfrac{n}{n^2+1}$ looks like $\tfrac1n$ {mistake=inconclusive-misread}
-2. It converges {mistake=nth-term-converse}
+1. It diverges, because $\tfrac{n}{n^2+1}$ looks like $\tfrac1n$
+2. It converges
 3. It is inconclusive, because the terms tend to $0$
-4. It diverges, because the terms tend to $1$ {mistake=limit-not-computed}
-5. It converges to $0$ {mistake=sum-of-terms-versus-limit}
+4. It diverges, because the terms tend to $1$
+5. It converges to $0$
 
 **Correct:** 3
 **Explain:** $a_n \to 0$, so this test says nothing. (A comparison with $1/n$ would show it diverges, but that is a different argument.)
@@ -216,11 +208,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-08 kp=nth-term-test d=3
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \sin n$?
 
-1. It converges, because $|\sin n| \le 1$ {mistake=nth-term-converse}
+1. It converges, because $|\sin n| \le 1$
 2. It diverges, because $\sin n$ does not tend to $0$
-3. It is inconclusive {mistake=inconclusive-misread}
-4. It converges to $0$ {mistake=sum-of-terms-versus-limit}
-5. It diverges, because $\sin n$ tends to $1$ {mistake=limit-not-computed}
+3. It is inconclusive
+4. It converges to $0$
+5. It diverges, because $\sin n$ tends to $1$
 
 **Correct:** 2
 **Explain:** $\sin n$ keeps wandering over $[-1, 1]$ and never settles near $0$, so the limit of the terms is not $0$.
@@ -230,11 +222,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-09 kp=nth-term-test d=3
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \frac{n!}{10^{\,n}}$?
 
-1. It converges, because $10^n$ grows fast {mistake=nth-term-converse}
-2. It is inconclusive {mistake=inconclusive-misread}
+1. It converges, because $10^n$ grows fast
+2. It is inconclusive
 3. It diverges, because the terms tend to $\infty$
-4. It converges to $0$ {mistake=sum-of-terms-versus-limit}
-5. It diverges, because the terms tend to $1$ {mistake=limit-not-computed}
+4. It converges to $0$
+5. It diverges, because the terms tend to $1$
 
 **Correct:** 3
 **Explain:** Factorials outgrow exponentials, so $n!/10^n \to \infty \ne 0$.
@@ -269,11 +261,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-12 kp=nth-term-test d=4
 ? What does the nth-term test say about $\displaystyle\sum_{n=1}^{\infty} \sqrt[n]{n}$?
 
-1. It converges, because $\sqrt[n]{n}$ decreases {mistake=nth-term-converse}
-2. It is inconclusive {mistake=inconclusive-misread}
+1. It converges, because $\sqrt[n]{n}$ decreases
+2. It is inconclusive
 3. It diverges, because the terms tend to $1$
-4. It diverges, because the terms tend to $\infty$ {mistake=limit-not-computed}
-5. It converges to $1$ {mistake=sum-of-terms-versus-limit}
+4. It diverges, because the terms tend to $\infty$
+5. It converges to $1$
 
 **Correct:** 3
 **Explain:** $n^{1/n} = e^{(\ln n)/n} \to e^0 = 1 \ne 0$.
@@ -283,11 +275,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=nth-term-test-13 kp=nth-term-test d=4
 ? Which statement is true?
 
-1. If $a_n \to 0$ then $\sum a_n$ converges {mistake=nth-term-converse}
+1. If $a_n \to 0$ then $\sum a_n$ converges
 2. If $\sum a_n$ converges then $a_n \to 0$
-3. If $a_n \to 0$ then $\sum a_n$ diverges {mistake=inconclusive-misread}
-4. If $\sum a_n$ diverges then $a_n \not\to 0$ {mistake=nth-term-converse}
-5. If $a_n \not\to 0$ then $\sum a_n$ converges {mistake=limit-not-computed}
+3. If $a_n \to 0$ then $\sum a_n$ diverges
+4. If $\sum a_n$ diverges then $a_n \not\to 0$
+5. If $a_n \not\to 0$ then $\sum a_n$ converges
 
 **Correct:** 2
 **Explain:** Option 2 is the contrapositive form of the nth-term test. Option 4 is its converse, and false: $\sum \tfrac1n$ diverges though $\tfrac1n \to 0$.
@@ -330,10 +322,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{2}}$ converge?
 
 1. Yes, because $p = 2 > 1$
-2. No, because the terms tend to $0$ slowly {mistake=p-direction-reversed}
-3. No, because $p > 1$ {mistake=p-direction-reversed}
-4. Yes, because the terms tend to $0$ {mistake=nth-term-converse}
-5. Only if $p = 1$ {mistake=p-boundary-included}
+2. No, because the terms tend to $0$ slowly
+3. No, because $p > 1$
+4. Yes, because the terms tend to $0$
+5. Only if $p = 1$
 
 **Correct:** 1
 **Explain:** A p-series converges exactly when $p > 1$.
@@ -343,11 +335,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=p-series-test-02 kp=p-series-test d=1
 ? Does the harmonic series $\displaystyle\sum_{n=1}^{\infty} \frac{1}{n}$ converge?
 
-1. Yes, because its terms tend to $0$ {mistake=nth-term-converse}
-2. Yes, because $p = 1$ is the boundary {mistake=p-boundary-included}
+1. Yes, because its terms tend to $0$
+2. Yes, because $p = 1$ is the boundary
 3. No, because $p = 1 \le 1$
-4. Yes, to $\ln 2$ {mistake=sum-of-terms-versus-limit}
-5. No, because its terms do not tend to $0$ {mistake=limit-not-computed}
+4. Yes, to $\ln 2$
+5. No, because its terms do not tend to $0$
 
 **Correct:** 3
 **Explain:** $p = 1$ is not greater than $1$, so it diverges, even though the terms tend to $0$.
@@ -365,11 +357,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=p-series-test-04 kp=p-series-test d=2
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{1}{\sqrt{n}}$ converge?
 
-1. Yes, because the terms tend to $0$ {mistake=nth-term-converse}
-2. Yes, because $p = 2$ {mistake=root-exponent-misread}
+1. Yes, because the terms tend to $0$
+2. Yes, because $p = 2$
 3. No, because $p = \tfrac12 \le 1$
-4. Yes, because $p = \tfrac12 > 0$ {mistake=p-direction-reversed}
-5. Only for $n > 1$ {mistake=p-boundary-included}
+4. Yes, because $p = \tfrac12 > 0$
+5. Only for $n > 1$
 
 **Correct:** 3
 **Explain:** $\dfrac{1}{\sqrt n} = n^{-1/2}$ has $p = \tfrac12 \le 1$, so it diverges.
@@ -388,10 +380,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? Does $\displaystyle\sum_{n=1}^{\infty} n^{-1.01}$ converge?
 
 1. Yes, because $1.01 > 1$
-2. No, because $1.01$ is so close to $1$ {mistake=p-boundary-included}
-3. No, because the exponent is negative {mistake=p-direction-reversed}
-4. Yes, because the terms tend to $0$ {mistake=nth-term-converse}
-5. It depends on the first term {mistake=sum-of-terms-versus-limit}
+2. No, because $1.01$ is so close to $1$
+3. No, because the exponent is negative
+4. Yes, because the terms tend to $0$
+5. It depends on the first term
 
 **Correct:** 1
 **Explain:** $p = 1.01 > 1$, so it converges (very slowly).
@@ -402,10 +394,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{3}{n^{2}}$ converge?
 
 1. Yes, because it is a constant times a p-series with $p = 2$
-2. No, because of the factor $3$ {mistake=p-direction-reversed}
-3. No, because the first term exceeds $1$ {mistake=sum-of-terms-versus-limit}
-4. Yes, to $3$ {mistake=sum-of-terms-versus-limit}
-5. Only if the factor is $1$ {mistake=p-boundary-included}
+2. No, because of the factor $3$
+3. No, because the first term exceeds $1$
+4. Yes, to $3$
+5. Only if the factor is $1$
 
 **Correct:** 1
 **Explain:** Constant multiples don't change convergence.
@@ -415,11 +407,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=p-series-test-08 kp=p-series-test d=3
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{1}{\sqrt[3]{n^{2}}}$ converge?
 
-1. Yes, because $p = 3$ {mistake=root-exponent-misread}
-2. Yes, because $p = \tfrac32$ {mistake=root-exponent-misread}
+1. Yes, because $p = 3$
+2. Yes, because $p = \tfrac32$
 3. No, because $p = \tfrac23 \le 1$
-4. Yes, because $p = 2$ {mistake=root-exponent-misread}
-5. No, because $p = 2$ {mistake=root-exponent-misread}
+4. Yes, because $p = 2$
+5. No, because $p = 2$
 
 **Correct:** 3
 **Explain:** $\sqrt[3]{n^2} = n^{2/3}$, so $p = \tfrac23 \le 1$ and the series diverges.
@@ -442,10 +434,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{\sqrt{n}}{n^{2}}$ converge?
 
 1. Yes, because it equals $n^{-3/2}$ with $p = \tfrac32$
-2. No, because of the $\sqrt n$ in the numerator {mistake=root-exponent-misread}
-3. No, because $p = \tfrac12$ {mistake=root-exponent-misread}
-4. Yes, because $p = 2$ {mistake=root-exponent-misread}
-5. No, because $p = \tfrac52$ is too large {mistake=p-direction-reversed}
+2. No, because of the $\sqrt n$ in the numerator
+3. No, because $p = \tfrac12$
+4. Yes, because $p = 2$
+5. No, because $p = \tfrac52$ is too large
 
 **Correct:** 1
 **Explain:** $\dfrac{n^{1/2}}{n^2} = n^{-3/2}$, which has $p = \tfrac32 > 1$.
@@ -456,10 +448,10 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 ? Does $\displaystyle\sum_{n=1}^{\infty} \frac{\sqrt[3]{n}}{n^{2}}$ converge?
 
 1. Yes, with $p = \tfrac53$
-2. No, with $p = \tfrac13$ {mistake=root-exponent-misread}
-3. No, with $p = \tfrac73$ {mistake=p-direction-reversed}
-4. Yes, with $p = 2$ {mistake=root-exponent-misread}
-5. No, because of the cube root {mistake=root-exponent-misread}
+2. No, with $p = \tfrac13$
+3. No, with $p = \tfrac73$
+4. Yes, with $p = 2$
+5. No, because of the cube root
 
 **Correct:** 1
 **Explain:** $n^{1/3}/n^2 = n^{-5/3}$, so $p = \tfrac53 > 1$.
@@ -481,11 +473,11 @@ $\sum \dfrac{1}{n^{1.2}}$: $p = 1.2 > 1$, so it converges.
 :: id=p-series-test-13 kp=p-series-test d=4
 ? What is true of $\displaystyle\sum_{n=1}^{\infty} \left(\frac{1}{n^{2}} + \frac{1}{\sqrt{n}}\right)$?
 
-1. It converges, because both pieces tend to $0$ {mistake=nth-term-converse}
-2. It converges, because one piece converges {mistake=sum-of-terms-versus-limit}
+1. It converges, because both pieces tend to $0$
+2. It converges, because one piece converges
 3. It diverges, because it is convergent plus divergent
-4. It converges to $\tfrac32$ {mistake=sum-of-terms-versus-limit}
-5. It is inconclusive {mistake=inconclusive-misread}
+4. It converges to $\tfrac32$
+5. It is inconclusive
 
 **Correct:** 3
 **Explain:** $\sum n^{-2}$ converges and $\sum n^{-1/2}$ diverges ($p = \tfrac12$), so the sum diverges.

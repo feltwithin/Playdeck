@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "convex/react"
 import { AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import type { ServeResult, SubmitResult } from "@/convex/dojo/student/practice"
 import { api } from "@/convex/_generated/api"
@@ -92,6 +92,10 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
 
   const focusParam = params.get("kp") as Id<"dojoKps"> | null
+  // `?start=` (after a lesson) serves that KP once and is then dropped, so it
+  // never locks the focus the way `?kp=` does.
+  const startParam = params.get("start") as Id<"dojoKps"> | null
+  const startRef = useRef(startParam)
   const [served, setServed] = useState<ServeResult | null>(null)
   const [serveError, setServeError] = useState<string | null>(null)
   const [round, setRound] = useState<Round | null>(null)
@@ -116,7 +120,9 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   useEffect(() => {
     if (!courseId) return
     let cancelled = false
-    serveNext({ courseId, kpId: focusParam ?? undefined })
+    const start = startRef.current
+    startRef.current = null
+    serveNext({ courseId, kpId: focusParam ?? start ?? undefined })
       .then((result) => {
         if (cancelled) return
         setServed(result)
@@ -129,6 +135,10 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
       cancelled = true
     }
   }, [courseId, focusParam, serveNext])
+
+  useEffect(() => {
+    if (startParam) router.replace(`/dojo/${slug}`)
+  }, [startParam, router, slug])
 
   const item: ServedItem | null = served?.kind === "item" ? served.item : null
 

@@ -6,8 +6,15 @@ import { Button } from "@/design-system"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 
 /** The worked solution, one step at a time (student-experience.md §3). */
-export function SolutionSteps({ steps }: { steps: readonly string[] }) {
-  const [shown, setShown] = useState(1)
+export function SolutionSteps({
+  steps,
+  expanded = false,
+}: {
+  steps: readonly string[]
+  /** Start with every step shown (authoring previews). */
+  expanded?: boolean
+}) {
+  const [shown, setShown] = useState(expanded ? steps.length : 1)
   const visible = steps.slice(0, shown)
   const done = shown >= steps.length
   return (

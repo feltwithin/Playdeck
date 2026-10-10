@@ -12,13 +12,6 @@ kps:
   - key: limit-by-squeeze
     title: Limits by squeezing a bounded or oscillating factor
     prerequisites: [limit-of-rational-sequence]
-mistakes:
-  leading-term-slip: "Compare the highest powers of $n$ in numerator and denominator. Their coefficients give the limit when the degrees match."
-  degree-comparison-slip: "Check which degree is larger. The larger power of $n$ wins, and if it is in the numerator the sequence grows without bound."
-  oscillation-missed: "A factor like $(-1)^n$ flips the sign forever, so the terms cannot settle on one value unless something shrinks them to $0$."
-  growth-order-reversed: "Factorials beat exponentials, exponentials beat powers, and powers beat logarithms. You reversed two of them."
-  infinity-over-infinity: "$\\infty/\\infty$ is not $1$. Divide through by the dominant term first."
-  squeeze-bound-wrong: "The bounding sequences must have the same limit. Bound the oscillating factor between fixed numbers first."
 ---
 
 # Lesson: full
@@ -208,11 +201,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-of-rational-sequence-06 kp=limit-of-rational-sequence d=2
 ? What happens to $\displaystyle a_n = \frac{n^2 + 1}{n + 3}$ as $n \to \infty$?
 
-1. It converges to $0$ {mistake=degree-comparison-slip}
-2. It converges to $1$ {mistake=infinity-over-infinity}
+1. It converges to $0$
+2. It converges to $1$
 3. It diverges to $+\infty$
-4. It converges to $\tfrac13$ {mistake=leading-term-slip}
-5. It diverges because it oscillates {mistake=oscillation-missed}
+4. It converges to $\tfrac13$
+5. It diverges because it oscillates
 
 **Correct:** 3
 **Explain:** Dividing by $n$ gives $\dfrac{n + 1/n}{1 + 3/n}$, whose numerator grows without bound while the denominator tends to $1$.
@@ -266,11 +259,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-of-rational-sequence-11 kp=limit-of-rational-sequence d=3
 ? What happens to $\displaystyle a_n = \frac{(-1)^n\, n}{n + 1}$ as $n \to \infty$?
 
-1. It converges to $1$ {mistake=oscillation-missed}
-2. It converges to $-1$ {mistake=oscillation-missed}
-3. It converges to $0$ {mistake=degree-comparison-slip}
+1. It converges to $1$
+2. It converges to $-1$
+3. It converges to $0$
 4. It diverges, because the terms alternate near $+1$ and $-1$
-5. It diverges to $+\infty$ {mistake=infinity-over-infinity}
+5. It diverges to $+\infty$
 
 **Correct:** 4
 **Explain:** The fraction $\dfrac{n}{n+1} \to 1$, so even-indexed terms approach $+1$ and odd-indexed terms approach $-1$. No single limit exists.
@@ -348,11 +341,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-by-growth-rates-02 kp=limit-by-growth-rates d=1
 ? What happens to $\displaystyle \frac{2^n}{n^5}$ as $n \to \infty$?
 
-1. It tends to $0$ {mistake=growth-order-reversed}
-2. It tends to $1$ {mistake=infinity-over-infinity}
-3. It tends to $\tfrac{2}{5}$ {mistake=leading-term-slip}
+1. It tends to $0$
+2. It tends to $1$
+3. It tends to $\tfrac{2}{5}$
 4. It diverges to $+\infty$
-5. It oscillates and diverges {mistake=oscillation-missed}
+5. It oscillates and diverges
 
 **Correct:** 4
 **Explain:** Any exponential $a^n$ with $a > 1$ eventually outgrows every fixed power of $n$.
@@ -386,11 +379,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-by-growth-rates-06 kp=limit-by-growth-rates d=2
 ? What happens to $\displaystyle \frac{n!}{10^n}$ as $n \to \infty$?
 
-1. It tends to $0$ {mistake=growth-order-reversed}
+1. It tends to $0$
 2. It diverges to $+\infty$
-3. It tends to $1$ {mistake=infinity-over-infinity}
-4. It tends to $\tfrac{1}{10}$ {mistake=leading-term-slip}
-5. It oscillates {mistake=oscillation-missed}
+3. It tends to $1$
+4. It tends to $\tfrac{1}{10}$
+5. It oscillates
 
 **Correct:** 2
 **Explain:** Once $n > 10$ each new factor of $n!$ exceeds the factor $10$ in the denominator, so the ratio eventually grows without bound.
@@ -444,11 +437,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-by-growth-rates-11 kp=limit-by-growth-rates d=3
 ? Which sequence grows fastest as $n \to \infty$?
 
-1. $n^{100}$ {mistake=growth-order-reversed}
-2. $1.1^{\,n}$ {mistake=growth-order-reversed}
+1. $n^{100}$
+2. $1.1^{\,n}$
 3. $n!$
-4. $100^{\,n}$ {mistake=growth-order-reversed}
-5. $\ln(n^{1000})$ {mistake=growth-order-reversed}
+4. $100^{\,n}$
+5. $\ln(n^{1000})$
 
 **Correct:** 3
 **Explain:** Factorials eventually exceed every exponential $a^n$, which in turn exceed every power of $n$, which exceed logarithms.
@@ -559,11 +552,11 @@ $\dfrac{(-1)^n}{n+3} \to 0$ because $\left|\dfrac{(-1)^n}{n+3}\right| \le \dfrac
 :: id=limit-by-squeeze-06 kp=limit-by-squeeze d=2
 ? What happens to $\displaystyle a_n = \sin\!\left(\frac{n\pi}{2}\right)$ as $n \to \infty$?
 
-1. It converges to $0$ {mistake=squeeze-bound-wrong}
-2. It converges to $1$ {mistake=oscillation-missed}
+1. It converges to $0$
+2. It converges to $1$
 3. It diverges, cycling through $1, 0, -1, 0, \dots$
-4. It diverges to $+\infty$ {mistake=infinity-over-infinity}
-5. It converges to $\tfrac12$ {mistake=squeeze-bound-wrong}
+4. It diverges to $+\infty$
+5. It converges to $\tfrac12$
 
 **Correct:** 3
 **Explain:** The terms repeat $1, 0, -1, 0$ forever. Nothing shrinks them, so there is no limit.

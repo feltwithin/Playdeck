@@ -1,6 +1,6 @@
 ---
 name: playdeck-dojo
-description: Turn a lesson and a few sample exercises into PlayDeck Dojo content — rewrites the lesson in new words with the same flow, writes a large pool of derivative practice items (difficulty-spread, mistake-tagged, keys computed with Compute Engine), redraws any graphs (pasted TikZ, images) as minimal PlayDeck-style SVG figures hosted on Convex, wires the knowledge points into the target course's prerequisite graph, validates against the app's real Dojo parser and compiler, and uploads the topic as a draft to PROD for review in Studio → Drafts. Can pull its own source lessons from the user's Math Academy account (by topic id, URL or name) so the user only has to name them. Use when the user gives lesson content, sample exercises or a Math Academy lesson/topic for Dojo, asks for a Dojo topic, practice pool or derivative exercises, wants to "dojo-ify" a TakeAway, or wants a graph/figure for a Dojo lesson.
+description: Turn a lesson and a few sample exercises into PlayDeck Dojo content — rewrites the lesson in new words with the same flow, writes a large pool of derivative practice items (difficulty-spread, fully explained, keys computed with Compute Engine), redraws any graphs (pasted TikZ, images) as minimal PlayDeck-style SVG figures hosted on Convex, wires the knowledge points into the target course's prerequisite graph, validates against the app's real Dojo parser and compiler, and uploads the topic as a draft to PROD for review in Studio → Drafts. Can pull its own source lessons from the user's Math Academy account (by topic id, URL or name) so the user only has to name them. Use when the user gives lesson content, sample exercises or a Math Academy lesson/topic for Dojo, asks for a Dojo topic, practice pool or derivative exercises, wants to "dojo-ify" a TakeAway, or wants a graph/figure for a Dojo lesson.
 ---
 
 # PlayDeck Dojo topics
@@ -10,14 +10,59 @@ topic file**: a reworded lesson with the same flow, a recap, and **≥ 15 deriva
 per knowledge point (KP)**, fitted into an existing course's skill tree. You upload it as a
 **draft on prod**. Nothing goes live until the admin commits the draft in Studio and publishes.
 
-- Sources, originality and tree design (read before writing): `references/originality.md`
-- **How to write solutions and explanations (instructional, never terse): `references/instruction.md`**
-- Format (source of truth is `features/dojo/content/parse-topic.ts`): `references/format.md`
-- A complete, valid topic to copy patterns from: `references/example-binomial.md` (copy its
-  *format*; its worked example and `bp-001` show the required depth, and most other solutions
-  in it predate `instruction.md` and are far too terse to imitate)
-- Difficulty rubric: `references/difficulty.md` · Mistake tags: `references/mistakes.md`
+- **Fidelity to the Math Academy lesson (same content and asks, better form, linked):
+  `references/ma-fidelity.md`**
+- Sources, originality and tree design: `references/originality.md`
+- **How to teach in solutions and explanations: `references/instruction.md`**
+- Syntax and layout: `references/format.md` · Difficulty rubric: `references/difficulty.md`
 - All commands run from the repo root. They target **prod** unless you add `--dev`.
+
+## Token budget: spend it on the content
+
+Most of the work is **reading the MA source and writing the lesson and items**. Everything else
+should be cheap.
+
+- **The model is the MA material you fetched**, not anything in this skill. Its tutorials, worked
+  examples and worked solutions set the depth and the walkthrough. Match or exceed them in your
+  own words.
+- Read each reference above **once**. Don't read app code, other topics' files or old drafts
+  unless a check error points there. The outline is enough context for the tree.
+- Write the topic file in a few large `Write`s (lesson, then the items for each KP). Fix check
+  errors with targeted `Edit`s. Don't re-read what you just wrote.
+- Run **one** check command (`dojo.mjs check`, step 6) and fix only what it prints.
+- In chat: the KP plan (step 2) and the final report (step 7). No narration, no pasting content.
+- **Never save tokens on teaching.** Every Explain, Solution and worked example walks the student
+  through the problem so they understand it (`instruction.md`). The savings come from cutting
+  overhead, never from the explanations.
+- No mistake tags and no `mistakes:` map. A wrong answer is simply wrong, and the Explain teaches.
+
+## Generator mode (Freebuff and other non-Claude agents)
+
+Topics are usually written by a cheaper generator agent and reviewed by Claude. If you are that
+generator (anything other than Claude Code):
+
+- Do steps 1–6 as written, including the KP plan confirmation (step 2). Stop when `dojo.mjs check`
+  prints OK for every check, then report the file path and item counts.
+- **Never run `upload` or `figure`.** Don't draw figures. Where a figure belongs, leave
+  `<!-- FIGURE: what it shows, with the key points and labels from the source -->`.
+- Teaching quality is what the review judges. Write every Explain and Solution in full; the
+  reviewer rewrites thin ones, which defeats the point of generating.
+
+## Review a generated topic (Claude)
+
+When asked to review a topic someone else generated, don't regenerate it. Read the topic file and
+its brief in `dojo/<course>/.sources/` once, and the references once.
+
+1. Run `dojo.mjs check` (step 6). Fix any failures.
+2. Read every lesson block and item and check:
+   - the math in each Explain, Solution and worked example is right, and each key matches it;
+   - each one walks the student through (`instruction.md`), not a bare derivation;
+   - every MA ask is covered, no ask kind is invented, and ≥ 70% of items are typed (`ma-fidelity.md`).
+3. Fix with targeted `Edit`s. Rewrite an item only when it is wrong or doesn't teach, never for style.
+   If you change a numeric key, re-run `check-answers.mjs` for it.
+4. Draw each `<!-- FIGURE: … -->` placeholder (Figures, step 3), then re-run the check.
+5. Upload (step 7). Report the draft URL, item counts, and a short list of **what you fixed by kind**
+   (e.g. "4 Explains skipped the why", "1 wrong key"), so the generator instructions can be tightened.
 
 ## Getting the source yourself (Math Academy)
 
@@ -30,10 +75,15 @@ MA="$HOME/Projects/math academy"
 # id from a name (searches enrolled courses; add --course <id> to narrow)
 (cd "$MA" && python3 ma.py find "augmented matri")
 # a read-only source brief: tutorials, worked examples, sample questions, TikZ sources
-(cd "$MA" && python3 ma.py brief 148 --out <scratchpad>/ma-briefs/)
+(cd "$MA" && python3 ma.py brief 148 --out "$PWD/dojo/<course>/.sources/")
 ```
 
-- Write briefs to the **session scratchpad** (or `/tmp`), **never** into the repo, `dojo/` or a draft.
+- Briefs are kept in **`dojo/<course>/.sources/topic-<id>.md`** (gitignored), so later sessions
+  can revise a topic from the same source. Check there before fetching again. Never copy a brief
+  anywhere else (topic files, drafts, commits).
+- Record which MA ids feed which topic in `dojo/<course>/.sources/manifest.json`
+  (`{"topics": {"<topic-key>": [ids]}}`), and link the topic's examples and items in
+  `<topic-key>.links.json` (`ma-fidelity.md` §1).
 - Several lessons: pass several ids (`brief 148 149 150 --out <dir>/`).
 - If a command prints `Not logged in` or a session-expired error, ask the user to run
   `! cd ~/Projects/math\ academy && python3 ma.py login` (interactive), then retry.
@@ -80,6 +130,8 @@ one clause naming where the dependent method uses it) and **wait for the user's 
 
 ### 3. Rewrite the lesson: same flow, new words
 
+- From Math Academy: follow `ma-fidelity.md` §2. MA's tutorials in order, **one worked example
+  per MA worked example** (same kind, method and outline), each linked in `links.json`.
 - Keep the **sequence of ideas** and the block roles of the user's lesson unless our pedagogy is
   better served by another order (then say so in the plan). Change the wording, every example's
   numbers, contexts and notation choices. **Never copy sentences, examples, figures or answer
@@ -118,18 +170,24 @@ refers to: the key points, ticks and labels, no grid, no decoration.
 
 ### 4. Write the derivative practice pool
 
-For each KP, from the user's sample exercises:
+For each KP, from the samples (MA's, or the user's pasted ones):
 
 1. Classify each sample by difficulty (`references/difficulty.md`).
-2. Write **seeds**: 1–2 items per difficulty band that match the samples' style.
-3. Write **variants** of each seed: new numbers, new contexts, reversed questions (given the answer,
-   find a parameter), different forms of the same method. Stop at **≥ 15 active items per KP**
-   (aim for 18–24), with **≥ 3 at d ≤ 2** and **≥ 3 at d ≥ 4**.
-4. Prefer `input` items (typed math). Use 5-option MCQ only where typing is awkward (choosing a
-   method, a sign, a direction). Every MCQ distractor gets `{mistake=tag}` from the front-matter
-   `mistakes:` map (`references/mistakes.md`), so a wrong pick explains itself.
+2. **Every item repeats the ask of one sample** (`ma-fidelity.md` §3): the same givens, the same
+   thing to find and the same method, in our own words with new numbers. Cover every sample;
+   link each item to its sample in `links.json`. Never invent a kind of question the source
+   doesn't ask ("smallest integer $p$ such that…", "how many integers $k$…").
+3. Write **variants** of each ask (new numbers, functions and settings) until there are **≥ 15
+   active items per KP** (aim for 18–24), with **≥ 3 at d ≤ 2** and **≥ 3 at d ≥ 4**.
+4. **Type, don't choose.** When the sample's answer is a value (a sum, a limit, a term, a
+   boundary), write an `input` item even though MA used MC: options prime the student. Keep a
+   5-option MCQ only for verdicts, "which of I/II/III" and "which statements are true", with MA's
+   option structure and our own statements. Aim for ≥ 70% typed. Each statement and each
+   given goes on its own line (`format.md` §5).
 5. Every item has an instructional `**Explain:**` **and** a full `**Solution:**` with `**Step:**`
-   lines, at every difficulty. A solution teaches: read the problem, set up, work in small moves
+   lines, at every difficulty, modelled on MA's worked solution for that kind of problem and
+   fuller than it (`instruction.md`). Lay the Explain out in short paragraphs, one move each,
+   with key equations as `$$…$$` on their own lines. A solution teaches: read the problem, set up, work in small moves
    with the reason for each, interpret, and check (`references/instruction.md`). A bare
    derivation or a one-line explain is wrong even when the answer is right; the validator
    rejects it.
@@ -154,24 +212,25 @@ correct option isn't the value, or equal options. For a rounded key, also set `*
 in the item (e.g. `0.0005` for 4 d.p.). Symbolic answers (expressions, matrices) are checked by
 the validator, which grades each item's own answer with the real grader.
 
-### 6. Validate against the course
+### 6. Check (one command)
 
 ```bash
-node .claude/skills/playdeck-dojo/scripts/validate.mjs dojo/<course-slug>/<topic-key>.md --course <course-slug>
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs check dojo/<course-slug>/<topic-key>.md --course <course-slug>
 ```
 
-This runs the real `parseTopic` and `compileCourse` with the course's other sources. It checks
-prerequisites into other topics, cycles, id clashes (including drafts in review), KaTeX, answer parsing,
-self-grading and the pool shape (≥ 15, ≥ 3 easy, ≥ 3 hard). **Fix until it prints `OK`.**
+It runs every check and prints only the failures. **Fix until every line says `OK`.**
 
-If you wrote from a Math Academy brief, also run the overlap check against **every** brief used:
+- **validate**: the real `parseTopic` and `compileCourse` with the course's other sources. It checks
+  prerequisites, cycles, id clashes (drafts in review included), KaTeX, answer parsing, self-grading,
+  the pool shape (≥ 15, ≥ 3 easy, ≥ 3 hard), the instructional floors and the layout (`format.md` §5).
+- **originality** (when `.sources/manifest.json` lists MA briefs for the topic): fails on any
+  6-word run of prose shared with a brief, and warns on identical long math. Reword, and change the
+  numbers behind every math warning.
+- **fidelity** (same condition): fails on an unlinked item or example, an MA ask with nothing
+  matching it, and an MCQ whose MA answer was a value.
 
-```bash
-node .claude/skills/playdeck-dojo/scripts/originality.mjs dojo/<course-slug>/<topic-key>.md <brief.md>...
-```
-
-It fails on any 6-word run of prose shared with a brief and warns on identical long math
-expressions. **Reword until it prints `OK`**, and change the numbers behind every math warning.
+Errors from other topics in the course (shown as `[other-topic]`) are not yours to fix. Mention
+them in the report and move on.
 
 ### 7. Save and upload the draft
 
@@ -179,11 +238,12 @@ Save the file to `dojo/<course-slug>/<topic-key>.md` (the source archive), then:
 
 ```bash
 node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload dojo/<course-slug>/<topic-key>.md \
-  --course <course-slug> --notes "<one line: what it was written from>"
+  --course <course-slug> --notes "MA <ids>: <one line: what it was written from>"
 ```
 
 To revise a draft that is still in review, add `--draft <draftId>` (it replaces that draft's text).
-Report the draft URL, the KP table with prerequisites, and item counts per KP and difficulty.
+Report only these: the draft URL, the KP table with prerequisites, and item counts per KP and
+difficulty.
 
 Then the admin opens **Studio → Drafts**, edits if needed, checks the skill-tree panel, and presses
 **Commit and review publish**. Commit writes the topic source, and publishing is the normal review.
@@ -206,10 +266,12 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Course outline read; KP plan and prerequisites confirmed by the user
 - [ ] Lesson reworded with the same flow; every KP has an example; recap written
 - [ ] Every source graph redrawn with the figure kit, previewed, uploaded, with alt text
-- [ ] Every item (all d) has a narrated, instructional Solution and Explain; examples narrated too
-- [ ] ≥ 15 items per KP, ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4; distractors mistake-tagged
+- [ ] Every item (all d) has a Solution and Explain that walk the student through; examples narrated too
+- [ ] Statements and givens on their own lines; Explains in short paragraphs with display math
+- [ ] ≥ 15 items per KP, ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4; no mistake tags
 - [ ] Every numeric key from `check-answers.mjs`
-- [ ] `validate.mjs --course` prints OK
-- [ ] From a Math Academy brief: `originality.mjs` prints OK, and the tree was planned from our
-      outline (not the source's order or prerequisites)
+- [ ] `dojo.mjs check --course` prints OK for every check
+- [ ] From a Math Academy brief: briefs in `.sources/`, manifest updated, `links.json` written;
+      every item repeats an MA ask, ≥ 70% typed; the tree was planned from our outline (not the
+      source's order or prerequisites)
 - [ ] Saved under `dojo/<course>/`, uploaded, and draft URL reported

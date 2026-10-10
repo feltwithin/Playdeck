@@ -117,10 +117,18 @@ export type NextActivityInput = {
   exams: readonly { dateMs: number; topicIds: readonly string[] }[]
   nowMs: number
   settings: Pick<CourseSettings, "fsrsRequestRetention">
+  /** The KP of the student's latest attempts and how many in a row (skips excluded). */
+  streak?: { kpId: string; count: number }
+  /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
+  seed?: string
 }
 
 const EXAM_FOCUS_MS = 14 * DAY_MS
 const RECENT_LEARNING_MS = 7 * DAY_MS
+/** Items in a row on one KP before practice rotates to another (engine.md §4). */
+export const INTERLEAVE_RUN = 2
+/** Unpassed KPs practised side by side; frontier KPs open until this many. */
+export const MAX_OPEN_KPS = 3
 
 /** engine.md §4: the first match wins. Pending lessons are never forced. */
 export function nextActivity(input: NextActivityInput): Activity {
@@ -183,18 +191,17 @@ export function nextActivity(input: NextActivityInput): Activity {
       )
       .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
 
-  const relearning = byRecent((s) => s.status === "relearning")
-  if (relearning.length > 0) {
-    return { kind: "practice", kpId: relearning[0].kp.id, why: "relearning" }
-  }
-  const learning = byRecent(
-    (s) => s.status === "learning" || s.status === "needs_lesson",
-    RECENT_LEARNING_MS
-  )
-  if (learning.length > 0) {
-    return { kind: "practice", kpId: learning[0].kp.id, why: "learning" }
-  }
-
+  type Why = "relearning" | "learning" | "frontier"
+  const pool: { kp: EngineKp; why: Why }[] = [
+    ...byRecent((s) => s.status === "relearning").map(({ kp }) => ({
+      kp,
+      why: "relearning" as const,
+    })),
+    ...byRecent(
+      (s) => s.status === "learning" || s.status === "needs_lesson",
+      RECENT_LEARNING_MS
+    ).map(({ kp }) => ({ kp, why: "learning" as const })),
+  ]
   const frontier = enabled
     .filter(
       (kp) =>
@@ -207,8 +214,19 @@ export function nextActivity(input: NextActivityInput): Activity {
         a.topicOrder - b.topicOrder ||
         a.order - b.order
     )
-  if (frontier.length > 0) {
-    return { kind: "practice", kpId: frontier[0].id, why: "frontier" }
+  for (const kp of frontier) {
+    if (pool.length >= MAX_OPEN_KPS) break
+    pool.push({ kp, why: "frontier" })
+  }
+
+  if (pool.length > 0) {
+    const pick = choosePracticeKp(
+      pool,
+      input.streak,
+      enabled.find((k) => k.id === input.streak?.kpId)?.topicId,
+      input.seed ?? `${nowMs}`
+    )
+    return { kind: "practice", kpId: pick.kp.id, why: pick.why }
   }
 
   const nextDue = enabled
@@ -217,4 +235,29 @@ export function nextActivity(input: NextActivityInput): Activity {
   return nextDue.length > 0
     ? { kind: "caught_up", nextReviewMs: Math.min(...nextDue) }
     : { kind: "caught_up" }
+}
+
+/**
+ * Interleaving (engine.md §4): stay on the streak KP for `INTERLEAVE_RUN`
+ * items, then rotate. Relearning comes first, then a KP from another topic,
+ * then any other open KP, chosen at random.
+ */
+function choosePracticeKp<T extends { kp: EngineKp; why: string }>(
+  pool: readonly T[],
+  streak: NextActivityInput["streak"],
+  streakTopicId: string | undefined,
+  seed: string
+): T {
+  const current = streak && pool.find((p) => p.kp.id === streak.kpId)
+  if (current && streak.count < INTERLEAVE_RUN) return current
+  if (!streak) return pool[0]
+  const others = pool.filter((p) => p.kp.id !== streak.kpId)
+  if (others.length === 0) return current ?? pool[0]
+  const relearning = others.filter((p) => p.why === "relearning")
+  if (relearning.length > 0) return relearning[0]
+  const elsewhere = others.filter((p) => p.kp.topicId !== streakTopicId)
+  return pickOne(
+    mulberry32(seedFrom(seed)),
+    elsewhere.length > 0 ? elsewhere : others
+  )
 }

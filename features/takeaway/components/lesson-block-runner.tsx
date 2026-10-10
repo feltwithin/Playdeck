@@ -37,7 +37,10 @@ const EMPTY_META: QuestionMeta = { misses: 0, answerShown: false }
 const MD_BASE =
   "lesson-md text-base leading-relaxed [&_p]:mb-2 [&_p:last-child]:mb-0"
 const MD_INLINE = "[&_p]:mb-0 [&_p]:inline"
-const MD_PROMPT = "text-lg font-semibold leading-snug sm:text-xl"
+const MD_PROMPT =
+  "text-lg font-semibold leading-snug sm:text-xl [&_p]:mb-3 [&_.katex-display]:my-3"
+/** Explanations and answers: one move per paragraph, with room between. */
+const MD_SPACED = "[&_p]:mb-3 [&_.katex-display]:my-3"
 
 /** Options this short (in visible characters) sit two to a row. */
 const SHORT_OPTION_CHARS = 24
@@ -163,7 +166,10 @@ function ExplanationBox({ html }: { html: string }) {
   return (
     <div className="animate-pop rounded-2xl border-2 border-border bg-muted/40 px-4 py-3 in-[.live-frost]:border in-[.live-frost]:border-white/70 in-[.live-frost]:bg-white/50">
       <p className="mb-1 text-sm font-extrabold">Why</p>
-      <SafeHtml html={html} className="text-[0.9375rem] text-foreground/85" />
+      <SafeHtml
+        html={html}
+        className={cn("text-[0.9375rem] text-foreground/85", MD_SPACED)}
+      />
     </div>
   )
 }
@@ -172,7 +178,7 @@ function AnswerBox({ html }: { html: string }) {
   return (
     <div className="animate-pop rounded-2xl border-2 border-success/50 bg-success-soft/60 px-4 py-3 in-[.live-frost]:border in-[.live-frost]:border-[rgb(34_168_106/0.5)] in-[.live-frost]:bg-[rgb(222_247_234/0.7)]">
       <p className="mb-1 text-sm font-extrabold text-success-edge">Answer</p>
-      <SafeHtml html={html} className="math-scroll-x" />
+      <SafeHtml html={html} className={cn("math-scroll-x", MD_SPACED)} />
     </div>
   )
 }
@@ -216,8 +222,9 @@ const McqCard = memo(function McqCard({
   block,
   index,
   name,
-  selected,
-  submitted,
+  selected: pickedIndex,
+  submitted: wasSubmitted,
+  answered = false,
   meta,
   onSelect,
   onSubmit,
@@ -230,6 +237,8 @@ const McqCard = memo(function McqCard({
   name: string
   selected: number | null
   submitted: boolean
+  /** Show the question already solved: correct option marked, Why open, no controls. */
+  answered?: boolean
   meta: QuestionMeta
   onSelect: (blockIndex: number, option: number) => void
   onSubmit: (blockIndex: number) => void
@@ -239,11 +248,19 @@ const McqCard = memo(function McqCard({
 }) {
   const rendered = useMemo(() => renderLessonBlock(block), [block])
   const [whyShown, setWhyShown] = useState(false)
+  const submitted = answered || wasSubmitted
+  const selected = answered ? rendered.correctIndex : pickedIndex
   const correct = submitted && selected === rendered.correctIndex
   const wrong =
     submitted && selected != null && selected !== rendered.correctIndex
   const revealCorrect = correct || (wrong && meta.answerShown)
-  const feedback: Feedback = correct ? "correct" : wrong ? "incorrect" : null
+  const feedback: Feedback = answered
+    ? null
+    : correct
+      ? "correct"
+      : wrong
+        ? "incorrect"
+        : null
   const shortOptions = block.options.every(
     (option) => visibleLength(option) <= SHORT_OPTION_CHARS
   )
@@ -310,7 +327,7 @@ const McqCard = memo(function McqCard({
         </ul>
       </fieldset>
 
-      {!submitted ? (
+      {answered ? null : !submitted ? (
         <div className="flex justify-end">
           <Button
             type="button"
@@ -377,7 +394,7 @@ const McqCard = memo(function McqCard({
       )}
 
       {rendered.explanationHtml &&
-      ((correct && whyShown) || (wrong && meta.answerShown)) ? (
+      (answered || (correct && whyShown) || (wrong && meta.answerShown)) ? (
         <ExplanationBox html={rendered.explanationHtml} />
       ) : null}
     </LessonCardShell>
@@ -486,6 +503,7 @@ const InputCard = memo(function InputCard({
   block,
   index,
   status,
+  answered = false,
   meta,
   onSubmit,
   onRetry,
@@ -495,6 +513,8 @@ const InputCard = memo(function InputCard({
   block: InputLessonBlock
   index: number
   status: InputStatus
+  /** Show the question already solved: answer and Why open, no controls. */
+  answered?: boolean
   meta: QuestionMeta
   onSubmit: (
     blockIndex: number,
@@ -509,10 +529,11 @@ const InputCard = memo(function InputCard({
   const [response, setResponse] = useState<MathAnswer[] | null>(null)
   const [whyShown, setWhyShown] = useState(false)
 
-  const locked = status !== "idle"
+  const locked = answered || status !== "idle"
   const submitted = status === "correct" || status === "incorrect"
-  const feedback: Feedback =
-    status === "correct"
+  const feedback: Feedback = answered
+    ? null
+    : status === "correct"
       ? "correct"
       : status === "incorrect"
         ? "incorrect"
@@ -532,7 +553,7 @@ const InputCard = memo(function InputCard({
 
       <MathAnswerFields spec={block} onChange={setResponse} disabled={locked} />
 
-      {!submitted ? (
+      {answered ? null : !submitted ? (
         <div className="flex justify-end">
           <Button
             type="button"
@@ -598,11 +619,12 @@ const InputCard = memo(function InputCard({
         </FeedbackBar>
       )}
 
-      {status === "incorrect" && meta.answerShown ? (
+      {answered || (status === "incorrect" && meta.answerShown) ? (
         <AnswerBox html={rendered.answerHtml} />
       ) : null}
       {rendered.explanationHtml &&
-      ((status === "correct" && whyShown) ||
+      (answered ||
+        (status === "correct" && whyShown) ||
         (status === "incorrect" && meta.answerShown)) ? (
         <ExplanationBox html={rendered.explanationHtml} />
       ) : null}
@@ -783,12 +805,15 @@ export function LessonBlockCard({
   index,
   lessonId,
   state,
+  answered = false,
   onContinue,
 }: {
   block: LessonBlock
   index: number
   lessonId: string
   state: LessonBlockState
+  /** Render questions already solved (authoring previews). */
+  answered?: boolean
   onContinue?: () => void
 }) {
   const { handlers, recordResult } = state
@@ -826,6 +851,7 @@ export function LessonBlockCard({
         block={block}
         index={index}
         status={state.inputMap[index] ?? "idle"}
+        answered={answered}
         meta={state.metaMap[index] ?? EMPTY_META}
         onSubmit={handlers.inputSubmit}
         onRetry={handlers.inputRetry}
@@ -841,6 +867,7 @@ export function LessonBlockCard({
       name={`mcq-${lessonId}-${index}`}
       selected={mcq.selected}
       submitted={mcq.submitted}
+      answered={answered}
       meta={state.metaMap[index] ?? EMPTY_META}
       onSelect={handlers.mcqSelect}
       onSubmit={onMcqSubmit}
@@ -857,6 +884,8 @@ type Props = {
   className?: string
   /** Scroll container for lazy card mounting (defaults to the viewport). */
   scrollRoot?: Element | null
+  /** Render questions already solved, for skimming (authoring previews). */
+  answered?: boolean
 }
 
 const ESTIMATED_HEIGHT: Record<LessonBlock["type"], number> = {
@@ -872,6 +901,7 @@ export function LessonBlockRunner({
   lessonId,
   className,
   scrollRoot = null,
+  answered = false,
 }: Props) {
   const state = useLessonBlockState()
   const total = blocks.length
@@ -892,6 +922,7 @@ export function LessonBlockRunner({
               index={index}
               lessonId={lessonId}
               state={state}
+              answered={answered}
             />
           </LazyLessonCard>
         ))}

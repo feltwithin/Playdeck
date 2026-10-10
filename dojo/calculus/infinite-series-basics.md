@@ -12,15 +12,6 @@ kps:
   - key: telescoping-series
     title: Summing telescoping series
     prerequisites: [partial-sums-and-convergence]
-mistakes:
-  term-versus-partial-sum: "$a_n$ is one term and $S_k$ is the running total of the first $k$ terms. Convergence is about the running totals."
-  terms-to-zero-enough: "Terms tending to $0$ is necessary but does not guarantee convergence: the running totals can still grow forever."
-  oscillating-partial-sums: "If the running totals bounce between values and never settle, the series diverges."
-  two-divergent-rule: "Two divergent series can add up to a convergent one (for example $(-1)^n$ and $-(-1)^n$). Their sum can go either way."
-  finite-terms-change-convergence: "Dropping or adding finitely many terms changes the value of the sum but never whether it converges."
-  zero-multiple-slip: "Multiplying by $0$ makes any series the zero series, which converges. For $K \\ne 0$ the convergence behaviour is unchanged."
-  leftover-terms-dropped: "In a telescoping sum, the first and last surviving pieces both count. Write out $S_k$ before taking the limit."
-  partial-fraction-coefficient-slip: "Check the split by recombining the fractions. The coefficients must reproduce the original numerator."
 ---
 
 # Lesson: full
@@ -209,11 +200,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=partial-sums-and-convergence-03 kp=partial-sums-and-convergence d=1
 ? What does it mean for $\displaystyle\sum_{n=1}^{\infty} a_n$ to converge?
 
-1. The terms $a_n$ tend to $0$ {mistake=terms-to-zero-enough}
+1. The terms $a_n$ tend to $0$
 2. The partial sums $S_k$ tend to a finite limit
-3. The terms $a_n$ are all positive {mistake=term-versus-partial-sum}
-4. The partial sums $S_k$ are increasing {mistake=term-versus-partial-sum}
-5. The terms $a_n$ tend to a finite limit {mistake=term-versus-partial-sum}
+3. The terms $a_n$ are all positive
+4. The partial sums $S_k$ are increasing
+5. The terms $a_n$ tend to a finite limit
 
 **Correct:** 2
 **Explain:** A series is defined to converge when its sequence of running totals converges.
@@ -255,11 +246,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=partial-sums-and-convergence-08 kp=partial-sums-and-convergence d=2
 ? The series $1 - 1 + 1 - 1 + 1 - \cdots$ has partial sums $1, 0, 1, 0, \dots$. What is true?
 
-1. It converges to $0$ {mistake=oscillating-partial-sums}
-2. It converges to $1$ {mistake=oscillating-partial-sums}
-3. It converges to $\tfrac12$ {mistake=oscillating-partial-sums}
+1. It converges to $0$
+2. It converges to $1$
+3. It converges to $\tfrac12$
 4. It diverges
-5. It diverges to $+\infty$ {mistake=terms-to-zero-enough}
+5. It diverges to $+\infty$
 
 **Correct:** 4
 **Explain:** The running totals alternate between $1$ and $0$ and never settle, so there is no limit.
@@ -329,11 +320,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=partial-sums-and-convergence-14 kp=partial-sums-and-convergence d=4
 ? The series $\sum_{n=1}^{\infty} \ln\!\left(1 + \tfrac1n\right)$ has partial sums $S_k = \ln(k+1)$. What is true?
 
-1. It converges to $0$, because $\ln(1 + 1/n) \to 0$ {mistake=terms-to-zero-enough}
-2. It converges to $1$ {mistake=terms-to-zero-enough}
+1. It converges to $0$, because $\ln(1 + 1/n) \to 0$
+2. It converges to $1$
 3. It diverges to $+\infty$ even though its terms tend to $0$
-4. It diverges because the terms alternate {mistake=oscillating-partial-sums}
-5. It converges to $\ln 2$ {mistake=term-versus-partial-sum}
+4. It diverges because the terms alternate
+5. It converges to $\ln 2$
 
 **Correct:** 3
 **Explain:** The running totals $\ln(k+1)$ grow without bound, so the series diverges. Terms tending to $0$ is not enough.
@@ -343,11 +334,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=partial-sums-and-convergence-15 kp=partial-sums-and-convergence d=4
 ? A series has $S_{2k} \to 1$ and $S_{2k+1} \to -1$ as $k \to \infty$. What is true?
 
-1. It converges to $0$ {mistake=oscillating-partial-sums}
-2. It converges to $1$ {mistake=oscillating-partial-sums}
+1. It converges to $0$
+2. It converges to $1$
 3. It diverges
-4. It converges to $-1$ {mistake=oscillating-partial-sums}
-5. It converges, but we cannot say to what {mistake=oscillating-partial-sums}
+4. It converges to $-1$
+5. It converges, but we cannot say to what
 
 **Correct:** 3
 **Explain:** The running totals approach two different values, so $S_k$ has no limit.
@@ -385,11 +376,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=series-algebra-rules-03 kp=series-algebra-rules d=1
 ? Given that $\sum_{n=1}^{\infty} a_n$ converges, what can be said about $\sum_{n=50}^{\infty} a_n$?
 
-1. It diverges {mistake=finite-terms-change-convergence}
+1. It diverges
 2. It converges
-3. It converges only if $a_n \to 0$ {mistake=terms-to-zero-enough}
-4. There is not enough information {mistake=finite-terms-change-convergence}
-5. It converges to the same value {mistake=finite-terms-change-convergence}
+3. It converges only if $a_n \to 0$
+4. There is not enough information
+5. It converges to the same value
 
 **Correct:** 2
 **Explain:** Removing finitely many terms never changes convergence, though it does change the value.
@@ -415,11 +406,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=series-algebra-rules-06 kp=series-algebra-rules d=2
 ? $\sum_{n=1}^{\infty} a_n$ converges and $\sum_{n=1}^{\infty} b_n$ diverges. What is true of $\sum_{n=1}^{\infty} (a_n + b_n)$?
 
-1. It converges {mistake=two-divergent-rule}
+1. It converges
 2. It diverges
-3. It converges to $0$ {mistake=two-divergent-rule}
-4. It could converge or diverge {mistake=two-divergent-rule}
-5. It converges only if $b_n \to 0$ {mistake=terms-to-zero-enough}
+3. It converges to $0$
+4. It could converge or diverge
+5. It converges only if $b_n \to 0$
 
 **Correct:** 2
 **Explain:** Otherwise $b_n = (a_n + b_n) - a_n$ would give a convergent series.
@@ -437,10 +428,10 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=series-algebra-rules-08 kp=series-algebra-rules d=3
 ? $\sum_{n=1}^{\infty} a_n$ and $\sum_{n=1}^{\infty} b_n$ both diverge. What is true of $\sum_{n=1}^{\infty} (a_n + b_n)$?
 
-1. It diverges {mistake=two-divergent-rule}
-2. It converges {mistake=two-divergent-rule}
-3. It converges to $0$ {mistake=two-divergent-rule}
-4. It diverges to $+\infty$ {mistake=two-divergent-rule}
+1. It diverges
+2. It converges
+3. It converges to $0$
+4. It diverges to $+\infty$
 5. It may converge or diverge; the information does not decide
 
 **Correct:** 5
@@ -451,11 +442,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=series-algebra-rules-09 kp=series-algebra-rules d=3
 ? $\sum_{n=1}^{\infty} a_n$ converges. What is true of $\sum_{n=1}^{\infty} \left(a_n + 0.001\right)$?
 
-1. It converges {mistake=terms-to-zero-enough}
+1. It converges
 2. It diverges
-3. It converges to $0.001$ {mistake=term-versus-partial-sum}
-4. It converges only if $a_n \to 0$ {mistake=terms-to-zero-enough}
-5. It may converge or diverge {mistake=two-divergent-rule}
+3. It converges to $0.001$
+4. It converges only if $a_n \to 0$
+5. It may converge or diverge
 
 **Correct:** 2
 **Explain:** $\sum 0.001$ diverges (partial sums $0.001k$). Convergent $+$ divergent is divergent.
@@ -485,11 +476,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=series-algebra-rules-12 kp=series-algebra-rules d=3
 ? Which pair shows that the sum of two divergent series can converge?
 
-1. $\sum 1$ and $\sum 2$ {mistake=two-divergent-rule}
+1. $\sum 1$ and $\sum 2$
 2. $\sum (-1)^n$ and $\sum (-1)^{n+1}$
-3. $\sum \tfrac{1}{n}$ and $\sum \tfrac{1}{n^2}$ {mistake=two-divergent-rule}
-4. $\sum 3$ and $\sum n$ {mistake=two-divergent-rule}
-5. $\sum 2^n$ and $\sum 3^n$ {mistake=two-divergent-rule}
+3. $\sum \tfrac{1}{n}$ and $\sum \tfrac{1}{n^2}$
+4. $\sum 3$ and $\sum n$
+5. $\sum 2^n$ and $\sum 3^n$
 
 **Correct:** 2
 **Explain:** The terms $(-1)^n$ and $(-1)^{n+1}$ cancel exactly, so the sum series is $0 + 0 + \cdots$, which converges. Each of the two series diverges (partial sums alternate).
@@ -619,11 +610,11 @@ $\displaystyle\sum_{n=1}^{\infty}\left(\frac{1}{n} - \frac{1}{n+1}\right) = 1$, 
 :: id=telescoping-series-09 kp=telescoping-series d=3
 ? The terms of $\sum_{n=1}^{\infty} \left(\sqrt{n+1} - \sqrt{n}\right)$ telescope, giving $S_k = \sqrt{k+1} - 1$. What is true?
 
-1. It converges to $-1$ {mistake=leftover-terms-dropped}
-2. It converges to $0$ {mistake=terms-to-zero-enough}
-3. It converges to $1$ {mistake=leftover-terms-dropped}
+1. It converges to $-1$
+2. It converges to $0$
+3. It converges to $1$
 4. It diverges to $+\infty$
-5. It diverges because it oscillates {mistake=oscillating-partial-sums}
+5. It diverges because it oscillates
 
 **Correct:** 4
 **Explain:** $\sqrt{k+1} - 1$ grows without bound. Telescoping does not guarantee convergence: the leftover tail must have a finite limit.

@@ -27,6 +27,7 @@ import { useDebouncedValue } from "@/features/decks/use-debounced-value"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 import { LessonBlockRunner } from "@/features/takeaway/components/lesson-block-runner"
 
+import { SolutionSteps } from "../solution-steps"
 import { itemToLessonBlock } from "./preview-blocks"
 import { Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
 import { SketchLoader } from "../sketch-loader"
@@ -417,18 +418,6 @@ function IssuesPanel({
               })}
             </tbody>
           </table>
-          {Object.keys(topic.mistakes).length > 0 ? (
-            <div className="space-y-1 pt-2">
-              <h4 className="text-xs font-semibold text-muted-foreground">Mistake tags</h4>
-              <ul className="space-y-0.5 text-xs">
-                {Object.entries(topic.mistakes).map(([tag, message]) => (
-                  <li key={tag}>
-                    <code>{tag}</code>: {message}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
         </section>
       ) : null}
     </div>
@@ -524,6 +513,7 @@ function LessonsPanel({
         blocks={blocks.map((b) => b.block)}
         lessonId={`dojo-preview:${lesson.id}:${kp}`}
         scrollRoot={scrollRoot}
+        answered
       />
     </div>
   )
@@ -547,7 +537,7 @@ function PracticePanel({
         <span className="text-xs text-muted-foreground">{items.length} items, easiest first</span>
       </div>
       {items.map((item) => (
-        <ItemPreview key={item.id} item={item} topic={topic} scrollRoot={scrollRoot} onLine={onLine} />
+        <ItemPreview key={item.id} item={item} scrollRoot={scrollRoot} onLine={onLine} />
       ))}
     </div>
   )
@@ -555,12 +545,10 @@ function PracticePanel({
 
 function ItemPreview({
   item,
-  topic,
   scrollRoot,
   onLine,
 }: {
   item: ParsedItem
-  topic: ParsedTopic
   scrollRoot: HTMLDivElement | null
   onLine: (line: number) => void
 }) {
@@ -574,18 +562,8 @@ function ItemPreview({
         {item.status === "paused" ? <Pill tone="warn">paused</Pill> : null}
         {item.solutionSteps ? <Pill tone="good">{item.solutionSteps.length} solution steps</Pill> : null}
       </button>
-      <LessonBlockRunner blocks={[block]} lessonId={`dojo-preview:${item.id}`} scrollRoot={scrollRoot} />
-      {item.options?.some((o) => o.mistake) ? (
-        <ul className="text-xs text-muted-foreground">
-          {item.options.map((o, i) =>
-            o.mistake ? (
-              <li key={i}>
-                Option {i + 1} → <code>{o.mistake}</code>: {topic.mistakes[o.mistake]}
-              </li>
-            ) : null
-          )}
-        </ul>
-      ) : null}
+      <LessonBlockRunner blocks={[block]} lessonId={`dojo-preview:${item.id}`} scrollRoot={scrollRoot} answered />
+      {item.solutionSteps ? <SolutionSteps steps={item.solutionSteps} expanded /> : null}
     </div>
   )
 }

@@ -2,6 +2,7 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import type { AppCtx } from "../../lib/identity"
 import type { MutationCtx } from "../../_generated/server"
 import type { CourseView } from "../lib/access"
+import { INTERLEAVE_RUN } from "../engine/select"
 
 /** ≤ 400 KPs per course (data-model.md §6). */
 const MAX_STATES = 401
@@ -30,6 +31,47 @@ export async function loadStudentState(
   return {
     states: new Map(stateRows.map((r) => [r.kpId, r])),
     cards: new Map(cardRows.map((r) => [r.kpId, r])),
+  }
+}
+
+/**
+ * The KP the student answered last and how many answers in a row it got
+ * (skips and voided attempts don't count; a lesson in between resets the
+ * run), for interleaving (engine.md §4).
+ * The seed depends only on stored attempts, so `getCourse` and `serveNext`
+ * rotate to the same KP.
+ */
+export async function loadStreak(
+  ctx: AppCtx,
+  uid: string,
+  states: ReadonlyMap<Id<"dojoKps">, Doc<"dojoKpStates">>
+): Promise<{ streak?: { kpId: string; count: number }; seed: string }> {
+  let latest: Doc<"dojoKpStates"> | undefined
+  let otherMax = -Infinity
+  for (const row of states.values()) {
+    const at = row.lastAttemptMs ?? -Infinity
+    if (latest === undefined || at > (latest.lastAttemptMs ?? -Infinity)) {
+      if (latest) otherMax = Math.max(otherMax, latest.lastAttemptMs ?? -Infinity)
+      latest = row
+    } else {
+      otherMax = Math.max(otherMax, at)
+    }
+  }
+  if (latest?.lastAttemptMs === undefined) return { seed: uid }
+  const recent = await ctx.db
+    .query("dojoAttempts")
+    .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+      q.eq("uid", uid).eq("kpId", latest.kpId).gt("answeredAtMs", otherMax)
+    )
+    .order("desc")
+    .take(INTERLEAVE_RUN + 3)
+  // A lesson in between starts a new run, so post-lesson practice gets its own items.
+  const cut = recent.findIndex((a) => a.afterLessonId !== recent[0].afterLessonId)
+  const run = cut === -1 ? recent : recent.slice(0, cut)
+  const count = run.filter((a) => !a.voided && a.responseType !== "skip").length
+  return {
+    streak: { kpId: latest.kpId, count },
+    seed: `${uid}:${latest.lastAttemptMs}`,
   }
 }
 

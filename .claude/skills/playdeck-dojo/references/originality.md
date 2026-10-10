@@ -5,9 +5,10 @@ account and the output is **ours**: reworded, re-exampled and organised by our o
 
 ## 1. What a source is for
 
-A source tells you **what is true and what a student must be able to do**. It is not a template.
-Take the concepts, the facts and the skills; leave the sentences, the examples, the figures, the
-answer choices and the structure.
+A source tells you **what is true, what a student must be able to do, and what they are asked**.
+Take the concepts, the facts, the lesson's sequence, and the ask of every worked example and
+sample question (`ma-fidelity.md`). Leave the sentences, the numbers, the figures and the answer
+choices. Our wording and answer formats should be better than the source's.
 
 ## 2. Originality rules
 
@@ -15,29 +16,33 @@ answer choices and the structure.
    to a student. Don't paraphrase sentence by sentence.
 2. **New examples.** Every worked example, check and practice item gets new numbers *and* a new
    situation or form. A changed digit in the same expression is not new.
-3. **New distractors.** MCQ options come from our `mistakes:` tags and are computed, never taken
+3. **New distractors.** MCQ options are our own (computed when they are values), never taken
    from the source's choices.
 4. **New figures.** Redraw in PlayDeck style from what the text refers to; never reuse the source
    image or its TikZ.
 5. **Our notation where a choice exists** (e.g. column vs row vectors, $\mathbf{x}$ vs $\vec{x}$),
    matching what the course already uses.
-6. **Sample questions are seeds for style and difficulty only.** Practice items are written fresh
-   (SKILL.md step 4). Don't keep a sample's numbers.
+6. **Sample questions fix the ask, not the wording.** Each practice item repeats the ask of one
+   MA sample (`ma-fidelity.md` §3), in a stem we write ourselves, with new numbers and usually a
+   typed answer. Don't keep a sample's numbers or sentences.
 7. Run `scripts/originality.mjs`. A pass is necessary, not sufficient: if an item still reads like
    the sample's twin, rewrite it.
 
-Never put a brief, or text copied from one, into the repo, `dojo/`, a draft, notes or a commit.
+Briefs live only in the gitignored `dojo/<course>/.sources/` (with `manifest.json` and the
+`<topic-key>.links.json` files). Never put a brief, or text copied from one, anywhere else in the
+repo, in a topic file, a draft, notes or a commit. MA topic ids in `--notes` are fine.
 
 ## 3. Designing the skill tree (ours, and better)
 
 Do not map the source's topic list or prerequisite links onto our course. Derive the tree from how
-students actually learn the skill in *our* course.
+students actually learn the skill in *our* course. (A topic's *lesson* follows its MA lessons,
+`ma-fidelity.md` §2; its place in the tree is ours.)
 
 **KP granularity.** One KP = one method with one failure profile. Split when:
-- two methods fail in different ways (different mistake tags), or
+- two methods fail in different ways, or
 - a student could be fluent in one and not the other.
 
-Merge when two KPs always share the same prerequisites, the same mistakes and are never taught
+Merge when two KPs always share the same prerequisites, fail the same way and are never taught
 apart. Fewer, sharper KPs beat a long chain of near-identical ones.
 
 **Edges.** Add `A → B` only if B's method literally uses A's result or skill, and say where in

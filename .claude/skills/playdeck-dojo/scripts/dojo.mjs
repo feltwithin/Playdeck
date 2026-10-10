@@ -3,6 +3,8 @@
 //
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs courses
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs outline <course-slug> [--out file.json]
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs check <topic.md> --course <slug>
+//        validate + (with MA briefs in .sources/manifest.json) originality + fidelity
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic.md> --course <slug>
 //        [--notes "what it was written from"] [--draft <draftId>]
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs figure <fig.py | fig.svg> [--alt "…"]
@@ -114,9 +116,37 @@ try {
     )
     console.error(`${result.reused ? "Already uploaded" : "Uploaded"}: ${result.url}`)
     console.log(`![${flag("alt") ?? ""}](${result.url})`)
+  } else if (command === "check") {
+    // Every check in one call: validate, then originality and fidelity when the topic has MA briefs.
+    const course = flag("course")
+    if (!positional || !course) throw new Error("usage: dojo.mjs check <topic.md> --course <slug> [--dev]")
+    const scripts = path.join(repo, ".claude/skills/playdeck-dojo/scripts")
+    const sources = path.join(path.dirname(positional), ".sources")
+    const manifestPath = path.join(sources, "manifest.json")
+    const topicKey = path.basename(positional, ".md")
+    const ids = fs.existsSync(manifestPath)
+      ? JSON.parse(fs.readFileSync(manifestPath, "utf8")).topics?.[topicKey] ?? []
+      : []
+    const runs = [["validate", ["validate.mjs", positional, "--course", course, ...(target === "dev" ? ["--dev"] : [])]]]
+    if (ids.length) {
+      runs.push(["originality", ["originality.mjs", positional, ...ids.map((id) => path.join(sources, `topic-${id}.md`))]])
+      runs.push(["fidelity", ["fidelity.mjs", positional]])
+    }
+    let failed = false
+    for (const [name, [script, ...args]] of runs) {
+      const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8" })
+      if (res.status === 0) {
+        console.log(`${name}: OK`)
+      } else {
+        failed = true
+        console.log(`${name}: FAILED\n${(res.stdout + res.stderr).trim()}\n`)
+      }
+    }
+    if (!ids.length) console.log(`(no MA briefs for ${topicKey} in ${manifestPath}; skipped originality and fidelity)`)
+    if (failed) process.exit(1)
   } else {
     console.error(
-      "usage: dojo.mjs courses | outline <slug> | upload <topic.md> --course <slug> | figure <fig.py|fig.svg>  [--dev]"
+      "usage: dojo.mjs courses | outline <slug> | check <topic.md> --course <slug> | upload <topic.md> --course <slug> | figure <fig.py|fig.svg>  [--dev]"
     )
     process.exit(1)
   }

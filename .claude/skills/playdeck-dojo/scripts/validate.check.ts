@@ -58,6 +58,24 @@ function checkFigures(markdown: string, r: Report) {
   })
 }
 
+// Layout (format.md): statements on their own lines, explanations in short paragraphs.
+const STATEMENTS_ON_ONE_LINE = /(^|[?:.]\s+)(\*\*)?I\.(\*\*)?\s.*\s(\*\*)?II\.(\*\*)?\s/
+const EXPLAIN_PARAGRAPH_CHARS = 280
+
+function checkLayout(markdown: string, r: Report) {
+  markdown.split("\n").forEach((l, i) => {
+    if (STATEMENTS_ON_ONE_LINE.test(l)) {
+      r.errors.push(`line ${i + 1}: statements I, II, III share one line. Put each on its own line, with a blank line between.`)
+    }
+  })
+}
+
+function checkExplainParagraphs(where: string, explanation: string, r: Report) {
+  if (explanation.trim().length > EXPLAIN_PARAGRAPH_CHARS && !/\n\s*\n/.test(explanation.trim())) {
+    r.errors.push(`${where}: **Explain:** is one long paragraph. Split it into short paragraphs (one move each, blank line between), with key equations as $$…$$ on their own lines.`)
+  }
+}
+
 // Instructional floor (references/instruction.md): solutions teach, they do not just state.
 function checkInstructional(
   where: string,
@@ -91,6 +109,7 @@ it("validates the topic", async () => {
   for (const e of parsed.errors) r.errors.push(`line ${e.line}: ${e.message}`)
   for (const w of parsed.warnings) r.warnings.push(`line ${w.line}: ${w.message}`)
   checkFigures(markdown, r)
+  checkLayout(markdown, r)
   const topic = parsed.topic
 
   if (topic) {
@@ -105,6 +124,9 @@ it("validates the topic", async () => {
     for (const lesson of topic.lessons) {
       for (const b of lesson.blocks) {
         checkMath(`lesson ${lesson.id} line ${b.line}`, JSON.stringify(b.block), r)
+        if (b.block.type === "mcq" || b.block.type === "input") {
+          checkExplainParagraphs(`lesson ${lesson.id} line ${b.line}`, b.block.explanation, r)
+        }
       }
     }
     for (const item of topic.items) {
@@ -113,6 +135,7 @@ it("validates the topic", async () => {
       checkMath(`${where} explain`, item.explanation, r)
       for (const step of item.solutionSteps ?? []) checkMath(`${where} step`, step, r)
       checkInstructional(where, item, r)
+      checkExplainParagraphs(where, item.explanation, r)
       for (const option of item.options ?? []) checkMath(`${where} option`, option.markdown, r)
       if (item.answerSpec) {
         for (const field of item.answerSpec.fields) {

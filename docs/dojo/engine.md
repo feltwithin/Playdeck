@@ -101,11 +101,28 @@ leaves `passed` through a trigger during review (§6, rule R).
 2. **Due reviews:** cards with `dueMs ≤ now` on enabled KPs, ordered by lowest
    current retrievability. If an exam is within 14 days, reviews of KPs in
    that exam's topics come first.
-3. **Relearning KPs** (most recently touched first).
-4. **Learning KPs** with an attempt in the last 7 days (most recent first).
-5. **Frontier KPs:** not started, enabled, all prerequisites passed. Ordered by
-   nearest-exam membership, then topic order, then KP order.
-6. Otherwise: "All caught up". Show the next review due time.
+3. **Interleaved practice** over a pool of open KPs:
+   - the pool is the relearning KPs, then the learning KPs with an attempt in the
+     last 7 days (most recent first), then **frontier KPs** (not started, enabled,
+     all prerequisites passed; ordered by nearest-exam membership, topic order,
+     KP order) added until the pool holds `MAX_OPEN_KPS = 3` KPs;
+   - the **streak** is the KP of the latest attempts and how many answers in a row
+     it got (skips and voided attempts don't count; a lesson in between starts a
+     new run);
+   - with fewer than `INTERLEAVE_RUN = 2` in the streak, stay on that KP;
+   - otherwise rotate to another pool KP: a relearning KP first, else one from a
+     different topic, else any other, chosen at random (seeded by the student and
+     their latest attempt, so the Continue label and the served item agree);
+   - a pool of one KP keeps serving it.
+4. Otherwise: "All caught up". Show the next review due time.
+
+Interleaving (switching KPs every couple of items rather than drilling one KP
+until it passes) is deliberate: mixed practice makes the student pick the method
+from the problem, and it spaces each KP's items out.
+
+A focus chosen by the student (Change focus, exam focus: `?kp=`) bypasses this
+and stays on that KP until it passes. Finishing a lesson only *starts* on its KP
+(`?start=`, served once); Continue interleaves from there.
 
 Pending lesson offers are **not** forced into Continue. They stay as a banner on the
 KP and topic (SPEC flow: "Do not force the lesson").

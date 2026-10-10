@@ -253,4 +253,12 @@ describe("LessonBlockRunner", () => {
       expect(await screen.findByText("Correct!")).toBeInTheDocument()
     })
   })
+
+  it("answered mode opens each question solved, with no controls", () => {
+    render(<LessonBlockRunner blocks={blocks} lessonId="l1" answered />)
+    expect(screen.getByText("Because one.")).toBeInTheDocument()
+    expect(screen.getByText("Because two.")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Check" })).toBeNull()
+    expect(screen.getAllByRole("radio")[0]).toBeChecked()
+  })
 })

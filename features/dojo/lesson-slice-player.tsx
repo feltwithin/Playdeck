@@ -55,7 +55,25 @@ export function DojoLessonSlicePlayer({
   const [step, setStep] = useState(0)
   const [pending, setPending] = useState<"complete" | "abandon" | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [reportIndex, setReportIndex] = useState<number | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
+  const cardRefs = useRef<(HTMLElement | null)[]>([])
+  const endRef = useRef<HTMLDivElement | null>(null)
+
+  // Bring the newly added card (or the end panel) into view on each step.
+  const prevStep = useRef(step)
+  useEffect(() => {
+    if (prevStep.current === step) return
+    prevStep.current = step
+    const el = cardRefs.current[step] ?? endRef.current
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+    el?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "start",
+    })
+  }, [step])
 
   // Mark the offer started once, as soon as the slice resolves.
   const startedFor = useRef<string | null>(null)
@@ -108,7 +126,8 @@ export function DojoLessonSlicePlayer({
     try {
       if (kind === "complete") {
         await completeLesson(args)
-        router.replace(`/dojo/${slug}?kp=${slice.kpId}`)
+        // Start on the lesson's KP without locking to it; Continue interleaves after.
+        router.replace(`/dojo/${slug}?start=${slice.kpId}`)
       } else {
         await abandonLesson(args)
         router.replace(`/dojo/${slug}`)
@@ -128,7 +147,9 @@ export function DojoLessonSlicePlayer({
             <h1 className="truncate text-base font-bold text-[#1c2740]">
               {slice.lessonTitle}
             </h1>
-            <p className="truncate text-xs text-[#1c2740]/65">{slice.kpTitle}</p>
+            <p className="truncate text-xs text-[#1c2740]/65">
+              {slice.kpTitle}
+            </p>
           </div>
           {total > 0 ? (
             <div className="hidden w-40 sm:block">
@@ -159,38 +180,52 @@ export function DojoLessonSlicePlayer({
               </Alert>
             ) : null}
 
-            {!atEnd ? (
-              <button
-                type="button"
-                className="self-end text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
-                onClick={() => setReportOpen(true)}
+            {blocks.slice(0, Math.min(step + 1, total)).map((block, i) => (
+              <section
+                key={`${block.type}-${i}`}
+                ref={(el) => {
+                  cardRefs.current[i] = el
+                }}
+                className="flex scroll-mt-6 flex-col gap-2"
               >
-                Report a problem
-              </button>
-            ) : null}
+                <LessonBlockCard
+                  block={block}
+                  index={i}
+                  lessonId={lessonRef}
+                  state={state}
+                  onContinue={
+                    i === step &&
+                    (isBlockDone(block, i, state) || block.type === "content")
+                      ? () => setStep((s) => s + 1)
+                      : undefined
+                  }
+                />
+                {slice.blockIndexes[i] !== undefined ? (
+                  <button
+                    type="button"
+                    className="self-end text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
+                    onClick={() => {
+                      setReportIndex(i)
+                      setReportOpen(true)
+                    }}
+                  >
+                    Report a problem
+                  </button>
+                ) : null}
+              </section>
+            ))}
 
-            {!atEnd ? (
-              <LessonBlockCard
-                key={step}
-                block={blocks[step]}
-                index={step}
-                lessonId={lessonRef}
-                state={state}
-                onContinue={
-                  isBlockDone(blocks[step], step, state) ||
-                  blocks[step].type === "content"
-                    ? () => setStep((s) => s + 1)
-                    : undefined
-                }
-              />
-            ) : (
-              <div className="space-y-4 text-left text-[#1c2740]">
+            {atEnd ? (
+              <div
+                ref={endRef}
+                className="scroll-mt-6 space-y-4 text-left text-[#1c2740]"
+              >
                 <h2 className="font-display text-2xl font-medium">
                   That&apos;s the lesson
                 </h2>
                 <p className="text-[#1c2740]/70">
-                  Ready to practise {slice.kpTitle}? Dojo will start with
-                  easier questions.
+                  Ready to practise {slice.kpTitle}? Dojo will start with easier
+                  questions.
                 </p>
                 <Button
                   type="button"
@@ -202,20 +237,20 @@ export function DojoLessonSlicePlayer({
                   Continue
                 </Button>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
-      {!atEnd && slice.blockIndexes[step] !== undefined ? (
+      {reportIndex !== null && slice.blockIndexes[reportIndex] !== undefined ? (
         <ReportSheet
-          key={step}
+          key={reportIndex}
           open={reportOpen}
           onOpenChange={setReportOpen}
           courseId={slice.courseId}
           target={{
             kind: "lessonBlock",
             lessonId: slice.lessonId,
-            blockIndex: slice.blockIndexes[step],
+            blockIndex: slice.blockIndexes[reportIndex],
           }}
         />
       ) : null}

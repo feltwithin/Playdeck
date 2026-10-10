@@ -14,7 +14,7 @@ import {
   rowToModel,
 } from "../lib/courseModel"
 
-import { loadStudentState } from "./state"
+import { loadStreak, loadStudentState } from "./state"
 
 /** Accuracy window for the focus header ("4/4 correct"). */
 const RECENT_WINDOW = 10
@@ -61,6 +61,7 @@ export const getCourse = query({
       exams: view.exams,
       nowMs: args.nowMs,
       settings: view.settings,
+      ...(await loadStreak(ctx, user.uid, states)),
     })
     const enabledIds = model.engineKps.filter((k) => k.enabled)
     const dueCount = enabledIds.filter(

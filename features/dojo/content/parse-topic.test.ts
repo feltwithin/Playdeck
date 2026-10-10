@@ -308,6 +308,26 @@ Not gradable.
     expect(msgs.some((m) => m.startsWith('Duplicate id "L1"'))).toBe(true)
   })
 
+  it("strips mistake tags from lesson-check options", () => {
+    const src = parse(`
+---
+
+:: role=check kp=a id=Lm
+? Pick one.
+
+1. A
+2. B {mistake=oops}
+3. C
+4. D
+5. E
+
+**Correct:** 1
+**Explain:** A is right because it is.
+`)
+    const check = src.topic!.lessons[0].blocks.find((b) => b.checkId === "Lm")!.block
+    expect(check.type === "mcq" && check.options[1]).toBe("B")
+  })
+
   it("re-anchors TakeAway block errors to the block line", () => {
     const body = `
 ---

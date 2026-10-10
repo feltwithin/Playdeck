@@ -11,3 +11,10 @@ Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.
 
 <!-- convex-ai-end -->
+
+## Dojo content (Freebuff / non-Claude agents)
+
+When asked to write a Dojo topic, follow `.agents/skills/playdeck-dojo/SKILL.md` in
+**generator mode** (its "Generator mode" section): steps 1–6 only. Stop when
+`dojo.mjs check` prints OK for every check. Never run `dojo.mjs upload` or
+`dojo.mjs figure`; Claude reviews, draws figures and uploads.

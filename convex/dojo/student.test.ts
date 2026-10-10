@@ -366,6 +366,46 @@ describe("practice loop", () => {
     )
   })
 
+  test("Continue interleaves: two items on a KP, then another open KP", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "888888", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    let clock = T0
+    const answer = async (kpId?: Id<"dojoKps">) => {
+      clock += 3000
+      vi.setSystemTime(clock)
+      const served = await as.mutation(api.dojo.student.practice.serveNext, {
+        courseId: s.courseId,
+        kpId,
+      })
+      if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+      const result = await as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: served.item.itemId,
+        responseType: "answer",
+        response: correctResponse(served.item),
+        correct: true,
+        answerHash: served.item.answerHash,
+      })
+      return { kpId: served.item.kpId, passedNow: result.passedNow }
+    }
+    // Pass the chain to binom-point; binom-upper and binom-interval then open together.
+    for (const key of ["comb-formula", "binom-point"]) {
+      const id = await kpId(s, key)
+      for (let i = 0; i < 20 && !(await answer(id)).passedNow; i++);
+    }
+    const seq: string[] = []
+    for (let i = 0; i < 6; i++) seq.push((await answer()).kpId)
+    const upper = await kpId(s, "binom-upper")
+    const interval = await kpId(s, "binom-interval")
+    expect(new Set(seq)).toEqual(new Set([upper, interval]))
+    // Runs of exactly two before switching.
+    expect(seq[0]).toBe(seq[1])
+    expect(seq[2]).toBe(seq[3])
+    expect(seq[2]).not.toBe(seq[1])
+    expect(seq[4]).not.toBe(seq[3])
+  })
+
   test("Don't know and skip are recorded without a response", async () => {
     const s = await setup()
     await classWith(s, "Period 3", "999999", ["student"])
