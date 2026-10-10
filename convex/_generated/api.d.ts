@@ -18,6 +18,7 @@ import type * as lib_identity from "../lib/identity.js";
 import type * as lib_joinCodes from "../lib/joinCodes.js";
 import type * as lib_kahootScore from "../lib/kahootScore.js";
 import type * as lib_slideSource from "../lib/slideSource.js";
+import type * as lib_slideTitle from "../lib/slideTitle.js";
 import type * as lib_time from "../lib/time.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as liveSessions from "../liveSessions.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   "lib/joinCodes": typeof lib_joinCodes;
   "lib/kahootScore": typeof lib_kahootScore;
   "lib/slideSource": typeof lib_slideSource;
+  "lib/slideTitle": typeof lib_slideTitle;
   "lib/time": typeof lib_time;
   "lib/validation": typeof lib_validation;
   liveSessions: typeof liveSessions;

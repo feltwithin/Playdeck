@@ -61,7 +61,7 @@ export function DeckCard({ deck, firstSlideTitle }: Props) {
           seed={deck.id}
           className="flex aspect-[16/10] items-end px-3 pt-3 sm:px-5 sm:pt-5"
         >
-          <div className="flex aspect-video w-full items-center justify-center rounded-t-lg border-2 border-b-0 border-black/10 bg-white px-2 shadow-[0_-2px_0_rgb(0_0_0/0.04)] transition-transform duration-200 ease-(--ease-out) group-hover:-translate-y-1 sm:rounded-t-xl sm:px-4">
+          <div className="flex aspect-video w-full items-center justify-center rounded-t-lg border-2 border-b-0 border-black/10 bg-white px-2 shadow-[0_-2px_0_rgb(0_0_0/0.04)] sm:rounded-t-xl sm:px-4">
             {firstSlideTitle ? (
               <p className="line-clamp-3 text-center text-[11px] leading-snug font-extrabold tracking-[-0.01em] text-balance text-neutral-900 sm:text-sm">
                 {firstSlideTitle}

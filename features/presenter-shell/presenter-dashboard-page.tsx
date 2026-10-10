@@ -4,7 +4,7 @@ import { cn } from "@/design-system"
 
 /** Chunky card frame shared by deck and class cards. */
 export const DASHBOARD_CARD_CLASS =
-  "group relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-border bg-card shadow-chunky transition-[transform,box-shadow,border-color] duration-150 ease-(--ease-out) hover:border-brand/40 has-[a:active]:translate-y-1 has-[a:active]:shadow-none"
+  "group relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-border bg-card shadow-chunky transition-[transform,box-shadow,border-color] duration-220 ease-(--ease-smooth) hover:border-brand/40 has-[a:active]:translate-y-1 has-[a:active]:shadow-none has-[a:active]:duration-75"
 
 /** Dashed "create" tile that sits first in a dashboard grid. */
 export const DASHBOARD_TILE_CLASS =

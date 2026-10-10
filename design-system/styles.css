@@ -10,7 +10,8 @@
   --font-heading: var(--font-sans);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-sans-code);
-  --font-display: var(--font-sans);
+  --font-serif: var(--font-michelangelus);
+  --font-display: var(--font-serif);
   --color-primary-edge: var(--primary-edge);
   --color-secondary-edge: var(--secondary-edge);
   --color-brand: var(--brand);
@@ -140,6 +141,7 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
@@ -201,6 +203,15 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Squircle corners everywhere: any element with a border-radius gets the
+     superellipse curve (exponent 0.6, the Figma-style continuous corner).
+     Unsupported browsers ignore it and keep plain rounded corners. Pseudo
+     elements are listed too so overlays match their parent's shape. */
+  *,
+  *::before,
+  *::after {
+    corner-shape: superellipse(1.74);
   }
   body {
     @apply bg-background text-foreground;
@@ -327,8 +338,8 @@
     box-shadow: 0 4px 0 var(--tile-edge);
     text-align: left;
     transition:
-      transform 150ms var(--ease-out),
-      box-shadow 150ms var(--ease-out),
+      transform 220ms var(--ease-smooth),
+      box-shadow 220ms var(--ease-smooth),
       border-color 150ms ease,
       background-color 150ms ease,
       opacity 150ms ease;
@@ -353,6 +364,7 @@
   .answer-tile:has(> label:active) {
     transform: translateY(4px);
     box-shadow: 0 0 0 var(--tile-edge);
+    transition-duration: 75ms, 75ms, 150ms, 150ms, 150ms;
   }
 
   button.answer-tile:focus-visible,

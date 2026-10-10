@@ -29,7 +29,7 @@ export function PresenterDashboardHeader({
         className
       )}
     >
-      <h1 className="col-start-1 row-start-1 flex h-11 items-center truncate text-3xl leading-none font-extrabold tracking-[-0.035em] text-foreground sm:text-4xl">
+      <h1 className="col-start-1 row-start-1 flex h-11 items-center truncate font-display text-3xl leading-none font-bold tracking-[-0.02em] text-foreground sm:text-4xl">
         {title}
       </h1>
       <PresenterProductSwitcher className="col-span-2 row-start-2 justify-self-start md:col-span-1 md:col-start-2 md:row-start-1 md:justify-self-center" />
