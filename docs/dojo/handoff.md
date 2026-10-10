@@ -1,6 +1,6 @@
 # Dojo handoff
 
-Last updated: 2026-10-10 (M6d) · Written for the next implementing agent
+Last updated: 2026-10-10 (M6d + prod rollout) · Written for the next implementing agent
 
 Read `SPEC.md` first, then `build-plan.md`, then this file. This file covers what is
 done, what is uncommitted, the gotchas found so far, and the exact next steps.
@@ -17,7 +17,8 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | **M5 Teacher class tab + TA inbox** | Done on branch `dojo/m3-practice` (uncommitted, on top of M4). Browser check is Josh's (see §4). |
 | **M6 Reviews, readiness, reports, re-grade** | Done on branch `dojo/m3-practice` (committed in three stages, M6a–c). Browser check is Josh's (see §4, step 3d). |
 | **M6d Forks + course exams** | Done on branch `dojo/m3-practice` (committed M6d-1 to M6d-3). Browser check is Josh's (see §4, step 3e). |
-| M7–M8 | Not started. |
+| **Prod rollout** | Done (2026-10-10): Dojo is **on prod for all students** (`DOJO_ENABLED=true`), and Studio is admin-only. Includes the drafts pipeline, the `playdeck-dojo` skill and the new `/dojo` landing. See §2h. |
+| M7–M8 | Not started (except the skill, which shipped early). |
 
 ### Decisions made during M1 (already written into the spec)
 
@@ -270,6 +271,39 @@ M6d decisions:
 - `features/dojo/catalog.tsx` got the "Based on ⟨parent⟩" label, but it is **left uncommitted**
   because the file also holds Josh's in-progress "My reports" removal.
 
+## 2h. Prod rollout: landing, banners, drafts, skill
+
+```
+design-system/banners/                 bannerSpec (pure) + Banner/CourseBanner/ClassBanner (SVG)
+features/takeaway/…/student-class-*    ClassBanner replaces StudentClassCover (deleted)
+convex/dojo/engine/readiness.ts        examConfidence + ExamReadiness.confident
+convex/dojo/lib/{catalog,examReadiness}.ts   shared catalog loader; readiness + pending lessons
+convex/dojo/student/status.ts          getStatus: upcoming exams across courses (readiness null = Unsure)
+features/dojo/{catalog,readiness-gauge}.tsx  /dojo: Status, Your courses, Available courses
+convex/schema.ts                       + dojoDrafts
+convex/dojo/studio/drafts.ts           skill: listCoursesForSkill, courseOutline, uploadDraft (internal);
+                                       Studio: list, openCount, get, targetCourses, save, setCourse,
+                                       setStatus, check, commit
+convex/dojo/studio/publish.ts          buildPlan(ctx, courseId, withSource?) exported
+features/dojo/studio/drafts.tsx        drafts list, review page, commit panel; TopicWorkbench extracted
+app/studio/dojo/drafts/**              routes
+.claude/skills/playdeck-dojo/          SKILL.md, references/, scripts/{dojo,check-answers,validate}.mjs
+```
+
+Decisions:
+- **Unsure rule:** an exam's readiness shows "???" until at least half its enabled KPs have an attempt
+  *and* there are at least 20 attempts across them (`examConfidence`).
+- **Status de-duplicates** a class exam and a course exam with the same title and date.
+- **A commit doesn't publish.** It writes `dojoTopicSources`. A draft whose topic key exists
+  replaces that source; otherwise it adds a topic.
+- **The skill targets prod by default** (`--dev` for dev). It uses the logged-in Convex CLI, so only
+  someone with deploy access can upload.
+
+Prod state (posh-nightingale-269, `play.joshing.us`):
+- `DOJO_ADMIN_UIDS=https://clerk.play.joshing.us|user_3JanyXbeaNsbGNrj111VKKBxOVQ` (the only class
+  owner on prod, assumed to be Josh). If Studio 404s for Josh while signed in, this id is wrong.
+- `DOJO_ENABLED=true`. There are no courses on prod yet. Create one in Studio, then use the skill.
+
 ## 3. Gotchas learned (read before writing code)
 
 - **Convex guidelines:** read `convex/_generated/ai/guidelines.md` before any Convex work.
@@ -297,7 +331,7 @@ M6d decisions:
 - Engine ids are plain strings. Map Convex rows to `EngineKp`/`EngineItem` at the
   function boundary. `pickItem` matches exposures on item `key` (shared namespace with check ids).
 - Deploys: push doesn't deploy. Production is `npx convex deploy` + `vercel --prod` by CLI.
-  Nothing Dojo goes to prod before M8 (`DOJO_ENABLED` stays unset).
+  Dojo has been on prod since 2026-10-10. A schema change now needs `npx convex deploy` too.
 
 ## 4. Next steps, in order
 

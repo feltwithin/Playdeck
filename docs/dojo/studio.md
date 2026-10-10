@@ -83,6 +83,25 @@ items, no easy items, no example), open reports, open flags, last publish, and a
   Engine), write in batched internal mutations, then bump
   `publishedVersion` last, so students never see a half-published course.
 
+### 2.4b Drafts (`/studio/dojo/drafts`)
+
+Topic sources the `playdeck-dojo` skill uploads for review (`dojoDrafts`). The skill reads a
+course's skill tree with the internal `drafts.courseOutline`, writes a topic (reworded lesson plus
+≥ 15 derivative items per KP), validates it locally, and calls `drafts.uploadDraft` through
+`npx convex run --prod`.
+
+- **List:** tabs for In review, Committed and Discarded. The Studio home shows a "Drafts" button
+  with the open count.
+- **Review:** the same editor and preview as the topic editor (`TopicWorkbench`), autosaved.
+  - A **course picker**.
+  - A **skill-tree panel** from `drafts.check`, which compiles the course with the draft swapped in,
+    exactly as publish does. It lists each KP (new or existing), what it requires, which other KPs
+    build on it, errors, warnings, and the publish diff counts.
+  - **Commit** is enabled only with no errors. It writes or replaces the course's topic source,
+    logs `draft_committed`, and opens the publish review.
+  - Commit refuses a draft edited since the last check.
+- The slug `drafts` is reserved for courses.
+
 ### 2.5 Item bank
 A filterable table across the course: key, KP, format, d, status, attempts, %
 correct, % don't-know, top mistake tag, open reports. Clicking a row shows the item preview,
