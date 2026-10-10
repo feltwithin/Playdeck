@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Copy, Check } from "lucide-react"
+import { Copy, Check } from "@react-zero-ui/icon-sprite"
 import type { CodeBlock } from "@/features/decks/parse-slide-code"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { cn } from "@/design-system"

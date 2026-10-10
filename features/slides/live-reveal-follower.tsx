@@ -7,18 +7,16 @@ import {
   useRef,
   useState,
   useTransition,
+  type CSSProperties,
+  type ReactNode,
 } from "react"
 
 import type { RevealApi } from "reveal.js"
-import {
-  Button,
-  buttonVariants,
-  cn,
-  ProgressBar,
-  toast,
-} from "@/design-system"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { cn } from "@/design-system"
+import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import Link from "next/link"
-import { Star, Trophy, Volume2, VolumeX } from "lucide-react"
+import { Star, Trophy, Volume2, VolumeX } from "@react-zero-ui/icon-sprite"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
@@ -53,15 +51,72 @@ import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { IndividualLeaderboard } from "@/features/slides/individual-leaderboard"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
-import { SLIDE_PAPER } from "@/features/slides/slide-visual"
+import { GlassPanel } from "@/features/live/join-shell"
 import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
 import { FollowerQuestionTimer } from "@/features/slides/follower-question-timer"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
-import { useGameSound } from "@/features/game/game-sound"
-import { Confetti } from "@/features/game/components/confetti"
+import { useSound } from "@/features/feedback/sound"
+import { Confetti } from "@/features/feedback/confetti"
 
 import "reveal.js/reveal.css"
 import "reveal.js/theme/white.css"
+
+// Reveal's white theme paints the viewport; let the frosted stage show through.
+const TRANSPARENT_REVEAL_STYLE = {
+  background: "transparent",
+  "--r-background-color": "transparent",
+} as CSSProperties
+
+/** Thin frosted progress track with a sky-blue fill. */
+function FrostProgress({
+  value,
+  max,
+  label,
+}: {
+  value: number
+  max: number
+  label: string
+}) {
+  const safeMax = Math.max(1, max)
+  const clamped = Math.min(Math.max(0, value), safeMax)
+  const pct = (clamped / safeMax) * 100
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={clamped}
+      className="relative h-2.5 min-w-16 flex-1 overflow-hidden rounded-full bg-[#1c2740]/8 shadow-[inset_0_1px_2px_rgb(28_39_64/0.08)]"
+    >
+      <div
+        className="absolute inset-y-0 left-0 rounded-full bg-linear-to-r from-[#8db4ee] to-[#4a7fd4] shadow-[0_0_12px_rgb(74_127_212/0.45)] transition-[width] duration-700 ease-(--ease-out) motion-reduce:transition-none"
+        style={{ width: `max(0.625rem, ${pct}%)` }}
+      >
+        <span
+          aria-hidden
+          className="absolute inset-x-1.5 top-[2px] h-[2px] rounded-full bg-white/45"
+        />
+      </div>
+    </div>
+  )
+}
+
+/** Full-stage layer for interactive slides; rises in, fades out. */
+function StageOverlay({ children }: { children: ReactNode }) {
+  return (
+    <motion.div
+      role="presentation"
+      className="absolute inset-0 z-10 flex flex-col"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeOut" } }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  )
+}
 
 export type LiveRevealFollowerProps = {
   /** Keys the Reveal subtree so Strict Mode / destroy() get a fresh DOM per session. */
@@ -177,7 +232,8 @@ export function LiveRevealFollower({
   // Tracks which revealed questions already fired a correct/incorrect toast,
   // so re-renders and bundle refetches never spam the student.
   const revealedToastedRef = useRef<Set<string>>(new Set())
-  const sound = useGameSound("player")
+  const reduceMotion = useReducedMotion()
+  const sound = useSound("player")
   const playCue = sound.play
   // Bumped on each correct result so <Confetti> remounts for a fresh burst.
   const [confettiBurst, setConfettiBurst] = useState(0)
@@ -455,99 +511,140 @@ export function LiveRevealFollower({
 
   if (isKicked) {
     return (
-      <div className="pattern-dots flex min-h-svh flex-col items-center justify-center p-6">
-        <div className="feedback-frame flex w-full max-w-sm flex-col items-center gap-3 p-8 text-center">
-        <h2 className="text-2xl font-extrabold tracking-tight">
-          You were removed from this session
-        </h2>
-        <p className="mb-3 text-sm text-muted-foreground">
-          The presenter removed you. Ask them if you think this was a mistake.
-        </p>
-        <Link
-          href="/"
-          className={cn(buttonVariants({ variant: "default", size: "lg" }), "w-full")}
-        >
-          Go to the home page
-        </Link>
-        </div>
+      <div className="flex min-h-svh flex-col items-center justify-center p-6">
+        <ClearSkyBackground />
+        <GlassPanel className="flex w-full max-w-sm flex-col items-center gap-3 p-8 text-center">
+          <h2 className="text-2xl font-semibold tracking-[-0.015em]">
+            You were removed from this session
+          </h2>
+          <p className="mb-3 text-sm text-[#1c2740]/65">
+            The presenter removed you. Ask them if you think this was a mistake.
+          </p>
+          <Link
+            href="/"
+            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#1c2740] text-[0.9375rem] font-semibold text-white transition-[background-color,transform] duration-150 outline-none hover:bg-[#1c2740]/90 focus-visible:ring-4 focus-visible:ring-[#1c2740]/15 active:scale-[0.985]"
+          >
+            Go to the home page
+          </Link>
+        </GlassPanel>
       </div>
     )
   }
 
   if (numSlides < 1) {
     return (
-      <div className="flex min-h-svh items-center justify-center p-6 text-sm text-muted-foreground">
-        No slides in this session.
+      <div className="flex min-h-svh items-center justify-center p-6">
+        <ClearSkyBackground />
+        <GlassPanel className="px-6 py-4 text-sm">
+          No slides in this session.
+        </GlassPanel>
       </div>
     )
   }
 
+  const activeSlide = slides[revealIndex]
+
   return (
-    <div className="pattern-dots relative flex h-svh min-h-[32rem] flex-col">
-      {pickPing.picked ? <PickedBanner onDismiss={pickPing.dismiss} /> : null}
+    <div className="live-frost relative flex h-svh min-h-[32rem] flex-col">
+      <ClearSkyBackground />
+      <AnimatePresence>
+        {pickPing.picked ? (
+          <PickedBanner key="picked" onDismiss={pickPing.dismiss} />
+        ) : null}
+      </AnimatePresence>
       {confettiBurst > 0 ? <Confetti key={confettiBurst} /> : null}
-      <header className="flex shrink-0 items-center gap-3 px-4 pt-3 pb-2 sm:gap-4 sm:px-6 sm:pt-4">
-        <h1 className="hidden max-w-[14rem] shrink-0 truncate text-sm font-bold text-muted-foreground md:block">
-          {deckTitle}
-        </h1>
-        <ProgressBar
-          value={revealIndex + 1}
-          max={numSlides}
-          label={`Slide ${revealIndex + 1} of ${numSlides}`}
-          className="min-w-16 flex-1"
-        />
-        {(() => {
-          const q = slides[revealIndex]?.question
-          if (!q) return null
-          const qs = questionStatus(bundle.questionStates, q.questionKey)
-          if (qs !== "open") return null
-          const timing = findQuestionState(bundle.questionStates, q.questionKey)
-          if (timing?.deadlineMs == null) return null
-          return (
-            <FollowerQuestionTimer
-              sessionId={sessionId}
-              questionKey={q.questionKey}
-              deadlineMs={timing.deadlineMs}
+      <header className="relative z-20 shrink-0 px-3 pt-3 pb-2 sm:px-6 sm:pt-4 sm:pb-3">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="glass-panel flex h-14 items-center gap-2.5 rounded-full pr-2 pl-4 sm:gap-4 sm:pl-6"
+        >
+          <h1 className="hidden max-w-[14rem] shrink-0 truncate text-sm font-semibold tracking-[-0.01em] md:block">
+            {deckTitle}
+          </h1>
+          <FrostProgress
+            value={revealIndex + 1}
+            max={numSlides}
+            label={`Slide ${revealIndex + 1} of ${numSlides}`}
+          />
+          <AnimatePresence initial={false}>
+            {(() => {
+              const q = activeSlide?.question
+              if (!q) return null
+              const qs = questionStatus(bundle.questionStates, q.questionKey)
+              if (qs !== "open") return null
+              const timing = findQuestionState(bundle.questionStates, q.questionKey)
+              if (timing?.deadlineMs == null) return null
+              return (
+                <motion.span
+                  key="timer"
+                  className="flex shrink-0 items-center"
+                  initial={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.85, width: 0 }
+                  }
+                  animate={{ opacity: 1, scale: 1, width: "auto" }}
+                  exit={
+                    reduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, scale: 0.85, width: 0 }
+                  }
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                >
+                  <FollowerQuestionTimer
+                    sessionId={sessionId}
+                    questionKey={q.questionKey}
+                    deadlineMs={timing.deadlineMs}
+                  />
+                </motion.span>
+              )
+            })()}
+          </AnimatePresence>
+          <div
+            className="frost-chip flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap"
+            title="PlayPoints"
+          >
+            <span key={playPoints} className="animate-pop tabular-nums">
+              {playPoints}
+            </span>
+            <Star
+              className="size-4 fill-[#f5b82e] text-[#e09a12]"
+              aria-hidden
             />
-          )
-        })()}
-        <div
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 text-sm font-extrabold whitespace-nowrap"
-          title="PlayPoints"
-        >
-          <span key={playPoints} className="animate-pop tabular-nums">
-            {playPoints}
-          </span>
-          <Star className="size-4 fill-warning text-warning-edge" aria-hidden />
-          <span className="sr-only">PlayPoints</span>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-pressed={sound.enabled}
-          aria-label={sound.enabled ? "Mute sounds" : "Turn on sounds"}
-          title={sound.enabled ? "Mute sounds" : "Turn on sounds"}
-          className="text-muted-foreground"
-          onClick={sound.toggle}
-        >
-          {sound.enabled ? <Volume2 /> : <VolumeX />}
-        </Button>
+            <span className="sr-only">PlayPoints</span>
+          </div>
+          <button
+            type="button"
+            aria-pressed={sound.enabled}
+            aria-label={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+            title={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+            className="frost-chip flex size-9 shrink-0 items-center justify-center rounded-full text-[#1c2740]/70 transition-[color,transform] duration-150 outline-none hover:text-[#1c2740] focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95 [&_svg]:size-4"
+            onClick={sound.toggle}
+          >
+            {sound.enabled ? <Volume2 /> : <VolumeX />}
+          </button>
+        </motion.div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
-      <div
-        className="feedback-frame relative min-h-0 flex-1 overflow-hidden"
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="glass-panel frost-stage relative min-h-0 flex-1 overflow-hidden"
         data-feedback={activeFeedback ?? undefined}
       >
         {loadError ? (
-          <p className="p-6 text-center text-sm text-destructive">{loadError}</p>
+          <p className="p-6 text-center text-sm text-[#b03a2e]">{loadError}</p>
         ) : (
           <>
             <div key={sessionId} className="absolute inset-0 z-0 flex flex-col">
               <div
                 ref={viewportRef}
                 className="reveal-viewport h-full min-h-0 w-full flex-1"
+                style={TRANSPARENT_REVEAL_STYLE}
               >
                 <div ref={revealRef} className="reveal h-full min-h-[50vh]">
                   <div className="slides">
@@ -564,7 +661,7 @@ export function LiveRevealFollower({
                             "flex items-center justify-center",
                             slide.importedImage ? "p-0!" : "p-4!",
                           )}
-                          data-background-color={SLIDE_PAPER}
+                          data-background-color="transparent"
                           {...(importedBgUrl
                             ? {
                                 "data-background-image": importedBgUrl,
@@ -587,38 +684,43 @@ export function LiveRevealFollower({
               </div>
             </div>
 
-            <div className="absolute right-4 bottom-4 z-40 flex w-72 max-w-[calc(100%-2rem)] flex-col items-end gap-2">
-              {showLeaderboard ? (
-                <div className="animate-pop w-full origin-bottom-right rounded-2xl border-2 border-border bg-card p-3 shadow-lift">
-                  <p className="mb-2 text-sm font-extrabold text-foreground">
-                    Leaderboard
-                  </p>
-                  <IndividualLeaderboard
-                    rows={individualRows}
-                    highlightUid={userId}
-                  />
-                </div>
-              ) : null}
-              <Button
+            <div className="absolute right-3 bottom-3 z-40 flex w-72 max-w-[calc(100%-1.5rem)] flex-col items-end gap-2 sm:right-4 sm:bottom-4">
+              <AnimatePresence>
+                {showLeaderboard ? (
+                  <motion.div
+                    key="board"
+                    initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="glass-panel w-full rounded-3xl bg-[rgb(244_248_255/0.97)] p-3 [backdrop-filter:none]"
+                  >
+                    <p className="mb-2 px-2 pt-1 text-sm font-semibold">
+                      Leaderboard
+                    </p>
+                    <IndividualLeaderboard
+                      rows={individualRows}
+                      highlightUid={userId}
+                    />
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 aria-expanded={showLeaderboard}
                 aria-label={showLeaderboard ? "Hide leaderboard" : "Show leaderboard"}
-                title="Points leaderboard (local view)"
-                className="gap-1.5"
+                title="Points leaderboard"
+                className="frost-chip inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[background-color,transform] duration-200 ease-(--ease-smooth) outline-none hover:bg-white/80 focus-visible:ring-4 focus-visible:ring-white/50 active:scale-[0.98] [&_svg]:size-4"
                 onClick={() => setShowLeaderboard((v) => !v)}
               >
-                <Trophy className="text-warning-edge" aria-hidden />
-                {showLeaderboard ? "Hide board" : "Leaderboard"}
-              </Button>
+                <Trophy className="text-[#e09a12]" aria-hidden />
+                Leaderboard
+              </button>
             </div>
 
-            {slides[revealIndex]?.interactiveError ? (
-              <div
-                className="absolute inset-0 z-10 flex flex-col bg-card"
-                role="presentation"
-              >
+            <AnimatePresence initial={false}>
+            {activeSlide?.interactiveError ? (
+              <StageOverlay key={`error-${revealIndex}`}>
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
                     <InteractiveErrorCard
@@ -628,14 +730,11 @@ export function LiveRevealFollower({
                     />
                   </div>
                 </div>
-              </div>
+              </StageOverlay>
             ) : null}
 
             {slides[revealIndex]?.poll ? (
-              <div
-                className="absolute inset-0 z-10 flex flex-col bg-card"
-                role="presentation"
-              >
+              <StageOverlay key={`poll-${revealIndex}`}>
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <PollSlideCard
                     layout="overlay"
@@ -661,33 +760,22 @@ export function LiveRevealFollower({
                           )
                           return
                         }
-                        const pollKey = slides[revealIndex].poll!.pollKey
                         const r = await upsertPollVote(db, sessionId, uid, {
-                          pollKey,
+                          pollKey: slides[revealIndex].poll!.pollKey,
                           optionIndex,
                           optionCount:
                             slides[revealIndex].poll!.options.length,
                         })
-                        if (!r.ok) {
-                          setVoteError(r.error)
-                        } else {
-                          toast.success("Vote received", {
-                            description: SCORING_COPY.POLL_VOTE_RECEIVED,
-                            id: `poll-${pollKey}`,
-                          })
-                        }
+                        if (!r.ok) setVoteError(r.error)
                       })
                     }}
                   />
                 </div>
-              </div>
+              </StageOverlay>
             ) : null}
 
             {slides[revealIndex]?.question ? (
-              <div
-                className="absolute inset-0 z-10 flex flex-col bg-card"
-                role="presentation"
-              >
+              <StageOverlay key={`question-${revealIndex}`}>
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center">
                     {(() => {
@@ -762,11 +850,6 @@ export function LiveRevealFollower({
                             )
                             if (!result.ok) {
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
-                            } else {
-                              toast.success("Answer received", {
-                                description: SCORING_COPY.QUESTION_ANSWER_RECEIVED,
-                                id: `question-${question.questionKey}`,
-                              })
                             }
                           })
                         }}
@@ -785,11 +868,6 @@ export function LiveRevealFollower({
                             })
                             if (!result.ok) {
                               setQuestionErrorState({ questionKey: question.questionKey, message: result.error })
-                            } else {
-                              toast.success("Answer received", {
-                                description: SCORING_COPY.QUESTION_ANSWER_RECEIVED,
-                                id: `question-${question.questionKey}`,
-                              })
                             }
                           })
                         }}
@@ -798,14 +876,11 @@ export function LiveRevealFollower({
                   })()}
                   </div>
                 </div>
-              </div>
+              </StageOverlay>
             ) : null}
 
             {slides[revealIndex]?.code ? (
-              <div
-                className="absolute inset-0 z-10 flex flex-col bg-card"
-                role="presentation"
-              >
+              <StageOverlay key={`code-${revealIndex}`}>
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center">
                     <CodeSlideCard
@@ -814,11 +889,12 @@ export function LiveRevealFollower({
                     />
                   </div>
                 </div>
-              </div>
+              </StageOverlay>
             ) : null}
+            </AnimatePresence>
           </>
         )}
-      </div>
+      </motion.div>
       </div>
     </div>
   )

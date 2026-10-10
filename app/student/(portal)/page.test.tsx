@@ -94,12 +94,12 @@ describe("JoinPage", () => {
   it("shows the chooser instead of auto-connecting from localStorage", () => {
     render(<JoinPage />)
 
-    expect(screen.getAllByPlaceholderText("000000")).toHaveLength(1)
-    expect(screen.getByText("PlayDeck TakeAway")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /open takeaway/i })).toHaveAttribute(
-      "href",
-      "/join/takeaway"
-    )
+    expect(screen.getAllByLabelText("Session code")).toHaveLength(1)
+    expect(
+      screen.getByRole("link", { name: /open playdeck takeaway/i })
+    ).toHaveAttribute("href", "/takeaway")
+    expect(screen.getByText("Dojo")).toBeInTheDocument()
+    expect(screen.getByText("Coming soon")).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /join class/i })
     ).not.toBeInTheDocument()
@@ -113,7 +113,26 @@ describe("JoinPage", () => {
     render(<JoinPage />)
 
     expect(screen.getByLabelText("Loading")).toBeInTheDocument()
-    expect(screen.queryByPlaceholderText("000000")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Session code")).not.toBeInTheDocument()
+  })
+
+  it("keeps letters and digits, and submits only on Continue", async () => {
+    render(<JoinPage />)
+    const input = screen.getByLabelText("Session code")
+
+    fireEvent.change(input, { target: { value: "1-a3" } })
+    expect(input).toHaveValue("1A3")
+
+    fireEvent.change(input, { target: { value: "12a456" } })
+    expect(input).toHaveValue("12A456")
+    expect(
+      screen.queryByText("Not connected. Try again in a moment.")
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    expect(
+      await screen.findByText("Not connected. Try again in a moment.")
+    ).toBeInTheDocument()
   })
 
   it("rejoins the live session the student is still in", () => {
@@ -122,7 +141,7 @@ describe("JoinPage", () => {
     render(<JoinPage />)
 
     expect(screen.getByText("Connecting to session…")).toBeInTheDocument()
-    expect(screen.queryByPlaceholderText("000000")).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Session code")).not.toBeInTheDocument()
   })
 
   it("does not pull the student back in after they leave", () => {
@@ -136,6 +155,6 @@ describe("JoinPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /try another code/i }))
 
-    expect(screen.getByPlaceholderText("000000")).toBeInTheDocument()
+    expect(screen.getByLabelText("Session code")).toBeInTheDocument()
   })
 })

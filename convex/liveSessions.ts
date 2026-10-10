@@ -3,7 +3,6 @@ import { v } from "convex/values"
 import type { Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
 import { mutation, query } from "./_generated/server"
-import { resetGameData } from "./lib/gameState"
 import { fail, requirePresenterSession, requireUser } from "./lib/identity"
 import {
   generateJoinCode,
@@ -27,8 +26,8 @@ export const get = query({
 })
 
 /**
- * Session row without the deck markdown. Slide changes, game phases and
- * picks patch this row often; leaving the markdown out keeps each update
+ * Session row without the deck markdown. Slide changes and picks patch
+ * this row often; leaving the markdown out keeps each update
  * pushed to every follower small.
  */
 export const getState = query({
@@ -132,8 +131,6 @@ export const goLive = mutation({
     markdown: v.string(),
     slideCount: v.number(),
     activeSlideIndex: v.number(),
-    /** Omitted = keep the existing session's mode (slides for new ones). */
-    mode: v.optional(v.union(v.literal("slides"), v.literal("game"))),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
@@ -162,32 +159,12 @@ export const goLive = mutation({
         existing.joinCode && existing.joinCode.length > 0
           ? existing.joinCode
           : await mintJoinCode(ctx, existing._id)
-      const currentMode = existing.mode ?? "slides"
-      const switchingMode = args.mode != null && args.mode !== currentMode
-      if (switchingMode && existing.phaseJobId) {
-        await ctx.scheduler.cancel(existing.phaseJobId)
-      }
-      if (switchingMode && args.mode === "game") {
-        // A game starts from a clean slate: no leftover rounds or scores.
-        await resetGameData(ctx, existing._id)
-      }
       await ctx.db.patch("liveSessions", existing._id, {
         deckTitle: args.deckTitle,
         markdown: args.markdown,
         activeSlideIndex: idx,
         joinCode: code,
         updatedAt: now,
-        ...(switchingMode
-          ? {
-              mode: args.mode,
-              openQuestionKey: undefined,
-              gamePhase: args.mode === "game" ? ("lobby" as const) : undefined,
-              gameQuestionKey: undefined,
-              phaseEndsAtMs: undefined,
-              phaseJobId: undefined,
-              isLobbyVisible: true,
-            }
-          : {}),
       })
       return { sessionId: existing._id, code }
     }
@@ -203,9 +180,6 @@ export const goLive = mutation({
       isLobbyVisible: true,
       closedPollKeys: [],
       joinCode: code,
-      ...(args.mode === "game"
-        ? { mode: "game" as const, gamePhase: "lobby" as const }
-        : {}),
       createdAt: now,
       updatedAt: now,
     })
@@ -267,11 +241,9 @@ export const end = mutation({
     for (const state of openStates) {
       if (state.expiryJobId) await ctx.scheduler.cancel(state.expiryJobId)
     }
-    if (session.phaseJobId) await ctx.scheduler.cancel(session.phaseJobId)
     await ctx.db.patch("liveSessions", session._id, {
       status: "ended",
       joinCode: undefined,
-      phaseJobId: undefined,
       updatedAt: nowIso(),
     })
     return null

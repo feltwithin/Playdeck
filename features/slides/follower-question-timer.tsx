@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Timer } from "lucide-react"
+import { Timer } from "@react-zero-ui/icon-sprite"
 
+import { cn } from "@/design-system"
 import { closeExpiredQuestion } from "@/features/live/live-session-mutations"
 import { getConvexDb } from "@/features/live/convex-provider"
 import { useQuestionCountdown } from "@/features/slides/use-question-countdown"
@@ -56,10 +57,13 @@ export function FollowerQuestionTimer({
       aria-live="polite"
       aria-label={`${secondsLeft} seconds left to answer`}
       data-urgent={secondsLeft <= 5 ? "true" : undefined}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-warning-edge/60 bg-warning-soft px-3 text-sm font-extrabold whitespace-nowrap tabular-nums text-warning-foreground transition-colors data-urgent:border-destructive/50 data-urgent:bg-destructive-soft data-urgent:text-destructive"
+      className={cn(
+        "frost-chip inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap tabular-nums transition-colors duration-300 data-urgent:border-[#dc4646]/40 data-urgent:bg-[#ffe4e1]/80 data-urgent:text-[#b8322a]",
+        secondsLeft <= 5 && secondsLeft > 0 && "timer-shake"
+      )}
     >
-      <Timer className="size-4" aria-hidden />
-      {secondsLeft}s left
+      <Timer className="size-4 opacity-70" aria-hidden />
+      <span className="tabular-nums">{secondsLeft}s</span>
     </span>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ClipboardCheck } from "lucide-react"
+import { ClipboardCheck } from "@react-zero-ui/icon-sprite"
 import { useEffect, useRef, useState, useTransition } from "react"
 
 import { getConvexDb } from "@/features/live/convex-provider"
@@ -18,7 +18,7 @@ import {
   AlertDescription,
   Button,
   Input,
-  Skeleton,
+  GlassLoaderInline,
 } from "@/design-system"
 import { STUDENT_ROW_CLASS } from "@/features/takeaway/components/student-takeaway-shell"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
@@ -49,10 +49,12 @@ export function StudentReviewsSection({ classId }: { classId: string }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-extrabold tracking-[-0.02em]">Reviews</h2>
+      <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]">
+        Reviews
+      </h2>
       {profileState.loading ||
       (!profile && derivable && !linkError && !autoLinkFailed) ? (
-        <Skeleton className="h-20 w-full rounded-2xl" />
+        <GlassLoaderInline label="Loading reviews…" className="py-4" />
       ) : linkError ? (
         <Alert variant="error">
           <AlertDescription>{linkError}</AlertDescription>
@@ -68,19 +70,20 @@ export function StudentReviewsSection({ classId }: { classId: string }) {
 
 function MyReviewsList({ classId }: { classId: string }) {
   const state = useMyReviews(classId)
-  if (state.loading) return <Skeleton className="h-20 w-full rounded-2xl" />
+  if (state.loading)
+    return <GlassLoaderInline label="Loading reviews…" className="py-4" />
   if (state.data.length === 0) {
-    return <p className="text-sm text-muted-foreground">No reviews yet.</p>
+    return <p className="text-sm text-white/85">No reviews yet.</p>
   }
   return (
     <ul className="space-y-3">
       {state.data.map((r) => (
         <li key={r.reviewId}>
           <Link
-            href={`/join/takeaway/${classId}/reviews/${r.reviewId}`}
+            href={`/takeaway/${classId}/reviews/${r.reviewId}`}
             className={STUDENT_ROW_CLASS}
           >
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-edge">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/70 text-[#1c2740]">
               <ClipboardCheck
                 className="size-5"
                 strokeWidth={2.5}
@@ -89,7 +92,7 @@ function MyReviewsList({ classId }: { classId: string }) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{r.title}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
+              <span className="text-sm text-[#1c2740]/65 tabular-nums">
                 {formatRelativeTimeShort(r.updatedAt)}
               </span>
             </span>
@@ -120,10 +123,7 @@ function ClaimStudentIdForm() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="space-y-3 rounded-2xl border-2 border-border bg-card p-5"
-    >
+    <form onSubmit={onSubmit} className="glass-panel space-y-3 rounded-2xl p-5">
       <div className="space-y-1">
         <label htmlFor="studentId" className="text-sm font-bold">
           Your student ID

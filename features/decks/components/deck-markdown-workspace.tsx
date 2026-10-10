@@ -7,7 +7,7 @@ import { EditableDeckTitle } from "@/features/decks/components/editable-deck-tit
 import { DeckEditorWorkspace } from "@/features/decks/components/deck-editor-workspace"
 import { PresentMenu } from "@/features/presenter-view/present-menu"
 import { buttonVariants, cn } from "@/design-system"
-import { ChevronLeft } from "lucide-react"
+import { ChevronLeft } from "@react-zero-ui/icon-sprite"
 
 type Props = {
   deckId: string

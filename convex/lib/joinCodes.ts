@@ -1,4 +1,4 @@
-/** 6-digit join codes. */
+/** 6-character join codes (generated as digits; letters are accepted). */
 export const JOIN_CODE_TTL_SECONDS = 24 * 60 * 60
 
 export function generateJoinCode(): string {
@@ -8,6 +8,6 @@ export function generateJoinCode(): string {
 }
 
 export function normalizeJoinCode(raw: string): string | null {
-  const t = raw.replace(/\D/g, "")
-  return /^\d{6}$/.test(t) ? t : null
+  const t = raw.replace(/[^a-z0-9]/gi, "").toUpperCase()
+  return /^[A-Z0-9]{6}$/.test(t) ? t : null
 }

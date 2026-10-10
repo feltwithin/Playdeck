@@ -28,6 +28,17 @@ export function useClasses(_uid?: string | null) {
   return useMappedQuery(rows, map, EMPTY_ARRAY as ClassDoc[])
 }
 
+/** Every class the student has joined, newest first, loaded as one list. */
+export function useJoinedClasses() {
+  const rows = useQuery(api.takeaway.listJoinedClasses)
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>) =>
+      docs.map((row) => mapClassDoc(row._id, row)),
+    []
+  )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as ClassDoc[])
+}
+
 export function useClass(
   _uid: string | null | undefined,
   classId: string | null | undefined

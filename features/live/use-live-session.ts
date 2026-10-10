@@ -26,7 +26,7 @@ import type {
 
 /**
  * Subscribe to a live session. The deck markdown comes from its own query
- * so slide changes and game phases don't re-send the whole deck.
+ * so slide changes don't re-send the whole deck.
  */
 export function useLiveSession(sessionId: string | null | undefined) {
   const args = sessionId
@@ -202,18 +202,24 @@ export type ActiveJoinSession = NonNullable<
   FunctionReturnType<typeof api.players.myActiveSession>
 >
 
+// Module-level so `useQueries` sees the same object every render. A fresh
+// literal changes its subscription each render, which setStates during render
+// and loops until React throws "Too many re-renders".
+const ACTIVE_SESSION_QUERIES = {
+  active: { query: api.players.myActiveSession, args: {} },
+}
+const NO_QUERIES = {}
+
 /**
  * The live session this student is still a player in, for rejoining after
  * a reload. `undefined` while loading. A failed lookup reads as `null` so
- * /join falls back to code entry instead of crashing.
+ * /student falls back to code entry instead of crashing.
  */
 export function useMyActiveJoinSession(
   enabled: boolean
 ): ActiveJoinSession | null | undefined {
   const results = useQueries(
-    enabled
-      ? { active: { query: api.players.myActiveSession, args: {} } }
-      : {}
+    enabled ? ACTIVE_SESSION_QUERIES : NO_QUERIES
   )
   if (!enabled) return null
   const value: unknown = results.active

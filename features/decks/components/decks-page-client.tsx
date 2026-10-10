@@ -20,7 +20,7 @@ import {
   EmptyState,
   Skeleton,
 } from "@/design-system"
-import { Layers, SearchX } from "lucide-react"
+import { Layers, SearchX } from "@react-zero-ui/icon-sprite"
 
 type Props = {
   searchQuery: string

@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Loader2 } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "@react-zero-ui/icon-sprite"
 import { useQuery } from "convex/react"
 
-import { ArrowLeft } from "lucide-react"
-
-import { Button, buttonVariants, Input } from "@/design-system"
+import { Button, buttonVariants, GlassLoader } from "@/design-system"
+import {
+  FormError,
+  GlassField,
+  PrimaryButton,
+} from "@/features/auth/components/glass-auth-ui"
 
 import {
   deckSlidesToRevealModels,
@@ -15,8 +18,9 @@ import {
 } from "@/features/decks/slide-markdown-document"
 import { api } from "@/convex/_generated/api"
 import { FullNameGate } from "@/features/live/full-name-gate"
-import { StagePanel, StudentStage } from "@/features/live/student-stage"
-import { unlockAudio } from "@/features/game/game-sound"
+import { GlassPanel, JoinShell } from "@/features/live/join-shell"
+import { PinInput } from "@/features/live/pin-input"
+import { unlockAudio } from "@/features/feedback/sound"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
 import { resolveJoinCode } from "@/features/live/live-session-mutations"
@@ -28,7 +32,6 @@ import {
   useLiveSessionCollections,
   useMyActiveJoinSession,
 } from "@/features/live/use-live-session"
-import { GamePlayer } from "@/features/game/components/game-player"
 import { LiveRevealFollower } from "@/features/slides/live-reveal-follower"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
@@ -46,8 +49,7 @@ function JoinLiveSessionView({
   const sessionState = useLiveSession(sessionId)
   // undefined while loading, null when the student hasn't saved a full name.
   const savedFullName = useQuery(api.studentNames.getMine)
-  // Parse once per deck, not on every vote/join/slide update. Stable slide
-  // models also keep GamePlayer's question list memo from recomputing.
+  // Parse once per deck, not on every vote/join/slide update.
   const markdown = sessionState.data?.markdown
   const slides = useMemo(
     () =>
@@ -59,10 +61,7 @@ function JoinLiveSessionView({
   // Students only tally the poll on the host's current slide, so subscribe
   // to that poll's votes alone instead of every vote in the session.
   const activeSlideIndex = sessionState.data?.activeSlideIndex ?? 0
-  const activePollKey =
-    sessionState.data?.mode === "game"
-      ? null
-      : (slides[activeSlideIndex]?.poll?.pollKey ?? null)
+  const activePollKey = slides[activeSlideIndex]?.poll?.pollKey ?? null
   const collections = useLiveSessionCollections(sessionId, {
     activePollKey,
     skipPollVotes: activePollKey == null,
@@ -70,12 +69,7 @@ function JoinLiveSessionView({
 
   if (sessionState.loading) {
     return (
-      <div
-        role="status"
-        className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
-      >
-        Connecting to session…
-      </div>
+      <GlassLoader label="Connecting to session…" />
     )
   }
 
@@ -122,12 +116,7 @@ function JoinLiveSessionView({
   if (session.requireFullNames && session.status === "live" && !alreadyJoined) {
     if (savedFullName === undefined || collections.players.loading) {
       return (
-        <div
-          role="status"
-          className="flex min-h-svh items-center justify-center text-sm text-muted-foreground"
-        >
-          Connecting to session…
-        </div>
+        <GlassLoader label="Connecting to session…" />
       )
     }
     // No follower mounts (so no player row is created) until the name is saved.
@@ -138,9 +127,7 @@ function JoinLiveSessionView({
 
   if (typeof session.markdown !== "string") {
     return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading deck…
-      </div>
+      <GlassLoader label="Loading deck…" />
     )
   }
 
@@ -150,7 +137,7 @@ function JoinLiveSessionView({
         <p className="text-sm text-muted-foreground">
           This session has no slides.
         </p>
-        <Link href="/join" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/student" className={buttonVariants({ variant: "outline" })}>
           Back
         </Link>
       </div>
@@ -225,25 +212,15 @@ function JoinLiveSessionView({
       title="Live view crashed"
       onReset={onReturnToCodeEntry}
     >
-      {session.mode === "game" ? (
-        <GamePlayer
-          sessionId={sessionId}
-          uid={uid}
-          displayName={displayName}
-          slides={slides}
-          bundle={bundle}
-        />
-      ) : (
-        <LiveRevealFollower
-          sessionId={sessionId}
-          uid={uid}
-          displayName={displayName}
-          deckTitle={session.deckTitle}
-          slides={slides}
-          activeSlideIndex={session.activeSlideIndex}
-          bundle={bundle}
-        />
-      )}
+      <LiveRevealFollower
+        sessionId={sessionId}
+        uid={uid}
+        displayName={displayName}
+        deckTitle={session.deckTitle}
+        slides={slides}
+        activeSlideIndex={session.activeSlideIndex}
+        bundle={bundle}
+      />
     </SlideErrorBoundary>
   )
 }
@@ -259,6 +236,8 @@ export default function JoinPage() {
   const [displayName, setDisplayName] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Bumped on each rejected code so the digit boxes shake every time.
+  const [codeErrorKey, setCodeErrorKey] = useState(0)
   const [sessionId, setSessionId] = useState<string | null>(null)
   // A session the student backed out of; don't pull them straight back in.
   const [declinedResumeId, setDeclinedResumeId] = useState<string | null>(null)
@@ -281,7 +260,7 @@ export default function JoinPage() {
     setResumed(true)
   }
 
-  // No join click on a resumed session, so unlock game sounds on the
+  // No join click on a resumed session, so unlock sounds on the
   // student's first tap instead.
   useEffect(() => {
     if (!resumed) return
@@ -306,13 +285,22 @@ export default function JoinPage() {
 
   const clerkSuggestedName = (user?.displayName?.trim() || "").slice(0, 20)
 
-  async function handleSessionCodeSubmit(e: React.FormEvent) {
+  function handleSessionCodeSubmit(e: React.FormEvent) {
     e.preventDefault()
+    void submitCode(code)
+  }
+
+  async function submitCode(value: string) {
+    if (busy) return
     setError(null)
-    const trimmedCode = code.trim()
+    const trimmedCode = value.trim()
+    const fail = (message: string) => {
+      setError(message)
+      setCodeErrorKey((k) => k + 1)
+    }
 
     if (!trimmedCode) {
-      setError("Enter a session code.")
+      fail("Enter a session code.")
       return
     }
 
@@ -320,7 +308,7 @@ export default function JoinPage() {
     try {
       const db = getConvexDb()
       if (!db) {
-        setError("Not connected. Try again in a moment.")
+        fail("Not connected. Try again in a moment.")
         return
       }
 
@@ -328,12 +316,12 @@ export default function JoinPage() {
       try {
         res = await resolveJoinCode(db, trimmedCode)
       } catch {
-        setError("Network error. Check your connection and try again.")
+        fail("Network error. Check your connection and try again.")
         return
       }
 
       if (!res.ok) {
-        setError("Could not find a session for that code.")
+        fail("Could not find a session for that code.")
         return
       }
 
@@ -453,153 +441,160 @@ export default function JoinPage() {
   // doesn't flash before the live view.
   if (step === 1 && activeSession === undefined) {
     return (
-      <div
-        className="flex min-h-svh items-center justify-center bg-background"
-        role="status"
-      >
-        <Loader2
-          className="size-8 animate-spin text-muted-foreground"
-          aria-label="Loading"
-        />
-      </div>
+      <GlassLoader />
     )
   }
 
   if (step === 2) {
+    const connectionError =
+      players.error && !error
+        ? `Lost connection to session: ${players.error.message}`
+        : null
     return (
-      <StudentStage>
-        <StagePanel>
+      <JoinShell className="max-w-md">
+        <GlassPanel className="flex flex-col gap-6 p-6 sm:p-8">
           <header className="flex flex-col gap-1.5">
-            <h1 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+            <h1 className="font-display text-[2rem] leading-tight font-medium tracking-[-0.02em]">
               What should we call you?
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-snug text-[#1c2740]/65">
               Your classmates see this name on the leaderboard.
             </p>
           </header>
           <form className="flex flex-col gap-4" onSubmit={handleJoin}>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="join-display-name" className="text-sm font-bold">
-                Username
-              </label>
-              <Input
-                id="join-display-name"
-                placeholder={clerkSuggestedName || "e.g. Alex"}
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                maxLength={20}
-                autoComplete="name"
-                disabled={busy}
-                aria-invalid={error ? true : undefined}
-                className="h-14 text-lg font-bold md:text-lg"
-              />
-            </div>
-            {error ? (
-              <p className="text-sm font-medium text-destructive" role="alert">
-                {error}
-              </p>
-            ) : null}
-            {players.error && !error ? (
-              <p className="text-sm font-medium text-destructive" role="alert">
-                Lost connection to session: {players.error.message}
-              </p>
-            ) : null}
+            <GlassField
+              label="Username"
+              placeholder={clerkSuggestedName || "e.g. Alex"}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              maxLength={20}
+              autoComplete="name"
+              autoFocus
+              disabled={busy}
+              error={error}
+              className="h-12 text-base font-semibold"
+            />
+            <FormError>{connectionError}</FormError>
             {players.error ? (
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={() => {
                   setError(null)
                   players.retry()
                 }}
+                className="h-10 rounded-xl bg-white/70 text-sm font-semibold text-[#1c2740] transition-colors hover:bg-white/85"
               >
                 Retry connection
-              </Button>
+              </button>
             ) : null}
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-              <Button
+            <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
+              <button
                 type="button"
-                variant="ghost"
-                size="lg"
                 onClick={handleBackFromUsername}
                 disabled={busy}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-[0.9375rem] font-semibold text-[#1c2740]/75 transition-colors outline-none hover:bg-white/50 hover:text-[#1c2740] focus-visible:ring-4 focus-visible:ring-[#1c2740]/15 disabled:opacity-50"
               >
-                <ArrowLeft data-icon="inline-start" />
+                <ArrowLeft className="size-4" aria-hidden />
                 Back
-              </Button>
-              <Button
-                type="submit"
-                size="lg"
-                className="flex-1"
-                disabled={busy || !accountReady}
+              </button>
+              <PrimaryButton
+                pending={busy}
+                disabled={!accountReady}
+                className="sm:flex-1"
               >
-                {busy ? "Joining…" : accountReady ? "Join" : "Connecting…"}
-              </Button>
+                {accountReady ? "Join" : "Connecting…"}
+              </PrimaryButton>
             </div>
           </form>
-        </StagePanel>
-      </StudentStage>
+        </GlassPanel>
+      </JoinShell>
     )
   }
 
   return (
-    <StudentStage>
-      <StagePanel>
-        <header className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-            Join a live session
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Enter the code on your teacher&apos;s screen.
-          </p>
-        </header>
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={handleSessionCodeSubmit}
-        >
-          <label htmlFor="join-session-code" className="sr-only">
-            Session code
-          </label>
-          <Input
-            id="join-session-code"
-            placeholder="000000"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            inputMode="numeric"
-            maxLength={6}
-            autoComplete="one-time-code"
-            autoCorrect="off"
-            spellCheck={false}
-            disabled={busy}
-            aria-invalid={error ? true : undefined}
-            className="h-16 text-center text-3xl font-extrabold tracking-[0.3em] tabular-nums placeholder:text-muted-foreground/35 md:text-3xl"
-          />
-          {error ? (
-            <p className="text-sm font-medium text-destructive" role="alert">
-              {error}
+    <JoinShell className="max-w-3xl">
+      <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
+        <GlassPanel className="flex flex-col justify-center gap-5 p-6 sm:p-7">
+          <header className="flex flex-col gap-1.5">
+            <h1 className="font-display text-[2rem] leading-[1.05] font-medium tracking-[-0.02em] sm:text-[2.25rem]">
+              Join a live session
+            </h1>
+            <p className="text-[0.9375rem] leading-snug text-[#1c2740]/65">
+              Enter the code on your teacher&apos;s screen.
             </p>
-          ) : null}
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            {busy ? "Checking…" : "Continue"}
-          </Button>
-        </form>
-      </StagePanel>
+          </header>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={handleSessionCodeSubmit}
+          >
+            <PinInput
+              id="join-session-code"
+              value={code}
+              onChange={(next) => {
+                setCode(next)
+                if (error) setError(null)
+              }}
+              disabled={busy}
+              busy={busy}
+              invalid={!!error}
+              errorKey={codeErrorKey}
+              autoFocus
+              aria-describedby={error ? "join-code-error" : undefined}
+            />
+            {error ? (
+              <p
+                id="join-code-error"
+                role="alert"
+                aria-live="polite"
+                className="sr-only"
+              >
+                {error}
+              </p>
+            ) : null}
+            <PrimaryButton pending={busy} className="h-11">
+              Continue
+            </PrimaryButton>
+          </form>
+        </GlassPanel>
 
-      <section className="flex items-center gap-4 rounded-2xl border-2 border-border bg-card/90 p-4 shadow-chunky-sm">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-extrabold">PlayDeck TakeAway</h2>
-          <p className="text-sm text-muted-foreground">
-            Practise with lessons from your classes.
-          </p>
+        <div className="grid grid-rows-2 gap-4">
+          <GlassPanel index={1} className="group flex p-0">
+            <Link
+              href="/takeaway"
+              aria-label="Open PlayDeck TakeAway"
+              className="group relative flex flex-1 flex-col justify-center gap-1.5 rounded-3xl p-5 outline-none transition-[background-color,transform] duration-200 hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
+            >
+              <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]">
+                TakeAway
+              </h2>
+              <p className="text-sm leading-snug text-[#1c2740]/65">
+                Practise with lessons from your classes.
+              </p>
+              <ArrowRight
+                className="absolute top-1/2 right-5 size-5 -translate-y-1/2 text-[#1c2740]/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                aria-hidden
+              />
+            </Link>
+          </GlassPanel>
+
+          <GlassPanel
+            index={2}
+            className="flex flex-col justify-center gap-1.5 bg-white/40 p-5"
+          >
+            <div className="flex items-center justify-between gap-2.5">
+              <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em] text-[#1c2740]/85">
+                Dojo
+              </h2>
+              <span className="rounded-full border border-white/70 bg-white/50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-[#1c2740]/60">
+                Coming soon
+              </span>
+            </div>
+            <p className="text-sm leading-snug text-[#1c2740]/60">
+              Practise on your own, at your own pace.
+            </p>
+          </GlassPanel>
         </div>
-        <Link
-          href="/join/takeaway"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          Open TakeAway
-        </Link>
-      </section>
-    </StudentStage>
+      </div>
+    </JoinShell>
   )
 }

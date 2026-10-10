@@ -28,7 +28,7 @@ export function PresenterProductSwitcher({ className }: Props) {
         href="/presenter/decks"
         aria-current={!onTakeaway ? "page" : undefined}
         className={cn(
-          "inline-flex h-8 items-center justify-center rounded-full px-4 font-display text-base font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
+          "inline-flex h-8 items-center justify-center rounded-full px-4 font-sans text-base font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
           !onTakeaway
             ? "bg-brand text-brand-foreground"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -40,7 +40,7 @@ export function PresenterProductSwitcher({ className }: Props) {
         href="/presenter/takeaway"
         aria-current={onTakeaway ? "page" : undefined}
         className={cn(
-          "inline-flex h-8 items-center justify-center rounded-full px-4 font-display text-base font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
+          "inline-flex h-8 items-center justify-center rounded-full px-4 font-sans text-base font-bold transition-colors duration-150 outline-none focus-visible:ring-4 focus-visible:ring-ring/35",
           onTakeaway
             ? "bg-brand text-brand-foreground"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"

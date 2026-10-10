@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { AlertCircle, CheckCircle2, Info, TriangleAlert } from "lucide-react"
+import { AlertCircle, CheckCircle2, Info, TriangleAlert } from "@react-zero-ui/icon-sprite"
 
 import { cn } from "../../lib/utils"
 

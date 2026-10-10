@@ -16,8 +16,8 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { SLIDE_PAPER } from "@/features/slides/slide-visual"
 import { useRevealAutoLayout } from "@/features/slides/use-reveal-auto-layout"
-import { Button, cn } from "@/design-system"
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { Button, cn, Spinner } from "@/design-system"
+import { ChevronLeft, ChevronRight } from "@react-zero-ui/icon-sprite"
 import type { RevealApi, RevealConfig } from "reveal.js"
 
 import "reveal.js/reveal.css"
@@ -125,7 +125,7 @@ const SlideBody = memo(function SlideBody({
         className="flex min-h-[min(70vh,700px)] w-full max-w-4xl items-center justify-center"
         aria-hidden
       >
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/40" />
+        <Spinner size="md" className="text-muted-foreground/40" />
       </div>
     )
   }

@@ -79,7 +79,7 @@ function validateDeck(md: string, r: Report) {
       const prior = seenKeys.get(q.questionKey)
       if (prior !== undefined) {
         r.errors.push(
-          `${at}: identical to slide ${prior} (same questionKey) — game/live state would collide.`
+          `${at}: identical to slide ${prior} (same questionKey) — live state would collide.`
         )
       } else seenKeys.set(q.questionKey, i + 1)
       if (!q.explanation) r.warnings.push(`${at}: question has no **Explain:**.`)

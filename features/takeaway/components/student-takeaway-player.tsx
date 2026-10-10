@@ -1,9 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import { useMemo } from "react"
 
 import { useAuthUser } from "@/features/live/auth-provider"
+import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 import { TakeawayLesson } from "@/features/takeaway/components/takeaway-lesson"
 import { lessonBlocksForDisplay } from "@/features/takeaway/parse-lesson-blocks"
 import { useClass, useTakeaway } from "@/features/takeaway/use-takeaway"
@@ -11,9 +11,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
-  buttonVariants,
-  Skeleton,
-  cn,
+  GlassLoaderInline,
 } from "@/design-system"
 
 type Props = {
@@ -34,16 +32,23 @@ export function StudentTakeawayPlayer({ classId, takeawayId }: Props) {
 
   if (takeawayState.loading) {
     return (
-      <div className="mx-auto max-w-prose space-y-4 px-5 py-10">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-40 w-full" />
-      </div>
+      <StudentTakeawayShell
+        backHref={`/takeaway/${classId}`}
+        backLabel="Class"
+        className="max-w-prose space-y-4"
+      >
+        <GlassLoaderInline label="Loading lesson…" />
+      </StudentTakeawayShell>
     )
   }
 
   if (takeawayState.error || !takeawayState.data) {
     return (
-      <div className="mx-auto max-w-prose px-5 py-10">
+      <StudentTakeawayShell
+        backHref={`/takeaway/${classId}`}
+        backLabel="Class"
+        className="max-w-prose"
+      >
         <Alert variant="error">
           <AlertTitle>TakeAway not found</AlertTitle>
           <AlertDescription>
@@ -51,16 +56,7 @@ export function StudentTakeawayPlayer({ classId, takeawayId }: Props) {
               "Join the class first, or ask your teacher for access."}
           </AlertDescription>
         </Alert>
-        <Link
-          href={`/join/takeaway/${classId}`}
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "mt-4 inline-flex"
-          )}
-        >
-          Back to class
-        </Link>
-      </div>
+      </StudentTakeawayShell>
     )
   }
 
@@ -69,7 +65,7 @@ export function StudentTakeawayPlayer({ classId, takeawayId }: Props) {
       blocks={blocks}
       lessonId={takeawayId}
       title={takeawayState.data.title}
-      backHref={`/join/takeaway/${classId}`}
+      backHref={`/takeaway/${classId}`}
       backLabel={classState.data?.name ?? "Class"}
     />
   )

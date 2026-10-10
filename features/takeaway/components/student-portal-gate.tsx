@@ -3,24 +3,10 @@
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth as useClerkAuth } from "@clerk/nextjs"
-import { Loader2 } from "lucide-react"
 
+import { GlassLoader } from "@/design-system"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
-
-function AuthLoading() {
-  return (
-    <div
-      className="flex min-h-svh items-center justify-center bg-background"
-      role="status"
-    >
-      <Loader2
-        className="size-8 animate-spin text-muted-foreground"
-        aria-label="Loading"
-      />
-    </div>
-  )
-}
 
 function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
   const router = useRouter()
@@ -33,19 +19,16 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
     router.replace("/student/sign-in")
   }, [clerkLoaded, isSignedIn, router])
 
-  if (!clerkLoaded || !isSignedIn) return <AuthLoading />
+  if (!clerkLoaded || !isSignedIn) return <GlassLoader />
   // Wait for the Convex identity before mounting data queries so they always
   // run authenticated.
-  if (loading || !user) return <AuthLoading />
+  if (loading || !user) return <GlassLoader />
 
   return <>{children}</>
 }
 
-export default function JoinLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+/** Auth gate + error boundary shared by the student portal and TakeAway. */
+export function StudentPortalGate({ children }: { children: React.ReactNode }) {
   return (
     <JoinAuthBootstrap>
       <SlideErrorBoundary title="Join view crashed">

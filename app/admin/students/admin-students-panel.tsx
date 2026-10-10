@@ -97,7 +97,7 @@ export function AdminStudentsPanel({ students }: { students: TestStudent[] }) {
                 </span>
               </label>
             </fieldset>
-            <Button type="submit" disabled={pending} className="self-start">
+            <Button type="submit" pending={pending} className="self-start">
               {pending ? "Creating link…" : "Get sign-in link"}
             </Button>
           </form>

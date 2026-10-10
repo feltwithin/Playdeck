@@ -1,7 +1,12 @@
 "use client"
 
-import { useMemo, useState, type ReactNode } from "react"
-import { Check, X } from "lucide-react"
+import {
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
+import { Check, Lock, X } from "@react-zero-ui/icon-sprite"
 
 import {
   INPUT_CORRECT_INDEX,
@@ -87,6 +92,57 @@ function shuffledQuestionRows(
   return next
 }
 
+/** Stagger step for tiles rising in on reveal. */
+const RISE_STEP_MS = 25
+
+function riseDelay(index: number): CSSProperties {
+  return { "--rise-delay": `${index * RISE_STEP_MS}ms` } as CSSProperties
+}
+
+/** Key chip content: a check on the right answer, an X on a wrong pick. */
+function OutcomeKey({
+  label,
+  correct,
+  wrongPick,
+}: {
+  label: ReactNode
+  correct: boolean
+  wrongPick: boolean
+}) {
+  return (
+    <span className="answer-key">
+      {correct ? (
+        <Check className="size-4" strokeWidth={3} aria-hidden />
+      ) : wrongPick ? (
+        <X className="size-4" strokeWidth={3} aria-hidden />
+      ) : (
+        label
+      )}
+    </span>
+  )
+}
+
+/** Small tag marking the viewer's own pick. */
+function YouTag() {
+  return (
+    <span className="shrink-0 rounded-full bg-foreground/8 px-2 py-0.5 text-[0.6875rem] font-bold tracking-wide text-foreground/70 uppercase">
+      You
+    </span>
+  )
+}
+
+/** "+925" lifting off the tile the viewer got right. */
+function PointsFloat({ note }: { note: string }) {
+  return (
+    <span
+      aria-hidden
+      className="points-float pointer-events-none absolute -top-3 right-4 z-20 rounded-full bg-[#22a86a] px-2.5 py-0.5 text-sm font-extrabold text-white tabular-nums shadow-[0_6px_18px_-6px_rgb(34_168_106/0.8)]"
+    >
+      {note}
+    </span>
+  )
+}
+
 function QuestionResultsRow({
   indexLabel,
   row,
@@ -102,6 +158,7 @@ function QuestionResultsRow({
 }) {
   const frac = totalAnswers > 0 ? count / totalAnswers : 0
   const isCorrect = row.isCorrect
+  const wrongPick = Boolean(isMyPick) && !isCorrect
   const clampedPct = Math.min(100, Math.max(0, frac * 100))
   const fillWidth = clampedPct <= 0 ? "0%" : `${clampedPct.toFixed(1)}%`
 
@@ -112,8 +169,8 @@ function QuestionResultsRow({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clampedPct)}
-      aria-label={`Option ${indexLabel}: ${formatPercent(frac)}`}
-      data-tone={isCorrect ? "correct" : isMyPick ? "incorrect" : undefined}
+      aria-label={`Option ${indexLabel}: ${formatPercent(frac)}${isCorrect ? " — correct answer" : ""}${isMyPick ? " — your choice" : ""}`}
+      data-tone={isCorrect ? "correct" : wrongPick ? "incorrect" : undefined}
       className="answer-tile"
     >
       <div
@@ -123,13 +180,11 @@ function QuestionResultsRow({
         className="answer-tile-fill motion-reduce:transition-none"
       />
       <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
-        <span className="answer-key">
-          {isCorrect ? (
-            <Check className="size-4" strokeWidth={3} />
-          ) : (
-            indexLabel
-          )}
-        </span>
+        <OutcomeKey
+          label={indexLabel}
+          correct={isCorrect}
+          wrongPick={wrongPick}
+        />
         <div className="min-w-0 flex-1 text-left">
           <div
             className={cn(
@@ -141,6 +196,7 @@ function QuestionResultsRow({
             <InlineMd markdown={row.text} className="[&_p]:mb-0 [&_p]:inline" />
           </div>
         </div>
+        {isMyPick ? <YouTag /> : null}
         <span
           className={cn(
             "shrink-0 text-sm font-bold tabular-nums",
@@ -182,56 +238,66 @@ function groupTypedAnswers(
 
 const TYPED_ANSWER_LIST_LIMIT = 8
 
-/** The viewer's own Correct/Incorrect line (audience). */
-function MyResultLine({
-  correct,
-  note,
-  children,
-}: {
-  correct: boolean
-  /** Short extra, e.g. points earned ("+925"). */
-  note?: string | null
-  children?: ReactNode
-}) {
+/** Quiet confirmation under a locked-in answer. */
+function LockedInChip({ className }: { className?: string }) {
   return (
     <p
-      data-feedback={correct ? "correct" : "incorrect"}
       className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 px-4 py-3 text-sm",
-        correct
-          ? "animate-pop border-success bg-success-soft"
-          : "animate-nudge border-warning-edge bg-warning-soft"
+        "frost-rise inline-flex items-center gap-1.5 rounded-full bg-foreground/6 px-3 py-1 text-xs font-bold text-foreground/70",
+        className
       )}
+      style={riseDelay(2)}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full",
-          correct
-            ? "bg-success text-success-foreground"
-            : "bg-warning text-warning-foreground"
-        )}
-      >
-        {correct ? (
-          <Check className="size-5" strokeWidth={3} />
-        ) : (
-          <X className="size-5" strokeWidth={3} />
-        )}
-      </span>
-      <span className="text-lg font-extrabold">
-        {correct ? "Correct!" : "Not quite"}
-      </span>
-      {note ? (
-        <span className="ml-auto rounded-full bg-card px-2.5 py-0.5 text-sm font-extrabold text-success-edge tabular-nums">
-          {note}
-        </span>
-      ) : null}
-      {children}
+      <Lock className="size-3.5" aria-hidden />
+      Locked in · results appear when the question ends
     </p>
   )
 }
 
-/** Correct answer box plus, for the audience, how the viewer did. */
+/** One labelled LaTeX tile (typed answers). */
+function TypedAnswerTile({
+  label,
+  latex,
+  tone,
+  ariaLabel,
+  pointsNote,
+}: {
+  label: string
+  latex: string
+  tone: "correct" | "incorrect"
+  ariaLabel: string
+  pointsNote?: string | null
+}) {
+  return (
+    <div className="relative">
+      <section
+        aria-label={ariaLabel}
+        data-tone={tone}
+        className={cn(
+          "answer-tile flex items-start gap-3 px-4 py-3"
+        )}
+      >
+        <OutcomeKey
+          label={null}
+          correct={tone === "correct"}
+          wrongPick={tone === "incorrect"}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            {label}
+          </p>
+          <LatexMath latex={latex} display className="mt-1 text-foreground" />
+        </div>
+      </section>
+      {pointsNote ? <PointsFloat note={pointsNote} /> : null}
+    </div>
+  )
+}
+
+/**
+ * The correct answer plus, for the audience, their own entry. A right
+ * answer is one green tile; a wrong one sits above the correct answer.
+ */
 function TypedOwnResult({
   input,
   variant,
@@ -245,37 +311,35 @@ function TypedOwnResult({
   myAnswerLatex: string | null
   myResultNote?: string | null
 }) {
+  const expected = expectedAnswerLatex(input)
+  const audience = variant === "audience"
+  const answered = audience && myAnswer != null
+  const correct = answered && myAnswer === INPUT_CORRECT_INDEX
+
   return (
     <>
-      <section
-        aria-label="Correct answer"
-        className="answer-tile px-4 py-3"
-        data-tone="correct"
-      >
-        <p className="text-sm font-bold text-foreground">Answer</p>
-        <LatexMath
-          latex={expectedAnswerLatex(input)}
-          display
-          className="mt-1 text-foreground"
+      {answered && myAnswerLatex ? (
+        <TypedAnswerTile
+          label="Your answer"
+          ariaLabel={correct ? "Your answer — correct" : "Your answer — incorrect"}
+          latex={myAnswerLatex}
+          tone={correct ? "correct" : "incorrect"}
+          pointsNote={correct ? myResultNote : null}
         />
-      </section>
-      {variant === "audience" ? (
-        myAnswer != null ? (
-          <MyResultLine
-            correct={myAnswer === INPUT_CORRECT_INDEX}
-            note={myResultNote}
-          >
-            {myAnswerLatex ? (
-              <span className="text-foreground">
-                You answered <LatexMath latex={myAnswerLatex} />
-              </span>
-            ) : null}
-          </MyResultLine>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            You didn&apos;t answer this one.
-          </p>
-        )
+      ) : null}
+      {correct && myAnswerLatex ? null : (
+        <TypedAnswerTile
+          label="Answer"
+          ariaLabel="Correct answer"
+          latex={expected}
+          tone="correct"
+          pointsNote={correct ? myResultNote : null}
+        />
+      )}
+      {audience && myAnswer == null ? (
+        <p className="text-sm text-muted-foreground">
+          You didn&apos;t answer this one.
+        </p>
       ) : null}
     </>
   )
@@ -432,6 +496,7 @@ function TypedAnswerBody({
           type="submit"
           size="lg"
           className="w-full sm:w-auto"
+          pending={submitPending}
           disabled={submitDisabled || response == null}
         >
           {submitPending ? "Submitting…" : "Submit answer"}
@@ -442,17 +507,24 @@ function TypedAnswerBody({
 
   if (showLocked) {
     return (
-      <div
-        data-tone="selected"
-        className={cn("answer-tile px-4 py-3", spacing)}
-      >
-        <p className="text-sm font-bold text-foreground">Your answer</p>
-        {myAnswerLatex ? (
-          <LatexMath latex={myAnswerLatex} display className="mt-1" />
-        ) : null}
-        <p className="mt-2 text-xs text-muted-foreground">
-          Locked in. Results appear when the question ends.
-        </p>
+      <div className={cn("w-full space-y-3 text-left", spacing)}>
+        <div
+          data-tone="selected"
+          className="answer-tile animate-pop flex items-start gap-3 px-4 py-3"
+        >
+          <span className="answer-key">
+            <Lock className="size-3.5" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              Your answer
+            </p>
+            {myAnswerLatex ? (
+              <LatexMath latex={myAnswerLatex} display className="mt-1" />
+            ) : null}
+          </div>
+        </div>
+        <LockedInChip />
       </div>
     )
   }
@@ -743,24 +815,26 @@ export function QuestionSlideCard({
                 overlay ? "mb-6" : "mb-4"
               )}
             >
-              {variant === "audience" && myAnswer != null ? (
-                <MyResultLine
-                  correct={myAnswer === block.correctOptionIndex}
-                  note={myResultNote}
-                />
-              ) : null}
               <ul aria-label="Question results" className="space-y-3">
                 {displayRows.map((row, displayIndex) => {
                   const count = counts[row.canonicalIndex] ?? 0
+                  const isMyPick =
+                    variant === "audience" && myAnswer === row.canonicalIndex
                   return (
-                    <li key={row.canonicalIndex}>
+                    <li
+                      key={row.canonicalIndex}
+                      className="relative"
+                    >
                       <QuestionResultsRow
                         indexLabel={displayIndex + 1}
                         row={row}
                         count={count}
                         totalAnswers={totalAnswers}
-                        isMyPick={myAnswer === row.canonicalIndex}
+                        isMyPick={isMyPick}
                       />
+                      {isMyPick && row.isCorrect && myResultNote ? (
+                        <PointsFloat note={myResultNote} />
+                      ) : null}
                     </li>
                   )
                 })}
@@ -811,25 +885,36 @@ export function QuestionSlideCard({
                 overlay ? "mb-6" : "mb-4"
               )}
             >
-              <MyResultLine correct={myAnswer === block.correctOptionIndex} />
               <ul aria-label="Your result" className="space-y-3">
                 {displayRows.map((row, displayIndex) => {
                   const isMyPick = myAnswer === row.canonicalIndex
+                  const wrongPick = isMyPick && !row.isCorrect
                   return (
-                    <li key={row.canonicalIndex}>
+                    <li
+                      key={row.canonicalIndex}
+                      className="frost-rise"
+                      style={riseDelay(displayIndex)}
+                    >
                       <div
                         aria-current={isMyPick ? "true" : undefined}
                         aria-label={`Option ${displayIndex + 1}${row.isCorrect ? " — correct answer" : ""}${isMyPick ? " — your choice" : ""}`}
                         data-tone={
                           row.isCorrect
                             ? "correct"
-                            : isMyPick
+                            : wrongPick
                               ? "incorrect"
                               : "muted"
                         }
-                        className="answer-tile flex items-center gap-3 px-4 py-3.5"
+                        className={cn(
+                          "answer-tile flex items-center gap-3 px-4 py-3.5",
+                          wrongPick && "animate-nudge"
+                        )}
                       >
-                        <span className="answer-key">{displayIndex + 1}</span>
+                        <OutcomeKey
+                          label={displayIndex + 1}
+                          correct={row.isCorrect}
+                          wrongPick={wrongPick}
+                        />
                         <div
                           className={cn(
                             "min-w-0 flex-1 text-base leading-snug font-medium text-foreground",
@@ -842,19 +927,7 @@ export function QuestionSlideCard({
                             className="[&_p]:mb-0 [&_p]:inline"
                           />
                         </div>
-                        {row.isCorrect ? (
-                          <Check
-                            className="size-5 shrink-0 text-success-edge"
-                            strokeWidth={3}
-                            aria-hidden
-                          />
-                        ) : isMyPick ? (
-                          <X
-                            className="size-5 shrink-0 text-warning-edge"
-                            strokeWidth={3}
-                            aria-hidden
-                          />
-                        ) : null}
+                        {isMyPick ? <YouTag /> : null}
                       </div>
                     </li>
                   )
@@ -862,13 +935,13 @@ export function QuestionSlideCard({
               </ul>
             </div>
           ) : showAudienceLocked ? (
-            <ul
-              aria-label="Your answer is locked in"
+            <div
               className={cn(
                 "w-full space-y-3 text-left",
                 overlay ? "mb-6" : "mb-4"
               )}
             >
+            <ul aria-label="Your answer is locked in" className="space-y-3">
               {displayRows.map((row, displayIndex) => {
                 const isMyPick = myAnswer === row.canonicalIndex
                 return (
@@ -880,10 +953,16 @@ export function QuestionSlideCard({
                         isMyPick ? "active" : "inactive"
                       }
                       data-tone={isMyPick ? "selected" : "muted"}
-                      className="answer-tile"
+                      className={cn("answer-tile", isMyPick && "animate-pop")}
                     >
                       <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
-                        <span className="answer-key">{displayIndex + 1}</span>
+                        <span className="answer-key">
+                          {isMyPick ? (
+                            <Lock className="size-3.5" aria-hidden />
+                          ) : (
+                            displayIndex + 1
+                          )}
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div
                             className={cn(
@@ -904,6 +983,8 @@ export function QuestionSlideCard({
                 )
               })}
             </ul>
+            <LockedInChip />
+            </div>
           ) : showPresenterIdle ? null : (
             <ul
               aria-label="Question options"
@@ -940,7 +1021,7 @@ export function QuestionSlideCard({
           explanationHtml ? (
             <section
               aria-label="Answer explanation"
-              className="w-full rounded-2xl border-2 border-border bg-muted/50 p-4 text-left"
+              className="frost-rise w-full rounded-2xl border-2 border-border bg-muted/50 p-4 text-left in-[.live-frost]:border in-[.live-frost]:border-white/75 in-[.live-frost]:bg-white/45 in-[.live-frost]:shadow-[inset_0_1px_0_rgb(255_255_255/0.8)]"
             >
               <p className="text-sm font-extrabold text-foreground">
                 Explanation

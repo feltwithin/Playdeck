@@ -21,8 +21,8 @@ import {
   isLocalImportedSlideSource,
   parseLocalImportedSlideId,
 } from "@/features/decks/parse-slide-import"
-import { cn } from "@/design-system"
-import { AlertCircle, ImageIcon, Loader2 } from "lucide-react"
+import { cn, Spinner } from "@/design-system"
+import { AlertCircle, Image as ImageIcon } from "@react-zero-ui/icon-sprite"
 
 type ImportedSlideAvailability =
   | "empty"
@@ -389,7 +389,7 @@ export function ImportedSlideFrame({
 
       {resolved.availability === "loading" ? (
         <ImportedSlideStatus
-          icon={<Loader2 className="h-5 w-5 animate-spin" />}
+          icon={<Spinner className="h-5 w-5" />}
           title="Preparing slide image"
           message="Loading the imported slide asset."
         />
@@ -397,7 +397,7 @@ export function ImportedSlideFrame({
 
       {resolved.availability === "pending" ? (
         <ImportedSlideStatus
-          icon={<Loader2 className="h-5 w-5 animate-spin" />}
+          icon={<Spinner className="h-5 w-5" />}
           title="Waiting for upload"
           message={
             resolved.message ??
@@ -442,7 +442,7 @@ export function ImportedSlideFrame({
           <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_18%,rgba(13,17,23,0.16)_56%,rgba(13,17,23,0.58)_100%)]" />
           {!imageLoaded && !imageError ? (
             <div className="absolute inset-0 z-30 flex items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-white/55" />
+              <Spinner size="md" className="text-white/55" />
             </div>
           ) : null}
           <div className={foregroundFrameClassName}>

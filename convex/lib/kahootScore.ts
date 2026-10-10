@@ -1,22 +1,6 @@
 /** Kahoot classic base points (hundreds scale). */
 export const KAHOOT_BASE_POINTS = 1000
 
-/** Kahoot answer-streak bonus: +100 per consecutive correct after the first. */
-export const KAHOOT_STREAK_BONUS_STEP = 100
-export const KAHOOT_STREAK_BONUS_MAX = 500
-
-/**
- * Bonus for a correct answer that brings the streak to `streak`
- * (1 = first correct in a row → no bonus; 2 → +100 … capped at +500).
- */
-export function kahootStreakBonus(streak: number): number {
-  if (!Number.isFinite(streak) || streak < 2) return 0
-  return Math.min(
-    (Math.floor(streak) - 1) * KAHOOT_STREAK_BONUS_STEP,
-    KAHOOT_STREAK_BONUS_MAX
-  )
-}
-
 /**
  * Scoring window in ms, in priority order:
  * timer (deadline - open) → configured duration → actual open window

@@ -1,41 +1,46 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { ArrowLeft } from "@react-zero-ui/icon-sprite"
 
-import { buttonVariants, cn } from "@/design-system"
+import { cn } from "@/design-system"
+import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 
-/** Chunky list row for lessons and reviews on the student class page. */
+/** Frosted list row for lessons and reviews on the student class page. */
 export const STUDENT_ROW_CLASS =
-  "flex items-center gap-4 rounded-2xl border-2 border-border bg-card p-3 pr-4 shadow-chunky-sm transition-[border-color,transform,box-shadow] duration-150 ease-(--ease-out) outline-none hover:border-brand/40 focus-visible:ring-4 focus-visible:ring-ring/35 active:translate-y-0.5 active:shadow-none sm:p-4"
+  "glass-panel flex items-center gap-4 rounded-2xl p-3 pr-4 text-[#1c2740] transition-[transform,box-shadow] duration-150 ease-(--ease-out) outline-none hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/60 active:translate-y-0 active:scale-[0.99] sm:p-4"
 
 /**
- * Page frame for the student TakeAway screens: dotted background, the
- * wordmark, and a way back to joining a live session.
+ * Page frame for the student TakeAway screens: the frosted sky and a back
+ * button, since TakeAway is a part of the app, not a separate site.
  */
 export function StudentTakeawayShell({
   children,
   className,
+  backHref = "/student",
+  backLabel = "Back",
 }: {
   children: ReactNode
   className?: string
+  backHref?: string
+  backLabel?: string
 }) {
   return (
-    <div className="pattern-dots min-h-svh">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 pt-5 md:px-8">
+    <div className="min-h-svh">
+      <ClearSkyBackground />
+      <header className="mx-auto flex max-w-6xl items-center px-4 pt-6 sm:px-6">
         <Link
-          href="/"
-          className="-ml-3 rounded-full px-3 py-1 text-lg font-extrabold tracking-[-0.03em] outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
+          href={backHref}
+          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/70 bg-white/60 pr-4 pl-3 text-sm font-semibold text-[#1c2740] shadow-[0_1px_2px_rgb(28_39_64/0.08)] transition-colors duration-150 outline-none hover:bg-white/85 focus-visible:ring-4 focus-visible:ring-white/60"
         >
-          PlayDeck
-        </Link>
-        <Link
-          href="/join"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          Join a live session
+          <ArrowLeft className="size-4" aria-hidden />
+          {backLabel}
         </Link>
       </header>
       <main
-        className={cn("mx-auto max-w-6xl px-5 pt-8 pb-20 md:px-8", className)}
+        className={cn(
+          "mx-auto max-w-6xl px-4 pt-8 pb-20 text-[#1c2740] sm:px-6",
+          className
+        )}
       >
         {children}
       </main>

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef } from "react"
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react"
 import type * as monaco from "monaco-editor"
 
-import { cn, toast } from "@/design-system"
+import { cn, GlassLoaderInline, toast } from "@/design-system"
 import { handleEditorWillMount } from "@/features/decks/monaco-paper-theme"
 
 import type { ImageUploadFn } from "@/features/decks/monaco-image-utils"
@@ -902,13 +902,10 @@ export function DeckMarkdownEditor({
           beforeMount={handleBeforeMount}
           onMount={handleMount}
           loading={
-            <div
-              role="status"
-              aria-label="Loading editor"
-              className="flex h-full items-center justify-center text-sm text-neutral-500"
-            >
-              Loading editor…
-            </div>
+            <GlassLoaderInline
+              label="Loading editor…"
+              className="h-full items-center py-0"
+            />
           }
         />
       </div>

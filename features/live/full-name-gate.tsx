@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useMutation } from "convex/react"
 
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "@react-zero-ui/icon-sprite"
 
 import { Button, Input } from "@/design-system"
 import { StagePanel, StudentStage } from "@/features/live/student-stage"

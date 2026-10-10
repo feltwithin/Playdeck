@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth, useSignIn } from "@clerk/nextjs"
-import { Loader2 } from "lucide-react"
 
-import { Alert, AlertDescription } from "@/design-system"
+import { Alert, AlertDescription, GlassLoader } from "@/design-system"
 
 export function AcceptLink({ ticket }: { ticket: string | null }) {
   const router = useRouter()
@@ -25,7 +24,7 @@ export function AcceptLink({ ticket }: { ticket: string | null }) {
       if (redeemed.error) return setError(redeemed.error.message)
       const finalized = await signIn.finalize({
         navigate: ({ decorateUrl }) => {
-          const url = decorateUrl("/join")
+          const url = decorateUrl("/student")
           if (url.startsWith("http")) window.location.href = url
           else router.replace(url)
         },
@@ -34,24 +33,16 @@ export function AcceptLink({ ticket }: { ticket: string | null }) {
     })()
   }, [ticket, isLoaded, isSignedIn, signIn, router])
 
+  if (!error) return <GlassLoader label="Signing you in…" />
+
   return (
     <div className="flex min-h-svh items-center justify-center bg-background p-4">
-      {error ? (
-        <Alert variant="error" className="max-w-md">
-          <AlertDescription>
-            {error} Links work once and expire after 10 minutes; if you are
-            already signed in here, use an incognito window.
-          </AlertDescription>
-        </Alert>
-      ) : (
-        <p
-          className="flex items-center gap-2 text-sm text-muted-foreground"
-          role="status"
-        >
-          <Loader2 className="size-4 animate-spin" aria-hidden />
-          Signing you in…
-        </p>
-      )}
+      <Alert variant="error" className="max-w-md">
+        <AlertDescription>
+          {error} Links work once and expire after 10 minutes; if you are
+          already signed in here, use an incognito window.
+        </AlertDescription>
+      </Alert>
     </div>
   )
 }

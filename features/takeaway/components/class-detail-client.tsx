@@ -3,7 +3,14 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMemo, useRef, useState, useTransition } from "react"
-import { ArrowLeft, Copy, Plus, RefreshCw, Trash2, Users } from "lucide-react"
+import {
+  ArrowLeft,
+  Copy,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Users,
+} from "@react-zero-ui/icon-sprite"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"

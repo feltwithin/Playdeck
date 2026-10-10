@@ -1,6 +1,6 @@
 ---
 name: playdeck-slides
-description: Convert notes, PDFs, screenshots, problem sets, textbook sections or a plain topic into PlayDeck Markdown — live deck slides (content, questions with {correct} or typed math/matrix answers, polls, code, columns, speaker notes; also game-mode quizzes) or TakeAway lessons (content cards, 5-option MCQs, typed math/matrix answers, stepped reveal solutions) — and validate it against the app's real parsers. Use when the user asks to make/convert/turn something into slides, a deck, a quiz, game questions, a lesson or a takeaway for PlayDeck.
+description: Convert notes, PDFs, screenshots, problem sets, textbook sections or a plain topic into PlayDeck Markdown — live deck slides (content, questions with {correct} or typed math/matrix answers, polls, code, columns, speaker notes) or TakeAway lessons (content cards, 5-option MCQs, typed math/matrix answers, stepped reveal solutions) — and validate it against the app's real parsers. Use when the user asks to make/convert/turn something into slides, a deck, a quiz, a lesson or a takeaway for PlayDeck.
 ---
 
 # PlayDeck slides
@@ -10,15 +10,14 @@ Two formats exist and they are **not interchangeable** — read the matching ref
 
 | Request sounds like | Format | Read |
 |---|---|---|
-| "slides", "deck", "present", "quiz", "poll", "game", "Kahoot" | **Live deck** | `references/deck-format.md` |
+| "slides", "deck", "present", "quiz", "poll" | **Live deck** | `references/deck-format.md` |
 | "lesson", "takeaway", "study", "homework", "worked solutions", self-paced | **TakeAway lesson** | `references/lesson-format.md` |
 
 **For TakeAway lessons, use the `playdeck-takeaway` skill** — it plans large sources into a series
 of cohesive lessons before writing. This file's `references/lesson-format.md` and `validate.mjs`
 remain the shared syntax reference and validator.
 
-If it genuinely isn't clear, ask one question (deck or lesson?). If the user wants game-mode
-questions, that's a deck made almost entirely of question slides.
+If it genuinely isn't clear, ask one question (deck or lesson?).
 
 ## Workflow
 1. **Read the input completely** — PDFs (Read with `pages`), images, pasted text. Extract concepts,
@@ -29,7 +28,6 @@ questions, that's a deck made almost entirely of question slides.
    if the request was ambiguous or the source is huge.
    - Deck: one idea per slide; a question every 2–4 content slides; a title on every slide.
    - Lesson: concept card → same-form MCQ or typed-answer input card → next concept; reveal blocks for multi-step solutions.
-   - Game/quiz decks: a short title slide then questions only.
 3. **Write** following the reference exactly (marker syntax, option counts, `---` separators).
 4. **Validate** — always, before reporting done:
    ```
@@ -38,8 +36,7 @@ questions, that's a deck made almost entirely of question slides.
    It runs the app's real parsers (via vitest, so `pnpm install` must have been done) and KaTeX,
    and exits non-zero with slide/card numbers for every problem. Fix and re-run until `OK`.
    Warnings (missing explanation/title) should be fixed too unless intentional.
-5. **Save** in `takeaways/`: lessons as `takeaway-<topic>[-n].md`, decks as `takeaway-<topic>-game.md`
-   (or `<topic>-deck.md` for presentation decks). Don't overwrite an existing file without asking.
+5. **Save** in `takeaways/`: lessons as `takeaway-<topic>[-n].md`, decks as `<topic>-deck.md`. Don't overwrite an existing file without asking.
 6. **Report**: path, format, counts by type (from the validator output), anything you assumed or
    couldn't extract (e.g. an illegible figure). Tell the user to paste it into the deck editor or
    the TakeAway lesson editor. Do not write to Convex.

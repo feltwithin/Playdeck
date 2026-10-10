@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { CheckIcon } from "lucide-react"
+import { Check } from "@react-zero-ui/icon-sprite"
 
 import { cn } from "../../lib/utils"
 
@@ -79,7 +79,7 @@ function MenuCheckboxItem({
     >
       <span>{children}</span>
       <MenuPrimitive.CheckboxItemIndicator>
-        <CheckIcon className="size-4" />
+        <Check className="size-4" />
       </MenuPrimitive.CheckboxItemIndicator>
     </MenuPrimitive.CheckboxItem>
   )

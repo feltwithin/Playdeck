@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useCallback, useMemo, useState, useTransition } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "@react-zero-ui/icon-sprite"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"

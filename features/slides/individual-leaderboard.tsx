@@ -13,6 +13,13 @@ export type IndividualLeaderboardProps = {
   highlightUid?: string
 }
 
+// Gold, silver and bronze rank chips for the top three.
+const MEDALS = [
+  "bg-linear-to-b from-[#ffd970] to-[#f0b429] text-[#6b4a00]",
+  "bg-linear-to-b from-[#eef1f6] to-[#c5cdd9] text-[#3d4655]",
+  "bg-linear-to-b from-[#f6c9a0] to-[#d9925a] text-[#5c3210]",
+]
+
 /**
  * Ranked individual points board (rank, name, pts). Pure presentational —
  * callers feed it `useIndividualLeaderboard(players)` rows.
@@ -27,7 +34,7 @@ export function IndividualLeaderboard({
     )
   }
   return (
-    <ol className="flex max-h-64 flex-col gap-1 overflow-auto">
+    <ol className="flex max-h-64 flex-col gap-0.5 overflow-auto">
       {rows.map((row, i) => {
         const highlighted =
           highlightUid != null && row.uid === highlightUid
@@ -36,13 +43,21 @@ export function IndividualLeaderboard({
             key={row.uid}
             aria-current={highlighted || undefined}
             className={cn(
-              "flex items-center justify-between gap-2 rounded-md px-2 py-1 text-xs",
-              highlighted ? "bg-primary/10 font-bold" : "text-muted-foreground",
+              "flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-xs transition-colors",
+              highlighted
+                ? "bg-primary/10 font-bold in-[.live-frost]:bg-white/70 in-[.live-frost]:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_2px_8px_-4px_rgb(40_60_120/0.3)]"
+                : "text-muted-foreground",
             )}
           >
-            <span className="truncate tabular-nums">
-              {i + 1}. {row.name}
+            <span
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular-nums",
+                MEDALS[i] ?? "bg-foreground/6 text-muted-foreground",
+              )}
+            >
+              {i + 1}
             </span>
+            <span className="min-w-0 flex-1 truncate">{row.name}</span>
             <span className="shrink-0 font-semibold tabular-nums">
               {row.playPoints}
             </span>

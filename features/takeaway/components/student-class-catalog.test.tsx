@@ -43,7 +43,7 @@ describe("StudentClassCatalog", () => {
 
     expect(screen.getByRole("link", { name: /your classes/i })).toHaveAttribute(
       "href",
-      "/join/takeaway"
+      "/takeaway"
     )
   })
 })

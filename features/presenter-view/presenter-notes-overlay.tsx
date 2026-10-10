@@ -1,6 +1,6 @@
 "use client"
 
-import { X } from "lucide-react"
+import { X } from "@react-zero-ui/icon-sprite"
 
 type PresenterNotesOverlayProps = {
   notes: string | null

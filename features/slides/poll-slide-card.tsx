@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react"
 import type { PollBlock } from "@/features/decks/parse-slide-poll"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { Button, cn } from "@/design-system"
-import { Check, Trophy } from "lucide-react"
+import { Check, Trophy } from "@react-zero-ui/icon-sprite"
 
 function InlineMd({
   markdown,
@@ -594,7 +594,8 @@ export function PollSlideCard({
           <Button
             type="button"
             size={overlay ? "lg" : "sm"}
-            disabled={votePending || !voteAccountReady || onVote == null}
+            pending={votePending}
+            disabled={!voteAccountReady || onVote == null}
             onClick={() => {
               if (selected == null || !onVote) return
               onVote(selected)

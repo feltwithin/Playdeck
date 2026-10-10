@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, useTransition } from "react"
-import { Trash2 } from "lucide-react"
+import { Trash2 } from "@react-zero-ui/icon-sprite"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"

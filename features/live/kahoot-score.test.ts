@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 
 import {
   KAHOOT_BASE_POINTS,
-  kahootStreakBonus,
   questionSpeedWindowMs,
   scoreKahootAnswer,
 } from "./kahoot-score"
@@ -142,18 +141,5 @@ describe("questionSpeedWindowMs", () => {
     expect(
       scoreKahootAnswer({ correct: true, elapsedMs: 10_000, durationMs }),
     ).toBe(750)
-  })
-})
-
-describe("kahootStreakBonus", () => {
-  it.each([
-    [0, 0],
-    [1, 0],
-    [2, 100],
-    [3, 200],
-    [6, 500],
-    [20, 500],
-  ])("streak %i → +%i", (streak, bonus) => {
-    expect(kahootStreakBonus(streak)).toBe(bonus)
   })
 })

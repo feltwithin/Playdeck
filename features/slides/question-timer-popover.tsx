@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { Loader2, Play, Timer } from "lucide-react"
+import { Play, Timer } from "@react-zero-ui/icon-sprite"
 
-import { Button, Input } from "@/design-system"
+import { Button, Input, Spinner } from "@/design-system"
 import {
   MAX_QUESTION_DURATION_SEC,
   MIN_QUESTION_DURATION_SEC,
@@ -98,7 +98,7 @@ export function QuestionTimerPickerPanel({
         onClick={onStart}
       >
         {startPending ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Spinner className="h-3.5 w-3.5" />
         ) : (
           <Play className="h-3.5 w-3.5" />
         )}

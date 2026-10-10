@@ -8,18 +8,13 @@ import {
   useClerk,
   useUser as useClerkUser,
 } from "@clerk/nextjs"
-import { Loader2 } from "lucide-react"
 
-import { buttonVariants } from "@/design-system"
+import { buttonVariants, GlassLoader } from "@/design-system"
 import { getRoleFromClerkUser } from "@/features/auth/roles"
 import { useAuthUser } from "@/features/live/auth-provider"
 
 function AuthLoading() {
-  return (
-    <div className="flex min-h-svh items-center justify-center bg-background">
-      <Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Loading" />
-    </div>
-  )
+  return <GlassLoader />
 }
 
 /**
@@ -103,7 +98,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
           </p>
           <div className="flex flex-col gap-2">
             <Link
-              href="/join"
+              href="/student"
               className={buttonVariants({ size: "lg", className: "w-full" })}
             >
               Go to Join a session

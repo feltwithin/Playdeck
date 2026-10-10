@@ -14,7 +14,7 @@ lesson**. Plan first, then write, then validate.
 - How to split: `references/splitting.md` — read it whenever the source is more than one
   sitting's worth.
 - How to write cards that teach: `references/lesson-craft.md`.
-- Deck / game-mode / presentation requests are a different format → use the `playdeck-slides` skill.
+- Deck / presentation requests are a different format → use the `playdeck-slides` skill.
 
 ## Workflow
 

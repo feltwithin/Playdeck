@@ -19,7 +19,7 @@ describe("StudentClassCard", () => {
 
     expect(
       screen.getByRole("link", { name: /WS_Algebra_26/i })
-    ).toHaveAttribute("href", "/join/takeaway/class-1")
+    ).toHaveAttribute("href", "/takeaway/class-1")
     expect(screen.getByText("344410")).toBeInTheDocument()
     expect(screen.getByText("Join code")).toBeInTheDocument()
     expect(

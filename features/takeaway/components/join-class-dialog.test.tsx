@@ -62,7 +62,7 @@ describe("JoinClassDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: /^join$/i }))
 
     await waitFor(() => {
-      expect(push).toHaveBeenCalledWith("/join/takeaway/class-1")
+      expect(push).toHaveBeenCalledWith("/takeaway/class-1")
     })
     expect(joinClass).toHaveBeenCalled()
   })

@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useCallback, useEffect, useRef, useState } from "react"
-import { Minus, Plus } from "lucide-react"
+import { Minus, Plus } from "@react-zero-ui/icon-sprite"
 
 import { Button, cn } from "@/design-system"
 import type { MathAnswer } from "@/features/math-input/answer"

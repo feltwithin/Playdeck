@@ -35,25 +35,6 @@ export default defineSchema({
     openQuestionKey: v.optional(v.string()),
     /** Short human join code. Source of truth; capability for /join. */
     joinCode: v.optional(v.string()),
-    /** "game" = Kahoot-style question-only mode; absent = slides. */
-    mode: v.optional(v.union(v.literal("slides"), v.literal("game"))),
-    /** Server-owned game phase; every screen change is decided here. */
-    gamePhase: v.optional(
-      v.union(
-        v.literal("lobby"),
-        v.literal("countdown"),
-        v.literal("question"),
-        v.literal("reveal"),
-        v.literal("leaderboard"),
-        v.literal("podium")
-      )
-    ),
-    /** Question the countdown/question/reveal phases refer to. */
-    gameQuestionKey: v.optional(v.string()),
-    /** Server clock when the current phase auto-advances (countdown/question). */
-    phaseEndsAtMs: v.optional(v.number()),
-    /** Scheduled countdown → question job; cancelled on skip/finish/end. */
-    phaseJobId: v.optional(v.id("_scheduled_functions")),
     /** Students must have a saved full name before joining. */
     requireFullNames: v.optional(v.boolean()),
     instantFeedback: v.optional(v.boolean()),
@@ -85,12 +66,6 @@ export default defineSchema({
     uid: v.string(),
     name: v.string(),
     playPoints: v.number(),
-    /** Game mode: consecutive correct answers (reset on a miss). */
-    streak: v.optional(v.number()),
-    /** Game mode: points (incl. streak bonus) from the last revealed question. */
-    lastQuestionPoints: v.optional(v.number()),
-    /** Game mode: rank before the last revealed question, for ▲/▼ deltas. */
-    prevRank: v.optional(v.number()),
   })
     .index("by_sessionId", ["sessionId"])
     .index("by_sessionId_and_uid", ["sessionId", "uid"])
@@ -134,7 +109,7 @@ export default defineSchema({
     uid: v.string(),
     questionKey: v.string(),
     optionIndex: v.number(),
-    /** Server clock at submit; used for Kahoot speed scoring on reveal. */
+    /** Server clock at submit; used for speed scoring on reveal. */
     submittedAtMs: v.optional(v.number()),
     /**
      * Typed-answer questions: what the student entered (LaTeX). Graded on

@@ -22,7 +22,7 @@ import {
   DASHBOARD_TILE_CLASS,
   DashboardTileContent,
 } from "@/features/presenter-shell"
-import { Plus } from "lucide-react"
+import { Plus } from "@react-zero-ui/icon-sprite"
 
 type Props = {
   triggerClassName?: string

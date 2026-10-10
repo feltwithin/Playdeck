@@ -37,7 +37,7 @@ async function signInLinkFor(adminUserId: string, userId: string) {
   })
   if (!token.token) throw new Error("Clerk returned no sign-in token.")
   // Redeemed by our own /accept-link page (not Clerk's hosted URL, which
-  // lands on the Account Portal) so the student ends up on /join.
+  // lands on the Account Portal) so the student ends up on /student.
   const url = new URL("/accept-link", await appOrigin())
   url.searchParams.set("__clerk_ticket", token.token)
   return url.toString()

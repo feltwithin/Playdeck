@@ -22,6 +22,11 @@ export {
 } from "./components/ui/progress-bar"
 export { Textarea } from "./components/ui/textarea"
 export { Skeleton } from "./components/ui/skeleton"
+export { Spinner } from "./components/ui/spinner"
+export {
+  GlassLoader,
+  GlassLoaderInline,
+} from "./components/ui/glass-loader"
 export {
   PatternCover,
   patternCover,

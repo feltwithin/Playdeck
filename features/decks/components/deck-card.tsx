@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, useTransition } from "react"
-import { Trash2 } from "lucide-react"
+import { Trash2 } from "@react-zero-ui/icon-sprite"
 
 import { deleteDeckById } from "@/features/live/deck-mutations"
 import { useAuthUser } from "@/features/live/auth-provider"

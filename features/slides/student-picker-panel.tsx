@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useMutation, useQuery } from "convex/react"
-import { Dices, X } from "lucide-react"
+import { Dices, X } from "@react-zero-ui/icon-sprite"
 
 import { Button } from "@/design-system"
 

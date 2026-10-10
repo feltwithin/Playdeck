@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { GraduationCap } from "lucide-react"
+import { GraduationCap } from "@react-zero-ui/icon-sprite"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { useClasses } from "@/features/takeaway/use-takeaway"

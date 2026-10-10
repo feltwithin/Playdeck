@@ -2,10 +2,17 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeft, Check, ListTree, Volume2, VolumeX } from "lucide-react"
+import {
+  ArrowLeft,
+  Check,
+  ListTree,
+  Volume2,
+  VolumeX,
+} from "@react-zero-ui/icon-sprite"
 
-import { Confetti } from "@/features/game/components/confetti"
-import { useGameSound } from "@/features/game/game-sound"
+import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
+import { Confetti } from "@/features/feedback/confetti"
+import { useSound } from "@/features/feedback/sound"
 import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
 import {
   countFirstTryCorrect,
@@ -213,14 +220,14 @@ function ContentsRail({
           <span
             key={section.id}
             className={cn(
-              "h-0.5 w-4 rounded-full bg-border-strong transition-[width,background-color] duration-200 ease-(--ease-out)",
+              "h-0.5 w-4 rounded-full bg-white/70 transition-[width,background-color] duration-200 ease-(--ease-out)",
               statuses[index] === "correct" && "bg-success",
               statuses[index] === "missed" && "bg-warning",
               index === activeIndex && "w-6",
               index === activeIndex &&
                 statuses[index] !== "correct" &&
                 statuses[index] !== "missed" &&
-                "bg-foreground"
+                "bg-white"
             )}
           />
         ))}
@@ -228,7 +235,7 @@ function ContentsRail({
       <div
         id="lesson-contents"
         data-open={open}
-        className="absolute top-1/2 left-full ml-1 max-h-[75svh] w-72 origin-left -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-5 shadow-lift transition-[opacity,scale,visibility] duration-150 ease-(--ease-out) data-[open=false]:invisible data-[open=false]:scale-[0.97] data-[open=false]:opacity-0"
+        className="glass-panel absolute top-1/2 left-full ml-1 max-h-[75svh] w-72 origin-left -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl p-5 transition-[opacity,scale,visibility] duration-150 ease-(--ease-out) data-[open=false]:invisible data-[open=false]:scale-[0.97] data-[open=false]:opacity-0"
       >
         <p className="mb-2 text-sm font-extrabold text-muted-foreground">
           Contents
@@ -257,6 +264,50 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
+ * Ties the controls row to the scroll: it slides up and fades as you scroll
+ * down, and back in as you scroll up, stopping wherever the scroll stops.
+ */
+function useScrollLinkedControls() {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const SPAN = 72 // px of scrolling for a full hide or reveal
+    let progress = 0 // 0 = shown, 1 = hidden
+    let lastY = window.scrollY
+
+    const apply = () => {
+      const el = ref.current
+      if (!el) return
+      el.style.opacity = String(1 - progress)
+      el.style.transform = `translateY(${-progress * 12}px)`
+      el.style.visibility = progress >= 1 ? "hidden" : "visible"
+    }
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY)
+      progress += (y - lastY) / SPAN
+      lastY = y
+      // Always fully shown at the very top of the page.
+      progress = Math.min(Math.max(progress, 0), Math.min(1, y / SPAN))
+      apply()
+    }
+    // Keyboard users tabbing to a hidden control should get it back.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return
+      progress = 0
+      apply()
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [])
+
+  return ref
+}
+
+/**
  * A TakeAway lesson for students: every section on one scrolling page so it
  * can be skimmed, with a contents rail on the left (a sheet on smaller
  * screens) that shows where you are and which questions are done.
@@ -274,7 +325,7 @@ export function TakeawayLesson({
   backHref: string
   backLabel: string
 }) {
-  const sound = useGameSound("player")
+  const sound = useSound("player")
   const state = useLessonBlockState({
     onResult: (correct) => sound.play(correct ? "correct" : "wrong"),
   })
@@ -297,6 +348,7 @@ export function TakeawayLesson({
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [outlineOpen, setOutlineOpen] = useState(false)
+  const controlsRef = useScrollLinkedControls()
   const sectionRefs = useRef<(HTMLElement | null)[]>([])
 
   // Highlight the section crossing a band near the top of the viewport.
@@ -335,44 +387,50 @@ export function TakeawayLesson({
     index + 1 < blocks.length ? () => jumpTo(index + 1) : undefined
 
   return (
-    <div className="pattern-dots min-h-svh">
-      <header className="sticky top-0 z-30 border-b-2 border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
+    <div className="live-frost min-h-svh">
+      <ClearSkyBackground />
+      {/* Same column as StudentTakeawayShell's header, so the controls sit on the page grid. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30">
+        <div
+          ref={controlsRef}
+          className="mx-auto flex max-w-6xl items-center justify-between px-4 pt-4 sm:px-6 sm:pt-5"
+        >
           <Link
             href={backHref}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "-ml-2 max-w-[40%] shrink-0 text-muted-foreground"
-            )}
+            aria-label={`Back to ${backLabel}`}
+            title={`Back to ${backLabel}`}
+            className="frost-chip pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-full pr-4 pl-3 text-sm font-semibold text-[#1c2740] transition-colors duration-150 outline-none hover:bg-white/85 focus-visible:ring-4 focus-visible:ring-white/60"
           >
-            <ArrowLeft aria-hidden />
-            <span className="truncate">{backLabel}</span>
+            <ArrowLeft className="size-4" aria-hidden />
+            Back
           </Link>
-          <span className="flex-1" />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="lg:hidden"
-            onClick={() => setOutlineOpen(true)}
-          >
-            <ListTree aria-hidden />
-            Contents
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-pressed={sound.enabled}
-            aria-label={sound.enabled ? "Mute sounds" : "Turn on sounds"}
-            title={sound.enabled ? "Mute sounds" : "Turn on sounds"}
-            className="shrink-0 text-muted-foreground"
-            onClick={sound.toggle}
-          >
-            {sound.enabled ? <Volume2 /> : <VolumeX />}
-          </Button>
+          <div className="pointer-events-auto flex gap-2">
+            <button
+              type="button"
+              aria-label="Contents"
+              title="Contents"
+              className="frost-chip flex size-10 items-center justify-center rounded-full transition-colors duration-150 outline-none hover:bg-white/85 focus-visible:ring-4 focus-visible:ring-white/60 lg:hidden"
+              onClick={() => setOutlineOpen(true)}
+            >
+              <ListTree className="size-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-pressed={sound.enabled}
+              aria-label={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+              title={sound.enabled ? "Mute sounds" : "Turn on sounds"}
+              className="frost-chip flex size-10 items-center justify-center rounded-full transition-colors duration-150 outline-none hover:bg-white/85 focus-visible:ring-4 focus-visible:ring-white/60"
+              onClick={sound.toggle}
+            >
+              {sound.enabled ? (
+                <Volume2 className="size-5" aria-hidden />
+              ) : (
+                <VolumeX className="size-5" aria-hidden />
+              )}
+            </button>
+          </div>
         </div>
-      </header>
+      </div>
 
       <ContentsRail
         sections={sections}
@@ -381,13 +439,13 @@ export function TakeawayLesson({
         onJump={jumpTo}
       />
 
-      <div className="px-4 pt-8 pb-24 sm:px-6">
+      <div className="px-4 pt-24 pb-24 sm:px-6">
         <main className="mx-auto w-full max-w-3xl min-w-0 space-y-6">
           <div className="space-y-2 pb-2">
-            <h1 className="text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
+            <h1 className="font-display text-[2.25rem] leading-[1.05] font-medium tracking-[-0.02em] text-balance text-white [text-shadow:0_1px_18px_rgb(60_80_140/0.35)] sm:text-5xl">
               {title}
             </h1>
-            <p className="text-sm font-semibold text-muted-foreground">
+            <p className="text-sm font-semibold text-white/85 [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]">
               {questionIndexes.length > 0
                 ? `${questionIndexes.length} ${questionIndexes.length === 1 ? "question" : "questions"} in ${blocks.length} ${blocks.length === 1 ? "section" : "sections"}`
                 : `${blocks.length} ${blocks.length === 1 ? "section" : "sections"}`}

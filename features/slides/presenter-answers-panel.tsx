@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type Ref } from "react"
 import { useQuery } from "convex/react"
-import { ArrowDown, Check, Dices, ListChecks, X } from "lucide-react"
+import { ArrowDown, Check, Dices, ListChecks, X } from "@react-zero-ui/icon-sprite"
 
 import { Button, cn } from "@/design-system"
 

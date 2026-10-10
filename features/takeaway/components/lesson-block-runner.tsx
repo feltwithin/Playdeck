@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Check, X } from "lucide-react"
+import { Check, X } from "@react-zero-ui/icon-sprite"
 
 import type { MathAnswer } from "@/features/math-input/answer"
 import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
@@ -127,7 +127,9 @@ function FeedbackBar({
     <div
       className={cn(
         "animate-pop flex flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center",
-        correct ? "bg-success-soft" : "bg-warning-soft"
+        correct
+          ? "bg-success-soft in-[.live-frost]:bg-[rgb(222_247_234/0.85)]"
+          : "bg-warning-soft in-[.live-frost]:bg-[rgb(255_238_220/0.85)]"
       )}
     >
       <div role="status" className="flex min-w-0 flex-1 items-center gap-3">
@@ -159,7 +161,7 @@ function FeedbackBar({
 
 function ExplanationBox({ html }: { html: string }) {
   return (
-    <div className="animate-pop rounded-2xl border-2 border-border bg-muted/40 px-4 py-3">
+    <div className="animate-pop rounded-2xl border-2 border-border bg-muted/40 px-4 py-3 in-[.live-frost]:border in-[.live-frost]:border-white/70 in-[.live-frost]:bg-white/50">
       <p className="mb-1 text-sm font-extrabold">Why</p>
       <SafeHtml html={html} className="text-[0.9375rem] text-foreground/85" />
     </div>
@@ -168,7 +170,7 @@ function ExplanationBox({ html }: { html: string }) {
 
 function AnswerBox({ html }: { html: string }) {
   return (
-    <div className="animate-pop rounded-2xl border-2 border-success/50 bg-success-soft/60 px-4 py-3">
+    <div className="animate-pop rounded-2xl border-2 border-success/50 bg-success-soft/60 px-4 py-3 in-[.live-frost]:border in-[.live-frost]:border-[rgb(34_168_106/0.5)] in-[.live-frost]:bg-[rgb(222_247_234/0.7)]">
       <p className="mb-1 text-sm font-extrabold text-success-edge">Answer</p>
       <SafeHtml html={html} className="math-scroll-x" />
     </div>

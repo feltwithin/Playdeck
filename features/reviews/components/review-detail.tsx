@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { memo, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeft, ChevronLeft, ChevronRight, Pencil } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, Pencil } from "@react-zero-ui/icon-sprite"
 
 import { ChangeStudentIdDialog } from "@/features/reviews/components/change-student-id-dialog"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
@@ -15,7 +15,7 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
-  Skeleton,
+  GlassLoaderInline,
   cn,
 } from "@/design-system"
 
@@ -296,7 +296,7 @@ export function ReviewDetail({ reviewId, backHref, backLabel }: Props) {
   const back = (
     <Link
       href={backHref}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 text-sm font-bold text-muted-foreground shadow-chunky-sm outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/35"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-3 text-sm font-semibold text-[#1c2740] shadow-[0_1px_2px_rgb(28_39_64/0.08)] outline-none hover:bg-white/85 focus-visible:ring-4 focus-visible:ring-white/60"
     >
       <ArrowLeft className="size-3.5" aria-hidden />
       {backLabel}
@@ -305,16 +305,7 @@ export function ReviewDetail({ reviewId, backHref, backLabel }: Props) {
 
   if (state.loading) {
     return (
-      <div className="mx-auto max-w-7xl space-y-6 px-5 py-8">
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Skeleton className="aspect-[3/4] w-full" />
-          <div className="space-y-4">
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-32 w-full" />
-          </div>
-        </div>
-      </div>
+      <GlassLoaderInline label="Loading review…" className="py-24" />
     )
   }
 

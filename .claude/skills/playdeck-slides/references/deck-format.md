@@ -1,6 +1,6 @@
 # Live deck format
 
-Used by presenter decks, audience view and game mode. Source of truth:
+Used by presenter decks and the audience view. Source of truth:
 `features/decks/slide-markdown-document.ts` (`buildRevealModel` picks the slide type).
 
 ## Slide structure
@@ -11,7 +11,7 @@ Used by presenter decks, audience view and game mode. Source of truth:
 - Markdown is GFM with `breaks: true` — a single newline is a line break.
 - Slide type is detected in this order: notes stripped → `#image` → question → code → poll → content.
 
-## Question (graded, used by live quizzes and game mode)
+## Question (graded, used by live quizzes)
 ```
 # Question
 
@@ -34,7 +34,7 @@ on more lines.
 - Nothing else is allowed between kicker, prompt, answers and explain.
 - Identical questions (same title/prompt/answers) collide on `questionKey` — vary or drop duplicates.
 - The title need not be "Question"; titles starting with "Question" force strict validation.
-  Game-mode decks commonly use the source's own label, e.g. `# Exercise 39`.
+  Decks may use the source's own label, e.g. `# Exercise 39`.
 
 ## Typed-answer question (students type a value or matrix; graded by equivalence)
 ```
@@ -51,7 +51,7 @@ on more lines.
 - A `pmatrix`/`bmatrix`/`matrix` answer makes a matrix input (students pick the size):
   `**Answer:** $\begin{pmatrix}1 & 2\\ 3 & 4\end{pmatrix}$`.
 - Several `**Answer:**` lines = any one is accepted. Optional `**Tolerance:** 0.01` for rounded answers.
-- `**Explain:**` optional (as for MCQs), last on the slide. Works in live mode and game mode.
+- `**Explain:**` optional (as for MCQs), last on the slide. Works in live mode.
 - Answers must be a single value/expression/matrix — not words, sets, intervals or equations.
 
 ## Poll (ungraded audience vote)

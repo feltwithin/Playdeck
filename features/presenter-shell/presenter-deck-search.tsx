@@ -2,7 +2,7 @@
 
 import { FormEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Search } from "lucide-react"
+import { Search } from "@react-zero-ui/icon-sprite"
 
 export function PresenterDeckSearch() {
   const router = useRouter()

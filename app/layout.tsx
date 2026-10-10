@@ -27,7 +27,7 @@ export default function RootLayout({
               <ThemeProvider>
                 {children}
                 <ImpersonationBanner />
-                <Toaster position="top-center" richColors closeButton />
+                <Toaster position="top-center" />
               </ThemeProvider>
             </ConvexAuthProvider>
           </ConvexAppProvider>

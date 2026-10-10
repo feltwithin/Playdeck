@@ -5,12 +5,12 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
 /**
  * Tiny synthesized sound cues (WebAudio — no audio assets to ship).
  *
- * Browsers only let an AudioContext start after a user gesture; host and
- * players have always clicked something (Open lobby / Join) by the time a
- * cue plays, and `resume()` is retried on each cue.
+ * Browsers only let an AudioContext start after a user gesture; the viewer
+ * has always clicked something (Join, Present) by the time a cue plays, and
+ * `resume()` is retried on each cue.
  */
 
-export type GameCue =
+export type SoundCue =
   | "join"
   | "tick"
   | "go"
@@ -32,7 +32,7 @@ type Note = {
   to?: number
 }
 
-const CUES: Record<GameCue, Note[]> = {
+const CUES: Record<SoundCue, Note[]> = {
   join: [{ freq: 880, at: 0, dur: 0.08, type: "triangle", gain: 0.08 }],
   tick: [{ freq: 1200, at: 0, dur: 0.05, type: "square", gain: 0.04 }],
   go: [
@@ -109,7 +109,7 @@ function playNotes(notes: readonly Note[]): void {
 }
 
 /** Play a cue regardless of the mute preference (e.g. "you were picked"). */
-export function playCueNow(cue: GameCue): void {
+export function playCueNow(cue: SoundCue): void {
   playNotes(CUES[cue])
 }
 
@@ -123,7 +123,7 @@ export function unlockAudio(): void {
 
 type SoundRole = "host" | "player"
 
-const storageKey = (role: SoundRole) => `playdeck:game-sound:${role}`
+const storageKey = (role: SoundRole) => `playdeck:sound:${role}`
 /** Host screen plays sound by default; 30 laptops beeping at once does not. */
 const DEFAULT_ENABLED: Record<SoundRole, boolean> = {
   host: true,
@@ -163,14 +163,14 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export function useGameSound(role: SoundRole) {
+export function useSound(role: SoundRole) {
   const enabled = useSyncExternalStore(
     subscribe,
     () => readEnabled(role),
     () => false
   )
   const play = useCallback(
-    (cue: GameCue) => {
+    (cue: SoundCue) => {
       if (readEnabled(role)) playNotes(CUES[cue])
     },
     [role]
@@ -186,7 +186,7 @@ export function useGameSound(role: SoundRole) {
 
 /** Shared timing cues: 3-2-1 ticks, "go" when answers open, last-5s ticks. */
 export function useTimerCues(
-  play: (cue: GameCue) => void,
+  play: (cue: SoundCue) => void,
   phase: string,
   countdownLeft: number | null,
   questionLeft: number | null
@@ -202,12 +202,12 @@ export function useTimerCues(
 
 /**
  * Play the cue `cueFor` picks whenever `value` changes — never
- * on first mount, so a refresh mid-game doesn't replay stale cues.
+ * on first mount, so a refresh mid-session doesn't replay stale cues.
  */
 export function useCueOnChange<T>(
   value: T,
-  play: (cue: GameCue) => void,
-  cueFor: (next: T, prev: T) => GameCue | null
+  play: (cue: SoundCue) => void,
+  cueFor: (next: T, prev: T) => SoundCue | null
 ): void {
   const prevRef = useRef(value)
   const latestRef = useRef({ play, cueFor })

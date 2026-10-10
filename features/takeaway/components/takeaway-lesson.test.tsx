@@ -25,7 +25,7 @@ function renderLesson() {
       blocks={blocks}
       lessonId="lesson-1"
       title="Vectors"
-      backHref="/join/takeaway/class-1"
+      backHref="/takeaway/class-1"
       backLabel="Math 101"
     />
   )

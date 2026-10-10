@@ -585,4 +585,338 @@
       opacity: 0;
     }
   }
+
+  /* Frosted glass on the clear sky: the one recipe for panels and loaders. */
+  .glass-panel {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    background-color: rgb(255 255 255 / 0.55);
+    color: #1c2740;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 12px 48px -8px rgb(40 60 120 / 0.28);
+    backdrop-filter: blur(40px) saturate(1.5);
+  }
+
+  /* Placeholder block: translucent frost with a soft light sweep. */
+  .glass-skeleton {
+    position: relative;
+    overflow: hidden;
+    /* Sky-blue tint under a white frost: visible on paper and on the sky. */
+    background-color: rgb(106 147 209 / 0.16);
+    background-image: linear-gradient(rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.32));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+
+  .glass-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+    animation: pd-shimmer 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pd-shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-skeleton::after {
+      animation: none;
+      display: none;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     Live frost: the student's live view on the clear sky. Re-skins answer
+     tiles, the stage and its chrome inside `.live-frost` only, so presenter
+     and preview views keep the paper look.
+     ------------------------------------------------------------------------- */
+  .live-frost {
+    --frost-ink: #1c2740;
+    --frost-sky: #4a7fd4;
+    --frost-sky-soft: rgb(225 236 255 / 0.85);
+    --frost-mint: #22a86a;
+    --frost-mint-soft: rgb(222 247 234 / 0.88);
+    --frost-amber: #e0892f;
+    --frost-amber-soft: rgb(255 238 220 / 0.88);
+    --foreground: var(--frost-ink);
+    --muted-foreground: rgb(28 39 64 / 0.6);
+    color: var(--frost-ink);
+  }
+
+  /* Lesson cards and result frames become frosted glass on the sky. */
+  .live-frost .feedback-frame {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: 1.75rem;
+    background-color: rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 12px 48px -8px rgb(40 60 120 / 0.28);
+    backdrop-filter: blur(40px) saturate(1.5);
+  }
+
+  .live-frost .feedback-frame[data-feedback="correct"] {
+    border-color: rgb(34 168 106 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 12px 48px -8px rgb(34 168 106 / 0.35);
+  }
+
+  .live-frost .feedback-frame[data-feedback="incorrect"] {
+    border-color: rgb(224 137 47 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 12px 48px -8px rgb(224 137 47 / 0.3);
+  }
+
+  /* Small frosted chip for the header (points, timer, buttons). */
+  .frost-chip {
+    border: 1px solid rgb(255 255 255 / 0.7);
+    background-color: rgb(255 255 255 / 0.6);
+    color: var(--frost-ink, #1c2740);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 4px 16px -6px rgb(40 60 120 / 0.3);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+
+  .live-frost .frost-stage {
+    border-radius: 1.75rem;
+    transition: box-shadow 450ms var(--ease-out);
+  }
+
+  .live-frost .frost-stage[data-feedback="correct"] {
+    box-shadow:
+      inset 0 0 0 2px rgb(34 168 106 / 0.55),
+      inset 0 0 60px rgb(34 168 106 / 0.1),
+      0 12px 48px -8px rgb(34 168 106 / 0.35);
+  }
+
+  .live-frost .frost-stage[data-feedback="incorrect"] {
+    box-shadow:
+      inset 0 0 0 2px rgb(224 137 47 / 0.5),
+      inset 0 0 60px rgb(224 137 47 / 0.08),
+      0 12px 48px -8px rgb(224 137 47 / 0.3);
+  }
+
+  /* Reveal's paper theme sits on transparent glass here. */
+  .live-frost .reveal {
+    color: var(--frost-ink);
+  }
+
+  .live-frost .answer-tile {
+    --tile-border: rgb(255 255 255 / 0.85);
+    --tile-bg: rgb(255 255 255 / 0.62);
+    --tile-glow: rgb(40 60 120 / 0.14);
+    border-width: 1px;
+    border-radius: 1.125rem;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 6px 20px -10px var(--tile-glow);
+    backdrop-filter: blur(16px) saturate(1.4);
+    transition:
+      transform 100ms var(--ease-out),
+      background-color 200ms var(--ease-smooth),
+      border-color 200ms var(--ease-smooth),
+      opacity 200ms var(--ease-smooth);
+  }
+
+  /* Same as the landing buttons: a tint fades in, nothing moves. */
+  @media (hover: hover) and (pointer: fine) {
+    .live-frost button.answer-tile:not(:disabled):not([data-tone]):hover,
+    .live-frost label.answer-tile:not([data-tone]):hover,
+    .live-frost .answer-tile:not([data-tone]):has(> label:hover) {
+      --tile-border: rgb(255 255 255 / 1);
+      --tile-bg: rgb(255 255 255 / 0.85);
+    }
+  }
+
+  .live-frost button.answer-tile:not(:disabled):active,
+  .live-frost label.answer-tile:active,
+  .live-frost .answer-tile:has(> label:active) {
+    transform: scale(0.98);
+  }
+
+  .live-frost button.answer-tile:focus-visible,
+  .live-frost label.answer-tile:has(:focus-visible) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 0 0 4px rgb(74 127 212 / 0.3);
+  }
+
+  .live-frost .answer-tile[data-tone="selected"] {
+    --tile-border: rgb(74 127 212 / 0.55);
+    --tile-bg: var(--frost-sky-soft);
+    --tile-glow: rgb(74 127 212 / 0.45);
+  }
+
+  .live-frost .answer-tile[data-tone="correct"] {
+    --tile-border: rgb(34 168 106 / 0.6);
+    --tile-bg: var(--frost-mint-soft);
+    --tile-glow: rgb(34 168 106 / 0.5);
+  }
+
+  .live-frost .answer-tile[data-tone="incorrect"] {
+    --tile-border: rgb(224 137 47 / 0.6);
+    --tile-bg: var(--frost-amber-soft);
+    --tile-glow: rgb(224 137 47 / 0.4);
+  }
+
+  .live-frost .answer-tile[data-tone="muted"] {
+    opacity: 0.5;
+    transform: scale(0.985);
+    box-shadow: none;
+  }
+
+  .live-frost .answer-key {
+    border: 1px solid rgb(28 39 64 / 0.1);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.85);
+    color: rgb(28 39 64 / 0.6);
+    transition:
+      background-color 260ms ease,
+      color 260ms ease,
+      border-color 260ms ease;
+  }
+
+  .live-frost .answer-tile[data-tone="selected"] .answer-key {
+    border-color: transparent;
+    background: var(--frost-sky);
+    color: white;
+  }
+
+  .live-frost .answer-tile[data-tone="correct"] .answer-key {
+    border-color: transparent;
+    background: var(--frost-mint);
+    color: white;
+  }
+
+  .live-frost .answer-tile[data-tone="incorrect"] .answer-key {
+    border-color: transparent;
+    background: var(--frost-amber);
+    color: white;
+  }
+
+  .live-frost .answer-tile-fill {
+    background: rgb(28 39 64 / 0.06);
+    transition: width 450ms var(--ease-out);
+  }
+
+  /* Result bars grow from empty when they first appear. */
+  @starting-style {
+    .live-frost .answer-tile-fill {
+      width: 0 !important;
+    }
+  }
+
+  .live-frost .answer-tile[data-tone="correct"] .answer-tile-fill {
+    background: rgb(34 168 106 / 0.18);
+  }
+
+  .live-frost .answer-tile[data-tone="incorrect"] .answer-tile-fill {
+    background: rgb(224 137 47 / 0.16);
+  }
+
+  /* Rises in after the parent's tiles; set --rise-delay per element. */
+  .frost-rise {
+    animation: frost-rise 220ms var(--ease-out) both;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+
+  @keyframes frost-rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* "+925" lifting off the correct tile. */
+  .points-float {
+    animation: points-float 900ms var(--ease-out) both;
+  }
+
+  @keyframes points-float {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    20% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  /* Last seconds: a quick cute wiggle, then rest until the next second. */
+  .timer-shake {
+    animation: timer-shake 1s ease-in-out infinite;
+  }
+
+  @keyframes timer-shake {
+    0%,
+    45%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: translateX(-1px) rotate(-5deg);
+    }
+    16% {
+      transform: translateX(1px) rotate(5deg);
+    }
+    24% {
+      transform: translateX(-1px) rotate(-4deg);
+    }
+    32% {
+      transform: translateX(1px) rotate(3deg);
+    }
+    40% {
+      transform: rotate(-1deg);
+    }
+  }
+
+  /* Live view keeps feedback quiet: fade instead of bounce or nudge. */
+  .live-frost .animate-pop,
+  .live-frost .animate-nudge {
+    animation: pd-fade 180ms ease both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frost-rise {
+      animation: pd-fade 200ms ease both;
+    }
+
+    .points-float {
+      animation: pd-fade 300ms ease both;
+    }
+
+    .timer-shake {
+      animation: none;
+    }
+
+    .live-frost .answer-tile,
+    .live-frost .answer-tile-fill {
+      transition-property: border-color, background-color, opacity;
+    }
+  }
 }

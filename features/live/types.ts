@@ -30,16 +30,6 @@ export interface DeckListItem {
   updated_at: string
 }
 
-export type LiveSessionMode = "slides" | "game"
-
-export type GamePhase =
-  | "lobby"
-  | "countdown"
-  | "question"
-  | "reveal"
-  | "leaderboard"
-  | "podium"
-
 export interface LiveSessionDoc {
   id: string
   deckId: string
@@ -51,12 +41,6 @@ export interface LiveSessionDoc {
   presenterUid: string
   closedPollKeys: string[]
   joinCode: string | null
-  mode: LiveSessionMode
-  /** Server-owned game phase; null outside game mode. */
-  gamePhase: GamePhase | null
-  gameQuestionKey: string | null
-  /** Server clock when the countdown ends. */
-  phaseEndsAtMs: number | null
   /** Students must save a full name before joining. */
   requireFullNames: boolean
   /** Students see their own result right after answering. */
@@ -72,12 +56,6 @@ export interface PlayerDoc {
   uid: string
   name: string
   playPoints: number
-  /** Game mode: consecutive correct answers. */
-  streak: number
-  /** Game mode: points earned on the last revealed question. */
-  lastQuestionPoints: number | null
-  /** Game mode: rank before the last revealed question. */
-  prevRank: number | null
 }
 
 export interface PollVoteDoc {
@@ -92,7 +70,7 @@ export interface QuestionSubmissionDoc {
   uid: string
   questionKey: string
   optionIndex: number
-  /** Server clock at submit; used for Kahoot speed scoring on reveal. */
+  /** Server clock at submit; used for speed scoring on reveal. */
   submittedAtMs?: number | null
   /** Typed-answer questions: the LaTeX the student entered. */
   answerLatex?: string | null

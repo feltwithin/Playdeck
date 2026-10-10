@@ -180,9 +180,14 @@ describe("QuestionSlideCard typed answers", () => {
         myAnswerLatex="0.7"
       />
     )
+    // No "Not quite" banner: the tiles carry the outcome.
+    expect(screen.queryByText("Not quite")).not.toBeInTheDocument()
     expect(
-      screen.getByText("Not quite", { selector: "span" })
-    ).toBeInTheDocument()
-    expect(screen.getByText(/You answered/)).toBeInTheDocument()
+      screen.getByLabelText("Your answer — incorrect")
+    ).toHaveAttribute("data-tone", "incorrect")
+    expect(screen.getByLabelText("Correct answer")).toHaveAttribute(
+      "data-tone",
+      "correct"
+    )
   })
 })

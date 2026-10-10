@@ -58,6 +58,7 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  Spinner,
   Tooltip,
   TooltipProvider,
 } from "@/design-system"
@@ -74,7 +75,6 @@ import {
   LayoutGrid,
   Dices,
   ListChecks,
-  Loader2,
   Minimize2,
   NotebookPen,
   Play,
@@ -86,7 +86,7 @@ import {
   Trophy,
   Users,
   X,
-} from "lucide-react"
+} from "@react-zero-ui/icon-sprite"
 import Link from "next/link"
 import type { RevealApi } from "reveal.js"
 import { PresenterNotesOverlay } from "@/features/presenter-view/presenter-notes-overlay"
@@ -192,7 +192,7 @@ export function RevealSlideBody({
         className="flex min-h-[min(70vh,700px)] w-full max-w-4xl items-center justify-center"
         aria-hidden
       >
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/40" />
+        <Spinner size="md" className="text-muted-foreground/40" />
       </div>
     )
   }
@@ -344,7 +344,7 @@ function QuestionHeaderControls({
         onClick={() => track("start", () => onStart({ correctOptionIndex }))}
       >
         {activePending === "start" ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <Spinner className="h-3.5 w-3.5" />
         ) : (
           <Play className="h-3.5 w-3.5" />
         )}
@@ -413,7 +413,7 @@ function QuestionHeaderControls({
             onClick={() => track("stop", () => onStop())}
           >
             {activePending === "stop" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Spinner className="h-3.5 w-3.5" />
             ) : (
               <Square className="h-3.5 w-3.5" />
             )}
@@ -1245,7 +1245,7 @@ export function DeckRevealPresenter({
                       onClick={() => void live.onGoLive(activeIndex)}
                     >
                       {live.isStartingLive ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Spinner className="h-3.5 w-3.5" />
                       ) : (
                         <Radio className="h-3.5 w-3.5" />
                       )}
@@ -1430,7 +1430,7 @@ export function DeckRevealPresenter({
                 onClick={handleExit}
               >
                 {isExiting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Spinner />
                 ) : (
                   <Minimize2 className="h-4 w-4" />
                 )}

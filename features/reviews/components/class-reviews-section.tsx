@@ -11,7 +11,7 @@ import {
   Merge,
   Pencil,
   Trash2,
-} from "lucide-react"
+} from "@react-zero-ui/icon-sprite"
 
 import { getConvexDb } from "@/features/live/convex-provider"
 import { ChangeStudentIdDialog } from "@/features/reviews/components/change-student-id-dialog"

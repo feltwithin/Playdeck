@@ -4,13 +4,8 @@ import { internal } from "./_generated/api"
 import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
 import { internalMutation, mutation, query } from "./_generated/server"
-import { rankPlayers } from "./lib/gameRanking"
 import { fail, requirePresenterSession, requireUser } from "./lib/identity"
-import {
-  kahootStreakBonus,
-  questionSpeedWindowMs,
-  scoreKahootAnswer,
-} from "./lib/kahootScore"
+import { questionSpeedWindowMs, scoreKahootAnswer } from "./lib/kahootScore"
 import {
   computeExtendedDeadline,
   MAX_QUESTION_DURATION_SEC,
@@ -151,7 +146,7 @@ async function cancelExpiry(
   if (state.expiryJobId) await ctx.scheduler.cancel(state.expiryJobId)
 }
 
-/** Kahoot speed points for each correct uid (first answer per uid wins). */
+/** Speed points for each correct uid (first answer per uid wins). */
 async function settleAwards(
   ctx: MutationCtx,
   sessionId: Id<"liveSessions">,
@@ -198,62 +193,6 @@ async function settleAwards(
       playPoints: player.playPoints + points,
     })
     awardedCount++
-  }
-  return awardedCount
-}
-
-/**
- * Game-mode settle: speed points + streak bonus for correct answers, streak
- * reset for everyone else, and a pre-round rank snapshot for ▲/▼ deltas.
- * Touches every player row (one write each), never a shared document.
- */
-async function settleGameRound(
-  ctx: MutationCtx,
-  sessionId: Id<"liveSessions">,
-  questionKey: string,
-  state: QuestionState,
-  correctOptionIndex: number | null,
-  revealAtMs: number
-): Promise<number> {
-  const submissions = await readSubmissions(ctx, sessionId, questionKey)
-  const durationMs = questionSpeedWindowMs({
-    openedAtMs: state.openedAtMs,
-    deadlineMs: state.deadlineMs,
-    durationSec: state.durationSec,
-    revealedAtMs: revealAtMs,
-  })
-  const firstByUid = new Map<string, Doc<"questionSubmissions">>()
-  for (const submission of submissions) {
-    if (!firstByUid.has(submission.uid)) firstByUid.set(submission.uid, submission)
-  }
-  const players = await ctx.db
-    .query("players")
-    .withIndex("by_sessionId", (q) => q.eq("sessionId", sessionId))
-    .take(MAX_PLAYERS)
-  const ranksBefore = rankPlayers(players)
-  let awardedCount = 0
-  for (const player of players) {
-    const submission = firstByUid.get(player.uid)
-    const correct =
-      correctOptionIndex != null && submission?.optionIndex === correctOptionIndex
-    const streak = correct ? (player.streak ?? 0) + 1 : 0
-    let points = 0
-    if (correct) {
-      const elapsedMs =
-        submission.submittedAtMs != null && state.openedAtMs != null
-          ? submission.submittedAtMs - state.openedAtMs
-          : null
-      points =
-        scoreKahootAnswer({ correct: true, elapsedMs, durationMs }) +
-        kahootStreakBonus(streak)
-      awardedCount++
-    }
-    await ctx.db.patch("players", player._id, {
-      playPoints: player.playPoints + points,
-      streak,
-      lastQuestionPoints: points,
-      prevRank: ranksBefore.get(player.uid),
-    })
   }
   return awardedCount
 }
@@ -321,18 +260,12 @@ export async function revealAndSettle(
     revealedAtMs: revealAtMs,
     expiryJobId: undefined,
   })
-  const isGameRound =
-    session.mode === "game" && session.gameQuestionKey === state.questionKey
-  if (session.openQuestionKey === state.questionKey || isGameRound) {
+  if (session.openQuestionKey === state.questionKey) {
     await ctx.db.patch("liveSessions", session._id, {
       openQuestionKey: undefined,
-      ...(isGameRound
-        ? { gamePhase: "reveal" as const, phaseEndsAtMs: undefined }
-        : {}),
     })
   }
-  const settle = isGameRound ? settleGameRound : settleAwards
-  const awardedCount = await settle(
+  const awardedCount = await settleAwards(
     ctx,
     session._id,
     state.questionKey,
@@ -354,7 +287,6 @@ export const start = mutation({
   handler: async (ctx, args) => {
     const session = await requirePresenterSession(ctx, args.sessionId)
     if (!args.questionKey) fail("Missing question.")
-    failIfGameMode(session)
     let durationSec: number | null = null
     if (args.durationSec != null) {
       const check = validateQuestionDuration(args.durationSec)
@@ -374,20 +306,13 @@ export const start = mutation({
   },
 })
 
-/** Game sessions open questions only through the phase machine (convex/game.ts). */
-function failIfGameMode(session: Doc<"liveSessions">): void {
-  if (session.mode === "game") {
-    fail("This session is in game mode. Use the game controls instead.")
-  }
-}
-
 export function isValidCorrectOptionIndex(index: number): boolean {
   return Number.isInteger(index) && index >= 0 && index <= 20
 }
 
 /**
  * Open (or re-open an idle) question: one open question per session,
- * revealed questions stay closed. Shared by `start` and the game countdown.
+ * revealed questions stay closed.
  * Returns the deadline (null = untimed).
  */
 export async function openQuestion(
@@ -660,7 +585,6 @@ export const restart = mutation({
   handler: async (ctx, args) => {
     const session = await requirePresenterSession(ctx, args.sessionId)
     if (!args.questionKey) fail("Missing question.")
-    failIfGameMode(session)
     const state = await getState(ctx, args.sessionId, args.questionKey)
     if (!state) fail("This question has not been started yet.")
     if (state.status !== "open" && state.status !== "revealed") {

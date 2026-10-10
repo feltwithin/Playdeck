@@ -12,9 +12,7 @@ import { fieldsToLatex, type MathAnswer } from "@/features/math-input/answer"
 import { gradeInput } from "@/features/math-input/math-equivalence"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 import type {
-  GamePhase,
   LiveSessionDoc,
-  LiveSessionMode,
   PlayerDoc,
   PollVoteDoc,
   QuestionResultDoc,
@@ -83,15 +81,6 @@ export function mapLiveSessionDoc(
       typeof data.joinCode === "string" && data.joinCode.length > 0
         ? data.joinCode
         : null,
-    mode: data.mode === "game" ? "game" : "slides",
-    gamePhase:
-      data.mode === "game" && isGamePhase(data.gamePhase) ? data.gamePhase : null,
-    gameQuestionKey:
-      typeof data.gameQuestionKey === "string" ? data.gameQuestionKey : null,
-    phaseEndsAtMs:
-      typeof data.phaseEndsAtMs === "number" && Number.isFinite(data.phaseEndsAtMs)
-        ? data.phaseEndsAtMs
-        : null,
     requireFullNames: data.requireFullNames === true,
     instantFeedback: data.instantFeedback === true,
     pick: mapPick(data.pick),
@@ -109,24 +98,7 @@ export function mapPlayerDoc(
     uid: typeof data.uid === "string" ? data.uid : id,
     name: typeof data.name === "string" ? data.name : "Player",
     playPoints: typeof data.playPoints === "number" ? data.playPoints : 0,
-    streak: typeof data.streak === "number" ? data.streak : 0,
-    lastQuestionPoints:
-      typeof data.lastQuestionPoints === "number" ? data.lastQuestionPoints : null,
-    prevRank: typeof data.prevRank === "number" ? data.prevRank : null,
   }
-}
-
-const GAME_PHASES: readonly GamePhase[] = [
-  "lobby",
-  "countdown",
-  "question",
-  "reveal",
-  "leaderboard",
-  "podium",
-]
-
-function isGamePhase(value: unknown): value is GamePhase {
-  return GAME_PHASES.includes(value as GamePhase)
 }
 
 export function mapPollVoteDoc(
@@ -216,8 +188,7 @@ export async function goLive(
   deckTitle: string,
   markdown: string,
   slideCount: number,
-  activeSlideIndex: number,
-  mode: LiveSessionMode = "slides"
+  activeSlideIndex: number
 ): Promise<
   { ok: true; sessionId: string; code: string } | { ok: false; error: string }
 > {
@@ -229,7 +200,6 @@ export async function goLive(
       markdown,
       slideCount,
       activeSlideIndex,
-      mode,
     })
     return { ok: true, sessionId: result.sessionId, code: result.code }
   } catch (e) {

@@ -43,7 +43,7 @@ import {
 import { extractJazzImageIds } from "@/features/slides/jazz-image-ids"
 import { DeckRevealPreview } from "@/features/slides/deck-reveal-preview"
 import { useDebouncedValue } from "@/features/decks/use-debounced-value"
-import { cn, toast } from "@/design-system"
+import { cn, GlassLoaderInline, toast } from "@/design-system"
 import { getPastedImageBlobs } from "@/features/decks/clipboard-image-utils"
 import {
   deleteToken,
@@ -69,13 +69,10 @@ const DeckMarkdownEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        role="status"
-        aria-label="Loading editor"
-        className="flex h-full min-h-50 items-center justify-center bg-[#f5f4f0] text-sm text-neutral-500"
-      >
-        Loading editor…
-      </div>
+      <GlassLoaderInline
+        label="Loading editor…"
+        className="h-full min-h-50 items-center py-0"
+      />
     ),
   }
 )

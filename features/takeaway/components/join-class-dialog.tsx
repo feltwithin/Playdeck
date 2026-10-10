@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Plus } from "lucide-react"
+import { Plus } from "@react-zero-ui/icon-sprite"
 
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
@@ -45,15 +45,15 @@ export function JoinClassDialog({
       <button
         type="button"
         className={cn(
-          "group flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-border-strong bg-card/60 p-6 text-center transition-[border-color,background-color,transform] duration-150 ease-(--ease-out) outline-none hover:border-brand hover:bg-brand-soft/50 focus-visible:ring-4 focus-visible:ring-ring/35 active:scale-[0.98]",
+          "group flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-white/70 bg-white/25 p-6 text-center text-[#1c2740] backdrop-blur-xl transition-[border-color,background-color,transform] duration-150 ease-(--ease-out) outline-none hover:border-white hover:bg-white/45 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.98]",
           triggerClassName
         )}
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-brand-soft text-brand-edge transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+        <span className="flex size-12 items-center justify-center rounded-full bg-white/70 text-[#1c2740] transition-colors group-hover:bg-white">
           <Plus className="size-6" strokeWidth={2.5} aria-hidden />
         </span>
-        <span className="text-base font-extrabold">Join class</span>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-base font-bold">Join class</span>
+        <span className="text-sm text-[#1c2740]/65">
           Use the 6-digit code from your teacher
         </span>
       </button>
@@ -95,7 +95,7 @@ export function JoinClassDialog({
       setError(undefined)
       setOpen(false)
       formRef.current?.reset()
-      router.push(`/join/takeaway/${res.classId}`)
+      router.push(`/takeaway/${res.classId}`)
     })
   }
 

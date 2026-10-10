@@ -144,6 +144,28 @@ export const listMemberships = query({
   },
 })
 
+/** The caller's joined classes, newest join first, in one round trip. */
+export const listJoinedClasses = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx)
+    const memberships = await ctx.db
+      .query("classMembers")
+      .withIndex("by_uid", (q) => q.eq("uid", user.uid))
+      .take(MAX_CLASSES)
+    memberships.sort((a, b) => Date.parse(b.joinedAt) - Date.parse(a.joinedAt))
+    const seen = new Set<string>()
+    const classes = []
+    for (const m of memberships) {
+      if (seen.has(m.classId)) continue
+      seen.add(m.classId)
+      const klass = await ctx.db.get("classes", m.classId)
+      if (klass) classes.push(klass)
+    }
+    return classes
+  },
+})
+
 export const getMembership = query({
   args: { classId: v.id("classes") },
   handler: async (ctx, args) => {
@@ -221,7 +243,8 @@ export const deleteClass = mutation({
       .query("classMembers")
       .withIndex("by_classId", (q) => q.eq("classId", args.classId))
       .take(MAX_MEMBERS)
-    for (const member of members) await ctx.db.delete("classMembers", member._id)
+    for (const member of members)
+      await ctx.db.delete("classMembers", member._id)
     const takeaways = await ctx.db
       .query("takeaways")
       .withIndex("by_classId_and_updatedAt", (q) =>

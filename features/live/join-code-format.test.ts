@@ -13,8 +13,11 @@ describe("join code format", () => {
     expect(normalizeJoinCode(" 482917 ")).toBe("482917")
   })
 
-  test("normalizeJoinCode rejects letters and wrong length", () => {
-    expect(normalizeJoinCode("ABC123")).toBeNull()
+  test("normalizeJoinCode accepts letters, uppercased", () => {
+    expect(normalizeJoinCode("abc123")).toBe("ABC123")
+  })
+
+  test("normalizeJoinCode rejects wrong length", () => {
     expect(normalizeJoinCode("12345")).toBeNull()
     expect(normalizeJoinCode("1234567")).toBeNull()
   })

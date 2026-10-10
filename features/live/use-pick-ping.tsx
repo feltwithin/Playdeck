@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { motion, useReducedMotion } from "framer-motion"
 
-import { playCueNow } from "@/features/game/game-sound"
+import { playCueNow } from "@/features/feedback/sound"
 
 /**
  * Pings this student when the presenter's fair picker draws them: sound,
@@ -34,19 +35,30 @@ export function usePickPing(
 }
 
 export function PickedBanner({ onDismiss }: { onDismiss: () => void }) {
+  const reduceMotion = useReducedMotion()
   return (
-    <div
+    <motion.div
       role="alert"
-      className="animate-pop fixed inset-x-3 top-3 z-[100] mx-auto flex max-w-md items-center justify-between gap-4 rounded-2xl border-2 border-brand-edge bg-brand px-5 py-4 text-brand-foreground shadow-[0_4px_0_var(--brand-edge)]"
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -24, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
+      transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
+      className="glass-panel fixed inset-x-3 top-3 z-[100] mx-auto flex max-w-md items-center gap-3 rounded-full py-2 pr-2 pl-5"
     >
-      <span className="text-lg font-extrabold">You&apos;ve been picked!</span>
+      <span aria-hidden className="relative flex size-2.5 shrink-0">
+        <span className="absolute inset-0 animate-ping rounded-full bg-[#4a7fd4]/60 motion-reduce:hidden" />
+        <span className="relative size-2.5 rounded-full bg-[#4a7fd4]" />
+      </span>
+      <span className="flex-1 text-[0.9375rem] font-semibold">
+        You&apos;ve been picked!
+      </span>
       <button
         type="button"
         onClick={onDismiss}
-        className="h-9 rounded-full bg-white px-4 text-sm font-bold text-brand shadow-[0_3px_0_var(--brand-edge)] transition-[transform,box-shadow] duration-150 ease-(--ease-out) active:translate-y-[3px] active:shadow-none"
+        className="h-10 rounded-full bg-[#1c2740] px-5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 outline-none hover:bg-[#1c2740]/90 focus-visible:ring-4 focus-visible:ring-[#1c2740]/15 active:scale-[0.97]"
       >
         Got it
       </button>
-    </div>
+    </motion.div>
   )
 }

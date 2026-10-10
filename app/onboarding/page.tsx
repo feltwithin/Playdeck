@@ -4,10 +4,9 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth as useClerkAuth, useUser as useClerkUser } from "@clerk/nextjs"
-import { Loader2 } from "lucide-react"
 
 import { getRoleFromClerkUser, type UserRole } from "@/features/auth/roles"
-import { Button, buttonVariants } from "@/design-system"
+import { Button, buttonVariants, GlassLoader } from "@/design-system"
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -23,17 +22,12 @@ export default function OnboardingPage() {
     if (!loaded) return
     if (!isSignedIn) return
     if (role === "teacher") router.replace("/presenter/decks")
-    else if (role === "student") router.replace("/join")
+    else if (role === "student") router.replace("/student")
   }, [loaded, isSignedIn, role, router])
 
   if (!loaded) {
     return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Loader2
-          className="size-8 animate-spin text-muted-foreground"
-          aria-label="Loading"
-        />
-      </div>
+      <GlassLoader />
     )
   }
 
@@ -66,12 +60,7 @@ export default function OnboardingPage() {
 
   if (role) {
     return (
-      <div className="flex min-h-svh items-center justify-center">
-        <Loader2
-          className="size-8 animate-spin text-muted-foreground"
-          aria-label="Loading"
-        />
-      </div>
+      <GlassLoader />
     )
   }
 
@@ -80,7 +69,7 @@ export default function OnboardingPage() {
     setSaving(next)
     try {
       await user.update({ unsafeMetadata: { role: next } })
-      router.replace(next === "teacher" ? "/presenter/decks" : "/join")
+      router.replace(next === "teacher" ? "/presenter/decks" : "/student")
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save. Try again.")
       setSaving(null)

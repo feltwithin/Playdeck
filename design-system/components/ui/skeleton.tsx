@@ -1,5 +1,9 @@
 import { cn } from "../../lib/utils"
 
+/**
+ * Frosted placeholder block. Pass `role={undefined}` / `aria-hidden` on each
+ * bar and put one `role="status"` on the wrapper when rendering a grid.
+ */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -7,10 +11,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
       role="status"
       aria-live="polite"
       aria-label="Loading"
-      className={cn(
-        "animate-pulse rounded-xl bg-muted motion-reduce:animate-none",
-        className
-      )}
+      className={cn("glass-skeleton rounded-xl", className)}
       {...props}
     />
   )

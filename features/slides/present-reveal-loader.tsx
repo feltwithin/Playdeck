@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 
+import { GlassLoader } from "@/design-system"
 import type { DeckLiveControls } from "@/features/slides/deck-reveal-presenter"
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
@@ -14,9 +15,7 @@ const DeckRevealPresenter = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-svh items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-pulse rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" />
-      </div>
+      <GlassLoader />
     ),
   },
 )

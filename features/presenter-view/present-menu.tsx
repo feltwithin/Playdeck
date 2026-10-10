@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { ChevronDown, Play } from "lucide-react"
+import { ChevronDown, Play } from "@react-zero-ui/icon-sprite"
 
 import { toast } from "@/design-system"
 
@@ -29,11 +29,6 @@ export function PresentMenu({
   const handleFullScreen = () => {
     setOpen(false)
     router.push(presentHref)
-  }
-
-  const handleHostGame = () => {
-    setOpen(false)
-    router.push(`/presenter/decks/${deckId}/game`)
   }
 
   const handlePresenterView = () => {
@@ -116,16 +111,6 @@ export function PresentMenu({
               <span className="text-sm font-medium">Presenter view</span>
               <span className="text-xs text-muted-foreground">
                 Full controls with presenter notes
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={handleHostGame}
-              className={menuItemClassName}
-            >
-              <span className="text-sm font-medium">Host as game</span>
-              <span className="text-xs text-muted-foreground">
-                Kahoot-style quiz from this deck&apos;s questions
               </span>
             </button>
           </PopoverPrimitive.Popup>

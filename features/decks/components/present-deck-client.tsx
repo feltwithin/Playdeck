@@ -19,6 +19,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  GlassLoader,
 } from "@/design-system"
 
 function RedirectToDecks() {
@@ -217,9 +218,7 @@ export function PresentDeckClient({
 
   if (authLoading || deckState.loading) {
     return (
-      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
-        Loading…
-      </div>
+      <GlassLoader />
     )
   }
 

@@ -12,7 +12,7 @@ export const metadata = {
 
 export default async function StudentSignInPage() {
   const { userId } = await auth()
-  if (userId) redirect("/join")
+  if (userId) redirect("/student")
 
   return (
     <AuthShell
@@ -23,8 +23,8 @@ export default async function StudentSignInPage() {
     >
       <SignIn
         path="/student/sign-in"
-        fallbackRedirectUrl="/join"
-        signUpFallbackRedirectUrl="/join"
+        fallbackRedirectUrl="/student"
+        signUpFallbackRedirectUrl="/student"
         signUpUrl="/student/sign-up"
         appearance={authAppearance}
       />
