@@ -184,6 +184,8 @@ dojoKpStates: defineTable({
   nAttempts: v.number(),                 // practice+review, excl. skips
   consecutiveDontKnow: v.number(),
   easyRemaining: v.number(),             // post-lesson easier items left
+  consecutiveReviewIncorrect: v.number(), // rule R (engine §6); added in M2
+  lastLessonCompletedMs: v.optional(v.number()), // rule A + "didn't help"; added in M2
   pendingLessonId: v.optional(v.id("dojoLessons")),
   pendingTriggerReason: v.optional(triggerReasonValidator),
   lastAttemptMs: v.optional(v.number()),

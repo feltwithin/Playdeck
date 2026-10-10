@@ -8,18 +8,34 @@ and tests call the same functions.
 
 ```
 convex/dojo/engine/
+  types.ts       engine shapes with plain string ids (KpModel, EngineKp, StoredCard, …)
   grid.ts        GRID, prior, normalise, mean, sd, pBelow, widen
   irt.ts         pCorrect(theta, b, c)
   update.ts      applyAttempt(state, attempt, item) → state
   pass.ts        isPassed(state, kp, settings)
   triggers.ts    evaluateTriggers(ctx) → Trigger | null
+  step.ts        stepAttempt / stepLessonCompleted / stepOverride: the ONE transition
+                 used by submitAttempt, lesson completion, overrides and replay
   routing.ts     routeLesson(targetKp, graph, states, cards, nowMs) → Offer
   select.ts      pickItem(...), nextActivity(...)
   fsrs.ts        wrapper over ts-fsrs: initCard, review, retrievability
   readiness.ts   kpReadiness, topicReadiness, examReadiness, dailyPlan
   replay.ts      replayKp(log) → { kpState, card }
   random.ts      mulberry32, seeded shuffle
+  simulate.ts    §13 harness core (CLI and Studio tuning page share it)
 ```
+
+Decisions made while building M2 (2026-10-10):
+- **Widen** centres the wide component so its mean *on the truncated grid* equals μ.
+  Without this, the mean drifts by up to 0.2 near ±2.
+- `easyRemaining` decrements on **every attempt** (skips included), not on serve, so it
+  replays from the attempt log.
+- Lesson completion also resets `consecutiveDontKnow`, so one Don't know straight after a
+  lesson isn't already "repeated".
+- `dismiss_lesson` moves `needs_lesson → learning`. `reset` keeps `lastAttemptMs`.
+- A trigger on a `relearning` KP keeps `relearning` (it doesn't become `needs_lesson`).
+- Routing applies "didn't help" to whichever KP the route lands on, if that KP had a
+  slice completed within the window.
 
 ## 1. Item response model
 
@@ -297,6 +313,8 @@ Must report, for the given settings:
 - students with θ\* ∈ [passB − 0.3, passB): the share that ever trigger (target ≤ 10%);
 - students with θ\* ≥ passB + 0.5: median attempts to pass (target ≤ 7);
 - false passes: the share of passes with θ\* < passB − 0.5 (target ≤ 5%).
+
+M2 results and two open proposals: `docs/dojo/spikes/simulation.md`.
 
 Studio's Tuning page (studio.md §2.7) runs the same code in the browser, because the engine
 is pure TS.

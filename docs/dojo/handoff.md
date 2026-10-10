@@ -10,8 +10,8 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | Stage | State |
 |---|---|
 | Spikes S1–S3 | Done (`spikes/`). S1 dropped; S2 now backs the skill's `check-answers`; S3 pins `ts-fsrs@5.4.2`. |
-| **M1 Content pipeline** | **Built, tested, pushed to Convex dev. Not committed. Not yet clicked through in a browser.** |
-| M2 Engine + simulation | Next. Nothing started. |
+| **M1 Content pipeline** | Committed on branch `dojo/m1-content-pipeline` (63ddaec). **Josh's browser check is still pending** (Step 1 below). |
+| **M2 Engine + simulation** | Built and tested on branch `dojo/m2-engine` (on top of M1). **The simulation misses 2 of 8 cells. Josh must decide on proposals A and B** (`spikes/simulation.md`). |
 | M3–M8 | Not started. |
 
 ### Decisions made during M1 (already written into the spec)
@@ -64,6 +64,18 @@ Dev deployment (`perceptive-yak-789`) has the M1 functions and
 `DOJO_ADMIN_UIDS=https://unbiased-cub-9250.clerk.accounts.dev|user_3JWtfzX1RGoIWUA9qTQ94BiJw68`
 (Josh's account, confirmed 2026-10-10; he is the only admin).
 
+## 2b. Files added in M2
+
+```
+convex/dojo/engine/*.ts (+ tests)   pure engine, see engine.md's file list (types, step, simulate added)
+convex/dojo/engine/replay.test.ts   invariant 5 property test, 200 seeds, with a DB-shaped round trip
+scripts/dojo-simulate.ts            `pnpm dojo:simulate` (tsx@4.23.15 added, exact)
+docs/dojo/spikes/simulation.md      results + proposals A/B
+convex/dojo/spikes.ts (+ test)      deleted (ported to engine/fsrs.ts)
+```
+The spec deltas from M2 are listed under engine.md's file layout, and the two new
+`dojoKpStates` fields are in data-model.md §3.
+
 ## 3. Gotchas learned (read before writing code)
 
 - **Convex guidelines:** read `convex/_generated/ai/guidelines.md` before any Convex work.
@@ -84,63 +96,41 @@ Dev deployment (`perceptive-yak-789`) has the M1 functions and
   `features/dojo/content/hash.ts`.
 - ESLint warns on unused destructured vars (`_x` is not exempt). The Dojo code is
   warning-free; keep it that way. The 15 warnings elsewhere are older and not ours.
-- `convex/dojo/spikes.ts` (+ test) is spike code. **Delete it in M2** once
-  `convex/dojo/engine/fsrs.ts` replaces it (its header says so).
+- **Every state change goes through `engine/step.ts`** (`applyEvent` in `replay.ts` wraps
+  it). `submitAttempt`, lesson completion and overrides in M3+ must call it rather than
+  composing `applyAttempt`/`isPassed`/`evaluateTriggers` themselves. Otherwise the replay
+  property test no longer covers the real write path.
+- Engine ids are plain strings. Map Convex rows to `EngineKp`/`EngineItem` at the
+  function boundary. `pickItem` matches exposures on item `key` (shared namespace with check ids).
 - Deploys: push doesn't deploy. Production is `npx convex deploy` + `vercel --prod` by CLI.
   Nothing Dojo goes to prod before M8 (`DOJO_ENABLED` stays unset).
 
 ## 4. Next steps, in order
 
-### Step 1: close out M1
+### Step 1: close out M1 (waiting on Josh)
 
-1. Ask Josh to confirm the dev admin uid above, then to run the manual check (it needs his
-   Clerk sign-in, which an agent can't do):
+1. Josh runs the manual check (it needs his Clerk sign-in, so an agent can't do it):
    `pnpm dev` → `/studio/dojo` → New course "Statistics" → New topic `combinations`, paste
    `features/dojo/content/fixtures/combinations.md` → New topic `binomial`, paste
    `binomial.md` → break a line and check the error marker and preview → fix it → Review &
    publish → Publish → check the tables in the Convex dashboard → Publish again (expect
-   "Nothing changed"). Fix anything he finds.
-2. Run `pnpm typecheck && pnpm lint && pnpm test`. All must pass (628 tests at handoff).
-3. Commit on a branch, not `main` (e.g. `dojo/m1-content-pipeline`). Include the
-   generated `convex/_generated/*` changes. Open a PR only if Josh asks.
+   "Nothing changed"). Fix anything he finds on `dojo/m1-content-pipeline` and rebase M2.
+2. Open PRs only if Josh asks.
 
-### Step 2: M2, the engine and simulation (build-plan.md §M2)
+### Step 2: settle the M2 simulation proposals (Josh)
 
-Everything goes in `convex/dojo/engine/` as **pure TS with no `ctx` and no Convex imports**
-(SPEC §4). Follow `engine.md` section by section; suggested files:
+- **A:** a picker spec change that allows repeats when every unseen item is > 0.25 off target.
+  It fixes the honest near band (58.6% → 6.3%).
+- **B:** `triggerC.pBelow` 0.80 → 0.65. It fixes the stubborn low band (6 → 4 attempts).
+If he accepts either, implement it in `select.ts` / `settings.ts` + content-format §5, rerun
+`pnpm dojo:simulate --out docs/dojo/spikes/simulation.md`, and keep the proposal text.
 
-| File | engine.md | Notes |
-|---|---|---|
-| `grid.ts` | §1–2 | `GRID_SIZE = 41`, θ grid, prior, 2PL + MCQ guessing floor, `update`, normalise |
-| `widen.ts` | §2 "Widen" | keeps the mean within ±0.05, increases the spread |
-| `pass.ts` | §3 | uses `kp.passB`, `passProbability`, `passMinAttempts` from settings |
-| `next.ts` | §4 | "Continue" ordering |
-| `pick.ts` | §5 | item pick toward `targetSuccess`; post-lesson easier items |
-| `triggers.ts` | §6 | rules A / B / C / R; C uses `kp.entryB` |
-| `routing.ts` | §7 | prerequisite routing, recall cutoff, disabled KPs, lesson slice, "lesson didn't help" |
-| `fsrs.ts` | §9 | wrap `ts-fsrs@5.4.2`; **always pass `now` explicitly**; don't use `elapsed_days`. Port from `convex/dojo/spikes.ts`, then delete the spike |
-| `replay.ts` | §10 | fold attempts + lesson completions + overrides → KP state + card |
-| `readiness.ts` | §11 | readiness + daily plan |
-
-- Inputs come from M1's compiled shapes: item `b` = `difficulty − 3` (`difficultyToB` in
-  `features/dojo/content/settings.ts`), and KP `entryB` / `passB` are already computed at publish.
-  Settings come from `CourseSettings` / `DEFAULT_COURSE_SETTINGS`. Reuse them; don't redefine.
-- Unit tests (build-plan M2 list): posterior normalisation, update direction, MCQ guessing
-  floor, widen keeps the mean (±0.05), pass rule, triggers A/B/C/R, routing (deep chains,
-  recall cutoff, disabled KPs), item pick target behaviour, FSRS wrapper, readiness.
-- **Replay property test** (data-model.md §5 invariant 5): random event logs → applying the
-  incremental updates must equal a full `replay`. Use a seeded PRNG so failures reproduce.
-- `scripts/dojo-simulate.ts` (engine.md §13, run with `pnpm tsx`; check that `tsx` is installed
-  and add it as a dev dep if not). **Accept:** the default settings meet all four simulation
-  targets on a synthetic 25-item bank. Write the results to `docs/dojo/spikes/simulation.md`.
-  If a target misses, record it and propose a settings change. Don't silently change the
-  defaults in `settings.ts` / content-format §5.
-- Gate: `pnpm typecheck && pnpm lint && pnpm test`.
-
-### Step 3: M3 onwards
+### Step 3: M3 onwards (after Step 2)
 
 Follow `build-plan.md`. Carry these into M3:
-- Add `dojoAttempts` (and the other student-state tables from data-model.md §3).
+- Add `dojoAttempts` (and the other student-state tables from data-model.md §3, including
+  the M2 fields `consecutiveReviewIncorrect` and `lastLessonCompletedMs`).
+- Replay events need a `seq` tie-breaker: use the row's `_creationTime`.
 - **Then make publish block answer-key changes on items that have attempts**
   (`convex/dojo/studio/publish.ts`: check `by_itemId` before writing; the review page
   copy in `features/dojo/studio/publish-review.tsx` says "nothing needs re-grading" and must change).
@@ -149,4 +139,5 @@ Follow `build-plan.md`. Carry these into M3:
 
 ## 5. Open questions for Josh
 
-- None open. (Admin uid confirmed; no extra admins for now.)
+- Simulation proposals A and B (§4 Step 2, `spikes/simulation.md`).
+- Admin uid confirmed; no extra admins for now.

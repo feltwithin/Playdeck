@@ -1,0 +1,267 @@
+import { State } from "ts-fsrs"
+import { describe, expect, test } from "vitest"
+
+import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings"
+
+import { discreteNormal } from "./grid"
+import { isPassed } from "./pass"
+import {
+  stepAttempt,
+  stepLessonCompleted,
+  stepOverride,
+  type KpSnapshot,
+} from "./step"
+import { evaluateTriggers } from "./triggers"
+import type { AttemptInput, KpModel } from "./types"
+import { applyAttempt, initialModel } from "./update"
+
+const settings = DEFAULT_COURSE_SETTINGS
+const kp = { entryB: -1, passB: 0 }
+const item = { b: 0, format: "input" as const }
+const NOW = Date.UTC(2026, 9, 10, 9)
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const answer = (correct: boolean, atMs = NOW): AttemptInput => ({
+  atMs,
+  mode: "practice",
+  responseType: "answer",
+  correct,
+})
+const dontKnow = (mode: "practice" | "review" = "practice"): AttemptInput => ({
+  atMs: NOW,
+  mode,
+  responseType: "dont_know",
+})
+
+function run(snapshot: KpSnapshot, attempts: AttemptInput[]) {
+  let s = snapshot
+  let last
+  for (const a of attempts) {
+    last = stepAttempt(s, a, kp, item, settings)
+    s = { model: last.model, card: last.card }
+  }
+  return last!
+}
+
+/** A strong student's model: passes on the next correct answer. */
+const confident = (): KpModel => ({
+  ...initialModel(),
+  posterior: discreteNormal(1.5, 0.3),
+  nAttempts: 5,
+})
+
+describe("applyAttempt", () => {
+  test("skip doesn't update or count", () => {
+    const m = applyAttempt(
+      initialModel(),
+      { atMs: NOW, mode: "practice", responseType: "skip" },
+      item
+    )
+    expect(m.posterior).toEqual(initialModel().posterior)
+    expect(m.nAttempts).toBe(0)
+    expect(m.lastAttemptMs).toBe(NOW)
+  })
+
+  test("dont_know counts as incorrect and builds a streak; answer resets it", () => {
+    const m1 = applyAttempt(initialModel(), dontKnow(), item)
+    const wrong = applyAttempt(initialModel(), answer(false), item)
+    expect(m1.posterior).toEqual(wrong.posterior)
+    expect(m1.consecutiveDontKnow).toBe(1)
+    expect(applyAttempt(m1, dontKnow(), item).consecutiveDontKnow).toBe(2)
+    expect(applyAttempt(m1, answer(true), item).consecutiveDontKnow).toBe(0)
+  })
+
+  test("answer without correct is a programming error", () => {
+    expect(() =>
+      applyAttempt(
+        initialModel(),
+        { atMs: NOW, mode: "practice", responseType: "answer" },
+        item
+      )
+    ).toThrow()
+  })
+})
+
+describe("pass rule", () => {
+  test("needs min attempts, P(θ ≥ passB) and a correct latest answer", () => {
+    const m = confident()
+    expect(isPassed(m, kp, true, settings)).toBe(true)
+    expect(isPassed(m, kp, false, settings)).toBe(false)
+    expect(isPassed({ ...m, nAttempts: 4 }, kp, true, settings)).toBe(false)
+    expect(isPassed(initialModel(), kp, true, settings)).toBe(false)
+  })
+
+  test("passing creates a Learning card due within the hour", () => {
+    const r = run({ model: confident() }, [answer(true)])
+    expect(r.passedNow).toBe(true)
+    expect(r.model.status).toBe("passed")
+    expect(r.model.passedAtMs).toBe(NOW)
+    expect(r.card!.state).toBe(State.Learning)
+    expect(r.card!.dueMs - NOW).toBeLessThan(60 * 60 * 1000)
+  })
+
+  test("a relearning pass keeps the card and makes it due in a day", () => {
+    const card = run({ model: confident() }, [answer(true)]).card!
+    const lapsed = { ...card, lapses: 1 }
+    const r = run(
+      { model: { ...confident(), status: "relearning" }, card: lapsed },
+      [answer(true)]
+    )
+    expect(r.model.status).toBe("passed")
+    expect(r.card).toEqual({ ...lapsed, dueMs: NOW + DAY_MS })
+  })
+
+  test("a wrong practice answer doesn't unpass", () => {
+    const passed = run({ model: confident() }, [answer(true)])
+    const r = run(passed, [answer(false), dontKnow(), dontKnow()])
+    expect(r.model.status).toBe("passed")
+    expect(r.trigger).toBeNull()
+  })
+})
+
+describe("triggers", () => {
+  test("A: Don't know on the first attempt with no lesson", () => {
+    const r = run({ model: initialModel() }, [dontKnow()])
+    expect(r.trigger).toEqual({ reason: "new_topic" })
+    expect(r.model.status).toBe("needs_lesson")
+  })
+
+  test("A doesn't fire after a completed lesson", () => {
+    const after = stepLessonCompleted({ model: initialModel() }, NOW, settings)
+    expect(run(after, [dontKnow()]).trigger).toBeNull()
+  })
+
+  test("B: two Don't knows in a row (and A wins on the first)", () => {
+    const r = run({ model: initialModel() }, [answer(true), dontKnow()])
+    expect(r.trigger).toBeNull()
+    expect(run(r, [dontKnow()]).trigger).toEqual({
+      reason: "repeated_dont_know",
+    })
+  })
+
+  test("C: from attempt 3 when P(θ < entryB) ≥ 0.8", () => {
+    const hard = { b: -2, format: "input" as const }
+    let s: KpSnapshot = { model: initialModel() }
+    const reasons: (string | undefined)[] = []
+    for (let i = 0; i < 6; i++) {
+      const r = stepAttempt(s, answer(false), kp, hard, settings)
+      reasons.push(r.trigger?.reason)
+      s = r
+    }
+    expect(reasons.slice(0, 2)).toEqual([undefined, undefined])
+    expect(reasons).toContain("model")
+  })
+
+  test("C needs the minimum attempts even when the posterior is low", () => {
+    const low = { ...initialModel(), posterior: discreteNormal(-3, 0.3) }
+    const input = {
+      mode: "practice" as const,
+      responseType: "answer" as const,
+      before: low,
+      kp,
+      settings,
+    }
+    expect(
+      evaluateTriggers({ ...input, after: { ...low, nAttempts: 2 } })
+    ).toBeNull()
+    expect(
+      evaluateTriggers({ ...input, after: { ...low, nAttempts: 3 } })
+    ).toEqual({ reason: "model" })
+  })
+
+  test("skips never trigger", () => {
+    const r = run({ model: initialModel() }, [
+      { atMs: NOW, mode: "practice", responseType: "skip" },
+    ])
+    expect(r.trigger).toBeNull()
+  })
+
+  test("relearning stays relearning when a practice trigger fires", () => {
+    const r = run({ model: { ...initialModel(), status: "relearning" } }, [
+      dontKnow(),
+    ])
+    expect(r.trigger).toEqual({ reason: "new_topic" })
+    expect(r.model.status).toBe("relearning")
+  })
+})
+
+describe("review mode (rule R)", () => {
+  const passed = () => run({ model: confident() }, [answer(true)])
+  const review = (correct: boolean, atMs: number): AttemptInput => ({
+    atMs,
+    mode: "review",
+    responseType: "answer",
+    correct,
+  })
+
+  test("correct reviews grade the card Good", () => {
+    const p = passed()
+    const r = run(p, [review(true, p.card!.dueMs)])
+    expect(r.card!.reps).toBe(p.card!.reps + 1)
+    expect(r.model.status).toBe("passed")
+  })
+
+  test("one wrong review lapses the card but not the KP", () => {
+    const p = passed()
+    const r = run(p, [review(true, p.card!.dueMs)])
+    const lapse = run(r, [review(false, r.card!.dueMs)])
+    expect(lapse.card!.state).toBe(State.Relearning)
+    expect(lapse.trigger).toBeNull()
+    expect(lapse.model.status).toBe("passed")
+  })
+
+  test("two wrong reviews in a row fire R", () => {
+    const p = passed()
+    const r = run(p, [review(false, NOW + 1), review(false, NOW + 2)])
+    expect(r.trigger).toEqual({ reason: "review_lapse" })
+    expect(r.model.status).toBe("relearning")
+    expect(r.model.consecutiveReviewIncorrect).toBe(0)
+  })
+
+  test("Don't know in review fires R at once", () => {
+    const r = run(passed(), [dontKnow("review")])
+    expect(r.trigger).toEqual({ reason: "review_lapse" })
+    expect(r.model.status).toBe("relearning")
+  })
+})
+
+describe("lesson completion and overrides", () => {
+  test("completion widens, queues easy items and clears needs_lesson", () => {
+    const needs = run({ model: initialModel() }, [dontKnow()])
+    const done = stepLessonCompleted(needs, NOW, settings)
+    expect(done.model.status).toBe("learning")
+    expect(done.model.easyRemaining).toBe(settings.postLessonEasyCount)
+    expect(done.model.consecutiveDontKnow).toBe(0)
+    expect(done.model.lastLessonCompletedMs).toBe(NOW)
+  })
+
+  test("each attempt uses one easy item", () => {
+    const done = stepLessonCompleted({ model: initialModel() }, NOW, settings)
+    const r = run(done, [
+      answer(true),
+      { atMs: NOW, mode: "practice", responseType: "skip" },
+    ])
+    expect(r.model.easyRemaining).toBe(settings.postLessonEasyCount - 2)
+  })
+
+  test("mark_passed, reset, dismiss_lesson", () => {
+    const passed = stepOverride(
+      { model: initialModel() },
+      "mark_passed",
+      NOW,
+      settings
+    )
+    expect(passed.model.status).toBe("passed")
+    expect(passed.card).toBeDefined()
+
+    const reset = stepOverride(passed, "reset", NOW, settings)
+    expect(reset.card).toBeUndefined()
+    expect(reset.model.posterior).toEqual(initialModel().posterior)
+    expect(reset.model.status).toBe("learning")
+
+    const needs = run({ model: initialModel() }, [dontKnow()])
+    expect(
+      stepOverride(needs, "dismiss_lesson", NOW, settings).model.status
+    ).toBe("learning")
+  })
+})
