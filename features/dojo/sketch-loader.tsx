@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useState } from "react"
 
+import { cn } from "@/design-system"
+
 /**
- * Between-question loader: a pencil scribbling up and down while it travels
+ * Dojo's one loading state (replaces skeletons). Between questions: a pencil scribbling up and down while it travels
  * left to right, dead centre of the stage. Every pass is a freshly randomised,
  * smoothly curved stroke. The draw/erase motion lives in globals.css
  * (`dojo-sketch`) and stops under prefers-reduced-motion.
@@ -48,7 +50,17 @@ function randomScribble(): string {
   return smooth(pts)
 }
 
-export function SketchLoader() {
+export function SketchLoader({
+  label = "Loading",
+  className,
+  tone = "light",
+}: {
+  label?: string
+  /** `light` for the blue page background, `blue` for the frosted practice stage. */
+  tone?: "light" | "blue"
+  /** Sizes the box the scribble centres in; pass `absolute inset-0` to fill a stage. */
+  className?: string
+}) {
   // Random on the client only (after mount) so SSR markup never mismatches.
   const gradientId = useId()
   const [d, setD] = useState<string | null>(null)
@@ -60,8 +72,11 @@ export function SketchLoader() {
   return (
     <div
       role="status"
-      aria-label="Loading next question"
-      className="dojo-sketch-loader absolute inset-0 flex items-center justify-center"
+      aria-label={label}
+      className={cn(
+        "dojo-sketch-loader flex w-full items-center justify-center",
+        className
+      )}
     >
       <svg
         width={W}
@@ -80,13 +95,19 @@ export function SketchLoader() {
             y1="0"
             y2="0"
           >
-            <stop offset="0" stopColor="#8db4ee" />
-            <stop offset="1" stopColor="#4a7fd4" />
+            <stop offset="0" stopColor={tone === "light" ? "#ffffff" : "#8db4ee"} />
+            <stop
+              offset="1"
+              stopColor={tone === "light" ? "#d6e4fa" : "#4a7fd4"}
+            />
           </linearGradient>
         </defs>
         {d ? (
           <path
-            className="dojo-sketch-stroke"
+            className={cn(
+              "dojo-sketch-stroke",
+              tone === "light" && "dojo-sketch-stroke--light"
+            )}
             d={d}
             stroke={`url(#${gradientId})`}
             strokeWidth="3"

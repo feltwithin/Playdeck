@@ -15,7 +15,6 @@ import {
   AlertTitle,
   buttonVariants,
   cn,
-  Skeleton,
 } from "@/design-system"
 import {
   parseTopic,
@@ -30,10 +29,11 @@ import { LessonBlockRunner } from "@/features/takeaway/components/lesson-block-r
 
 import { itemToLessonBlock } from "./preview-blocks"
 import { Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
-  loading: () => <Skeleton className="h-full min-h-64 w-full" />,
+  loading: () => <SketchLoader className="h-full min-h-64" />,
 })
 
 const AUTOSAVE_MS = 800
@@ -56,8 +56,7 @@ export function DojoTopicEditor({
   if (course === undefined || (course && source === undefined)) {
     return (
       <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[70vh] w-full" />
+        <SketchLoader className="h-[70vh]" />
       </div>
     )
   }

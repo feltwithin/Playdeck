@@ -14,13 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
   EmptyState,
-  Skeleton,
   Textarea,
   toast,
 } from "@/design-system"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 import { useRun } from "./use-run"
+import { SketchLoader } from "../sketch-loader"
 
 type FlagRow = FunctionReturnType<typeof api.dojo.teacher.inbox.listFlags>[number]
 type FlagDetail = NonNullable<FunctionReturnType<typeof api.dojo.teacher.inbox.getFlag>>
@@ -35,7 +35,7 @@ export function InboxPanel({ classId }: { classId: Id<"classes"> }) {
   const { run, pending: telling } = useRun()
   const [openId, setOpenId] = useState<Id<"dojoFlags"> | null>(null)
 
-  if (flags === undefined) return <Skeleton className="h-40 w-full" />
+  if (flags === undefined) return <SketchLoader className="h-40" />
 
   return (
     <div className="space-y-6">
@@ -195,7 +195,7 @@ function FlagDialog({
             <DialogHeader>
               <DialogTitle>Loading…</DialogTitle>
             </DialogHeader>
-            <Skeleton className="h-40 w-full" />
+            <SketchLoader className="h-40" />
           </>
         ) : detail === null ? (
           <DialogHeader>

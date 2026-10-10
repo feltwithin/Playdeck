@@ -41,9 +41,12 @@ export function readinessLabel(value: number | null): string {
 export function ReadinessGauge({
   value,
   className,
+  compact = false,
 }: {
   value: number | null
   className?: string
+  /** Small dial: drops the caption, which is illegible below ~100px. */
+  compact?: boolean
 }) {
   const gradientId = useId()
   const unsure = value == null
@@ -66,7 +69,7 @@ export function ReadinessGauge({
       aria-valuetext={unsure ? "Unsure" : `${percent}% ready`}
       className={className}
     >
-      <svg viewBox="0 0 120 104" className="block w-full overflow-visible">
+      <svg viewBox={compact ? "0 0 120 90" : "0 0 120 104"} className="block w-full overflow-visible">
         <defs>
           <linearGradient id={gradientId} x1="0" x2="1" y1="0" y2="0">
             <stop offset="0" stopColor="#e0892f" />
@@ -131,15 +134,17 @@ export function ReadinessGauge({
         >
           {unsure ? "???" : `${percent}%`}
         </text>
-        <text
-          x={CX}
-          y={CY + 43}
-          textAnchor="middle"
-          className="fill-[#1c2740]/60"
-          style={{ fontSize: 8.5, fontWeight: 600, letterSpacing: "0.06em" }}
-        >
-          {readinessLabel(value).toUpperCase()}
-        </text>
+        {compact ? null : (
+          <text
+            x={CX}
+            y={CY + 43}
+            textAnchor="middle"
+            className="fill-[#1c2740]/60"
+            style={{ fontSize: 8.5, fontWeight: 600, letterSpacing: "0.06em" }}
+          >
+            {readinessLabel(value).toUpperCase()}
+          </text>
+        )}
       </svg>
     </div>
   )

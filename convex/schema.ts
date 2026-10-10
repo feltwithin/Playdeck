@@ -324,6 +324,20 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_courseId_and_status", ["courseId", "status"]),
 
+  /**
+   * Lesson/practice figures (SVG) the playdeck-dojo skill uploads. Content
+   * addressed: served at `<site>/dojo/figures/<hash>.svg` and linked from
+   * topic Markdown, so a figure never changes under a published lesson.
+   */
+  dojoFigures: defineTable({
+    /** sha256 of the SVG, first 16 hex chars. */
+    hash: v.string(),
+    storageId: v.id("_storage"),
+    /** The figure script it was rendered from, for re-rendering later. */
+    source: v.optional(v.string()),
+    createdAt: v.string(),
+  }).index("by_hash", ["hash"]),
+
   dojoTopics: defineTable({
     courseId: v.id("dojoCourses"),
     key: v.string(),

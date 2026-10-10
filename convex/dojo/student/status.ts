@@ -1,5 +1,6 @@
 import { v } from "convex/values"
 
+import type { Id } from "../../_generated/dataModel"
 import { query } from "../../_generated/server"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadCatalog } from "../lib/catalog"
@@ -46,6 +47,8 @@ export const getStatus = query({
         const key = `${exam.title.trim().toLowerCase()}|${exam.dateMs}`
         if (seen.has(key)) continue
         seen.add(key)
+        // The weakest KP is the quest's action: practise it next.
+        const weakest = exam.weakest[0]
         exams.push({
           courseSlug: course.slug,
           courseTitle: course.title,
@@ -54,6 +57,9 @@ export const getStatus = query({
           daysLeft: exam.daysLeft,
           readiness: exam.confident ? exam.readiness : null,
           minutesPerDay: exam.minutesPerDay,
+          focus: weakest
+            ? { kpId: weakest.kpId as Id<"dojoKps">, title: weakest.title }
+            : null,
         })
       }
     }

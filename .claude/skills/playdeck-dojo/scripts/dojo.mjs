@@ -5,11 +5,15 @@
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs outline <course-slug> [--out file.json]
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic.md> --course <slug>
 //        [--notes "what it was written from"] [--draft <draftId>]
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs figure <fig.py | fig.svg> [--alt "…"]
+//        renders a figure script (if .py), uploads the SVG, prints `![alt](url)`
 //
 // Exit 0 = ok, 1 = failed.
+import { spawnSync } from "node:child_process"
 import fs from "node:fs"
+import path from "node:path"
 
-import { runConvex, targetFrom } from "./convex.mjs"
+import { repo, runConvex, targetFrom } from "./convex.mjs"
 
 const argv = process.argv.slice(2)
 const [command, positional] = argv
@@ -87,8 +91,33 @@ try {
         `${result.kpCount} KPs, ${result.lessonCount} lessons, ${result.itemCount} items`
     )
     console.log(`Review it at ${studioUrl(`/studio/dojo/drafts/${result.draftId}`)}`)
+  } else if (command === "figure") {
+    // A .py figure script is rendered first and kept as the figure's source.
+    if (!positional || !fs.existsSync(positional) || !/\.(py|svg)$/.test(positional)) {
+      throw new Error('usage: dojo.mjs figure <fig.py | fig.svg> [--source fig.py] [--alt "…"]')
+    }
+    let svgPath = positional
+    let sourcePath = flag("source")
+    if (positional.endsWith(".py")) {
+      const render = path.join(repo, ".claude/skills/playdeck-dojo/figures/render.py")
+      const res = spawnSync("python3", [render, positional], { encoding: "utf8" })
+      if (res.status !== 0) throw new Error((res.stderr || res.stdout || "render failed").trim())
+      svgPath = positional.replace(/\.py$/, ".svg")
+      sourcePath = positional
+    }
+    const svg = fs.readFileSync(svgPath, "utf8")
+    const source = sourcePath ? fs.readFileSync(sourcePath, "utf8") : undefined
+    const result = runConvex(
+      "dojo/studio/figures:uploadFigure",
+      { svg, ...(source ? { source } : {}) },
+      target
+    )
+    console.error(`${result.reused ? "Already uploaded" : "Uploaded"}: ${result.url}`)
+    console.log(`![${flag("alt") ?? ""}](${result.url})`)
   } else {
-    console.error("usage: dojo.mjs courses | outline <slug> | upload <topic.md> --course <slug>  [--dev]")
+    console.error(
+      "usage: dojo.mjs courses | outline <slug> | upload <topic.md> --course <slug> | figure <fig.py|fig.svg>  [--dev]"
+    )
     process.exit(1)
   }
 } catch (err) {

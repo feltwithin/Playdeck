@@ -16,6 +16,11 @@ describe("ReadinessGauge", () => {
     expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("72")
   })
 
+  it("drops the caption when compact", () => {
+    render(<ReadinessGauge value={0.2} compact />)
+    expect(screen.queryByText("NEEDS WORK")).toBeNull()
+  })
+
   it("labels the bands", () => {
     expect(readinessLabel(0.9)).toBe("On track")
     expect(readinessLabel(0.6)).toBe("Getting there")

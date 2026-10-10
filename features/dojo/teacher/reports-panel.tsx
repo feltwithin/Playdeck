@@ -4,9 +4,10 @@ import { useQuery } from "convex/react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { EmptyState, Skeleton } from "@/design-system"
+import { EmptyState } from "@/design-system"
 
 import { agoFromMs } from "./use-run"
+import { SketchLoader } from "../sketch-loader"
 
 const STATUS: Record<string, string> = {
   open: "Waiting for the course admin",
@@ -27,7 +28,7 @@ export function ReportsPanel({
     classId,
     courseId,
   })
-  if (reports === undefined) return <Skeleton className="h-40 w-full" />
+  if (reports === undefined) return <SketchLoader className="h-40" />
   if (reports.length === 0) {
     return (
       <EmptyState

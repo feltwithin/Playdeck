@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-  Skeleton,
 } from "@/design-system"
 
 import { useRun } from "./use-run"
+import { SketchLoader } from "../sketch-loader"
 
 type Exam = FunctionReturnType<typeof api.dojo.teacher.exams.listExams>[number]
 /** A class's exams (teacher), or the course's own exams when `classId` is unset (admin). */
@@ -52,7 +52,7 @@ export function ExamsPanel({ classId, courseId }: Props) {
         </Button>
       </div>
       {exams === undefined ? (
-        <Skeleton className="h-16 w-full" />
+        <SketchLoader className="h-16" />
       ) : exams.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No exams yet. Students&apos; daily plan leans toward topics before an exam

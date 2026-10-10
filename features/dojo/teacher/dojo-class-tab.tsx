@@ -7,7 +7,7 @@ import { ArrowLeft } from "@react-zero-ui/icon-sprite"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { cn, EmptyState, GlassLoader, Skeleton } from "@/design-system"
+import { cn, EmptyState, GlassLoader } from "@/design-system"
 
 import { ExamsPanel } from "./exams-panel"
 import { InboxPanel } from "./inbox-panel"
@@ -15,6 +15,7 @@ import { LinkedCourses } from "./linked-courses"
 import { OverlayEditor } from "./overlay-editor"
 import { ProgressHeatmap } from "./progress-heatmap"
 import { ReportsPanel } from "./reports-panel"
+import { SketchLoader } from "../sketch-loader"
 
 type Tab = "courses" | "progress" | "inbox" | "reports"
 
@@ -77,7 +78,7 @@ export function DojoClassTab({ classId }: { classId: Id<"classes"> }) {
       </div>
 
       {links === undefined ? (
-        <Skeleton className="h-40 w-full" />
+        <SketchLoader className="h-40" />
       ) : tab === "inbox" ? (
         <InboxPanel classId={classId} />
       ) : tab === "courses" ? (

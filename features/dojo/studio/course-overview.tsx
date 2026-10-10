@@ -21,7 +21,6 @@ import {
   DialogTrigger,
   EmptyState,
   Input,
-  Skeleton,
   toast,
 } from "@/design-system"
 import type { CourseSettings } from "@/features/dojo/content/settings"
@@ -36,6 +35,7 @@ import {
   InheritedEditor,
 } from "./fork-panels"
 import { courseStatusTone, Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 /** /studio/dojo/[slug] (docs/dojo/studio.md §2.2). */
 export function DojoCourseOverview({ slug }: { slug: string }) {
@@ -44,8 +44,7 @@ export function DojoCourseOverview({ slug }: { slug: string }) {
   if (course === undefined) {
     return (
       <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 sm:px-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-48 w-full" />
+        <SketchLoader className="h-48" />
       </div>
     )
   }
@@ -156,7 +155,7 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
           </div>
         </div>
         {topics === undefined ? (
-          <Skeleton className="h-32 w-full" />
+          <SketchLoader className="h-32" />
         ) : topics.length === 0 ? (
           course.fork ? (
             <p className="text-sm text-muted-foreground">
@@ -210,7 +209,7 @@ function ClassLinksSection({ courseId }: { courseId: Id<"dojoCourses"> }) {
     <section className="flex flex-col gap-3">
       <h2 className="font-display text-lg font-medium">Classes</h2>
       {links === undefined ? (
-        <Skeleton className="h-16 w-full" />
+        <SketchLoader className="h-16" />
       ) : links.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No class is linked yet. Students reach a course through a linked class, or once it is public.

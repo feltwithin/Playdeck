@@ -143,6 +143,23 @@ parent's namespace. See [forks.md §2](forks.md).
   without ids are not tracked. Practice items must never be reused as lesson
   checks: the pools are separate by design.
 
+### Figures
+
+Any block (tutorial, example, check, practice prompt, explanation or step) may
+show a graph with a Markdown image:
+
+```markdown
+![Stem plot of f(t): value 1/3 at t = 1, 2 and 4, zero elsewhere](https://<deployment>.convex.site/dojo/figures/2e5de1cc85f14371.svg)
+```
+
+- Figures are SVGs drawn with the skill's figure kit
+  (`.claude/skills/playdeck-dojo/figures/playdeck_fig.py`) and uploaded with
+  `dojo.mjs figure`, which stores them in Convex (`dojoFigures`) and serves them
+  at `<site>/dojo/figures/<hash>.svg`. The URL is content addressed, so a
+  published lesson's figure never changes; a redraw is a new URL.
+- Alt text is required: say what the graph shows, not "figure".
+- Upload to the same deployment as the topic (prod figures for prod drafts).
+
 ## 4. Practice items
 
 Meta: `id`, `kp`, `d` (difficulty 1–5), and optional `status=paused`.

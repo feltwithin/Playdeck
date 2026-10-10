@@ -721,6 +721,10 @@ describe("reviews", () => {
       daysLeft: 10,
       readiness: null,
     })
+    // The quest's action: a KP from the exam's topic.
+    const focusKp = await s.t.run(async (ctx) => ctx.db.get("dojoKps", exams[0].focus!.kpId))
+    expect(focusKp?.topicId).toBe(topicId)
+    expect(exams[0].focus!.title).toBe(focusKp?.title)
 
     const asOutsider = s.t.withIdentity({ tokenIdentifier: "outsider" })
     expect(

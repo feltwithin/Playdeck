@@ -15,12 +15,12 @@ import {
   buttonVariants,
   cn,
   EmptyState,
-  Skeleton,
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { Pill, StudioHeader } from "./studio-ui"
 import { TopicWorkbench } from "./topic-editor"
+import { SketchLoader } from "../sketch-loader"
 
 type Status = "draft" | "committed" | "discarded"
 
@@ -71,7 +71,7 @@ export function DojoDraftsPage() {
         ))}
       </div>
       {drafts === undefined ? (
-        <Skeleton className="h-40 w-full" />
+        <SketchLoader className="h-40" />
       ) : drafts.length === 0 ? (
         <EmptyState
           title={status === "draft" ? "Nothing to review" : "None yet"}
@@ -147,8 +147,7 @@ export function DojoDraftReview({ draftId }: { draftId: Id<"dojoDrafts"> }) {
   if (draft === undefined) {
     return (
       <div className="mx-auto w-full max-w-7xl space-y-4 px-4 py-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-[70vh] w-full" />
+        <SketchLoader className="h-[70vh]" />
       </div>
     )
   }

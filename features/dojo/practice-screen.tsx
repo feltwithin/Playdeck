@@ -352,7 +352,11 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
               }
             >
               {!served && !serveError ? (
-                <SketchLoader />
+                <SketchLoader
+                  label="Loading next question"
+                  className="absolute inset-0"
+                  tone="blue"
+                />
               ) : (
                 <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
                   <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">

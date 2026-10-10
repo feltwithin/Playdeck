@@ -12,7 +12,6 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  Skeleton,
   toast,
 } from "@/design-system"
 import type { CourseIssue } from "@/features/dojo/content/compile-course"
@@ -21,6 +20,7 @@ import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { RegradePanel } from "./regrade-panel"
 import { Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 type Preview = FunctionReturnType<typeof api.dojo.studio.publish.previewPublish>
 
@@ -30,8 +30,7 @@ export function DojoPublishReview({ slug }: { slug: string }) {
   if (course === undefined) {
     return (
       <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 sm:px-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-64 w-full" />
+        <SketchLoader className="h-64" />
       </div>
     )
   }
@@ -130,7 +129,7 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
       <RegradePanel courseId={course._id} />
 
       {!preview ? (
-        <Skeleton className="h-64 w-full" />
+        <SketchLoader className="h-64" />
       ) : (
         <>
           {preview.errors.length > 0 ? (

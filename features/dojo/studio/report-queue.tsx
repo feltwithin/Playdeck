@@ -12,7 +12,6 @@ import {
   AlertTitle,
   Button,
   EmptyState,
-  Skeleton,
   Textarea,
   buttonVariants,
   toast,
@@ -20,6 +19,7 @@ import {
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 type Group = FunctionReturnType<
   typeof api.dojo.studio.reports.listReportGroups
@@ -39,8 +39,7 @@ export function DojoReportQueue({ slug }: { slug: string }) {
   if (course === undefined) {
     return (
       <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 sm:px-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-64 w-full" />
+        <SketchLoader className="h-64" />
       </div>
     )
   }
@@ -89,7 +88,7 @@ function Queue({ course }: { course: Doc<"dojoCourses"> }) {
       </div>
 
       {groups === undefined ? (
-        <Skeleton className="h-40 w-full" />
+        <SketchLoader className="h-40" />
       ) : groups.length === 0 ? (
         <EmptyState
           title={status === "open" ? "No open reports" : "Nothing waiting for a fix"}

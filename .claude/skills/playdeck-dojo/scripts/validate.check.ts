@@ -45,6 +45,19 @@ function checkMath(where: string, markdown: string, r: Report) {
   if (html.includes("katex-error")) r.errors.push(`${where}: KaTeX could not render some math (bad TeX).`)
 }
 
+/** Images must be figures uploaded with `dojo.mjs figure`, with alt text. */
+function checkFigures(markdown: string, r: Report) {
+  markdown.split("\n").forEach((text, i) => {
+    for (const m of text.matchAll(/!\[([^\]]*)\]\(([^)\s]*)[^)]*\)/g)) {
+      const [, alt, url] = m
+      if (!alt.trim()) r.warnings.push(`line ${i + 1}: figure has no alt text (describe what it shows).`)
+      if (!/^https:\/\/[\w-]+\.convex\.site\/dojo\/figures\/[0-9a-f]{16}\.svg$/.test(url)) {
+        r.warnings.push(`line ${i + 1}: image ${url || "(empty)"} is not an uploaded figure; use dojo.mjs figure.`)
+      }
+    }
+  })
+}
+
 it("validates the topic", async () => {
   const markdown = fs.readFileSync(file, "utf8")
   const outline: Outline | null = outlinePath ? JSON.parse(fs.readFileSync(outlinePath, "utf8")) : null
@@ -53,6 +66,7 @@ it("validates the topic", async () => {
   const parsed = parseTopic(markdown)
   for (const e of parsed.errors) r.errors.push(`line ${e.line}: ${e.message}`)
   for (const w of parsed.warnings) r.warnings.push(`line ${w.line}: ${w.message}`)
+  checkFigures(markdown, r)
   const topic = parsed.topic
 
   if (topic) {

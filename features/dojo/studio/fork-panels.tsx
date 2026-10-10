@@ -19,12 +19,12 @@ import {
   DialogTitle,
   DialogTrigger,
   Input,
-  Skeleton,
   toast,
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { courseStatusTone, Pill } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 /** Forks in Studio (docs/dojo/forks.md). */
 
@@ -248,7 +248,7 @@ function toggle<T>(set: Set<T>, id: T): Set<T> {
 /** The parent's content with the fork's on/off toggles. Keyed so a save elsewhere resets edits. */
 export function InheritedEditor({ courseId }: { courseId: Id<"dojoCourses"> }) {
   const inherited = useQuery(api.dojo.studio.forks.getInherited, { courseId })
-  if (inherited === undefined) return <Skeleton className="h-48 w-full" />
+  if (inherited === undefined) return <SketchLoader className="h-48" />
   if (inherited === null) return null
   const key = JSON.stringify([
     inherited.disabledTopicIds,
@@ -408,7 +408,7 @@ function ItemToggles({
   const items = useQuery(api.dojo.studio.forks.listParentItems, { courseId, kpId })
   const setDisabled = useMutation(api.dojo.studio.forks.setItemDisabled)
   const { run, pending } = useRun()
-  if (items === undefined) return <Skeleton className="ml-6 h-12" />
+  if (items === undefined) return <SketchLoader className="ml-6 h-12" />
   if (items.length === 0) return <p className="ml-6 text-xs text-muted-foreground">No items.</p>
   return (
     <ul className="ml-6 space-y-1 rounded-sm border border-border p-2">

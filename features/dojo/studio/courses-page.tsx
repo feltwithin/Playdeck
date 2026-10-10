@@ -18,13 +18,13 @@ import {
   DialogTrigger,
   EmptyState,
   Input,
-  Skeleton,
   Textarea,
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { DraftsLink } from "./drafts"
 import { courseStatusTone, Pill, StudioHeader } from "./studio-ui"
+import { SketchLoader } from "../sketch-loader"
 
 /** /studio/dojo: every course (docs/dojo/studio.md §2.1). */
 export function DojoCoursesPage() {
@@ -39,7 +39,7 @@ export function DojoCoursesPage() {
         }
       />
       {courses === undefined ? (
-        <Skeleton className="h-40 w-full" />
+        <SketchLoader className="h-40" />
       ) : courses.length === 0 ? (
         <EmptyState title="No courses yet" description="Create a course, then add its topics." />
       ) : (

@@ -53,4 +53,51 @@ describe("dojo seed", () => {
     const courses = await t.run((ctx) => ctx.db.query("dojoCourses").collect())
     expect(courses).toHaveLength(1)
   })
+
+  test("scenarios cover every catalog variation", async () => {
+    const t = convexTest(schema, modules)
+    rateLimiterTest.register(t)
+    const sc = (
+      slug: string,
+      rest: Partial<{
+        empty: boolean
+        enroll: boolean
+        progress: "none" | "thin" | "low" | "mid" | "all"
+        exams: { title: string; inDays: number }[]
+      }> = {}
+    ) => ({
+      slug,
+      title: slug,
+      description: "",
+      empty: false,
+      enroll: true,
+      progress: "none" as const,
+      exams: [],
+      ...rest,
+    })
+    await t.action(internal.dojo.seed.seedScenarios, {
+      uid: "student-1",
+      topics: seedArgs.topics,
+      scenarios: [
+        sc("out", { enroll: false }),
+        sc("empty", { empty: true }),
+        sc("unsure", { progress: "thin", exams: [{ title: "Mid", inDays: 3 }] }),
+        sc("ready", { progress: "all", exams: [{ title: "Final", inDays: 4 }] }),
+      ],
+    })
+
+    const asStudent = t.withIdentity({ tokenIdentifier: "student-1" })
+    const catalog = await asStudent.query(api.dojo.student.catalog.listCourses, {})
+    expect(catalog.explore.map((c) => c.slug)).toEqual(["out"])
+    const mine = Object.fromEntries(catalog.mine.map((c) => [c.slug, c]))
+    expect(mine.empty.total).toBe(0)
+    expect(mine.ready.passed).toBe(mine.ready.total)
+
+    const { exams } = await asStudent.query(api.dojo.student.status.getStatus, {
+      nowMs: Date.now(),
+    })
+    const bySlug = Object.fromEntries(exams.map((e) => [e.courseSlug, e]))
+    expect(bySlug.unsure.readiness).toBeNull()
+    expect(Math.round(bySlug.ready.readiness! * 100)).toBe(100)
+  })
 })

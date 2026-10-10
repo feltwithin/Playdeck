@@ -6,16 +6,17 @@ import { useMemo, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Button, Skeleton } from "@/design-system"
+import { Button } from "@/design-system"
 
 import { useRun } from "./use-run"
+import { SketchLoader } from "../sketch-loader"
 
 type Props = { classId: Id<"classes">; courseId: Id<"dojoCourses"> }
 
 /** Wrapper keyed by the saved overlay so local edits reset after a save elsewhere. */
 export function OverlayEditor({ classId, courseId }: Props) {
   const overlay = useQuery(api.dojo.teacher.links.getOverlay, { classId, courseId })
-  if (overlay === undefined) return <Skeleton className="h-48 w-full" />
+  if (overlay === undefined) return <SketchLoader className="h-48" />
   if (overlay === null) return null
   const key = JSON.stringify([
     overlay.disabledTopicIds,

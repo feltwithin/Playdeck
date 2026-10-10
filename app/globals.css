@@ -679,6 +679,10 @@
   animation: dojo-sketch 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
+.dojo-sketch-stroke--light {
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.4));
+}
+
 @keyframes dojo-sketch-appear {
   from {
     opacity: 0;

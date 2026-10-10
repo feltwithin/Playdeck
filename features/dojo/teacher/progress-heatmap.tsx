@@ -14,11 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
   EmptyState,
-  Skeleton,
 } from "@/design-system"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
 import { agoFromMs, useRun } from "./use-run"
+import { SketchLoader } from "../sketch-loader"
 
 type Props = { classId: Id<"classes">; courseId: Id<"dojoCourses"> }
 type Sort = "name" | "last" | "passed"
@@ -66,7 +66,7 @@ export function ProgressHeatmap({ classId, courseId }: Props) {
   }, [results, sort])
 
   if (columns === undefined || status === "LoadingFirstPage") {
-    return <Skeleton className="h-48 w-full" />
+    return <SketchLoader className="h-48" />
   }
   if (cols.length === 0 && topic === "all") {
     return <EmptyState title="Nothing enabled" description="Every skill in this course is turned off." />
@@ -238,7 +238,7 @@ function StudentDrawer({
           <DialogDescription>Pick a skill to see its attempts and apply an override.</DialogDescription>
         </DialogHeader>
         {detail === undefined ? (
-          <Skeleton className="h-40 w-full" />
+          <SketchLoader className="h-40" />
         ) : detail === null ? (
           <p className="text-sm text-muted-foreground">Nothing to show.</p>
         ) : (
