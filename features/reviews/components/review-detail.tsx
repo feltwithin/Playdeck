@@ -86,11 +86,11 @@ function PaperViewer({ pages }: { pages: Page[] }) {
           go(current + 1)
         }
       }}
-      className="flex flex-col gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40 lg:sticky lg:top-6 lg:h-[calc(100svh-3rem)]"
+      className="flex flex-col gap-3 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-ring/35 lg:sticky lg:top-6 lg:h-[calc(100svh-3rem)]"
     >
       <div
         ref={scrollRef}
-        className="max-h-[70svh] min-h-0 flex-1 overflow-auto rounded-sm border border-border bg-muted/40 lg:max-h-none"
+        className="max-h-[70svh] min-h-0 flex-1 overflow-auto rounded-2xl border-2 border-border bg-card shadow-chunky lg:max-h-none"
       >
         <button
           type="button"
@@ -112,11 +112,12 @@ function PaperViewer({ pages }: { pages: Page[] }) {
       {pages.length > 1 ? (
         <nav
           aria-label="Pages"
-          className="flex flex-wrap items-center justify-center gap-1"
+          className="flex flex-wrap items-center justify-center gap-1 self-center rounded-full border-2 border-border bg-card p-1 shadow-chunky-sm"
         >
           <Button
             variant="ghost"
             size="icon-sm"
+            className="rounded-full"
             onClick={() => go(current - 1)}
             disabled={current === 0}
             aria-label="Previous page"
@@ -132,9 +133,9 @@ function PaperViewer({ pages }: { pages: Page[] }) {
               aria-label={`Page ${i + 1}`}
               aria-current={i === current ? "page" : undefined}
               className={cn(
-                "tabular-nums",
+                "rounded-full font-bold tabular-nums",
                 i === current &&
-                  "bg-foreground text-background hover:bg-foreground/90 hover:text-background"
+                  "bg-foreground text-background hover:bg-foreground hover:text-background"
               )}
             >
               {i + 1}
@@ -143,6 +144,7 @@ function PaperViewer({ pages }: { pages: Page[] }) {
           <Button
             variant="ghost"
             size="icon-sm"
+            className="rounded-full"
             onClick={() => go(current + 1)}
             disabled={current === last}
             aria-label="Next page"
@@ -167,29 +169,41 @@ function PaperViewer({ pages }: { pages: Page[] }) {
   )
 }
 
+/** Full marks green, some marks yellow, none red. */
+function scoreTone(awarded: number, max: number) {
+  if (max > 0 && awarded >= max)
+    return "border-success-edge/40 bg-success-soft text-success-edge"
+  if (awarded > 0)
+    return "border-warning-edge/50 bg-warning-soft text-warning-foreground"
+  return "border-destructive/40 bg-destructive-soft text-destructive-edge"
+}
+
 function FeedbackPanel({ review }: { review: Review }) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {review.generalNote.trim() ? (
-        <section className="rounded-sm bg-muted/50 p-4">
-          <h2 className="mb-2 text-xs text-muted-foreground">
+        <section className="rounded-2xl border-2 border-brand/20 bg-brand-soft p-5">
+          <h2 className="mb-2 font-display text-sm font-bold text-brand-edge">
             Teacher&apos;s note
           </h2>
           <Markdown markdown={review.generalNote} />
         </section>
       ) : null}
 
-      <ul className="divide-y divide-border">
+      <ul className="space-y-3">
         {review.questions.map((q) => (
-          <li key={q.label} className="space-y-3 py-5 first:pt-0">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-medium">Q{q.label}</h3>
+          <li
+            key={q.label}
+            className="space-y-3 rounded-2xl border-2 border-border bg-card p-5 shadow-chunky-sm"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold">
+                Question {q.label}
+              </h3>
               <span
                 className={cn(
-                  "text-sm font-semibold tabular-nums",
-                  q.awarded >= q.max
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-foreground"
+                  "rounded-full border px-2.5 py-0.5 text-sm font-bold tabular-nums",
+                  scoreTone(q.awarded, q.max)
                 )}
               >
                 {formatPoints(q.awarded)} / {formatPoints(q.max)}
@@ -197,15 +211,15 @@ function FeedbackPanel({ review }: { review: Review }) {
             </div>
             {q.earnedBecause.trim() ? (
               <div>
-                <p className="mb-1 text-xs text-muted-foreground">
+                <p className="mb-1 text-xs font-bold text-muted-foreground">
                   Points earned because
                 </p>
                 <Markdown markdown={q.earnedBecause} />
               </div>
             ) : null}
             {q.notes.length > 0 ? (
-              <div className="space-y-2 border-l-2 border-primary/60 pl-3">
-                <p className="text-xs text-muted-foreground">
+              <div className="space-y-2 rounded-xl bg-muted p-3">
+                <p className="text-xs font-bold text-muted-foreground">
                   Teacher&apos;s feedback
                 </p>
                 {q.notes.map((note, i) => (
@@ -216,6 +230,55 @@ function FeedbackPanel({ review }: { review: Review }) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+const META_PILL =
+  "rounded-full border border-border bg-card px-2.5 py-0.5 font-medium"
+
+/** Total score with a bar showing how much of the maximum was earned. */
+function ScoreCard({
+  score,
+  maxScore,
+}: {
+  score: number
+  maxScore: number | null | undefined
+}) {
+  const pct =
+    maxScore != null && maxScore > 0
+      ? Math.max(0, Math.min(1, score / maxScore))
+      : null
+  return (
+    <div className="min-w-44 rounded-2xl border-2 border-border bg-card px-5 py-3 shadow-chunky-sm">
+      <p className="text-xs font-bold text-muted-foreground">Score</p>
+      <p className="font-display text-3xl font-bold tabular-nums">
+        {formatPoints(score)}
+        {maxScore != null ? (
+          <span className="text-lg text-muted-foreground">
+            {" "}
+            / {formatPoints(maxScore)}
+          </span>
+        ) : null}
+      </p>
+      {pct != null ? (
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+          aria-hidden
+        >
+          <div
+            className={cn(
+              "h-full rounded-full",
+              pct >= 0.8
+                ? "bg-success"
+                : pct >= 0.5
+                  ? "bg-warning"
+                  : "bg-destructive"
+            )}
+            style={{ width: `${pct * 100}%` }}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -233,7 +296,7 @@ export function ReviewDetail({ reviewId, backHref, backLabel }: Props) {
   const back = (
     <Link
       href={backHref}
-      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-border bg-card px-3 text-sm font-bold text-muted-foreground shadow-chunky-sm outline-none hover:text-foreground focus-visible:ring-4 focus-visible:ring-ring/35"
     >
       <ArrowLeft className="size-3.5" aria-hidden />
       {backLabel}
@@ -279,38 +342,33 @@ export function ReviewDetail({ reviewId, backHref, backLabel }: Props) {
         hasPaper ? "max-w-7xl" : "max-w-3xl"
       )}
     >
-      <div className="space-y-2">
+      <div className="space-y-4">
         {back}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-medium tracking-tight">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-balance">
               {review.title}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              {review.className} · Student {review.studentId}
-              {review.examCode ? ` · Version ${review.examCode}` : ""}
+            <div className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+              <span className={META_PILL}>{review.className}</span>
+              <span className={META_PILL}>Student {review.studentId}</span>
+              {review.examCode ? (
+                <span className={META_PILL}>Version {review.examCode}</span>
+              ) : null}
               {review.canEdit ? (
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="ml-2 h-6 px-2"
+                  className="h-7 rounded-full px-2.5"
                   onClick={() => setChangingId(true)}
                 >
                   <Pencil aria-hidden />
                   Change ID
                 </Button>
               ) : null}
-            </p>
+            </div>
           </div>
-          <p className="font-display text-3xl font-semibold tabular-nums">
-            {formatPoints(review.score)}
-            {review.maxScore != null ? (
-              <span className="text-lg text-muted-foreground">
-                {" "}
-                / {formatPoints(review.maxScore)}
-              </span>
-            ) : null}
-          </p>
+          <ScoreCard score={review.score} maxScore={review.maxScore} />
         </div>
       </div>
 
