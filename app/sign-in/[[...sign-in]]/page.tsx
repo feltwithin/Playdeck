@@ -1,5 +1,7 @@
 import { SignIn } from "@clerk/nextjs"
 
+import { authCardAppearance } from "@/features/auth/auth-appearance"
+
 type Props = {
   searchParams: Promise<{ role?: string }>
 }
@@ -14,8 +16,9 @@ export default async function SignInPage({ searchParams }: Props) {
   const isTeacher = role === "teacher"
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="pattern-dots flex min-h-svh items-center justify-center p-4">
       <SignIn
+        appearance={authCardAppearance}
         fallbackRedirectUrl={isTeacher ? "/presenter/decks" : "/onboarding"}
         signUpFallbackRedirectUrl={
           isTeacher ? "/presenter/decks" : "/onboarding"

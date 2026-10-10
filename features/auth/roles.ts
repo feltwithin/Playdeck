@@ -24,7 +24,7 @@ type MetadataCarrier = {
  * Returns null for legacy / role-less accounts.
  */
 export function getRoleFromMetadata(
-  metadata: MetadataCarrier | null | undefined,
+  metadata: MetadataCarrier | null | undefined
 ): UserRole | null {
   if (!metadata) return null
   return (
@@ -35,7 +35,7 @@ export function getRoleFromMetadata(
 
 /** Convenience wrapper for `useUser().user`. */
 export function getRoleFromClerkUser(
-  user: MetadataCarrier | null | undefined,
+  user: MetadataCarrier | null | undefined
 ): UserRole | null {
   return getRoleFromMetadata(user)
 }

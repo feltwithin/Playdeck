@@ -1,5 +1,7 @@
 import { SignUp } from "@clerk/nextjs"
 
+import { authCardAppearance } from "@/features/auth/auth-appearance"
+
 type Props = {
   searchParams: Promise<{ role?: string }>
 }
@@ -14,8 +16,9 @@ export default async function SignUpPage({ searchParams }: Props) {
   const normalizedRole = role === "teacher" || role === "student" ? role : null
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="pattern-dots flex min-h-svh items-center justify-center p-4">
       <SignUp
+        appearance={authCardAppearance}
         unsafeMetadata={normalizedRole ? { role: normalizedRole } : undefined}
         fallbackRedirectUrl={
           normalizedRole === "teacher" ? "/presenter/decks" : "/onboarding"
