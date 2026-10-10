@@ -7,12 +7,14 @@ const isPublicPresenterAuth = createRouteMatcher([
 ])
 const isOnboardingRoute = createRouteMatcher(["/onboarding(.*)"])
 const isAdminRoute = createRouteMatcher(["/admin(.*)"])
+const isStudioRoute = createRouteMatcher(["/studio(.*)"])
 
 export default clerkMiddleware(async (auth, req) => {
   // Auth-only protection; teacher-vs-student enforcement lives in
   // PresenterAuthGuard (client) so no Clerk JWT template change is needed.
   // Admin pages also run requireAdmin() server-side (404 unless allowed).
-  if (isOnboardingRoute(req) || isAdminRoute(req)) {
+  // Dojo Studio 404s unless `dojo.access.whoAmI` says admin.
+  if (isOnboardingRoute(req) || isAdminRoute(req) || isStudioRoute(req)) {
     await auth.protect()
     return
   }

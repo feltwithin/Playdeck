@@ -10,6 +10,13 @@
 
 import type * as crons from "../crons.js";
 import type * as decks from "../decks.js";
+import type * as dojo_access from "../dojo/access.js";
+import type * as dojo_lib_access from "../dojo/lib/access.js";
+import type * as dojo_spikes from "../dojo/spikes.js";
+import type * as dojo_studio_content from "../dojo/studio/content.js";
+import type * as dojo_studio_courses from "../dojo/studio/courses.js";
+import type * as dojo_studio_publish from "../dojo/studio/publish.js";
+import type * as dojo_validators from "../dojo/validators.js";
 import type * as lib_fullName from "../lib/fullName.js";
 import type * as lib_identity from "../lib/identity.js";
 import type * as lib_joinCodes from "../lib/joinCodes.js";
@@ -38,6 +45,13 @@ import type {
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   decks: typeof decks;
+  "dojo/access": typeof dojo_access;
+  "dojo/lib/access": typeof dojo_lib_access;
+  "dojo/spikes": typeof dojo_spikes;
+  "dojo/studio/content": typeof dojo_studio_content;
+  "dojo/studio/courses": typeof dojo_studio_courses;
+  "dojo/studio/publish": typeof dojo_studio_publish;
+  "dojo/validators": typeof dojo_validators;
   "lib/fullName": typeof lib_fullName;
   "lib/identity": typeof lib_identity;
   "lib/joinCodes": typeof lib_joinCodes;

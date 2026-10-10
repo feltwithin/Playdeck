@@ -1,6 +1,14 @@
 import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
 
+import {
+  courseSettingsValidator,
+  courseStatusValidator,
+  itemOptionValidator,
+  lessonBlockValidator,
+  mathAnswerSpecValidator,
+} from "./dojo/validators"
+
 /**
  * PlayDeck data model on Convex.
  *
@@ -243,4 +251,134 @@ export default defineSchema({
   })
     .index("by_reviewSetId_and_studentId", ["reviewSetId", "studentId"])
     .index("by_classId_and_studentId", ["classId", "studentId"]),
+
+  // ── Dojo ── (docs/dojo/data-model.md §1: admin-owned content)
+
+  dojoCourses: defineTable({
+    slug: v.string(),
+    title: v.string(),
+    description: v.string(),
+    status: courseStatusValidator,
+    isPublic: v.boolean(),
+    settings: courseSettingsValidator,
+    /** 0 = never published. Bumped last, so students never see a half-published course. */
+    publishedVersion: v.number(),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_status_and_isPublic", ["status", "isPublic"]),
+
+  /** Draft source, one per topic. Edited in Studio; compiled on publish. */
+  dojoTopicSources: defineTable({
+    courseId: v.id("dojoCourses"),
+    topicKey: v.string(),
+    markdown: v.string(),
+    updatedAt: v.string(),
+    /** Hash of `markdown` at last publish. */
+    publishedHash: v.optional(v.string()),
+  }).index("by_courseId_and_topicKey", ["courseId", "topicKey"]),
+
+  dojoTopics: defineTable({
+    courseId: v.id("dojoCourses"),
+    key: v.string(),
+    title: v.string(),
+    order: v.number(),
+    contentHash: v.string(),
+    retired: v.boolean(),
+  })
+    .index("by_courseId_and_order", ["courseId", "order"])
+    .index("by_courseId_and_key", ["courseId", "key"]),
+
+  dojoKps: defineTable({
+    courseId: v.id("dojoCourses"),
+    topicId: v.id("dojoTopics"),
+    key: v.string(),
+    title: v.string(),
+    /** Within the topic. */
+    order: v.number(),
+    prerequisiteKpIds: v.array(v.id("dojoKps")),
+    /** 25th percentile of active item b (engine §5 rule C). */
+    entryB: v.number(),
+    /** 50th percentile of active item b (engine §3). */
+    passB: v.number(),
+    contentHash: v.string(),
+    retired: v.boolean(),
+  })
+    .index("by_courseId_and_key", ["courseId", "key"])
+    .index("by_topicId_and_order", ["topicId", "order"]),
+
+  dojoLessons: defineTable({
+    courseId: v.id("dojoCourses"),
+    topicId: v.id("dojoTopics"),
+    key: v.string(),
+    kind: v.union(v.literal("full"), v.literal("recap"), v.literal("alternative")),
+    title: v.string(),
+    estMinutes: v.number(),
+    /** Compiled blocks. Lesson checks are client-graded, so answers may ship. */
+    blocks: v.array(
+      v.object({
+        role: v.union(v.literal("tutorial"), v.literal("example"), v.literal("check")),
+        kpId: v.optional(v.id("dojoKps")),
+        checkKey: v.optional(v.string()),
+        block: lessonBlockValidator,
+      })
+    ),
+    contentHash: v.string(),
+    retired: v.boolean(),
+  })
+    .index("by_topicId_and_kind", ["topicId", "kind"])
+    .index("by_courseId_and_key", ["courseId", "key"]),
+
+  dojoItems: defineTable({
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    key: v.string(),
+    /** 1..5, author-set. */
+    difficulty: v.number(),
+    /** Derived from difficulty. */
+    b: v.number(),
+    format: v.union(v.literal("input"), v.literal("mcq")),
+    title: v.optional(v.string()),
+    prompt: v.string(),
+    /** mcq only, canonical order. The client shuffles for display. */
+    options: v.optional(v.array(itemOptionValidator)),
+    // Answer key: shipped with the served item; the client grades (SPEC decision 6).
+    correctIndex: v.optional(v.number()),
+    answerSpec: v.optional(mathAnswerSpecValidator),
+    explanation: v.string(),
+    solutionSteps: v.optional(v.array(v.string())),
+    status: v.union(v.literal("active"), v.literal("paused"), v.literal("retired")),
+    pausedReason: v.optional(v.union(v.literal("author"), v.literal("reports"))),
+    contentHash: v.string(),
+    /** Hash of correctIndex/answerSpec only. */
+    answerHash: v.string(),
+  })
+    .index("by_kpId_and_status", ["kpId", "status"])
+    .index("by_courseId_and_key", ["courseId", "key"]),
+
+  /** Running counters for Studio. One row per item; updated in submit. */
+  dojoItemStats: defineTable({
+    itemId: v.id("dojoItems"),
+    attempts: v.number(),
+    correct: v.number(),
+    dontKnow: v.number(),
+    skips: v.number(),
+    /** By canonical option index. */
+    optionCounts: v.optional(v.array(v.number())),
+    mistakeCounts: v.record(v.string(), v.number()),
+  }).index("by_itemId", ["itemId"]),
+
+  dojoPublishes: defineTable({
+    courseId: v.id("dojoCourses"),
+    version: v.number(),
+    publishedBy: v.string(),
+    publishedAt: v.string(),
+    summary: v.object({
+      added: v.number(),
+      changed: v.number(),
+      retired: v.number(),
+      answerKeyChanges: v.array(v.id("dojoItems")),
+    }),
+  }).index("by_courseId_and_version", ["courseId", "version"]),
 })

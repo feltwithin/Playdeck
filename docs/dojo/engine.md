@@ -1,0 +1,328 @@
+# Dojo engine
+
+All logic in this file lives in **pure TypeScript** under `convex/dojo/engine/`:
+no `ctx`, no `Date.now()` (time is passed in), and deterministic
+given its inputs (randomness comes from a seeded PRNG passed in). Convex
+functions load rows, call the engine, and write the results. The simulation harness
+and tests call the same functions.
+
+```
+convex/dojo/engine/
+  grid.ts        GRID, prior, normalise, mean, sd, pBelow, widen
+  irt.ts         pCorrect(theta, b, c)
+  update.ts      applyAttempt(state, attempt, item) → state
+  pass.ts        isPassed(state, kp, settings)
+  triggers.ts    evaluateTriggers(ctx) → Trigger | null
+  routing.ts     routeLesson(targetKp, graph, states, cards, nowMs) → Offer
+  select.ts      pickItem(...), nextActivity(...)
+  fsrs.ts        wrapper over ts-fsrs: initCard, review, retrievability
+  readiness.ts   kpReadiness, topicReadiness, examReadiness, dailyPlan
+  replay.ts      replayKp(log) → { kpState, card }
+  random.ts      mulberry32, seeded shuffle
+```
+
+## 1. Item response model
+
+```
+P(correct | θ) = c + (1 − c) · σ(θ − b)        σ(x) = 1 / (1 + e^(−x))
+c = 0.2 for 5-option mcq, 0 for input
+b = { 1: −2, 2: −1, 3: 0, 4: 1, 5: 2 }[difficulty]
+```
+
+The discrimination is fixed at 1. Difficulty comes only from the author (SPEC decision 3).
+
+## 2. Posterior
+
+- `GRID = [−4.0, −3.8, …, 4.0]` (41 points).
+- Prior: discretised Normal(μ₀ = 0, σ₀ = 1.5), normalised.
+  KPs with prerequisites start from the same prior. (Shifting the prior from
+  prerequisite performance is a later improvement. Don't build it in v1.)
+- Update for a graded response:
+  `post[i] ∝ post[i] · (correct ? P(θᵢ) : 1 − P(θᵢ))`, then normalise.
+  Clamp each entry to ≥ 1e-12 before normalising so it never degenerates.
+- `dont_know` = update as **incorrect**, increments `consecutiveDontKnow`.
+- `answer` resets `consecutiveDontKnow` to 0.
+- `skip` = **no update** and does not count in `nAttempts`. The item is marked seen.
+  After 3 consecutive skips in a KP, the player shows the "Don't know" button
+  more prominently (UI only).
+- Review-mode attempts update the posterior exactly as practice does.
+
+### Widen (lesson completion, SPEC decision 5)
+
+```
+μ = mean(post);  s = max(sd(post), 1.0)
+wide = discretised Normal(μ, s + 0.75)
+post = normalise(0.5 · post + 0.5 · wide)
+easyRemaining = settings.postLessonEasyCount
+```
+
+The mean is preserved approximately, and the spread grows. No lesson answers are read.
+
+## 3. Pass rule
+
+```
+passB(kp) = 50th percentile of b over active items in the KP (computed at publish)
+passed if  nAttempts ≥ passMinAttempts
+       and P(θ ≥ passB) ≥ passProbability
+       and the latest graded attempt in this KP was correct
+```
+
+On the transition to `passed`:
+- set `passedAtMs`;
+- create the FSRS card if it doesn't exist (engine §9), or, if the status was
+  `relearning`, keep the card (its lapses already lowered stability) and set
+  its due date to `now + 1 day`;
+- if every enabled KP of the topic is passed, show "Topic complete" in the UI.
+
+A passed KP doesn't stop being passed because of a single wrong answer. It only
+leaves `passed` through a trigger during review (§6, rule R).
+
+## 4. Choosing what to do next ("Continue")
+
+`nextActivity(uid, course view, nowMs)` returns the first match:
+
+1. **The served item**, if a `dojoServed` row exists. Resuming is stable.
+2. **Due reviews:** cards with `dueMs ≤ now` on enabled KPs, ordered by lowest
+   current retrievability. If an exam is within 14 days, reviews of KPs in
+   that exam's topics come first.
+3. **Relearning KPs** (most recently touched first).
+4. **Learning KPs** with an attempt in the last 7 days (most recent first).
+5. **Frontier KPs:** not started, enabled, all prerequisites passed. Ordered by
+   nearest-exam membership, then topic order, then KP order.
+6. Otherwise: "All caught up". Show the next review due time.
+
+Pending lesson offers are **not** forced into Continue. They stay as a banner on the
+KP and topic (SPEC flow: "Do not force the lesson").
+
+The student may also open any enabled KP directly. If its prerequisites aren't passed,
+show a soft warning ("Builds on X; practise that first?") and let them proceed.
+
+## 5. Picking an item within a KP
+
+```
+target = easyRemaining > 0 ? postLessonTargetSuccess   (0.8)
+       : mode == review    ? 0.85
+       : effective targetSuccess                       (0.7)
+θ̂ = mean(post)
+candidates = active items in KP
+  minus items attempted by this uid in this KP in the last 30 days
+  minus lesson-exposed items (dojoExposures) — unless that leaves < 3
+  if empty: allow items attempted > 3 days ago; if still empty: any active item
+score(item) = |pCorrect(θ̂, item.b, item.c) − target|
+pick uniformly at random among the 3 lowest scores (seeded by uid+servedAtMs)
+```
+
+When an item is served after a lesson completion, decrement `easyRemaining`. Record
+`afterLessonId` on the attempt while `easyRemaining > 0`, and on up to 5 attempts
+after completion in any case (needed for analytics §12).
+
+The client shuffles MCQ option order per serve, seeded by `servedAtMs`, and always
+sends the **canonical** index.
+
+## 6. Triggers
+
+Evaluate after every graded attempt (not after skips). Practice mode uses the first
+matching rule:
+
+| Rule | Condition | `triggerReason` |
+|---|---|---|
+| **A. New topic** | `dont_know` on the student's **first** attempt in a KP with no completed lesson slice for it | `new_topic` |
+| **B. Repeated report** | `consecutiveDontKnow ≥ 2` | `repeated_dont_know` |
+| **C. Model estimate** | `nAttempts ≥ 3` and `pBelow(post, kp.entryB) ≥ 0.8` | `model` |
+
+`entryB` = 25th percentile of b over active items in the KP (computed at publish).
+`pBelow = Σ post[i] for GRID[i] < entryB`.
+
+Review mode adds:
+
+| Rule | Condition | Effect |
+|---|---|---|
+| **R. Review lapse** | `dont_know`, **or** two consecutive incorrect review attempts on the KP | status `passed → relearning`; offer the `recap` lesson slice (or `full` if no recap); reason `review_lapse` |
+
+When a rule fires, set `status = needs_lesson` (or `relearning`), then run
+routing (§7). Store the result in `pendingLessonId` / `pendingTriggerReason`, and
+insert a `dojoLessonProgress` row with `status = offered`. Don't create a duplicate offer if
+an identical one is already `offered`.
+
+Thresholds come from course settings (content-format.md §5).
+
+## 7. Prerequisite routing
+
+```
+routeLesson(target):
+  for p in prerequisites(target) in topological order (deepest first, DFS, memoised):
+     if status(p) != passed:            return routeLesson(p)  with reason routed_prereq
+     if card(p) and R(p, now) < recallThreshold:
+         enqueue an immediate review of p (set card.dueMs = now)
+         return { kind: "review_first", kpId: p, then: target }
+  lesson = recap if target.status == relearning and recap exists else full
+  return { kind: "lesson", lessonId: lesson, kpId: target }
+```
+
+- Disabled KPs are still routing targets (data-model.md §2).
+- The UI explains the route: *"Using the complement builds on Probability over an
+  unbounded interval, which you haven't passed yet. Start there?"*
+
+### The lesson slice for a KP
+
+Serve, in source order:
+- every `tutorial` block, **only if** the student has never completed any slice of
+  this lesson;
+- every `example` and `check` block tagged with the target KP.
+
+Disabled lessons (overlay) are skipped. If the full lesson is disabled, fall back
+to an alternative lesson. If there is none, go straight to the "lesson didn't help" path.
+
+### "The lesson didn't help" path
+
+If a trigger fires on a KP and the student **completed** a slice for that KP
+within `lessonRepeatWindowDays` (7):
+
+1. Don't offer the same lesson again.
+2. Show the full worked solution (`solutionSteps`, or the explanation if there are none) of
+   the item just answered, step by step.
+3. Offer an `alternative` lesson slice if one exists and hasn't been completed in
+   the window.
+4. Upsert a `dojoFlags` row (`stuck_after_lesson`). If one is open for
+   `(uid, kpId)`, bump `lastTriggerMs` and `triggerCount` instead.
+
+## 8. Lesson lifecycle
+
+- `offered → started` when the student opens it, then `completed` ("Mark complete")
+  or `not_completed` ("Not completed").
+- `completed`: apply **widen** (§2), clear `pendingLessonId`, set status
+  `learning` (or keep `relearning`), and record exposures for any `check` blocks with
+  ids. This is the only server effect. No answers are recorded.
+- `not_completed` / "Keep practicing": the offer stays pending and appears as a
+  banner. If a trigger fires again, the offer is shown again.
+
+## 9. FSRS
+
+Use the `ts-fsrs` npm package (pin the version; verify it runs in the Convex default
+runtime, which it should because it is pure TS). One card per `(uid, kpId)`.
+
+- **Short-term steps are on** (ts-fsrs defaults: learning steps `1m, 10m`, decided
+  2026-10-10). A fresh pass lands in `Learning` due in about 10 minutes, so the student
+  gets a quick same-session review before the card graduates to `Review` (days).
+  An `Again` lapses into `Relearning`, again with a short-term step. Short-term
+  cards that are due rank like any other due review in Continue (§4).
+- **Create** on first pass: `initCard(now)` followed by one review graded `Good`.
+- Always pass `now` explicitly, never ts-fsrs's default `new Date()`. Fuzz is on,
+  and its seed comes from review time and card state, so replay is deterministic
+  (Spike S3).
+- **Review mode** serves one item at review target 0.85, then grades the card:
+  - correct → `Good`
+  - incorrect → `Again` for the card, and the student gets one more review item on
+    the same KP. Two consecutive incorrect answers fire rule R.
+  - `dont_know` → `Again`, rule R fires.
+  - skip → no grade. Another item is served (max 2 skips per review).
+- `requestRetention` = effective `fsrsRequestRetention` (default 0.9).
+- `R(kp, t)` = `ts-fsrs` retrievability at time `t`. It is 0 if there is no card.
+
+## 10. Replay (answer-key fixes, voids, overrides)
+
+The student model for `(uid, kpId)` is a fold:
+
+```
+events = merge by time:
+  attempts (not voided)            → applyAttempt (uses the stored `correct`)
+  lessonProgress status=completed  → widen
+  overrides                        → mark_passed: status=passed + card init
+                                     reset: posterior=prior, status=learning, delete card
+                                     dismiss_lesson: clear pending offer
+replayKp(events, kp, settings) → { kpState, card }
+```
+
+Triggers are re-evaluated during the replay only to recompute `status` and
+`consecutiveDontKnow`. **Replay never creates new lesson offers or flags.** It also
+leaves existing offers and flags alone: they are history.
+
+**Answer-key fix flow** (studio.md §2.4): when publish detects that `answerHash` changed
+for an item that has attempts, the admin confirms "Re-grade N attempts". Then:
+1. Studio grades the stored responses **in the admin's browser** with
+   `features/dojo/grade.ts` against the new key, the same code students use. It sends
+   the results in batches to the admin-guarded mutation `regradeItemBatch`
+   (`{ attemptId, correct, mistake? }[]`), which updates `correct`, `answerHash` and `mistake`;
+2. the final batch schedules `replayKp` for every affected `(uid, kpId)`, in batches with
+   `ctx.scheduler.runAfter(0, …)`, following the guidelines' continuation pattern;
+3. it notifies the students whose attempt flipped from incorrect to correct (in-app).
+
+## 11. Readiness and the daily plan
+
+Per KP, for an exam at time `T`:
+
+```
+status passed      → R(kp, T)  (FSRS projected forward, assuming no more reviews)
+needs_lesson       → 0          ("Needs lesson")
+learning/relearning→ 0.5 · P(θ ≥ passB)   (partial credit, shown "In progress")
+not started        → 0
+```
+
+Topic readiness = **min** over its enabled KPs (default) or the mean weighted by KP item
+count (`aggregation = weighted`). Exam readiness = the weighted mean of topic readiness using the
+exam's topic weights. Show it as a percentage plus a list of the weakest KPs.
+
+Daily plan for an exam:
+
+```
+remaining minutes =
+    Σ unpassed KPs in exam topics:  estAttemptsToPass(state) × 2.5 min
+  + Σ pending lessons:              lesson.estMinutes
+  + expected reviews until T:       Σ cards in exam topics × reviews_until(T) × 2 min
+estAttemptsToPass = max(passMinAttempts − nAttempts, 0) + 3·(1 − P(θ ≥ passB)) · 5   (rough; label "≈")
+minutes per day = remaining / max(daysLeft, 1)
+```
+
+The constants (2.5 min per item, 2 min per review) are course settings later.
+Hardcode them in `readiness.ts` for now with a TODO.
+
+## 12. Lesson analytics
+
+For each completed lesson slice (`dojoLessonProgress` completed), compare the
+student's success rate on the **5 graded attempts before `offeredAtMs`** in that KP with the
+**5 graded attempts tagged `afterLessonId`**. Aggregate per lesson:
+n students, mean before, mean after, mean delta, and the share of students who later passed
+the KP within 14 days. Compute it in an internal query that Studio pages through. It is not
+materialised in v1.
+
+## 13. Simulation harness (`scripts/dojo-simulate.ts`, run with `pnpm tsx`)
+
+Synthetic student = true θ\* per KP, behaviour policy (`honest`: presses Don't
+know when P(correct | θ\*) < 0.25; `stubborn`: never presses it), and
+a lesson effect (θ\* += Δ on completion, Δ ~ U(0.3, 1.2)). The item bank is the real
+published items of a KP (loaded from a JSON export), or a synthetic bank.
+
+Must report, for the given settings:
+- students with θ\* < entryB − 0.5: median attempts until a trigger fires (target ≤ 4);
+- students with θ\* ∈ [passB − 0.3, passB): the share that ever trigger (target ≤ 10%);
+- students with θ\* ≥ passB + 0.5: median attempts to pass (target ≤ 7);
+- false passes: the share of passes with θ\* < passB − 0.5 (target ≤ 5%).
+
+Studio's Tuning page (studio.md §2.7) runs the same code in the browser, because the engine
+is pure TS.
+
+## 14. `submitAttempt` (one mutation, one transaction)
+
+```
+args: { courseId, itemId, responseType, response?, correct?, answerHash }
+   (the client already graded with features/dojo/grade.ts; SPEC decision 6)
+1  uid = requireUser; check rate limit; view = effectiveCourseView(uid, courseId)
+2  served = dojoServed(uid, courseId); require served.itemId == itemId
+3  item = get(itemId); kpState = get-or-prior(uid, item.kpId)
+4  correct: answer → args.correct (required, with response); dont_know → false; skip → undefined
+   mistake: mcq → item.options[response.index].mistake (server-derived)
+5  insert dojoAttempts (with response and the client's answerHash); patch dojoItemStats
+6  kpState' = applyAttempt(kpState, attempt, item)       (engine)
+7  if mode=practice and isPassed(kpState') → pass transition (+ card)
+   if mode=review → card' = fsrs.review(card, grade)
+8  trigger = evaluateTriggers(...) ; if trigger → routing → offer / flag
+9  write kpState', card'; delete dojoServed
+10 return { kpProgress: { status, pPass }, offer?: Offer, flagCreated: boolean }
+```
+
+Feedback (correct/incorrect, canonical answer, explanation, mistake message, solution
+steps) is shown by the client straight away from the item it already holds. It doesn't
+wait for the round trip. Only the progress ring and the offer sheet wait for the server.
+
+`serveNext({ courseId, kpId?, mode? })` is a separate mutation. It picks via §4/§5,
+writes `dojoServed` and returns the **full** item, answer key included.
