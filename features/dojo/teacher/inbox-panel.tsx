@@ -31,6 +31,8 @@ const ago = (ms: number) => formatRelativeTimeShort(new Date(ms).toISOString())
 export function InboxPanel({ classId }: { classId: Id<"classes"> }) {
   const flags = useQuery(api.dojo.teacher.inbox.listFlags, { classId })
   const hot = useQuery(api.dojo.teacher.inbox.hotSpots, { classId })
+  const tellAdmin = useMutation(api.dojo.teacher.reports.tellAdmin)
+  const { run, pending: telling } = useRun()
   const [openId, setOpenId] = useState<Id<"dojoFlags"> | null>(null)
 
   if (flags === undefined) return <Skeleton className="h-40 w-full" />
@@ -44,10 +46,27 @@ export function InboxPanel({ classId }: { classId: Id<"classes"> }) {
             {hot.map((h) => (
               <li
                 key={h.kpId}
-                className="rounded-sm border border-amber-500/50 px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-amber-500/50 px-3 py-2 text-sm"
               >
-                <span className="font-medium">{h.kpTitle}</span>: {h.openFlags} students are stuck.
-                That is usually a problem with the content, not the students.
+                <span>
+                  <span className="font-medium">{h.kpTitle}</span>: {h.openFlags} students are
+                  stuck. That is usually a problem with the content, not the students.
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={telling}
+                  onClick={() =>
+                    run(
+                      () =>
+                        tellAdmin({ classId, courseId: h.courseId, kpId: h.kpId }),
+                      "Sent to the course admin."
+                    )
+                  }
+                >
+                  Tell the course admin
+                </Button>
               </li>
             ))}
           </ul>

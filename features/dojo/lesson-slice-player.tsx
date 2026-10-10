@@ -12,6 +12,7 @@ import { ClearSkyBackground } from "@/design-system/components/clear-sky-backgro
 import { useSound } from "@/features/feedback/sound"
 import { GlassPanel } from "@/features/live/join-shell"
 import { FrostProgress } from "@/features/slides/frost-stage"
+import { ReportSheet } from "./report-sheet"
 import {
   LessonBlockCard,
   isBlockDone,
@@ -54,6 +55,7 @@ export function DojoLessonSlicePlayer({
   const [step, setStep] = useState(0)
   const [pending, setPending] = useState<"complete" | "abandon" | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [reportOpen, setReportOpen] = useState(false)
 
   // Mark the offer started once, as soon as the slice resolves.
   const startedFor = useRef<string | null>(null)
@@ -158,6 +160,16 @@ export function DojoLessonSlicePlayer({
             ) : null}
 
             {!atEnd ? (
+              <button
+                type="button"
+                className="self-end text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
+                onClick={() => setReportOpen(true)}
+              >
+                Report a problem
+              </button>
+            ) : null}
+
+            {!atEnd ? (
               <LessonBlockCard
                 key={step}
                 block={blocks[step]}
@@ -194,6 +206,19 @@ export function DojoLessonSlicePlayer({
           </div>
         </div>
       </div>
+      {!atEnd && slice.blockIndexes[step] !== undefined ? (
+        <ReportSheet
+          key={step}
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          courseId={slice.courseId}
+          target={{
+            kind: "lessonBlock",
+            lessonId: slice.lessonId,
+            blockIndex: slice.blockIndexes[step],
+          }}
+        />
+      ) : null}
     </div>
   )
 }

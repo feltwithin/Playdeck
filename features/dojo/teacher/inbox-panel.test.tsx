@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const h = vi.hoisted(() => ({
@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   resolve: vi.fn(),
   markPassed: vi.fn(),
   resetKp: vi.fn(),
+  tell: vi.fn(),
 }))
 
 vi.mock("convex/react", async () => {
@@ -24,6 +25,7 @@ vi.mock("convex/react", async () => {
     useMutation: (ref: Parameters<typeof getFunctionName>[0]) => {
       const name = getFunctionName(ref)
       if (name.endsWith("inbox:resolveFlag")) return h.resolve
+      if (name.endsWith("reports:tellAdmin")) return h.tell
       if (name.endsWith("overrides:markPassed")) return h.markPassed
       return h.resetKp
     },
@@ -75,6 +77,7 @@ describe("InboxPanel", () => {
     h.resolve.mockReset().mockResolvedValue(null)
     h.markPassed.mockReset().mockResolvedValue(null)
     h.resetKp.mockReset().mockResolvedValue(null)
+    h.tell.mockReset().mockResolvedValue(null)
   })
 
   it("lists flags with the student, skill and top mistake tags", () => {
@@ -86,7 +89,9 @@ describe("InboxPanel", () => {
 
   it("shows the empty state and hot spots", () => {
     h.flags = []
-    h.hot = [{ kpId: "kp1", kpTitle: "Using the complement", openFlags: 4 }]
+    h.hot = [
+      { kpId: "kp1", courseId: "c1", kpTitle: "Using the complement", openFlags: 4 },
+    ]
     render(<InboxPanel classId={"class1" as never} />)
     expect(screen.getByText("Nobody is stuck")).toBeTruthy()
     expect(screen.getByText(/4 students are stuck/)).toBeTruthy()
@@ -118,5 +123,20 @@ describe("InboxPanel", () => {
       flagId: "f1",
       note: "Met in office hours",
     })
+  })
+
+  it("tells the course admin about a hot spot", async () => {
+    h.hot = [
+      { kpId: "kp1", courseId: "c1", kpTitle: "Using the complement", openFlags: 4 },
+    ]
+    render(<InboxPanel classId={"class1" as never} />)
+    fireEvent.click(screen.getByRole("button", { name: "Tell the course admin" }))
+    await waitFor(() =>
+      expect(h.tell).toHaveBeenCalledWith({
+        classId: "class1",
+        courseId: "c1",
+        kpId: "kp1",
+      })
+    )
   })
 })

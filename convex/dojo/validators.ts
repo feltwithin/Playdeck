@@ -90,3 +90,38 @@ export const attemptResponseValidator = v.union(
   v.object({ kind: v.literal("option"), index: v.number() }),
   v.object({ kind: v.literal("math"), value: v.array(inputResponseValidator) })
 )
+
+// ── Reports (docs/dojo/data-model.md §4) ──
+
+export const reportCategoryValidator = v.union(
+  v.literal("wrong_answer_key"),
+  v.literal("typo"),
+  v.literal("unclear"),
+  v.literal("broken_display"),
+  v.literal("other")
+)
+
+export const reportStatusValidator = v.union(
+  v.literal("open"),
+  v.literal("accepted"),
+  v.literal("rejected"),
+  v.literal("duplicate")
+)
+
+/**
+ * What a report is about. `kp` is the teacher's "Tell the course admin" on a
+ * hot spot (a skill, not one block); students only file `item` / `lessonBlock`.
+ */
+export const reportTargetValidator = v.union(
+  v.object({
+    kind: v.literal("item"),
+    itemId: v.id("dojoItems"),
+    attemptId: v.optional(v.id("dojoAttempts")),
+  }),
+  v.object({
+    kind: v.literal("lessonBlock"),
+    lessonId: v.id("dojoLessons"),
+    blockIndex: v.number(),
+  }),
+  v.object({ kind: v.literal("kp"), kpId: v.id("dojoKps") })
+)

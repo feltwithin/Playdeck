@@ -25,6 +25,7 @@ const SECTION_HEADING =
 /** `/dojo`: your courses (class links + enrolled public ones) and Explore. */
 export function DojoCatalog() {
   const catalog = useQuery(api.dojo.student.catalog.listCourses, {})
+  const unseen = useQuery(api.dojo.student.reports.unseenCount, {})
   const enroll = useMutation(api.dojo.student.catalog.enroll)
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
@@ -45,6 +46,15 @@ export function DojoCatalog() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           ) : null}
+
+          <div>
+            <Link
+              href="/dojo/reports"
+              className="inline-flex h-9 items-center rounded-full bg-white/70 px-4 text-sm font-bold text-[#1c2740] outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-95"
+            >
+              My reports{unseen ? ` · ${unseen} new` : ""}
+            </Link>
+          </div>
 
           <section className="space-y-3">
             <h2 className={SECTION_HEADING}>Your courses</h2>

@@ -22,6 +22,7 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { ChangeFocusDialog, type CourseMap } from "./change-focus"
 import { FocusHeader, type FocusInfo } from "./focus-header"
 import { OfferPanel } from "./offer-panel"
+import { ReportSheet } from "./report-sheet"
 import {
   type DojoGrade,
   type DojoResponse,
@@ -95,6 +96,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const [serveError, setServeError] = useState<string | null>(null)
   const [round, setRound] = useState<Round | null>(null)
   const [focusOpen, setFocusOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const load = useCallback(
     async (kpId: Id<"dojoKps"> | null) => {
@@ -483,6 +485,14 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             </>
                           )}
                         </div>
+
+                        <button
+                          type="button"
+                          className="self-start text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
+                          onClick={() => setReportOpen(true)}
+                        >
+                          Report a problem
+                        </button>
                       </>
                     ) : served?.kind === "caught_up" ? (
                       <div className="space-y-2 text-left">
@@ -526,6 +536,21 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
           </AnimatePresence>
         </div>
       </div>
+
+      {courseId && item ? (
+        <ReportSheet
+          // A fresh form per item, so a sent report doesn't carry over.
+          key={`${item.itemId}:${item.servedAtMs}`}
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          courseId={courseId}
+          target={{
+            kind: "item",
+            itemId: item.itemId,
+            ...(result ? { attemptId: result.attemptId } : {}),
+          }}
+        />
+      ) : null}
 
       <ChangeFocusDialog
         open={focusOpen}

@@ -291,6 +291,8 @@ export const serveNext = mutation({
 })
 
 export type SubmitResult = {
+  /** For "Report a problem" on the answer just given. */
+  attemptId: Id<"dojoAttempts">
   kpId: Id<"dojoKps">
   status: KpModel["status"]
   pPass: number
@@ -419,7 +421,7 @@ export const submitAttempt = mutation({
       kp._id,
       stateRow?.easyRemaining ?? 0
     )
-    await ctx.db.insert("dojoAttempts", {
+    const attemptId = await ctx.db.insert("dojoAttempts", {
       uid: user.uid,
       courseId: args.courseId,
       kpId: kp._id,
@@ -493,6 +495,7 @@ export const submitAttempt = mutation({
     await ctx.db.delete("dojoServed", served._id)
 
     return {
+      attemptId,
       kpId: kp._id,
       status: result.model.status,
       pPass: pPass(result.model, kp),

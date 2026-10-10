@@ -9,6 +9,8 @@ import { requireDojoAdmin } from "../lib/access"
 /** Admin Studio: courses (docs/dojo/studio.md §2.1). */
 
 const MAX_COURSES = 200
+/** `/dojo/reports` is a fixed route, so a course can't take that slug. */
+const RESERVED_SLUGS = new Set(["reports"])
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function cleanText(value: string, field: string, max: number): string {
@@ -46,6 +48,7 @@ export const create = mutation({
     if (!SLUG_RE.test(slug) || slug.length > 64) {
       fail("Slug must be lowercase letters, digits and dashes (at most 64).")
     }
+    if (RESERVED_SLUGS.has(slug)) fail(`"${slug}" is reserved. Pick another slug.`)
     const existing = await ctx.db
       .query("dojoCourses")
       .withIndex("by_slug", (q) => q.eq("slug", slug))

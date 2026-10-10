@@ -8,6 +8,9 @@ import {
   itemOptionValidator,
   lessonBlockValidator,
   mathAnswerSpecValidator,
+  reportCategoryValidator,
+  reportStatusValidator,
+  reportTargetValidator,
   triggerReasonValidator,
 } from "./dojo/validators"
 
@@ -564,6 +567,58 @@ export default defineSchema({
     ])
     .index("by_uid_and_kpId_and_status", ["uid", "kpId", "status"])
     .index("by_kpId_and_status", ["kpId", "status"]),
+
+  /** A student's claim that some content is wrong or unclear (M6). */
+  dojoReports: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    target: reportTargetValidator,
+    /** Denormalised from an item target, for the auto-pause count. */
+    itemId: v.optional(v.id("dojoItems")),
+    category: reportCategoryValidator,
+    /** ≤ 1000 chars. */
+    message: v.string(),
+    publishedVersion: v.number(),
+    status: reportStatusValidator,
+    adminNote: v.optional(v.string()),
+    createdAtMs: v.number(),
+    resolvedAtMs: v.optional(v.number()),
+    /** An accepted report is closed by the first publish that changes its target. */
+    fixedInVersion: v.optional(v.number()),
+    studentSeenResolution: v.boolean(),
+  })
+    .index("by_courseId_and_status_and_createdAtMs", [
+      "courseId",
+      "status",
+      "createdAtMs",
+    ])
+    .index("by_uid_and_createdAtMs", ["uid", "createdAtMs"])
+    .index("by_itemId_and_status", ["itemId", "status"]),
+
+  /** Who changed what: overrides, pauses, report and flag resolutions, re-grades. */
+  dojoAuditLog: defineTable({
+    actorUid: v.string(),
+    /** e.g. `override.mark_passed`, `report.accept`, `item.pause`, `regrade`. */
+    action: v.string(),
+    courseId: v.optional(v.id("dojoCourses")),
+    subjectUid: v.optional(v.string()),
+    /** JSON, ≤ 4 KB. */
+    details: v.string(),
+    atMs: v.number(),
+  })
+    .index("by_courseId_and_atMs", ["courseId", "atMs"])
+    .index("by_subjectUid_and_atMs", ["subjectUid", "atMs"]),
+
+  /** In-app notes to a student that aren't a report's own resolution. */
+  dojoNotices: defineTable({
+    uid: v.string(),
+    courseId: v.id("dojoCourses"),
+    kind: v.literal("regrade_correct"),
+    itemId: v.id("dojoItems"),
+    attemptId: v.id("dojoAttempts"),
+    atMs: v.number(),
+    seen: v.boolean(),
+  }).index("by_uid_and_seen_and_atMs", ["uid", "seen", "atMs"]),
 
   /** Teacher/admin manual overrides: events in the replay log. */
   dojoOverrides: defineTable({

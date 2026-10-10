@@ -14,13 +14,15 @@ import { InboxPanel } from "./inbox-panel"
 import { LinkedCourses } from "./linked-courses"
 import { OverlayEditor } from "./overlay-editor"
 import { ProgressHeatmap } from "./progress-heatmap"
+import { ReportsPanel } from "./reports-panel"
 
-type Tab = "courses" | "progress" | "inbox"
+type Tab = "courses" | "progress" | "inbox" | "reports"
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "courses", label: "Courses" },
   { id: "progress", label: "Progress" },
   { id: "inbox", label: "Inbox" },
+  { id: "reports", label: "Reports" },
 ]
 
 /** The class's Dojo tab (docs/dojo/studio.md §3), a sub-page of the class. */
@@ -108,7 +110,13 @@ export function DojoClassTab({ classId }: { classId: Id<"classes"> }) {
               </select>
             </label>
           ) : null}
-          {courseId ? <ProgressHeatmap classId={classId} courseId={courseId} /> : null}
+          {courseId ? (
+            tab === "reports" ? (
+              <ReportsPanel classId={classId} courseId={courseId} />
+            ) : (
+              <ProgressHeatmap classId={classId} courseId={courseId} />
+            )
+          ) : null}
         </div>
       )}
     </div>

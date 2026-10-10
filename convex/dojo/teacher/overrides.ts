@@ -4,6 +4,7 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import { type MutationCtx, mutation } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { requireClassStudent } from "../lib/access"
+import { logAudit } from "../lib/audit"
 import {
   modelToFields,
   rowToCard,
@@ -88,6 +89,14 @@ async function applyOverride(
 
   if (next.card) await writeCard(ctx, uid, args.courseId, kp._id, cardRow, next.card)
   else if (cardRow) await ctx.db.delete("dojoCards", cardRow._id)
+
+  await logAudit(ctx, {
+    actorUid,
+    action: `override.${kind}`,
+    courseId: args.courseId,
+    subjectUid: uid,
+    details: { kpId: kp._id, kpKey: kp.key, classId: args.classId },
+  })
 
   // An offer the teacher dismissed (or made moot) shouldn't linger.
   const open = await ctx.db

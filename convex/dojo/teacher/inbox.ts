@@ -4,6 +4,7 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { requireClassOwner, requireClassStudent } from "../lib/access"
+import { logAudit } from "../lib/audit"
 import { posteriorTrend } from "../lib/kpLog"
 
 const MAX_LINKS = 20
@@ -96,7 +97,13 @@ export const hotSpots = query({
     for (const [kpId, count] of counts) {
       if (count < HOT_SPOT_MIN) continue
       const kp = await ctx.db.get("dojoKps", kpId)
-      out.push({ kpId, kpTitle: kp?.title ?? "Skill", openFlags: count })
+      if (!kp) continue
+      out.push({
+        kpId,
+        courseId: kp.courseId,
+        kpTitle: kp.title,
+        openFlags: count,
+      })
     }
     return out.sort((a, b) => b.openFlags - a.openFlags)
   },
@@ -208,6 +215,13 @@ export const resolveFlag = mutation({
       resolvedAtMs: Date.now(),
       resolvedBy: uid,
       ...(note ? { note } : {}),
+    })
+    await logAudit(ctx, {
+      actorUid: uid,
+      action: "flag.resolve",
+      courseId: flag.courseId,
+      subjectUid: flag.uid,
+      details: { flagId: flag._id, kpId: flag.kpId, ...(note ? { note } : {}) },
     })
     return null
   },

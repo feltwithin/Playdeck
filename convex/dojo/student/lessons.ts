@@ -129,7 +129,11 @@ export const getLessonSlice = query({
     const { lesson, kp } = access
     const completedAny = await hasCompletedAnySlice(ctx, user.uid, lesson._id)
     const slice = lessonSlice(
-      lesson.blocks.map((b) => ({ ...b, kpId: b.kpId as string | undefined })),
+      lesson.blocks.map((b, index) => ({
+        ...b,
+        index,
+        kpId: b.kpId as string | undefined,
+      })),
       kp._id,
       completedAny
     )
@@ -142,6 +146,8 @@ export const getLessonSlice = query({
       kpTitle: kp.title,
       blocks: slice.map((b) => b.block),
       checkKeys: slice.map((b) => b.checkKey ?? null),
+      /** Positions in the full lesson, so a report names a stable block. */
+      blockIndexes: slice.map((b) => b.index),
     }
   },
 })
@@ -276,7 +282,11 @@ export const completeLesson = mutation({
     }
 
     const slice = lessonSlice(
-      lesson.blocks.map((b) => ({ ...b, kpId: b.kpId as string | undefined })),
+      lesson.blocks.map((b, index) => ({
+        ...b,
+        index,
+        kpId: b.kpId as string | undefined,
+      })),
       kp._id,
       completedBefore
     )

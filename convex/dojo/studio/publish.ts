@@ -304,6 +304,23 @@ export async function runPublish(
       summary: { added: count("added"), changed: count("changed"), retired: count("retired") },
       answerKeyChangeKeys: diff.answerKeyChanges,
     })
+    const fixedItemKeys = [...diff.items.changed, ...diff.items.retired]
+    for (let i = 0; i < fixedItemKeys.length; i += ITEM_BATCH) {
+      await ctx.runMutation(internal.dojo.studio.publish.closeFixedReports, {
+        courseId,
+        version,
+        itemKeys: fixedItemKeys.slice(i, i + ITEM_BATCH),
+        lessonKeys: i === 0 ? diff.lessons.changed : [],
+      })
+    }
+    if (fixedItemKeys.length === 0 && diff.lessons.changed.length > 0) {
+      await ctx.runMutation(internal.dojo.studio.publish.closeFixedReports, {
+        courseId,
+        version,
+        itemKeys: [],
+        lessonKeys: diff.lessons.changed,
+      })
+    }
     return { version, changed: true }
 }
 
@@ -562,6 +579,66 @@ export const markSourcesPublished = internalMutation({
   args: { courseId: v.id("dojoCourses"), sourceHashes: v.record(v.string(), v.string()) },
   handler: async (ctx, args) => {
     await markPublished(ctx, args.courseId, args.sourceHashes)
+    return null
+  },
+})
+
+/**
+ * Accepted reports are closed by the first publish that changes what they
+ * point at (studio.md §2.6): the student then sees "fixed".
+ */
+export const closeFixedReports = internalMutation({
+  args: {
+    courseId: v.id("dojoCourses"),
+    version: v.number(),
+    itemKeys: v.array(v.string()),
+    lessonKeys: v.array(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const close = async (report: Doc<"dojoReports">) => {
+      await ctx.db.patch("dojoReports", report._id, {
+        fixedInVersion: args.version,
+        studentSeenResolution: false,
+      })
+    }
+    for (const key of args.itemKeys) {
+      const item = await itemRow(ctx, args.courseId, key)
+      if (!item) continue
+      const accepted = await ctx.db
+        .query("dojoReports")
+        .withIndex("by_itemId_and_status", (q) =>
+          q.eq("itemId", item._id).eq("status", "accepted")
+        )
+        .take(100)
+      for (const r of accepted) if (r.fixedInVersion === undefined) await close(r)
+    }
+    if (args.lessonKeys.length > 0) {
+      const lessons = new Set<string>()
+      for (const key of args.lessonKeys) {
+        const row = await ctx.db
+          .query("dojoLessons")
+          .withIndex("by_courseId_and_key", (q) =>
+            q.eq("courseId", args.courseId).eq("key", key)
+          )
+          .unique()
+        if (row) lessons.add(row._id)
+      }
+      const accepted = await ctx.db
+        .query("dojoReports")
+        .withIndex("by_courseId_and_status_and_createdAtMs", (q) =>
+          q.eq("courseId", args.courseId).eq("status", "accepted")
+        )
+        .take(500)
+      for (const r of accepted) {
+        if (
+          r.fixedInVersion === undefined &&
+          r.target.kind === "lessonBlock" &&
+          lessons.has(r.target.lessonId)
+        ) {
+          await close(r)
+        }
+      }
+    }
     return null
   },
 })

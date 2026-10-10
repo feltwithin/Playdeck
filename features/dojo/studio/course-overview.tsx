@@ -58,6 +58,7 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
   const topics = useQuery(api.dojo.studio.content.listTopicSources, { courseId: course._id })
   const setPublic = useMutation(api.dojo.studio.courses.setPublic)
   const setArchived = useMutation(api.dojo.studio.courses.setArchived)
+  const openReports = useQuery(api.dojo.studio.reports.openCount, { courseId: course._id })
   const [pending, startTransition] = useTransition()
 
   const run = (fn: () => Promise<unknown>, done: string) =>
@@ -114,6 +115,12 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
             >
               {archived ? "Unarchive" : "Archive"}
             </Button>
+            <Link
+              href={`/studio/dojo/${course.slug}/reports`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Reports{openReports ? ` (${openReports}${openReports >= 500 ? "+" : ""})` : ""}
+            </Link>
             <Link href={`/studio/dojo/${course.slug}/publish`} className={buttonVariants()}>
               Review &amp; publish
             </Link>
