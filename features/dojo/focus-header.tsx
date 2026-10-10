@@ -24,6 +24,7 @@ export function FocusHeader({
   passed,
   total,
   focus,
+  reviewLeft = null,
   onChangeFocus,
   soundEnabled,
   onToggleSound,
@@ -32,6 +33,8 @@ export function FocusHeader({
   passed: number
   total: number
   focus: FocusInfo | null
+  /** Reviews waiting (including this one) while a review is being served. */
+  reviewLeft?: number | null
   onChangeFocus: () => void
   soundEnabled: boolean
   onToggleSound: () => void
@@ -79,6 +82,14 @@ export function FocusHeader({
           </div>
         </div>
 
+        {reviewLeft !== null ? (
+          <span
+            className="frost-chip flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm font-bold whitespace-nowrap text-[#2c55a0]"
+            aria-live="polite"
+          >
+            Review · {reviewLeft} left
+          </span>
+        ) : null}
         <button
           type="button"
           className="frost-chip flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-bold whitespace-nowrap text-[#1c2740] transition-[background-color,transform] duration-200 ease-(--ease-smooth) outline-none hover:bg-white/80 focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95"

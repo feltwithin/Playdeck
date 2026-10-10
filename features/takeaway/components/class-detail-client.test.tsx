@@ -28,6 +28,10 @@ vi.mock("@/features/reviews/components/class-reviews-section", () => ({
   ClassReviewsSection: () => null,
 }))
 
+vi.mock("@/features/dojo/teacher/dojo-link", () => ({
+  DojoLink: () => null,
+}))
+
 vi.mock("@/features/live/auth-provider", () => ({
   useAuthUser: () => ({
     user: { uid: "u1", displayName: "Alex" },

@@ -3,7 +3,11 @@ import { v } from "convex/values"
 
 import type { Doc, Id } from "../../_generated/dataModel"
 import { components } from "../../_generated/api"
-import { type MutationCtx, mutation } from "../../_generated/server"
+import {
+  type MutationCtx,
+  type QueryCtx,
+  mutation,
+} from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
@@ -39,6 +43,8 @@ const rateLimiter = new RateLimiter(components.rateLimiter, {
 
 const MAX_ATTEMPTS_FOR_PICK = 100
 const MAX_EXPOSURES = 500
+/** engine.md §9: a review may be skipped twice, then it must be answered. */
+const MAX_REVIEW_SKIPS = 2
 
 /** What the client needs to show and grade one item (the key ships; SPEC decision 6). */
 export type ServedItemPayload = {
@@ -56,11 +62,14 @@ export type ServedItemPayload = {
   explanation: string
   solutionSteps?: string[]
   answerHash: string
+  /** Review mode only: the "Review · N left" header and the skip cap. */
+  review?: { left: number; skipsLeft: number }
 }
 
 function payload(
   item: Doc<"dojoItems">,
-  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs">
+  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs">,
+  review?: ServedItemPayload["review"]
 ): ServedItemPayload {
   return {
     itemId: item._id,
@@ -76,6 +85,64 @@ function payload(
     explanation: item.explanation,
     solutionSteps: item.solutionSteps,
     answerHash: item.answerHash,
+    ...(review ? { review } : {}),
+  }
+}
+
+/** Consecutive review skips at the end of this KP's log (voided rows count). */
+async function trailingReviewSkips(
+  ctx: QueryCtx | MutationCtx,
+  uid: string,
+  kpId: Id<"dojoKps">
+): Promise<number> {
+  const rows = await ctx.db
+    .query("dojoAttempts")
+    .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+      q.eq("uid", uid).eq("kpId", kpId)
+    )
+    .order("desc")
+    .take(MAX_REVIEW_SKIPS + 1)
+  let n = 0
+  for (const r of rows) {
+    if (r.mode === "review" && r.responseType === "skip") n++
+    else break
+  }
+  return n
+}
+
+/**
+ * The review header: KPs waiting for a review (due, or just missed and owed a
+ * follow-up) including the one being served, and the skips left on it.
+ */
+async function reviewInfo(
+  ctx: QueryCtx | MutationCtx,
+  uid: string,
+  view: CourseView,
+  kpId: Id<"dojoKps">,
+  model: CourseModel,
+  states: Map<Id<"dojoKps">, Doc<"dojoKpStates">>,
+  cards: Map<Id<"dojoKps">, Doc<"dojoCards">>,
+  nowMs: number
+): Promise<NonNullable<ServedItemPayload["review"]>> {
+  void view
+  const waiting = new Set<string>([kpId])
+  for (const kp of model.engineKps) {
+    if (!kp.enabled) continue
+    const card = cards.get(kp.id as Id<"dojoKps">)
+    const state = states.get(kp.id as Id<"dojoKps">)
+    if (
+      (card && card.dueMs <= nowMs) ||
+      (state?.status === "passed" && state.consecutiveReviewIncorrect >= 1)
+    ) {
+      waiting.add(kp.id)
+    }
+  }
+  return {
+    left: waiting.size,
+    skipsLeft: Math.max(
+      MAX_REVIEW_SKIPS - (await trailingReviewSkips(ctx, uid, kpId)),
+      0
+    ),
   }
 }
 
@@ -124,7 +191,21 @@ export const serveNext = mutation({
         (args.kpId == null || args.kpId === servedRow.kpId)
       if (keep) {
         await touchEnrollment(ctx, user.uid, view, nowMs)
-        return { kind: "item", item: payload(item, servedRow) }
+        let review: ServedItemPayload["review"]
+        if (servedRow.mode === "review") {
+          const resumeState = await loadStudentState(ctx, user.uid, args.courseId)
+          review = await reviewInfo(
+            ctx,
+            user.uid,
+            view,
+            servedRow.kpId,
+            await loadCourseModel(ctx, view),
+            resumeState.states,
+            resumeState.cards,
+            nowMs
+          )
+        }
+        return { kind: "item", item: payload(item, servedRow, review) }
       }
       await ctx.db.delete("dojoServed", servedRow._id)
     }
@@ -191,6 +272,10 @@ export const serveNext = mutation({
     const item = items.find((i) => i._id === picked.item.id)!
 
     const served = { mode, servedAtMs: nowMs }
+    const review =
+      mode === "review"
+        ? await reviewInfo(ctx, user.uid, view, kpId, model, states, cards, nowMs)
+        : undefined
     await ctx.db.insert("dojoServed", {
       uid: user.uid,
       courseId: args.courseId,
@@ -201,7 +286,7 @@ export const serveNext = mutation({
       servedAtMs: nowMs,
     })
     await touchEnrollment(ctx, user.uid, view, nowMs)
-    return { kind: "item", item: payload(item, served) }
+    return { kind: "item", item: payload(item, served, review) }
   },
 })
 
@@ -270,6 +355,13 @@ export const submitAttempt = mutation({
     }
     const item = await ctx.db.get("dojoItems", served.itemId)
     if (!item) fail("Question not found.")
+    if (
+      args.responseType === "skip" &&
+      served.mode === "review" &&
+      (await trailingReviewSkips(ctx, user.uid, item.kpId)) >= MAX_REVIEW_SKIPS
+    ) {
+      fail("This review can't be skipped again.")
+    }
 
     // ── Validate what the client sent against the item ──
     let correct: boolean | undefined

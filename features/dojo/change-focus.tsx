@@ -35,6 +35,73 @@ const STATUS_TONE: Record<MapKp["status"], string> = {
   relearning: "bg-[#f5b82e]/25 text-[#8a5a00]",
 }
 
+function formatDay(ms: number) {
+  return new Date(ms).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  })
+}
+
+/** Midterm readiness and the daily plan (engine.md §11). Approximate on purpose. */
+function ExamsPanel({ exams }: { exams: CourseMap["exams"] }) {
+  if (exams.length === 0) return null
+  return (
+    <section className="space-y-2" aria-label="Exams">
+      <h3 className="text-sm font-extrabold tracking-wide text-muted-foreground uppercase">
+        Exams
+      </h3>
+      <ul className="space-y-2">
+        {exams.map((exam) => (
+          <li
+            key={`${exam.title}:${exam.dateMs}`}
+            className="space-y-1.5 rounded-2xl border-2 border-border px-4 py-3"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate font-semibold">{exam.title}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">
+                {formatDay(exam.dateMs)} · {exam.daysLeft}{" "}
+                {exam.daysLeft === 1 ? "day" : "days"}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span
+                role="progressbar"
+                aria-label={`${exam.title} readiness`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(exam.readiness * 100)}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#1c2740]/10"
+              >
+                <span
+                  className="block h-full rounded-full bg-[#3aa76d]"
+                  style={{ width: `${Math.round(exam.readiness * 100)}%` }}
+                />
+              </span>
+              <span className="text-sm font-bold tabular-nums">
+                {Math.round(exam.readiness * 100)}%
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {exam.minutesPerDay < 1
+                ? "You're on track."
+                : `≈ ${Math.round(exam.minutesPerDay)} min a day to be ready.`}
+              {exam.weakest.length > 0 && exam.readiness < 1
+                ? ` Weakest: ${exam.weakest.map((w) => w.title).join(", ")}.`
+                : ""}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** A passed KP whose recall has slipped: it will come back as a review soon. */
+function isFading(kp: MapKp) {
+  return kp.status === "passed" && kp.recall != null && kp.recall < 0.7
+}
+
 /**
  * "Change focus" (the course map): every topic and its KPs with real status
  * and progress. "Auto" is Continue: the engine picks. Picking a KP whose
@@ -81,6 +148,8 @@ export function ChangeFocusDialog({
           </span>
         </button>
 
+        <ExamsPanel exams={map.exams} />
+
         <div className="space-y-5">
           {map.topics.map((topic) => (
             <section key={topic.id} className="space-y-2">
@@ -109,10 +178,11 @@ export function ChangeFocusDialog({
                           <span
                             className={cn(
                               "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold",
-                              STATUS_TONE[kp.status]
+                              STATUS_TONE[kp.status],
+                              isFading(kp) && "opacity-60"
                             )}
                           >
-                            {STATUS_LABEL[kp.status]}
+                            {isFading(kp) ? "Passed · fading" : STATUS_LABEL[kp.status]}
                           </span>
                         </span>
                         {kp.status !== "not_started" && kp.status !== "passed" ? (

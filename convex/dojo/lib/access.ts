@@ -60,7 +60,13 @@ export type CourseView = {
   disabledKpIds: ReadonlySet<string>
   disabledLessonIds: ReadonlySet<string>
   /** Union over the student's classes. */
-  exams: { title: string; dateMs: number; topicIds: string[] }[]
+  exams: {
+    title: string
+    dateMs: number
+    topicIds: string[]
+    topics: { topicId: string; weight: number }[]
+    aggregation: "min" | "weighted"
+  }[]
 }
 
 /** Courses of `classIds` a class link exists for, keyed by class. */
@@ -146,6 +152,8 @@ export async function effectiveCourseView(
         title: e.title,
         dateMs: e.dateMs,
         topicIds: e.topics.map((t) => t.topicId),
+        topics: e.topics.map((t) => ({ topicId: t.topicId, weight: t.weight })),
+        aggregation: e.aggregation,
       })
     }
   }

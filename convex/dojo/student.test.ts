@@ -476,6 +476,156 @@ describe("practice loop", () => {
   })
 })
 
+describe("reviews", () => {
+  const DAY = 24 * 60 * 60 * 1000
+
+  function wrongResponse(item: {
+    format: "input" | "mcq"
+    correctIndex?: number
+    options?: unknown[]
+  }) {
+    return item.format === "mcq"
+      ? { kind: "option" as const, index: (item.correctIndex! + 1) % item.options!.length }
+      : { kind: "math" as const, value: [{ kind: "expression" as const, latex: "0" }] }
+  }
+
+  /** A student who passed `binom-point`, one day later: the card is due. */
+  async function dueStudent(s: Setup, student: string) {
+    await classWith(s, "Period 3", "777777", [student])
+    const point = await kpId(s, "binom-point")
+    await practiseToPass(s, student, point)
+    vi.setSystemTime(T0 + 2 * DAY)
+    return { as: s.t.withIdentity({ tokenIdentifier: student }), point }
+  }
+
+  test("a due card is served in review mode with the header data", async () => {
+    const s = await setup()
+    const { as, point } = await dueStudent(s, "student")
+    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+    })
+    if (served.kind !== "item") throw new Error("Expected an item")
+    expect(served.item.mode).toBe("review")
+    expect(served.item.kpId).toBe(point)
+    expect(served.item.review).toEqual({ left: 1, skipsLeft: 2 })
+
+    const map = await as.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: T0 + 2 * DAY,
+    })
+    expect(map!.reviews.due).toBe(1)
+    expect(map!.next.kind).toBe("review")
+  })
+
+  test("a missed review gets a follow-up item; the second miss lapses the KP", async () => {
+    const s = await setup()
+    const { as, point } = await dueStudent(s, "student")
+    const first = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+    })
+    if (first.kind !== "item") throw new Error("Expected an item")
+    vi.setSystemTime(T0 + 2 * DAY + 3000)
+    const miss1 = await as.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: first.item.itemId,
+      responseType: "answer",
+      response: wrongResponse(first.item),
+      correct: false,
+      answerHash: first.item.answerHash,
+    })
+    expect(miss1.status).toBe("passed")
+    expect(miss1.offer).toBeNull()
+
+    // Right after the miss the card isn't due for FSRS, but a follow-up is owed.
+    vi.setSystemTime(T0 + 2 * DAY + 6000)
+    const second = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+    })
+    if (second.kind !== "item") throw new Error("Expected a follow-up item")
+    expect(second.item.mode).toBe("review")
+    expect(second.item.kpId).toBe(point)
+
+    vi.setSystemTime(T0 + 2 * DAY + 9000)
+    const miss2 = await as.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: second.item.itemId,
+      responseType: "answer",
+      response: wrongResponse(second.item),
+      correct: false,
+      answerHash: second.item.answerHash,
+    })
+    expect(miss2.status).toBe("relearning")
+    expect(miss2.offer).not.toBeNull()
+  })
+
+  test("a review can be skipped twice, not three times", async () => {
+    const s = await setup()
+    const { as } = await dueStudent(s, "student")
+    for (let i = 0; i < 2; i++) {
+      vi.setSystemTime(T0 + 2 * DAY + (i + 1) * 3000)
+      const served = await as.mutation(api.dojo.student.practice.serveNext, {
+        courseId: s.courseId,
+      })
+      if (served.kind !== "item") throw new Error("Expected an item")
+      expect(served.item.review?.skipsLeft).toBe(2 - i)
+      await as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: served.item.itemId,
+        responseType: "skip",
+        answerHash: served.item.answerHash,
+      })
+    }
+    vi.setSystemTime(T0 + 2 * DAY + 9000)
+    const third = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+    })
+    if (third.kind !== "item") throw new Error("Expected an item")
+    expect(third.item.review?.skipsLeft).toBe(0)
+    await expect(
+      as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: third.item.itemId,
+        responseType: "skip",
+        answerHash: third.item.answerHash,
+      })
+    ).rejects.toThrow(/can't be skipped/)
+  })
+
+  test("exam readiness and the daily plan reach the map", async () => {
+    const s = await setup()
+    const classId = await classWith(s, "Period 3", "666666", ["student"])
+    const topic = await s.t.run(async (ctx) =>
+      (
+        await ctx.db
+          .query("dojoTopics")
+          .withIndex("by_courseId_and_key", (q) =>
+            q.eq("courseId", s.courseId).eq("key", "binomial")
+          )
+          .first()
+      )!._id
+    )
+    await s.t.run(async (ctx) => {
+      await ctx.db.insert("dojoExams", {
+        classId,
+        courseId: s.courseId,
+        title: "Midterm",
+        dateMs: T0 + 10 * DAY,
+        topics: [{ topicId: topic, weight: 1 }],
+        aggregation: "min",
+      })
+    })
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const map = await as.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: T0,
+    })
+    const [exam] = map!.exams
+    expect(exam).toMatchObject({ title: "Midterm", daysLeft: 10, readiness: 0 })
+    expect(exam.weakest).toHaveLength(3)
+    expect(exam.minutesPerDay).toBeGreaterThan(0)
+  })
+})
+
 describe("publish guard", () => {
   test("a changed answer key is blocked once students have attempted the item", async () => {
     const s = await setup()

@@ -2,11 +2,18 @@ import { v } from "convex/values"
 
 import type { Id } from "../../_generated/dataModel"
 import { query } from "../../_generated/server"
+import { retrievability } from "../engine/fsrs"
 import { pPass } from "../engine/pass"
+import { courseReadiness } from "../engine/readiness"
 import { nextActivity } from "../engine/select"
 import type { KpStatus } from "../engine/types"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
-import { loadCourseModel, rowToCard, rowToModel } from "../lib/courseModel"
+import {
+  loadActiveItems,
+  loadCourseModel,
+  rowToCard,
+  rowToModel,
+} from "../lib/courseModel"
 
 import { loadStudentState } from "./state"
 
@@ -47,10 +54,13 @@ export const getCourse = query({
     )
     const kpTitle = new Map(model.kps.map((k) => [k._id as string, k.title]))
     const lessonKeyById = new Map<string, string>()
+    const lessonMinutesByKp = new Map<string, number>()
     for (const row of states.values()) {
-      if (!row.pendingLessonId || lessonKeyById.has(row.pendingLessonId)) continue
+      if (!row.pendingLessonId) continue
       const lesson = await ctx.db.get("dojoLessons", row.pendingLessonId)
-      if (lesson) lessonKeyById.set(lesson._id, lesson.key)
+      if (!lesson) continue
+      lessonKeyById.set(lesson._id, lesson.key)
+      lessonMinutesByKp.set(row.kpId, lesson.estMinutes)
     }
 
     const activity = nextActivity({
@@ -61,9 +71,14 @@ export const getCourse = query({
       nowMs: args.nowMs,
       settings: view.settings,
     })
-    const dueCount = model.engineKps.filter(
-      (k) => k.enabled && (engineCards.get(k.id)?.dueMs ?? Infinity) <= args.nowMs
+    const enabledIds = model.engineKps.filter((k) => k.enabled)
+    const dueCount = enabledIds.filter(
+      (k) => (engineCards.get(k.id)?.dueMs ?? Infinity) <= args.nowMs
     ).length
+    const nextDueMs = enabledIds
+      .map((k) => engineCards.get(k.id)?.dueMs)
+      .filter((d): d is number => d !== undefined && d > args.nowMs)
+      .sort((a, b) => a - b)[0]
 
     let next: ContinueTarget
     if (activity.kind === "review") {
@@ -129,6 +144,15 @@ export const getCourse = query({
               status: (state?.status ?? "not_started") as MapKpStatus,
               /** The progress ring: P(θ ≥ passB). Raw θ is never sent. */
               pPass: state ? pPass(state, kp) : 0,
+              /** R now for passed KPs (below 0.7 the map shows "fading"). */
+              recall:
+                state?.status === "passed"
+                  ? retrievability(
+                      engineCards.get(kp._id),
+                      args.nowMs,
+                      view.settings.fsrsRequestRetention
+                    )
+                  : null,
               pendingLesson: row?.pendingLessonId != null,
               pendingLessonKey: row?.pendingLessonId
                 ? (lessonKeyById.get(row.pendingLessonId) ?? null)
@@ -138,6 +162,41 @@ export const getCourse = query({
           }),
       }))
       .filter((t) => t.kps.length > 0)
+
+    // Exam readiness and the daily plan (engine.md §11). Item counts only
+    // matter to `weighted` aggregation, so they're loaded only for those.
+    const examTopicIds = new Set(
+      view.exams
+        .filter((e) => e.aggregation === "weighted")
+        .flatMap((e) => e.topicIds)
+    )
+    const itemCounts = new Map<string, number>()
+    for (const kp of model.engineKps) {
+      if (kp.enabled && examTopicIds.has(kp.topicId)) {
+        itemCounts.set(kp.id, (await loadActiveItems(ctx, kp.id as Id<"dojoKps">)).length)
+      }
+    }
+    const exams = courseReadiness({
+      kps: model.engineKps.map((k) => ({
+        id: k.id,
+        topicId: k.topicId,
+        passB: k.passB,
+        enabled: k.enabled,
+        itemCount: itemCounts.get(k.id) ?? 0,
+      })),
+      states: engineStates,
+      cards: engineCards,
+      lessonMinutes: lessonMinutesByKp,
+      exams: view.exams,
+      nowMs: args.nowMs,
+      settings: view.settings,
+    }).map((e) => ({
+      ...e,
+      weakest: e.weakest.map((w) => ({
+        ...w,
+        title: kpTitle.get(w.kpId) ?? "a topic",
+      })),
+    }))
 
     const served = await ctx.db
       .query("dojoServed")
@@ -157,9 +216,11 @@ export const getCourse = query({
       next,
       servedKpId: served?.kpId ?? null,
       topics,
-      exams: view.exams
-        .map((e) => ({ title: e.title, dateMs: e.dateMs }))
-        .sort((a, b) => a.dateMs - b.dateMs),
+      reviews: {
+        due: dueCount,
+        ...(nextDueMs !== undefined ? { nextReviewMs: nextDueMs } : {}),
+      },
+      exams,
     }
   },
 })

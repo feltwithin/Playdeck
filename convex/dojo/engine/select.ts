@@ -141,6 +141,20 @@ export function nextActivity(input: NextActivityInput): Activity {
         e.dateMs <= nowMs + EXAM_FOCUS_MS && e.topicIds.includes(kp.topicId)
     )
 
+  // One more review item right after an incorrect review (engine.md §9). It
+  // follows the model, not the card's due date: a short-term `Again` step
+  // isn't due for a minute, and the second miss must fire rule R promptly.
+  const followUp = enabled
+    .map((kp) => ({ kp, s: states.get(kp.id) }))
+    .filter(
+      ({ s }) =>
+        s !== undefined &&
+        s.status === "passed" &&
+        s.consecutiveReviewIncorrect >= 1
+    )
+    .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
+  if (followUp.length > 0) return { kind: "review", kpId: followUp[0].kp.id }
+
   const due = enabled
     .filter((kp) => {
       const card = cards.get(kp.id)

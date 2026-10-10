@@ -166,6 +166,14 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   }
   const shownFocus = focus ?? lastFocus
 
+  // The review chip holds its last value while the next item loads, so it
+  // doesn't blink out between two reviews.
+  const itemReviewLeft = item ? (item.review?.left ?? null) : undefined
+  const [lastReviewLeft, setLastReviewLeft] = useState<number | null>(null)
+  if (itemReviewLeft !== undefined && itemReviewLeft !== lastReviewLeft) {
+    setLastReviewLeft(itemReviewLeft)
+  }
+
   // ── Answering ──
   const save = useCallback(
     async (payload: SavePayload, forItem: ServedItem) => {
@@ -325,6 +333,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         passed={map.totals.passed}
         total={map.totals.total}
         focus={shownFocus}
+        reviewLeft={lastReviewLeft}
         onChangeFocus={() => setFocusOpen(true)}
         soundEnabled={sound.enabled}
         onToggleSound={sound.toggle}
@@ -454,13 +463,15 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             </Button>
                           ) : (
                             <>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => void skip()}
-                              >
-                                Skip
-                              </Button>
+                              {item.review?.skipsLeft === 0 ? null : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => void skip()}
+                                >
+                                  Skip
+                                </Button>
+                              )}
                               <Button
                                 type="button"
                                 variant="outline"

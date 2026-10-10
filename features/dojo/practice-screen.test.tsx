@@ -105,6 +105,17 @@ describe("DojoPracticeScreen", () => {
     expect(screen.getByRole("button", { name: "I don't know" })).toBeInTheDocument()
   })
 
+  it("shows the review chip and hides Skip once the skips are used", async () => {
+    h.serve.mockResolvedValue({
+      kind: "item",
+      item: { ...mcqItem, mode: "review", review: { left: 3, skipsLeft: 0 } },
+    })
+    await showItem()
+    expect(screen.getByText("Review · 3 left")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Skip" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "I don't know" })).toBeInTheDocument()
+  })
+
   it("grades locally: the result shows before the server call returns", async () => {
     let finish!: (v: unknown) => void
     h.submit.mockReturnValue(new Promise((resolve) => (finish = resolve)))

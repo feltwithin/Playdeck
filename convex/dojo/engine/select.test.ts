@@ -186,6 +186,32 @@ describe("nextActivity", () => {
     })
   })
 
+  test("a missed review is followed by another item on the same KP, even if not due", () => {
+    const card = {
+      ...initCard(NOW - DAY_MS, settings.fsrsRequestRetention),
+      dueMs: NOW + 60_000,
+    }
+    const states = new Map([
+      ["a", { ...state("passed", NOW - 1000), consecutiveReviewIncorrect: 1 }],
+      ["c", state("passed")],
+    ])
+    const cards = new Map([
+      ["a", card],
+      ["c", { ...card, dueMs: NOW - 1 }],
+    ])
+    // `c` is due, but `a` was just missed: it comes first.
+    expect(nextActivity({ ...base, states, cards })).toEqual({
+      kind: "review",
+      kpId: "a",
+    })
+    // A disabled KP never follows up.
+    const off = kps.map((k) => (k.id === "a" ? { ...k, enabled: false } : k))
+    expect(nextActivity({ ...base, kps: off, states, cards })).toEqual({
+      kind: "review",
+      kpId: "c",
+    })
+  })
+
   test("relearning, then recent learning, then the frontier", () => {
     const states = new Map([
       ["a", state("passed")],

@@ -83,6 +83,97 @@ export function reviewsUntil(
   return count
 }
 
+export type ReadinessKp = Pick<EngineKp, "id" | "topicId" | "passB" | "enabled"> & {
+  /** Active items; only used by `aggregation: "weighted"`. */
+  itemCount: number
+}
+
+export type ExamInput = {
+  title: string
+  dateMs: number
+  topics: readonly { topicId: string; weight: number }[]
+  aggregation: "min" | "weighted"
+}
+
+export type ExamReadiness = {
+  title: string
+  dateMs: number
+  /** 0..1 at the exam date (passed KPs projected forward, engine.md §11). */
+  readiness: number
+  /** The three weakest enabled KPs in the exam's topics. */
+  weakest: { kpId: string; readiness: number }[]
+  /** "≈ N min a day" to be ready; label it approximate in the UI. */
+  minutesPerDay: number
+  daysLeft: number
+}
+
+/**
+ * Per-exam readiness and daily plan for one student (engine.md §11). Pure, so
+ * the student map and the teacher views share it. Past exams are dropped.
+ * `lessonMinutes` is the estimated time of each KP's pending lesson.
+ */
+export function courseReadiness(input: {
+  kps: readonly ReadinessKp[]
+  states: ReadonlyMap<string, KpModel>
+  cards: ReadonlyMap<string, StoredCard>
+  lessonMinutes: ReadonlyMap<string, number>
+  exams: readonly ExamInput[]
+  nowMs: number
+  settings: Pick<CourseSettings, "fsrsRequestRetention" | "passMinAttempts">
+}): ExamReadiness[] {
+  const { kps, states, cards, nowMs, settings } = input
+  return input.exams
+    .filter((e) => e.dateMs >= nowMs)
+    .sort((a, b) => a.dateMs - b.dateMs)
+    .map((exam): ExamReadiness => {
+      const topicIds = new Set(exam.topics.map((t) => t.topicId))
+      const inExam = kps.filter((k) => k.enabled && topicIds.has(k.topicId))
+      const readinessOf = new Map(
+        inExam.map((k) => [
+          k.id,
+          kpReadiness(states.get(k.id), cards.get(k.id), k, exam.dateMs, settings),
+        ])
+      )
+      const topics = exam.topics.map((t) => ({
+        weight: t.weight,
+        readiness: topicReadiness(
+          inExam
+            .filter((k) => k.topicId === t.topicId)
+            .map((k) => ({
+              readiness: readinessOf.get(k.id)!,
+              itemCount: k.itemCount,
+            })),
+          exam.aggregation
+        ),
+      }))
+      const plan = dailyPlan({
+        unpassed: inExam
+          .filter((k) => states.get(k.id)?.status !== "passed")
+          .map((k) => ({ model: states.get(k.id), kp: k })),
+        pendingLessonMinutes: inExam
+          .map((k) => input.lessonMinutes.get(k.id))
+          .filter((m): m is number => m !== undefined),
+        cards: inExam
+          .map((k) => cards.get(k.id))
+          .filter((c): c is StoredCard => c !== undefined),
+        nowMs,
+        examMs: exam.dateMs,
+        settings,
+      })
+      return {
+        title: exam.title,
+        dateMs: exam.dateMs,
+        readiness: examReadiness(topics),
+        weakest: inExam
+          .map((k) => ({ kpId: k.id, readiness: readinessOf.get(k.id)! }))
+          .sort((a, b) => a.readiness - b.readiness || (a.kpId < b.kpId ? -1 : 1))
+          .slice(0, 3),
+        minutesPerDay: plan.minutesPerDay,
+        daysLeft: plan.daysLeft,
+      }
+    })
+}
+
 export type DailyPlanInput = {
   /** Every enabled KP in the exam's topics that isn't passed. */
   unpassed: readonly { model?: KpModel; kp: Pick<EngineKp, "passB"> }[]
