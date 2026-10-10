@@ -25,6 +25,7 @@ import {
   toast,
 } from "@/design-system"
 import type { CourseSettings } from "@/features/dojo/content/settings"
+import { ExamsPanel } from "@/features/dojo/teacher/exams-panel"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { courseStatusTone, Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
@@ -148,6 +149,8 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
       </section>
 
       {course.status === "published" ? <ClassLinksSection courseId={course._id} /> : null}
+
+      {course.publishedVersion > 0 ? <ExamsPanel courseId={course._id} /> : null}
 
       <SettingsSummary settings={course.settings} />
     </div>

@@ -624,4 +624,66 @@ describe("reviews", () => {
     expect(exam.weakest).toHaveLength(3)
     expect(exam.minutesPerDay).toBeGreaterThan(0)
   })
+
+  test("course exams reach public-only students and add to class exams", async () => {
+    const s = await setup()
+    const topicId = await s.t.run(async (ctx) =>
+      (
+        await ctx.db
+          .query("dojoTopics")
+          .withIndex("by_courseId_and_key", (q) =>
+            q.eq("courseId", s.courseId).eq("key", "binomial")
+          )
+          .first()
+      )!._id
+    )
+    const exam = { dateMs: T0 + 5 * DAY, topics: [{ topicId, weight: 1 }], aggregation: "min" as const }
+    await s.asAdmin.mutation(api.dojo.studio.exams.createCourseExam, {
+      courseId: s.courseId,
+      title: "Final",
+      ...exam,
+    })
+    await s.asAdmin.mutation(api.dojo.studio.courses.setPublic, {
+      courseId: s.courseId,
+      isPublic: true,
+    })
+
+    const asOutsider = s.t.withIdentity({ tokenIdentifier: "outsider" })
+    const publicMap = await asOutsider.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: T0,
+    })
+    expect(publicMap!.exams.map((e) => e.title)).toEqual(["Final"])
+
+    const classId = await classWith(s, "Period 3", "777777", ["student"])
+    const asTeacher = s.t.withIdentity({ tokenIdentifier: "teacher" })
+    await asTeacher.mutation(api.dojo.teacher.exams.createExam, {
+      classId,
+      courseId: s.courseId,
+      title: "Quiz",
+      ...exam,
+    })
+    const asStudent = s.t.withIdentity({ tokenIdentifier: "student" })
+    const classMap = await asStudent.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: T0,
+    })
+    expect(classMap!.exams.map((e) => e.title).sort()).toEqual(["Final", "Quiz"])
+
+    // Teachers see only their class's exams and can't touch the course's.
+    const classExams = await asTeacher.query(api.dojo.teacher.exams.listExams, {
+      classId,
+      courseId: s.courseId,
+    })
+    expect(classExams.map((e) => e.title)).toEqual(["Quiz"])
+    const { exams } = await s.asAdmin.query(api.dojo.studio.exams.listCourseExams, {
+      courseId: s.courseId,
+    })
+    await expect(
+      asTeacher.mutation(api.dojo.teacher.exams.deleteExam, { examId: exams[0].id })
+    ).rejects.toThrow(/Exam not found/)
+    await expect(
+      asTeacher.mutation(api.dojo.studio.exams.deleteCourseExam, { examId: exams[0].id })
+    ).rejects.toThrow()
+  })
 })

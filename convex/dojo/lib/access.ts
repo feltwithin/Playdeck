@@ -39,7 +39,8 @@ export async function requireDojoAdmin(ctx: { auth: Auth }): Promise<string> {
 // ── Student access (docs/dojo/data-model.md §2) ──
 
 const MAX_MEMBERSHIPS = 50
-const MAX_EXAMS_PER_CLASS = 20
+/** Per class, and for the course's own exams (`MAX_EXAMS` in `lib/exams.ts`). */
+const MAX_EXAMS_PER_SCOPE = 20
 
 /** Signed-in student (or admin) while Dojo is enabled for them. */
 export async function requireDojoStudent(ctx: AppCtx): Promise<AppUser> {
@@ -59,7 +60,7 @@ export type CourseView = {
   disabledTopicIds: ReadonlySet<string>
   disabledKpIds: ReadonlySet<string>
   disabledLessonIds: ReadonlySet<string>
-  /** Union over the student's classes. */
+  /** The course's own exams plus those of every linked class the student is in. */
   exams: {
     title: string
     dateMs: number
@@ -140,14 +141,16 @@ export async function effectiveCourseView(
     }
   }
 
+  // Course-level exams (classId unset) for everyone, then each linked class's.
   const exams: CourseView["exams"] = []
-  for (const link of links) {
+  for (const classId of [undefined, ...links.map((l) => l.classId)]) {
     const rows = await ctx.db
       .query("dojoExams")
-      .withIndex("by_classId_and_dateMs", (q) => q.eq("classId", link.classId))
-      .take(MAX_EXAMS_PER_CLASS)
+      .withIndex("by_courseId_and_classId_and_dateMs", (q) =>
+        q.eq("courseId", courseId).eq("classId", classId)
+      )
+      .take(MAX_EXAMS_PER_SCOPE)
     for (const e of rows) {
-      if (e.courseId !== courseId) continue
       exams.push({
         title: e.title,
         dateMs: e.dateMs,

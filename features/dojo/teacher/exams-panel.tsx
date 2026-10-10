@@ -19,7 +19,8 @@ import {
 import { useRun } from "./use-run"
 
 type Exam = FunctionReturnType<typeof api.dojo.teacher.exams.listExams>[number]
-type Props = { classId: Id<"classes">; courseId: Id<"dojoCourses"> }
+/** A class's exams (teacher), or the course's own exams when `classId` is unset (admin). */
+type Props = { classId?: Id<"classes">; courseId: Id<"dojoCourses"> }
 
 /** `datetime-local` value (local time) from epoch ms, and back. */
 function toLocalInput(ms: number): string {
@@ -30,8 +31,15 @@ function toLocalInput(ms: number): string {
 
 /** studio.md §3.3. */
 export function ExamsPanel({ classId, courseId }: Props) {
-  const exams = useQuery(api.dojo.teacher.exams.listExams, { classId, courseId })
-  const remove = useMutation(api.dojo.teacher.exams.deleteExam)
+  const classExams = useQuery(
+    api.dojo.teacher.exams.listExams,
+    classId ? { classId, courseId } : "skip"
+  )
+  const course = useQuery(api.dojo.studio.exams.listCourseExams, classId ? "skip" : { courseId })
+  const removeClassExam = useMutation(api.dojo.teacher.exams.deleteExam)
+  const removeCourseExam = useMutation(api.dojo.studio.exams.deleteCourseExam)
+  const remove = classId ? removeClassExam : removeCourseExam
+  const exams = classId ? classExams : course?.exams
   const { run, pending } = useRun()
   const [editing, setEditing] = useState<Exam | "new" | null>(null)
 
@@ -47,7 +55,8 @@ export function ExamsPanel({ classId, courseId }: Props) {
         <Skeleton className="h-16 w-full" />
       ) : exams.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No exams yet. Students&apos; daily plan leans toward topics before an exam.
+          No exams yet. Students&apos; daily plan leans toward topics before an exam
+          {classId ? "." : ", and every student on this course sees these."}
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-sm border border-border">
@@ -82,6 +91,7 @@ export function ExamsPanel({ classId, courseId }: Props) {
         key={editing === "new" ? "new" : (editing?.id ?? "closed")}
         classId={classId}
         courseId={courseId}
+        courseTopics={course?.topics}
         exam={editing === "new" ? null : editing}
         open={editing != null}
         onClose={() => setEditing(null)}
@@ -93,13 +103,24 @@ export function ExamsPanel({ classId, courseId }: Props) {
 function ExamDialog({
   classId,
   courseId,
+  courseTopics,
   exam,
   open,
   onClose,
-}: Props & { exam: Exam | null; open: boolean; onClose: () => void }) {
-  const overlay = useQuery(api.dojo.teacher.links.getOverlay, open ? { classId, courseId } : "skip")
-  const create = useMutation(api.dojo.teacher.exams.createExam)
-  const update = useMutation(api.dojo.teacher.exams.updateExam)
+}: Props & {
+  courseTopics: { id: string; title: string }[] | undefined
+  exam: Exam | null
+  open: boolean
+  onClose: () => void
+}) {
+  const overlay = useQuery(
+    api.dojo.teacher.links.getOverlay,
+    open && classId ? { classId, courseId } : "skip"
+  )
+  const createClassExam = useMutation(api.dojo.teacher.exams.createExam)
+  const updateClassExam = useMutation(api.dojo.teacher.exams.updateExam)
+  const createCourseExam = useMutation(api.dojo.studio.exams.createCourseExam)
+  const updateCourseExam = useMutation(api.dojo.studio.exams.updateCourseExam)
   const { run, pending } = useRun()
   const [title, setTitle] = useState(exam?.title ?? "")
   const [date, setDate] = useState(exam ? toLocalInput(exam.dateMs) : "")
@@ -108,7 +129,7 @@ function ExamDialog({
     () => Object.fromEntries(exam?.topics.map((t) => [t.topicId, t.weight]) ?? [])
   )
 
-  const topics = overlay?.topics ?? []
+  const topics = (classId ? overlay?.topics : courseTopics) ?? []
   const chosen = Object.entries(weights).filter(([, w]) => w > 0)
 
   function submit() {
@@ -124,8 +145,10 @@ function ExamDialog({
     run(
       () =>
         exam
-          ? update({ examId: exam.id, ...payload })
-          : create({ classId, courseId, ...payload }),
+          ? (classId ? updateClassExam : updateCourseExam)({ examId: exam.id, ...payload })
+          : classId
+            ? createClassExam({ classId, courseId, ...payload })
+            : createCourseExam({ courseId, ...payload }),
       exam ? "Exam updated" : "Exam added",
       onClose
     )

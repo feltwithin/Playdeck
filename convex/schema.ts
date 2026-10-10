@@ -406,7 +406,8 @@ export default defineSchema({
     .index("by_courseId_and_classId", ["courseId", "classId"]),
 
   dojoExams: defineTable({
-    classId: v.id("classes"),
+    /** Unset = a course-level exam (admin-set), seen by everyone on the course. */
+    classId: v.optional(v.id("classes")),
     courseId: v.id("dojoCourses"),
     title: v.string(),
     dateMs: v.number(),
@@ -414,7 +415,7 @@ export default defineSchema({
     aggregation: v.union(v.literal("min"), v.literal("weighted")),
   })
     .index("by_classId_and_dateMs", ["classId", "dateMs"])
-    .index("by_courseId_and_dateMs", ["courseId", "dateMs"]),
+    .index("by_courseId_and_classId_and_dateMs", ["courseId", "classId", "dateMs"]),
 
   // ── Dojo ── student state (data-model.md §3)
 

@@ -143,19 +143,20 @@ dojoClassLinks: defineTable({
   .index("by_courseId_and_classId", ["courseId", "classId"]),
 
 dojoExams: defineTable({
-  classId: v.id("classes"),
+  classId: v.optional(v.id("classes")), // unset = course-level exam (admin, Studio)
   courseId: v.id("dojoCourses"),
   title: v.string(),
   dateMs: v.number(),
   topics: v.array(v.object({ topicId: v.id("dojoTopics"), weight: v.number() })),
   aggregation: v.union(v.literal("min"), v.literal("weighted")),
 }).index("by_classId_and_dateMs", ["classId", "dateMs"])
-  .index("by_courseId_and_dateMs", ["courseId", "dateMs"]),
+  .index("by_courseId_and_classId_and_dateMs", ["courseId", "classId", "dateMs"]),
 ```
 
 **Effective overlay for a student** = intersection over all of their linked
 classes for that course. A KP is hidden only if **every** linking class disables it.
-Public-only access has no overlay. Exams are the union over their classes. The
+Public-only access has no overlay. Exams are the course's own exams (no `classId`, set by
+the admin in Studio, seen by everyone who can reach the course) plus the union over their classes. The
 effective `targetSuccess` is the minimum override, or the course setting if there is none.
 Implement this once in `convex/dojo/lib/access.ts → effectiveCourseView(ctx, uid, courseId)`.
 
