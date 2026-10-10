@@ -120,7 +120,7 @@ export function ReportSheet({
         ) : (
           <div className="space-y-4">
             <fieldset className="space-y-2">
-              <legend className="sr-only">What's wrong?</legend>
+              <legend className="sr-only">What&apos;s wrong?</legend>
               {options.map((c) => (
                 <label
                   key={c.id}

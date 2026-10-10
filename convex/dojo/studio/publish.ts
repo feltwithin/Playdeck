@@ -104,15 +104,17 @@ export const loadItemsPage = internalQuery({
   },
 })
 
+const MAX_COUNTED_ATTEMPTS = 2000
+
 /**
- * Of these item keys, the ones a student has already attempted. A changed
- * answer key on such an item would silently rewrite history, so publish blocks
- * until M6's re-grade flow exists (data-model.md invariant 1).
+ * Of these item keys, the ones a student has already attempted, with how many
+ * attempts (capped). A changed answer key on such an item goes through the
+ * re-grade flow (engine.md §10) instead of silently rewriting history.
  */
 export const itemKeysWithAttempts = internalQuery({
   args: { courseId: v.id("dojoCourses"), keys: v.array(v.string()) },
   handler: async (ctx, args) => {
-    const attempted: string[] = []
+    const attempted: { key: string; attempts: number }[] = []
     for (const key of args.keys) {
       const item = await ctx.db
         .query("dojoItems")
@@ -121,11 +123,11 @@ export const itemKeysWithAttempts = internalQuery({
         )
         .first()
       if (!item) continue
-      const attempt = await ctx.db
+      const rows = await ctx.db
         .query("dojoAttempts")
         .withIndex("by_itemId", (q) => q.eq("itemId", item._id))
-        .first()
-      if (attempt) attempted.push(key)
+        .take(MAX_COUNTED_ATTEMPTS)
+      if (rows.length > 0) attempted.push({ key, attempts: rows.length })
     }
     return attempted
   },
@@ -139,7 +141,7 @@ type Plan = {
   sourceHashes: Record<string, string>
   diff: PublishDiff | null
   /** Answer-key changes on items that students have attempted. */
-  blockedAnswerKeys: string[]
+  answerKeyChanges: { key: string; attempts: number }[]
 }
 
 async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<Plan> {
@@ -172,7 +174,7 @@ async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<P
     items,
   }
   const diff = compiled.course ? diffCourse(compiled.course, snapshot) : null
-  const blockedAnswerKeys =
+  const answerKeyChanges =
     diff && diff.answerKeyChanges.length > 0
       ? await ctx.runQuery(internal.dojo.studio.publish.itemKeysWithAttempts, {
           courseId,
@@ -186,7 +188,7 @@ async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<P
     warnings: compiled.warnings,
     sourceHashes: compiled.sourceHashes,
     diff,
-    blockedAnswerKeys,
+    answerKeyChanges,
   }
 }
 
@@ -205,7 +207,7 @@ export const previewPublish = action({
       warnings: plan.warnings,
       sourceHashes: plan.sourceHashes,
       diff: plan.diff,
-      blockedAnswerKeys: plan.blockedAnswerKeys,
+      answerKeyChanges: plan.answerKeyChanges,
     }
   },
 })
@@ -215,10 +217,21 @@ export const publish = action({
     courseId: v.id("dojoCourses"),
     /** From `previewPublish`: refuse if a topic changed since the admin reviewed it. */
     expectedSourceHashes: v.record(v.string(), v.string()),
+    /**
+     * The attempted items whose answer key changes, as the admin saw them in
+     * the review. Publish refuses unless this is exactly that set.
+     */
+    confirmRegradeKeys: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args): Promise<{ version: number; changed: boolean }> => {
     const adminUid = await requireDojoAdmin(ctx)
-    return await runPublish(ctx, args.courseId, adminUid, args.expectedSourceHashes)
+    return await runPublish(
+      ctx,
+      args.courseId,
+      adminUid,
+      args.expectedSourceHashes,
+      args.confirmRegradeKeys ?? []
+    )
   },
 })
 
@@ -230,7 +243,8 @@ export async function runPublish(
   ctx: ActionCtx,
   courseId: Id<"dojoCourses">,
   adminUid: string,
-  expectedSourceHashes: Record<string, string> | null
+  expectedSourceHashes: Record<string, string> | null,
+  confirmRegradeKeys: readonly string[] = []
 ): Promise<{ version: number; changed: boolean }> {
   const plan = await buildPlan(ctx, courseId)
   if (expectedSourceHashes && !sameHashes(plan.sourceHashes, expectedSourceHashes)) {
@@ -239,10 +253,15 @@ export async function runPublish(
     if (!plan.course || !plan.diff || plan.errors.length > 0) {
       fail("Fix the errors before publishing.")
     }
-    if (plan.blockedAnswerKeys.length > 0) {
+    const attempted = plan.answerKeyChanges.map((c) => c.key).sort()
+    const confirmed = [...confirmRegradeKeys].sort()
+    if (
+      attempted.length !== confirmed.length ||
+      attempted.some((k, i) => k !== confirmed[i])
+    ) {
       fail(
-        `Students have already attempted ${plan.blockedAnswerKeys.join(", ")}. ` +
-          "Changing an answer key needs the re-grade flow; keep the key, or retire the item and add a new one."
+        `Students have attempted ${attempted.join(", ")}, whose answer key changes. ` +
+          "Confirm the re-grade in the publish review."
       )
     }
     const { course, diff } = plan
@@ -319,6 +338,13 @@ export async function runPublish(
         version,
         itemKeys: [],
         lessonKeys: diff.lessons.changed,
+      })
+    }
+    if (attempted.length > 0) {
+      await ctx.runMutation(internal.dojo.studio.publish.createRegradeJobs, {
+        courseId,
+        adminUid,
+        keys: attempted,
       })
     }
     return { version, changed: true }
@@ -579,6 +605,41 @@ export const markSourcesPublished = internalMutation({
   args: { courseId: v.id("dojoCourses"), sourceHashes: v.record(v.string(), v.string()) },
   handler: async (ctx, args) => {
     await markPublished(ctx, args.courseId, args.sourceHashes)
+    return null
+  },
+})
+
+/** One job per item whose key changed under student attempts (engine.md §10). */
+export const createRegradeJobs = internalMutation({
+  args: {
+    courseId: v.id("dojoCourses"),
+    adminUid: v.string(),
+    keys: v.array(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const nowMs = Date.now()
+    for (const key of args.keys) {
+      const item = await itemRow(ctx, args.courseId, key)
+      if (!item) continue
+      const open = await ctx.db
+        .query("dojoRegrades")
+        .withIndex("by_itemId", (q) => q.eq("itemId", item._id))
+        .order("desc")
+        .first()
+      // A second key change before the first re-grade finished reuses the job:
+      // it always compares attempts with the item's current key.
+      if (open && open.status !== "done") continue
+      await ctx.db.insert("dojoRegrades", {
+        courseId: args.courseId,
+        itemId: item._id,
+        status: "pending",
+        regraded: 0,
+        flipped: 0,
+        replayed: 0,
+        startedBy: args.adminUid,
+        createdAtMs: nowMs,
+      })
+    }
     return null
   },
 })

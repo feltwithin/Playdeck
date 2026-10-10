@@ -19,6 +19,7 @@ import type { CourseIssue } from "@/features/dojo/content/compile-course"
 import type { EntityDiff } from "@/features/dojo/content/diff"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
+import { RegradePanel } from "./regrade-panel"
 import { Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
 
 type Preview = FunctionReturnType<typeof api.dojo.studio.publish.previewPublish>
@@ -51,6 +52,7 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
   const publish = useAction(api.dojo.studio.publish.publish)
   const [preview, setPreview] = useState<Preview | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [confirmRegrade, setConfirmRegrade] = useState(false)
   const [checking, startCheck] = useTransition()
   const [publishing, startPublish] = useTransition()
 
@@ -58,6 +60,7 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
     startCheck(async () => {
       try {
         setPreview(await previewPublish({ courseId: course._id }))
+        setConfirmRegrade(false)
         setLoadError(null)
       } catch (err) {
         setLoadError(toErrorMessage(err) ?? "Could not compile the course.")
@@ -73,7 +76,11 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
     if (!preview) return
     startPublish(async () => {
       try {
-        const result = await publish({ courseId: course._id, expectedSourceHashes: preview.sourceHashes })
+        const result = await publish({
+          courseId: course._id,
+          expectedSourceHashes: preview.sourceHashes,
+          confirmRegradeKeys: attemptedKeys.map((c) => c.key),
+        })
         toast.success(result.changed ? `Published version ${result.version}` : "Nothing changed; already up to date")
       } catch (err) {
         toast.error(toErrorMessage(err) ?? "Publish failed.")
@@ -83,8 +90,12 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
   }
 
   const diff = preview?.diff ?? null
-  const attemptedKeys = preview?.blockedAnswerKeys ?? []
-  const blocked = !preview || preview.errors.length > 0 || !diff || attemptedKeys.length > 0
+  const attemptedKeys = preview?.answerKeyChanges ?? []
+  const blocked =
+    !preview ||
+    preview.errors.length > 0 ||
+    !diff ||
+    (attemptedKeys.length > 0 && !confirmRegrade)
   const upToDate = !!diff?.isEmpty && course.publishedVersion > 0
 
   return (
@@ -116,6 +127,8 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
         </Alert>
       ) : null}
 
+      <RegradePanel courseId={course._id} />
+
       {!preview ? (
         <Skeleton className="h-64 w-full" />
       ) : (
@@ -146,7 +159,7 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
           ) : null}
 
           {diff && diff.answerKeyChanges.length > 0 ? (
-            <Alert variant={attemptedKeys.length > 0 ? "error" : "warning"}>
+            <Alert variant="warning">
               <AlertTitle>
                 {attemptedKeys.length > 0
                   ? `${attemptedKeys.length} changed answer ${attemptedKeys.length === 1 ? "key has" : "keys have"} student attempts`
@@ -155,10 +168,29 @@ function Review({ course }: { course: Doc<"dojoCourses"> }) {
               <AlertDescription>
                 {attemptedKeys.length > 0 ? (
                   <>
-                    <p>{attemptedKeys.join(", ")}</p>
+                    <ul className="list-disc pl-5">
+                      {attemptedKeys.map((c) => (
+                        <li key={c.key}>
+                          {c.key}: {c.attempts}
+                          {c.attempts >= 2000 ? "+" : ""} attempts
+                        </li>
+                      ))}
+                    </ul>
+                    <label className="mt-2 flex items-start gap-2 text-sm font-medium">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={confirmRegrade}
+                        onChange={(e) => setConfirmRegrade(e.target.checked)}
+                      />
+                      <span>
+                        Re-grade {attemptedKeys.reduce((n, c) => n + c.attempts, 0)} attempts and
+                        replay the affected students
+                      </span>
+                    </label>
                     <p className="mt-1 text-xs">
-                      Publishing would rewrite what those students answered against. Restore the old key, or
-                      retire the item and add a new one. A re-grade flow comes with reviews and reports.
+                      After publishing, run the re-grade below. Students whose answer turns out
+                      right are told.
                     </p>
                   </>
                 ) : (

@@ -620,6 +620,31 @@ export default defineSchema({
     seen: v.boolean(),
   }).index("by_uid_and_seen_and_atMs", ["uid", "seen", "atMs"]),
 
+  /**
+   * An answer-key fix (M6): re-grade the item's stale attempts in the admin's
+   * browser, then replay every affected (uid, kpId). A row so it survives a
+   * closed tab and the scheduled replay can report progress.
+   */
+  dojoRegrades: defineTable({
+    courseId: v.id("dojoCourses"),
+    itemId: v.id("dojoItems"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("replaying"),
+      v.literal("done")
+    ),
+    /** Attempts re-graded so far, and how many went wrong → right. */
+    regraded: v.number(),
+    flipped: v.number(),
+    /** Student-KP logs replayed so far. */
+    replayed: v.number(),
+    startedBy: v.string(),
+    createdAtMs: v.number(),
+    doneAtMs: v.optional(v.number()),
+  })
+    .index("by_courseId_and_status", ["courseId", "status"])
+    .index("by_itemId", ["itemId"]),
+
   /** Teacher/admin manual overrides: events in the replay log. */
   dojoOverrides: defineTable({
     uid: v.string(),

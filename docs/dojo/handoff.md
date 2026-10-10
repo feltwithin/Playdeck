@@ -1,6 +1,6 @@
 # Dojo handoff
 
-Last updated: 2026-10-10 (M5) · Written for the next implementing agent
+Last updated: 2026-10-10 (M6) · Written for the next implementing agent
 
 Read `SPEC.md` first, then `build-plan.md`, then this file. This file covers what is
 done, what is uncommitted, the gotchas found so far, and the exact next steps.
@@ -15,7 +15,8 @@ done, what is uncommitted, the gotchas found so far, and the exact next steps.
 | **M3 Practice loop** | Done on branch `dojo/m3-practice` (uncommitted). Browser check with a real class student is Josh's to do (see §4). |
 | **M4 Lessons + routing + flags** | Done on branch `dojo/m3-practice` (uncommitted, on top of M3). Browser check is Josh's (see §4). |
 | **M5 Teacher class tab + TA inbox** | Done on branch `dojo/m3-practice` (uncommitted, on top of M4). Browser check is Josh's (see §4). |
-| M6–M8 | Not started. |
+| **M6 Reviews, readiness, reports, re-grade** | Done on branch `dojo/m3-practice` (committed in three stages, M6a–c). Browser check is Josh's (see §4, step 3d). |
+| M7–M8 | Not started. |
 
 ### Decisions made during M1 (already written into the spec)
 
@@ -187,6 +188,53 @@ M5 decisions:
   `dojoReports`, M6); the Activity panel and exam readiness preview (M6, need cards/R); admin
   cross-class views `/studio/dojo/[slug]/{classes,progress,inbox}` (M7).
 
+## 2f. Files added in M6
+
+```
+convex/schema.ts                    + dojoReports, dojoAuditLog, dojoNotices, dojoRegrades
+convex/dojo/engine/select.ts        nextActivity: follow-up review after a missed review
+convex/dojo/engine/readiness.ts     + courseReadiness (per-exam readiness, weakest 3, min/day)
+convex/dojo/lib/access.ts           CourseView.exams carries topics + aggregation
+convex/dojo/lib/audit.ts            logAudit
+convex/dojo/lib/replay.ts           replayKpRow: full-log replay writer (≤ 2000 attempts per student-KP)
+convex/dojo/student/practice.ts     review header data (review.left / skipsLeft), skip cap, attemptId
+convex/dojo/student/course.ts       getCourse: exams[].readiness/weakest/minutesPerDay, reviews, recall
+convex/dojo/student/reports.ts      fileReport, listMyReports, unseenCount, markAllSeen
+convex/dojo/student/lessons.ts      getLessonSlice returns blockIndexes
+convex/dojo/studio/reports.ts       listReportGroups, openCount, resolveReports, setItemStatus
+convex/dojo/studio/regrade.ts       listJobs, listAttemptsForRegrade, regradeItemBatch, startReplay
+convex/dojo/studio/publish.ts       answerKeyChanges + confirmRegradeKeys, createRegradeJobs, closeFixedReports
+convex/dojo/jobs/regrade.ts         replayBatch (scheduled continuation)
+convex/dojo/teacher/reports.ts      listClassReports, tellAdmin
+convex/dojo/{reports,regrade}.test.ts
+features/dojo/report-sheet.tsx, my-reports.tsx, app/dojo/reports/page.tsx
+features/dojo/focus-header.tsx, change-focus.tsx    review chip, exams panel, "fading" chip
+features/dojo/studio/{report-queue,regrade-panel}.tsx, app/studio/dojo/[slug]/reports/page.tsx
+features/dojo/teacher/reports-panel.tsx             + Tell the course admin in inbox-panel.tsx
+```
+
+M6 decisions:
+- **No `/dojo/[slug]/review` route.** `/dojo/[slug]` already serves reviews; the review state is a
+  "Review · N left" chip. The slug `reports` is reserved (`/dojo/reports` is a fixed route).
+- **Follow-up review** follows the model (`passed` and `consecutiveReviewIncorrect ≥ 1`), not FSRS
+  timing, so it is pure-engine and replay-consistent. A review can be skipped twice, then not.
+- **Reports never touch the model.** `wrong_answer_key` with an attempt only sets `disputed`.
+  Auto-pause counts distinct students with open key reports (`reportAutoPauseCount`).
+- **Accepted reports** stay `accepted` and get `fixedInVersion` when a publish changes the item (or
+  lesson, for block reports). Reject needs a note; the student sees it on `/dojo/reports`.
+- **Re-grade:** publish refuses an answer-key change under attempts unless `confirmRegradeKeys` equals
+  the attempted set, writes the new key, and files a `dojoRegrades` job. The admin's browser pages
+  the stale attempts (`answerHash` ≠ the item's), grades them with `gradeServedItem`, sends batches
+  (`regradeItemBatch`, idempotent; `mistake` derived server-side), then `startReplay` schedules
+  `jobs/regrade.replayBatch`, which refuses to start while stale attempts remain.
+- **Replay uses the student's current effective settings** (class overrides included), and clears a
+  pending lesson only when the replayed status is `passed`/`learning`. Known gap: a `review_first`
+  `card.dueMs = now` isn't a log event, so replay recomputes that due date from FSRS alone.
+- **Audit log** is written (re-grade, report resolution, pause/unpause, auto-pause, overrides, flag
+  resolve). The viewer is M7.
+- Teacher Activity panel and the exam readiness preview on Exams moved to M7.
+- Fixed a broken `class-detail-client` test left by M5 (it didn't stub `DojoLink`).
+
 ## 3. Gotchas learned (read before writing code)
 
 - **Convex guidelines:** read `convex/_generated/ai/guidelines.md` before any Convex work.
@@ -252,9 +300,21 @@ exam. As the student, see the KP gone from the map. Trigger a flag (step 3b), th
 Inbox → open it → Mark passed / Resolve with a note. Progress: heatmap, open the student drawer,
 Export CSV. Needs `DOJO_ENABLED=true` on dev, or be signed in as the admin.
 
-### Step 4: M6 onwards
+### Step 3d: M6 browser check (Josh)
 
-Follow `build-plan.md` (M6: reviews, readiness, reports, re-grade).
+`pnpm dojo:seed`, then as a student pass a KP. In the Convex dashboard set that card's `dueMs` to
+now: `/dojo/statistics` serves a review with the "Review · N left" chip. Miss it (a follow-up item
+comes straight after); miss again to see the recap offer; skip twice to see Skip disappear. Add an
+exam for the class: Change focus shows readiness and "≈ N min a day". File a report on an item
+(check `/dojo/reports`), as admin open `/studio/dojo/statistics/reports`, accept it, edit the item's
+key in the topic and publish: tick the re-grade box, press "Re-grade now", then check the student's
+`/dojo/reports` for the "You were right" notice.
+
+### Step 4: M7 onwards
+
+Follow `build-plan.md` (M7: Studio depth). Carry-overs from M5/M6: teacher Activity panel, exam
+readiness preview on the Exams panel, admin cross-class views, audit-log viewer, item bank with
+pause/retire.
 
 ## 5. Open questions for Josh
 

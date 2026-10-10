@@ -302,8 +302,11 @@ dojoReports: defineTable({
   studentSeenResolution: v.boolean(),
 }).index("by_courseId_and_status_and_createdAtMs", ["courseId", "status", "createdAtMs"])
   .index("by_uid_and_createdAtMs", ["uid", "createdAtMs"]),
-  // per-item lookup: add a denormalized `itemId: v.optional(v.id("dojoItems"))`
-  // with index by_itemId_and_status for auto-pause counting.
+  // M6 additions: `itemId: v.optional(v.id("dojoItems"))` (denormalised from an
+  // item target, index by_itemId_and_status, for the auto-pause count),
+  // `fixedInVersion: v.optional(v.number())` (set by the publish that changes the
+  // target of an accepted report), and a third target `{ kind: "kp", kpId }` used by
+  // the teacher's hot-spot "Tell the course admin".
 
 dojoAuditLog: defineTable({
   actorUid: v.string(),
@@ -314,6 +317,24 @@ dojoAuditLog: defineTable({
   atMs: v.number(),
 }).index("by_courseId_and_atMs", ["courseId", "atMs"])
   .index("by_subjectUid_and_atMs", ["subjectUid", "atMs"]),
+
+/** M6: in-app note that isn't a report's own resolution. */
+dojoNotices: defineTable({
+  uid: v.string(), courseId: v.id("dojoCourses"),
+  kind: v.literal("regrade_correct"),     // an attempt flipped incorrect → correct
+  itemId: v.id("dojoItems"), attemptId: v.id("dojoAttempts"),
+  atMs: v.number(), seen: v.boolean(),
+}).index("by_uid_and_seen_and_atMs", ["uid", "seen", "atMs"]),
+
+/** M6: one answer-key fix. Publish files it; the admin's browser re-grades; a
+ *  scheduled mutation replays every student who answered the item. */
+dojoRegrades: defineTable({
+  courseId: v.id("dojoCourses"), itemId: v.id("dojoItems"),
+  status: v.union(v.literal("pending"), v.literal("replaying"), v.literal("done")),
+  regraded: v.number(), flipped: v.number(), replayed: v.number(),
+  startedBy: v.string(), createdAtMs: v.number(), doneAtMs: v.optional(v.number()),
+}).index("by_courseId_and_status", ["courseId", "status"])
+  .index("by_itemId", ["itemId"]),
 
 /** Teacher/admin manual overrides — events in the replay log. */
 dojoOverrides: defineTable({
