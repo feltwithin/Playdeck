@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useMutation, useQuery } from "convex/react"
 import type { OnMount } from "@monaco-editor/react"
 import type * as monaco from "monaco-editor"
@@ -73,12 +73,10 @@ export function DojoTopicEditor({
       </div>
     )
   }
-  return <Editor key={source._id} slug={slug} courseTitle={course.title} source={source} initialLine={initialLine} />
+  return <SourceEditor key={source._id} slug={slug} courseTitle={course.title} source={source} initialLine={initialLine} />
 }
 
-type SaveState = "idle" | "saving" | "error"
-
-function Editor({
+function SourceEditor({
   slug,
   courseTitle,
   source,
@@ -89,11 +87,59 @@ function Editor({
   source: Doc<"dojoTopicSources">
   initialLine?: number
 }) {
-  const save = useMutation(api.dojo.studio.content.saveTopicSource)
+  const saveSource = useMutation(api.dojo.studio.content.saveTopicSource)
+  const save = useCallback(
+    (markdown: string) => saveSource({ sourceId: source._id, markdown }),
+    [saveSource, source._id]
+  )
+  return (
+    <TopicWorkbench
+      initialMarkdown={source.markdown}
+      save={save}
+      initialLine={initialLine}
+      back={{ href: `/studio/dojo/${slug}`, label: courseTitle }}
+      title={source.topicKey}
+      actions={
+        <Link href={`/studio/dojo/${slug}/publish`} className={buttonVariants({ variant: "outline" })}>
+          Review &amp; publish
+        </Link>
+      }
+    />
+  )
+}
+
+type SaveState = "idle" | "saving" | "error"
+
+/**
+ * The Markdown editor with autosave, live parse markers and the lesson /
+ * practice preview. Shared by the topic editor and the drafts review.
+ * Key it by the document so a different one starts fresh.
+ */
+export function TopicWorkbench({
+  initialMarkdown,
+  save,
+  initialLine,
+  back,
+  title,
+  actions,
+  aside,
+  onSaved,
+}: {
+  initialMarkdown: string
+  save: (markdown: string) => Promise<unknown>
+  initialLine?: number
+  back: { href: string; label: string }
+  title: ReactNode
+  actions?: ReactNode
+  /** Extra panel under the header (the drafts page's commit panel). */
+  aside?: ReactNode
+  /** After each successful autosave, with the saved text. */
+  onSaved?: (markdown: string) => void
+}) {
   // Local edits own the text after the first load; later remote snapshots
   // must not clobber typing.
-  const [markdown, setMarkdown] = useState(source.markdown)
-  const [savedMarkdown, setSavedMarkdown] = useState(source.markdown)
+  const [markdown, setMarkdown] = useState(initialMarkdown)
+  const [savedMarkdown, setSavedMarkdown] = useState(initialMarkdown)
   const [saveState, setSaveState] = useState<SaveState>("idle")
   const [saveError, setSaveError] = useState<string | null>(null)
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null)
@@ -105,9 +151,10 @@ function Editor({
     let cancelled = false
     // eslint-disable-next-line react-hooks/set-state-in-effect -- autosave status mirrors an async save
     setSaveState("saving")
-    save({ sourceId: source._id, markdown: debounced })
+    save(debounced)
       .then(() => {
         setSavedMarkdown(debounced)
+        onSaved?.(debounced)
         if (!cancelled) {
           setSaveState("idle")
           setSaveError(null)
@@ -122,7 +169,7 @@ function Editor({
     return () => {
       cancelled = true
     }
-  }, [debounced, savedMarkdown, save, source._id])
+  }, [debounced, savedMarkdown, save, onSaved])
 
   // Warn before leaving with unsaved text.
   const dirty = markdown !== savedMarkdown
@@ -176,15 +223,12 @@ function Editor({
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-4 px-4 py-6 md:px-6">
       <StudioHeader
-        back={{ href: `/studio/dojo/${slug}`, label: courseTitle }}
-        title={source.topicKey}
+        back={back}
+        title={title}
         subtitle={<SaveStatus state={saveState} dirty={dirty} error={saveError} />}
-        actions={
-          <Link href={`/studio/dojo/${slug}/publish`} className={buttonVariants({ variant: "outline" })}>
-            Review &amp; publish
-          </Link>
-        }
+        actions={actions}
       />
+      {aside}
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
         <div className="h-[55vh] overflow-hidden rounded-sm border border-border lg:h-[78vh]">
           <MonacoEditor

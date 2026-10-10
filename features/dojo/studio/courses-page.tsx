@@ -23,6 +23,7 @@ import {
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
+import { DraftsLink } from "./drafts"
 import { courseStatusTone, Pill, StudioHeader } from "./studio-ui"
 
 /** /studio/dojo: every course (docs/dojo/studio.md §2.1). */
@@ -30,7 +31,13 @@ export function DojoCoursesPage() {
   const courses = useQuery(api.dojo.studio.courses.list)
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
-      <StudioHeader title="Dojo Studio" subtitle="Courses, content and publishing." actions={<NewCourseDialog />} />
+      <StudioHeader title="Dojo Studio" subtitle="Courses, content and publishing." actions={
+          <>
+            <DraftsLink />
+            <NewCourseDialog />
+          </>
+        }
+      />
       {courses === undefined ? (
         <Skeleton className="h-40 w-full" />
       ) : courses.length === 0 ? (

@@ -223,7 +223,7 @@ export const itemKeysWithAttempts = internalQuery({
   },
 })
 
-type Plan = {
+export type Plan = {
   publishedVersion: number
   course: CompiledCourse | null
   errors: CourseIssue[]
@@ -321,11 +321,26 @@ async function checkForks(
   }
 }
 
-async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<Plan> {
+/**
+ * Compile the course's sources and diff them against what's published.
+ * `withSource` swaps in (or adds) one topic's markdown first, so Studio drafts
+ * are checked exactly as a publish would check them.
+ */
+export async function buildPlan(
+  ctx: ActionCtx,
+  courseId: Id<"dojoCourses">,
+  withSource?: { topicKey: string; markdown: string }
+): Promise<Plan> {
   const state: CourseState | null = await ctx.runQuery(internal.dojo.studio.publish.loadCourseState, {
     courseId,
   })
   if (!state) fail("Course not found.")
+  if (withSource) {
+    state.sources = [
+      ...state.sources.filter((src) => src.topicKey !== withSource.topicKey),
+      withSource,
+    ]
+  }
   const items: PublishedSnapshot["items"] = []
   let cursor: string | null = null
   for (;;) {

@@ -298,6 +298,32 @@ export default defineSchema({
     publishedHash: v.optional(v.string()),
   }).index("by_courseId_and_topicKey", ["courseId", "topicKey"]),
 
+  /**
+   * A topic source written outside Studio (the playdeck-dojo skill) and parked
+   * for review. Committing copies it into `dojoTopicSources`; publish is separate.
+   */
+  dojoDrafts: defineTable({
+    /** The course it's meant for; the admin can change it before committing. */
+    courseId: v.optional(v.id("dojoCourses")),
+    /** From the front matter (`topic:` or `extends:`), refreshed on save. */
+    topicKey: v.string(),
+    title: v.string(),
+    markdown: v.string(),
+    /** Counts for the drafts list, refreshed on save. */
+    kpCount: v.number(),
+    lessonCount: v.number(),
+    itemCount: v.number(),
+    /** What the draft was written from, for the reviewer. */
+    sourceNotes: v.optional(v.string()),
+    status: v.union(v.literal("draft"), v.literal("committed"), v.literal("discarded")),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+    committedAt: v.optional(v.string()),
+    committedBy: v.optional(v.string()),
+  })
+    .index("by_status", ["status"])
+    .index("by_courseId_and_status", ["courseId", "status"]),
+
   dojoTopics: defineTable({
     courseId: v.id("dojoCourses"),
     key: v.string(),

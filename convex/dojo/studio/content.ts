@@ -13,7 +13,7 @@ import { requireDojoAdmin } from "../lib/access"
 /** data-model.md §6: a course has at most 60 topics. */
 export const MAX_TOPICS = 60
 /** Leaves headroom under Convex's 1 MB document limit. */
-const MAX_SOURCE_BYTES = 900_000
+export const MAX_SOURCE_BYTES = 900_000
 
 function starterMarkdown(topicKey: string, title: string, order: number): string {
   return `---
