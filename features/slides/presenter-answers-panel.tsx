@@ -99,7 +99,7 @@ export function PresenterAnswersPanel({
     <div
       role="dialog"
       aria-label="Student answers"
-      className="absolute top-4 right-4 bottom-4 z-[60] flex w-[min(34rem,calc(100%-2rem))] flex-col rounded-xl border border-border bg-card text-card-foreground shadow-xl"
+      className="absolute top-4 right-4 bottom-4 z-[60] flex w-[min(34rem,calc(100%-2rem))] flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-lift"
     >
       <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
@@ -128,9 +128,7 @@ export function PresenterAnswersPanel({
               </p>
             ) : null}
             <p className="flex flex-wrap gap-x-4 text-lg font-semibold tabular-nums">
-              <span className="text-emerald-700 dark:text-emerald-400">
-                {summary.correct} right
-              </span>
+              <span className="text-success-edge">{summary.correct} right</span>
               <span className="text-red-700 dark:text-red-400">
                 {summary.incorrect} wrong
               </span>
@@ -143,7 +141,7 @@ export function PresenterAnswersPanel({
               className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-muted"
             >
               <div
-                className="bg-emerald-500"
+                className="bg-success"
                 style={{ width: `${(summary.correct / summary.total) * 100}%` }}
               />
               <div
@@ -160,7 +158,7 @@ export function PresenterAnswersPanel({
                   variant="outline"
                   disabled={summary.correct === 0}
                   onClick={() => drawPick("correct")}
-                  className="text-emerald-700 dark:text-emerald-400"
+                  className="text-success-edge"
                 >
                   <Dices className="h-4 w-4" /> Random right
                 </Button>
@@ -186,7 +184,7 @@ export function PresenterAnswersPanel({
                     className={cn(
                       "text-xs font-medium",
                       pickedRow.status === "correct"
-                        ? "text-emerald-700 dark:text-emerald-400"
+                        ? "text-success-edge"
                         : "text-red-700 dark:text-red-400"
                     )}
                   >
@@ -314,7 +312,7 @@ function AnswerTableRow({
       data-picked={picked || undefined}
       className={cn(
         "border-b border-border/60 align-top",
-        row.status === "correct" && "bg-emerald-500/[0.07]",
+        row.status === "correct" && "bg-success-soft",
         row.status === "incorrect" && "bg-red-500/[0.08]",
         picked && "bg-primary/15 outline-2 -outline-offset-2 outline-primary"
       )}
@@ -341,7 +339,7 @@ function AnswerTableRow({
       </td>
       <td className="px-3 py-2">
         {row.status === "correct" ? (
-          <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 font-semibold text-success-edge">
             <Check className="h-4 w-4" /> Right
           </span>
         ) : row.status === "incorrect" ? (

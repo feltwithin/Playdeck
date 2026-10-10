@@ -28,31 +28,21 @@ export function CodeSlideCard({ block, layout = "card" }: CodeSlideCardProps) {
   return (
     <article
       className={cn(
-        "w-full overflow-hidden border bg-zinc-950 shadow-2xl",
-        overlay ? "max-w-4xl rounded-xl border-zinc-800" : "max-w-full rounded-md border-zinc-800",
+        "w-full overflow-hidden border border-(--slide-codeblock-border) bg-(--slide-codeblock-bg) shadow-[0_4px_0_var(--slide-codeblock-border)] [--slide-codeblock-bg:oklch(0.23_0.012_60)] [--slide-codeblock-border:oklch(0.15_0.01_60)]",
+        overlay ? "max-w-4xl rounded-2xl" : "max-w-full rounded-lg"
       )}
     >
-      <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/50 px-4 py-3">
-        <div className="flex items-center gap-2">
-          {/* macOS-style window controls */}
-          <div className="flex items-center gap-1.5">
-            <div className="h-3 w-3 rounded-full bg-red-500/80" />
-            <div className="h-3 w-3 rounded-full bg-amber-500/80" />
-            <div className="h-3 w-3 rounded-full bg-green-500/80" />
-          </div>
-          {block.language && (
-            <span className="ml-2 font-mono text-xs font-medium text-zinc-400">
-              {block.language}
-            </span>
-          )}
-        </div>
+      <div className="flex items-center justify-between border-b border-white/8 bg-[oklch(0.27_0.012_60)] px-4 py-2.5">
+        <span className="font-mono text-xs font-semibold text-white/70">
+          {block.language || "code"}
+        </span>
         <button
           onClick={handleCopy}
-          className="flex items-center justify-center rounded-md border border-zinc-700 bg-zinc-800 p-1.5 text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-white"
+          className="flex items-center justify-center rounded-full p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Copy code"
         >
           {copied ? (
-            <Check className="h-4 w-4 text-emerald-400" />
+            <Check className="h-4 w-4 text-success" />
           ) : (
             <Copy className="h-4 w-4" />
           )}
@@ -60,10 +50,8 @@ export function CodeSlideCard({ block, layout = "card" }: CodeSlideCardProps) {
       </div>
       <div
         className={cn(
-          "w-full overflow-auto bg-zinc-950 p-4 text-sm leading-relaxed text-zinc-300",
-          overlay ? "max-h-[60vh] p-6 text-base" : "max-h-[300px]",
-          // Remove default reveal.js presentation text sizes/margins from inside the block
-          "[&_.slide-codeblock-pre]:!m-0 [&_.slide-codeblock-pre]:!bg-transparent [&_.slide-codeblock-pre]:!shadow-none [&_.slide-codeblock-header]:hidden",
+          "code-slide-body w-full overflow-auto text-sm leading-relaxed text-white/90",
+          overlay ? "max-h-[60vh] p-2 text-base" : "max-h-[300px] p-1"
         )}
         dangerouslySetInnerHTML={{
           __html: slideMarkdownToSafeHtml(block.rawMarkdown),

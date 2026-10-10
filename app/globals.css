@@ -16,6 +16,40 @@
   --r-heading-text-transform: none;
   --r-heading-letter-spacing: -0.02em;
   --r-heading-font-weight: 750;
+  /* Warm ink on warm paper, brand-blue links. */
+  --r-main-color: oklch(0.27 0.012 60);
+  --r-heading-color: oklch(0.21 0.012 60);
+  --r-link-color: var(--brand);
+  --r-link-color-dark: var(--brand-edge);
+  --r-link-color-hover: var(--brand-edge);
+  --r-selection-background-color: var(--brand-soft);
+  --r-selection-color: var(--r-heading-color);
+}
+
+/* Slide theme details. `.reveal .slides` (0-2-x) beats the white theme's
+   `.reveal blockquote` / `.reveal code` rules wherever reveal.css loads. */
+.reveal .slides li::marker {
+  color: var(--brand);
+}
+
+.reveal .slides blockquote {
+  width: min(85%, 46rem);
+  padding: 0.6em 0.9em;
+  border: 2px solid var(--border);
+  border-bottom-width: 5px;
+  border-radius: 0.6em;
+  background: var(--card);
+  box-shadow: none;
+  font-style: normal;
+  text-align: left;
+}
+
+.reveal .slides :not(pre) > code {
+  padding: 0.05em 0.3em;
+  border-radius: 0.3em;
+  background: color-mix(in oklab, var(--brand-soft) 70%, white);
+  color: var(--brand-edge);
+  font-size: 0.9em;
 }
 
 @layer components {
@@ -260,18 +294,36 @@
 
 /* Playdeck-owned fenced code blocks (Reveal theme owns slide typography) */
 .slide-codeblock {
-  --slide-codeblock-bg: #0d1117;
-  --slide-codeblock-header-bg: #161b22;
-  --slide-codeblock-border: rgba(255, 255, 255, 0.1);
+  /* Warm charcoal so code sits with the paper rather than against it. */
+  --slide-codeblock-bg: oklch(0.23 0.012 60);
+  --slide-codeblock-header-bg: oklch(0.27 0.012 60);
+  --slide-codeblock-border: oklch(0.15 0.01 60);
   margin: clamp(0.75rem, 2vw, 1.25rem) auto;
   max-width: 100%;
   border-radius: 0.75rem;
   border: 1px solid var(--slide-codeblock-border);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.35),
-    0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 0 var(--slide-codeblock-border);
   overflow: hidden;
   background: var(--slide-codeblock-header-bg);
+}
+
+/* Code slides (`CodeSlideCard`) draw their own frame around the rendered
+   Markdown, so the inner code frame is flattened. */
+.code-slide-body .slide-codeblock {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.code-slide-body .slide-codeblock-header {
+  display: none;
+}
+
+.code-slide-body .slide-codeblock-pre {
+  max-height: none;
+  background: transparent;
 }
 
 .slide-codeblock-header {
@@ -469,7 +521,7 @@
    legible minis, not pixel-faithful 42px-base shrink. Live is untouched. */
 .reveal .playdeck-thumb :is(h1, h2, h3, h4, p, li, blockquote) {
   margin: 0;
-  color: #222;
+  color: oklch(0.21 0.012 60);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
