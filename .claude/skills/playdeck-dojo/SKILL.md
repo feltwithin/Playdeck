@@ -11,8 +11,11 @@ per knowledge point (KP)**, fitted into an existing course's skill tree. You upl
 **draft on prod**. Nothing goes live until the admin commits the draft in Studio and publishes.
 
 - Sources, originality and tree design (read before writing): `references/originality.md`
+- **How to write solutions and explanations (instructional, never terse): `references/instruction.md`**
 - Format (source of truth is `features/dojo/content/parse-topic.ts`): `references/format.md`
-- A complete, valid topic to copy patterns from: `references/example-binomial.md`
+- A complete, valid topic to copy patterns from: `references/example-binomial.md` (copy its
+  *format*; its worked example and `bp-001` show the required depth, and most other solutions
+  in it predate `instruction.md` and are far too terse to imitate)
 - Difficulty rubric: `references/difficulty.md` · Mistake tags: `references/mistakes.md`
 - All commands run from the repo root. They target **prod** unless you add `--dev`.
 
@@ -84,6 +87,9 @@ one clause naming where the dependent method uses it) and **wait for the user's 
   originality check in step 6 enforces this.
 - `# Lesson: full`: tutorial blocks, then for each KP at least one `role=example kp=…` block
   (worked example first) and 1–3 `role=check kp=… id=…` blocks (same form as the example).
+- **Be instructional, not concise.** Worked examples and every explanation are narrated like a
+  tutor at a whiteboard: say what is being asked, name the method and the cue that calls for
+  it, show each move and say *why*, then interpret and check. Read `references/instruction.md`.
 - `# Lesson: recap`: per KP, a short method summary plus one fresh example.
 - Use the user's sample exercises as **lesson checks only if** they fit; practice items are separate.
 
@@ -122,7 +128,11 @@ For each KP, from the user's sample exercises:
 4. Prefer `input` items (typed math). Use 5-option MCQ only where typing is awkward (choosing a
    method, a sign, a direction). Every MCQ distractor gets `{mistake=tag}` from the front-matter
    `mistakes:` map (`references/mistakes.md`), so a wrong pick explains itself.
-5. Every item has `**Explain:**`. Items at d ≥ 3 also get `**Solution:**` with `**Step:**` lines.
+5. Every item has an instructional `**Explain:**` **and** a full `**Solution:**` with `**Step:**`
+   lines, at every difficulty. A solution teaches: read the problem, set up, work in small moves
+   with the reason for each, interpret, and check (`references/instruction.md`). A bare
+   derivation or a one-line explain is wrong even when the answer is right; the validator
+   rejects it.
 6. Avoid near-duplicates: two items differing only in one number are fine; ten are not.
 
 ### 5. Compute every key (never guess a number)
@@ -196,6 +206,7 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Course outline read; KP plan and prerequisites confirmed by the user
 - [ ] Lesson reworded with the same flow; every KP has an example; recap written
 - [ ] Every source graph redrawn with the figure kit, previewed, uploaded, with alt text
+- [ ] Every item (all d) has a narrated, instructional Solution and Explain; examples narrated too
 - [ ] ≥ 15 items per KP, ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4; distractors mistake-tagged
 - [ ] Every numeric key from `check-answers.mjs`
 - [ ] `validate.mjs --course` prints OK

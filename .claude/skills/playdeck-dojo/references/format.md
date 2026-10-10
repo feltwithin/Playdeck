@@ -177,9 +177,12 @@ Additional item sections, both parsed by the Dojo parser before the block is han
 the TakeAway parser:
 
 - `**Explain:**`: required (TakeAway already requires it). Shown after every submit.
-- `**Solution:**` followed by `**Step:**` lines: optional full worked solution,
+- `**Solution:**` followed by `**Step:**` lines: the full worked solution,
   shown step by step after "Don't know" and in the "lesson didn't help" path
-  (engine.md §7). If missing, the explanation is shown instead.
+  (engine.md §7). The parser accepts it as optional (the explanation is shown if missing), but
+  the skill writes it on **every** item and the skill's validator enforces it. A step is a short
+  instructional paragraph, not a bare formula; may span several lines and contain display math.
+  See `instruction.md`.
 
 Difficulty mapping (engine.md §1): `d=1..5 → b = −2, −1, 0, 1, 2`.
 

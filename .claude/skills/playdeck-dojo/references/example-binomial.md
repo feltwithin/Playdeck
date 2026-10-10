@@ -38,7 +38,15 @@ $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k = 0, 1, \dots, n.$$
 
 Let $X \sim B(4, 0.2)$. Find $P(X = 1)$.
 
+**Read the problem.** Four independent trials, each a success with probability $0.2$, and we want the probability of *exactly one* success. That is the binomial pmf at a single point, so we use $P(X=k) = \binom{n}{k}p^k(1-p)^{n-k}$ with $n = 4$, $p = 0.2$, $k = 1$.
+
+**Why the formula has three parts.** One particular arrangement with exactly one success, say success-fail-fail-fail, has probability $0.2 \times 0.8 \times 0.8 \times 0.8 = (0.2)^1(0.8)^3$, because the trials are independent. The success could sit in any of the $\binom{4}{1} = 4$ positions, and each arrangement has the same probability, so we multiply by $4$.
+
+**Compute it.** First the powers: $(0.2)^1 = 0.2$ and $(0.8)^3 = 0.512$. Then
+
 $$P(X = 1) = \binom{4}{1}(0.2)^1(0.8)^3 = 4 \times 0.2 \times 0.512 = 0.4096.$$
+
+**Check.** About a $41\%$ chance of exactly one success in four tries at $20\%$ each is sensible: the expected count is $np = 0.8$, so one success is the most likely outcome.
 
 ---
 
@@ -176,7 +184,13 @@ With $p = 0.2$: four strings, each with probability $0.2 \times 0.8^3 = 0.1024$,
 ? Given $X \sim B(3, \tfrac{1}{2})$, compute $P(X = 1)$. Give an exact fraction.
 
 **Answer:** \frac{3}{8}
-**Explain:** $P(X=1) = \binom{3}{1}\left(\tfrac12\right)^{3} = \frac{3}{8}$.
+**Explain:** "Exactly one success in three trials" is a single-point binomial probability. Every trial has probability $\tfrac12$, so each arrangement has probability $\left(\tfrac12\right)^3$, and there are $\binom{3}{1} = 3$ arrangements. That gives $3 \times \tfrac18 = \tfrac38$.
+**Solution:**
+**Step:** We are asked for the probability of exactly one success in three independent trials, each with success probability $\tfrac12$. That is $X \sim B(3, \tfrac12)$ and we want $P(X = 1)$, so the binomial pmf $P(X=k) = \binom{n}{k}p^k(1-p)^{n-k}$ is the tool.
+**Step:** Name the pieces: $n = 3$ trials, $k = 1$ success, $p = \tfrac12$, so $1 - p = \tfrac12$ as well.
+**Step:** Substitute: $P(X=1) = \binom{3}{1}\left(\tfrac12\right)^{1}\left(\tfrac12\right)^{2}$. Because $p = 1-p$ here, the two powers combine into $\left(\tfrac12\right)^{3} = \tfrac18$.
+**Step:** Count the arrangements: $\binom{3}{1} = 3$ (the success is in the first, second or third trial). So $P(X=1) = 3 \times \tfrac18 = \tfrac38$.
+**Step:** Sanity check: the eight equally likely outcomes of three fair trials include exactly three with a single success (SFF, FSF, FFS), and $\tfrac38$ agrees.
 
 ---
 

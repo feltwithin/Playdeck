@@ -58,6 +58,30 @@ function checkFigures(markdown: string, r: Report) {
   })
 }
 
+// Instructional floor (references/instruction.md): solutions teach, they do not just state.
+function checkInstructional(
+  where: string,
+  item: { difficulty: number; explanation: string; solutionSteps?: string[] },
+  r: Report,
+) {
+  const steps = item.solutionSteps ?? []
+  const minSteps = item.difficulty >= 5 ? 5 : item.difficulty >= 3 ? 4 : 3
+  if (steps.length === 0) {
+    r.errors.push(`${where}: no **Solution:**. Every item needs a narrated, step-by-step solution (instruction.md).`)
+  } else {
+    if (steps.length < minSteps) {
+      r.errors.push(`${where}: ${steps.length} solution steps; d=${item.difficulty} needs at least ${minSteps}. Explain each move separately.`)
+    }
+    const short = steps.filter((s) => s.replace(/\s+/g, " ").length < 25).length
+    if (short > 0) r.errors.push(`${where}: ${short} solution step(s) under 25 characters. A step explains a move and why; it is not a bare formula.`)
+    const avg = steps.reduce((n, s) => n + s.replace(/\s+/g, " ").length, 0) / steps.length
+    if (avg < 70) r.errors.push(`${where}: solution steps average ${Math.round(avg)} characters; write at least 70 (say what you do and why).`)
+  }
+  if (item.explanation.replace(/\s+/g, " ").trim().length < 100) {
+    r.errors.push(`${where}: **Explain:** is under 100 characters. Say which method, why it applies, the key move and the result.`)
+  }
+}
+
 it("validates the topic", async () => {
   const markdown = fs.readFileSync(file, "utf8")
   const outline: Outline | null = outlinePath ? JSON.parse(fs.readFileSync(outlinePath, "utf8")) : null
@@ -88,6 +112,7 @@ it("validates the topic", async () => {
       checkMath(where, item.prompt, r)
       checkMath(`${where} explain`, item.explanation, r)
       for (const step of item.solutionSteps ?? []) checkMath(`${where} step`, step, r)
+      checkInstructional(where, item, r)
       for (const option of item.options ?? []) checkMath(`${where} option`, option.markdown, r)
       if (item.answerSpec) {
         for (const field of item.answerSpec.fields) {
@@ -131,7 +156,15 @@ it("validates the topic", async () => {
 
     // Compile with the course's other sources: prerequisites, cycles, id clashes.
     if (outline) {
+      // Drafts still in review count as present: a series of topics is uploaded in
+      // dependency order and each one must resolve prerequisites into the others.
       const others = outline.sources.filter((s) => s.topicKey !== topic.key)
+      const have = new Set(others.map((s) => s.topicKey))
+      for (const draft of outline.pendingDrafts) {
+        if (draft.topicKey === topic.key || have.has(draft.topicKey)) continue
+        have.add(draft.topicKey)
+        others.push({ topicKey: draft.topicKey, markdown: draft.markdown })
+      }
       const inherited: InheritedContent | undefined = outline.parent
         ? {
             topicKeys: new Set(outline.parent.published.topics.map((t) => t.key)),
