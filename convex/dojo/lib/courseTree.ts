@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../../_generated/dataModel"
 import type { AppCtx } from "../../lib/identity"
+import { contentCourseIdsOf } from "./access"
 
 /** Same bounds as `courseModel.ts` (+1 so overflow is detectable). */
 const MAX_TOPICS = 61
@@ -15,30 +16,52 @@ export type CourseTree = {
 /**
  * The non-retired structure of a course, regardless of any student's view.
  * Teachers use it for the overlay, the heatmap columns and validation of ids.
+ * A fork's tree is its parent's plus its own, minus what the fork disables.
  */
 export async function loadCourseTree(
   ctx: AppCtx,
   courseId: Id<"dojoCourses">
 ): Promise<CourseTree> {
-  const topics = (
-    await ctx.db
-      .query("dojoTopics")
-      .withIndex("by_courseId_and_order", (q) => q.eq("courseId", courseId))
-      .take(MAX_TOPICS)
-  ).filter((t) => !t.retired)
+  const course = await ctx.db.get("dojoCourses", courseId)
+  if (!course) return { topics: [], kps: [], lessons: [] }
+  const off = new Set<string>([
+    ...(course.fork?.disabledTopicIds ?? []),
+    ...(course.fork?.disabledKpIds ?? []),
+    ...(course.fork?.disabledLessonIds ?? []),
+  ])
+  const topics: Doc<"dojoTopics">[] = []
+  const kps: Doc<"dojoKps">[] = []
+  const lessons: Doc<"dojoLessons">[] = []
+  for (const id of contentCourseIdsOf(course)) {
+    topics.push(
+      ...(
+        await ctx.db
+          .query("dojoTopics")
+          .withIndex("by_courseId_and_order", (q) => q.eq("courseId", id))
+          .take(MAX_TOPICS)
+      ).filter((t) => !t.retired && !off.has(t._id))
+    )
+  }
+  topics.sort((a, b) => a.order - b.order)
   const topicIds = new Set<string>(topics.map((t) => t._id))
-  const kps = (
-    await ctx.db
-      .query("dojoKps")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-      .take(MAX_KPS)
-  ).filter((k) => !k.retired && topicIds.has(k.topicId))
-  const lessons = (
-    await ctx.db
-      .query("dojoLessons")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-      .take(MAX_LESSONS)
-  ).filter((l) => !l.retired && topicIds.has(l.topicId))
+  for (const id of contentCourseIdsOf(course)) {
+    kps.push(
+      ...(
+        await ctx.db
+          .query("dojoKps")
+          .withIndex("by_courseId_and_key", (q) => q.eq("courseId", id))
+          .take(MAX_KPS)
+      ).filter((k) => !k.retired && !off.has(k._id) && topicIds.has(k.topicId))
+    )
+    lessons.push(
+      ...(
+        await ctx.db
+          .query("dojoLessons")
+          .withIndex("by_courseId_and_key", (q) => q.eq("courseId", id))
+          .take(MAX_LESSONS)
+      ).filter((l) => !l.retired && !off.has(l._id) && topicIds.has(l.topicId))
+    )
+  }
   return { topics, kps, lessons }
 }
 

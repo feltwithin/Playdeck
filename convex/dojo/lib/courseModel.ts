@@ -27,31 +27,50 @@ export type CourseModel = {
   lessons: EngineLesson[]
 }
 
-/** Rows → engine shapes for one course, as the student's overlay sees them. */
+/** Each content course's rows of one table, in index order (a fork has two). */
+async function rowsOf<T>(
+  courseIds: readonly Id<"dojoCourses">[],
+  load: (courseId: Id<"dojoCourses">) => Promise<T[]>
+): Promise<T[]> {
+  const rows: T[] = []
+  for (const courseId of courseIds) rows.push(...(await load(courseId)))
+  return rows
+}
+
+/**
+ * Rows → engine shapes for one course, as the student's overlay sees them.
+ * A fork's model is its parent's rows plus its own (`view.contentCourseIds`).
+ */
 export async function loadCourseModel(
   ctx: AppCtx,
   view: CourseView
 ): Promise<CourseModel> {
-  const courseId = view.course._id
-  const allTopics = await ctx.db
-    .query("dojoTopics")
-    .withIndex("by_courseId_and_order", (q) => q.eq("courseId", courseId))
-    .take(MAX_TOPICS)
-  const topics = allTopics.filter((t) => !t.retired)
+  const ids = view.contentCourseIds
+  const allTopics = await rowsOf(ids, (courseId) =>
+    ctx.db
+      .query("dojoTopics")
+      .withIndex("by_courseId_and_order", (q) => q.eq("courseId", courseId))
+      .take(MAX_TOPICS)
+  )
+  const topics = allTopics.filter((t) => !t.retired).sort((a, b) => a.order - b.order)
   const topicById = new Map(topics.map((t) => [t._id as string, t]))
 
-  const allKps = await ctx.db
-    .query("dojoKps")
-    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-    .take(MAX_KPS)
+  const allKps = await rowsOf(ids, (courseId) =>
+    ctx.db
+      .query("dojoKps")
+      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+      .take(MAX_KPS)
+  )
   const kps = allKps.filter((k) => !k.retired && topicById.has(k.topicId))
+  const kpIds = new Set<string>(kps.map((k) => k._id))
 
   const engineKps = kps.map((k): EngineKp => {
     const topic = topicById.get(k.topicId)!
     return {
       id: k._id,
       topicId: k.topicId,
-      prerequisiteIds: k.prerequisiteKpIds,
+      // A fork KP can require a parent KP the parent has since retired.
+      prerequisiteIds: k.prerequisiteKpIds.filter((id) => kpIds.has(id)),
       entryB: k.entryB,
       passB: k.passB,
       enabled:
@@ -61,10 +80,12 @@ export async function loadCourseModel(
     }
   })
 
-  const lessonRows = await ctx.db
-    .query("dojoLessons")
-    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-    .take(MAX_LESSONS)
+  const lessonRows = await rowsOf(ids, (courseId) =>
+    ctx.db
+      .query("dojoLessons")
+      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+      .take(MAX_LESSONS)
+  )
   const lessons = lessonRows
     .filter((l) => !l.retired && topicById.has(l.topicId))
     .map(
@@ -97,15 +118,36 @@ export function toEngineItem(row: Doc<"dojoItems">): EngineItem {
   }
 }
 
-/** Active items of a KP, bounded. */
+/**
+ * Active items of a KP that the view serves, bounded. A parent KP can carry
+ * items from several forks; only the view's own content courses count.
+ */
 export async function loadActiveItems(
   ctx: AppCtx,
-  kpId: Id<"dojoKps">
+  kpId: Id<"dojoKps">,
+  view: Pick<CourseView, "contentCourseIds" | "disabledItemIds">
 ): Promise<Doc<"dojoItems">[]> {
-  return await ctx.db
-    .query("dojoItems")
-    .withIndex("by_kpId_and_status", (q) => q.eq("kpId", kpId).eq("status", "active"))
-    .take(MAX_ITEMS_PER_KP)
+  const items = await rowsOf(view.contentCourseIds, (courseId) =>
+    ctx.db
+      .query("dojoItems")
+      .withIndex("by_kpId_and_courseId_and_status", (q) =>
+        q.eq("kpId", kpId).eq("courseId", courseId).eq("status", "active")
+      )
+      .take(MAX_ITEMS_PER_KP)
+  )
+  return items.filter((i) => !view.disabledItemIds.has(i._id))
+}
+
+/** The view serves this item: active, from its content courses, not disabled. */
+export function isServable(
+  item: Doc<"dojoItems">,
+  view: Pick<CourseView, "contentCourseIds" | "disabledItemIds">
+): boolean {
+  return (
+    item.status === "active" &&
+    view.contentCourseIds.includes(item.courseId) &&
+    !view.disabledItemIds.has(item._id)
+  )
 }
 
 // ── Row ⇄ model ──

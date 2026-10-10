@@ -53,6 +53,14 @@ export async function requireDojoStudent(ctx: AppCtx): Promise<AppUser> {
 
 export type CourseView = {
   course: Doc<"dojoCourses">
+  /** Whose content rows make up the course: `[parent, fork]` for a fork. */
+  contentCourseIds: Id<"dojoCourses">[]
+  /**
+   * The `courseId` of the student's state rows (kpStates, cards, attempts,
+   * exposures, lessonProgress, overrides): the parent's for a fork, so
+   * progress on a KP is shared between a course and its forks.
+   */
+  progressCourseId: Id<"dojoCourses">
   /** Linked classes the student belongs to (empty for public-only access). */
   classIds: Id<"classes">[]
   /** Course settings with the effective teacher overrides applied. */
@@ -60,6 +68,8 @@ export type CourseView = {
   disabledTopicIds: ReadonlySet<string>
   disabledKpIds: ReadonlySet<string>
   disabledLessonIds: ReadonlySet<string>
+  /** Only a fork disables single items. */
+  disabledItemIds: ReadonlySet<string>
   /** The course's own exams plus those of every linked class the student is in. */
   exams: {
     title: string
@@ -68,6 +78,27 @@ export type CourseView = {
     topics: { topicId: string; weight: number }[]
     aggregation: "min" | "weighted"
   }[]
+}
+
+// ── Forks (docs/dojo/forks.md) ──
+
+/** Where a course's student state lives: the parent's id for a fork. */
+export function progressCourseIdOf(course: Doc<"dojoCourses">): Id<"dojoCourses"> {
+  return course.fork?.parentCourseId ?? course._id
+}
+
+/** Whose content rows make up a course: the parent's, then the fork's own. */
+export function contentCourseIdsOf(course: Doc<"dojoCourses">): Id<"dojoCourses">[] {
+  return course.fork ? [course.fork.parentCourseId, course._id] : [course._id]
+}
+
+/** `progressCourseIdOf` by id, for callers that only hold the course id. */
+export async function progressCourseIdFor(
+  ctx: AppCtx,
+  courseId: Id<"dojoCourses">
+): Promise<Id<"dojoCourses">> {
+  const course = await ctx.db.get("dojoCourses", courseId)
+  return course ? progressCourseIdOf(course) : courseId
 }
 
 /** Courses of `classIds` a class link exists for, keyed by class. */
@@ -117,14 +148,24 @@ export async function effectiveCourseView(
   if (!course || course.status !== "published" || course.publishedVersion < 1) {
     return null
   }
+  if (course.fork) {
+    const parent = await ctx.db.get("dojoCourses", course.fork.parentCourseId)
+    if (!parent || parent.publishedVersion < 1) return null
+  }
   const links = await classLinksFor(ctx, courseId, await memberClassIds(ctx, uid))
   const isAdmin = (await dojoAdminUid(ctx)) != null
   if (links.length === 0 && !course.isPublic && !isAdmin) return null
 
-  const hiddenByAll = (pick: (l: Doc<"dojoClassLinks">) => readonly string[]) => {
-    if (links.length === 0) return new Set<string>()
+  // A fork's own disables hide content for everyone; class overlays add to that.
+  const hiddenByAll = (
+    pick: (l: Doc<"dojoClassLinks">) => readonly string[],
+    forkHidden: readonly string[] = []
+  ) => {
+    const hidden = new Set<string>(forkHidden)
+    if (links.length === 0) return hidden
     const [first, ...rest] = links.map((l) => new Set(pick(l)))
-    return new Set([...first].filter((id) => rest.every((s) => s.has(id))))
+    for (const id of first) if (rest.every((s) => s.has(id))) hidden.add(id)
+    return hidden
   }
 
   const settings = { ...course.settings }
@@ -163,11 +204,14 @@ export async function effectiveCourseView(
 
   return {
     course,
+    contentCourseIds: contentCourseIdsOf(course),
+    progressCourseId: progressCourseIdOf(course),
     classIds: links.map((l) => l.classId),
     settings,
-    disabledTopicIds: hiddenByAll((l) => l.disabledTopicIds),
-    disabledKpIds: hiddenByAll((l) => l.disabledKpIds),
-    disabledLessonIds: hiddenByAll((l) => l.disabledLessonIds),
+    disabledTopicIds: hiddenByAll((l) => l.disabledTopicIds, course.fork?.disabledTopicIds),
+    disabledKpIds: hiddenByAll((l) => l.disabledKpIds, course.fork?.disabledKpIds),
+    disabledLessonIds: hiddenByAll((l) => l.disabledLessonIds, course.fork?.disabledLessonIds),
+    disabledItemIds: new Set<string>(course.fork?.disabledItemIds ?? []),
     exams,
   }
 }

@@ -3,7 +3,12 @@ import { v } from "convex/values"
 import type { Doc, Id } from "../../_generated/dataModel"
 import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
-import { requireClassOwner, requireClassStudent } from "../lib/access"
+import {
+  contentCourseIdsOf,
+  progressCourseIdOf,
+  requireClassOwner,
+  requireClassStudent,
+} from "../lib/access"
 import { logAudit } from "../lib/audit"
 import { posteriorTrend } from "../lib/kpLog"
 
@@ -15,11 +20,50 @@ const TAG_SAMPLE = 10
 const HOT_SPOT_MIN = 3
 const MAX_NOTE = 500
 
-type OpenFlag = Doc<"dojoFlags">
+/** A flag plus the class's linked course it shows under (a fork's flags live on the parent). */
+type OpenFlag = Doc<"dojoFlags"> & { linkCourseId: Id<"dojoCourses"> }
+type Ctx = Parameters<typeof requireClassOwner>[0]
+
+/**
+ * The class's linked course a flag belongs to: flags carry the progress course
+ * (the parent, for a fork), so match on that and on the KP being in the course.
+ */
+async function linkedCourseFor(
+  ctx: Ctx,
+  links: Doc<"dojoClassLinks">[],
+  flag: Doc<"dojoFlags">,
+  kpCourseId: Id<"dojoCourses">
+): Promise<Doc<"dojoCourses"> | null> {
+  for (const link of links) {
+    const course = await ctx.db.get("dojoCourses", link.courseId)
+    if (
+      course &&
+      progressCourseIdOf(course) === flag.courseId &&
+      contentCourseIdsOf(course).includes(kpCourseId)
+    ) {
+      return course
+    }
+  }
+  return null
+}
+
+/** The caller owns the class, the flag's student is in it, and it links the flag's course. */
+async function flagAccess(ctx: Ctx, classId: Id<"classes">, flag: Doc<"dojoFlags">) {
+  await requireClassOwner(ctx, classId)
+  const kp = await ctx.db.get("dojoKps", flag.kpId)
+  const links = await ctx.db
+    .query("dojoClassLinks")
+    .withIndex("by_classId", (q) => q.eq("classId", classId))
+    .take(MAX_LINKS)
+  const course = kp ? await linkedCourseFor(ctx, links, flag, kp.courseId) : null
+  if (!kp || !course) fail("Flag not found.")
+  const access = await requireClassStudent(ctx, classId, course._id, flag.uid)
+  return { ...access, kp, course }
+}
 
 /** Open flags of this class's students on courses linked to it. */
 async function openClassFlags(
-  ctx: Parameters<typeof requireClassOwner>[0],
+  ctx: Ctx,
   classId: Id<"classes">
 ): Promise<{ flags: OpenFlag[]; names: Map<string, string> }> {
   const links = await ctx.db
@@ -32,14 +76,29 @@ async function openClassFlags(
     .take(MAX_MEMBERS)
   const names = new Map(members.map((m) => [m.uid, m.name]))
   const flags: OpenFlag[] = []
+  const seen = new Set<string>()
+  const kpCourse = new Map<string, Id<"dojoCourses"> | null>()
   for (const link of links) {
+    const course = await ctx.db.get("dojoCourses", link.courseId)
+    if (!course) continue
+    const contentIds = contentCourseIdsOf(course)
     const rows = await ctx.db
       .query("dojoFlags")
       .withIndex("by_courseId_and_status_and_createdAtMs", (q) =>
-        q.eq("courseId", link.courseId).eq("status", "open")
+        q.eq("courseId", progressCourseIdOf(course)).eq("status", "open")
       )
       .take(MAX_FLAGS_PER_COURSE)
-    for (const f of rows) if (names.has(f.uid)) flags.push(f)
+    for (const f of rows) {
+      if (!names.has(f.uid) || seen.has(f._id)) continue
+      if (!kpCourse.has(f.kpId)) {
+        kpCourse.set(f.kpId, (await ctx.db.get("dojoKps", f.kpId))?.courseId ?? null)
+      }
+      const owner = kpCourse.get(f.kpId)
+      // A parent's flag can be on a sibling fork's KP, which this course lacks.
+      if (!owner || !contentIds.includes(owner)) continue
+      seen.add(f._id)
+      flags.push({ ...f, linkCourseId: link.courseId })
+    }
   }
   flags.sort((a, b) => a.createdAtMs - b.createdAtMs)
   return { flags, names }
@@ -66,7 +125,7 @@ export const listFlags = query({
       }
       out.push({
         id: f._id,
-        courseId: f.courseId,
+        courseId: f.linkCourseId,
         uid: f.uid,
         studentName: names.get(f.uid) ?? "Student",
         kpId: f.kpId,
@@ -92,7 +151,11 @@ export const hotSpots = query({
     await requireClassOwner(ctx, args.classId)
     const { flags } = await openClassFlags(ctx, args.classId)
     const counts = new Map<Id<"dojoKps">, number>()
-    for (const f of flags) counts.set(f.kpId, (counts.get(f.kpId) ?? 0) + 1)
+    const courseOf = new Map<Id<"dojoKps">, Id<"dojoCourses">>()
+    for (const f of flags) {
+      counts.set(f.kpId, (counts.get(f.kpId) ?? 0) + 1)
+      courseOf.set(f.kpId, f.linkCourseId)
+    }
     const out = []
     for (const [kpId, count] of counts) {
       if (count < HOT_SPOT_MIN) continue
@@ -100,7 +163,7 @@ export const hotSpots = query({
       if (!kp) continue
       out.push({
         kpId,
-        courseId: kp.courseId,
+        courseId: courseOf.get(kpId)!,
         kpTitle: kp.title,
         openFlags: count,
       })
@@ -114,17 +177,7 @@ export const getFlag = query({
   handler: async (ctx, args) => {
     const flag = await ctx.db.get("dojoFlags", args.flagId)
     if (!flag) return null
-    const { member, uid: callerUid } = await requireClassStudent(
-      ctx,
-      args.classId,
-      flag.courseId,
-      flag.uid
-    )
-    const [kp, course] = await Promise.all([
-      ctx.db.get("dojoKps", flag.kpId),
-      ctx.db.get("dojoCourses", flag.courseId),
-    ])
-    if (!kp || !course) return null
+    const { member, uid: callerUid, kp, course } = await flagAccess(ctx, args.classId, flag)
 
     const attempts = await ctx.db
       .query("dojoAttempts")
@@ -167,7 +220,7 @@ export const getFlag = query({
 
     return {
       id: flag._id,
-      courseId: flag.courseId,
+      courseId: course._id,
       courseTitle: course.title,
       uid: flag.uid,
       studentName: member.name,
@@ -201,12 +254,7 @@ export const resolveFlag = mutation({
   handler: async (ctx, args) => {
     const flag = await ctx.db.get("dojoFlags", args.flagId)
     if (!flag) fail("Flag not found.")
-    const { uid } = await requireClassStudent(
-      ctx,
-      args.classId,
-      flag.courseId,
-      flag.uid
-    )
+    const { uid, course } = await flagAccess(ctx, args.classId, flag)
     const note = args.note?.trim()
     if (note && note.length > MAX_NOTE) fail(`Keep the note under ${MAX_NOTE} characters.`)
     if (flag.status === "resolved") return null
@@ -219,7 +267,7 @@ export const resolveFlag = mutation({
     await logAudit(ctx, {
       actorUid: uid,
       action: "flag.resolve",
-      courseId: flag.courseId,
+      courseId: course._id,
       subjectUid: flag.uid,
       details: { flagId: flag._id, kpId: flag.kpId, ...(note ? { note } : {}) },
     })

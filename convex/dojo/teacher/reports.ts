@@ -3,7 +3,7 @@ import { v } from "convex/values"
 import type { Doc, Id } from "../../_generated/dataModel"
 import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
-import { requireLinkedClass } from "../lib/access"
+import { contentCourseIdsOf, requireLinkedClass } from "../lib/access"
 
 const MAX_MEMBERS = 501
 const PER_STATUS = 100
@@ -20,6 +20,8 @@ export const listClassReports = query({
   args: { classId: v.id("classes"), courseId: v.id("dojoCourses") },
   handler: async (ctx, args) => {
     await requireLinkedClass(ctx, args.classId, args.courseId)
+    const course = await ctx.db.get("dojoCourses", args.courseId)
+    if (!course) fail("Course not found.")
     const members = await ctx.db
       .query("classMembers")
       .withIndex("by_classId", (q) => q.eq("classId", args.classId))
@@ -27,15 +29,18 @@ export const listClassReports = query({
     const names = new Map(members.map((m) => [m.uid, m.name]))
 
     const rows: Doc<"dojoReports">[] = []
-    for (const status of STATUSES) {
-      const page = await ctx.db
-        .query("dojoReports")
-        .withIndex("by_courseId_and_status_and_createdAtMs", (q) =>
-          q.eq("courseId", args.courseId).eq("status", status)
-        )
-        .order("desc")
-        .take(PER_STATUS)
-      rows.push(...page.filter((r) => names.has(r.uid)))
+    // A fork's students also report on the parent's content (filed there).
+    for (const courseId of contentCourseIdsOf(course)) {
+      for (const status of STATUSES) {
+        const page = await ctx.db
+          .query("dojoReports")
+          .withIndex("by_courseId_and_status_and_createdAtMs", (q) =>
+            q.eq("courseId", courseId).eq("status", status)
+          )
+          .order("desc")
+          .take(PER_STATUS)
+        rows.push(...page.filter((r) => names.has(r.uid)))
+      }
     }
     rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
 
@@ -86,8 +91,12 @@ export const tellAdmin = mutation({
       ctx.db.get("dojoKps", args.kpId),
       ctx.db.get("dojoCourses", args.courseId),
     ])
-    if (!kp || kp.courseId !== args.courseId || kp.retired) fail("Skill not found.")
     if (!course) fail("Course not found.")
+    if (!kp || !contentCourseIdsOf(course).includes(kp.courseId) || kp.retired) {
+      fail("Skill not found.")
+    }
+    const owner = await ctx.db.get("dojoCourses", kp.courseId)
+    if (!owner) fail("Course not found.")
     const note = args.note?.trim()
     if (note && note.length > MAX_NOTE) fail(`Keep the note under ${MAX_NOTE} characters.`)
 
@@ -125,13 +134,14 @@ export const tellAdmin = mutation({
       `${klass.name}: ${stuck.length} ${stuck.length === 1 ? "student is" : "students are"} ` +
       `stuck on "${kp.title}" after the lesson (${triggers} triggers).` +
       (note ? ` ${note}` : "")
+    // Filed with the KP's owner: the parent's admin queue for an inherited KP.
     await ctx.db.insert("dojoReports", {
       uid,
-      courseId: args.courseId,
+      courseId: kp.courseId,
       target: { kind: "kp", kpId: kp._id as Id<"dojoKps"> },
       category: "other",
-      message,
-      publishedVersion: course.publishedVersion,
+      message: course.fork ? `${course.title} · ${message}` : message,
+      publishedVersion: owner.publishedVersion,
       status: "open",
       createdAtMs: Date.now(),
       studentSeenResolution: true,

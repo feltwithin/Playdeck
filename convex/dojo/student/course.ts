@@ -45,7 +45,7 @@ export const getCourse = query({
     if (!view) return null
 
     const model = await loadCourseModel(ctx, view)
-    const { states, cards } = await loadStudentState(ctx, user.uid, course._id)
+    const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
     const engineStates = new Map(
       [...states].map(([id, row]) => [id as string, rowToModel(row)])
     )
@@ -55,8 +55,10 @@ export const getCourse = query({
     const kpTitle = new Map(model.kps.map((k) => [k._id as string, k.title]))
     const lessonKeyById = new Map<string, string>()
     const lessonMinutesByKp = new Map<string, number>()
+    // Progress is shared with forks, so a pending lesson can be one this view lacks.
+    const viewLessons = new Set(model.lessons.filter((l) => l.enabled).map((l) => l.id))
     for (const row of states.values()) {
-      if (!row.pendingLessonId) continue
+      if (!row.pendingLessonId || !viewLessons.has(row.pendingLessonId)) continue
       const lesson = await ctx.db.get("dojoLessons", row.pendingLessonId)
       if (!lesson) continue
       lessonKeyById.set(lesson._id, lesson.key)
@@ -135,7 +137,7 @@ export const getCourse = query({
           .map((kp) => {
             const state = engineStates.get(kp._id)
             const row = states.get(kp._id)
-            const unmet = kp.prerequisiteKpIds
+            const unmet = (model.engineKpById.get(kp._id)?.prerequisiteIds ?? [])
               .filter((p) => engineStates.get(p)?.status !== "passed")
               .map((p) => ({ id: p, title: kpTitle.get(p) ?? "a prerequisite" }))
             return {
@@ -153,7 +155,7 @@ export const getCourse = query({
                       view.settings.fsrsRequestRetention
                     )
                   : null,
-              pendingLesson: row?.pendingLessonId != null,
+              pendingLesson: row?.pendingLessonId != null && lessonKeyById.has(row.pendingLessonId),
               pendingLessonKey: row?.pendingLessonId
                 ? (lessonKeyById.get(row.pendingLessonId) ?? null)
                 : null,
@@ -173,7 +175,7 @@ export const getCourse = query({
     const itemCounts = new Map<string, number>()
     for (const kp of model.engineKps) {
       if (kp.enabled && examTopicIds.has(kp.topicId)) {
-        itemCounts.set(kp.id, (await loadActiveItems(ctx, kp.id as Id<"dojoKps">)).length)
+        itemCounts.set(kp.id, (await loadActiveItems(ctx, kp.id as Id<"dojoKps">, view)).length)
       }
     }
     const exams = courseReadiness({

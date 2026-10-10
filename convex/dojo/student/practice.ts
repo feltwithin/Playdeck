@@ -12,6 +12,7 @@ import { fail } from "../../lib/identity"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
 import {
+  isServable,
   loadActiveItems,
   loadCourseModel,
   modelToFields,
@@ -187,13 +188,13 @@ export const serveNext = mutation({
       const item = await ctx.db.get("dojoItems", servedRow.itemId)
       const keep =
         item != null &&
-        item.status === "active" &&
+        isServable(item, view) &&
         (args.kpId == null || args.kpId === servedRow.kpId)
       if (keep) {
         await touchEnrollment(ctx, user.uid, view, nowMs)
         let review: ServedItemPayload["review"]
         if (servedRow.mode === "review") {
-          const resumeState = await loadStudentState(ctx, user.uid, args.courseId)
+          const resumeState = await loadStudentState(ctx, user.uid, view.progressCourseId)
           review = await reviewInfo(
             ctx,
             user.uid,
@@ -211,7 +212,7 @@ export const serveNext = mutation({
     }
 
     const model = await loadCourseModel(ctx, view)
-    const { states, cards } = await loadStudentState(ctx, user.uid, args.courseId)
+    const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
 
     let kpId: Id<"dojoKps">
     let mode: Mode = "practice"
@@ -240,7 +241,7 @@ export const serveNext = mutation({
       if (activity.kind === "review") mode = "review"
     }
 
-    const items = await loadActiveItems(ctx, kpId)
+    const items = await loadActiveItems(ctx, kpId, view)
     if (items.length === 0) return { kind: "no_items", kpId }
 
     const attempts = await ctx.db
@@ -253,7 +254,7 @@ export const serveNext = mutation({
     const exposures = await ctx.db
       .query("dojoExposures")
       .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", args.courseId)
+        q.eq("uid", user.uid).eq("courseId", view.progressCourseId)
       )
       .take(MAX_EXPOSURES)
 
@@ -396,7 +397,7 @@ export const submitAttempt = mutation({
     if (!kp) fail("Knowledge point not found.")
 
     const model = await loadCourseModel(ctx, view)
-    const { states, cards } = await loadStudentState(ctx, user.uid, args.courseId)
+    const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
     const stateRow = states.get(kp._id) ?? null
     const cardRow = cards.get(kp._id) ?? null
 
@@ -423,7 +424,7 @@ export const submitAttempt = mutation({
     )
     const attemptId = await ctx.db.insert("dojoAttempts", {
       uid: user.uid,
-      courseId: args.courseId,
+      courseId: view.progressCourseId,
       kpId: kp._id,
       itemId: item._id,
       mode: served.mode,
@@ -483,14 +484,14 @@ export const submitAttempt = mutation({
     } else {
       await ctx.db.insert("dojoKpStates", {
         uid: user.uid,
-        courseId: args.courseId,
+        courseId: view.progressCourseId,
         kpId: kp._id,
         replayVersion: 0,
         ...fields,
       })
     }
     if (result.card) {
-      await writeCard(ctx, user.uid, args.courseId, kp._id, cardRow, result.card)
+      await writeCard(ctx, user.uid, view.progressCourseId, kp._id, cardRow, result.card)
     }
     await ctx.db.delete("dojoServed", served._id)
 
@@ -648,7 +649,7 @@ async function routeAndOffer(
     .take(300)
   const completed = progress
     .filter(
-      (p) => p.status === "completed" && p.courseId === view.course._id
+      (p) => p.status === "completed" && p.courseId === view.progressCourseId
     )
     .map((p) => ({
       lessonId: p.lessonId as string,
@@ -677,7 +678,7 @@ async function routeAndOffer(
     if (!existing) {
       await ctx.db.insert("dojoLessonProgress", {
         uid,
-        courseId: view.course._id,
+        courseId: view.progressCourseId,
         lessonId: offer.lessonId as Id<"dojoLessons">,
         kpId: offer.kpId as Id<"dojoKps">,
         status: "offered",
@@ -689,7 +690,7 @@ async function routeAndOffer(
     const card = cards.get(offer.kpId as Id<"dojoKps">)
     if (card) await ctx.db.patch("dojoCards", card._id, { dueMs: nowMs })
   } else {
-    await upsertStuckFlag(ctx, uid, view.course._id, offer.kpId as Id<"dojoKps">, nowMs)
+    await upsertStuckFlag(ctx, uid, view.progressCourseId, offer.kpId as Id<"dojoKps">, nowMs)
     if (offer.alternativeLessonId) {
       const existing = progress.find(
         (p) =>
@@ -700,7 +701,7 @@ async function routeAndOffer(
       if (!existing) {
         await ctx.db.insert("dojoLessonProgress", {
           uid,
-          courseId: view.course._id,
+          courseId: view.progressCourseId,
           lessonId: offer.alternativeLessonId as Id<"dojoLessons">,
           kpId: offer.kpId as Id<"dojoKps">,
           status: "offered",

@@ -59,13 +59,16 @@ export const fileReport = mutation({
     }
 
     // ── The target belongs to this course (and the attempt to this student) ──
+    // A fork shows its parent's content too; a report goes to the content's owner.
+    let ownerId: Id<"dojoCourses">
     let itemId: Id<"dojoItems"> | undefined
     let attempt: Doc<"dojoAttempts"> | null = null
     if (args.target.kind === "item") {
       const item = await ctx.db.get("dojoItems", args.target.itemId)
-      if (!item || item.courseId !== args.courseId || item.status === "retired") {
+      if (!item || !view.contentCourseIds.includes(item.courseId) || item.status === "retired") {
         fail("Question not found.")
       }
+      ownerId = item.courseId
       itemId = item._id
       if (args.target.attemptId) {
         attempt = await ctx.db.get("dojoAttempts", args.target.attemptId)
@@ -75,9 +78,10 @@ export const fileReport = mutation({
       }
     } else {
       const lesson = await ctx.db.get("dojoLessons", args.target.lessonId)
-      if (!lesson || lesson.courseId !== args.courseId || lesson.retired) {
+      if (!lesson || !view.contentCourseIds.includes(lesson.courseId) || lesson.retired) {
         fail("Lesson not found.")
       }
+      ownerId = lesson.courseId
       const { blockIndex } = args.target
       if (
         !Number.isInteger(blockIndex) ||
@@ -107,15 +111,17 @@ export const fileReport = mutation({
     )
     if (duplicate) fail("You've already reported this. We'll let you know.")
 
+    const owner = await ctx.db.get("dojoCourses", ownerId)
+    if (!owner) fail("Course not found.")
     const nowMs = Date.now()
     await ctx.db.insert("dojoReports", {
       uid: user.uid,
-      courseId: args.courseId,
+      courseId: ownerId,
       target: args.target,
       ...(itemId ? { itemId } : {}),
       category: args.category,
       message,
-      publishedVersion: view.course.publishedVersion,
+      publishedVersion: owner.publishedVersion,
       status: "open",
       createdAtMs: nowMs,
       studentSeenResolution: true,
@@ -139,7 +145,7 @@ export const fileReport = mutation({
       const item = await ctx.db.get("dojoItems", itemId)
       if (
         item?.status === "active" &&
-        students.size >= view.course.settings.reportAutoPauseCount
+        students.size >= owner.settings.reportAutoPauseCount
       ) {
         await ctx.db.patch("dojoItems", item._id, {
           status: "paused",
@@ -148,7 +154,7 @@ export const fileReport = mutation({
         await logAudit(ctx, {
           actorUid: "system:auto-pause",
           action: "item.pause",
-          courseId: args.courseId,
+          courseId: ownerId,
           details: { itemId: item._id, key: item.key, reports: students.size },
         })
         autoPaused = true

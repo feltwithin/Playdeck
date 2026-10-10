@@ -10,7 +10,7 @@ import {
   query,
 } from "../../_generated/server"
 import { fail } from "../../lib/identity"
-import { effectiveCourseView, requireDojoStudent } from "../lib/access"
+import { contentCourseIdsOf, effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
 import { modelToFields, rowToCard, rowToModel } from "../lib/courseModel"
 import { lessonSlice } from "../engine/routing"
@@ -49,8 +49,8 @@ async function lessonAccess(
   if (
     !lesson ||
     !kp ||
-    lesson.courseId !== courseId ||
-    kp.courseId !== courseId ||
+    !view.contentCourseIds.includes(lesson.courseId) ||
+    !view.contentCourseIds.includes(kp.courseId) ||
     lesson.retired ||
     kp.retired ||
     kp.topicId !== lesson.topicId ||
@@ -107,12 +107,16 @@ export const getLessonSlice = query({
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique()
     if (!course) return null
-    const lessonRow = await ctx.db
-      .query("dojoLessons")
-      .withIndex("by_courseId_and_key", (q) =>
-        q.eq("courseId", course._id).eq("key", args.lessonKey)
-      )
-      .unique()
+    // A fork's lesson can be the parent's (keys are unique across both).
+    let lessonRow: Doc<"dojoLessons"> | null = null
+    for (const courseId of contentCourseIdsOf(course)) {
+      lessonRow ??= await ctx.db
+        .query("dojoLessons")
+        .withIndex("by_courseId_and_key", (q) =>
+          q.eq("courseId", courseId).eq("key", args.lessonKey)
+        )
+        .unique()
+    }
     if (!lessonRow) return null
     let access: LessonAccess
     try {
@@ -163,7 +167,7 @@ export const startLesson = mutation({
   args: lessonArgs,
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
-    await lessonAccess(ctx, user.uid, args.courseId, args.lessonId, args.kpId)
+    const { view } = await lessonAccess(ctx, user.uid, args.courseId, args.lessonId, args.kpId)
     const limited = await rateLimiter.limit(ctx, "dojoLesson", {
       key: user.uid,
     })
@@ -184,14 +188,14 @@ export const startLesson = mutation({
     const state = await ctx.db
       .query("dojoKpStates")
       .withIndex("by_uid_and_courseId_and_status", (q) =>
-        q.eq("uid", user.uid).eq("courseId", args.courseId)
+        q.eq("uid", user.uid).eq("courseId", view.progressCourseId)
       )
       .take(401)
     const reason =
       state.find((s) => s.kpId === args.kpId)?.pendingTriggerReason ?? "manual"
     await ctx.db.insert("dojoLessonProgress", {
       uid: user.uid,
-      courseId: args.courseId,
+      courseId: view.progressCourseId,
       lessonId: args.lessonId,
       kpId: args.kpId,
       status: "started",
@@ -243,7 +247,7 @@ export const completeLesson = mutation({
     } else {
       await ctx.db.insert("dojoLessonProgress", {
         uid: user.uid,
-        courseId: args.courseId,
+        courseId: view.progressCourseId,
         lessonId: args.lessonId,
         kpId: args.kpId,
         status: "completed",
@@ -256,7 +260,7 @@ export const completeLesson = mutation({
     const { states, cards } = await loadStudentState(
       ctx,
       user.uid,
-      args.courseId
+      view.progressCourseId
     )
     const stateRow = states.get(kp._id) ?? null
     const snapshot = stepLessonCompleted(
@@ -274,7 +278,7 @@ export const completeLesson = mutation({
     } else {
       await ctx.db.insert("dojoKpStates", {
         uid: user.uid,
-        courseId: args.courseId,
+        courseId: view.progressCourseId,
         kpId: kp._id,
         replayVersion: 0,
         ...fields,
@@ -295,7 +299,7 @@ export const completeLesson = mutation({
       await ctx.db.insert("dojoExposures", {
         uid: user.uid,
         itemOrCheckKey: block.checkKey,
-        courseId: args.courseId,
+        courseId: view.progressCourseId,
         atMs: nowMs,
       })
     }
@@ -308,7 +312,7 @@ export const abandonLesson = mutation({
   args: lessonArgs,
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
-    await lessonAccess(ctx, user.uid, args.courseId, args.lessonId, args.kpId)
+    const { view } = await lessonAccess(ctx, user.uid, args.courseId, args.lessonId, args.kpId)
     const rows = await progressFor(ctx, user.uid, args.lessonId, args.kpId)
     const open = rows.find((r) => r.status === "started")
     if (open) {
@@ -318,7 +322,7 @@ export const abandonLesson = mutation({
       // Keep an `offered` row so a later trigger doesn't stack a second offer.
       await ctx.db.insert("dojoLessonProgress", {
         uid: user.uid,
-        courseId: args.courseId,
+        courseId: view.progressCourseId,
         lessonId: args.lessonId,
         kpId: args.kpId,
         status: "offered",

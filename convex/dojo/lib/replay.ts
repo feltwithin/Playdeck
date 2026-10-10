@@ -2,7 +2,7 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import type { MutationCtx } from "../../_generated/server"
 import { replayKp } from "../engine/replay"
 import type { ReplayEvent } from "../engine/replay"
-import { effectiveCourseView } from "./access"
+import { effectiveCourseView, progressCourseIdOf } from "./access"
 import { modelToFields, toEngineItem, writeCard } from "./courseModel"
 
 /** A student's log on one KP; far past this the replay must be redesigned. */
@@ -18,6 +18,7 @@ const MAX_REPLAY_OVERRIDES = 200
  * Only a pending lesson that the replayed status no longer needs is cleared.
  * It uses the student's *current* effective settings (class overrides
  * included), so a slider moved after an attempt applies to the whole log.
+ * For a KP inherited by a fork, that is the KP's own (parent) course view.
  */
 export async function replayKpRow(
   ctx: MutationCtx,
@@ -30,6 +31,7 @@ export async function replayKpRow(
   if (!course) return null
   const view = await effectiveCourseView(ctx, uid, course._id)
   const settings = view?.settings ?? course.settings
+  const progressCourseId = progressCourseIdOf(course)
 
   const attempts = await ctx.db
     .query("dojoAttempts")
@@ -110,7 +112,7 @@ export async function replayKpRow(
   } else {
     await ctx.db.insert("dojoKpStates", {
       uid,
-      courseId: kp.courseId,
+      courseId: progressCourseId,
       kpId,
       replayVersion: 1,
       ...fields,
@@ -122,7 +124,7 @@ export async function replayKpRow(
     .withIndex("by_uid_and_kpId", (q) => q.eq("uid", uid).eq("kpId", kpId))
     .first()
   if (replayed.card) {
-    await writeCard(ctx, uid, kp.courseId, kpId, cardRow, replayed.card)
+    await writeCard(ctx, uid, progressCourseId, kpId, cardRow, replayed.card)
   } else if (cardRow) {
     await ctx.db.delete("dojoCards", cardRow._id)
   }

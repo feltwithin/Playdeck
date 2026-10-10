@@ -44,6 +44,7 @@ import type * as dojo_studio_classLinks from "../dojo/studio/classLinks.js";
 import type * as dojo_studio_content from "../dojo/studio/content.js";
 import type * as dojo_studio_courses from "../dojo/studio/courses.js";
 import type * as dojo_studio_exams from "../dojo/studio/exams.js";
+import type * as dojo_studio_forks from "../dojo/studio/forks.js";
 import type * as dojo_studio_publish from "../dojo/studio/publish.js";
 import type * as dojo_studio_regrade from "../dojo/studio/regrade.js";
 import type * as dojo_studio_reports from "../dojo/studio/reports.js";
@@ -116,6 +117,7 @@ declare const fullApi: ApiFromModules<{
   "dojo/studio/content": typeof dojo_studio_content;
   "dojo/studio/courses": typeof dojo_studio_courses;
   "dojo/studio/exams": typeof dojo_studio_exams;
+  "dojo/studio/forks": typeof dojo_studio_forks;
   "dojo/studio/publish": typeof dojo_studio_publish;
   "dojo/studio/regrade": typeof dojo_studio_regrade;
   "dojo/studio/reports": typeof dojo_studio_reports;

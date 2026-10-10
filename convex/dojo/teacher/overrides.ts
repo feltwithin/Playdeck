@@ -3,7 +3,7 @@ import { v } from "convex/values"
 import type { Doc, Id } from "../../_generated/dataModel"
 import { type MutationCtx, mutation } from "../../_generated/server"
 import { fail } from "../../lib/identity"
-import { requireClassStudent } from "../lib/access"
+import { contentCourseIdsOf, progressCourseIdOf, requireClassStudent } from "../lib/access"
 import { logAudit } from "../lib/audit"
 import {
   modelToFields,
@@ -46,19 +46,22 @@ async function applyOverride(
     ctx.db.get("dojoKps", args.kpId),
     ctx.db.get("dojoCourses", args.courseId),
   ])
-  if (!kp || kp.courseId !== args.courseId || kp.retired) fail("Skill not found.")
   if (!course) fail("Course not found.")
+  if (!kp || !contentCourseIdsOf(course).includes(kp.courseId) || kp.retired) {
+    fail("Skill not found.")
+  }
+  const progressCourseId = progressCourseIdOf(course)
 
   const nowMs = Date.now()
   const uid = args.studentUid
-  const { states, cards } = await loadStudentState(ctx, uid, args.courseId)
+  const { states, cards } = await loadStudentState(ctx, uid, progressCourseId)
   const stateRow: Doc<"dojoKpStates"> | null = states.get(kp._id) ?? null
   const cardRow: Doc<"dojoCards"> | null = cards.get(kp._id) ?? null
 
   await ctx.db.insert("dojoOverrides", {
     uid,
     kpId: kp._id,
-    courseId: args.courseId,
+    courseId: progressCourseId,
     kind,
     actorUid,
     atMs: nowMs,
@@ -80,14 +83,14 @@ async function applyOverride(
   } else {
     await ctx.db.insert("dojoKpStates", {
       uid,
-      courseId: args.courseId,
+      courseId: progressCourseId,
       kpId: kp._id,
       replayVersion: 0,
       ...fields,
     })
   }
 
-  if (next.card) await writeCard(ctx, uid, args.courseId, kp._id, cardRow, next.card)
+  if (next.card) await writeCard(ctx, uid, progressCourseId, kp._id, cardRow, next.card)
   else if (cardRow) await ctx.db.delete("dojoCards", cardRow._id)
 
   await logAudit(ctx, {

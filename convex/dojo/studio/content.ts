@@ -2,7 +2,8 @@ import { v } from "convex/values"
 
 import { hashSource } from "../../../features/dojo/content/compile-course"
 import { KEY_RE } from "../../../features/dojo/content/parse-topic"
-import { mutation, query } from "../../_generated/server"
+import type { Doc } from "../../_generated/dataModel"
+import { mutation, query, type QueryCtx } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { requireDojoAdmin } from "../lib/access"
@@ -52,6 +53,44 @@ A worked example.
 `
 }
 
+/** A fork's extension source: items and lessons for a parent topic (docs/dojo/forks.md). */
+function extensionMarkdown(parentTopicKey: string, kpKey: string, idPrefix: string): string {
+  return `---
+extends: ${parentTopicKey}
+mistakes: {}
+---
+
+# Practice
+
+:: id=${idPrefix}-001 kp=${kpKey} d=1
+? A first extra practice question.
+
+**Answer:** 1
+**Explain:** Why the answer is 1.
+`
+}
+
+/** `extends:` in a source's front matter, without a full parse. */
+function extendsKeyOf(markdown: string): string | null {
+  const front = /^\s*---\s*\n([\s\S]*?)\n---\s*$/m.exec(markdown)
+  return front ? (/^extends:\s*(\S+)\s*$/m.exec(front[1])?.[1] ?? null) : null
+}
+
+/** A parent topic of this fork, by key (non-retired). */
+async function parentTopic(
+  ctx: QueryCtx,
+  course: Doc<"dojoCourses">,
+  topicKey: string
+): Promise<Doc<"dojoTopics"> | null> {
+  if (!course.fork) return null
+  const parentId = course.fork.parentCourseId
+  const row = await ctx.db
+    .query("dojoTopics")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", parentId).eq("key", topicKey))
+    .unique()
+  return row && !row.retired ? row : null
+}
+
 export const listTopicSources = query({
   args: { courseId: v.id("dojoCourses") },
   handler: async (ctx, args) => {
@@ -63,6 +102,7 @@ export const listTopicSources = query({
     return rows.map((row) => ({
       _id: row._id,
       topicKey: row.topicKey,
+      extends: extendsKeyOf(row.markdown) != null,
       updatedAt: row.updatedAt,
       published: row.publishedHash != null,
       unpublishedChanges: row.publishedHash !== hashSource(row.markdown),
@@ -103,6 +143,9 @@ export const createTopic = mutation({
       fail(`Topic "${topicKey}" already exists.`)
     }
     if (existing.length >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
+    if (await parentTopic(ctx, course, topicKey)) {
+      fail(`"${topicKey}" is a parent topic. Use "Add to a parent topic" instead.`)
+    }
     await ctx.db.insert("dojoTopicSources", {
       courseId: course._id,
       topicKey,
@@ -110,6 +153,39 @@ export const createTopic = mutation({
       updatedAt: nowIso(),
     })
     return { topicKey }
+  },
+})
+
+/** A fork's extension source for one parent topic (at most one per topic). */
+export const createExtension = mutation({
+  args: { courseId: v.id("dojoCourses"), topicKey: v.string() },
+  handler: async (ctx, args) => {
+    await requireDojoAdmin(ctx)
+    const course = await ctx.db.get("dojoCourses", args.courseId)
+    if (!course) fail("Course not found.")
+    if (!course.fork) fail("Only a fork can add to a parent topic.")
+    const topic = await parentTopic(ctx, course, args.topicKey)
+    if (!topic) fail("The parent course has no such topic.")
+    const existing = await ctx.db
+      .query("dojoTopicSources")
+      .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
+      .take(MAX_TOPICS + 1)
+    if (existing.some((row) => row.topicKey === topic.key)) {
+      fail(`This fork already adds to "${topic.key}".`)
+    }
+    if (existing.length >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
+    const firstKp = await ctx.db
+      .query("dojoKps")
+      .withIndex("by_topicId_and_order", (q) => q.eq("topicId", topic._id))
+      .first()
+    await ctx.db.insert("dojoTopicSources", {
+      courseId: course._id,
+      topicKey: topic.key,
+      // Ids share one namespace with the parent, so prefix them with the fork.
+      markdown: extensionMarkdown(topic.key, firstKp?.key ?? "kp", `${course.slug}-${topic.key}`),
+      updatedAt: nowIso(),
+    })
+    return { topicKey: topic.key }
   },
 })
 

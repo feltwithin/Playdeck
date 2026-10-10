@@ -74,7 +74,14 @@ export type ParsedItem = {
 }
 
 export type ParsedTopic = {
+  /** For an extension, the extended parent topic's key. */
   key: string
+  /**
+   * Set on a fork's extension source (`extends: <parentTopicKey>`): items and
+   * lessons for a parent topic's KPs, no KPs of its own. `kp=` refs are checked
+   * against the parent by `compileCourse`.
+   */
+  extends?: string
   title: string
   order: number
   kps: ParsedKp[]
@@ -138,7 +145,10 @@ export function parseTopic(markdown: string): ParseTopicResult {
   if (!header) return { topic: null, errors, warnings }
 
   const topic: ParsedTopic = { ...header, lessons: [], items: [] }
-  const kpKeys = new Set(topic.kps.map((kp) => kp.key))
+  // An extension's KPs live in the parent: accept any key here, compile checks it.
+  const kpKeys: KpKeys = topic.extends
+    ? { has: (key) => KEY_RE.test(key) }
+    : new Set(topic.kps.map((kp) => kp.key))
   const ids = new Map<string, number>()
   const claimId = (id: string, line: number) => {
     const prev = ids.get(id)
@@ -215,7 +225,14 @@ export function parseTopic(markdown: string): ParseTopicResult {
 
   // ── Topic-level rules ──
   const full = topic.lessons.find((l) => l.kind === "full")
-  if (!full) {
+  if (topic.extends) {
+    if (full) {
+      errors.push({
+        line: full.line,
+        message: "An extension can't add a `# Lesson: full` (the parent topic has one). Use recap or alternative.",
+      })
+    }
+  } else if (!full) {
     errors.push({ line: first + 1, message: "The topic needs a `# Lesson: full`." })
   }
   for (const lesson of topic.lessons) {
@@ -251,9 +268,12 @@ export function parseTopic(markdown: string): ParseTopicResult {
 
 // ── Front matter ──
 
-type Header = Pick<ParsedTopic, "key" | "title" | "order" | "kps" | "mistakes">
+type Header = Pick<ParsedTopic, "key" | "extends" | "title" | "order" | "kps" | "mistakes">
+
+type KpKeys = { has(key: string): boolean }
 
 const HEADER_KEYS = new Set(["topic", "title", "order", "kps", "mistakes"])
+const EXTENSION_KEYS = new Set(["extends", "mistakes"])
 const KP_KEYS = new Set(["key", "title", "prerequisites"])
 
 function parseFrontMatter(
@@ -281,18 +301,31 @@ function parseFrontMatter(
     return lineAt(node?.range?.[0])
   }
   const startErrors = errors.length
+  const data = doc.toJS() as Record<string, unknown>
+  const isExtension = data.extends !== undefined
 
   for (const pair of root.items) {
     const k = String((pair.key as { value?: unknown })?.value ?? pair.key)
-    if (!HEADER_KEYS.has(k)) {
+    if (!(isExtension ? EXTENSION_KEYS : HEADER_KEYS).has(k)) {
       errors.push({
         line: lineAt((pair.key as { range?: number[] })?.range?.[0]),
-        message: `Unknown front-matter key "${k}".`,
+        message: isExtension
+          ? `An extension's front matter has only \`extends\` and \`mistakes\` ("${k}" isn't allowed).`
+          : `Unknown front-matter key "${k}".`,
       })
     }
   }
 
-  const data = doc.toJS() as Record<string, unknown>
+  const mistakes = parseMistakes(data, nodeLine, errors)
+  if (isExtension) {
+    const parent = data.extends
+    if (typeof parent !== "string" || !KEY_RE.test(parent)) {
+      errors.push({ line: nodeLine(["extends"]), message: "`extends` must be a parent topic key ([a-z0-9-])." })
+    }
+    if (errors.length > startErrors) return null
+    return { key: parent as string, extends: parent as string, title: "", order: 0, kps: [], mistakes }
+  }
+
   const key = data.topic
   if (typeof key !== "string" || !KEY_RE.test(key)) {
     errors.push({ line: nodeLine(["topic"]), message: "`topic` must be a key like `binomial` ([a-z0-9-])." })
@@ -352,6 +385,15 @@ function parseFrontMatter(
     })
   }
 
+  if (errors.length > startErrors) return null
+  return { key: key as string, title: (title as string).trim(), order: order as number, kps, mistakes }
+}
+
+function parseMistakes(
+  data: Record<string, unknown>,
+  nodeLine: (path: (string | number)[]) => number,
+  errors: DojoIssue[]
+): Record<string, string> {
   const mistakes: Record<string, string> = {}
   if (data.mistakes != null) {
     if (typeof data.mistakes !== "object" || Array.isArray(data.mistakes)) {
@@ -366,9 +408,7 @@ function parseFrontMatter(
       }
     }
   }
-
-  if (errors.length > startErrors) return null
-  return { key: key as string, title: (title as string).trim(), order: order as number, kps, mistakes }
+  return mistakes
 }
 
 // ── Meta lines ──
@@ -475,8 +515,12 @@ function startLesson(
     errors.push({ line: meta.line, message: "Lesson `minutes` must be a positive integer." })
     ok = false
   }
-  if (!ok) return null
   const title = meta.values.get("title")?.trim() || topic.title
+  if (!title) {
+    errors.push({ line: meta.line, message: 'A lesson in an extension needs `title="…"`.' })
+    ok = false
+  }
+  if (!ok) return null
   return {
     lesson: { id: id!, kind, title, minutes, blocks: [], line },
     nextIndex: i + 1,
@@ -486,7 +530,7 @@ function startLesson(
 function parseLessonChunk(
   chunk: Chunk,
   lesson: ParsedLesson,
-  kpKeys: Set<string>,
+  kpKeys: KpKeys,
   claimId: (id: string, line: number) => boolean,
   errors: DojoIssue[]
 ) {
@@ -544,7 +588,7 @@ function parseLessonChunk(
 function parseItemChunk(
   chunk: Chunk,
   topic: ParsedTopic,
-  kpKeys: Set<string>,
+  kpKeys: KpKeys,
   errors: DojoIssue[]
 ): ParsedItem | null {
   const { meta, body, bodyLines } = extractMeta(chunk, errors)

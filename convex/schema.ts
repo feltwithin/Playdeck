@@ -268,11 +268,25 @@ export default defineSchema({
     settings: courseSettingsValidator,
     /** 0 = never published. Bumped last, so students never see a half-published course. */
     publishedVersion: v.number(),
+    /**
+     * Set on a fork (docs/dojo/forks.md): the parent's published content is
+     * read live, minus these, plus the fork's own rows. Progress is shared.
+     */
+    fork: v.optional(
+      v.object({
+        parentCourseId: v.id("dojoCourses"),
+        disabledTopicIds: v.array(v.id("dojoTopics")),
+        disabledKpIds: v.array(v.id("dojoKps")),
+        disabledLessonIds: v.array(v.id("dojoLessons")),
+        disabledItemIds: v.array(v.id("dojoItems")),
+      })
+    ),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
     .index("by_slug", ["slug"])
-    .index("by_status_and_isPublic", ["status", "isPublic"]),
+    .index("by_status_and_isPublic", ["status", "isPublic"])
+    .index("by_fork_parentCourseId", ["fork.parentCourseId"]),
 
   /** Draft source, one per topic. Edited in Studio; compiled on publish. */
   dojoTopicSources: defineTable({
@@ -360,6 +374,7 @@ export default defineSchema({
     answerHash: v.string(),
   })
     .index("by_kpId_and_status", ["kpId", "status"])
+    .index("by_kpId_and_courseId_and_status", ["kpId", "courseId", "status"])
     .index("by_courseId_and_key", ["courseId", "key"]),
 
   /** Running counters for Studio. One row per item; updated in submit. */

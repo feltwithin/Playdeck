@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 
 import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings"
-import { mutation, query } from "../../_generated/server"
+import { type MutationCtx, mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { requireDojoAdmin } from "../lib/access"
@@ -13,7 +13,7 @@ const MAX_COURSES = 200
 const RESERVED_SLUGS = new Set(["reports"])
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-function cleanText(value: string, field: string, max: number): string {
+export function cleanText(value: string, field: string, max: number): string {
   const text = value.trim()
   if (!text) fail(`${field} is required.`)
   if (text.length > max) fail(`${field} must be at most ${max} characters.`)
@@ -40,20 +40,26 @@ export const getBySlug = query({
   },
 })
 
+/** A free, well-formed slug (trimmed). */
+export async function checkSlug(ctx: MutationCtx, raw: string): Promise<string> {
+  const slug = raw.trim()
+  if (!SLUG_RE.test(slug) || slug.length > 64) {
+    fail("Slug must be lowercase letters, digits and dashes (at most 64).")
+  }
+  if (RESERVED_SLUGS.has(slug)) fail(`"${slug}" is reserved. Pick another slug.`)
+  const existing = await ctx.db
+    .query("dojoCourses")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .unique()
+  if (existing) fail(`A course with slug "${slug}" already exists.`)
+  return slug
+}
+
 export const create = mutation({
   args: { title: v.string(), slug: v.string(), description: v.string() },
   handler: async (ctx, args) => {
     await requireDojoAdmin(ctx)
-    const slug = args.slug.trim()
-    if (!SLUG_RE.test(slug) || slug.length > 64) {
-      fail("Slug must be lowercase letters, digits and dashes (at most 64).")
-    }
-    if (RESERVED_SLUGS.has(slug)) fail(`"${slug}" is reserved. Pick another slug.`)
-    const existing = await ctx.db
-      .query("dojoCourses")
-      .withIndex("by_slug", (q) => q.eq("slug", slug))
-      .unique()
-    if (existing) fail(`A course with slug "${slug}" already exists.`)
+    const slug = await checkSlug(ctx, args.slug)
     const now = nowIso()
     const courseId = await ctx.db.insert("dojoCourses", {
       slug,
@@ -92,6 +98,17 @@ export const setArchived = mutation({
     await requireDojoAdmin(ctx)
     const course = await ctx.db.get("dojoCourses", args.courseId)
     if (!course) fail("Course not found.")
+    if (args.archived) {
+      // Forks read the parent's rows live; archive them first.
+      const forks = await ctx.db
+        .query("dojoCourses")
+        .withIndex("by_fork_parentCourseId", (q) => q.eq("fork.parentCourseId", course._id))
+        .take(MAX_COURSES)
+      const live = forks.filter((f) => f.status !== "archived")
+      if (live.length > 0) {
+        fail(`Archive its forks first: ${live.map((f) => f.title).join(", ")}.`)
+      }
+    }
     const status = args.archived ? "archived" : course.publishedVersion > 0 ? "published" : "draft"
     await ctx.db.patch("dojoCourses", course._id, {
       status,

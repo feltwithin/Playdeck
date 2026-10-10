@@ -21,6 +21,22 @@ import { difficultyToB } from "./settings"
 
 export type TopicSource = { topicKey: string; markdown: string }
 
+/**
+ * A fork's view of its parent's published content (docs/dojo/forks.md). The
+ * fork's own topics may require these KPs, and its extension sources add
+ * items and lessons to these topics.
+ */
+export type InheritedContent = {
+  /** Non-retired parent topic keys. */
+  topicKeys: ReadonlySet<string>
+  /** Non-retired parent KP key → its topic key. */
+  kps: ReadonlyMap<string, string>
+  /** Every parent KP key, retired included (KP keys are never reused). */
+  kpKeys: ReadonlySet<string>
+  /** Every parent lesson, check and item id, retired included (one namespace). */
+  ids: ReadonlySet<string>
+}
+
 export type CourseIssue = DojoIssue & { topicKey: string }
 
 export type CompiledTopic = { key: string; title: string; order: number; contentHash: string }
@@ -95,7 +111,10 @@ export function hashSource(markdown: string): string {
   return hashString(markdown)
 }
 
-export function compileCourse(sources: TopicSource[]): CompileResult {
+export function compileCourse(
+  sources: TopicSource[],
+  inherited?: InheritedContent
+): CompileResult {
   const errors: CourseIssue[] = []
   const warnings: CourseIssue[] = []
   const topics: Record<string, ParsedTopic | null> = {}
@@ -107,15 +126,38 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
     topics[source.topicKey] = result.topic
     errors.push(...result.errors.map((e) => ({ ...e, topicKey: source.topicKey })))
     warnings.push(...result.warnings.map((w) => ({ ...w, topicKey: source.topicKey })))
-    if (result.topic && result.topic.key !== source.topicKey) {
+    const topic = result.topic
+    if (topic && topic.key !== source.topicKey) {
       errors.push({
         topicKey: source.topicKey,
         line: 2,
-        message: `Front matter says \`topic: ${result.topic.key}\`, but this source is "${source.topicKey}".`,
+        message: topic.extends
+          ? `Front matter says \`extends: ${topic.key}\`, but this source extends "${source.topicKey}".`
+          : `Front matter says \`topic: ${topic.key}\`, but this source is "${source.topicKey}".`,
+      })
+    } else if (topic?.extends) {
+      if (!inherited) {
+        errors.push({ topicKey: source.topicKey, line: 2, message: "Only a fork can extend a topic." })
+      } else if (!inherited.topicKeys.has(topic.key)) {
+        errors.push({
+          topicKey: source.topicKey,
+          line: 2,
+          message: `The parent course has no topic "${topic.key}" to extend.`,
+        })
+      }
+    } else if (topic && inherited?.topicKeys.has(topic.key)) {
+      errors.push({
+        topicKey: source.topicKey,
+        line: 2,
+        message: `"${topic.key}" is a parent topic. Use \`extends: ${topic.key}\` to add to it.`,
       })
     }
   }
   const parsed = Object.entries(topics).filter((e): e is [string, ParsedTopic] => e[1] != null)
+  const inheritedKp = (kpKey: string) => {
+    const topicKey = inherited?.kps.get(kpKey)
+    return topicKey == null ? undefined : { topicKey, line: 0 }
+  }
 
   // ── Course-wide uniqueness ──
   const kpOwner = new Map<string, { topicKey: string; line: number }>()
@@ -123,7 +165,9 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
   for (const [topicKey, topic] of parsed) {
     for (const kp of topic.kps) {
       const prev = kpOwner.get(kp.key)
-      if (prev) {
+      if (inherited?.kpKeys.has(kp.key)) {
+        errors.push({ topicKey, line: kp.line, message: `KP key "${kp.key}" is already used by the parent course.` })
+      } else if (prev) {
         errors.push({ topicKey, line: kp.line, message: `KP key "${kp.key}" is already used in topic "${prev.topicKey}".` })
       } else kpOwner.set(kp.key, { topicKey, line: kp.line })
     }
@@ -136,7 +180,9 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
     ]
     for (const [id, line] of ids) {
       const prev = idOwner.get(id)
-      if (prev != null && prev !== topicKey) {
+      if (inherited?.ids.has(id)) {
+        errors.push({ topicKey, line, message: `Id "${id}" is already used by the parent course.` })
+      } else if (prev != null && prev !== topicKey) {
         errors.push({ topicKey, line, message: `Id "${id}" is already used in topic "${prev}".` })
       } else idOwner.set(id, topicKey)
     }
@@ -150,7 +196,7 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
       for (const ref of kp.prerequisites) {
         const [a, b] = ref.split("/")
         const kpKey = b ?? a
-        const owner = kpOwner.get(kpKey)
+        const owner = kpOwner.get(kpKey) ?? inheritedKp(kpKey)
         if (!owner || (b != null && owner.topicKey !== a)) {
           errors.push({ topicKey, line: kp.line, message: `KP "${kp.key}": unknown prerequisite "${ref}".` })
         } else if (kpKey === kp.key) {
@@ -158,6 +204,22 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
         } else if (!resolved.includes(kpKey)) resolved.push(kpKey)
       }
       prereqs.set(kp.key, resolved)
+    }
+  }
+
+  // ── Extensions: every `kp=` names a KP of the extended parent topic ──
+  for (const [topicKey, topic] of parsed) {
+    if (!topic.extends || !inherited?.topicKeys.has(topic.key)) continue
+    const refs: [string, number][] = [
+      ...topic.items.map((i): [string, number] => [i.kp, i.line]),
+      ...topic.lessons.flatMap((l) =>
+        l.blocks.filter((b) => b.kp).map((b): [string, number] => [b.kp!, b.line])
+      ),
+    ]
+    for (const [kpKey, line] of refs) {
+      if (inherited.kps.get(kpKey) !== topic.key) {
+        errors.push({ topicKey, line, message: `"${kpKey}" isn't a KP of the parent topic "${topic.key}".` })
+      }
     }
   }
   for (const cycle of findCycles(prereqs)) {
@@ -175,7 +237,7 @@ export function compileCourse(sources: TopicSource[]): CompileResult {
   // ── Build the compiled rows ──
   const course: CompiledCourse = { topics: [], kps: [], lessons: [], items: [] }
   for (const [topicKey, topic] of parsed) {
-    course.topics.push({
+    if (!topic.extends) course.topics.push({
       key: topic.key,
       title: topic.title,
       order: topic.order,

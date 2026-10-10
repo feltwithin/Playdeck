@@ -3,7 +3,12 @@ import { v } from "convex/values"
 
 import type { Doc, Id } from "../../_generated/dataModel"
 import { query } from "../../_generated/server"
-import { effectiveCourseView, requireClassStudent, requireLinkedClass } from "../lib/access"
+import {
+  effectiveCourseView,
+  progressCourseIdFor,
+  requireClassStudent,
+  requireLinkedClass,
+} from "../lib/access"
 import { rowToCard, rowToModel } from "../lib/courseModel"
 import { enabledKpIds, loadCourseTree } from "../lib/courseTree"
 import { pPass } from "../engine/pass"
@@ -48,6 +53,7 @@ export const classHeatmap = query({
     const tree = await loadCourseTree(ctx, args.courseId)
     const enabled = enabledKpIds(tree, link)
     const kpById = new Map(tree.kps.map((k) => [k._id as string, k]))
+    const progressCourseId = await progressCourseIdFor(ctx, args.courseId)
 
     const page = await ctx.db
       .query("classMembers")
@@ -56,7 +62,7 @@ export const classHeatmap = query({
 
     const rows = []
     for (const member of page.page) {
-      const { states } = await loadStudentState(ctx, member.uid, args.courseId)
+      const { states } = await loadStudentState(ctx, member.uid, progressCourseId)
       const cells: Record<string, { status: Doc<"dojoKpStates">["status"]; pPass: number }> = {}
       let lastActiveMs = 0
       for (const [kpId, row] of states) {
@@ -98,7 +104,8 @@ export const studentDetail = query({
     const uid = args.studentUid
     const tree = await loadCourseTree(ctx, args.courseId)
     const enabled = enabledKpIds(tree, link)
-    const { states, cards } = await loadStudentState(ctx, uid, args.courseId)
+    const progressCourseId = await progressCourseIdFor(ctx, args.courseId)
+    const { states, cards } = await loadStudentState(ctx, uid, progressCourseId)
     const view = await effectiveCourseView(ctx, uid, args.courseId)
 
     const kps = tree.kps
@@ -176,7 +183,7 @@ export const studentDetail = query({
       .order("desc")
       .take(MAX_PROGRESS_ROWS)
     const lessons = progress
-      .filter((p) => p.courseId === args.courseId)
+      .filter((p) => p.courseId === progressCourseId)
       .map((p) => ({
         lessonTitle: lessonTitle.get(p.lessonId) ?? "Lesson",
         kpId: p.kpId,
@@ -190,7 +197,7 @@ export const studentDetail = query({
       .withIndex("by_uid_and_kpId_and_status", (q) => q.eq("uid", uid))
       .take(MAX_OPEN_FLAGS)
     const flags = flagRows
-      .filter((f) => f.courseId === args.courseId && f.status === "open")
+      .filter((f) => f.courseId === progressCourseId && f.status === "open")
       .map((f) => ({
         id: f._id,
         kpId: f.kpId,

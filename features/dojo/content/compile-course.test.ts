@@ -3,7 +3,12 @@ import path from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { compileCourse, percentile, type TopicSource } from "@/features/dojo/content/compile-course"
+import {
+  compileCourse,
+  type InheritedContent,
+  percentile,
+  type TopicSource,
+} from "@/features/dojo/content/compile-course"
 import { diffCourse, EMPTY_SNAPSHOT, type PublishedSnapshot } from "@/features/dojo/content/diff"
 import { hashValue } from "@/features/dojo/content/hash"
 
@@ -124,6 +129,65 @@ describe("compileCourse: errors", () => {
   it("passes parse errors through with their topic", () => {
     const r = compileCourse([{ topicKey: "a", markdown: "nope" }])
     expect(r.errors).toEqual([{ topicKey: "a", line: 1, message: "A topic must start with `---` front matter." }])
+  })
+})
+
+describe("compileCourse: fork content", () => {
+  const inherited: InheritedContent = {
+    topicKeys: new Set(["combinations"]),
+    kps: new Map([["comb-formula", "combinations"]]),
+    kpKeys: new Set(["comb-formula", "old-kp"]),
+    ids: new Set(["comb-L1", "cf-001"]),
+  }
+  const extension = (body: string, front = "extends: combinations"): TopicSource => ({
+    topicKey: "combinations",
+    markdown: `---\n${front}\n---\n\n${body}`,
+  })
+  const extraItem = (id: string, kp = "comb-formula") =>
+    `# Practice\n\n:: id=${id} kp=${kp} d=2\n? Compute $\\binom{6}{2}$.\n\n**Answer:** 15\n**Explain:** 15.\n`
+
+  it("a new topic can require parent KPs, and an extension adds items to a parent KP", () => {
+    const result = compileCourse(
+      [topic("perms", [{ key: "perm-count", prereqs: ["combinations/comb-formula"] }]), extension(extraItem("huong-1"))],
+      inherited
+    )
+    expect(result.errors).toEqual([])
+    const course = result.course!
+    expect(course.topics.map((t) => t.key)).toEqual(["perms"])
+    expect(course.kps.find((k) => k.key === "perm-count")!.prerequisiteKeys).toEqual(["comb-formula"])
+    expect(course.items.find((i) => i.key === "huong-1")).toMatchObject({
+      kpKey: "comb-formula",
+      topicKey: "combinations",
+    })
+  })
+
+  it("rejects keys the parent owns, unknown parent topics and foreign KPs", () => {
+    const messages = (sources: TopicSource[]) =>
+      compileCourse(sources, inherited).errors.map((e) => e.message)
+    expect(messages([extension(extraItem("cf-001"))])).toEqual([
+      'Id "cf-001" is already used by the parent course.',
+    ])
+    expect(messages([topic("perms", [{ key: "old-kp" }])])).toEqual([
+      'KP key "old-kp" is already used by the parent course.',
+    ])
+    expect(messages([topic("combinations", [{ key: "x" }])])[0]).toMatch(/is a parent topic/)
+    expect(
+      messages([{ ...extension(extraItem("huong-2"), "extends: nope"), topicKey: "nope" }])
+    ).toEqual(['The parent course has no topic "nope" to extend.'])
+    expect(messages([extension(extraItem("huong-3", "perm-count"))])[0]).toMatch(
+      /isn't a KP of the parent topic/
+    )
+    expect(messages([extension(extraItem("huong-4"), "extends: combinations\ntitle: X")])[0]).toMatch(
+      /only `extends` and `mistakes`/
+    )
+  })
+
+  it("an extension can't add a full lesson, and only a fork can extend", () => {
+    const full = "# Lesson: full\n:: id=huong-L minutes=3 title=\"More\"\n\n:: role=tutorial\nHi.\n"
+    expect(compileCourse([extension(full)], inherited).errors[0].message).toMatch(/can't add a `# Lesson: full`/)
+    expect(compileCourse([extension(extraItem("huong-5"))]).errors[0].message).toBe(
+      "Only a fork can extend a topic."
+    )
   })
 })
 

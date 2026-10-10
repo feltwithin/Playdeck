@@ -5,6 +5,7 @@ import {
   compileCourse,
   type CompiledCourse,
   type CourseIssue,
+  type InheritedContent,
 } from "../../../features/dojo/content/compile-course"
 import {
   diffCourse,
@@ -19,10 +20,11 @@ import {
   internalQuery,
   type ActionCtx,
   type MutationCtx,
+  type QueryCtx,
 } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
-import { requireDojoAdmin } from "../lib/access"
+import { contentCourseIdsOf, requireDojoAdmin } from "../lib/access"
 import {
   itemOptionValidator,
   lessonBlockValidator,
@@ -43,44 +45,132 @@ const MAX_LESSONS = 1000
 const ITEM_PAGE = 1000
 const ITEM_BATCH = 200
 const LESSON_BATCH = 20
+const MAX_FORKS = 50
 
 // ---------------------------------------------------------------------------
 // Loading
 // ---------------------------------------------------------------------------
 
+/** A course's published rows, retired included. */
+async function contentRows(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
+  const topics = await ctx.db
+    .query("dojoTopics")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+    .take(MAX_TOPICS * 4)
+  const kps = await ctx.db
+    .query("dojoKps")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+    .take(MAX_KPS * 4)
+  const lessons = await ctx.db
+    .query("dojoLessons")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+    .take(MAX_LESSONS)
+  return { topics, kps, lessons }
+}
+
+/** Lesson and check ids: with item keys, the course's one id namespace. */
+function lessonIds(lessons: Doc<"dojoLessons">[]): string[] {
+  return lessons.flatMap((l) => [l.key, ...l.blocks.flatMap((b) => (b.checkKey ? [b.checkKey] : []))])
+}
+
+async function courseState(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
+  const course = await ctx.db.get("dojoCourses", courseId)
+  if (!course) return null
+  const sources = await ctx.db
+    .query("dojoTopicSources")
+    .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
+    .take(MAX_TOPICS)
+  const { topics, kps, lessons } = await contentRows(ctx, course._id)
+
+  // A fork compiles against its parent's published rows (docs/dojo/forks.md).
+  const parentCourse = course.fork ? await ctx.db.get("dojoCourses", course.fork.parentCourseId) : null
+  const parentRows = parentCourse ? await contentRows(ctx, parentCourse._id) : null
+  const parentTopics = new Map(parentRows?.topics.map((t) => [t._id as string, t]) ?? [])
+  const parent =
+    parentCourse && parentRows
+      ? {
+          id: parentCourse._id,
+          title: parentCourse.title,
+          publishedVersion: parentCourse.publishedVersion,
+          topics: parentRows.topics.map((t) => ({ key: t.key, retired: t.retired })),
+          kps: parentRows.kps.map((k) => {
+            const topic = parentTopics.get(k.topicId)
+            return { key: k.key, topicKey: topic?.key ?? "", retired: k.retired || (topic?.retired ?? true) }
+          }),
+          ids: lessonIds(parentRows.lessons),
+        }
+      : null
+
+  const forks = (
+    await ctx.db
+      .query("dojoCourses")
+      .withIndex("by_fork_parentCourseId", (q) => q.eq("fork.parentCourseId", course._id))
+      .take(MAX_FORKS)
+  ).map((f) => ({ id: f._id, title: f.title }))
+
+  // A fork KP can require a parent KP, so prerequisite keys resolve over both.
+  const kpKeyById = new Map([...(parentRows?.kps ?? []), ...kps].map((k) => [k._id as string, k.key]))
+  return {
+    publishedVersion: course.publishedVersion,
+    parent,
+    forks,
+    sources: sources.map((s) => ({ topicKey: s.topicKey, markdown: s.markdown })),
+    topics: topics.map((t) => ({ id: t._id, key: t.key, contentHash: t.contentHash, retired: t.retired })),
+    kps: kps.map((k) => ({
+      id: k._id,
+      key: k.key,
+      contentHash: k.contentHash,
+      retired: k.retired,
+      prerequisiteKeys: k.prerequisiteKpIds.map((id) => kpKeyById.get(id) ?? ""),
+    })),
+    lessons: lessons.map((l) => ({ key: l.key, contentHash: l.contentHash, retired: l.retired })),
+  }
+}
+
+type CourseState = NonNullable<Awaited<ReturnType<typeof courseState>>>
+
 export const loadCourseState = internalQuery({
   args: { courseId: v.id("dojoCourses") },
+  handler: async (ctx, args) => await courseState(ctx, args.courseId),
+})
+
+/** One page of a course's items as refs, for the fork checks. */
+export const loadItemRefsPage = internalQuery({
+  args: { courseId: v.id("dojoCourses"), paginationOpts: paginationOptsValidator },
   handler: async (ctx, args) => {
-    const course = await ctx.db.get("dojoCourses", args.courseId)
-    if (!course) return null
-    const sources = await ctx.db
-      .query("dojoTopicSources")
-      .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
-      .take(MAX_TOPICS)
-    const topics = await ctx.db
-      .query("dojoTopics")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", course._id))
-      .take(MAX_TOPICS * 4)
-    const kps = await ctx.db
-      .query("dojoKps")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", course._id))
-      .take(MAX_KPS * 4)
-    const lessons = await ctx.db
-      .query("dojoLessons")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", course._id))
-      .take(MAX_LESSONS)
-    const kpKeyById = new Map(kps.map((k) => [k._id, k.key]))
+    const result = await ctx.db
+      .query("dojoItems")
+      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", args.courseId))
+      .paginate(args.paginationOpts)
     return {
-      publishedVersion: course.publishedVersion,
-      sources: sources.map((s) => ({ topicKey: s.topicKey, markdown: s.markdown })),
-      topics: topics.map((t) => ({ key: t.key, contentHash: t.contentHash, retired: t.retired })),
-      kps: kps.map((k) => ({
-        key: k.key,
-        contentHash: k.contentHash,
-        retired: k.retired,
-        prerequisiteKeys: k.prerequisiteKpIds.map((id) => kpKeyById.get(id) ?? ""),
+      ...result,
+      page: result.page.map((i) => ({
+        key: i.key,
+        kpId: i.kpId as string,
+        retired: i.status === "retired",
       })),
-      lessons: lessons.map((l) => ({ key: l.key, contentHash: l.contentHash, retired: l.retired })),
+    }
+  },
+})
+
+/**
+ * Every key a fork owns, and what it uses of its parent (by parent row id), so
+ * a parent publish can refuse a colliding key and warn before retiring
+ * something the fork builds on.
+ */
+export const loadForkRefs = internalQuery({
+  args: { forkId: v.id("dojoCourses") },
+  handler: async (ctx, args) => {
+    const { topics, kps, lessons } = await contentRows(ctx, args.forkId)
+    return {
+      keys: [...topics.map((t) => t.key), ...kps.map((k) => k.key), ...lessonIds(lessons)],
+      kpPrereqs: kps.filter((k) => !k.retired).flatMap((k) => k.prerequisiteKpIds as string[]),
+      lessons: lessons
+        .filter((l) => !l.retired)
+        .map((l) => ({
+          topicId: l.topicId as string,
+          kpIds: l.blocks.flatMap((b) => (b.kpId ? [b.kpId as string] : [])),
+        })),
     }
   },
 })
@@ -144,8 +234,97 @@ type Plan = {
   answerKeyChanges: { key: string; attempts: number }[]
 }
 
+type ItemRef = { key: string; kpId: string; retired: boolean }
+
+async function loadItemRefs(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<ItemRef[]> {
+  const refs: ItemRef[] = []
+  let cursor: string | null = null
+  for (;;) {
+    const page: { page: ItemRef[]; isDone: boolean; continueCursor: string } = await ctx.runQuery(
+      internal.dojo.studio.publish.loadItemRefsPage,
+      { courseId, paginationOpts: { numItems: ITEM_PAGE, cursor } }
+    )
+    refs.push(...page.page)
+    if (page.isDone) return refs
+    cursor = page.continueCursor
+  }
+}
+
+/** A fork's view of its parent, for `compileCourse`. */
+async function inheritedFor(
+  ctx: ActionCtx,
+  parent: NonNullable<CourseState["parent"]>
+): Promise<InheritedContent> {
+  const items = await loadItemRefs(ctx, parent.id)
+  return {
+    topicKeys: new Set(parent.topics.filter((t) => !t.retired).map((t) => t.key)),
+    kps: new Map(parent.kps.filter((k) => !k.retired).map((k) => [k.key, k.topicKey])),
+    kpKeys: new Set(parent.kps.map((k) => k.key)),
+    ids: new Set([...parent.ids, ...items.map((i) => i.key)]),
+  }
+}
+
+/**
+ * A parent publish must not take a key a fork owns (a fork is checked against
+ * its parent when it publishes, so any overlap is new), and it warns when it
+ * retires topics or KPs a fork builds on.
+ */
+async function checkForks(
+  ctx: ActionCtx,
+  state: CourseState,
+  course: CompiledCourse,
+  diff: PublishDiff,
+  errors: CourseIssue[],
+  warnings: CourseIssue[]
+) {
+  const parentKeys = new Set([
+    ...course.topics.map((t) => t.key),
+    ...course.kps.map((k) => k.key),
+    ...course.lessons.flatMap((l) => [l.key, ...l.blocks.flatMap((b) => (b.checkKey ? [b.checkKey] : []))]),
+    ...course.items.map((i) => i.key),
+  ])
+  const retiredTopics = new Set<string>(
+    state.topics.filter((t) => diff.topics.retired.includes(t.key)).map((t) => t.id)
+  )
+  const retiredKps = new Set<string>(state.kps.filter((k) => diff.kps.retired.includes(k.key)).map((k) => k.id))
+  for (const fork of state.forks) {
+    const refs = await ctx.runQuery(internal.dojo.studio.publish.loadForkRefs, { forkId: fork.id })
+    const items = await loadItemRefs(ctx, fork.id)
+    const taken = new Set([...refs.keys, ...items.map((i) => i.key)].filter((k) => parentKeys.has(k)))
+    if (taken.size > 0) {
+      errors.push({
+        topicKey: "",
+        line: 0,
+        message: `The fork "${fork.title}" already uses ${[...taken].slice(0, 5).join(", ")}. Rename it here or in the fork.`,
+      })
+    }
+    if (retiredTopics.size === 0 && retiredKps.size === 0) continue
+    const lostItems = items.filter((i) => !i.retired && retiredKps.has(i.kpId)).length
+    const lostLessons = refs.lessons.filter(
+      (l) => retiredTopics.has(l.topicId) || l.kpIds.some((id) => retiredKps.has(id))
+    ).length
+    const lostPrereqs = refs.kpPrereqs.filter((id) => retiredKps.has(id)).length
+    if (lostItems + lostLessons + lostPrereqs === 0) continue
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+    const served = [lostItems ? plural(lostItems, "item") : null, lostLessons ? plural(lostLessons, "lesson") : null]
+      .filter(Boolean)
+      .join(" and ")
+    const effects = [
+      served ? `${served} stop being served` : null,
+      lostPrereqs ? `${plural(lostPrereqs, "prerequisite link")} drop` : null,
+    ].filter(Boolean)
+    warnings.push({
+      topicKey: "",
+      line: 0,
+      message: `The fork "${fork.title}" builds on content this publish retires: ${effects.join(", ")}.`,
+    })
+  }
+}
+
 async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<Plan> {
-  const state = await ctx.runQuery(internal.dojo.studio.publish.loadCourseState, { courseId })
+  const state: CourseState | null = await ctx.runQuery(internal.dojo.studio.publish.loadCourseState, {
+    courseId,
+  })
   if (!state) fail("Course not found.")
   const items: PublishedSnapshot["items"] = []
   let cursor: string | null = null
@@ -162,9 +341,20 @@ async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<P
     if (page.isDone) break
     cursor = page.continueCursor
   }
-  const compiled = compileCourse(state.sources)
+  const compiled = compileCourse(
+    state.sources,
+    state.parent ? await inheritedFor(ctx, state.parent) : undefined
+  )
   if (state.sources.length === 0) {
     compiled.errors.push({ topicKey: "", line: 0, message: "The course has no topics yet." })
+    compiled.course = null
+  }
+  if (state.parent && state.parent.publishedVersion < 1) {
+    compiled.errors.push({
+      topicKey: "",
+      line: 0,
+      message: `Publish the parent course "${state.parent.title}" first.`,
+    })
     compiled.course = null
   }
   const snapshot: PublishedSnapshot = {
@@ -174,6 +364,9 @@ async function buildPlan(ctx: ActionCtx, courseId: Id<"dojoCourses">): Promise<P
     items,
   }
   const diff = compiled.course ? diffCourse(compiled.course, snapshot) : null
+  if (compiled.course && diff && state.forks.length > 0) {
+    await checkForks(ctx, state, compiled.course, diff, compiled.errors, compiled.warnings)
+  }
   const answerKeyChanges =
     diff && diff.answerKeyChanges.length > 0
       ? await ctx.runQuery(internal.dojo.studio.publish.itemKeysWithAttempts, {
@@ -382,6 +575,23 @@ async function kpsByKey(ctx: MutationCtx, courseId: Id<"dojoCourses">) {
   return new Map(rows.map((r) => [r.key, r]))
 }
 
+/**
+ * Topics or KPs by key over a course's content courses: a fork's lessons,
+ * items and prerequisites can point at its parent's rows.
+ */
+async function contentByKey<T extends { key: string }>(
+  ctx: MutationCtx,
+  courseId: Id<"dojoCourses">,
+  load: (ctx: MutationCtx, courseId: Id<"dojoCourses">) => Promise<Map<string, T>>
+): Promise<Map<string, T>> {
+  const course = await ctx.db.get("dojoCourses", courseId)
+  const merged = new Map<string, T>()
+  for (const id of course ? contentCourseIdsOf(course) : [courseId]) {
+    for (const [key, row] of await load(ctx, id)) merged.set(key, row)
+  }
+  return merged
+}
+
 function requireId<T>(map: Map<string, { _id: T }>, key: string, what: string): T {
   const row = map.get(key)
   if (!row) throw new Error(`Publish: unknown ${what} "${key}".`)
@@ -454,14 +664,15 @@ export const writeKps = internalMutation({
         )
       }
     }
-    const all = await kpsByKey(ctx, args.courseId)
+    const all = await contentByKey(ctx, args.courseId, kpsByKey)
     for (let i = 0; i < args.upserts.length; i++) {
       await ctx.db.patch("dojoKps", written[i], {
         prerequisiteKpIds: args.upserts[i].prerequisiteKeys.map((k) => requireId(all, k, "KP")),
       })
     }
+    const own = await kpsByKey(ctx, args.courseId)
     for (const key of args.retire) {
-      const row = all.get(key)
+      const row = own.get(key)
       if (row) await ctx.db.patch("dojoKps", row._id, { retired: true })
     }
     return null
@@ -492,8 +703,8 @@ export const writeLessons = internalMutation({
     retire: v.array(v.string()),
   },
   handler: async (ctx, args) => {
-    const topics = await topicIdsByKey(ctx, args.courseId)
-    const kps = await kpsByKey(ctx, args.courseId)
+    const topics = await contentByKey(ctx, args.courseId, topicIdsByKey)
+    const kps = await contentByKey(ctx, args.courseId, kpsByKey)
     const lessonRow = (key: string) =>
       ctx.db
         .query("dojoLessons")
@@ -555,7 +766,7 @@ async function itemRow(ctx: MutationCtx, courseId: Id<"dojoCourses">, key: strin
 export const writeItems = internalMutation({
   args: { courseId: v.id("dojoCourses"), upserts: v.array(compiledItemValidator) },
   handler: async (ctx, args) => {
-    const kps = await kpsByKey(ctx, args.courseId)
+    const kps = await contentByKey(ctx, args.courseId, kpsByKey)
     for (const item of args.upserts) {
       const { kpKey, ...rest }: CompiledItemArg = item
       // A changed item takes its status from the source (an edit clears a reports pause).
