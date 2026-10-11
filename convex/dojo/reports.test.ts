@@ -52,6 +52,23 @@ async function setup() {
 }
 type Setup = Awaited<ReturnType<typeof setup>>
 
+/** The practice screen's Continue: move past an answered item, else serve (or resume) one. */
+async function next(
+  as: ReturnType<Setup["t"]["withIdentity"]>,
+  args: { courseId: Id<"dojoCourses">; kpId?: Id<"dojoKps"> }
+) {
+  const current = await as.query(api.dojo.student.practice.getCurrent, {
+    courseId: args.courseId,
+  })
+  const moved = current?.answered
+    ? await as.mutation(api.dojo.student.practice.advance, {
+        ...args,
+        servedAtMs: current.item.servedAtMs,
+      })
+    : null
+  return moved ?? (await as.mutation(api.dojo.student.practice.serveNext, args))
+}
+
 /** Student answers one item wrongly; returns the item and the attempt. */
 async function answerOne(s: Setup, student: string, atMs: number) {
   const as = s.t.withIdentity({ tokenIdentifier: student })
@@ -185,9 +202,9 @@ describe("auto-pause", () => {
     expect(audit.map((r) => r.action)).toContain("item.pause")
 
     // A paused item is not served again.
-    const served = await s.t
-      .withIdentity({ tokenIdentifier: "a" })
-      .mutation(api.dojo.student.practice.serveNext, { courseId: s.courseId })
+    const served = await next(s.t.withIdentity({ tokenIdentifier: "a" }), {
+      courseId: s.courseId,
+    })
     if (served.kind === "item") expect(served.item.itemId).not.toBe(a.itemId)
   })
 

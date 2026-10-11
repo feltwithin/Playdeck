@@ -7,6 +7,7 @@ import {
   type MutationCtx,
   type QueryCtx,
   mutation,
+  query,
 } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
@@ -28,16 +29,25 @@ import { pPass } from "../engine/pass"
 import { pickPlacementItem } from "../engine/placement"
 import { MAX_PREREQ_PROBES, routeLesson } from "../engine/routing"
 import type { Offer } from "../engine/routing"
-import { nextActivity, pickItem } from "../engine/select"
+import {
+  EXAM_PREP_TARGET,
+  type ExamReady,
+  examPrepProgress,
+  examReadyOf,
+  examsInPrep,
+  nextActivity,
+  pickItem,
+} from "../engine/select"
 import { stepAttempt } from "../engine/step"
 import type {
   KpModel,
   Mode,
   TriggerReason,
 } from "../engine/types"
-import { attemptResponseValidator } from "../validators"
+import { attemptResponseValidator, responseTypeValidator } from "../validators"
 
 import {
+  loadExamExposure,
   loadStreak,
   loadStudentState,
   reviewDueFn,
@@ -75,11 +85,13 @@ export type ServedItemPayload = {
   review?: { left: number; skipsLeft: number }
   /** A foundation question for `forKpId`, which builds on this item's KP. */
   probe?: { forKpId: Id<"dojoKps"> }
+  /** Exam prep on a passed KP (engine.md §11a). */
+  examPrep?: true
 }
 
 export function payload(
   item: Doc<"dojoItems">,
-  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs" | "probe">,
+  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs" | "probe" | "examPrep">,
   review?: ServedItemPayload["review"]
 ): ServedItemPayload {
   return {
@@ -98,6 +110,7 @@ export function payload(
     answerHash: item.answerHash,
     ...(review ? { review } : {}),
     ...(served.probe ? { probe: { forKpId: served.probe.targetKpId } } : {}),
+    ...(served.examPrep ? { examPrep: true as const } : {}),
   }
 }
 
@@ -159,7 +172,7 @@ async function reviewInfo(
 
 export type ServeResult =
   | { kind: "item"; item: ServedItemPayload }
-  | { kind: "caught_up"; nextReviewMs?: number }
+  | { kind: "caught_up"; nextReviewMs?: number; examReady?: ExamReady }
   | { kind: "no_items"; kpId: Id<"dojoKps"> }
 
 async function requireView(
@@ -172,18 +185,72 @@ async function requireView(
   return view
 }
 
+export type ServedAnswer = NonNullable<Doc<"dojoServed">["answered"]>
+
+/** What the practice screen shows: the served item and, once answered, its result. */
+export type CurrentItem = { item: ServedItemPayload; answered: ServedAnswer | null }
+
+async function servedRowOf(
+  ctx: QueryCtx | MutationCtx,
+  uid: string,
+  courseId: Id<"dojoCourses">
+): Promise<Doc<"dojoServed"> | null> {
+  return await ctx.db
+    .query("dojoServed")
+    .withIndex("by_uid_and_courseId", (q) =>
+      q.eq("uid", uid).eq("courseId", courseId)
+    )
+    .first()
+}
+
+/** The served row is for `kpId`'s focus (a foundation question belongs to the KP it was asked for). */
+function onFocus(
+  row: Pick<Doc<"dojoServed">, "kpId" | "probe">,
+  kpId: Id<"dojoKps"> | undefined
+): boolean {
+  return kpId == null || kpId === row.kpId || kpId === row.probe?.targetKpId
+}
+
 /**
- * Picks the student's next item (engine.md §4–5) and records it as the one
- * served row. Resumes an unanswered item. `kpId` changes the focus: the
- * unanswered item of another KP is dropped (it never became an attempt).
+ * The item on the student's screen. The practice screen renders only this:
+ * it changes when the student moves on (`advance`, a focus change), never
+ * because a query reloaded. No clock argument, so it never resubscribes.
+ */
+export const getCurrent = query({
+  args: { courseId: v.id("dojoCourses") },
+  handler: async (ctx, args): Promise<CurrentItem | null> => {
+    const user = await requireDojoStudent(ctx)
+    const view = await effectiveCourseView(ctx, user.uid, args.courseId)
+    if (!view) return null
+    const row = await servedRowOf(ctx, user.uid, args.courseId)
+    if (!row) return null
+    const item = await ctx.db.get("dojoItems", row.itemId)
+    if (!item) return null
+    // A retired item that's still unanswered: `serveNext` replaces it.
+    if (!row.answered && !isServable(item, view)) return null
+    return {
+      item: payload(item, row, row.review),
+      answered: row.answered ?? null,
+    }
+  },
+})
+
+/**
+ * Makes sure an item is served (engine.md §4–5). The served row is kept,
+ * answered or not, unless `kpId` changes the focus (an unanswered item of
+ * another KP is dropped; it never became an attempt) or its unanswered item
+ * was retired. Only then is a new item picked. Safe to call again: moving
+ * past an answered item is `advance`, never this.
  * `review` with `kpId` reviews that KP now if it's passed (the `review_first`
  * offer, engine.md §7): an early review, which FSRS handles natively.
+ * `extraPrep` ("Keep practising") serves exam prep past its target.
  */
 export const serveNext = mutation({
   args: {
     courseId: v.id("dojoCourses"),
     kpId: v.optional(v.id("dojoKps")),
     review: v.optional(v.boolean()),
+    extraPrep: v.optional(v.boolean()),
   },
   handler: async (ctx, args): Promise<ServeResult> => {
     const user = await requireDojoStudent(ctx)
@@ -192,125 +259,204 @@ export const serveNext = mutation({
     if (!limited.ok) fail("Too many requests. Wait a moment.")
     const nowMs = Date.now()
 
-    const servedRow = await ctx.db
-      .query("dojoServed")
-      .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", args.courseId)
-      )
-      .first()
-
-    // Resume: the same item, unless the student is changing focus or it was
-    // retired. A foundation question belongs to the KP it was asked for.
+    const servedRow = await servedRowOf(ctx, user.uid, args.courseId)
     if (servedRow) {
       const item = await ctx.db.get("dojoItems", servedRow.itemId)
       const keep =
         item != null &&
-        isServable(item, view) &&
-        (args.kpId == null ||
-          args.kpId === servedRow.kpId ||
-          args.kpId === servedRow.probe?.targetKpId)
+        (servedRow.answered != null || isServable(item, view)) &&
+        onFocus(servedRow, args.kpId) &&
+        !(args.review && servedRow.answered)
       if (keep) {
         await touchEnrollment(ctx, user.uid, view, nowMs)
-        let review: ServedItemPayload["review"]
-        if (servedRow.mode === "review") {
-          const resumeState = await loadStudentState(ctx, user.uid, view.progressCourseId)
-          review = await reviewInfo(
-            ctx,
-            user.uid,
-            view,
-            servedRow.kpId,
-            await loadCourseModel(ctx, view),
-            resumeState.states,
-            resumeState.cards,
-            nowMs
-          )
-        }
-        return { kind: "item", item: payload(item, servedRow, review) }
+        return { kind: "item", item: payload(item, servedRow, servedRow.review) }
       }
       await ctx.db.delete("dojoServed", servedRow._id)
     }
-
-    const model = await loadCourseModel(ctx, view)
-    const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
-
-    let kpId: Id<"dojoKps">
-    let mode: Mode = "practice"
-    if (args.kpId) {
-      const kp = model.engineKpById.get(args.kpId)
-      if (!kp || !kp.enabled) fail("That topic isn't available.")
-      kpId = args.kpId
-      if (args.review && states.get(kpId)?.status === "passed") mode = "review"
-    } else {
-      const activity = nextActivity({
-        kps: model.engineKps,
-        states: new Map([...states].map(([id, row]) => [id, rowToModel(row)])),
-        cards: new Map(
-          [...cards].map(([id, row]) => [id, rowToCard(row)!] as const)
-        ),
-        exams: view.exams,
-        nowMs,
-        settings: view.settings,
-        ...(await loadStreak(ctx, user.uid, states)),
-      })
-      if (activity.kind === "caught_up") {
-        return activity.nextReviewMs != null
-          ? { kind: "caught_up", nextReviewMs: activity.nextReviewMs }
-          : { kind: "caught_up" }
-      }
-      if (activity.kind === "served") fail("Unexpected served activity.")
-      kpId = activity.kpId as Id<"dojoKps">
-      if (activity.kind === "review") mode = "review"
-    }
-
-    const items = await loadActiveItems(ctx, kpId, view)
-    if (items.length === 0) return { kind: "no_items", kpId }
-
-    const attempts = await ctx.db
-      .query("dojoAttempts")
-      .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
-        q.eq("uid", user.uid).eq("kpId", kpId)
-      )
-      .order("desc")
-      .take(MAX_ATTEMPTS_FOR_PICK)
-    const exposures = await ctx.db
-      .query("dojoExposures")
-      .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", view.progressCourseId)
-      )
-      .take(MAX_EXPOSURES)
-
-    const stateRow = states.get(kpId) ?? null
-    const picked = pickItem({
-      items: items.map(toEngineItem),
-      model: rowToModel(stateRow),
-      mode,
-      settings: view.settings,
-      attempts: attempts.map((a) => ({ itemId: a.itemId, atMs: a.answeredAtMs })),
-      exposedKeys: new Set(exposures.map((e) => e.itemOrCheckKey)),
-      nowMs,
-      seed: `${user.uid}:${nowMs}`,
-    })
-    if (!picked) return { kind: "no_items", kpId }
-    const item = items.find((i) => i._id === picked.item.id)!
-
-    const served = { mode, servedAtMs: nowMs }
-    const review =
-      mode === "review"
-        ? await reviewInfo(ctx, user.uid, view, kpId, model, states, cards, nowMs)
-        : undefined
-    await ctx.db.insert("dojoServed", {
-      uid: user.uid,
-      courseId: args.courseId,
-      kpId,
-      itemId: item._id,
-      mode,
-      targetP: picked.targetP,
-      servedAtMs: nowMs,
-    })
-    await touchEnrollment(ctx, user.uid, view, nowMs)
-    return { kind: "item", item: payload(item, served, review) }
+    return await pickAndServe(ctx, user.uid, view, args, nowMs)
   },
 })
+
+/**
+ * Moves past the answered item the student is reading: serves the queued
+ * foundation question, or picks the next item for `kpId`'s focus.
+ * `servedAtMs` names the item being left, so a double click or a stale tab
+ * can't skip the one after it. Returns null when that item isn't current.
+ */
+export const advance = mutation({
+  args: {
+    courseId: v.id("dojoCourses"),
+    servedAtMs: v.number(),
+    kpId: v.optional(v.id("dojoKps")),
+    extraPrep: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args): Promise<ServeResult | null> => {
+    const user = await requireDojoStudent(ctx)
+    const view = await requireView(ctx, user.uid, args.courseId)
+    const row = await servedRowOf(ctx, user.uid, args.courseId)
+    if (!row || row.servedAtMs !== args.servedAtMs || !row.answered) return null
+    const limited = await rateLimiter.limit(ctx, "dojoServe", { key: user.uid })
+    if (!limited.ok) fail("Too many requests. Wait a moment.")
+    const nowMs = Date.now()
+    await ctx.db.delete("dojoServed", row._id)
+
+    const queued = row.next
+    if (queued && onFocus({ kpId: queued.kpId, probe: queued.probe }, args.kpId)) {
+      const item = await ctx.db.get("dojoItems", queued.itemId)
+      if (item && isServable(item, view)) {
+        const served = {
+          mode: "practice" as const,
+          servedAtMs: nowMs,
+          probe: queued.probe,
+        }
+        await ctx.db.insert("dojoServed", {
+          uid: user.uid,
+          courseId: args.courseId,
+          kpId: queued.kpId,
+          itemId: queued.itemId,
+          targetP: 0.5,
+          ...served,
+        })
+        await touchEnrollment(ctx, user.uid, view, nowMs)
+        return { kind: "item", item: payload(item, served) }
+      }
+    }
+    return await pickAndServe(
+      ctx,
+      user.uid,
+      view,
+      { courseId: args.courseId, kpId: args.kpId, extraPrep: args.extraPrep },
+      nowMs
+    )
+  },
+})
+
+/** Picks a new item and records it as the served row. There must be none. */
+async function pickAndServe(
+  ctx: MutationCtx,
+  uid: string,
+  view: CourseView,
+  args: {
+    courseId: Id<"dojoCourses">
+    kpId?: Id<"dojoKps">
+    review?: boolean
+    extraPrep?: boolean
+  },
+  nowMs: number
+): Promise<ServeResult> {
+  const model = await loadCourseModel(ctx, view)
+  const { states, cards } = await loadStudentState(ctx, uid, view.progressCourseId)
+
+  let kpId: Id<"dojoKps">
+  let mode: Mode = "practice"
+  let examPrep = false
+  if (args.kpId) {
+    const kp = model.engineKpById.get(args.kpId)
+    if (!kp || !kp.enabled) fail("That topic isn't available.")
+    kpId = args.kpId
+    const passed = states.get(kpId)?.status === "passed"
+    if (args.review && passed) mode = "review"
+    // A passed focus in an exam's prep window is exam prep, as from Continue.
+    else if (
+      passed &&
+      examsInPrep(view.exams, nowMs).some((e) => e.topicIds.includes(kp.topicId))
+    ) {
+      examPrep = true
+    }
+  } else {
+    const engineStates = new Map(
+      [...states].map(([id, row]) => [id as string, rowToModel(row)])
+    )
+    const examExposure = await loadExamExposure(
+      ctx,
+      uid,
+      view,
+      model.engineKps,
+      states,
+      nowMs
+    )
+    const activity = nextActivity({
+      kps: model.engineKps,
+      states: engineStates,
+      cards: new Map(
+        [...cards].map(([id, row]) => [id, rowToCard(row)!] as const)
+      ),
+      exams: view.exams,
+      nowMs,
+      settings: view.settings,
+      examExposure,
+      extraPrep: args.extraPrep === true,
+      ...(await loadStreak(ctx, uid, states)),
+    })
+    if (activity.kind === "caught_up") {
+      const examReady = examReadyOf(
+        examPrepProgress(model.engineKps, engineStates, view.exams, examExposure, nowMs)
+      )
+      return {
+        kind: "caught_up",
+        ...(activity.nextReviewMs != null
+          ? { nextReviewMs: activity.nextReviewMs }
+          : {}),
+        ...(examReady ? { examReady } : {}),
+      }
+    }
+    if (activity.kind === "served") fail("Unexpected served activity.")
+    kpId = activity.kpId as Id<"dojoKps">
+    if (activity.kind === "review") mode = "review"
+    if (activity.kind === "consolidate") examPrep = true
+  }
+
+  const items = await loadActiveItems(ctx, kpId, view)
+  if (items.length === 0) return { kind: "no_items", kpId }
+
+  const attempts = await ctx.db
+    .query("dojoAttempts")
+    .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+      q.eq("uid", uid).eq("kpId", kpId)
+    )
+    .order("desc")
+    .take(MAX_ATTEMPTS_FOR_PICK)
+  const exposures = await ctx.db
+    .query("dojoExposures")
+    .withIndex("by_uid_and_courseId", (q) =>
+      q.eq("uid", uid).eq("courseId", view.progressCourseId)
+    )
+    .take(MAX_EXPOSURES)
+
+  const stateRow = states.get(kpId) ?? null
+  const picked = pickItem({
+    items: items.map(toEngineItem),
+    model: rowToModel(stateRow),
+    mode,
+    settings: view.settings,
+    attempts: attempts.map((a) => ({ itemId: a.itemId, atMs: a.answeredAtMs })),
+    exposedKeys: new Set(exposures.map((e) => e.itemOrCheckKey)),
+    nowMs,
+    seed: `${uid}:${nowMs}`,
+    ...(examPrep ? { targetOverride: EXAM_PREP_TARGET } : {}),
+  })
+  if (!picked) return { kind: "no_items", kpId }
+  const item = items.find((i) => i._id === picked.item.id)!
+
+  const served = {
+    mode,
+    servedAtMs: nowMs,
+    ...(mode === "review"
+      ? { review: await reviewInfo(ctx, uid, view, kpId, model, states, cards, nowMs) }
+      : {}),
+    ...(examPrep ? { examPrep: true } : {}),
+  }
+  await ctx.db.insert("dojoServed", {
+    uid,
+    courseId: args.courseId,
+    kpId,
+    itemId: item._id,
+    targetP: picked.targetP,
+    ...served,
+  })
+  await touchEnrollment(ctx, uid, view, nowMs)
+  return { kind: "item", item: payload(item, served, served.review) }
+}
 
 export type SubmitResult = {
   /** For "Report a problem" on the answer just given. */
@@ -354,11 +500,7 @@ export const submitAttempt = mutation({
   args: {
     courseId: v.id("dojoCourses"),
     itemId: v.id("dojoItems"),
-    responseType: v.union(
-      v.literal("answer"),
-      v.literal("skip"),
-      v.literal("dont_know")
-    ),
+    responseType: responseTypeValidator,
     response: v.optional(attemptResponseValidator),
     correct: v.optional(v.boolean()),
     answerHash: v.string(),
@@ -370,15 +512,11 @@ export const submitAttempt = mutation({
     if (!limited.ok) fail("Slow down a little.")
     const nowMs = Date.now()
 
-    const served = await ctx.db
-      .query("dojoServed")
-      .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", args.courseId)
-      )
-      .first()
+    const served = await servedRowOf(ctx, user.uid, args.courseId)
     if (!served || served.itemId !== args.itemId) {
       fail("That question is no longer current.")
     }
+    if (served.answered) fail("That question is already answered.")
     const item = await ctx.db.get("dojoItems", served.itemId)
     if (!item) fail("Question not found.")
     if (
@@ -479,16 +617,16 @@ export const submitAttempt = mutation({
           ? { targetKpId: kp._id, reason: result.trigger.reason, results: [] }
           : null
     let offer: Offer | null = null
+    let next: Doc<"dojoServed">["next"]
     let pending: Pick<Doc<"dojoKpStates">, "pendingLessonId" | "pendingTriggerReason"> =
       {
         pendingLessonId: stateRow?.pendingLessonId,
         pendingTriggerReason: stateRow?.pendingTriggerReason,
       }
     if (routing) {
-      offer = await routeAndOffer(ctx, {
+      const routed = await routeAndOffer(ctx, {
         uid: user.uid,
         view,
-        servedCourseId: args.courseId,
         model,
         states,
         cards,
@@ -496,6 +634,8 @@ export const submitAttempt = mutation({
         answered: { kpId: kp._id, status: result.model.status },
         nowMs,
       })
+      offer = routed.offer
+      next = routed.next
       const lesson =
         offer.kind === "lesson"
           ? { lessonId: offer.lessonId, reason: offer.reason }
@@ -542,7 +682,6 @@ export const submitAttempt = mutation({
     if (result.card) {
       await writeCard(ctx, user.uid, view.progressCourseId, kp._id, cardRow, result.card)
     }
-    await ctx.db.delete("dojoServed", served._id)
 
     // ── Implicit credit down the graph (engine.md §4a) ──
     const credit = {
@@ -573,7 +712,7 @@ export const submitAttempt = mutation({
       })
     }
 
-    return {
+    const submitResult: SubmitResult = {
       attemptId,
       kpId: kp._id,
       status: result.model.status,
@@ -582,6 +721,17 @@ export const submitAttempt = mutation({
       passedNow: result.passedNow,
       offer: offer ? await toSubmitOffer(ctx, offer, view) : null,
     }
+    // The item stays on screen, answered, until the student moves on (`advance`).
+    await ctx.db.patch("dojoServed", served._id, {
+      answered: {
+        responseType: args.responseType,
+        ...(args.response ? { response: args.response } : {}),
+        ...(correct !== undefined ? { correct } : {}),
+        result: submitResult,
+      },
+      ...(next ? { next } : {}),
+    })
+    return submitResult
   },
 })
 
@@ -701,17 +851,15 @@ async function bumpItemStats(
 
 /**
  * engine.md §6–7: where a trigger sends the student. Stores the offer (a
- * `dojoLessonProgress` row, once). A foundation question is served right
- * away as the next item. "Lesson didn't help" upserts the inbox flag
- * (engine.md §7).
+ * `dojoLessonProgress` row, once). A foundation question is picked now and
+ * returned as `next`, which `advance` serves. "Lesson didn't help" upserts
+ * the inbox flag (engine.md §7).
  */
 async function routeAndOffer(
   ctx: MutationCtx,
   input: {
     uid: string
     view: CourseView
-    /** The course being practised (`dojoServed.courseId`). */
-    servedCourseId: Id<"dojoCourses">
     model: CourseModel
     states: Map<string, Doc<"dojoKpStates">>
     cards: Map<string, Doc<"dojoCards">>
@@ -723,7 +871,7 @@ async function routeAndOffer(
     answered: { kpId: Id<"dojoKps">; status: KpModel["status"] }
     nowMs: number
   }
-): Promise<Offer> {
+): Promise<{ offer: Offer; next?: Doc<"dojoServed">["next"] }> {
   const { uid, view, model, states, cards, targetKpId, answered, nowMs } = input
 
   const progress = await ctx.db
@@ -784,21 +932,18 @@ async function routeAndOffer(
       offer = route()
       continue
     }
-    await ctx.db.insert("dojoServed", {
-      uid,
-      courseId: input.servedCourseId,
-      kpId: probeKpId,
-      itemId: picked.id as Id<"dojoItems">,
-      mode: "practice",
-      targetP: 0.5,
-      servedAtMs: nowMs,
-      probe: {
-        targetKpId,
-        reason: input.reason,
-        results: input.results,
+    return {
+      offer,
+      next: {
+        kpId: probeKpId,
+        itemId: picked.id as Id<"dojoItems">,
+        probe: {
+          targetKpId,
+          reason: input.reason,
+          results: input.results,
+        },
       },
-    })
-    return offer
+    }
   }
 
   if (offer.kind === "lesson") {
@@ -844,7 +989,7 @@ async function routeAndOffer(
       }
     }
   }
-  return offer
+  return { offer }
 }
 
 /**

@@ -151,13 +151,15 @@ KP and topic (SPEC flow: "Do not force the lesson").
 The student may also open any enabled KP directly. If its prerequisites aren't passed,
 show a soft warning ("Builds on X; practise that first?") and let them proceed.
 
-## 4a. Placement and implicit credit
+## 4a. Implicit credit and "I know this"
 
-The frontier rule alone starts every new student at the roots and makes them pass each
-one (`passMinAttempts` answers) before anything above opens. Dojo works top-down
-instead: it probes high in the graph, credits downward, and lets reviews and routing
-(§6–7) catch anything the credit got wrong. Code: `engine/credit.ts`,
-`engine/placement.ts`, `lib/credit.ts`, `student/placement.ts`.
+Every new student starts at the roots and passes each one (`passMinAttempts` answers)
+before anything above opens. There is no first-visit placement: a single answer is too
+weak evidence to credit a whole subtree (a lucky guess marked everything below it as
+known, and implicit reviews then kept it that way). Credit instead flows from evidence
+the student produces: passing a KP in practice, or an explicit "I know this" test-out.
+Reviews and routing (§6–7) catch anything the credit got wrong. Code:
+`engine/credit.ts`, `engine/placement.ts`, `lib/credit.ts`, `student/placement.ts`.
 
 **Inferred pass** (override `inferred_pass`, actor = the student):
 - applies only to a KP that is not started or `learning`. A pending lesson
@@ -169,32 +171,20 @@ instead: it probes high in the graph, credits downward, and lets reviews and rou
 
 **When credit flows:**
 - a KP passes in practice → every transitive prerequisite gets `inferred_pass`;
-- a placement or test-out finishes → the placed KPs and their prerequisites do.
+- a test-out finishes (all correct) → the KP and its prerequisites do.
 
 **Implicit review** (override `implicit_review`): a correct answer on a KP grades
 `Good` the card of every passed prerequisite (transitive) whose review is **due**
 (`kpReviewDueMs`, exam-aware). Practising
-above a KP keeps it fresh, so placed and passed roots don't come back as a pile of
-direct reviews.
-
-**Placement** (first visit, opt-in). Offered while the student has no KP state and no
-`dojoPlacements` row. One item per probe, near the KP's `passB`:
-- correct → the KP and its ancestors are *known*; wrong or Don't know → the KP and its
-  descendants are *unknown*. A direct answer beats an implied one; a KP implied both
-  ways is unknown;
-- the next probe is the unresolved KP (with servable items) maximising
-  `min(|unresolved ancestors|, |unresolved descendants|)`, a binary search over the
-  DAG, ties going to later KPs;
-- stop at `PLACEMENT_MAX_ITEMS = 12`, when everything is resolved, or on "Stop here"
-  (what's answered still counts). Then `inferred_pass` the known set.
+above a KP keeps it fresh, so passed roots don't come back as a pile of direct reviews.
 
 **"I know this"** (test-out of the current KP): `TEST_OUT_ITEMS = 2` of its hardest
 items. Both correct → `inferred_pass` the KP and its prerequisites; a wrong answer ends
-it with nothing placed.
+it with nothing placed. "Stop here" credits nothing.
 
-Placement answers are stored on the `dojoPlacements` row, not as `dojoAttempts`. They
+Test-out answers are stored on the `dojoPlacements` row, not as `dojoAttempts`. They
 don't touch posteriors or replay; only the resulting overrides do. No solutions are
-shown: placement measures, it doesn't teach.
+shown: a test-out measures, it doesn't teach.
 
 ## 5. Picking an item within a KP
 
@@ -429,6 +419,10 @@ Topic readiness = **min** over its enabled KPs (default) or the mean weighted by
 count (`aggregation = weighted`). Exam readiness = the weighted mean of topic readiness using the
 exam's topic weights. Show it as a percentage plus a list of the weakest KPs.
 
+Until there's enough evidence, show "Unsure" instead of a number (`examConfidence`):
+at least half the exam's KPs started and 20 attempts in total. A pass with no attempts
+(implicit credit, a test-out) counts as started and as one attempt.
+
 Daily plan for an exam:
 
 ```
@@ -443,6 +437,61 @@ minutes per day = remaining / max(daysLeft, 1)
 
 The constants (2.5 min per item, 2 min per review) are course settings later.
 Hardcode them in `readiness.ts` for now with a TODO.
+
+### 11a. Exam prep (consolidation)
+
+`passed` is a gate (unlocks dependents, grants implicit credit). It says nothing about
+how many different problems a student has solved, which is what an exam rewards. So
+with an exam coming, a passed KP in the exam's topics gets more practice:
+
+```
+prep KPs = enabled, passed KPs whose topic is in an exam within EXAM_PREP_MS (30 days),
+           short of their target:
+             solved (distinct items answered correctly since passing) < EXAM_EXPOSURE_TARGET (8)
+             and tried (graded attempts since passing) < EXAM_PREP_MAX_TRIED (16)
+order    = nearest exam first (a later exam's KPs wait), then lowest R on that exam's
+           day, then fewest solved
+```
+
+- Place in Continue. With an exam in the prep window, new KPs **outside** the exam's
+  topics are deferred:
+  1. reviews
+  2. relearning and learning
+  3. the exam topics' frontier
+  4. exam prep
+  5. the other frontier
+  6. `caught_up`
+
+  Without an exam in the window, nothing is deferred. Change focus still opens any topic.
+  Prep is served as `Activity.kind = "consolidate"`.
+- Fully mixed: prep rotates to another KP after every item (`choosePracticeKp` with a run
+  of 1, not `INTERLEAVE_RUN`). An exam asks which method to use, not just how to use it.
+- Items aim at `EXAM_PREP_TARGET` (0.65) via `pickItem`'s `targetOverride`, with the usual
+  30-day no-repeat, so the student meets different variants. A focus (`?kp=`) on a passed
+  KP in the window is prep too.
+- Misses don't count toward `solved`, so a struggling student keeps getting problems until
+  the `tried` cap. The miss also grades the card `Again`, which brings an urgent review and,
+  on a second miss, rule R.
+- Answers are ordinary `practice` attempts on a passed KP: the posterior updates, a miss
+  never leaves `passed` (`stepAttempt`), and there is no pass moment. The served row
+  carries `examPrep: true` for the UI. Attempts carry no new mode.
+- FSRS: a **correct** practice answer on a passed KP less than half way through the
+  card's interval (`EARLY_PRACTICE_SHARE`) is not graded, so extra early practice can't
+  push the next review out. A wrong answer is always graded `Again`. Replay applies the
+  same rule since it goes through `stepAttempt`.
+- Exposure is derived from `dojoAttempts` (`loadExamExposure`), so nothing is stored and
+  replay is unaffected.
+- Finite on purpose. When every KP of the nearest exam is passed and prepped
+  (`examReadyOf`), `caught_up` carries `examReady`. The screen then says "Ready for
+  Midterm in 4 days" and offers **Keep practising**: `serveNext`/`advance` with
+  `extraPrep`, which serves prep past the target with no end.
+- UI. `getCourse` returns `examPrep` (`examPrepProgress` for the nearest exam: title,
+  problems solved over the target, KP ids in scope, KPs left, all passed).
+  - While a prep item is on screen, the practice header shows "Midterm prep · 14/32".
+  - The first prep item of a visit carries a one-line banner saying what changed.
+  - The /dojo Quest card shows "Prep 14/32". Once the weakest KP is passed, it links to
+    Continue instead of a fixed `?kp=`.
+- Not done yet: weighting the target by the exam's topic weights.
 
 ## 12. Lesson analytics
 

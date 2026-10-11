@@ -6,6 +6,12 @@ import { initCard } from "./fsrs"
 import { discreteNormal } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
 import {
+  EXAM_EXPOSURE_TARGET,
+  EXAM_PREP_MAX_TRIED,
+  EXAM_PREP_TARGET,
+  type ExamExposure,
+  examPrepProgress,
+  examReadyOf,
   INTERLEAVE_RUN,
   nextActivity,
   pickItem,
@@ -388,6 +394,188 @@ describe("nextActivity", () => {
         kind: "review",
         kpId: "c",
       })
+    })
+  })
+
+  describe("exam prep", () => {
+    // Everything passed; an exam 20 days out is past the retention ramp, so
+    // no review is pulled forward and only consolidation is left to offer.
+    const ikps = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0), kp("d", 1, 1)]
+    const card = initCard(NOW - 2 * DAY_MS, settings.fsrsRequestRetention)
+    const states = new Map(ikps.map((k) => [k.id, state("passed")]))
+    const cards = new Map(
+      ikps.map((k) => [k.id, { ...card, dueMs: NOW + 5 * DAY_MS }])
+    )
+    const exams = [{ dateMs: NOW + 20 * DAY_MS, topicIds: ["t1"] }]
+    const pbase = { ...base, kps: ikps, states, cards }
+
+    test("without an exam there is nothing to prepare", () => {
+      expect(nextActivity(pbase).kind).toBe("caught_up")
+    })
+
+    test("a passed KP in an exam topic gets consolidation", () => {
+      const next = nextActivity({ ...pbase, exams })
+      expect(next).toMatchObject({ kind: "consolidate", examMs: exams[0].dateMs })
+      expect(["c", "d"]).toContain((next as { kpId: string }).kpId)
+    })
+
+    test("an exam beyond the prep window or in other topics is ignored", () => {
+      const far = [{ dateMs: NOW + 60 * DAY_MS, topicIds: ["t1"] }]
+      expect(nextActivity({ ...pbase, exams: far }).kind).toBe("caught_up")
+      const other = [{ dateMs: NOW + 20 * DAY_MS, topicIds: ["t9"] }]
+      expect(nextActivity({ ...pbase, exams: other }).kind).toBe("caught_up")
+    })
+
+    const ex = (solved: number, tried = solved): ExamExposure => ({ solved, tried })
+
+    test("a KP with its target solved is done; all done → caught up", () => {
+      const examExposure = new Map([["c", ex(EXAM_EXPOSURE_TARGET)]])
+      expect(nextActivity({ ...pbase, exams, examExposure })).toMatchObject({
+        kind: "consolidate",
+        kpId: "d",
+      })
+      examExposure.set("d", ex(EXAM_EXPOSURE_TARGET))
+      expect(nextActivity({ ...pbase, exams, examExposure }).kind).toBe(
+        "caught_up"
+      )
+    })
+
+    test("misses don't count: seen is not solved, until the tries cap", () => {
+      const examExposure = new Map([
+        ["c", ex(EXAM_EXPOSURE_TARGET)],
+        ["d", ex(3, EXAM_EXPOSURE_TARGET)],
+      ])
+      expect(nextActivity({ ...pbase, exams, examExposure })).toMatchObject({
+        kind: "consolidate",
+        kpId: "d",
+      })
+      examExposure.set("d", ex(3, EXAM_PREP_MAX_TRIED))
+      expect(nextActivity({ ...pbase, exams, examExposure }).kind).toBe(
+        "caught_up"
+      )
+    })
+
+    test("Keep practising serves prep past the target", () => {
+      const examExposure = new Map([
+        ["c", ex(EXAM_EXPOSURE_TARGET)],
+        ["d", ex(EXAM_EXPOSURE_TARGET)],
+      ])
+      expect(
+        nextActivity({ ...pbase, exams, examExposure, extraPrep: true }).kind
+      ).toBe("consolidate")
+    })
+
+    test("learning and due reviews come before consolidation", () => {
+      const learning = new Map(states).set("a", state("learning", NOW - 1000))
+      expect(
+        nextActivity({ ...pbase, states: learning, exams })
+      ).toMatchObject({ kind: "practice", kpId: "a" })
+      const due = new Map(cards).set("c", { ...card, dueMs: NOW - 1000 })
+      expect(nextActivity({ ...pbase, cards: due, exams })).toMatchObject({
+        kind: "review",
+      })
+    })
+
+    test("mid-course: exam topics' new KPs, then prep, then other new topics", () => {
+      // t1 (exam): c passed, e new. t2 (not in the exam): f new.
+      const mkps = [...ikps, kp("e", 1, 2), kp("f", 2, 0)]
+      const mbase = { ...pbase, kps: mkps }
+      expect(nextActivity({ ...mbase, exams })).toMatchObject({
+        kind: "practice",
+        kpId: "e",
+      })
+      const ePassed = new Map(states).set("e", state("passed"))
+      expect(nextActivity({ ...mbase, states: ePassed, exams })).toMatchObject({
+        kind: "consolidate",
+      })
+      const prepped = new Map(
+        ["c", "d", "e"].map((id) => [id, ex(EXAM_EXPOSURE_TARGET)])
+      )
+      expect(
+        nextActivity({ ...mbase, states: ePassed, exams, examExposure: prepped })
+      ).toMatchObject({ kind: "practice", kpId: "f", why: "frontier" })
+      // Without an exam, the new topic comes straight away.
+      expect(nextActivity({ ...mbase, states: ePassed })).toMatchObject({
+        kind: "practice",
+        kpId: "f",
+      })
+    })
+
+    test("the nearer exam's KPs come first", () => {
+      // t0 (a, b) in an exam in 25 days; t1 (c, d) in one in 3 days.
+      const two = [
+        { dateMs: NOW + 25 * DAY_MS, topicIds: ["t0"] },
+        { dateMs: NOW + 3 * DAY_MS, topicIds: ["t1"] },
+      ]
+      // Cards not due before the near exam even with its retention boost.
+      const fresh = new Map(
+        ikps.map((k) => [k.id, initCard(NOW, settings.fsrsRequestRetention)])
+      )
+      for (let i = 0; i < 6; i++) {
+        const next = nextActivity({
+          ...pbase,
+          cards: fresh,
+          exams: two,
+          seed: `s${i}`,
+          streak: { kpId: i % 2 ? "c" : "d", count: 1 },
+        })
+        expect(next).toMatchObject({ kind: "consolidate", examMs: two[1].dateMs })
+      }
+    })
+
+    test("prep rotates to another KP after every item", () => {
+      const next = nextActivity({
+        ...pbase,
+        exams,
+        streak: { kpId: "c", count: 1 },
+      })
+      expect(next).toMatchObject({ kind: "consolidate", kpId: "d" })
+    })
+
+    test("progress counts problems solved over the target for KPs in scope", () => {
+      expect(examPrepProgress(ikps, states, [], new Map(), NOW)).toBeNull()
+      const exposure = new Map([
+        ["c", ex(3, 6)],
+        ["d", ex(EXAM_EXPOSURE_TARGET + 2)],
+      ])
+      expect(examPrepProgress(ikps, states, exams, exposure, NOW)).toEqual({
+        examMs: exams[0].dateMs,
+        examTitle: null,
+        done: 3 + EXAM_EXPOSURE_TARGET,
+        total: 2 * EXAM_EXPOSURE_TARGET,
+        kpIds: ["c", "d"],
+        remainingKps: 1,
+        allPassed: true,
+      })
+    })
+
+    test("ready for the exam only when all passed and prepped", () => {
+      const done = new Map([
+        ["c", ex(EXAM_EXPOSURE_TARGET)],
+        ["d", ex(EXAM_EXPOSURE_TARGET)],
+      ])
+      const titled = [{ ...exams[0], title: "Midterm" }]
+      expect(
+        examReadyOf(examPrepProgress(ikps, states, titled, done, NOW))
+      ).toEqual({
+        examMs: exams[0].dateMs,
+        title: "Midterm",
+        solved: 2 * EXAM_EXPOSURE_TARGET,
+      })
+      const partial = new Map(done).set("d", ex(2))
+      expect(
+        examReadyOf(examPrepProgress(ikps, states, titled, partial, NOW))
+      ).toBeNull()
+      const learning = new Map(states).set("d", state("learning", NOW))
+      expect(
+        examReadyOf(examPrepProgress(ikps, learning, titled, done, NOW))
+      ).toBeNull()
+    })
+
+    test("prep aims at its own target success rate", () => {
+      expect(pick({ targetOverride: EXAM_PREP_TARGET }).targetP).toBe(
+        EXAM_PREP_TARGET
+      )
     })
   })
 

@@ -14,7 +14,12 @@ export const EXAM_FOCUS_MS = 14 * DAY_MS
 /** Desired retention on the exam date. */
 export const EXAM_RETENTION = 0.95
 
-export type ExamWindow = { dateMs: number; topicIds: readonly string[] }
+export type ExamWindow = {
+  dateMs: number
+  topicIds: readonly string[]
+  /** For the student's screens ("Midterm prep"); the engine never reads it. */
+  title?: string
+}
 
 /**
  * One exam's desired retention at `atMs`: ramps linearly from `base` (14

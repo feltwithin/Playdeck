@@ -6,8 +6,9 @@ import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadCatalog } from "../lib/catalog"
 import { loadCourseModel, rowToCard, rowToModel } from "../lib/courseModel"
 import { loadPendingLessons, studentExamReadiness } from "../lib/examReadiness"
+import { examPrepProgress } from "../engine/select"
 
-import { loadStudentState } from "./state"
+import { loadExamExposure, loadStudentState } from "./state"
 
 /** Courses scanned for exams, and exams shown on the landing page. */
 const MAX_STATUS_COURSES = 20
@@ -32,14 +33,25 @@ export const getStatus = query({
       const model = await loadCourseModel(ctx, view)
       const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
       const { lessonMinutesByKp } = await loadPendingLessons(ctx, model, states)
+      const engineStates = new Map(
+        [...states].map(([id, row]) => [id as string, rowToModel(row)])
+      )
       const readiness = await studentExamReadiness(ctx, {
         view,
         model,
-        states: new Map([...states].map(([id, row]) => [id as string, rowToModel(row)])),
+        states: engineStates,
         cards: new Map([...cards].map(([id, row]) => [id as string, rowToCard(row)!])),
         lessonMinutesByKp,
         nowMs: args.nowMs,
       })
+      // Exam prep progress (engine.md §11a), for the nearest exam in its window.
+      const prep = examPrepProgress(
+        model.engineKps,
+        engineStates,
+        view.exams,
+        await loadExamExposure(ctx, user.uid, view, model.engineKps, states, args.nowMs),
+        args.nowMs
+      )
 
       // A class exam and a course exam can be the same exam; show it once.
       const seen = new Set<string>()
@@ -47,8 +59,12 @@ export const getStatus = query({
         const key = `${exam.title.trim().toLowerCase()}|${exam.dateMs}`
         if (seen.has(key)) continue
         seen.add(key)
-        // The weakest KP is the quest's action: practise it next.
+        // The weakest KP is the quest's action: practise it next. Once it's
+        // passed, Continue (exam prep) knows better than one fixed KP.
         const weakest = exam.weakest[0]
+        const weakestPassed =
+          weakest !== undefined && engineStates.get(weakest.kpId)?.status === "passed"
+        const examPrep = prep && prep.examMs === exam.dateMs ? prep : null
         exams.push({
           courseSlug: course.slug,
           courseTitle: course.title,
@@ -57,9 +73,11 @@ export const getStatus = query({
           daysLeft: exam.daysLeft,
           readiness: exam.confident ? exam.readiness : null,
           minutesPerDay: exam.minutesPerDay,
-          focus: weakest
-            ? { kpId: weakest.kpId as Id<"dojoKps">, title: weakest.title }
-            : null,
+          focus:
+            weakest && !weakestPassed
+              ? { kpId: weakest.kpId as Id<"dojoKps">, title: weakest.title }
+              : null,
+          prep: examPrep ? { done: examPrep.done, total: examPrep.total } : null,
         })
       }
     }

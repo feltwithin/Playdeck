@@ -33,21 +33,29 @@ export async function gradeServedItem(
     if (item.format !== "mcq" || item.correctIndex === undefined) {
       throw new Error("This question takes a typed answer.")
     }
-    const correct = response.index === item.correctIndex
-    const option = item.options?.[response.index]
-    return correct || !option?.mistake
-      ? { correct }
-      : {
-          correct,
-          mistake: option.mistake,
-          mistakeMessage: option.mistakeMessage,
-        }
+    return savedGrade(item, response, response.index === item.correctIndex)
   }
   if (item.format !== "input" || !item.answerSpec) {
     throw new Error("This question takes a multiple-choice answer.")
   }
   const result = await gradeInput(item.answerSpec, response.value)
   return { correct: result === "correct" }
+}
+
+/**
+ * The grade of an answer saved earlier (the page reloaded since): the stored
+ * result, with the chosen option's mistake message.
+ */
+export function savedGrade(
+  item: Pick<ServedItemPayload, "options">,
+  response: DojoResponse,
+  correct: boolean
+): DojoGrade {
+  const option =
+    response.kind === "option" ? item.options?.[response.index] : undefined
+  return correct || !option?.mistake
+    ? { correct }
+    : { correct, mistake: option.mistake, mistakeMessage: option.mistakeMessage }
 }
 
 /** The student's typed answer as one LaTeX string (for their result tile). */

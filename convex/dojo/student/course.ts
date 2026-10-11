@@ -4,7 +4,12 @@ import type { Id } from "../../_generated/dataModel"
 import { query } from "../../_generated/server"
 import { retrievability } from "../engine/fsrs"
 import { pPass } from "../engine/pass"
-import { nextActivity } from "../engine/select"
+import {
+  type ExamReady,
+  examPrepProgress,
+  examReadyOf,
+  nextActivity,
+} from "../engine/select"
 import type { KpStatus } from "../engine/types"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadPendingLessons, studentExamReadiness } from "../lib/examReadiness"
@@ -14,7 +19,12 @@ import {
   rowToModel,
 } from "../lib/courseModel"
 
-import { loadStreak, loadStudentState, reviewDueFn } from "./state"
+import {
+  loadExamExposure,
+  loadStreak,
+  loadStudentState,
+  reviewDueFn,
+} from "./state"
 
 /** Accuracy window for the focus header ("4/4 correct"). */
 const RECENT_WINDOW = 10
@@ -24,7 +34,13 @@ export type MapKpStatus = "not_started" | KpStatus
 export type ContinueTarget =
   | { kind: "practice"; kpId: Id<"dojoKps">; label: string }
   | { kind: "review"; kpId: Id<"dojoKps">; label: string; due: number }
-  | { kind: "caught_up"; label: string; nextReviewMs?: number }
+  | {
+      kind: "caught_up"
+      label: string
+      nextReviewMs?: number
+      /** Everything for the nearest exam passed and prepped. */
+      examReady?: ExamReady
+    }
 
 /**
  * The course map and Continue for the practice screen's "Change focus"
@@ -54,6 +70,14 @@ export const getCourse = query({
     const kpTitle = new Map(model.kps.map((k) => [k._id as string, k.title]))
     const { lessonKeyById, lessonMinutesByKp } = await loadPendingLessons(ctx, model, states)
 
+    const examExposure = await loadExamExposure(
+      ctx,
+      user.uid,
+      view,
+      model.engineKps,
+      states,
+      args.nowMs
+    )
     const activity = nextActivity({
       kps: model.engineKps,
       states: engineStates,
@@ -61,8 +85,16 @@ export const getCourse = query({
       exams: view.exams,
       nowMs: args.nowMs,
       settings: view.settings,
+      examExposure,
       ...(await loadStreak(ctx, user.uid, states)),
     })
+    const examPrep = examPrepProgress(
+      model.engineKps,
+      engineStates,
+      view.exams,
+      examExposure,
+      args.nowMs
+    )
     const enabledIds = model.engineKps.filter((k) => k.enabled)
     const reviewDue = reviewDueFn(view, model.engineKpById, states, cards, args.nowMs)
     const dueCount = enabledIds.filter(
@@ -93,13 +125,21 @@ export const getCourse = query({
               ? `Refresh: ${title}`
               : `Keep going: ${title}`,
       }
+    } else if (activity.kind === "consolidate") {
+      next = {
+        kind: "practice",
+        kpId: activity.kpId as Id<"dojoKps">,
+        label: `Exam prep: ${kpTitle.get(activity.kpId) ?? "this topic"}`,
+      }
     } else if (activity.kind === "caught_up") {
+      const examReady = examReadyOf(examPrep)
       next = {
         kind: "caught_up",
-        label: "All caught up",
+        label: examReady?.title ? `Ready for ${examReady.title}` : "All caught up",
         ...(activity.nextReviewMs != null
           ? { nextReviewMs: activity.nextReviewMs }
           : {}),
+        ...(examReady ? { examReady } : {}),
       }
     } else {
       next = {
@@ -181,8 +221,7 @@ export const getCourse = query({
       )
       .unique()
     const placement = {
-      /** First visit: nothing started and never placed or declined. */
-      offer: placementRow === null && states.size === 0,
+      /** A running "I know this" test-out. */
       active:
         placementRow?.status === "active"
           ? { targetKpId: placementRow.targetKpId ?? null }
@@ -206,6 +245,8 @@ export const getCourse = query({
         ...(nextDueMs !== undefined ? { nextReviewMs: nextDueMs } : {}),
       },
       exams,
+      /** Exam-prep progress (engine.md §11a); null without an upcoming exam. */
+      examPrep,
     }
   },
 })

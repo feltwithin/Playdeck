@@ -42,6 +42,8 @@ export type PickInput = {
   nowMs: number
   /** e.g. `${uid}:${servedAtMs}`. */
   seed: string
+  /** Replaces the mode's target success (exam prep). */
+  targetOverride?: number
 }
 
 export function pickItem(
@@ -68,7 +70,9 @@ export function pickItem(
   }
   if (candidates.length === 0) candidates = [...items]
 
-  const targetP = targetSuccess(input.model, input.mode, input.settings)
+  const targetP =
+    input.targetOverride ??
+    targetSuccess(input.model, input.mode, input.settings)
   const theta = mean(input.model.posterior)
   const score = (list: readonly EngineItem[]) =>
     list
@@ -106,6 +110,8 @@ export type Activity =
       kpId: string
       why: "relearning" | "learning" | "frontier"
     }
+  /** Exam prep on a passed KP: extra varied problems, no status at stake. */
+  | { kind: "consolidate"; kpId: string; examMs: number }
   | { kind: "caught_up"; nextReviewMs?: number }
 
 export type NextActivityInput = {
@@ -122,8 +128,158 @@ export type NextActivityInput = {
   streak?: { kpId: string; count: number }
   /** Modes of the latest graded attempts in the course, newest first. */
   recentModes?: readonly Mode[]
+  /**
+   * Exam-prep work on each passed KP since it passed. A KP missing here
+   * counts as none.
+   */
+  examExposure?: ReadonlyMap<string, ExamExposure>
+  /** "Keep practising": exam prep past its target (no end). */
+  extraPrep?: boolean
   /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
   seed?: string
+}
+
+/** Exam-prep work on one passed KP since it passed (engine.md §11a). */
+export type ExamExposure = {
+  /** Distinct items answered correctly. */
+  solved: number
+  /** Graded attempts, right or wrong. */
+  tried: number
+}
+
+/** Exam prep opens this far before the exam (wider than the retention ramp). */
+export const EXAM_PREP_MS = 30 * DAY_MS
+/** Distinct items solved per passed KP before an exam counts as prepared (engine.md §11a). */
+export const EXAM_EXPOSURE_TARGET = 8
+/** Attempts after which a KP leaves exam prep even short of its target. */
+export const EXAM_PREP_MAX_TRIED = 2 * EXAM_EXPOSURE_TARGET
+/** Exam prep aims a little harder than practice: exposure, not a pass bar. */
+export const EXAM_PREP_TARGET = 0.65
+
+/** Exams on or after `nowMs` and within `EXAM_PREP_MS`, nearest first. */
+export function examsInPrep(
+  exams: readonly ExamWindow[],
+  nowMs: number
+): ExamWindow[] {
+  return exams
+    .filter((e) => e.dateMs >= nowMs && e.dateMs <= nowMs + EXAM_PREP_MS)
+    .sort((a, b) => a.dateMs - b.dateMs)
+}
+
+/** Passed KPs in an exam topic within `EXAM_PREP_MS`, with their nearest exam. */
+function examPrepScope(
+  kps: readonly EngineKp[],
+  states: ReadonlyMap<string, KpModel>,
+  exams: readonly ExamWindow[],
+  nowMs: number
+): { kp: EngineKp; exam: ExamWindow }[] {
+  const window = examsInPrep(exams, nowMs)
+  const out: { kp: EngineKp; exam: ExamWindow }[] = []
+  for (const kp of kps) {
+    if (!kp.enabled || states.get(kp.id)?.status !== "passed") continue
+    const exam = window.find((e) => e.topicIds.includes(kp.topicId))
+    if (exam) out.push({ kp, exam })
+  }
+  return out
+}
+
+/** A KP has had enough exam prep: its target solved, or enough tries. */
+function prepDone(e: ExamExposure | undefined): boolean {
+  return (
+    (e?.solved ?? 0) >= EXAM_EXPOSURE_TARGET ||
+    (e?.tried ?? 0) >= EXAM_PREP_MAX_TRIED
+  )
+}
+
+/** Counts toward the progress bar: solved, or the full target once done. */
+function prepCredit(e: ExamExposure | undefined): number {
+  return prepDone(e) ? EXAM_EXPOSURE_TARGET : (e?.solved ?? 0)
+}
+
+/**
+ * Passed KPs in the prep window still short of their target: the nearest
+ * exam first, then the weakest on that exam's day, then the least solved.
+ * `extra` ("Keep practising") ignores the target.
+ */
+export function examPrepKps(
+  kps: readonly EngineKp[],
+  states: ReadonlyMap<string, KpModel>,
+  cards: ReadonlyMap<string, StoredCard>,
+  exams: readonly ExamWindow[],
+  exposure: ReadonlyMap<string, ExamExposure>,
+  nowMs: number,
+  baseRetention: number,
+  extra = false
+): { kp: EngineKp; examMs: number; solved: number }[] {
+  return examPrepScope(kps, states, exams, nowMs)
+    .filter(({ kp }) => extra || !prepDone(exposure.get(kp.id)))
+    .map(({ kp, exam }) => ({
+      kp,
+      examMs: exam.dateMs,
+      solved: exposure.get(kp.id)?.solved ?? 0,
+      r: retrievability(cards.get(kp.id), exam.dateMs, baseRetention),
+    }))
+    .sort((a, b) => a.examMs - b.examMs || a.r - b.r || a.solved - b.solved)
+    .map(({ kp, examMs, solved }) => ({ kp, examMs, solved }))
+}
+
+export type ExamPrepProgress = {
+  /** The nearest exam in the prep window. */
+  examMs: number
+  examTitle: string | null
+  /** Problems solved toward the target, over every KP in scope. */
+  done: number
+  total: number
+  /** KPs in scope (passed, in an exam topic). */
+  kpIds: string[]
+  /** KPs still short of their target. */
+  remainingKps: number
+  /** Every enabled KP in the exam's topics is passed. */
+  allPassed: boolean
+}
+
+/**
+ * Exam-prep progress for the nearest exam in the prep window. Null when no
+ * exam is in the window or none of its KPs is passed yet.
+ */
+export function examPrepProgress(
+  kps: readonly EngineKp[],
+  states: ReadonlyMap<string, KpModel>,
+  exams: readonly ExamWindow[],
+  exposure: ReadonlyMap<string, ExamExposure>,
+  nowMs: number
+): ExamPrepProgress | null {
+  const nearest = examsInPrep(exams, nowMs)[0]
+  if (!nearest) return null
+  const scope = examPrepScope(kps, states, exams, nowMs).filter(
+    (s) => s.exam.dateMs === nearest.dateMs
+  )
+  if (scope.length === 0) return null
+  return {
+    examMs: nearest.dateMs,
+    examTitle: nearest.title ?? null,
+    done: scope.reduce((sum, s) => sum + prepCredit(exposure.get(s.kp.id)), 0),
+    total: scope.length * EXAM_EXPOSURE_TARGET,
+    kpIds: scope.map((s) => s.kp.id),
+    remainingKps: scope.filter((s) => !prepDone(exposure.get(s.kp.id))).length,
+    allPassed: kps.every(
+      (kp) =>
+        !kp.enabled ||
+        !nearest.topicIds.includes(kp.topicId) ||
+        states.get(kp.id)?.status === "passed"
+    ),
+  }
+}
+
+export type ExamReady = { examMs: number; title: string | null; solved: number }
+
+/**
+ * The nearest exam, when everything in it is passed and its exam prep is
+ * done: the "Ready for <exam>" ending instead of a plain "caught up".
+ */
+export function examReadyOf(progress: ExamPrepProgress | null): ExamReady | null {
+  if (!progress || !progress.allPassed || progress.remainingKps > 0) return null
+  return { examMs: progress.examMs, title: progress.examTitle, solved: progress.done }
 }
 
 const RECENT_LEARNING_MS = 7 * DAY_MS
@@ -207,6 +363,14 @@ export function nextActivity(input: NextActivityInput): Activity {
       )
       .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
 
+  // With an exam in the prep window, new topics outside it wait behind exam
+  // prep (engine.md §11a); "Change focus" still opens them.
+  const prepTopics = new Set(
+    examsInPrep(input.exams, nowMs).flatMap((e) => e.topicIds)
+  )
+  const deferred = (kp: EngineKp) =>
+    prepTopics.size > 0 && !prepTopics.has(kp.topicId)
+
   type Why = "relearning" | "learning" | "frontier"
   const pool: { kp: EngineKp; why: Why }[] = [
     ...byRecent((s) => s.status === "relearning").map(({ kp }) => ({
@@ -230,26 +394,60 @@ export function nextActivity(input: NextActivityInput): Activity {
         a.topicOrder - b.topicOrder ||
         a.order - b.order
     )
+  const later: { kp: EngineKp; why: Why }[] = []
   for (const kp of frontier) {
+    if (deferred(kp)) {
+      if (later.length < MAX_OPEN_KPS) later.push({ kp, why: "frontier" })
+      continue
+    }
     if (pool.length >= MAX_OPEN_KPS) break
     pool.push({ kp, why: "frontier" })
   }
+
+  // Exam prep: varied problems on KPs already passed (engine.md §11a). After
+  // learning and reviews, before new topics outside the exam.
+  const prep = examPrepKps(
+    enabled,
+    states,
+    cards,
+    input.exams,
+    input.examExposure ?? new Map(),
+    nowMs,
+    base,
+    input.extraPrep
+  )
 
   const recent = input.recentModes ?? []
   const reviewRun =
     recent.length >= REVIEW_RUN &&
     recent.slice(0, REVIEW_RUN).every((m) => m === "review")
-  if (due.length > 0 && (pool.length === 0 || !reviewRun)) {
+  const anyPractice = pool.length + prep.length + later.length > 0
+  if (due.length > 0 && (!anyPractice || !reviewRun)) {
     return { kind: "review", kpId: due[0].kp.id }
   }
 
+  const streakTopicId = enabled.find((k) => k.id === input.streak?.kpId)?.topicId
+  const seed = input.seed ?? `${nowMs}`
   if (pool.length > 0) {
+    const pick = choosePracticeKp(pool, input.streak, streakTopicId, seed)
+    return { kind: "practice", kpId: pick.kp.id, why: pick.why }
+  }
+  if (prep.length > 0) {
+    // Mixed every item: an exam asks which method, not just how.
+    // The nearest exam's KPs first; a later exam's wait until those are done.
     const pick = choosePracticeKp(
-      pool,
+      prep
+        .filter((p) => p.examMs === prep[0].examMs)
+        .map((p) => ({ ...p, why: "consolidate" })),
       input.streak,
-      enabled.find((k) => k.id === input.streak?.kpId)?.topicId,
-      input.seed ?? `${nowMs}`
+      streakTopicId,
+      seed,
+      1
     )
+    return { kind: "consolidate", kpId: pick.kp.id, examMs: pick.examMs }
+  }
+  if (later.length > 0) {
+    const pick = choosePracticeKp(later, input.streak, streakTopicId, seed)
     return { kind: "practice", kpId: pick.kp.id, why: pick.why }
   }
 
@@ -262,18 +460,19 @@ export function nextActivity(input: NextActivityInput): Activity {
 }
 
 /**
- * Interleaving (engine.md §4): stay on the streak KP for `INTERLEAVE_RUN`
- * items, then rotate. Relearning comes first, then a KP from another topic,
- * then any other open KP, chosen at random.
+ * Interleaving (engine.md §4): stay on the streak KP for `run` items, then
+ * rotate. Relearning comes first, then a KP from another topic, then any
+ * other open KP, chosen at random.
  */
 function choosePracticeKp<T extends { kp: EngineKp; why: string }>(
   pool: readonly T[],
   streak: NextActivityInput["streak"],
   streakTopicId: string | undefined,
-  seed: string
+  seed: string,
+  run = INTERLEAVE_RUN
 ): T {
   const current = streak && pool.find((p) => p.kp.id === streak.kpId)
-  if (current && streak.count < INTERLEAVE_RUN) return current
+  if (current && streak.count < run) return current
   if (!streak) return pool[0]
   const others = pool.filter((p) => p.kp.id !== streak.kpId)
   if (others.length === 0) return current ?? pool[0]

@@ -91,6 +91,70 @@ export const attemptResponseValidator = v.union(
   v.object({ kind: v.literal("math"), value: v.array(inputResponseValidator) })
 )
 
+export const responseTypeValidator = v.union(
+  v.literal("answer"),
+  v.literal("skip"),
+  v.literal("dont_know")
+)
+
+/** Mirrors `KpModel["status"]` (convex/dojo/engine/types.ts). */
+export const kpStatusValidator = v.union(
+  v.literal("learning"),
+  v.literal("needs_lesson"),
+  v.literal("passed"),
+  v.literal("relearning")
+)
+
+/** Mirrors `SubmitOffer` (convex/dojo/student/practice.ts). */
+export const submitOfferValidator = v.union(
+  v.object({
+    kind: v.literal("lesson"),
+    lessonId: v.id("dojoLessons"),
+    lessonKey: v.string(),
+    kpId: v.id("dojoKps"),
+    reason: triggerReasonValidator,
+  }),
+  v.object({
+    kind: v.literal("review_first"),
+    kpId: v.id("dojoKps"),
+    thenKpId: v.id("dojoKps"),
+  }),
+  v.object({
+    kind: v.literal("probe"),
+    kpId: v.id("dojoKps"),
+    thenKpId: v.id("dojoKps"),
+  }),
+  v.object({
+    kind: v.literal("didnt_help"),
+    kpId: v.id("dojoKps"),
+    alternativeLessonId: v.optional(v.id("dojoLessons")),
+    alternativeLessonKey: v.optional(v.string()),
+    hasClass: v.boolean(),
+  })
+)
+
+/** Mirrors `SubmitResult` (convex/dojo/student/practice.ts). */
+export const submitResultValidator = v.object({
+  attemptId: v.id("dojoAttempts"),
+  kpId: v.id("dojoKps"),
+  status: kpStatusValidator,
+  pPass: v.number(),
+  nAttempts: v.number(),
+  passedNow: v.boolean(),
+  offer: v.union(submitOfferValidator, v.null()),
+})
+
+/**
+ * A foundation question (engine.md §7): the served KP is a prerequisite of
+ * `targetKpId`, which fired `reason`; `results` are the questions already
+ * answered for that trigger.
+ */
+export const servedProbeValidator = v.object({
+  targetKpId: v.id("dojoKps"),
+  reason: triggerReasonValidator,
+  results: v.array(v.object({ kpId: v.id("dojoKps"), correct: v.boolean() })),
+})
+
 // ── Reports (docs/dojo/data-model.md §4) ──
 
 export const reportCategoryValidator = v.union(

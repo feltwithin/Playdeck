@@ -56,6 +56,23 @@ async function setup() {
 }
 type Setup = Awaited<ReturnType<typeof setup>>
 
+/** The practice screen's Continue: move past an answered item, else serve (or resume) one. */
+async function next(
+  as: ReturnType<Setup["t"]["withIdentity"]>,
+  args: { courseId: Id<"dojoCourses">; kpId?: Id<"dojoKps"> }
+) {
+  const current = await as.query(api.dojo.student.practice.getCurrent, {
+    courseId: args.courseId,
+  })
+  const moved = current?.answered
+    ? await as.mutation(api.dojo.student.practice.advance, {
+        ...args,
+        servedAtMs: current.item.servedAtMs,
+      })
+    : null
+  return moved ?? (await as.mutation(api.dojo.student.practice.serveNext, args))
+}
+
 async function makeClass(s: Setup, ownerId: string, name: string, students: string[]) {
   return await s.t.run(async (ctx) => {
     const id = await ctx.db.insert("classes", {
@@ -96,10 +113,7 @@ async function practise(s: Setup, student: string, kp: Id<"dojoKps">, n: number)
   const as = s.t.withIdentity({ tokenIdentifier: student })
   for (let i = 0; i < n; i++) {
     vi.setSystemTime(Date.now() + 3000)
-    const served = await as.mutation(api.dojo.student.practice.serveNext, {
-      courseId: s.courseId,
-      kpId: kp,
-    })
+    const served = await next(as, { courseId: s.courseId, kpId: kp })
     if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
     const { item } = served
     await as.mutation(api.dojo.student.practice.submitAttempt, {

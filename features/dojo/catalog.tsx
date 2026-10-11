@@ -18,6 +18,7 @@ import { StudentTakeawayShell } from "@/features/takeaway/components/student-tak
 
 import { ReadinessGauge } from "./readiness-gauge"
 import { SketchLoader } from "./sketch-loader"
+import { useStableQuery } from "./use-stable-query"
 
 const GRID =
   "grid items-start gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]"
@@ -50,7 +51,7 @@ export function DojoCatalog() {
   }, [])
 
   const catalog = useQuery(api.dojo.student.catalog.listCourses, {})
-  const status = useQuery(api.dojo.student.status.getStatus, { nowMs })
+  const status = useStableQuery(api.dojo.student.status.getStatus, { nowMs })
 
   return (
     <StudentTakeawayShell className="space-y-8">
@@ -122,6 +123,16 @@ function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
                 {daysPhrase(days)}
               </span>
               <ReadinessGauge value={exam.readiness} className="w-32 shrink-0" />
+              {exam.prep ? (
+                <p
+                  className="-mt-2 text-sm font-semibold text-[#2c55a0] tabular-nums"
+                  title="Exam-prep problems solved"
+                >
+                  {exam.prep.done >= exam.prep.total
+                    ? "Prep done"
+                    : `Prep ${exam.prep.done}/${exam.prep.total}`}
+                </p>
+              ) : null}
             </Link>
           </li>
         )

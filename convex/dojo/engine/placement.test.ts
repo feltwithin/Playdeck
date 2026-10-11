@@ -1,32 +1,8 @@
 import { describe, expect, test } from "vitest"
 
 import { ancestorsOf, descendantsOf, implicitReviews, inferredCredit } from "./credit"
-import {
-  nextProbe,
-  PLACEMENT_MAX_ITEMS,
-  pickPlacementItem,
-  resolvePlacement,
-  type PlacementAnswer,
-} from "./placement"
+import { pickPlacementItem } from "./placement"
 import type { EngineItem, EngineKp } from "./types"
-
-/** A chain k0 → k1 → … → k(n-1), each building on the one before. */
-function chain(n: number): Map<string, EngineKp> {
-  const kps = new Map<string, EngineKp>()
-  for (let i = 0; i < n; i++) {
-    kps.set(`k${i}`, {
-      id: `k${i}`,
-      topicId: "t",
-      prerequisiteIds: i === 0 ? [] : [`k${i - 1}`],
-      entryB: -1,
-      passB: 0,
-      enabled: true,
-      order: i,
-      topicOrder: 0,
-    })
-  }
-  return kps
-}
 
 /** Two roots a, b; c builds on both; d builds on c. */
 function diamond(): Map<string, EngineKp> {
@@ -77,75 +53,8 @@ describe("graph", () => {
   })
 })
 
-describe("placement", () => {
-  test("a correct answer places the KP and everything below it", () => {
-    const { known, unknown } = resolvePlacement(chain(5), [
-      { kpId: "k2", correct: true },
-    ])
-    expect([...known].sort()).toEqual(["k0", "k1", "k2"])
-    expect(unknown.size).toBe(0)
-  })
-
-  test("a direct wrong answer beats what a later correct one implies", () => {
-    const { known, unknown } = resolvePlacement(chain(5), [
-      { kpId: "k1", correct: false },
-      { kpId: "k3", correct: true },
-    ])
-    expect(known.has("k3")).toBe(true)
-    expect(known.has("k1")).toBe(false)
-    expect(unknown.has("k1")).toBe(true)
-    // k2 is implied both ways: unknown.
-    expect(unknown.has("k2")).toBe(true)
-  })
-
-  test("the first probe splits a chain near the middle", () => {
-    const kps = chain(15)
-    const first = nextProbe(kps, new Set(kps.keys()), [])
-    expect(first).toBe("k7")
-  })
-
-  test("binary search finds a chain boundary in a few questions", () => {
-    const kps = chain(40)
-    const all = new Set(kps.keys())
-    for (const boundary of [0, 1, 13, 27, 39, 40]) {
-      // The student knows k0 … k(boundary-1).
-      const answers: PlacementAnswer[] = []
-      let probe = nextProbe(kps, all, answers)
-      while (probe !== null) {
-        answers.push({ kpId: probe, correct: Number(probe.slice(1)) < boundary })
-        probe = nextProbe(kps, all, answers)
-      }
-      expect(answers.length).toBeLessThanOrEqual(7)
-      const { known, unknown } = resolvePlacement(kps, answers)
-      expect(known.size).toBe(boundary)
-      expect(unknown.size).toBe(40 - boundary)
-    }
-  })
-
-  test("stops at the item cap and only probes probeable KPs", () => {
-    const kps = new Map<string, EngineKp>()
-    // Many unrelated roots: every answer resolves just one.
-    for (let i = 0; i < 30; i++) {
-      kps.set(`r${i}`, { ...chain(1).get("k0")!, id: `r${i}`, order: i })
-    }
-    const probeable = new Set(["r3", "r4"])
-    const answers: PlacementAnswer[] = []
-    let probe = nextProbe(kps, probeable, answers)
-    while (probe !== null) {
-      expect(probeable.has(probe)).toBe(true)
-      answers.push({ kpId: probe, correct: true })
-      probe = nextProbe(kps, probeable, answers)
-    }
-    expect(answers.length).toBe(2)
-
-    const many: PlacementAnswer[] = Array.from(
-      { length: PLACEMENT_MAX_ITEMS },
-      (_, i) => ({ kpId: `r${i}`, correct: true })
-    )
-    expect(nextProbe(kps, new Set(kps.keys()), many)).toBeNull()
-  })
-
-  test("placement items sit near passB; test-out items are the hardest", () => {
+describe("probe items", () => {
+  test("probe items sit near passB; test-out items are the hardest", () => {
     const items: EngineItem[] = [-2, -1, 0, 0.2, 1, 2, 3].map((b, i) => ({
       id: `i${i}`,
       key: `i${i}`,

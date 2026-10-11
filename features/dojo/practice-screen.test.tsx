@@ -1,22 +1,43 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const h = vi.hoisted(() => ({
-  map: undefined as unknown,
-  serve: vi.fn(),
-  submit: vi.fn(),
-  replace: vi.fn(),
-  /** Placement mutations, keyed by function name. */
-  placement: {} as Record<string, ReturnType<typeof vi.fn>>,
-}))
+const h = vi.hoisted(() => {
+  type Current = { item: { servedAtMs: number }; answered: unknown } | null
+  /** The served row, as `getCurrent` returns it; the mutations below write it, like the server. */
+  const store = {
+    current: null as Current,
+    listeners: new Set<() => void>(),
+    set(next: Current) {
+      store.current = next
+      for (const l of store.listeners) l()
+    },
+  }
+  return {
+    map: undefined as unknown,
+    store,
+    serve: vi.fn(),
+    advance: vi.fn(),
+    submit: vi.fn(),
+    replace: vi.fn(),
+    /** Placement mutations, keyed by function name. */
+    placement: {} as Record<string, ReturnType<typeof vi.fn>>,
+  }
+})
 
 vi.mock("convex-helpers/react/cache/hooks", async () => {
   const { getFunctionName } = await import("convex/server")
+  const { useSyncExternalStore } = await import("react")
+  const subscribe = (l: () => void) => {
+    h.store.listeners.add(l)
+    return () => h.store.listeners.delete(l)
+  }
   return {
     useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
+      const current = useSyncExternalStore(subscribe, () => h.store.current)
       if (args === "skip") return undefined
       const name = getFunctionName(ref)
       if (name.endsWith(":getCourse")) return h.map
+      if (name.endsWith(":getCurrent")) return current
       throw new Error(`Unexpected query ${name}`)
     },
   }
@@ -24,17 +45,40 @@ vi.mock("convex-helpers/react/cache/hooks", async () => {
 
 vi.mock("convex/react", async () => {
   const { getFunctionName } = await import("convex/server")
+  type Served = { kind: string; item?: { servedAtMs: number } }
+  const serveNext = async (args: unknown) => {
+    const r: Served = await h.serve(args)
+    if (r.kind === "item") h.store.set({ item: r.item!, answered: null })
+    return r
+  }
+  const advance = async (args: unknown) => {
+    const r: Served | null = await h.advance(args)
+    if (r) h.store.set(r.kind === "item" ? { item: r.item!, answered: null } : null)
+    return r
+  }
+  const submitAttempt = async (args: {
+    responseType: string
+    response?: unknown
+    correct?: boolean
+  }) => {
+    const result = await h.submit(args)
+    const { responseType, response, correct } = args
+    h.store.set({ ...h.store.current!, answered: { responseType, response, correct, result } })
+    return result
+  }
   return {
     useMutation: (ref: Parameters<typeof getFunctionName>[0]) => {
       const name = getFunctionName(ref)
       if (name.includes("placement:")) return h.placement[name.split(":")[1]]
-      return name.endsWith(":serveNext") ? h.serve : h.submit
+      if (name.endsWith(":serveNext")) return serveNext
+      if (name.endsWith(":advance")) return advance
+      return submitAttempt
     },
   }
 })
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: h.replace }),
+  useRouter: () => ({ replace: h.replace, push: h.replace }),
   useSearchParams: () => new URLSearchParams(),
 }))
 
@@ -45,7 +89,7 @@ vi.mock("@/features/live/auth-provider", () => ({
 import { DojoPracticeScreen, formatNextReview } from "./practice-screen"
 
 const map = {
-  placement: { offer: false, active: null as { targetKpId: string | null } | null },
+  placement: { active: null as { targetKpId: string | null } | null },
   course: { id: "course1", slug: "statistics", title: "Statistics", passRingTarget: 0.8 },
   totals: { passed: 1, total: 4 },
   next: { kind: "practice", kpId: "kp2", label: "Keep going: Using the complement" },
@@ -98,7 +142,12 @@ const mcqItem = {
 
 beforeEach(() => {
   h.map = map
+  h.store.current = null
+  h.store.listeners.clear()
   h.serve.mockReset().mockResolvedValue({ kind: "item", item: mcqItem })
+  h.advance
+    .mockReset()
+    .mockResolvedValue({ kind: "item", item: { ...mcqItem, itemId: "item2", servedAtMs: 2000 } })
   h.submit.mockReset()
   h.replace.mockReset()
   h.placement = {
@@ -228,7 +277,7 @@ describe("DojoPracticeScreen", () => {
     expect(h.submit).toHaveBeenCalledTimes(2)
   })
 
-  it("Continue serves the next item", async () => {
+  it("Continue moves past the answered item, and only Continue does", async () => {
     h.submit.mockResolvedValue({ kpId: "kp2", status: "learning", pPass: 0.5, nAttempts: 4, passedNow: false, offer: null })
     await showItem()
     const tile = screen
@@ -238,9 +287,42 @@ describe("DojoPracticeScreen", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled()
     )
-    const callsBefore = h.serve.mock.calls.length
+    expect(h.serve).toHaveBeenCalledTimes(1)
+
+    // A query reload (a reconnect, a fresh subscription) leaves the solution up.
+    h.store.set({ ...h.store.current! })
+    expect(await screen.findByText(/Subtract from 1\./)).toBeInTheDocument()
+    expect(h.serve).toHaveBeenCalledTimes(1)
+    expect(h.advance).not.toHaveBeenCalled()
+
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    await waitFor(() => expect(h.serve.mock.calls.length).toBe(callsBefore + 1))
+    await waitFor(() =>
+      expect(h.advance).toHaveBeenCalledWith({
+        courseId: "course1",
+        servedAtMs: 1000,
+        kpId: undefined,
+      })
+    )
+    expect(await screen.findByRole("button", { name: "I don't know" })).toBeInTheDocument()
+    expect(h.serve).toHaveBeenCalledTimes(1)
+  })
+
+  it("a reload while reading the solution shows the same answered item", async () => {
+    h.store.current = {
+      item: mcqItem,
+      answered: {
+        responseType: "answer",
+        response: { kind: "option", index: 0 },
+        correct: false,
+        result: { attemptId: "a1", kpId: "kp2", status: "learning", pPass: 0.4, nAttempts: 4, passedNow: false, offer: null },
+      },
+    }
+    render(<DojoPracticeScreen slug="statistics" />)
+    expect(await screen.findByText("Subtract it from 1.")).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Explanation" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled()
+    expect(h.serve).not.toHaveBeenCalled()
+    expect(h.submit).not.toHaveBeenCalled()
   })
 
   it("Change focus offers Auto only, with an advanced-settings note", async () => {
@@ -260,31 +342,65 @@ describe("DojoPracticeScreen", () => {
     expect(await screen.findByText("You're all caught up")).toBeInTheDocument()
   })
 
-  it("offers placement on a first visit and serves no practice until it's settled", async () => {
-    h.map = { ...map, placement: { offer: true, active: null } }
-    render(<DojoPracticeScreen slug="statistics" />)
-    expect(await screen.findByText("Know some of this already?")).toBeInTheDocument()
-    expect(h.serve).not.toHaveBeenCalled()
+  const examPrep = {
+    examMs: Date.UTC(2026, 9, 30),
+    examTitle: "Midterm",
+    done: 10,
+    total: 16,
+    kpIds: ["kp1"],
+    remainingKps: 1,
+    allPassed: true,
+  }
 
-    fireEvent.click(screen.getByRole("button", { name: "Start from the beginning" }))
-    await waitFor(() => expect(h.placement.declinePlacement).toHaveBeenCalled())
+  it("exam prep says what changed once, and the chip counts toward the exam", async () => {
+    h.map = { ...map, examPrep }
+    h.serve.mockResolvedValue({
+      kind: "item",
+      item: { ...mcqItem, kpId: "kp1", examPrep: true },
+    })
+    await showItem()
+    expect(screen.getByText("Everything for Midterm is passed.")).toBeInTheDocument()
+    expect(screen.getByText(/6 to go across 1 skill\./)).toBeInTheDocument()
+    expect(screen.getByText("Midterm")).toBeInTheDocument()
+    expect(screen.getByText(/prep · 10\/16/)).toBeInTheDocument()
+  })
+
+  it("prep done: Ready for the exam, and Keep practising asks for more", async () => {
+    h.map = { ...map, examPrep: { ...examPrep, done: 16, remainingKps: 0 } }
+    h.serve.mockResolvedValueOnce({
+      kind: "caught_up",
+      examReady: { examMs: Date.now() + 4 * 86_400_000, title: "Midterm", solved: 16 },
+    })
+    render(<DojoPracticeScreen slug="statistics" />)
+    expect(await screen.findByText(/Ready for Midterm/)).toBeInTheDocument()
+    expect(screen.getByText(/You solved 16 exam-prep problems/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Keep practising" }))
     await screen.findByText(/what is/i)
+    expect(h.serve).toHaveBeenLastCalledWith(
+      expect.objectContaining({ extraPrep: true })
+    )
+  })
+
+  it("never offers placement: a new student goes straight to practice", async () => {
+    render(<DojoPracticeScreen slug="statistics" />)
+    await screen.findByText(/what is/i)
+    expect(screen.queryByText("Know some of this already?")).not.toBeInTheDocument()
     expect(h.serve).toHaveBeenCalled()
   })
 
-  it("runs a placement: answers are graded locally, then the result", async () => {
-    h.map = { ...map, placement: { offer: true, active: null } }
+  it("runs a test-out: answers are graded locally, then the result", async () => {
+    h.map = { ...map, placement: { active: { targetKpId: "kp2" } } }
     h.placement.servePlacement
       .mockResolvedValueOnce({
         kind: "item",
         item: mcqItem,
-        progress: { answered: 0, max: 12 },
+        progress: { answered: 0, max: 2 },
       })
-      .mockResolvedValueOnce({ kind: "done", placedCount: 5, testOut: false })
+      .mockResolvedValueOnce({ kind: "done", placedCount: 5, testOut: true })
     render(<DojoPracticeScreen slug="statistics" />)
-    fireEvent.click(await screen.findByRole("button", { name: "Quick placement" }))
 
-    expect(await screen.findByText(/question 1 of up to 12/)).toBeInTheDocument()
+    expect(await screen.findByText(/question 1 of 2/)).toBeInTheDocument()
+    expect(h.serve).not.toHaveBeenCalled()
     const tile = screen
       .getAllByRole("button", { name: /answer with option/i })
       .find((b) => b.textContent?.includes("0.6723"))!
@@ -294,12 +410,12 @@ describe("DojoPracticeScreen", () => {
         expect.objectContaining({ itemId: "item1", correct: true })
       )
     )
-    // Placement measures: no worked solution.
+    // A test-out measures: no worked solution.
     expect(screen.queryByText("Explanation")).not.toBeInTheDocument()
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled())
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
-    expect(await screen.findByText(/skipped 5 skills/)).toBeInTheDocument()
+    expect(await screen.findByText("Nice, you tested out")).toBeInTheDocument()
     expect(h.serve).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }))
@@ -314,13 +430,15 @@ describe("DojoPracticeScreen", () => {
     })
     await showItem()
     fireEvent.click(screen.getByRole("button", { name: "I know this" }))
+    expect(h.placement.startPlacement).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole("button", { name: "I've mastered it" }))
     await waitFor(() =>
       expect(h.placement.startPlacement).toHaveBeenCalledWith({
         courseId: "course1",
         kpId: "kp2",
       })
     )
-    expect(await screen.findByText(/question 1 of up to 2/)).toBeInTheDocument()
+    expect(await screen.findByText(/question 1 of 2/)).toBeInTheDocument()
   })
 })
 

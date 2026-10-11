@@ -30,84 +30,9 @@ function errorMessage(e: unknown): string {
 }
 
 /**
- * "Know some of this already?" on a student's first visit (engine.md §4a).
- * Nothing is saved until they choose, so leaving the page asks again.
- */
-export function PlacementOffer({
-  courseId,
-  onStarted,
-  onDeclined,
-}: {
-  courseId: Id<"dojoCourses">
-  onStarted: () => void
-  onDeclined: () => void
-}) {
-  const startPlacement = useMutation(api.dojo.student.placement.startPlacement)
-  const declinePlacement = useMutation(api.dojo.student.placement.declinePlacement)
-  const [pending, setPending] = useState<"start" | "decline" | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  async function choose(kind: "start" | "decline") {
-    setPending(kind)
-    try {
-      if (kind === "start") {
-        await startPlacement({ courseId })
-        onStarted()
-      } else {
-        await declinePlacement({ courseId })
-        onDeclined()
-      }
-    } catch (e) {
-      setError(errorMessage(e))
-      setPending(null)
-    }
-  }
-
-  return (
-    <div className="space-y-4 text-left">
-      <h2 className="font-display text-2xl font-medium text-[#1c2740]">
-        Know some of this already?
-      </h2>
-      <p className="text-[#1c2740]/70">
-        Take a quick placement: up to 10 or so questions from across the course.
-        Dojo skips what you clearly know and starts you where it gets
-        interesting. Anything it skips comes back as a review, so a lucky guess
-        won&apos;t leave gaps.
-      </p>
-      {error ? (
-        <Alert variant="error">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          size="lg"
-          onClick={() => void choose("start")}
-          disabled={pending !== null}
-          pending={pending === "start"}
-        >
-          Quick placement
-        </Button>
-        <Button
-          type="button"
-          size="lg"
-          variant="outline"
-          onClick={() => void choose("decline")}
-          disabled={pending !== null}
-          pending={pending === "decline"}
-        >
-          Start from the beginning
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-/**
- * The placement (or "I know this" test-out) questions, then the result.
+ * The "I know this" test-out questions, then the result.
  * Answers are graded in the browser like practice; only correctness is sent.
- * No solutions are shown: placement measures, it doesn't teach.
+ * No solutions are shown: a test-out measures, it doesn't teach.
  */
 export function PlacementFlow({
   courseId,
@@ -185,7 +110,6 @@ export function PlacementFlow({
 
   async function stop() {
     try {
-      // Credits what's been answered so far.
       await declinePlacement({ courseId })
       onFinished()
     } catch (e) {
@@ -203,7 +127,7 @@ export function PlacementFlow({
 
   if (!served) {
     return (
-      <SketchLoader label="Loading placement" className="absolute inset-0" tone="blue" />
+      <SketchLoader label="Loading questions" className="absolute inset-0" tone="blue" />
     )
   }
 
@@ -212,20 +136,12 @@ export function PlacementFlow({
     return (
       <div className="space-y-4 text-left">
         <h2 className="font-display text-2xl font-medium text-[#1c2740]">
-          {served.testOut
-            ? n > 0
-              ? "Nice, you tested out"
-              : "Not quite yet"
-            : "You're placed"}
+          {n > 0 ? "Nice, you tested out" : "Not quite yet"}
         </h2>
         <p className="text-[#1c2740]/70">
-          {served.testOut
-            ? n > 0
-              ? "Dojo marked this skill and what it builds on as known. It will check them in a review later."
-              : "Let's keep practising this one. It won't take long."
-            : n > 0
-              ? `Dojo skipped ${n === 1 ? "1 skill" : `${n} skills`} you already know. They'll come back as quick reviews.`
-              : "Dojo will start you from the beginning, so nothing gets missed."}
+          {n > 0
+            ? "Dojo marked this skill and what it builds on as known. It will check them in a review later."
+            : "Let's keep practising this one. It won't take long."}
         </p>
         <Button type="button" size="lg" onClick={onFinished}>
           Continue
@@ -255,7 +171,7 @@ export function PlacementFlow({
   return (
     <>
       <p className="text-sm font-semibold text-[#1c2740]/60">
-        Placement · question {progress.answered + 1} of up to {progress.max}
+        I know this · question {progress.answered + 1} of {progress.max}
       </p>
       <QuestionSlideCard
         key={`${item.itemId}:${item.servedAtMs}`}

@@ -11,6 +11,9 @@ import {
   reportCategoryValidator,
   reportStatusValidator,
   reportTargetValidator,
+  responseTypeValidator,
+  servedProbeValidator,
+  submitResultValidator,
   triggerReasonValidator,
 } from "./dojo/validators"
 
@@ -536,7 +539,11 @@ export default defineSchema({
     .index("by_uid_and_courseId_and_dueMs", ["uid", "courseId", "dueMs"])
     .index("by_uid_and_kpId", ["uid", "kpId"]),
 
-  /** The one item currently served to a student in a course. The server picks it. */
+  /**
+   * The one item on a student's screen in a course. The server picks it, and
+   * it stays (answered, with its result) until the student moves on, so
+   * nothing but `advance` or a focus change replaces it.
+   */
   dojoServed: defineTable({
     uid: v.string(),
     courseId: v.id("dojoCourses"),
@@ -545,18 +552,27 @@ export default defineSchema({
     mode: v.union(v.literal("practice"), v.literal("review")),
     targetP: v.number(),
     servedAtMs: v.number(),
-    /**
-     * A foundation question (engine.md §7): `kpId` is a prerequisite of
-     * `targetKpId`, which fired `reason`; `results` are the questions
-     * already answered for that trigger.
-     */
-    probe: v.optional(
+    /** A foundation question for `probe.targetKpId`. */
+    probe: v.optional(servedProbeValidator),
+    /** Review mode: the header count and skip cap, as of serving. */
+    review: v.optional(v.object({ left: v.number(), skipsLeft: v.number() })),
+    /** Exam prep on a passed KP (engine.md §11a): the header's prep chip. */
+    examPrep: v.optional(v.boolean()),
+    /** Set by `submitAttempt`; the student is reading the result. */
+    answered: v.optional(
       v.object({
-        targetKpId: v.id("dojoKps"),
-        reason: triggerReasonValidator,
-        results: v.array(
-          v.object({ kpId: v.id("dojoKps"), correct: v.boolean() })
-        ),
+        responseType: responseTypeValidator,
+        response: v.optional(attemptResponseValidator),
+        correct: v.optional(v.boolean()),
+        result: submitResultValidator,
+      })
+    ),
+    /** A foundation question already picked: `advance` serves it next. */
+    next: v.optional(
+      v.object({
+        kpId: v.id("dojoKps"),
+        itemId: v.id("dojoItems"),
+        probe: servedProbeValidator,
       })
     ),
   }).index("by_uid_and_courseId", ["uid", "courseId"]),

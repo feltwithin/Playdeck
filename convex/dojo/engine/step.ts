@@ -39,6 +39,21 @@ export type AttemptStep = KpSnapshot & {
   passedNow: boolean
 }
 
+/** Share of a card's interval that must pass before practice counts as a review. */
+export const EARLY_PRACTICE_SHARE = 0.5
+
+/** Practice on a passed KP whose card is less than half way to due (engine.md §11a). */
+function isEarlyPractice(
+  before: KpModel,
+  attempt: AttemptInput,
+  card: StoredCard | undefined
+): boolean {
+  if (before.status !== "passed" || attempt.mode !== "practice") return false
+  if (!card || card.lastReviewMs === undefined) return false
+  const interval = card.dueMs - card.lastReviewMs
+  return attempt.atMs < card.lastReviewMs + EARLY_PRACTICE_SHARE * interval
+}
+
 /** engine.md §14 steps 6–8, minus I/O (routing and offers are the caller's). */
 export function stepAttempt(
   snapshot: KpSnapshot,
@@ -59,12 +74,16 @@ export function stepAttempt(
 
   // Every graded answer is FSRS evidence; the card is born at the first one
   // (engine.md §9). FSRS alone sets when it's next due.
-  card = gradeCard(
-    card,
-    attempt.atMs,
-    correct ? "good" : "again",
-    settings.fsrsRequestRetention
-  )
+  // Exception: a correct exam-prep answer early in a passed card's interval
+  // is practice, not recall evidence; grading it would push the next review out.
+  if (!(correct && isEarlyPractice(before, attempt, card))) {
+    card = gradeCard(
+      card,
+      attempt.atMs,
+      correct ? "good" : "again",
+      settings.fsrsRequestRetention
+    )
+  }
 
   let passedNow = false
   if (attempt.mode === "review") {

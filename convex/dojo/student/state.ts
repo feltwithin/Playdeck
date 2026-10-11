@@ -2,7 +2,12 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import type { AppCtx } from "../../lib/identity"
 import type { MutationCtx } from "../../_generated/server"
 import type { CourseView } from "../lib/access"
-import { INTERLEAVE_RUN, REVIEW_RUN } from "../engine/select"
+import {
+  type ExamExposure,
+  examsInPrep,
+  INTERLEAVE_RUN,
+  REVIEW_RUN,
+} from "../engine/select"
 import { kpReviewDueMs } from "../engine/retention"
 import type { EngineKp, Mode } from "../engine/types"
 import { rowToCard } from "../lib/courseModel"
@@ -114,6 +119,51 @@ async function loadRecentModes(
     .sort((a, b) => b.answeredAtMs - a.answeredAtMs)
     .slice(0, REVIEW_RUN)
     .map((a) => a.mode)
+}
+
+/** Attempts read per KP when counting exam-prep exposure. */
+const MAX_EXPOSURE_ATTEMPTS = 50
+
+/**
+ * Exam-prep work since each passed KP passed (engine.md §11a): distinct
+ * items solved and graded attempts. Only KPs in an exam topic within the
+ * prep window are read, so it costs nothing without an exam.
+ */
+export async function loadExamExposure(
+  ctx: AppCtx,
+  uid: string,
+  view: Pick<CourseView, "exams">,
+  kps: readonly EngineKp[],
+  states: ReadonlyMap<Id<"dojoKps">, Doc<"dojoKpStates">>,
+  nowMs: number
+): Promise<Map<string, ExamExposure>> {
+  const exposure = new Map<string, ExamExposure>()
+  const examTopics = new Set(
+    examsInPrep(view.exams, nowMs).flatMap((e) => e.topicIds)
+  )
+  if (examTopics.size === 0) return exposure
+  for (const kp of kps) {
+    const row = states.get(kp.id as Id<"dojoKps">)
+    if (!kp.enabled || !examTopics.has(kp.topicId)) continue
+    if (row?.status !== "passed" || row.passedAtMs === undefined) continue
+    const attempts = await ctx.db
+      .query("dojoAttempts")
+      .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+        q
+          .eq("uid", uid)
+          .eq("kpId", kp.id as Id<"dojoKps">)
+          .gt("answeredAtMs", row.passedAtMs!)
+      )
+      .take(MAX_EXPOSURE_ATTEMPTS)
+    const graded = attempts.filter((a) => !a.voided && a.responseType !== "skip")
+    exposure.set(kp.id, {
+      solved: new Set(
+        graded.filter((a) => a.correct === true).map((a) => a.itemId)
+      ).size,
+      tried: graded.length,
+    })
+  }
+  return exposure
 }
 
 /**

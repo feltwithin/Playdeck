@@ -217,4 +217,10 @@ describe("examConfidence", () => {
   test("confident with half started and 20 attempts", () => {
     expect(examConfidence([withAttempts(12), withAttempts(8), undefined, undefined])).toBe(true)
   })
+
+  test("a credited pass counts as started and as one attempt", () => {
+    const credited: KpModel = { ...initialModel(), status: "passed", inferred: true }
+    expect(examConfidence([withAttempts(14), ...Array(17).fill(credited)])).toBe(true)
+    expect(examConfidence([withAttempts(14), ...Array(5).fill(credited)])).toBe(false)
+  })
 })

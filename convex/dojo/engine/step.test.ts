@@ -274,6 +274,42 @@ describe("review mode (rule R)", () => {
   })
 })
 
+describe("exam-prep practice on a passed KP (engine.md §11a)", () => {
+  const passed = () => run({ model: confident() }, [answer(true)])
+
+  test("a correct answer early in the interval leaves the card alone", () => {
+    const p = passed()
+    const early = p.card!.lastReviewMs! + (p.card!.dueMs - p.card!.lastReviewMs!) / 4
+    const r = run(p, [answer(true, early)])
+    expect(r.card).toEqual(p.card)
+    expect(r.model.status).toBe("passed")
+    expect(r.passedNow).toBe(false)
+  })
+
+  test("a correct answer past half the interval grades the card", () => {
+    const p = passed()
+    const late = p.card!.dueMs - 1000
+    const r = run(p, [answer(true, late)])
+    expect(r.card!.reps).toBe(p.card!.reps + 1)
+  })
+
+  test("a wrong answer always grades Again but never un-passes the KP", () => {
+    const p = passed()
+    const early = p.card!.lastReviewMs! + 1000
+    const r = run(p, [answer(false, early)])
+    expect(r.card!.lapses).toBe(p.card!.lapses + 1)
+    expect(r.model.status).toBe("passed")
+    expect(r.trigger).toBeNull()
+  })
+
+  test("the posterior still learns from a skipped-grade answer", () => {
+    const p = passed()
+    const early = p.card!.lastReviewMs! + 1000
+    const r = run(p, [answer(true, early)])
+    expect(r.model.nAttempts).toBe(p.model.nAttempts + 1)
+  })
+})
+
 describe("lesson completion and overrides", () => {
   test("completion widens, queues easy items and clears needs_lesson", () => {
     const needs = run({ model: initialModel() }, [dontKnow()])

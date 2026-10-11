@@ -6,11 +6,13 @@ import type { ItemOption } from "@/features/dojo/content/parse-topic"
 import type { MathAnswerSpec } from "@/features/math-input/answer"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
 
+import type { SubmitResult } from "./student/practice"
 import type {
   courseSettingsValidator,
   itemOptionValidator,
   lessonBlockValidator,
   mathAnswerSpecValidator,
+  submitResultValidator,
 } from "./validators"
 
 describe("dojo validators mirror the shared TS types", () => {
@@ -28,5 +30,9 @@ describe("dojo validators mirror the shared TS types", () => {
   it("CourseSettings and ItemOption", () => {
     expectTypeOf<Infer<typeof courseSettingsValidator>>().toEqualTypeOf<CourseSettings>()
     expectTypeOf<Infer<typeof itemOptionValidator>>().toEqualTypeOf<ItemOption>()
+  })
+
+  it("SubmitResult (stored on the answered served row)", () => {
+    expectTypeOf<Infer<typeof submitResultValidator>>().toEqualTypeOf<SubmitResult>()
   })
 })

@@ -25,6 +25,7 @@ export function FocusHeader({
   total,
   focus,
   reviewLeft = null,
+  examPrep = null,
   onChangeFocus,
   soundEnabled,
   onToggleSound,
@@ -35,6 +36,8 @@ export function FocusHeader({
   focus: FocusInfo | null
   /** Reviews waiting (including this one) while a review is being served. */
   reviewLeft?: number | null
+  /** "Midterm prep · 14/32" while an exam-prep item is being served. */
+  examPrep?: { exam: string; progress: string } | null
   onChangeFocus: () => void
   soundEnabled: boolean
   onToggleSound: () => void
@@ -52,15 +55,23 @@ export function FocusHeader({
         </Link>
 
         <div className="hidden min-w-0 flex-1 md:block">
-          <h1 className="truncate text-base font-bold tracking-[-0.01em] text-[#1c2740]">
-            {courseTitle}
-          </h1>
-          <div className="mt-1.5 flex items-center gap-3">
-            <FrostProgress
-              value={passed}
-              max={Math.max(total, 1)}
-              label={`${passed} of ${total} topics passed`}
-            />
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="truncate text-base font-bold tracking-[-0.01em] text-[#1c2740]">
+              {courseTitle}
+            </h1>
+            <div
+              className="flex shrink-0 items-center gap-1.5"
+              title={`${passed} of ${total} topics passed`}
+              aria-label={`${passed} of ${total} topics passed`}
+            >
+              <span
+                aria-hidden
+                className={`size-2 rounded-full ${passed >= total && total > 0 ? "bg-[#2c55a0]" : "bg-[#2c55a0]/45"}`}
+              />
+              <span className="text-sm font-semibold text-[#1c2740]/70 tabular-nums">
+                {Math.round((passed / Math.max(total, 1)) * 100)}%
+              </span>
+            </div>
           </div>
         </div>
 
@@ -88,6 +99,16 @@ export function FocusHeader({
             aria-live="polite"
           >
             Review · {reviewLeft} left
+          </span>
+        ) : null}
+        {examPrep !== null ? (
+          <span
+            className="frost-chip flex h-9 max-w-[16rem] min-w-0 shrink-0 items-center rounded-full px-3.5 text-sm font-bold whitespace-nowrap text-[#2c55a0] tabular-nums"
+            title="Problems solved toward your exam"
+            aria-live="polite"
+          >
+            <span className="truncate">{examPrep.exam}</span>
+            &nbsp;prep · {examPrep.progress}
           </span>
         ) : null}
         <button

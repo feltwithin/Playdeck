@@ -57,6 +57,23 @@ async function setup() {
 
 type Setup = Awaited<ReturnType<typeof setup>>
 
+/** The practice screen's Continue: move past an answered item, else serve (or resume) one. */
+async function next(
+  as: ReturnType<Setup["t"]["withIdentity"]>,
+  args: { courseId: Id<"dojoCourses">; kpId?: Id<"dojoKps"> }
+) {
+  const current = await as.query(api.dojo.student.practice.getCurrent, {
+    courseId: args.courseId,
+  })
+  const moved = current?.answered
+    ? await as.mutation(api.dojo.student.practice.advance, {
+        ...args,
+        servedAtMs: current.item.servedAtMs,
+      })
+    : null
+  return moved ?? (await as.mutation(api.dojo.student.practice.serveNext, args))
+}
+
 /** A class owned by "teacher" with the given students, linked to the course. */
 async function classWith(
   s: Setup,
@@ -112,10 +129,7 @@ async function practiseToPass(
   const base = Date.now()
   for (let i = 0; i < max; i++) {
     vi.setSystemTime(base + (i + 1) * 3000)
-    const served = await as.mutation(api.dojo.student.practice.serveNext, {
-      courseId: s.courseId,
-      kpId,
-    })
+    const served = await next(as, { courseId: s.courseId, kpId })
     if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
     const { item } = served
     const result = await as.mutation(api.dojo.student.practice.submitAttempt, {
@@ -145,10 +159,7 @@ async function kpId(s: Setup, key: string): Promise<Id<"dojoKps">> {
 async function dontKnow(s: Setup, student: string, kp: Id<"dojoKps">) {
   const as = s.t.withIdentity({ tokenIdentifier: student })
   vi.setSystemTime(Date.now() + 3000)
-  const served = await as.mutation(api.dojo.student.practice.serveNext, {
-    courseId: s.courseId,
-    kpId: kp,
-  })
+  const served = await next(as, { courseId: s.courseId, kpId: kp })
   if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
   return await as.mutation(api.dojo.student.practice.submitAttempt, {
     courseId: s.courseId,
@@ -376,12 +387,17 @@ describe("lessons, routing and flags (M4)", () => {
     const probe = await dontKnow(s, "student", complement)
     expect(probe.offer).toMatchObject({ kind: "probe", kpId: upper })
 
-    // The complement's focus resumes the question on binom-upper.
+    // Still on the answered item: a re-serve (a reload, a re-render) keeps it.
     vi.setSystemTime(Date.now() + 3000)
-    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+    const resumed = await as.mutation(api.dojo.student.practice.serveNext, {
       courseId: s.courseId,
       kpId: complement,
     })
+    if (resumed.kind !== "item") throw new Error(`Expected an item, got ${resumed.kind}`)
+    expect(resumed.item.kpId).toBe(complement)
+
+    // Continue, on the complement's focus, serves the question on binom-upper.
+    const served = await next(as, { courseId: s.courseId, kpId: complement })
     if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
     expect(served.item.kpId).toBe(upper)
     expect(served.item.probe).toEqual({ forKpId: complement })

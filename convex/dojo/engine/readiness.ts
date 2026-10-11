@@ -131,14 +131,18 @@ export const MIN_EXAM_ATTEMPTS = 20
 
 /**
  * Whether the student has done enough in an exam's KPs for its readiness to
- * mean something: at least half the KPs started and 20 attempts overall.
+ * mean something: at least half the KPs started and 20 attempts overall. A
+ * pass with no attempts (implicit credit, a test-out) counts as started and
+ * as one attempt.
  */
 export function examConfidence(
   models: readonly (KpModel | undefined)[]
 ): boolean {
   if (models.length === 0) return false
-  const started = models.filter((m) => (m?.nAttempts ?? 0) > 0).length
-  const attempts = models.reduce((s, m) => s + (m?.nAttempts ?? 0), 0)
+  const evidence = (m: KpModel | undefined) =>
+    m?.nAttempts || (m?.status === "passed" ? 1 : 0)
+  const started = models.filter((m) => evidence(m) > 0).length
+  const attempts = models.reduce((s, m) => s + evidence(m), 0)
   return (
     started >= models.length * MIN_STARTED_SHARE && attempts >= MIN_EXAM_ATTEMPTS
   )
