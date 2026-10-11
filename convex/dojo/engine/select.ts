@@ -135,6 +135,8 @@ export type NextActivityInput = {
   examExposure?: ReadonlyMap<string, ExamExposure>
   /** "Keep practising": exam prep past its target (no end). */
   extraPrep?: boolean
+  /** The fading-topics quest: every due review before anything else. */
+  reviewsFirst?: boolean
   /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
   seed?: string
 }
@@ -348,7 +350,8 @@ export function nextActivity(input: NextActivityInput): Activity {
         Number(b.soon) - Number(a.soon) ||
         a.r - b.r
     )
-  if (due.length > 0 && due[0].urgent) {
+  // The fading-topics quest asks for every due review first.
+  if (due.length > 0 && (due[0].urgent || input.reviewsFirst)) {
     return { kind: "review", kpId: due[0].kp.id }
   }
 

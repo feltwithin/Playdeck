@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest"
 
 import { ancestorsOf, descendantsOf, implicitReviews, inferredCredit } from "./credit"
-import { pickPlacementItem } from "./placement"
+import { pickProbeItem } from "./probe"
 import type { EngineItem, EngineKp } from "./types"
 
 /** Two roots a, b; c builds on both; d builds on c. */
@@ -54,7 +54,7 @@ describe("graph", () => {
 })
 
 describe("probe items", () => {
-  test("probe items sit near passB; test-out items are the hardest", () => {
+  test("probe items sit near passB and skip items already asked", () => {
     const items: EngineItem[] = [-2, -1, 0, 0.2, 1, 2, 3].map((b, i) => ({
       id: `i${i}`,
       key: `i${i}`,
@@ -63,11 +63,10 @@ describe("probe items", () => {
       format: "input",
     }))
     for (let s = 0; s < 10; s++) {
-      const near = pickPlacementItem(items, 0, new Set(), false, `s${s}`)!
+      const near = pickProbeItem(items, 0, new Set(), `s${s}`)!
       expect(Math.abs(near.b)).toBeLessThanOrEqual(1)
-      const hard = pickPlacementItem(items, 0, new Set(["i6"]), true, `s${s}`)!
-      expect(hard.b).toBeGreaterThanOrEqual(0.2)
-      expect(hard.id).not.toBe("i6")
+      const other = pickProbeItem(items, 0, new Set([near.id]), `s${s}`)!
+      expect(other.id).not.toBe(near.id)
     }
   })
 })

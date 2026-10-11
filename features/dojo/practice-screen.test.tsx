@@ -14,13 +14,13 @@ const h = vi.hoisted(() => {
   }
   return {
     map: undefined as unknown,
+    /** `getDaily`; undefined (loading) unless a test sets it. */
+    daily: undefined as unknown,
     store,
     serve: vi.fn(),
     advance: vi.fn(),
     submit: vi.fn(),
     replace: vi.fn(),
-    /** Placement mutations, keyed by function name. */
-    placement: {} as Record<string, ReturnType<typeof vi.fn>>,
   }
 })
 
@@ -38,6 +38,7 @@ vi.mock("convex-helpers/react/cache/hooks", async () => {
       const name = getFunctionName(ref)
       if (name.endsWith(":getCourse")) return h.map
       if (name.endsWith(":getCurrent")) return current
+      if (name.endsWith(":getDaily")) return h.daily
       throw new Error(`Unexpected query ${name}`)
     },
   }
@@ -69,7 +70,6 @@ vi.mock("convex/react", async () => {
   return {
     useMutation: (ref: Parameters<typeof getFunctionName>[0]) => {
       const name = getFunctionName(ref)
-      if (name.includes("placement:")) return h.placement[name.split(":")[1]]
       if (name.endsWith(":serveNext")) return serveNext
       if (name.endsWith(":advance")) return advance
       return submitAttempt
@@ -89,7 +89,6 @@ vi.mock("@/features/live/auth-provider", () => ({
 import { DojoPracticeScreen, formatNextReview } from "./practice-screen"
 
 const map = {
-  placement: { active: null as { targetKpId: string | null } | null },
   course: { id: "course1", slug: "statistics", title: "Statistics", passRingTarget: 0.8 },
   totals: { passed: 1, total: 4 },
   next: { kind: "practice", kpId: "kp2", label: "Keep going: Using the complement" },
@@ -128,6 +127,7 @@ const mcqItem = {
   kpId: "kp2",
   mode: "practice",
   servedAtMs: 1000,
+  difficulty: 3,
   format: "mcq",
   prompt: "Given $X \\sim B(5, 0.2)$, what is $P(X \\ge 1)$?",
   options: [
@@ -143,6 +143,7 @@ const mcqItem = {
 
 beforeEach(() => {
   h.map = map
+  h.daily = undefined
   h.store.current = null
   h.store.listeners.clear()
   h.serve.mockReset().mockResolvedValue({ kind: "item", item: mcqItem })
@@ -151,12 +152,6 @@ beforeEach(() => {
     .mockResolvedValue({ kind: "item", item: { ...mcqItem, itemId: "item2", servedAtMs: 2000 } })
   h.submit.mockReset()
   h.replace.mockReset()
-  h.placement = {
-    startPlacement: vi.fn().mockResolvedValue(null),
-    declinePlacement: vi.fn().mockResolvedValue(null),
-    servePlacement: vi.fn(),
-    submitPlacement: vi.fn().mockResolvedValue(null),
-  }
 })
 
 async function showItem() {
@@ -212,6 +207,59 @@ describe("DojoPracticeScreen", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled()
     )
+  })
+
+  it("shows the XP earned, and says so when it meets today's goal", async () => {
+    // 9 of 10 before the answer; the +2 takes it over.
+    h.daily = { xp: 9, goalXp: 10, goalLocked: true, courseXp: {}, reviews: 0, passes: 0, day: "2026-10-12" }
+    h.submit.mockResolvedValue({
+      kpId: "kp2",
+      status: "learning",
+      pPass: 0.5,
+      nAttempts: 4,
+      passedNow: false,
+      offer: null,
+      xp: 2,
+    })
+    await showItem()
+    const tile = screen
+      .getAllByRole("button", { name: /answer with option/i })
+      .find((b) => b.textContent?.includes("0.9997"))!
+    fireEvent.click(tile)
+
+    expect(await screen.findByText("+2 XP")).toBeInTheDocument()
+    expect(screen.getByText("Daily goal met!")).toBeInTheDocument()
+    expect(screen.getByText(/Daily goal met/)).toBeInTheDocument()
+    expect(h.submit).toHaveBeenCalledWith(
+      expect.objectContaining({ day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) })
+    )
+  })
+
+  it("shows the XP pill before the server replies, then takes the server's number", async () => {
+    let finish!: (v: unknown) => void
+    h.submit.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    h.daily = { xp: 3, goalXp: 10, goalLocked: true, courseXp: {}, reviews: 0, passes: 0, day: "2026-10-12" }
+    // Any correct answer predicts 1, however fast or hard.
+    h.serve.mockResolvedValue({ kind: "item", item: { ...mcqItem, difficulty: 5 } })
+    await showItem()
+    const tile = screen
+      .getAllByRole("button", { name: /answer with option/i })
+      .find((b) => b.textContent?.includes("0.6723"))!
+    fireEvent.click(tile)
+
+    expect(await screen.findByText("+1 XP")).toBeInTheDocument()
+
+    // The server adds the pass bonus; the pill takes it without restarting.
+    finish({
+      kpId: "kp2",
+      status: "passed",
+      pPass: 0.9,
+      nAttempts: 5,
+      passedNow: true,
+      offer: null,
+      xp: 6,
+    })
+    expect(await screen.findByText("+6 XP")).toBeInTheDocument()
   })
 
   it("shows the tagged mistake message and the worked solution on a wrong answer", async () => {
@@ -382,64 +430,12 @@ describe("DojoPracticeScreen", () => {
     )
   })
 
-  it("never offers placement: a new student goes straight to practice", async () => {
-    render(<DojoPracticeScreen slug="statistics" />)
-    await screen.findByText(/what is/i)
-    expect(screen.queryByText("Know some of this already?")).not.toBeInTheDocument()
-    expect(h.serve).toHaveBeenCalled()
-  })
-
-  it("runs a test-out: answers are graded locally, then the result", async () => {
-    h.map = { ...map, placement: { active: { targetKpId: "kp2" } } }
-    h.placement.servePlacement
-      .mockResolvedValueOnce({
-        kind: "item",
-        item: mcqItem,
-        progress: { answered: 0, max: 2 },
-      })
-      .mockResolvedValueOnce({ kind: "done", placedCount: 5, testOut: true })
-    render(<DojoPracticeScreen slug="statistics" />)
-
-    expect(await screen.findByText(/question 1 of 2/)).toBeInTheDocument()
-    expect(h.serve).not.toHaveBeenCalled()
-    const tile = screen
-      .getAllByRole("button", { name: /answer with option/i })
-      .find((b) => b.textContent?.includes("0.6723"))!
-    fireEvent.click(tile)
-    await waitFor(() =>
-      expect(h.placement.submitPlacement).toHaveBeenCalledWith(
-        expect.objectContaining({ itemId: "item1", correct: true })
-      )
-    )
-    // A test-out measures: no worked solution.
-    expect(screen.queryByText("Explanation")).not.toBeInTheDocument()
-
-    await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled())
-    fireEvent.click(screen.getByRole("button", { name: "Next" }))
-    expect(await screen.findByText("Nice, you tested out")).toBeInTheDocument()
-    expect(h.serve).not.toHaveBeenCalled()
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    await waitFor(() => expect(h.serve).toHaveBeenCalled())
-  })
-
-  it("I know this starts a test-out of the current skill", async () => {
-    h.placement.servePlacement.mockResolvedValue({
-      kind: "item",
-      item: { ...mcqItem, itemId: "hard1" },
-      progress: { answered: 0, max: 2 },
-    })
+  it("goes straight to practice, with no skip-ahead button", async () => {
     await showItem()
-    fireEvent.click(screen.getByRole("button", { name: "I know this" }))
-    expect(h.placement.startPlacement).not.toHaveBeenCalled()
-    fireEvent.click(await screen.findByRole("button", { name: "I've mastered it" }))
-    await waitFor(() =>
-      expect(h.placement.startPlacement).toHaveBeenCalledWith({
-        courseId: "course1",
-        kpId: "kp2",
-      })
-    )
-    expect(await screen.findByText(/question 1 of 2/)).toBeInTheDocument()
+    expect(h.serve).toHaveBeenCalled()
+    expect(
+      screen.queryByRole("button", { name: "I know this" })
+    ).not.toBeInTheDocument()
   })
 })
 

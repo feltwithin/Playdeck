@@ -214,22 +214,7 @@ export const getCourse = query({
       )
       .first()
 
-    const placementRow = await ctx.db
-      .query("dojoPlacements")
-      .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", view.progressCourseId)
-      )
-      .unique()
-    const placement = {
-      /** A running "I know this" test-out. */
-      active:
-        placementRow?.status === "active"
-          ? { targetKpId: placementRow.targetKpId ?? null }
-          : null,
-    }
-
     return {
-      placement,
       course: {
         id: course._id,
         slug: course.slug,

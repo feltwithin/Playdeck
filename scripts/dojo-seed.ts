@@ -12,10 +12,64 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
-import path from "node:path"
 
-const FIXTURES = path.join(process.cwd(), "features/dojo/content/fixtures")
+const TOPIC_COUNT = 5
+const ITEMS_PER_TOPIC = 5
+
+/**
+ * Placeholder content: every course is 5 topics, one knowledge point each,
+ * chained as prerequisites, with 5 practice items per topic (25 per course).
+ * Every question is 1 + 1 = ?, so only the catalog UI varies between courses.
+ */
+function placeholderTopic(index: number) {
+  const key = `topic-${index + 1}`
+  const kp = `kp-${index + 1}`
+  const prerequisites = index === 0 ? "" : `\n    prerequisites: [topic-${index}/kp-${index}]`
+  const question = (meta: string) =>
+    `:: ${meta} kp=${kp}\n? What is $1 + 1$?\n\n**Answer:** 2\n**Explain:** $1 + 1 = 2$.`
+  const items = Array.from({ length: ITEMS_PER_TOPIC }, (_, i) =>
+    question(`id=p${index + 1}-${String(i + 1).padStart(2, "0")} d=${i + 1}`)
+  )
+  return {
+    key,
+    markdown: `---
+topic: ${key}
+title: Topic ${index + 1}
+order: ${index + 1}
+kps:
+  - key: ${kp}
+    title: Adding one and one${prerequisites}
+---
+
+# Lesson: full
+:: id=l${index + 1} minutes=3 title="One plus one"
+
+## Adding
+:: role=tutorial
+
+Adding two ones gives two.
+
+---
+
+## Example
+:: role=example kp=${kp}
+
+$1 + 1 = 2$.
+
+---
+
+${question(`role=check id=l${index + 1}-c1`)}
+
+---
+
+${question(`role=check id=l${index + 1}-c2`)}
+
+# Practice
+
+${items.join("\n\n---\n\n")}
+`,
+  }
+}
 
 const scenario = (
   slug: string,
@@ -39,38 +93,35 @@ const scenario = (
 
 const args = {
   ...(process.argv[2] ? { uid: process.argv[2] } : {}),
-  topics: ["binomial", "combinations"].map((key) => ({
-    key,
-    markdown: readFileSync(path.join(FIXTURES, `${key}.md`), "utf8"),
-  })),
+  topics: Array.from({ length: TOPIC_COUNT }, (_, i) => placeholderTopic(i)),
   scenarios: [
-    scenario("statistics", "Statistics", "Not added: appears under Available courses.", {
+    scenario("statistics", "Art History", "Not added: appears under Available courses.", {
       enroll: false,
     }),
-    scenario("seed-not-started", "Counting Basics", "Added, nothing practised yet.", {}),
-    scenario("seed-no-quizzes", "Probability Primer", "Added, but no quizzes written yet.", {
+    scenario("seed-not-started", "Intro to Python", "Added, nothing practised yet.", {}),
+    scenario("seed-no-quizzes", "World History", "Added, but no quizzes written yet.", {
       empty: true,
     }),
-    scenario("seed-unsure", "Algebra: Midterm Prep", "An exam is set but there is too little practice to read.", {
+    scenario("seed-unsure", "Organic Chemistry: Midterm Prep", "An exam is set but there is too little practice to read.", {
       progress: "thin",
       exams: [{ title: "Midterm", inDays: 3 }],
     }),
-    scenario("seed-low", "Calculus Foundations", "Lots to do before the exam.", {
+    scenario("seed-low", "Microeconomics", "Lots to do before the exam.", {
       progress: "low",
       exams: [{ title: "Unit test", inDays: 6 }],
     }),
-    scenario("seed-mid", "Discrete Mathematics and Combinatorial Reasoning for Contest Preparation", "Half the topics passed, a long title.", {
+    scenario("seed-mid", "Introduction to Cellular and Molecular Biology for Pre-Medical Students", "Half the topics passed, a long title.", {
       progress: "mid",
       exams: [{ title: "Quiz 2", inDays: 12 }],
     }),
-    scenario("seed-ready", "Geometry Essentials", "Everything passed, exam fully ready.", {
+    scenario("seed-ready", "Spanish Grammar", "Everything passed, exam fully ready.", {
       progress: "all",
       exams: [{ title: "Final", inDays: 4 }],
     }),
-    scenario("seed-done-no-exam", "Number Theory", "Everything passed, no exam scheduled.", {
+    scenario("seed-done-no-exam", "Music Theory", "Everything passed, no exam scheduled.", {
       progress: "all",
     }),
-    scenario("seed-many-exams", "Physics Mechanics", "Progress with several exams ahead.", {
+    scenario("seed-many-exams", "Linear Algebra", "Progress with several exams ahead.", {
       progress: "mid",
       exams: [
         { title: "Quiz 1", inDays: 2 },

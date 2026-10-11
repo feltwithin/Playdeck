@@ -55,3 +55,7 @@ dojo/*/.sources/
 # Freebuff local state
 .freebuff/
 __pycache__/
+
+# Storybook
+storybook-static/
+*storybook.log

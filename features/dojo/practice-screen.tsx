@@ -1,7 +1,8 @@
 "use client"
 
 import { useMutation } from "convex/react"
-import { AnimatePresence } from "framer-motion"
+import { useQuery } from "convex-helpers/react/cache/hooks"
+import { AnimatePresence, motion } from "framer-motion"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -17,12 +18,6 @@ import {
   Alert,
   AlertDescription,
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
@@ -34,9 +29,12 @@ import { StageOverlay } from "@/features/slides/frost-stage"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 
 import { ChangeFocusDialog, type CourseMap } from "./change-focus"
+import { attemptXp } from "@/convex/dojo/engine/xp"
+
+import { localDay } from "./day"
 import { FocusHeader, type FocusInfo } from "./focus-header"
 import { OfferPanel } from "./offer-panel"
-import { PlacementFlow } from "./placement-flow"
+import { XpPill } from "./xp-pill"
 import { ReportSheet } from "./report-sheet"
 import {
   type DojoGrade,
@@ -74,6 +72,10 @@ type LocalAnswer = {
   grade?: DojoGrade
   payload: SavePayload
   error?: string
+  /** XP this answer should earn, predicted here so the pill needn't wait for the server. */
+  predictedXp: number
+  /** Today's XP before this answer, for the pill's goal bar. */
+  baseXp: number | null
 }
 
 /** What happened on the current item, from the student's side. */
@@ -159,6 +161,10 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   )
   const item: ServedItem | null = current?.item ?? null
 
+  const daily = useQuery(api.dojo.student.today.getDaily, {
+    day: localDay(nowMs),
+  })
+
   const serveNext = useMutation(api.dojo.student.practice.serveNext)
   const advance = useMutation(api.dojo.student.practice.advance)
   const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
@@ -168,6 +174,9 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   // never locks the focus the way `?kp=` does.
   const startParam = params.get("start") as Id<"dojoKps"> | null
   const startRef = useRef(startParam)
+  // `?focus=reviews` (the fading-topics quest): due reviews before anything else.
+  const reviewsFocus = params.get("focus") === "reviews"
+  const reviewsAskedRef = useRef(false)
   const [ended, setEnded] = useState<Ended | null>(null)
   // "Keep practising" after exam prep is done: more of it, with no end.
   const [extraPrep, setExtraPrep] = useState(false)
@@ -175,42 +184,51 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const [serveError, setServeError] = useState<string | null>(null)
   const [local, setLocal] = useState<LocalAnswer | null>(null)
   const [focusOpen, setFocusOpen] = useState(false)
-  const [testOutOpen, setTestOutOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
-
-  // "I know this" (engine.md §4a) runs a test-out of one KP. Practice serving
-  // waits until it's over.
-  const startPlacement = useMutation(api.dojo.student.placement.startPlacement)
-  const [placementRunning, setPlacementRunning] = useState(false)
-  const [placementSettled, setPlacementSettled] = useState(false)
-  if (map?.placement.active && !placementRunning && !placementSettled) {
-    setPlacementRunning(true)
-  }
-  const inPlacement = placementRunning
 
   // Make sure something is served: on the first visit, when nothing is, and
   // when the focus moves off the served item. Re-running is harmless, since
   // the server keeps the served row (answered or not) on the same focus.
   useEffect(() => {
-    if (!courseId || inPlacement || current === undefined || ended || moving) {
+    if (!courseId || current === undefined || ended || moving) {
       return
     }
     const start = startRef.current
     const kpId = focusParam ?? start
-    if (current && onFocus(current.item, kpId) && !(start && current.answered)) {
+    // Arriving from the fading-topics quest swaps an unanswered practice
+    // item for a due review, once.
+    const swapForReview =
+      reviewsFocus &&
+      !reviewsAskedRef.current &&
+      current != null &&
+      !current.answered &&
+      current.item.mode !== "review"
+    if (
+      current &&
+      onFocus(current.item, kpId) &&
+      !(start && current.answered) &&
+      !swapForReview
+    ) {
+      reviewsAskedRef.current = true
       startRef.current = null
       return
     }
     startRef.current = null
+    reviewsAskedRef.current = true
     let cancelled = false
     // Back from a lesson while reading an answer: the student moves on to it.
     const request =
       current?.answered && start
-        ? advance({ courseId, servedAtMs: current.item.servedAtMs, kpId: start })
+        ? advance({
+            courseId,
+            servedAtMs: current.item.servedAtMs,
+            kpId: start,
+          })
         : serveNext({
             courseId,
             kpId: kpId ?? undefined,
             ...(extraPrep ? { extraPrep } : {}),
+            ...(reviewsFocus && !kpId ? { reviewsFirst: true } : {}),
           })
     request
       .then((result) => {
@@ -222,7 +240,17 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     return () => {
       cancelled = true
     }
-  }, [courseId, inPlacement, current, ended, moving, focusParam, extraPrep, serveNext, advance])
+  }, [
+    courseId,
+    current,
+    ended,
+    moving,
+    focusParam,
+    extraPrep,
+    reviewsFocus,
+    serveNext,
+    advance,
+  ])
 
   useEffect(() => {
     if (startParam) router.replace(`/dojo/${slug}`)
@@ -309,7 +337,10 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const prep = map?.examPrep ?? null
   const itemExamPrep = item
     ? item.examPrep && prep
-      ? { exam: prep.examTitle ?? "Exam", progress: `${prep.done}/${prep.total}` }
+      ? {
+          exam: prep.examTitle ?? "Exam",
+          progress: `${prep.done}/${prep.total}`,
+        }
       : null
     : undefined
   const [lastExamPrep, setLastExamPrep] = useState<{
@@ -328,7 +359,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   if (item?.examPrep && prep && prepIntroAt === null) {
     setPrepIntroAt(item.servedAtMs)
   }
-  const showPrepIntro = item?.examPrep === true && item.servedAtMs === prepIntroAt
+  const showPrepIntro =
+    item?.examPrep === true && item.servedAtMs === prepIntroAt
 
   // ── Answering ──
   const save = useCallback(
@@ -342,6 +374,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
           response: payload.response,
           correct: payload.correct,
           answerHash: forItem.answerHash,
+          day: localDay(Date.now()),
         })
         if (result.passedNow) sound.play("fanfare")
       } catch (e) {
@@ -376,6 +409,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
       response,
       grade,
       payload,
+      predictedXp: attemptXp({ responseType: "answer", correct: grade.correct }),
+      baseXp: daily?.xp ?? null,
     })
     void save(payload, item)
   }
@@ -384,7 +419,13 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     if (!item || round) return
     sound.play("reveal")
     const payload: SavePayload = { responseType: "dont_know" }
-    setLocal({ servedAtMs: item.servedAtMs, phase: "gave_up", payload })
+    setLocal({
+      servedAtMs: item.servedAtMs,
+      phase: "gave_up",
+      payload,
+      predictedXp: 0,
+      baseXp: daily?.xp ?? null,
+    })
     void save(payload, item)
   }
 
@@ -405,6 +446,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         servedAtMs: from.servedAtMs,
         kpId: kpId ?? undefined,
         ...(extraPrep ? { extraPrep } : {}),
+        ...(reviewsFocus && !kpId ? { reviewsFirst: true } : {}),
       })
       if (result && result.kind !== "item") setEnded(result)
     } catch (e) {
@@ -423,6 +465,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         itemId: item.itemId,
         responseType: "skip",
         answerHash: item.answerHash,
+        day: localDay(Date.now()),
       })
     } catch (e) {
       setServeError(errorMessage(e))
@@ -458,31 +501,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     }
   }
 
-  // "I know this": test out of the current KP (and what it builds on). The
-  // server drops the served item; practice serves again once it's over.
-  async function testOut() {
-    if (!item || !courseId || round) return
-    // `moving` holds serving off until the flow takes over: the emptied
-    // served row arrives before this call returns.
-    setMoving(true)
-    try {
-      await startPlacement({ courseId, kpId: item.kpId })
-      setPlacementRunning(true)
-    } catch (e) {
-      setServeError(errorMessage(e))
-    } finally {
-      setMoving(false)
-    }
-  }
-
-  function endPlacement() {
-    setPlacementRunning(false)
-    setPlacementSettled(true)
-    setEnded(null)
-    // A focus the student just tested out of hands control back to the engine.
-    if (focusParam) router.replace(`/dojo/${slug}`)
-  }
-
   function changeFocus(kpId: Id<"dojoKps"> | null) {
     setFocusOpen(false)
     if (kpId === focusParam) return
@@ -515,6 +533,19 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   }
 
   const result = round?.save.status === "saved" ? round.save.result : null
+  // The pill shows the client's prediction at once and the server's number
+  // when it lands. Today's XP is the pre-answer total plus that, so the goal
+  // bar doesn't wait for the daily query either.
+  const pillXp = mine ? (result?.xp ?? mine.predictedXp) : 0
+  const baseXp = mine?.baseXp ?? null
+  // This answer, given here, took today's XP over the goal.
+  const goalMetNow =
+    mine != null &&
+    result?.xp != null &&
+    daily != null &&
+    (baseXp != null
+      ? baseXp < daily.goalXp && baseXp + result.xp >= daily.goalXp
+      : daily.xp >= daily.goalXp && daily.xp - result.xp < daily.goalXp)
   // A foundation question is already served: Continue goes to it, with no
   // panel or notice, so it looks like any other question.
   const panelOffer =
@@ -567,25 +598,24 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
         <div className="glass-panel frost-stage relative min-h-0 flex-1 overflow-hidden">
+          {mine && pillXp > 0 ? (
+            <XpPill
+              key={`${mine.servedAtMs}`}
+              id={`${mine.servedAtMs}`}
+              xp={pillXp}
+            />
+          ) : null}
           <AnimatePresence initial={false} mode="wait">
             <StageOverlay
               key={
-                inPlacement
-                  ? "placement"
-                  : loading
-                    ? "loading"
-                    : item
-                      ? `${item.itemId}:${item.servedAtMs}`
-                      : (ended?.kind ?? "error")
+                loading
+                  ? "loading"
+                  : item
+                    ? `${item.itemId}:${item.servedAtMs}`
+                    : (ended?.kind ?? "error")
               }
             >
-              {inPlacement && courseId ? (
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
-                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">
-                    <PlacementFlow courseId={courseId} onFinished={endPlacement} />
-                  </div>
-                </div>
-              ) : loading ? (
+              {loading ? (
                 <SketchLoader
                   label="Loading next question"
                   className="absolute inset-0"
@@ -616,27 +646,31 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               : "."}
                           </p>
                         ) : null}
-                        <QuestionSlideCard
-                          layout="overlay"
-                          variant="audience"
-                          block={block}
-                          state="open"
-                          instantFeedback
-                          showExplanation={!showSteps}
-                          selfResultFootnote={null}
-                          counts={block.options.map(() => 0)}
-                          answeredCount={0}
-                          myAnswer={myAnswer}
-                          myAnswerLatex={myAnswerLatex}
-                          audienceAccountId={user?.uid}
-                          accountReady
-                          onSubmit={(index) =>
-                            void answer({ kind: "option", index })
-                          }
-                          onSubmitInput={(value) =>
-                            void answer({ kind: "math", value })
-                          }
-                        />
+                        {/* Block wrapper: the overlay card has m-auto, which in this
+                            flex column soaks up free space as a gap below it. */}
+                        <div className="[&_.mb-6:last-child]:mb-0">
+                          <QuestionSlideCard
+                            layout="overlay"
+                            variant="audience"
+                            block={block}
+                            state="open"
+                            instantFeedback
+                            showExplanation={!showSteps}
+                            selfResultFootnote={null}
+                            counts={block.options.map(() => 0)}
+                            answeredCount={0}
+                            myAnswer={myAnswer}
+                            myAnswerLatex={myAnswerLatex}
+                            audienceAccountId={user?.uid}
+                            accountReady
+                            onSubmit={(index) =>
+                              void answer({ kind: "option", index })
+                            }
+                            onSubmitInput={(value) =>
+                              void answer({ kind: "math", value })
+                            }
+                          />
+                        </div>
 
                         {round?.grade?.mistakeMessage ? (
                           <Alert variant="warning">
@@ -662,6 +696,16 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               <strong>Passed!</strong>{" "}
                               {focus?.title ?? "This topic"} is done. Dojo will
                               bring it back for review before you forget it.
+                            </AlertDescription>
+                          </Alert>
+                        ) : null}
+
+                        {goalMetNow && daily ? (
+                          <Alert variant="success">
+                            <AlertDescription>
+                              <strong>Daily goal met!</strong>{" "}
+                              Come back tomorrow, or keep practising for extra
+                              XP.
                             </AlertDescription>
                           </Alert>
                         ) : null}
@@ -724,18 +768,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               >
                                 I don&apos;t know
                               </Button>
-                              {item.mode === "practice" &&
-                              !item.probe &&
-                              focusKp?.status !== "passed" ? (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={() => setTestOutOpen(true)}
-                                  title="Answer two harder questions to skip this skill and what it builds on"
-                                >
-                                  I know this
-                                </Button>
-                              ) : null}
                             </>
                           )}
                           <button
@@ -746,7 +778,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             Report a problem
                           </button>
                         </div>
-
                       </>
                     ) : ended?.kind === "caught_up" ? (
                       <div className="flex flex-col items-center gap-4 py-4 text-center">
@@ -791,6 +822,11 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           <p className="rounded-full bg-white/60 px-4 py-1.5 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
                             Next review{" "}
                             {formatNextReview(ended.nextReviewMs, nowMs)}
+                          </p>
+                        ) : null}
+                        {daily ? (
+                          <p className="text-sm text-[#1c2740]/65 tabular-nums">
+                            Today: {daily.xp} / {daily.goalXp} XP
                           </p>
                         ) : null}
                         {ended.examReady ? (
@@ -853,37 +889,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
           }}
         />
       ) : null}
-
-      <Dialog open={testOutOpen} onOpenChange={setTestOutOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Only skip if you&apos;ve mastered this</DialogTitle>
-            <DialogDescription>
-              You&apos;ll answer two harder questions. Pass and Dojo skips this
-              skill and what it builds on, so only continue if you feel
-              comfortable that you&apos;ve mastered it.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setTestOutOpen(false)}
-            >
-              Not yet
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                setTestOutOpen(false)
-                void testOut()
-              }}
-            >
-              I&apos;ve mastered it
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <ChangeFocusDialog
         open={focusOpen}

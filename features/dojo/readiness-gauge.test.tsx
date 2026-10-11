@@ -16,9 +16,11 @@ describe("ReadinessGauge", () => {
     expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("72")
   })
 
-  it("drops the caption when compact", () => {
-    render(<ReadinessGauge value={0.2} compact />)
+  it("shows a hover tooltip instead of a caption when compact", () => {
+    const { container } = render(<ReadinessGauge value={0.2} compact />)
+    expect(screen.getByText("Warming up").className).toContain("opacity-0")
     expect(screen.queryByText("WARMING UP")).toBeNull()
+    expect(container.querySelector("svg")).toBeTruthy()
   })
 
   it("folds exam prep into the caption", () => {

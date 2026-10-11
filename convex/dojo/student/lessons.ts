@@ -13,8 +13,10 @@ import { fail } from "../../lib/identity"
 import { contentCourseIdsOf, effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
 import { lessonBlocks, modelToFields, rowToCard, rowToModel } from "../lib/courseModel"
+import { addDaily } from "../lib/daily"
 import { lessonSlice } from "../engine/routing"
 import { stepLessonCompleted } from "../engine/step"
+import { lessonXp, trustedDay } from "../engine/xp"
 
 import { loadStudentState } from "./state"
 
@@ -211,7 +213,11 @@ export const startLesson = mutation({
  * for the slice's checks. Nothing about check answers is sent or stored.
  */
 export const completeLesson = mutation({
-  args: lessonArgs,
+  args: {
+    ...lessonArgs,
+    /** Student-local "YYYY-MM-DD", for the daily goal. */
+    day: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
     const { view, lesson, kp } = await lessonAccess(
@@ -239,10 +245,18 @@ export const completeLesson = mutation({
       user.uid,
       lesson._id
     )
+    const xp = lessonXp(lesson.estMinutes)
+    await addDaily(ctx, {
+      uid: user.uid,
+      day: trustedDay(args.day, nowMs),
+      courseId: view.progressCourseId,
+      xp,
+    })
     if (open) {
       await ctx.db.patch("dojoLessonProgress", open._id, {
         status: "completed",
         completedAtMs: nowMs,
+        xp,
       })
     } else {
       await ctx.db.insert("dojoLessonProgress", {
@@ -254,6 +268,7 @@ export const completeLesson = mutation({
         triggerReason: "manual",
         offeredAtMs: nowMs,
         completedAtMs: nowMs,
+        xp,
       })
     }
 

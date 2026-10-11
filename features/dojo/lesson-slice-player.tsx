@@ -13,6 +13,7 @@ import { ClearSkyBackground } from "@/design-system/components/clear-sky-backgro
 import { useSound } from "@/features/feedback/sound"
 import { GlassPanel } from "@/features/live/join-shell"
 import { FrostProgress } from "@/features/slides/frost-stage"
+import { localDay } from "./day"
 import { ReportSheet } from "./report-sheet"
 import { DojoPageLoader } from "./sketch-loader"
 import {
@@ -127,7 +128,7 @@ export function DojoLessonSlicePlayer({
     }
     try {
       if (kind === "complete") {
-        await completeLesson(args)
+        await completeLesson({ ...args, day: localDay(Date.now()) })
         // Start on the lesson's KP without locking to it; Continue interleaves after.
         router.replace(`/dojo/${slug}?start=${slice.kpId}`)
       } else {

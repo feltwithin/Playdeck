@@ -355,17 +355,6 @@ dojoOverrides: defineTable({
                 v.literal("inferred_pass"), v.literal("implicit_review")),
   actorUid: v.string(), atMs: v.number(),
 }).index("by_uid_and_kpId_and_atMs", ["uid", "kpId", "atMs"]),
-
-/** Placement / "I know this" test-out, one per (uid, progress course) (engine.md §4a). */
-dojoPlacements: defineTable({
-  uid: v.string(), courseId: v.id("dojoCourses"),
-  status: v.union(v.literal("active"), v.literal("done"), v.literal("declined")),
-  targetKpId: v.optional(v.id("dojoKps")),          // set = test-out
-  answers: v.array(v.object({ kpId, itemId, correct: v.boolean() })),  // ≤ 12
-  served: v.optional(v.object({ kpId, itemId, servedAtMs: v.number() })),
-  placedCount: v.optional(v.number()),
-  startedAtMs: v.number(), finishedAtMs: v.optional(v.number()),
-}).index("by_uid_and_courseId", ["uid", "courseId"]),
 ```
 
 ## 5. Invariants (write tests for each)

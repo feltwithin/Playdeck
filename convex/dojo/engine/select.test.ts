@@ -355,6 +355,18 @@ describe("nextActivity", () => {
       ).toEqual({ kind: "review", kpId: "d" })
     })
 
+    test("reviewsFirst serves a non-urgent review even after a run of them", () => {
+      const s = learningAndDue()
+      expect(
+        nextActivity({
+          ...ibase,
+          ...s,
+          recentModes: ["review", "review"],
+          reviewsFirst: true,
+        })
+      ).toEqual({ kind: "review", kpId: "d" })
+    })
+
     test("urgent reviews (R below the recall cutoff) never wait", () => {
       const fading = initCard(NOW - 60 * DAY_MS, settings.fsrsRequestRetention)
       const s = learningAndDue()

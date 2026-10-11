@@ -151,15 +151,15 @@ KP and topic (SPEC flow: "Do not force the lesson").
 The student may also open any enabled KP directly. If its prerequisites aren't passed,
 show a soft warning ("Builds on X; practise that first?") and let them proceed.
 
-## 4a. Implicit credit and "I know this"
+## 4a. Implicit credit
 
 Every new student starts at the roots and passes each one (`passMinAttempts` answers)
-before anything above opens. There is no first-visit placement: a single answer is too
+before anything above opens. There is no placement or test-out: a single answer is too
 weak evidence to credit a whole subtree (a lucky guess marked everything below it as
 known, and implicit reviews then kept it that way). Credit instead flows from evidence
-the student produces: passing a KP in practice, or an explicit "I know this" test-out.
+the student produces: passing a KP in practice.
 Reviews and routing (§6–7) catch anything the credit got wrong. Code:
-`engine/credit.ts`, `engine/placement.ts`, `lib/credit.ts`, `student/placement.ts`.
+`engine/credit.ts`, `engine/probe.ts`, `lib/credit.ts`.
 
 **Inferred pass** (override `inferred_pass`, actor = the student):
 - applies only to a KP that is not started or `learning`. A pending lesson
@@ -170,21 +170,12 @@ Reviews and routing (§6–7) catch anything the credit got wrong. Code:
 - `inferred` clears on the KP's next graded answer. A miss in review fires rule R as usual.
 
 **When credit flows:**
-- a KP passes in practice → every transitive prerequisite gets `inferred_pass`;
-- a test-out finishes (all correct) → the KP and its prerequisites do.
+- a KP passes in practice → every transitive prerequisite gets `inferred_pass`.
 
 **Implicit review** (override `implicit_review`): a correct answer on a KP grades
 `Good` the card of every passed prerequisite (transitive) whose review is **due**
 (`kpReviewDueMs`, exam-aware). Practising
 above a KP keeps it fresh, so passed roots don't come back as a pile of direct reviews.
-
-**"I know this"** (test-out of the current KP): `TEST_OUT_ITEMS = 2` of its hardest
-items. Both correct → `inferred_pass` the KP and its prerequisites; a wrong answer ends
-it with nothing placed. "Stop here" credits nothing.
-
-Test-out answers are stored on the `dojoPlacements` row, not as `dojoAttempts`. They
-don't touch posteriors or replay; only the resulting overrides do. No solutions are
-shown: a test-out measures, it doesn't teach.
 
 ## 5. Picking an item within a KP
 

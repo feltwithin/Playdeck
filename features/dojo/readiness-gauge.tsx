@@ -7,6 +7,9 @@ import { useEffect, useId, useState, type PointerEvent } from "react"
  * enough evidence yet: then the dial stays empty and reads "???" / "Unsure".
  */
 
+/** Compact dial crops the viewBox to the outer prep arc so it fills its box. */
+const COMPACT_X = 10
+const COMPACT_W = 100
 const CX = 60
 const CY = 58
 const R = 46
@@ -77,17 +80,17 @@ export function ReadinessGauge({
   }, [prepTarget])
   const prepDone = prep != null && prep.total > 0 && prep.done >= prep.total
   const prepCaption = !prep ? "" : prepDone ? "PREP DONE" : `PREP ${prep.done}/${prep.total}`
+  const prepTip = !prep ? "" : prepDone ? "Prep done" : `Prep ${prep.done}/${prep.total}`
   // Hover zones: anywhere outside the dial is prep, anywhere on it is readiness.
   // The caption defaults to readiness.
   const [zone, setZone] = useState<"main" | "prep" | null>(null)
   const hoverPrep = zone === "prep" && prep != null
   const hoverMain = zone === "main"
   function onMove(e: PointerEvent<SVGSVGElement>) {
-    if (compact) return
     const rect = e.currentTarget.getBoundingClientRect()
     if (rect.width === 0) return
-    const scale = rect.width / 120
-    const x = (e.clientX - rect.left) / scale
+    const scale = rect.width / (compact ? COMPACT_W : 120)
+    const x = (e.clientX - rect.left) / scale + (compact ? COMPACT_X : 0)
     const y = (e.clientY - rect.top) / scale
     const outside = Math.hypot(x - CX, y - CY) > R + 6
     setZone(outside && prep ? "prep" : "main")
@@ -103,10 +106,10 @@ export function ReadinessGauge({
       aria-valuetext={
         unsure ? `Not sure yet${prepSpoken}` : `${percent}% ready${prepSpoken}`
       }
-      className={className}
+      className={compact ? `relative ${className ?? ""}` : className}
     >
       <svg
-        viewBox={compact ? "0 0 120 90" : "0 0 120 104"}
+        viewBox={compact ? `${COMPACT_X} 0 ${COMPACT_W} 90` : "0 0 120 104"}
         className="block w-full overflow-visible"
         onPointerMove={onMove}
         onPointerLeave={() => setZone(null)}
@@ -118,7 +121,7 @@ export function ReadinessGauge({
             <stop offset="1" stopColor="#22a86a" />
           </linearGradient>
         </defs>
-        {prep && !compact ? (
+        {prep ? (
           <>
             <path
               d={PREP_ARC}
@@ -214,6 +217,14 @@ export function ReadinessGauge({
           </text>
         )}
       </svg>
+      {compact ? (
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 rounded-full bg-[#1c2740] px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-white shadow-[0_4px_12px_rgb(28_39_64/0.25)] transition-opacity duration-150 ${zone ? "opacity-100" : "opacity-0"}`}
+        >
+          {hoverPrep && prep ? prepTip : readinessLabel(value)}
+        </span>
+      ) : null}
     </div>
   )
 }

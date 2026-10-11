@@ -20,8 +20,11 @@ export type BannerMotif =
 
 export type BannerPalette = {
   name: string
+  /** The four-stop ice ramp, pale to deep (the favicon's gradient). */
+  light: string
   from: string
   to: string
+  deep: string
   /** Colour of the motif strokes and fills (drawn at low opacity). */
   ink: string
   /** The soft highlight in one corner. */
@@ -52,14 +55,14 @@ export const BANNER_H = 200
 // All palettes sit on the frosted sky theme: light enough for white motifs,
 // saturated enough to tell two cards apart at a glance.
 export const BANNER_PALETTES: BannerPalette[] = [
-  { name: "sky", from: "#5f8fd6", to: "#a9c6f0", ink: "#ffffff", glow: "rgb(255 255 255 / 0.55)" },
-  { name: "indigo", from: "#5d6fd0", to: "#a7b3f2", ink: "#ffffff", glow: "rgb(236 240 255 / 0.6)" },
-  { name: "teal", from: "#3f9bb8", to: "#9fd8d6", ink: "#ffffff", glow: "rgb(236 255 250 / 0.55)" },
-  { name: "mint", from: "#4aa889", to: "#b5e3c8", ink: "#ffffff", glow: "rgb(240 255 244 / 0.55)" },
-  { name: "dusk", from: "#7c6fd1", to: "#e2b9d8", ink: "#ffffff", glow: "rgb(255 240 250 / 0.55)" },
-  { name: "amber", from: "#7d9fe0", to: "#f2cfa6", ink: "#ffffff", glow: "rgb(255 244 228 / 0.65)" },
-  { name: "slate", from: "#56709e", to: "#a9bbd6", ink: "#ffffff", glow: "rgb(240 245 255 / 0.5)" },
-  { name: "lilac", from: "#8a7fe0", to: "#c9c2f5", ink: "#ffffff", glow: "rgb(250 244 255 / 0.55)" },
+  { name: "sky", light: "#8fe0ff", from: "#5fcbff", to: "#2a9bff", deep: "#1877f2", ink: "#ffffff", glow: "rgb(255 255 255 / 0.55)" },
+  { name: "indigo", light: "#c4ccff", from: "#97a4f5", to: "#6477e0", deep: "#4254c8", ink: "#ffffff", glow: "rgb(236 240 255 / 0.6)" },
+  { name: "teal", light: "#a8f0f0", from: "#62d6dc", to: "#2fa9c4", deep: "#1a7fa6", ink: "#ffffff", glow: "rgb(236 255 250 / 0.55)" },
+  { name: "mint", light: "#b8f5d2", from: "#74dcaa", to: "#3fb78a", deep: "#1f8f72", ink: "#ffffff", glow: "rgb(240 255 244 / 0.55)" },
+  { name: "dusk", light: "#f6cdea", from: "#cfa4ec", to: "#9a82e0", deep: "#6d5cc8", ink: "#ffffff", glow: "rgb(255 240 250 / 0.55)" },
+  { name: "amber", light: "#ffe6bd", from: "#ffc99a", to: "#9fb4ec", deep: "#5f86e0", ink: "#ffffff", glow: "rgb(255 244 228 / 0.65)" },
+  { name: "slate", light: "#c9d6ea", from: "#9db2d4", to: "#6f8ab8", deep: "#4a6694", ink: "#ffffff", glow: "rgb(240 245 255 / 0.5)" },
+  { name: "lilac", light: "#e4defc", from: "#bdb2f2", to: "#9486e6", deep: "#6f60d2", ink: "#ffffff", glow: "rgb(250 244 255 / 0.55)" },
 ]
 
 const COURSE_MOTIFS: BannerMotif[] = ["contours", "waves", "lattice", "orbits", "curve", "grid"]

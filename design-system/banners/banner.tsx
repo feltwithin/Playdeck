@@ -5,72 +5,16 @@ import {
   bannerHash,
   bannerSpec,
   type BannerKind,
-  type BannerShape,
 } from "./banner-spec"
 
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
-
-function Shape({ shape }: { shape: BannerShape }) {
-  switch (shape.tag) {
-    case "path":
-      return (
-        <path
-          d={shape.d}
-          fill={shape.fill ?? "none"}
-          stroke={shape.stroke}
-          strokeWidth={shape.width}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity={shape.opacity}
-        />
-      )
-    case "circle":
-      return (
-        <circle
-          cx={shape.cx}
-          cy={shape.cy}
-          r={shape.r}
-          fill={shape.fill ?? "none"}
-          stroke={shape.stroke}
-          strokeWidth={shape.width}
-          opacity={shape.opacity}
-        />
-      )
-    case "ellipse":
-      return (
-        <ellipse
-          cx={shape.cx}
-          cy={shape.cy}
-          rx={shape.rx}
-          ry={shape.ry}
-          transform={`rotate(${shape.rotate} ${shape.cx} ${shape.cy})`}
-          fill="none"
-          stroke={shape.stroke}
-          strokeWidth={shape.width}
-          opacity={shape.opacity}
-        />
-      )
-    case "rect":
-      return (
-        <rect
-          x={shape.x}
-          y={shape.y}
-          width={shape.w}
-          height={shape.h}
-          rx={shape.rx}
-          fill={shape.fill ?? "none"}
-          stroke={shape.stroke}
-          strokeWidth={shape.width}
-          opacity={shape.opacity}
-        />
-      )
-  }
-}
+/** Seeded value in [0, 1) for a named slot, so every banner is stable. */
+const rand = (uid: string, slot: string) => (bannerHash(`${uid}:${slot}`) % 1000) / 1000
 
 /**
- * A generated, decorative banner. Same seed, same banner. Size it with
- * `className` (e.g. `aspect-[5/2] w-full`); the art covers the box.
+ * A generated, decorative banner in the favicon's look: an ice-blue ramp,
+ * blurred layered glows, soft light streaks, frosty mottling and fine grain.
+ * Same seed, same banner. Size it with `className` (e.g. `aspect-[5/2] w-full`);
+ * the art covers the box.
  */
 export function Banner({
   seed,
@@ -80,87 +24,108 @@ export function Banner({
 }: {
   seed: string
   kind: BannerKind
-  /** Course titles hint the motif (statistics → a bell curve). */
   title?: string
   className?: string
 }) {
   // Same seed means identical defs, so a repeated id on the page is harmless.
   // No hook, so server components can render it too.
   const uid = `bn${bannerHash(`${kind}:${seed}`).toString(36)}`
-  const spec = bannerSpec(seed, { kind, title })
-  const { palette } = spec
-  const rad = (spec.angle * Math.PI) / 180
+  const { palette, angle } = bannerSpec(seed, { kind, title })
+  const rad = (angle * Math.PI) / 180
   const gx = Math.cos(rad) / 2
   const gy = Math.sin(rad) / 2
+  const r = (slot: string) => rand(uid, slot)
+  const W = BANNER_W
+  const H = BANNER_H
+  const noiseSeed = Math.floor(r("noise") * 90) + 1
+
+  const hazes = [
+    { cx: W * (0.1 + r("a") * 0.35), cy: H * 0.2, rx: 150, ry: 70, fill: palette.light, o: 0.6 },
+    { cx: W * 0.08, cy: H * (0.5 + r("b") * 0.3), rx: 110, ry: 90, fill: palette.from, o: 0.7 },
+    { cx: W * (0.75 + r("c") * 0.2), cy: H * 0.3, rx: 120, ry: 80, fill: palette.light, o: 0.5 },
+    { cx: W * (0.55 + r("d") * 0.3), cy: H * 0.95, rx: 180, ry: 70, fill: palette.deep, o: 0.7 },
+    { cx: W * 0.4, cy: H * 0.6, rx: 100, ry: 50, fill: "#ffffff", o: 0.35 },
+  ]
+  const streaks = [
+    { d: `M-20 ${H * 0.55} C140 ${H * 0.3} 300 ${H * 0.28} ${W + 20} ${H * 0.12}`, w: 12, o: 0.4 },
+    { d: `M-20 ${H * 0.85} C160 ${H * 0.65} 340 ${H * 0.72} ${W + 20} ${H * 0.5}`, w: 8, o: 0.3 },
+  ]
 
   return (
-    <div
-      aria-hidden
-      data-motif={spec.motif}
-      className={cn("relative overflow-hidden", className)}
-    >
+    <div aria-hidden className={cn("relative overflow-hidden", className)}>
       <svg
         className="absolute inset-0 size-full"
-        viewBox={`0 0 ${BANNER_W} ${BANNER_H}`}
+        viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid slice"
       >
         <defs>
           <linearGradient
-            id={`${uid}-bg`}
+            id={`${uid}-ice`}
             x1={0.5 - gx}
             y1={0.5 - gy}
             x2={0.5 + gx}
             y2={0.5 + gy}
           >
-            <stop offset="0" stopColor={palette.from} />
-            <stop offset="1" stopColor={palette.to} />
+            <stop offset="0" stopColor={palette.light} />
+            <stop offset="0.35" stopColor={palette.from} />
+            <stop offset="0.75" stopColor={palette.to} />
+            <stop offset="1" stopColor={palette.deep} />
           </linearGradient>
-          <radialGradient
-            id={`${uid}-glow`}
-            cx={spec.glowAt.x / 100}
-            cy={spec.glowAt.y / 100}
-            r="0.6"
-          >
-            <stop offset="0" stopColor={palette.glow} />
-            <stop offset="1" stopColor="rgb(255 255 255 / 0)" />
-          </radialGradient>
-          {spec.blur ? (
-            <filter id={`${uid}-blur`} x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation={spec.blur} />
-            </filter>
-          ) : null}
-          {spec.kind === "class" ? (
-            <pattern
-              id={`${uid}-hatch`}
-              width="8"
-              height="8"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(35)"
-            >
-              <line x1="0" y1="0" x2="0" y2="8" stroke={palette.ink} strokeWidth="1" />
-            </pattern>
-          ) : null}
+          <filter id={`${uid}-haze`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="30" />
+          </filter>
+          <filter id={`${uid}-streak`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="8" />
+          </filter>
+          <filter id={`${uid}-mottle`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.012 0.03"
+              numOctaves="4"
+              seed={noiseSeed}
+            />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1.6 0 -0.55" />
+            <feGaussianBlur stdDeviation="2" />
+            <feComposite in2="SourceGraphic" operator="in" />
+          </filter>
+          <filter id={`${uid}-grain`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.85"
+              numOctaves="2"
+              seed={noiseSeed + 2}
+            />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0" />
+            <feComposite in2="SourceGraphic" operator="in" />
+          </filter>
         </defs>
-        <rect width={BANNER_W} height={BANNER_H} fill={`url(#${uid}-bg)`} />
-        <g filter={spec.blur ? `url(#${uid}-blur)` : undefined}>
-          {spec.shapes.map((shape, i) => (
-            <Shape key={i} shape={shape} />
+        <rect width={W} height={H} fill={`url(#${uid}-ice)`} />
+        <g filter={`url(#${uid}-haze)`}>
+          {hazes.map((h, i) => (
+            <ellipse
+              key={i}
+              cx={h.cx}
+              cy={h.cy}
+              rx={h.rx}
+              ry={h.ry}
+              fill={h.fill}
+              opacity={h.o}
+            />
           ))}
         </g>
-        {spec.kind === "class" ? (
-          <rect
-            width={BANNER_W}
-            height={BANNER_H}
-            fill={`url(#${uid}-hatch)`}
-            opacity="0.08"
-          />
-        ) : null}
-        <rect width={BANNER_W} height={BANNER_H} fill={`url(#${uid}-glow)`} />
+        <g
+          filter={`url(#${uid}-streak)`}
+          fill="none"
+          stroke="#ffffff"
+          strokeLinecap="round"
+        >
+          {streaks.map((s, i) => (
+            <path key={i} d={s.d} strokeWidth={s.w} opacity={s.o} />
+          ))}
+        </g>
+        <rect width={W} height={H} filter={`url(#${uid}-mottle)`} opacity="0.5" />
+        <rect width={W} height={H} filter={`url(#${uid}-grain)`} />
       </svg>
-      <div
-        className="absolute inset-0 opacity-[0.1] mix-blend-overlay"
-        style={{ backgroundImage: GRAIN }}
-      />
       <div className="absolute inset-0 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),inset_0_-24px_32px_-24px_rgb(40_60_120/0.25)]" />
     </div>
   )

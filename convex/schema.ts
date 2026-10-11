@@ -631,11 +631,52 @@ export default defineSchema({
     disputed: v.boolean(),
     /** Excluded from replay (admin). */
     voided: v.boolean(),
+    /** Earned when answered (engine/xp.ts); rows before XP have none. */
+    xp: v.optional(v.number()),
   })
     .index("by_uid_and_kpId_and_answeredAtMs", ["uid", "kpId", "answeredAtMs"])
     .index("by_itemId", ["itemId"])
     .index("by_courseId_and_answeredAtMs", ["courseId", "answeredAtMs"])
     .index("by_afterLessonId", ["afterLessonId"]),
+
+  /**
+   * One row per student per local day: the daily goal, its quests and the
+   * streak read these instead of scanning attempts.
+   */
+  dojoDailyActivity: defineTable({
+    uid: v.string(),
+    /** Student-local "YYYY-MM-DD" (engine/xp.ts `trustedDay`). */
+    day: v.string(),
+    xp: v.number(),
+    goalXp: v.number(),
+    /** Set from /dojo's first visit of the day; until then `goalXp` is the floor. */
+    goalLocked: v.boolean(),
+    /** XP by progress course, for each exam quest. */
+    courseXp: v.record(v.id("dojoCourses"), v.number()),
+    /** Correct reviews of fading topics. */
+    reviews: v.number(),
+    /** Topics passed. */
+    passes: v.number(),
+    /**
+     * Today's quests as /dojo first set them (`lockGoal`), and which have
+     * paid their bonus (engine/xp.ts `QUEST_XP`).
+     */
+    quests: v.optional(
+      v.object({
+        /** `reviews` that finishes the refresh quest. */
+        freshReviews: v.optional(v.number()),
+        exam: v.optional(v.object({ courseId: v.id("dojoCourses"), target: v.number() })),
+        paid: v.array(v.union(v.literal("fresh"), v.literal("exam"))),
+      })
+    ),
+  }).index("by_uid_and_day", ["uid", "day"]),
+
+  /** A student's Dojo preferences. A missing row means the defaults. */
+  dojoStudentSettings: defineTable({
+    uid: v.string(),
+    /** The daily goal they set; unset means Auto (sized each day). */
+    dailyGoalXp: v.optional(v.number()),
+  }).index("by_uid", ["uid"]),
 
   /** Lesson-check / lesson-viewed exposure. Never holds correctness. */
   dojoExposures: defineTable({
@@ -660,6 +701,8 @@ export default defineSchema({
     triggerReason: triggerReasonValidator,
     offeredAtMs: v.number(),
     completedAtMs: v.optional(v.number()),
+    /** Earned on completion (engine/xp.ts). */
+    xp: v.optional(v.number()),
   })
     .index("by_uid_and_kpId_and_offeredAtMs", ["uid", "kpId", "offeredAtMs"])
     .index("by_uid_and_lessonId", ["uid", "lessonId"])
@@ -782,39 +825,4 @@ export default defineSchema({
     atMs: v.number(),
   }).index("by_uid_and_kpId_and_atMs", ["uid", "kpId", "atMs"]),
 
-  /**
-   * A placement probe (engine.md §4a), one per (uid, course): the first-visit
-   * placement, or an "I know this" test-out on one KP (`targetKpId`). Its
-   * answers aren't `dojoAttempts`: they only decide the inferred passes.
-   */
-  dojoPlacements: defineTable({
-    uid: v.string(),
-    /** The progress course. */
-    courseId: v.id("dojoCourses"),
-    status: v.union(
-      v.literal("active"),
-      v.literal("done"),
-      v.literal("declined")
-    ),
-    targetKpId: v.optional(v.id("dojoKps")),
-    /** At most PLACEMENT_MAX_ITEMS. */
-    answers: v.array(
-      v.object({
-        kpId: v.id("dojoKps"),
-        itemId: v.id("dojoItems"),
-        correct: v.boolean(),
-      })
-    ),
-    served: v.optional(
-      v.object({
-        kpId: v.id("dojoKps"),
-        itemId: v.id("dojoItems"),
-        servedAtMs: v.number(),
-      })
-    ),
-    /** KPs credited when it finished. */
-    placedCount: v.optional(v.number()),
-    startedAtMs: v.number(),
-    finishedAtMs: v.optional(v.number()),
-  }).index("by_uid_and_courseId", ["uid", "courseId"]),
 })

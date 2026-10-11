@@ -4,7 +4,7 @@ import { useMutation } from "convex/react"
 import { useQuery } from "convex-helpers/react/cache/hooks"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -16,34 +16,54 @@ import {
 } from "@/design-system"
 import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 
+import { localDay, localDayEndMs } from "./day"
 import { ReadinessGauge } from "./readiness-gauge"
 import { SketchLoader } from "./sketch-loader"
+import { examForQuest, examHref, TodayPanel } from "./today-panel"
 import { useDojoClock } from "./use-dojo-clock"
 import { useStableQuery } from "./use-stable-query"
 
 const GRID =
-  "grid items-start gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]"
+  "grid items-start gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))]"
 const SECTION_HEADING =
   "font-display text-2xl font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]"
 const CARD =
   "glass-panel flex flex-col overflow-hidden rounded-3xl text-[#1c2740]"
 
-/**
- * Cards stretch to fill their row, but a short row would stretch them too far:
- * cap the grid so each of `count` cards stays at most `cardRem` wide.
- */
-function capWidth(count: number, cardRem: number, gapRem = 1.25) {
-  return { maxWidth: `${count * cardRem + (count - 1) * gapRem}rem` }
-}
-
 /** `/dojo`: exam status, your courses and the public ones you can start. */
 export function DojoCatalog() {
   const { nowMs, queryNowMs } = useDojoClock()
 
+  const day = localDay(nowMs)
   const catalog = useQuery(api.dojo.student.catalog.listCourses, {})
   const status = useStableQuery(api.dojo.student.status.getStatus, {
     nowMs: queryNowMs,
+    dayEndMs: localDayEndMs(queryNowMs),
   })
+  const daily = useQuery(api.dojo.student.today.getDaily, { day })
+
+  // The first visit of the day fixes its goal, so it can't shrink as
+  // fading topics get refreshed, and what finishes its quests.
+  const lockGoal = useMutation(api.dojo.student.today.lockGoal)
+  const lockedFor = useRef<string | null>(null)
+  useEffect(() => {
+    if (!daily || !status || (daily.goalLocked && daily.quests)) return
+    if (lockedFor.current === day) return
+    lockedFor.current = day
+    const exam = examForQuest(status)
+    void lockGoal({
+      day,
+      goalXp: status.today.suggestedGoalXp,
+      quests: {
+        dueToday: status.today.dueToday,
+        exam: exam
+          ? { courseId: exam.progressCourseId, minutesPerDay: exam.minutesPerDay }
+          : undefined,
+      },
+    }).catch(() => {
+      lockedFor.current = null
+    })
+  }, [daily, day, status, lockGoal])
 
   return (
     <StudentTakeawayShell className="space-y-8">
@@ -57,7 +77,12 @@ export function DojoCatalog() {
           <SketchLoader className="h-40" />
         </section>
       ) : (
-        <CourseSections catalog={catalog} status={status} nowMs={nowMs} />
+        <CourseSections
+          catalog={catalog}
+          status={status}
+          daily={daily ?? undefined}
+          nowMs={nowMs}
+        />
       )}
     </StudentTakeawayShell>
   )
@@ -65,6 +90,7 @@ export function DojoCatalog() {
 
 type Status = typeof api.dojo.student.status.getStatus._returnType
 type Catalog = typeof api.dojo.student.catalog.listCourses._returnType
+type Daily = NonNullable<typeof api.dojo.student.today.getDaily._returnType>
 
 function daysPhrase(days: number): string {
   if (days <= 0) return "today"
@@ -74,72 +100,70 @@ function daysPhrase(days: number): string {
 
 type Exam = Status["exams"][number]
 
-const MAX_QUESTS = 3
-
-/** Where an exam sends you: its weakest topic, or the course when that's passed. */
-function examHref(exam: Exam): string {
-  return exam.focus
-    ? `/dojo/${exam.courseSlug}?kp=${exam.focus.kpId}`
-    : `/dojo/${exam.courseSlug}`
-}
+const MAX_EXAMS = 3
 
 /**
- * Upcoming exams as action items: each says what to practise next and links
- * straight into it. They sit above "Your courses" without a heading.
+ * Upcoming exams as one frosted list: each row says what's coming, how ready
+ * you are, and links straight into the next thing to practise.
  */
-function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
-  if (exams.length === 0) return null
+function ExamList({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
   return (
-    <ul
-      className="grid gap-x-5 gap-y-7 pt-3 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]"
-      style={capWidth(Math.min(exams.length, MAX_QUESTS), 16)}
-      aria-label="Quests"
+    <section
+      aria-labelledby="exams-heading"
+      className="glass-panel flex h-full flex-col overflow-hidden rounded-3xl text-[#1c2740]"
     >
-      {exams.slice(0, MAX_QUESTS).map((exam) => {
-        const days = Math.max(0, Math.ceil((exam.dateMs - nowMs) / 86_400_000))
-        const href = examHref(exam)
-        return (
-          <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`} className="h-full">
-            <Link
-              href={href}
-              className="glass-panel relative flex h-full flex-col items-center gap-5 rounded-3xl p-5 text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
-            >
-              <div className="min-w-0 self-stretch pr-6">
-                <p className="truncate text-xs font-semibold tracking-[0.06em] text-[#1c2740]/55 uppercase">
-                  {exam.courseTitle}
-                </p>
-                <p className="truncate font-bold tracking-[-0.01em]">
-                  {exam.examTitle}
-                </p>
-              </div>
-              <span
-                className={`absolute -top-3 -right-3 shrink-0 rounded-full border border-white/70 px-2.5 py-1 text-xs font-semibold tabular-nums shadow-[0_4px_12px_-2px_rgb(40_60_120/0.3)] backdrop-blur-xl ${
-                  days <= 1 ? "bg-[#fbe6cf] text-[#a85a12]" : "bg-[#dfe7f5] text-[#1c2740]/75"
-                }`}
+      <h2
+        id="exams-heading"
+        className="px-5 py-4 font-display text-2xl font-medium tracking-[-0.02em] sm:px-6"
+      >
+        Upcoming
+      </h2>
+      <ul className="flex flex-1 flex-col divide-y divide-[#1c2740]/8 border-t border-[#1c2740]/10">
+        {exams.slice(0, MAX_EXAMS).map((exam) => {
+          const days = Math.max(0, Math.ceil((exam.dateMs - nowMs) / 86_400_000))
+          return (
+            <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`} className="flex-1">
+              <Link
+                href={examHref(exam)}
+                className="flex h-full items-center gap-4 px-5 py-3.5 outline-none transition-colors duration-150 ease-(--ease-out) focus-visible:bg-white/40 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:ring-inset active:bg-white/30 sm:px-6"
               >
-                {daysPhrase(days)}
-              </span>
-              <ReadinessGauge
-                value={exam.readiness}
-                prep={exam.prep}
-                className="w-32 shrink-0"
-              />
-
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+                <ReadinessGauge
+                  value={exam.readiness}
+                  compact
+                  prep={exam.prep}
+                  className="w-14 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold tracking-[-0.01em]">{exam.examTitle}</p>
+                  <p className="truncate text-sm text-[#1c2740]/60">{exam.courseTitle}</p>
+                </div>
+                <span
+                  className={`shrink-0 text-xs font-semibold tabular-nums ${
+                    days <= 1
+                      ? "rounded-full bg-[#fbe6cf] px-2.5 py-1 text-[#a85a12]"
+                      : "text-[#1c2740]/60"
+                  }`}
+                >
+                  {daysPhrase(days)}
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
 
 function CourseSections({
   catalog,
   status,
+  daily,
   nowMs,
 }: {
   catalog: Catalog
   status: Status | undefined
+  daily: Daily | undefined
   nowMs: number
 }) {
   // Soonest exam first; courses without one keep their order after.
@@ -150,6 +174,8 @@ function CourseSections({
   const nextExam = (slug: string) => examsBySlug.get(slug)?.[0]
   const nextExamMs = (slug: string) => nextExam(slug)?.dateMs ?? Infinity
   const mine = [...catalog.mine].sort((a, b) => nextExamMs(a.slug) - nextExamMs(b.slug))
+  const exams = status?.exams ?? []
+  const today = status && daily && mine.length > 0 ? { status, daily } : null
 
   const enroll = useMutation(api.dojo.student.catalog.enroll)
   const router = useRouter()
@@ -176,7 +202,25 @@ function CourseSections({
         </Alert>
       ) : null}
 
-      <Quests exams={status?.exams ?? []} nowMs={nowMs} />
+      {today || exams.length > 0 ? (
+        <div className="grid items-stretch gap-5 lg:grid-cols-12">
+          {today ? (
+            <div className={exams.length > 0 ? "lg:col-span-7" : "lg:col-span-12"}>
+              <TodayPanel
+                status={today.status}
+                daily={today.daily}
+                newHref={mine[0] ? `/dojo/${mine[0].slug}` : null}
+                nowMs={nowMs}
+              />
+            </div>
+          ) : null}
+          {exams.length > 0 ? (
+            <div className={today ? "lg:col-span-5" : "lg:col-span-12"}>
+              <ExamList exams={exams} nowMs={nowMs} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <section className="space-y-4">
         <h2 className={SECTION_HEADING}>Your courses</h2>
@@ -191,7 +235,7 @@ function CourseSections({
             </p>
           </div>
         ) : (
-          <div className={GRID} style={capWidth(mine.length, 28)}>
+          <div className={GRID}>
             {mine.map((course) => {
               const exam = nextExam(course.slug)
               const share = course.total > 0 ? course.passed / course.total : 0
@@ -252,7 +296,7 @@ function CourseSections({
       {catalog.explore.length > 0 ? (
         <section className="space-y-4">
           <h2 className={SECTION_HEADING}>Available courses</h2>
-          <div className={GRID} style={capWidth(catalog.explore.length, 28)}>
+          <div className={GRID}>
             {catalog.explore.map((course) => (
               <article key={course.id} className={CARD}>
                 <CourseBanner seed={course.id} title={course.title} className="aspect-[5/2] w-full" />

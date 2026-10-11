@@ -51,6 +51,23 @@ export const upsertCourse = internalMutation({
       }))
     course = course ?? (await ctx.db.get("dojoCourses", courseId))
     if (!course) fail("Could not create the course.")
+    if (course.title !== args.title || course.description !== args.description) {
+      await ctx.db.patch("dojoCourses", courseId, {
+        title: args.title,
+        description: args.description,
+        updatedAt: now,
+      })
+    }
+
+    // Drop topics from an earlier seed so the course is exactly `args.topics`.
+    const keep = new Set(args.topics.map((t) => t.key))
+    const sources = await ctx.db
+      .query("dojoTopicSources")
+      .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", courseId))
+      .take(100)
+    for (const source of sources) {
+      if (!keep.has(source.topicKey)) await ctx.db.delete("dojoTopicSources", source._id)
+    }
 
     for (const topic of args.topics) {
       const source = await ctx.db
@@ -260,7 +277,13 @@ export const upsertEmptyCourse = internalMutation({
       .query("dojoCourses")
       .withIndex("by_slug", (q) => q.eq("slug", args.slug))
       .unique()
-    if (existing) return existing._id
+    if (existing) {
+      await ctx.db.patch("dojoCourses", existing._id, {
+        title: args.title,
+        description: args.description,
+      })
+      return existing._id
+    }
     const now = nowIso()
     return await ctx.db.insert("dojoCourses", {
       slug: args.slug,

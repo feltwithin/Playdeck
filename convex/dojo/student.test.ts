@@ -13,6 +13,7 @@ import schema from "../schema"
 import { replayKp } from "./engine/replay"
 import type { ReplayEvent } from "./engine/replay"
 import { GRID_SIZE } from "./engine/grid"
+import { QUEST_XP } from "./engine/xp"
 import { toEngineItem } from "./lib/courseModel"
 
 const modules = import.meta.glob("/convex/**/*.ts")
@@ -669,6 +670,27 @@ describe("reviews", () => {
     expect(map!.next.kind).toBe("review")
   })
 
+  test("status counts fading topics for today and sizes the daily goal", async () => {
+    const s = await setup()
+    const { as } = await dueStudent(s, "student")
+    const { today } = await as.query(api.dojo.student.status.getStatus, {
+      nowMs: T0 + REVIEW_AT,
+      dayEndMs: T0 + REVIEW_AT + DAY / 2,
+    })
+    expect(today.dueToday).toBeGreaterThanOrEqual(1)
+    expect(today.suggestedGoalXp).toBeGreaterThanOrEqual(10)
+    expect(today.suggestedGoalXp % 5).toBe(0)
+
+    // Right after passing nothing is fading yet; the next due says when to come back.
+    const soon = T0 + 120_000
+    const fresh = await as.query(api.dojo.student.status.getStatus, {
+      nowMs: soon,
+      dayEndMs: soon + DAY / 4,
+    })
+    expect(fresh.today.dueToday).toBe(0)
+    expect(fresh.today.nextDueMs).toBeGreaterThan(soon)
+  })
+
   test("review_first serves an early review without touching the card", async () => {
     const s = await setup()
     await classWith(s, "Period 3", "777777", ["student"])
@@ -1104,7 +1126,7 @@ describe("exam prep (engine.md §11a)", () => {
   })
 })
 
-describe("placement and implicit credit (engine.md §4a)", () => {
+describe("implicit credit (engine.md §4a)", () => {
   async function statusOf(s: Setup, uid: string, key: string) {
     const id = await kpId(s, key)
     return await s.t.run(async (ctx) => {
@@ -1171,65 +1193,107 @@ describe("placement and implicit credit (engine.md §4a)", () => {
     expect(after.dueMs).toBeGreaterThan(before.dueMs + 1000)
   })
 
-  test("a new student gets no placement offer and starts at the roots", async () => {
+  test("a new student starts at the roots, with nothing credited", async () => {
     const s = await setup()
     await classWith(s, "Period 3", "888888", ["student"])
-    const as = s.t.withIdentity({ tokenIdentifier: "student" })
-    const map = await as.query(api.dojo.student.course.getCourse, { slug: "statistics", nowMs: T0 })
-    expect(map!.placement).toEqual({ active: null })
     expect(await statusOf(s, "student", "binom-upper")).toBeNull()
   })
+})
 
-  test("stopping a test-out credits nothing", async () => {
+describe("daily goal", () => {
+  const DAY_KEY = "2026-10-10"
+
+  test("answers and passes add up on the student's day", async () => {
     const s = await setup()
-    await classWith(s, "Period 3", "888888", ["student"])
+    await classWith(s, "Period 3", "777777", ["student"])
     const as = s.t.withIdentity({ tokenIdentifier: "student" })
-    const upper = await kpId(s, "binom-upper")
-    await as.mutation(api.dojo.student.placement.startPlacement, { courseId: s.courseId, kpId: upper })
-    const map = () => as.query(api.dojo.student.course.getCourse, { slug: "statistics", nowMs: T0 })
-    expect((await map())!.placement.active).toEqual({ targetKpId: upper })
+    await practiseToPass(s, "student", await kpId(s, "binom-point"))
 
-    await as.mutation(api.dojo.student.placement.declinePlacement, { courseId: s.courseId })
-    expect((await map())!.placement).toEqual({ active: null })
-    expect(await statusOf(s, "student", "binom-upper")).toBeNull()
+    const daily = await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })
+    const attemptXp = await s.t.run(async (ctx) =>
+      (await ctx.db.query("dojoAttempts").take(100)).reduce((sum, a) => sum + (a.xp ?? 0), 0)
+    )
+    expect(daily!.passes).toBe(1)
+    expect(daily!.xp).toBe(attemptXp)
+    expect(daily!.xp).toBeGreaterThanOrEqual(5)
+    expect(daily!.courseXp[s.courseId]).toBe(daily!.xp)
+    expect(daily!.goalXp).toBe(10)
+    expect(daily!.goalLocked).toBe(false)
   })
 
-  test("I know this: two correct hard items test out of a KP", async () => {
+  test("the goal locks once a day, within bounds", async () => {
     const s = await setup()
-    await classWith(s, "Period 3", "888888", ["student"])
     const as = s.t.withIdentity({ tokenIdentifier: "student" })
-    const upper = await kpId(s, "binom-upper")
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 99 })
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 10 })
+    const daily = await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })
+    expect(daily!.goalXp).toBe(40)
+    expect(daily!.goalLocked).toBe(true)
 
-    // A wrong answer ends the test-out with nothing placed.
-    await as.mutation(api.dojo.student.placement.startPlacement, { courseId: s.courseId, kpId: upper })
-    let served = await as.mutation(api.dojo.student.placement.servePlacement, { courseId: s.courseId })
-    if (served.kind !== "item") throw new Error("Expected an item")
-    await as.mutation(api.dojo.student.placement.submitPlacement, {
-      courseId: s.courseId,
-      itemId: served.item.itemId,
-      correct: false,
+    // A day far from the server's clock is ignored.
+    await as.mutation(api.dojo.student.today.lockGoal, { day: "2026-12-25", goalXp: 20 })
+    const far = await as.query(api.dojo.student.today.getDaily, { day: "2026-12-25" })
+    expect(far!.goalLocked).toBe(false)
+  })
+
+  test("a finished quest pays its bonus once", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const quests = { dueToday: 1, exam: { courseId: s.courseId, minutesPerDay: 5 } }
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 10, quests })
+    await practiseToPass(s, "student", await kpId(s, "binom-point"))
+    // A repeat lock neither resets the quests nor pays again.
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 10, quests })
+
+    const daily = await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })
+    const attemptXp = await s.t.run(async (ctx) =>
+      (await ctx.db.query("dojoAttempts").take(100)).reduce((sum, a) => sum + (a.xp ?? 0), 0)
+    )
+    expect(daily!.quests).toMatchObject({ freshReviews: 1, exam: { target: 5 }, paid: ["exam"] })
+    expect(daily!.xp).toBe(attemptXp + QUEST_XP)
+    expect(daily!.courseXp[s.courseId]).toBe(attemptXp)
+  })
+
+  test("a goal the student sets holds every day until they pick Auto", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await as.mutation(api.dojo.student.today.setDailyGoal, {
+      day: "2026-10-09",
+      goalXp: 25,
+      suggestedGoalXp: 15,
     })
-    served = await as.mutation(api.dojo.student.placement.servePlacement, { courseId: s.courseId })
-    expect(served).toEqual({ kind: "done", placedCount: 0, testOut: true })
+    const yesterday = await as.query(api.dojo.student.today.getDaily, { day: "2026-10-09" })
+    expect(yesterday).toMatchObject({ goalXp: 25, goalLocked: true, savedGoalXp: 25 })
 
-    await as.mutation(api.dojo.student.placement.startPlacement, { courseId: s.courseId, kpId: upper })
-    const seen = new Set<string>()
-    for (let i = 0; i < 2; i++) {
-      vi.setSystemTime(T0 + (i + 1) * 3000)
-      served = await as.mutation(api.dojo.student.placement.servePlacement, { courseId: s.courseId })
-      if (served.kind !== "item") throw new Error("Expected an item")
-      expect(served.item.kpId).toBe(upper)
-      seen.add(served.item.itemId)
-      await as.mutation(api.dojo.student.placement.submitPlacement, {
-        courseId: s.courseId,
-        itemId: served.item.itemId,
-        correct: true,
-      })
-    }
-    expect(seen.size).toBe(2)
-    served = await as.mutation(api.dojo.student.placement.servePlacement, { courseId: s.courseId })
-    expect(served).toEqual({ kind: "done", placedCount: 3, testOut: true })
-    expect(await statusOf(s, "student", "binom-upper")).toEqual({ status: "passed", inferred: true })
-    expect(await statusOf(s, "student", "comb-formula")).toEqual({ status: "passed", inferred: true })
+    // A new day's first answer and lockGoal both keep the saved goal.
+    await practiseToPass(s, "student", await kpId(s, "binom-point"))
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 10 })
+    expect(await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })).toMatchObject({
+      goalXp: 25,
+      goalLocked: true,
+    })
+    await as.mutation(api.dojo.student.today.lockGoal, { day: "2026-10-11", goalXp: 10 })
+    expect(
+      (await as.query(api.dojo.student.today.getDaily, { day: "2026-10-11" }))!.goalXp
+    ).toBe(25)
+
+    // Out-of-range goals clamp; Auto takes today's suggestion.
+    await as.mutation(api.dojo.student.today.setDailyGoal, {
+      day: DAY_KEY,
+      goalXp: 5000,
+      suggestedGoalXp: 15,
+    })
+    expect((await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY }))!.goalXp).toBe(500)
+    await as.mutation(api.dojo.student.today.setDailyGoal, {
+      day: DAY_KEY,
+      goalXp: null,
+      suggestedGoalXp: 15,
+    })
+    expect(await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })).toMatchObject({
+      goalXp: 15,
+      savedGoalXp: null,
+    })
   })
 })

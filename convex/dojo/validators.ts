@@ -142,6 +142,8 @@ export const submitResultValidator = v.object({
   nAttempts: v.number(),
   passedNow: v.boolean(),
   offer: v.union(submitOfferValidator, v.null()),
+  /** Earned by this answer (engine/xp.ts). */
+  xp: v.optional(v.number()),
 })
 
 /**

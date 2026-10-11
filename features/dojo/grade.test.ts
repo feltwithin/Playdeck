@@ -13,6 +13,7 @@ const base = {
   kpId: "k1" as ServedItemPayload["kpId"],
   mode: "practice" as const,
   servedAtMs: 1000,
+  difficulty: 3,
   explanation: "Because.",
   answerHash: "h",
 }

@@ -24,9 +24,10 @@ import {
 } from "../lib/courseModel"
 import type { CourseModel } from "../lib/courseModel"
 import { applyCredit } from "../lib/credit"
+import { addDaily } from "../lib/daily"
 import { implicitReviews, inferredCredit } from "../engine/credit"
 import { pPass } from "../engine/pass"
-import { pickPlacementItem } from "../engine/placement"
+import { pickProbeItem } from "../engine/probe"
 import { MAX_PREREQ_PROBES, routeLesson } from "../engine/routing"
 import type { Offer } from "../engine/routing"
 import {
@@ -39,6 +40,7 @@ import {
   pickItem,
 } from "../engine/select"
 import { stepAttempt } from "../engine/step"
+import { attemptXp, PASS_XP, trustedDay } from "../engine/xp"
 import type {
   KpModel,
   Mode,
@@ -71,6 +73,8 @@ export type ServedItemPayload = {
   kpId: Id<"dojoKps">
   mode: Mode
   servedAtMs: number
+  /** 1..5; the client predicts the XP an answer earns from it (engine/xp.ts). */
+  difficulty: number
   format: "input" | "mcq"
   title?: string
   prompt: string
@@ -99,6 +103,7 @@ export function payload(
     kpId: item.kpId,
     mode: served.mode,
     servedAtMs: served.servedAtMs,
+    difficulty: item.difficulty,
     format: item.format,
     title: item.title,
     prompt: item.prompt,
@@ -244,6 +249,8 @@ export const getCurrent = query({
  * `review` with `kpId` reviews that KP now if it's passed (the `review_first`
  * offer, engine.md §7): an early review, which FSRS handles natively.
  * `extraPrep` ("Keep practising") serves exam prep past its target.
+ * `reviewsFirst` (the fading-topics quest) serves every due review before
+ * anything else.
  */
 export const serveNext = mutation({
   args: {
@@ -251,6 +258,7 @@ export const serveNext = mutation({
     kpId: v.optional(v.id("dojoKps")),
     review: v.optional(v.boolean()),
     extraPrep: v.optional(v.boolean()),
+    reviewsFirst: v.optional(v.boolean()),
   },
   handler: async (ctx, args): Promise<ServeResult> => {
     const user = await requireDojoStudent(ctx)
@@ -266,7 +274,9 @@ export const serveNext = mutation({
         item != null &&
         (servedRow.answered != null || isServable(item, view)) &&
         onFocus(servedRow, args.kpId) &&
-        !(args.review && servedRow.answered)
+        !(args.review && servedRow.answered) &&
+        // The fading-topics quest drops an unanswered practice item for a review.
+        !(args.reviewsFirst && !servedRow.answered && servedRow.mode !== "review")
       if (keep) {
         await touchEnrollment(ctx, user.uid, view, nowMs)
         return { kind: "item", item: payload(item, servedRow, servedRow.review) }
@@ -289,6 +299,7 @@ export const advance = mutation({
     servedAtMs: v.number(),
     kpId: v.optional(v.id("dojoKps")),
     extraPrep: v.optional(v.boolean()),
+    reviewsFirst: v.optional(v.boolean()),
   },
   handler: async (ctx, args): Promise<ServeResult | null> => {
     const user = await requireDojoStudent(ctx)
@@ -325,7 +336,12 @@ export const advance = mutation({
       ctx,
       user.uid,
       view,
-      { courseId: args.courseId, kpId: args.kpId, extraPrep: args.extraPrep },
+      {
+        courseId: args.courseId,
+        kpId: args.kpId,
+        extraPrep: args.extraPrep,
+        reviewsFirst: args.reviewsFirst,
+      },
       nowMs
     )
   },
@@ -341,6 +357,7 @@ async function pickAndServe(
     kpId?: Id<"dojoKps">
     review?: boolean
     extraPrep?: boolean
+    reviewsFirst?: boolean
   },
   nowMs: number
 ): Promise<ServeResult> {
@@ -386,6 +403,7 @@ async function pickAndServe(
       settings: view.settings,
       examExposure,
       extraPrep: args.extraPrep === true,
+      reviewsFirst: args.reviewsFirst === true,
       ...(await loadStreak(ctx, uid, states)),
     })
     if (activity.kind === "caught_up") {
@@ -468,6 +486,8 @@ export type SubmitResult = {
   /** This attempt passed the KP: play the pass moment. */
   passedNow: boolean
   offer: SubmitOffer | null
+  /** Earned by this answer (engine/xp.ts). */
+  xp?: number
 }
 
 export type SubmitOffer =
@@ -504,6 +524,8 @@ export const submitAttempt = mutation({
     response: v.optional(attemptResponseValidator),
     correct: v.optional(v.boolean()),
     answerHash: v.string(),
+    /** Student-local "YYYY-MM-DD", for the daily goal. */
+    day: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<SubmitResult> => {
     const user = await requireDojoStudent(ctx)
@@ -578,6 +600,17 @@ export const submitAttempt = mutation({
     )
 
     // ── Writes ──
+    const xp =
+      attemptXp({ responseType: args.responseType, correct }) +
+      (result.passedNow ? PASS_XP : 0)
+    await addDaily(ctx, {
+      uid: user.uid,
+      day: trustedDay(args.day, nowMs),
+      courseId: view.progressCourseId,
+      xp,
+      review: served.mode === "review" && correct === true,
+      passed: result.passedNow,
+    })
     const afterLessonId = await afterLessonFor(
       ctx,
       user.uid,
@@ -601,6 +634,7 @@ export const submitAttempt = mutation({
       answeredAtMs: nowMs,
       disputed: false,
       voided: false,
+      xp,
     })
     await bumpItemStats(ctx, item, args.responseType, args.response, correct, mistake)
 
@@ -720,6 +754,7 @@ export const submitAttempt = mutation({
       nAttempts: result.model.nAttempts,
       passedNow: result.passedNow,
       offer: offer ? await toSubmitOffer(ctx, offer, view) : null,
+      xp,
     }
     // The item stays on screen, answered, until the student moves on (`advance`).
     await ctx.db.patch("dojoServed", served._id, {
@@ -920,11 +955,10 @@ async function routeAndOffer(
       )
       .order("desc")
       .take(MAX_ATTEMPTS_FOR_PICK)
-    const picked = pickPlacementItem(
+    const picked = pickProbeItem(
       items.map(toEngineItem),
       probeKp?.passB ?? 0,
       new Set(recent.map((a) => a.itemId as string)),
-      false,
       `${uid}:${nowMs}`
     )
     if (!picked) {
