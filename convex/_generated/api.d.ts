@@ -76,6 +76,7 @@ import type * as lib_slideTitle from "../lib/slideTitle.js";
 import type * as lib_time from "../lib/time.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as liveSessions from "../liveSessions.js";
+import type * as migrations from "../migrations.js";
 import type * as picker from "../picker.js";
 import type * as players from "../players.js";
 import type * as polls from "../polls.js";
@@ -161,6 +162,7 @@ declare const fullApi: ApiFromModules<{
   "lib/time": typeof lib_time;
   "lib/validation": typeof lib_validation;
   liveSessions: typeof liveSessions;
+  migrations: typeof migrations;
   picker: typeof picker;
   players: typeof players;
   polls: typeof polls;

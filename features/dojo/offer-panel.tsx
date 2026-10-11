@@ -11,21 +11,14 @@ const LINK_PRIMARY = cn(buttonVariants({ size: "lg" }), ACTION_TEXT)
 
 type Copy = { title: string; body: string }
 
-function lessonCopy(
-  reason: string,
-  offerKp: string,
-  targetKp: string
-): Copy {
+// Copy stays vague on purpose: it never names a skill or says what builds on
+// what, so the prerequisite graph isn't revealed.
+function lessonCopy(reason: string): Copy {
   switch (reason) {
-    case "repeated_dont_know":
-      return {
-        title: "A short lesson will help",
-        body: `You've pressed “I don't know” twice in a row on ${offerKp}.`,
-      }
     case "routed_prereq":
       return {
-        title: `Learn ${offerKp} first`,
-        body: `${targetKp} builds on ${offerKp}, and that question shows it needs a lesson.`,
+        title: "Dojo suggests a lesson",
+        body: "Dojo thinks a short lesson will help here.",
       }
     case "review_lapse":
       return {
@@ -40,7 +33,7 @@ function lessonCopy(
     default:
       return {
         title: "A short lesson will help",
-        body: `The last few answers on ${offerKp} suggest a lesson first.`,
+        body: "Dojo thinks a short lesson will help before you keep going.",
       }
   }
 }
@@ -54,17 +47,12 @@ function lessonCopy(
 export function OfferPanel({
   offer,
   slug,
-  kpTitle,
-  targetKpId,
   onKeepPracticing,
   keepPracticingDisabled = false,
   onReviewFirst,
 }: {
   offer: Exclude<SubmitOffer, { kind: "probe" }>
   slug: string
-  kpTitle: (kpId: string) => string
-  /** The KP the student was answering (differs from the lesson's KP when routed). */
-  targetKpId: string
   onKeepPracticing: () => void
   /** Stands in for Continue on this screen, so it waits for the save too. */
   keepPracticingDisabled?: boolean
@@ -79,11 +67,7 @@ export function OfferPanel({
   let note: string | null = null
 
   if (offer.kind === "lesson") {
-    copy = lessonCopy(
-      offer.reason,
-      kpTitle(offer.kpId),
-      kpTitle(targetKpId)
-    )
+    copy = lessonCopy(offer.reason)
     primary = (
       <Link href={lessonHref(offer.lessonKey, offer.kpId)} className={LINK_PRIMARY}>
         Start lesson
@@ -93,7 +77,7 @@ export function OfferPanel({
     const reviewKpId = offer.kpId
     copy = {
       title: "A quick review first",
-      body: `${kpTitle(offer.thenKpId)} builds on ${kpTitle(offer.kpId)}, which may have faded. A short review first?`,
+      body: "Dojo thinks a quick review will help before you keep going.",
     }
     primary = (
       <Button
@@ -102,7 +86,7 @@ export function OfferPanel({
         className={ACTION_TEXT}
         onClick={() => onReviewFirst(reviewKpId)}
       >
-        Quick review of {kpTitle(offer.kpId)}
+        Start review
       </Button>
     )
   } else {

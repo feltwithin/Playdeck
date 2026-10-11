@@ -7,6 +7,7 @@ import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { logAudit } from "../lib/audit"
+import { lessonBlocks } from "../lib/courseModel"
 import { reportCategoryValidator } from "../validators"
 
 /** data-model.md §6: ≤ 20 reports a day per student. */
@@ -86,7 +87,7 @@ export const fileReport = mutation({
       if (
         !Number.isInteger(blockIndex) ||
         blockIndex < 0 ||
-        blockIndex >= lesson.blocks.length
+        blockIndex >= (await lessonBlocks(ctx, lesson)).length
       ) {
         fail("Lesson block not found.")
       }

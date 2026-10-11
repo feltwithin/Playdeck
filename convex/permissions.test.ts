@@ -98,7 +98,7 @@ describe("live session read visibility", () => {
       slideCount: 1,
       activeSlideIndex: 0,
     })
-    const asGuest = await asStranger.query(api.liveSessions.get, { sessionId })
+    const asGuest = await asStranger.query(api.liveSessions.getState, { sessionId })
     expect(asGuest?._id).toBe(sessionId)
   })
 })

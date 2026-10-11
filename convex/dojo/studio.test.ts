@@ -213,8 +213,14 @@ describe("dojo publish (M1 acceptance)", () => {
         .collect()
       expect(lessons.map((l) => l.key).sort()).toEqual(["binom-A1", "binom-L1", "binom-R1", "comb-L1"])
       const full = lessons.find((l) => l.key === "binom-L1")!
-      expect(full.blocks[1]).toMatchObject({ role: "example", kpId: kp.get("binom-point")!._id })
-      expect(full.blocks[2]).toMatchObject({ role: "check", checkKey: "binom-L1-c1", block: { type: "input" } })
+      expect(full.blocks).toBeUndefined()
+      const body = await ctx.db
+        .query("dojoLessonBodies")
+        .withIndex("by_lessonId", (q) => q.eq("lessonId", full._id))
+        .unique()
+      const blocks = body!.blocks
+      expect(blocks[1]).toMatchObject({ role: "example", kpId: kp.get("binom-point")!._id })
+      expect(blocks[2]).toMatchObject({ role: "check", checkKey: "binom-L1-c1", block: { type: "input" } })
 
       const items = await ctx.db
         .query("dojoItems")

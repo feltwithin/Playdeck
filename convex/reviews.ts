@@ -139,6 +139,8 @@ export const generateUploadUrl = mutation({
 const ORPHAN_GRACE_MS = 60 * 60 * 1000
 const MAX_DISCARD = 1000
 const SWEEP_BATCH = 200
+/** How far back each hourly sweep looks; the overlap covers a missed run. */
+const SWEEP_WINDOW_MS = 3 * 60 * 60 * 1000
 
 async function referencedImages(ctx: AppCtx, classId?: Id<"classes">) {
   const refs = new Set<Id<"_storage">>()
@@ -170,6 +172,11 @@ export const discardUploads = mutation({
     const cutoff = Date.now() - ORPHAN_GRACE_MS
     for (const id of new Set(args.storageIds)) {
       if (inUse.has(id)) continue
+      const figure = await ctx.db
+        .query("dojoFigures")
+        .withIndex("by_storageId", (q) => q.eq("storageId", id))
+        .first()
+      if (figure) continue
       const file = await ctx.db.system.get("_storage", id)
       if (file && file._creationTime > cutoff) await ctx.storage.delete(id)
     }
@@ -184,16 +191,25 @@ export const discardUploads = mutation({
 export const sweepOrphanUploads = internalMutation({
   args: { after: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const inUse = await referencedImages(ctx)
     const cutoff = Date.now() - ORPHAN_GRACE_MS
+    // Earlier runs checked everything older, so only the last few hours count.
+    const from = Math.max(args.after ?? 0, cutoff - SWEEP_WINDOW_MS)
     const files = await ctx.db.system
       .query("_storage")
       .withIndex("by_creation_time", (q) =>
-        q.gt("_creationTime", args.after ?? 0).lt("_creationTime", cutoff)
+        q.gt("_creationTime", from).lt("_creationTime", cutoff)
       )
       .take(SWEEP_BATCH)
+    if (files.length === 0) return null
+    const inUse = await referencedImages(ctx)
     for (const file of files) {
-      if (!inUse.has(file._id)) await ctx.storage.delete(file._id)
+      if (inUse.has(file._id)) continue
+      // Dojo figures share file storage; they are never orphans.
+      const figure = await ctx.db
+        .query("dojoFigures")
+        .withIndex("by_storageId", (q) => q.eq("storageId", file._id))
+        .first()
+      if (!figure) await ctx.storage.delete(file._id)
     }
     if (files.length === SWEEP_BATCH) {
       await ctx.scheduler.runAfter(0, internal.reviews.sweepOrphanUploads, {

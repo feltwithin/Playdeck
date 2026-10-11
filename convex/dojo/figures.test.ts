@@ -46,6 +46,33 @@ describe("dojo figures", () => {
     await expect(upload(`<svg><image href="https://evil.test/a.png"/></svg>`)).rejects.toThrow(/external/)
   })
 
+  test("the orphan sweep never deletes a figure", async () => {
+    vi.useFakeTimers()
+    try {
+      const t = convexTest(schema, modules)
+      const { hash } = await t.action(internal.dojo.studio.figures.uploadFigure, { svg: SVG })
+      vi.advanceTimersByTime(2 * 60 * 60 * 1000)
+      await t.mutation(internal.reviews.sweepOrphanUploads, {})
+      expect((await t.fetch(`/dojo/figures/${hash}.svg`)).status).toBe(200)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("re-uploading a figure whose file was lost restores it", async () => {
+    const t = convexTest(schema, modules)
+    const { hash } = await t.action(internal.dojo.studio.figures.uploadFigure, { svg: SVG })
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.query("dojoFigures").first())!
+      await ctx.storage.delete(row.storageId)
+    })
+    expect((await t.fetch(`/dojo/figures/${hash}.svg`)).status).toBe(404)
+    const again = await t.action(internal.dojo.studio.figures.uploadFigure, { svg: SVG })
+    expect(again).toMatchObject({ hash, reused: false })
+    expect((await t.fetch(`/dojo/figures/${hash}.svg`)).status).toBe(200)
+    expect(await t.run((ctx) => ctx.db.query("dojoFigures").take(10))).toHaveLength(1)
+  })
+
   test("serves the SVG over HTTP and 404s unknown hashes", async () => {
     const t = convexTest(schema, modules)
     const { hash } = await t.action(internal.dojo.studio.figures.uploadFigure, { svg: SVG })

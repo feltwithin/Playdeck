@@ -4,7 +4,7 @@ import { useMutation } from "convex/react"
 import { useQuery } from "convex-helpers/react/cache/hooks"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -18,6 +18,7 @@ import { StudentTakeawayShell } from "@/features/takeaway/components/student-tak
 
 import { ReadinessGauge } from "./readiness-gauge"
 import { SketchLoader } from "./sketch-loader"
+import { useDojoClock } from "./use-dojo-clock"
 import { useStableQuery } from "./use-stable-query"
 
 const GRID =
@@ -26,7 +27,6 @@ const SECTION_HEADING =
   "font-display text-2xl font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]"
 const CARD =
   "glass-panel flex flex-col overflow-hidden rounded-3xl text-[#1c2740]"
-const MINUTE_MS = 60_000
 
 /**
  * Cards stretch to fill their row, but a short row would stretch them too far:
@@ -38,20 +38,12 @@ function capWidth(count: number, cardRem: number, gapRem = 1.25) {
 
 /** `/dojo`: exam status, your courses and the public ones you can start. */
 export function DojoCatalog() {
-  // Queries can't read the clock, so the client supplies it, a minute at a time.
-  const [nowMs, setNowMs] = useState(
-    () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS
-  )
-  useEffect(() => {
-    const id = window.setInterval(
-      () => setNowMs(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS),
-      MINUTE_MS
-    )
-    return () => window.clearInterval(id)
-  }, [])
+  const { nowMs, queryNowMs } = useDojoClock()
 
   const catalog = useQuery(api.dojo.student.catalog.listCourses, {})
-  const status = useStableQuery(api.dojo.student.status.getStatus, { nowMs })
+  const status = useStableQuery(api.dojo.student.status.getStatus, {
+    nowMs: queryNowMs,
+  })
 
   return (
     <StudentTakeawayShell className="space-y-8">
@@ -84,6 +76,13 @@ type Exam = Status["exams"][number]
 
 const MAX_QUESTS = 3
 
+/** Where an exam sends you: its weakest topic, or the course when that's passed. */
+function examHref(exam: Exam): string {
+  return exam.focus
+    ? `/dojo/${exam.courseSlug}?kp=${exam.focus.kpId}`
+    : `/dojo/${exam.courseSlug}`
+}
+
 /**
  * Upcoming exams as action items: each says what to practise next and links
  * straight into it. They sit above "Your courses" without a heading.
@@ -98,9 +97,7 @@ function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
     >
       {exams.slice(0, MAX_QUESTS).map((exam) => {
         const days = Math.max(0, Math.ceil((exam.dateMs - nowMs) / 86_400_000))
-        const href = exam.focus
-          ? `/dojo/${exam.courseSlug}?kp=${exam.focus.kpId}`
-          : `/dojo/${exam.courseSlug}`
+        const href = examHref(exam)
         return (
           <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`} className="h-full">
             <Link
@@ -122,17 +119,12 @@ function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
               >
                 {daysPhrase(days)}
               </span>
-              <ReadinessGauge value={exam.readiness} className="w-32 shrink-0" />
-              {exam.prep ? (
-                <p
-                  className="-mt-2 text-sm font-semibold text-[#2c55a0] tabular-nums"
-                  title="Exam-prep problems solved"
-                >
-                  {exam.prep.done >= exam.prep.total
-                    ? "Prep done"
-                    : `Prep ${exam.prep.done}/${exam.prep.total}`}
-                </p>
-              ) : null}
+              <ReadinessGauge
+                value={exam.readiness}
+                prep={exam.prep}
+                className="w-32 shrink-0"
+              />
+
             </Link>
           </li>
         )
@@ -155,7 +147,8 @@ function CourseSections({
   for (const exam of status?.exams ?? []) {
     examsBySlug.set(exam.courseSlug, [...(examsBySlug.get(exam.courseSlug) ?? []), exam])
   }
-  const nextExamMs = (slug: string) => examsBySlug.get(slug)?.[0]?.dateMs ?? Infinity
+  const nextExam = (slug: string) => examsBySlug.get(slug)?.[0]
+  const nextExamMs = (slug: string) => nextExam(slug)?.dateMs ?? Infinity
   const mine = [...catalog.mine].sort((a, b) => nextExamMs(a.slug) - nextExamMs(b.slug))
 
   const enroll = useMutation(api.dojo.student.catalog.enroll)
@@ -200,6 +193,7 @@ function CourseSections({
         ) : (
           <div className={GRID} style={capWidth(mine.length, 28)}>
             {mine.map((course) => {
+              const exam = nextExam(course.slug)
               const share = course.total > 0 ? course.passed / course.total : 0
               const meta = [
                 course.basedOn ? `Based on ${course.basedOn}` : null,
@@ -208,7 +202,7 @@ function CourseSections({
               return (
                 <Link
                   key={course.id}
-                  href={`/dojo/${course.slug}`}
+                  href={exam ? examHref(exam) : `/dojo/${course.slug}`}
                   className={`${CARD} transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]`}
                 >
                   <CourseBanner seed={course.id} title={course.title} className="aspect-[5/2] w-full" />

@@ -42,11 +42,15 @@ describe("live sessions", () => {
     expect(second.sessionId).toBe(first.sessionId)
     expect(second.code).toBe(first.code)
 
-    const session = await asPresenter.query(api.liveSessions.get, {
+    const session = await asPresenter.query(api.liveSessions.getState, {
       sessionId: first.sessionId,
     })
     expect(session?.activeSlideIndex).toBe(1)
-    expect(session?.markdown).toContain("# Two")
+    expect(session).not.toHaveProperty("markdown")
+    const markdown = await asPresenter.query(api.liveSessions.getMarkdown, {
+      sessionId: first.sessionId,
+    })
+    expect(markdown).toContain("# Two")
   })
 
   test("getState omits the markdown that getMarkdown serves", async () => {
@@ -118,7 +122,7 @@ describe("live sessions", () => {
     await expect(
       asGuest.query(api.liveSessions.resolveJoinCode, { code })
     ).resolves.toBeNull()
-    const session = await asPresenter.query(api.liveSessions.get, {
+    const session = await asPresenter.query(api.liveSessions.getState, {
       sessionId,
     })
     expect(session?.status).toBe("ended")
@@ -227,7 +231,7 @@ describe("live sessions", () => {
         visible: true,
       })
     ).rejects.toThrow("Only the presenter can do that.")
-    const session = await asPresenter.query(api.liveSessions.get, {
+    const session = await asPresenter.query(api.liveSessions.getState, {
       sessionId,
     })
     expect(session?.isLobbyVisible).toBe(false)
@@ -246,7 +250,7 @@ describe("live sessions", () => {
       sessionId,
       enabled: true,
     })
-    const session = await asPresenter.query(api.liveSessions.get, {
+    const session = await asPresenter.query(api.liveSessions.getState, {
       sessionId,
     })
     expect(session?.instantFeedback).toBe(true)

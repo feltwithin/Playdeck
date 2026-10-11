@@ -1,9 +1,14 @@
 import { v } from "convex/values"
 
-import type { Id } from "./_generated/dataModel"
+import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
 import { mutation, query } from "./_generated/server"
-import { fail, requirePresenterSession, requireUser } from "./lib/identity"
+import {
+  type AppCtx,
+  fail,
+  requirePresenterSession,
+  requireUser,
+} from "./lib/identity"
 import {
   generateJoinCode,
   JOIN_CODE_TTL_SECONDS,
@@ -13,22 +18,30 @@ import { replaceImportedSlideSource } from "./lib/slideSource"
 import { nowIso } from "./lib/time"
 import { clampSlideIndex } from "./lib/validation"
 
-/**
- * Full session row, markdown included. Kept for clients loaded before
- * `getState` + `getMarkdown`; new code subscribes to those instead.
- */
-export const get = query({
-  args: { sessionId: v.id("liveSessions") },
-  handler: async (ctx, args) => {
-    await requireUser(ctx)
-    return await ctx.db.get("liveSessions", args.sessionId)
-  },
-})
+async function readDeck(ctx: AppCtx, sessionId: Id<"liveSessions">) {
+  return await ctx.db
+    .query("liveSessionDecks")
+    .withIndex("by_sessionId", (q) => q.eq("sessionId", sessionId))
+    .unique()
+}
+
+/** Write the session's deck, and drop a pre-`liveSessionDecks` copy from the row. */
+async function writeDeck(
+  ctx: MutationCtx,
+  session: Pick<Doc<"liveSessions">, "_id" | "markdown">,
+  markdown: string
+) {
+  const deck = await readDeck(ctx, session._id)
+  if (deck) await ctx.db.patch("liveSessionDecks", deck._id, { markdown })
+  else await ctx.db.insert("liveSessionDecks", { sessionId: session._id, markdown })
+  if (session.markdown !== undefined) {
+    await ctx.db.patch("liveSessions", session._id, { markdown: undefined })
+  }
+}
 
 /**
- * Session row without the deck markdown. Slide changes and picks patch
- * this row often; leaving the markdown out keeps each update
- * pushed to every follower small.
+ * Session row (the deck markdown lives in `liveSessionDecks`). Slide
+ * changes and picks patch this row often, so it stays small.
  */
 export const getState = query({
   args: { sessionId: v.id("liveSessions") },
@@ -43,14 +56,15 @@ export const getState = query({
 })
 
 /**
- * Deck markdown frozen at go-live. Re-runs whenever the row changes, but
- * Convex only pushes a result that differs, so followers receive the deck
- * again only when the markdown itself changes.
+ * Deck markdown frozen at go-live. Reads only `liveSessionDecks`, so slide
+ * changes on the session row don't re-run it.
  */
 export const getMarkdown = query({
   args: { sessionId: v.id("liveSessions") },
   handler: async (ctx, args) => {
     await requireUser(ctx)
+    const deck = await readDeck(ctx, args.sessionId)
+    if (deck) return deck.markdown
     const session = await ctx.db.get("liveSessions", args.sessionId)
     return session?.markdown ?? null
   },
@@ -161,11 +175,11 @@ export const goLive = mutation({
           : await mintJoinCode(ctx, existing._id)
       await ctx.db.patch("liveSessions", existing._id, {
         deckTitle: args.deckTitle,
-        markdown: args.markdown,
         activeSlideIndex: idx,
         joinCode: code,
         updatedAt: now,
       })
+      await writeDeck(ctx, existing, args.markdown)
       return { sessionId: existing._id, code }
     }
 
@@ -174,7 +188,6 @@ export const goLive = mutation({
       presenterId: user.uid,
       deckId: args.deckId,
       deckTitle: args.deckTitle,
-      markdown: args.markdown,
       activeSlideIndex: idx,
       status: "live",
       isLobbyVisible: true,
@@ -183,6 +196,7 @@ export const goLive = mutation({
       createdAt: now,
       updatedAt: now,
     })
+    await ctx.db.insert("liveSessionDecks", { sessionId, markdown: args.markdown })
     return { sessionId, code }
   },
 })
@@ -219,10 +233,8 @@ export const replaceImportedSource = mutation({
       args.toSrc
     )
     if (next === args.markdown) return false
-    await ctx.db.patch("liveSessions", session._id, {
-      markdown: next,
-      updatedAt: nowIso(),
-    })
+    await writeDeck(ctx, session, next)
+    await ctx.db.patch("liveSessions", session._id, { updatedAt: nowIso() })
     return true
   },
 })

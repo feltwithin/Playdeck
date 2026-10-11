@@ -629,4 +629,23 @@ describe("reviews", () => {
       vi.useRealTimers()
     }
   })
+
+  test("sweepOrphanUploads only looks at the last few hours", async () => {
+    vi.useFakeTimers()
+    try {
+      const { t } = await setup()
+      const ancient = await storePage(t)
+      // Older than the sweep window: an earlier run already had its chance.
+      vi.advanceTimersByTime(24 * 60 * 60 * 1000)
+      const recent = await storePage(t)
+      vi.advanceTimersByTime(2 * 60 * 60 * 1000)
+      await t.mutation(internal.reviews.sweepOrphanUploads, {})
+      await t.run(async (ctx) => {
+        expect(await ctx.storage.getUrl(recent.full)).toBeNull()
+        expect(await ctx.storage.getUrl(ancient.full)).not.toBeNull()
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

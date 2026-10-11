@@ -49,6 +49,7 @@ import {
 } from "./grade"
 import { DojoPageLoader, SketchLoader } from "./sketch-loader"
 import { SolutionSteps } from "./solution-steps"
+import { useDojoClock } from "./use-dojo-clock"
 import { useStableQuery } from "./use-stable-query"
 
 type ServedItem = ServedItemPayload
@@ -136,20 +137,17 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const { user } = useAuthUser()
   const sound = useSound("player")
 
-  // Queries can't read the clock, so the client supplies it, a minute at a time.
-  const [nowMs, setNowMs] = useState(
-    () => Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS
-  )
-  useEffect(() => {
-    const id = window.setInterval(
-      () => setNowMs(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS),
-      MINUTE_MS
-    )
-    return () => window.clearInterval(id)
-  }, [])
+  // The next review wakes the query clock, so it comes due on time.
+  const [wakeAtMs, setWakeAtMs] = useState<number | null>(null)
+  const { nowMs, queryNowMs } = useDojoClock(wakeAtMs)
 
-  // Stable: the minute tick must not blank the screen or re-serve the item.
-  const map = useStableQuery(api.dojo.student.course.getCourse, { slug, nowMs })
+  // Stable: the clock tick must not blank the screen or re-serve the item.
+  const map = useStableQuery(api.dojo.student.course.getCourse, {
+    slug,
+    nowMs: queryNowMs,
+  })
+  const nextReviewMs = map?.reviews.nextReviewMs ?? null
+  if (map && nextReviewMs !== wakeAtMs) setWakeAtMs(nextReviewMs)
   const courseId = map?.course.id
 
   // The item on screen is the server's served row, and only the student's own
@@ -517,8 +515,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   }
 
   const result = round?.save.status === "saved" ? round.save.result : null
-  // A foundation question is already served: Continue goes to it, no panel.
-  const probeNext = result?.offer?.kind === "probe" ? result.offer : null
+  // A foundation question is already served: Continue goes to it, with no
+  // panel or notice, so it looks like any other question.
   const panelOffer =
     result?.offer && result.offer.kind !== "probe" ? result.offer : null
   const kpTitle = (id: string) => kpById.get(id)?.title ?? "this topic"
@@ -604,12 +602,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
                     {item && block ? (
                       <>
-                        {item.probe ? (
-                          <p className="self-start rounded-full bg-white/60 px-3 py-1 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
-                            Checking the basics for{" "}
-                            {kpTitle(item.probe.forKpId)}
-                          </p>
-                        ) : null}
                         {showPrepIntro && prep ? (
                           <p className="self-start rounded-2xl bg-white/60 px-4 py-2 text-sm text-pretty text-[#1c2740]/80 ring-1 ring-white/80">
                             <span className="font-semibold text-[#1c2740]">
@@ -678,8 +670,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           <OfferPanel
                             offer={panelOffer}
                             slug={slug}
-                            targetKpId={item.probe?.forKpId ?? result.kpId}
-                            kpTitle={kpTitle}
                             onKeepPracticing={next}
                             keepPracticingDisabled={
                               round?.save.status !== "saved"
@@ -701,14 +691,6 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               </button>
                             </AlertDescription>
                           </Alert>
-                        ) : null}
-
-                        {probeNext ? (
-                          <p className="text-sm text-[#1c2740]/75">
-                            Next: a quick question on{" "}
-                            <strong>{kpTitle(probeNext.kpId)}</strong>, which{" "}
-                            {kpTitle(probeNext.thenKpId)} builds on.
-                          </p>
                         ) : null}
 
                         <div className="flex flex-wrap items-center gap-3">

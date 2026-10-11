@@ -26,6 +26,7 @@ import {
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { contentCourseIdsOf, requireDojoAdmin } from "../lib/access"
+import { lessonBlocks } from "../lib/courseModel"
 import {
   itemOptionValidator,
   lessonBlockValidator,
@@ -70,8 +71,13 @@ async function contentRows(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
 }
 
 /** Lesson and check ids: with item keys, the course's one id namespace. */
-function lessonIds(lessons: Doc<"dojoLessons">[]): string[] {
-  return lessons.flatMap((l) => [l.key, ...l.blocks.flatMap((b) => (b.checkKey ? [b.checkKey] : []))])
+async function lessonIds(ctx: QueryCtx, lessons: Doc<"dojoLessons">[]): Promise<string[]> {
+  const ids: string[] = []
+  for (const l of lessons) {
+    ids.push(l.key)
+    for (const b of await lessonBlocks(ctx, l)) if (b.checkKey) ids.push(b.checkKey)
+  }
+  return ids
 }
 
 async function courseState(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
@@ -98,7 +104,7 @@ async function courseState(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
             const topic = parentTopics.get(k.topicId)
             return { key: k.key, topicKey: topic?.key ?? "", retired: k.retired || (topic?.retired ?? true) }
           }),
-          ids: lessonIds(parentRows.lessons),
+          ids: await lessonIds(ctx, parentRows.lessons),
         }
       : null
 
@@ -167,15 +173,23 @@ export const loadForkRefs = internalQuery({
   args: { forkId: v.id("dojoCourses") },
   handler: async (ctx, args) => {
     const { topics, kps, lessons } = await contentRows(ctx, args.forkId)
+    const liveLessons: { topicId: string; kpIds: string[] }[] = []
+    for (const l of lessons) {
+      if (l.retired) continue
+      const blocks = await lessonBlocks(ctx, l)
+      liveLessons.push({
+        topicId: l.topicId as string,
+        kpIds: blocks.flatMap((b) => (b.kpId ? [b.kpId as string] : [])),
+      })
+    }
     return {
-      keys: [...topics.map((t) => t.key), ...kps.map((k) => k.key), ...lessonIds(lessons)],
+      keys: [
+        ...topics.map((t) => t.key),
+        ...kps.map((k) => k.key),
+        ...(await lessonIds(ctx, lessons)),
+      ],
       kpPrereqs: kps.filter((k) => !k.retired).flatMap((k) => k.prerequisiteKpIds as string[]),
-      lessons: lessons
-        .filter((l) => !l.retired)
-        .map((l) => ({
-          topicId: l.topicId as string,
-          kpIds: l.blocks.flatMap((b) => (b.kpId ? [b.kpId as string] : [])),
-        })),
+      lessons: liveLessons,
     }
   },
 })
@@ -741,16 +755,27 @@ export const writeLessons = internalMutation({
         kind: lesson.kind,
         title: lesson.title,
         estMinutes: lesson.estMinutes,
-        blocks: lesson.blocks.map(({ kpKey, ...b }) => ({
-          ...b,
-          ...(kpKey ? { kpId: requireId(kps, kpKey, "KP") } : {}),
-        })),
         contentHash: lesson.contentHash,
         retired: false,
       }
+      const blocks = lesson.blocks.map(({ kpKey, ...b }) => ({
+        ...b,
+        ...(kpKey ? { kpId: requireId(kps, kpKey, "KP") } : {}),
+      }))
       const row = await lessonRow(lesson.key)
-      if (row) await ctx.db.replace("dojoLessons", row._id, { courseId: args.courseId, ...fields })
-      else await ctx.db.insert("dojoLessons", { courseId: args.courseId, ...fields })
+      let lessonId: Id<"dojoLessons">
+      if (row) {
+        await ctx.db.replace("dojoLessons", row._id, { courseId: args.courseId, ...fields })
+        lessonId = row._id
+      } else {
+        lessonId = await ctx.db.insert("dojoLessons", { courseId: args.courseId, ...fields })
+      }
+      const body = await ctx.db
+        .query("dojoLessonBodies")
+        .withIndex("by_lessonId", (q) => q.eq("lessonId", lessonId))
+        .unique()
+      if (body) await ctx.db.patch("dojoLessonBodies", body._id, { blocks })
+      else await ctx.db.insert("dojoLessonBodies", { lessonId, blocks })
     }
     for (const key of args.retire) {
       const row = await lessonRow(key)

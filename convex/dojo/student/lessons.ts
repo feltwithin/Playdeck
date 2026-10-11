@@ -12,7 +12,7 @@ import {
 import { fail } from "../../lib/identity"
 import { contentCourseIdsOf, effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
-import { modelToFields, rowToCard, rowToModel } from "../lib/courseModel"
+import { lessonBlocks, modelToFields, rowToCard, rowToModel } from "../lib/courseModel"
 import { lessonSlice } from "../engine/routing"
 import { stepLessonCompleted } from "../engine/step"
 
@@ -133,7 +133,7 @@ export const getLessonSlice = query({
     const { lesson, kp } = access
     const completedAny = await hasCompletedAnySlice(ctx, user.uid, lesson._id)
     const slice = lessonSlice(
-      lesson.blocks.map((b, index) => ({
+      (await lessonBlocks(ctx, lesson)).map((b, index) => ({
         ...b,
         index,
         kpId: b.kpId as string | undefined,
@@ -286,7 +286,7 @@ export const completeLesson = mutation({
     }
 
     const slice = lessonSlice(
-      lesson.blocks.map((b, index) => ({
+      (await lessonBlocks(ctx, lesson)).map((b, index) => ({
         ...b,
         index,
         kpId: b.kpId as string | undefined,

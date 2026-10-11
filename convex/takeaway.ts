@@ -3,7 +3,7 @@ import { v } from "convex/values"
 import type { Doc, Id } from "./_generated/dataModel"
 import type { MutationCtx } from "./_generated/server"
 import { mutation, query } from "./_generated/server"
-import { fail, requireUser } from "./lib/identity"
+import { type AppCtx, fail, requireUser } from "./lib/identity"
 import { generateJoinCode, normalizeJoinCode } from "./lib/joinCodes"
 import { nowIso } from "./lib/time"
 import { deleteClassReviews } from "./reviews"
@@ -113,23 +113,49 @@ export const listTakeaways = query({
   },
 })
 
+async function readBody(ctx: AppCtx, takeawayId: Id<"takeaways">) {
+  return await ctx.db
+    .query("takeawayBodies")
+    .withIndex("by_takeawayId", (q) => q.eq("takeawayId", takeawayId))
+    .unique()
+}
+
+/** Write the lesson markdown, and drop a pre-`takeawayBodies` copy from the row. */
+async function writeBody(
+  ctx: MutationCtx,
+  takeaway: Pick<Doc<"takeaways">, "_id" | "markdown">,
+  markdown: string
+) {
+  const body = await readBody(ctx, takeaway._id)
+  if (body) await ctx.db.patch("takeawayBodies", body._id, { markdown })
+  else await ctx.db.insert("takeawayBodies", { takeawayId: takeaway._id, markdown })
+  if (takeaway.markdown !== undefined) {
+    await ctx.db.patch("takeaways", takeaway._id, { markdown: undefined })
+  }
+}
+
 export const getTakeaway = query({
   args: { takeawayId: v.id("takeaways") },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
     const takeaway = await ctx.db.get("takeaways", args.takeawayId)
     if (!takeaway) return null
-    if (takeaway.ownerId === user.uid) return takeaway
-    const klass = await ctx.db.get("classes", takeaway.classId)
-    if (!klass) return null
-    if (klass.ownerId === user.uid) return takeaway
-    const membership = await ctx.db
-      .query("classMembers")
-      .withIndex("by_classId_and_uid", (q) =>
-        q.eq("classId", takeaway.classId).eq("uid", user.uid)
-      )
-      .first()
-    return membership ? takeaway : null
+    let allowed = takeaway.ownerId === user.uid
+    if (!allowed) {
+      const klass = await ctx.db.get("classes", takeaway.classId)
+      if (!klass) return null
+      allowed =
+        klass.ownerId === user.uid ||
+        (await ctx.db
+          .query("classMembers")
+          .withIndex("by_classId_and_uid", (q) =>
+            q.eq("classId", takeaway.classId).eq("uid", user.uid)
+          )
+          .first()) !== null
+    }
+    if (!allowed) return null
+    const body = await readBody(ctx, takeaway._id)
+    return { ...takeaway, markdown: body?.markdown ?? takeaway.markdown ?? "" }
   },
 })
 
@@ -252,7 +278,7 @@ export const deleteClass = mutation({
       )
       .take(MAX_TAKEAWAYS)
     for (const takeaway of takeaways) {
-      await ctx.db.delete("takeaways", takeaway._id)
+      await deleteTakeaway(ctx, takeaway._id)
     }
     await deleteClassReviews(ctx, args.classId)
     await ctx.db.delete("classes", args.classId)
@@ -324,9 +350,12 @@ export const createTakeaway = mutation({
       classId: args.classId,
       ownerId: user.uid,
       title,
-      markdown: DEFAULT_TAKEAWAY_MARKDOWN,
       createdAt: now,
       updatedAt: now,
+    })
+    await ctx.db.insert("takeawayBodies", {
+      takeawayId,
+      markdown: DEFAULT_TAKEAWAY_MARKDOWN,
     })
     return { takeawayId }
   },
@@ -345,7 +374,7 @@ export const updateTakeaway = mutation({
     if (!(await canManageTakeaway(ctx, takeaway, user.uid))) {
       fail("TakeAway not found.")
     }
-    const patch: { title?: string; markdown?: string; updatedAt: string } = {
+    const patch: { title?: string; updatedAt: string } = {
       updatedAt: nowIso(),
     }
     if (args.title != null) {
@@ -353,7 +382,7 @@ export const updateTakeaway = mutation({
       if (!title) fail("Title is required.")
       patch.title = title
     }
-    if (args.markdown != null) patch.markdown = args.markdown
+    if (args.markdown != null) await writeBody(ctx, takeaway, args.markdown)
     await ctx.db.patch("takeaways", takeaway._id, patch)
     return null
   },
@@ -368,10 +397,16 @@ export const removeTakeaway = mutation({
     if (!(await canManageTakeaway(ctx, takeaway, user.uid))) {
       fail("TakeAway not found.")
     }
-    await ctx.db.delete("takeaways", takeaway._id)
+    await deleteTakeaway(ctx, takeaway._id)
     return null
   },
 })
+
+async function deleteTakeaway(ctx: MutationCtx, takeawayId: Id<"takeaways">) {
+  const body = await readBody(ctx, takeawayId)
+  if (body) await ctx.db.delete("takeawayBodies", body._id)
+  await ctx.db.delete("takeaways", takeawayId)
+}
 
 async function canManageTakeaway(
   ctx: MutationCtx,

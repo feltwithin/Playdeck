@@ -108,6 +108,19 @@ export async function loadCourseModel(
   }
 }
 
+/** A lesson's compiled blocks, from its body row (or the row itself, if published before bodies). */
+export async function lessonBlocks(
+  ctx: AppCtx,
+  lesson: Doc<"dojoLessons">
+): Promise<Doc<"dojoLessonBodies">["blocks"]> {
+  if (lesson.blocks) return lesson.blocks
+  const body = await ctx.db
+    .query("dojoLessonBodies")
+    .withIndex("by_lessonId", (q) => q.eq("lessonId", lesson._id))
+    .unique()
+  return body?.blocks ?? []
+}
+
 export function toEngineItem(row: Doc<"dojoItems">): EngineItem {
   return {
     id: row._id,

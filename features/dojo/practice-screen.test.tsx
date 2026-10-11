@@ -94,6 +94,7 @@ const map = {
   totals: { passed: 1, total: 4 },
   next: { kind: "practice", kpId: "kp2", label: "Keep going: Using the complement" },
   servedKpId: null,
+  reviews: { due: 0 },
   exams: [],
   topics: [
     {

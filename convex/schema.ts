@@ -17,6 +17,15 @@ import {
   triggerReasonValidator,
 } from "./dojo/validators"
 
+const lessonBlocksValidator = v.array(
+  v.object({
+    role: v.union(v.literal("tutorial"), v.literal("example"), v.literal("check")),
+    kpId: v.optional(v.id("dojoKps")),
+    checkKey: v.optional(v.string()),
+    block: lessonBlockValidator,
+  })
+)
+
 /**
  * PlayDeck data model on Convex.
  *
@@ -42,7 +51,11 @@ export default defineSchema({
     /** Deck this session was started from (snapshot; not a FK). */
     deckId: v.string(),
     deckTitle: v.string(),
-    markdown: v.string(),
+    /**
+     * Sessions from before `liveSessionDecks` only. Every live query reads
+     * this row, so the deck lives in its own table to keep those reads small.
+     */
+    markdown: v.optional(v.string()),
     activeSlideIndex: v.number(),
     status: v.union(v.literal("live"), v.literal("ended")),
     isLobbyVisible: v.boolean(),
@@ -76,6 +89,12 @@ export default defineSchema({
     ])
     .index("by_joinCode_and_status", ["joinCode", "status"])
     .index("by_status_and_updatedAt", ["status", "updatedAt"]),
+
+  /** Deck markdown frozen at go-live, one per session. */
+  liveSessionDecks: defineTable({
+    sessionId: v.id("liveSessions"),
+    markdown: v.string(),
+  }).index("by_sessionId", ["sessionId"]),
 
   players: defineTable({
     sessionId: v.id("liveSessions"),
@@ -177,12 +196,19 @@ export default defineSchema({
     classId: v.id("classes"),
     ownerId: v.string(),
     title: v.string(),
-    markdown: v.string(),
+    /** Rows from before `takeawayBodies` only; lists read these rows, so the lesson lives apart. */
+    markdown: v.optional(v.string()),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
     .index("by_classId_and_updatedAt", ["classId", "updatedAt"])
     .index("by_ownerId", ["ownerId"]),
+
+  /** A TakeAway's lesson markdown. */
+  takeawayBodies: defineTable({
+    takeawayId: v.id("takeaways"),
+    markdown: v.string(),
+  }).index("by_takeawayId", ["takeawayId"]),
 
   /**
    * A student's school ID, set once: derived from their school email, or
@@ -339,7 +365,9 @@ export default defineSchema({
     /** The figure script it was rendered from, for re-rendering later. */
     source: v.optional(v.string()),
     createdAt: v.string(),
-  }).index("by_hash", ["hash"]),
+  })
+    .index("by_hash", ["hash"])
+    .index("by_storageId", ["storageId"]),
 
   dojoTopics: defineTable({
     courseId: v.id("dojoCourses"),
@@ -377,20 +405,22 @@ export default defineSchema({
     kind: v.union(v.literal("full"), v.literal("recap"), v.literal("alternative")),
     title: v.string(),
     estMinutes: v.number(),
-    /** Compiled blocks. Lesson checks are client-graded, so answers may ship. */
-    blocks: v.array(
-      v.object({
-        role: v.union(v.literal("tutorial"), v.literal("example"), v.literal("check")),
-        kpId: v.optional(v.id("dojoKps")),
-        checkKey: v.optional(v.string()),
-        block: lessonBlockValidator,
-      })
-    ),
+    /**
+     * Rows published before `dojoLessonBodies` only (read via `lessonBlocks`).
+     * The course model reads every lesson row, so the content lives apart.
+     */
+    blocks: v.optional(lessonBlocksValidator),
     contentHash: v.string(),
     retired: v.boolean(),
   })
     .index("by_topicId_and_kind", ["topicId", "kind"])
     .index("by_courseId_and_key", ["courseId", "key"]),
+
+  /** A lesson's compiled blocks. Lesson checks are client-graded, so answers may ship. */
+  dojoLessonBodies: defineTable({
+    lessonId: v.id("dojoLessons"),
+    blocks: lessonBlocksValidator,
+  }).index("by_lessonId", ["lessonId"]),
 
   dojoItems: defineTable({
     courseId: v.id("dojoCourses"),

@@ -5,11 +5,6 @@ import type { SubmitOffer } from "@/convex/dojo/student/practice"
 
 import { OfferPanel } from "./offer-panel"
 
-const titles: Record<string, string> = {
-  upper: "Probability over an unbounded interval",
-  comp: "Using the complement",
-}
-
 function renderOffer(offer: Exclude<SubmitOffer, { kind: "probe" }>) {
   const onKeepPracticing = vi.fn()
   const onReviewFirst = vi.fn()
@@ -17,8 +12,6 @@ function renderOffer(offer: Exclude<SubmitOffer, { kind: "probe" }>) {
     <OfferPanel
       offer={offer}
       slug="statistics"
-      targetKpId="comp"
-      kpTitle={(id) => titles[id] ?? id}
       onKeepPracticing={onKeepPracticing}
       onReviewFirst={onReviewFirst}
     />
@@ -27,7 +20,7 @@ function renderOffer(offer: Exclude<SubmitOffer, { kind: "probe" }>) {
 }
 
 describe("OfferPanel", () => {
-  test("a routed lesson names the missed prerequisite and links to the slice", () => {
+  test("a routed lesson stays vague and links to the slice", () => {
     const { onKeepPracticing } = renderOffer({
       kind: "lesson",
       lessonId: "l1" as never,
@@ -35,12 +28,8 @@ describe("OfferPanel", () => {
       kpId: "upper" as never,
       reason: "routed_prereq",
     })
-    expect(
-      screen.getByText("Learn Probability over an unbounded interval first")
-    ).toBeTruthy()
-    expect(
-      screen.getByText(/Using the complement builds on .*unbounded interval/)
-    ).toBeTruthy()
+    expect(screen.getByText("Dojo suggests a lesson")).toBeTruthy()
+    expect(screen.queryByText(/builds on/)).toBeNull()
     expect(
       screen.getByRole("link", { name: "Start lesson" }).getAttribute("href")
     ).toBe("/dojo/statistics/lesson/binom-L1?kp=upper")
@@ -54,9 +43,8 @@ describe("OfferPanel", () => {
       kpId: "upper" as never,
       thenKpId: "comp" as never,
     })
-    fireEvent.click(
-      screen.getByRole("button", { name: /Quick review of Probability over/ })
-    )
+    expect(screen.queryByText(/builds on/)).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Start review" }))
     expect(onReviewFirst).toHaveBeenCalled()
   })
 

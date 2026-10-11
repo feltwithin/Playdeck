@@ -71,8 +71,13 @@ export const record = internalMutation({
       .withIndex("by_hash", (q) => q.eq("hash", args.hash))
       .unique()
     if (existing) {
-      // Lost a race with an identical upload: keep the first copy.
-      await ctx.storage.delete(args.storageId)
+      if (await ctx.db.system.get("_storage", existing.storageId)) {
+        // Lost a race with an identical upload: keep the first copy.
+        await ctx.storage.delete(args.storageId)
+      } else {
+        // The stored file was lost: the re-upload restores it.
+        await ctx.db.patch("dojoFigures", existing._id, { storageId: args.storageId })
+      }
       return null
     }
     await ctx.db.insert("dojoFigures", { ...args, createdAt: nowIso() })
@@ -93,7 +98,9 @@ export const uploadFigure = internalAction({
       internal.dojo.studio.figures.byHash,
       { hash }
     )
-    if (existing) return { url: figureUrl(hash), hash, reused: true }
+    if (existing && (await ctx.storage.getUrl(existing.storageId))) {
+      return { url: figureUrl(hash), hash, reused: true }
+    }
     const storageId = await ctx.storage.store(new Blob([svg], { type: "image/svg+xml" }))
     await ctx.runMutation(internal.dojo.studio.figures.record, { hash, storageId, source })
     return { url: figureUrl(hash), hash, reused: false }
