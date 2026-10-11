@@ -8,7 +8,7 @@ description: Turn a lesson and a few sample exercises into PlayDeck Dojo content
 The user (the Dojo admin) gives you **lesson content** and **sample exercises**. You produce **one
 topic**: a reworded lesson with the same flow, a recap, and **≥ 15 derivative practice items
 per knowledge point (KP)**, fitted into an existing course's skill tree. You upload it as a
-**draft on prod**. Nothing goes live until the admin commits the draft in Studio and publishes.
+**draft on prod**. Nothing goes live until the admin accepts the draft in Studio, which publishes it.
 
 A topic is a **directory of small files**, so you never read or write one huge file:
 
@@ -276,7 +276,7 @@ Report only these: the draft URL, the KP table with prerequisites, and item coun
 difficulty.
 
 Then the admin opens **Studio → Drafts**, edits if needed, checks the skill-tree panel, and presses
-**Commit and review publish**. Commit writes the topic source, and publishing is the normal review.
+**Accept and publish**. That writes the topic source and publishes the course straight away.
 
 **Drafts commit one at a time, in dependency order.** Studio checks a draft against the committed
 topics only, so a prerequisite into another draft shows as "unknown" until that draft is committed.
@@ -293,7 +293,7 @@ If the new material belongs in a topic the course already has, work in its direc
 matter and add their lesson blocks. Put new items in a new `practice/<kp>.md`, or append them to
 an existing one. Keep every existing id unchanged, and upload the whole directory. The draft then
 *replaces* that topic's source on commit; Studio says so. Never edit or renumber existing items'
-ids or answer keys. Answer-key changes on attempted items are blocked at publish.
+ids or answer keys. Answer-key changes on attempted items need a re-grade confirmation to accept.
 
 A topic that is still one large `.md` file: run `dojo.mjs split <file> --drop-explain` first. Each
 Explain becomes the Solution's steps where the block has no Solution, and is deleted where it has

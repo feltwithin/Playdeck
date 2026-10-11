@@ -148,7 +148,8 @@ export function ForkBanner({ courseId }: { courseId: Id<"dojoCourses"> }) {
           {parent.title}
         </Link>
         {parent.publishedVersion > 0 ? ` (v${parent.publishedVersion})` : " (not published yet)"}.
-        Its published content shows here live; publish this fork for your own topics and additions.
+        Its published content shows here live. Publish this fork to make it available; your own
+        topics and additions are optional.
       </AlertDescription>
     </Alert>
   )

@@ -300,7 +300,7 @@ export default defineSchema({
 
   /**
    * A topic source written outside Studio (the playdeck-dojo skill) and parked
-   * for review. Committing copies it into `dojoTopicSources`; publish is separate.
+   * for review. Accepting copies it into `dojoTopicSources` and publishes the course.
    */
   dojoDrafts: defineTable({
     /** The course it's meant for; the admin can change it before committing. */

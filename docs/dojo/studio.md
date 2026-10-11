@@ -90,16 +90,22 @@ course's skill tree with the internal `drafts.courseOutline`, writes a topic (re
 ≥ 15 derivative items per KP), validates it locally, and calls `drafts.uploadDraft` through
 `npx convex run --prod`.
 
-- **List:** tabs for In review, Committed and Discarded. The Studio home shows a "Drafts" button
-  with the open count.
+- **List:** open drafts only. Accepted and discarded drafts stay reachable by URL and from their
+  topic. The Studio home shows a "Drafts" button with the open count.
 - **Review:** the same editor and preview as the topic editor (`TopicWorkbench`), autosaved.
   - A **course picker**.
   - A **skill-tree panel** from `drafts.check`, which compiles the course with the draft swapped in,
     exactly as publish does. It lists each KP (new or existing), what it requires, which other KPs
     build on it, errors, warnings, and the publish diff counts.
-  - **Commit** is enabled only with no errors. It writes or replaces the course's topic source,
-    logs `draft_committed`, and opens the publish review.
-  - Commit refuses a draft edited since the last check.
+  - **Accept and publish** is enabled only with no errors. It writes or replaces the course's
+    topic source, logs `draft_committed`, and publishes the course (`runPublish`). Then it goes
+    back to Drafts if any are open, or to the Studio home if none are.
+  - A publish covers the whole course, so the panel lists other topics with unpublished changes
+    that go live too. If students have attempted items whose answer key changes, the admin must
+    confirm the re-grade first; the re-grade itself runs from the publish page.
+  - Accept refuses a draft edited since the last check, or another topic edited since then, before
+    writing anything. If the publish fails after the source is written, the draft stays accepted
+    and the course shows "unpublished changes".
 - The slug `drafts` is reserved for courses.
 
 ### 2.5 Item bank

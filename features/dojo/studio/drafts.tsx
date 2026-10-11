@@ -14,6 +14,7 @@ import {
   Button,
   buttonVariants,
   EmptyState,
+  toast,
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
@@ -39,7 +40,7 @@ export function DojoDraftsPage() {
       <StudioHeader
         back={{ href: "/studio/dojo", label: "Dojo Studio" }}
         title="Drafts"
-        subtitle="Lessons and practice written by Claude. Review, edit, then commit to a course."
+        subtitle="Lessons and practice written by Claude. Review, edit, then accept into a course."
       />
       {drafts === undefined ? (
         <SketchLoader className="h-40" />
@@ -166,7 +167,7 @@ export function DojoDraftReview({ draftId }: { draftId: Id<"dojoDrafts"> }) {
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6">
         <StudioHeader back={{ href: "/studio/dojo/drafts", label: "Drafts" }} title={draft.title} />
         <Alert>
-          <AlertTitle>{draft.status === "committed" ? "Committed" : "Discarded"}</AlertTitle>
+          <AlertTitle>{draft.status === "committed" ? "Accepted" : "Discarded"}</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-3">
             {draft.status === "committed" && draft.course ? (
               <>
@@ -234,6 +235,7 @@ function CommitPanel({ draft, savedRev }: { draft: Draft; savedRev: number }) {
   const [check, setCheck] = useState<{ key: string; result?: Check; error?: string } | null>(null)
   const [committing, setCommitting] = useState(false)
   const [commitError, setCommitError] = useState<string | null>(null)
+  const [confirmRegrade, setConfirmRegrade] = useState(false)
 
   useEffect(() => {
     if (!courseId || !checkKey) return
@@ -252,13 +254,15 @@ function CommitPanel({ draft, savedRev }: { draft: Draft; savedRev: number }) {
 
   const current = check && check.key === checkKey ? check : null
   const result = current?.result
-  const ready = result != null && result.errors.length === 0
+  const regrade = result?.answerKeyChanges ?? []
+  const ready = result != null && result.errors.length === 0 && (regrade.length === 0 || confirmRegrade)
+  const courseTitle = courses?.find((c) => c.id === courseId)?.title ?? "the course"
 
   return (
     <section className="grid gap-4 rounded-sm border border-border p-4 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
       <div className="space-y-3">
         <label className="block space-y-1.5 text-sm">
-          <span className="font-medium">Commit to</span>
+          <span className="font-medium">Course</span>
           <select
             className="block h-9 w-full rounded-sm border border-border bg-background px-2 text-sm"
             value={courseId ?? ""}
@@ -280,9 +284,29 @@ function CommitPanel({ draft, savedRev }: { draft: Draft; savedRev: number }) {
         {courseId ? (
           <p className="text-xs text-muted-foreground">
             {draft.replaces
-              ? `Replaces the course's “${draft.topicKey}” source. Published content changes only when you publish.`
-              : `Adds “${draft.topicKey}” as a new topic. Nothing is live until you publish.`}
+              ? `Replaces “${draft.topicKey}” in the course and publishes it.`
+              : `Adds “${draft.topicKey}” to the course and publishes it.`}
           </p>
+        ) : null}
+        {result && result.alsoPublishes.length > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Also publishes unpublished changes in: {result.alsoPublishes.join(", ")}.
+          </p>
+        ) : null}
+        {regrade.length > 0 ? (
+          <label className="flex items-start gap-2 text-xs font-medium">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={confirmRegrade}
+              onChange={(e) => setConfirmRegrade(e.target.checked)}
+            />
+            <span>
+              Answer keys change on attempted items ({regrade.map((c) => c.key).join(", ")}). Re-grade{" "}
+              {regrade.reduce((n, c) => n + c.attempts, 0)} attempts, then run the re-grade from the
+              course&apos;s publish page.
+            </span>
+          </label>
         ) : null}
         <Button
           className="w-full"
@@ -293,19 +317,22 @@ function CommitPanel({ draft, savedRev }: { draft: Draft; savedRev: number }) {
             setCommitting(true)
             setCommitError(null)
             try {
-              const { slug } = await commit({
+              const { version, openDrafts } = await commit({
                 draftId: draft.id,
                 courseId,
                 expectedHash: result.markdownHash,
+                expectedSourceHashes: result.sourceHashes,
+                confirmRegradeKeys: regrade.map((c) => c.key),
               })
-              router.push(`/studio/dojo/${slug}/publish`)
+              toast.success(`Published to ${courseTitle} (v${version})`)
+              router.push(openDrafts > 0 ? "/studio/dojo/drafts" : "/studio/dojo")
             } catch (err) {
-              setCommitError(toErrorMessage(err) ?? "Could not commit.")
+              setCommitError(toErrorMessage(err) ?? "Could not accept.")
               setCommitting(false)
             }
           }}
         >
-          Commit and review publish
+          Accept and publish
         </Button>
         {commitError ? <p className="text-xs text-destructive">{commitError}</p> : null}
         {draft.sourceNotes ? (
@@ -336,7 +363,7 @@ function CheckResult({ result }: { result: Check }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {result.errors.length === 0 ? (
-          <Pill tone="good">Ready to commit</Pill>
+          <Pill tone="good">Ready to publish</Pill>
         ) : (
           <Pill tone="bad">
             {result.errors.length} {result.errors.length === 1 ? "error" : "errors"}

@@ -138,7 +138,7 @@ describe("drafts", () => {
     expect(bad.errors.map((e) => e.message).join("\n")).toMatch(/no-such-kp/)
     await expect(
       asAdmin.action(api.dojo.studio.drafts.commit, { draftId, courseId, expectedHash: bad.markdownHash })
-    ).rejects.toThrow(/before committing/)
+    ).rejects.toThrow(/before accepting/)
 
     await asAdmin.mutation(api.dojo.studio.drafts.save, {
       draftId,
@@ -163,7 +163,7 @@ describe("drafts", () => {
       courseId,
       expectedHash: good.markdownHash,
     })
-    expect(done).toEqual({ slug: "statistics", topicKey: "perms" })
+    expect(done).toEqual({ slug: "statistics", topicKey: "perms", version: 2, openDrafts: 0 })
     const source = await asAdmin.query(api.dojo.studio.content.getTopicSource, {
       courseId,
       topicKey: "perms",
@@ -171,10 +171,110 @@ describe("drafts", () => {
     expect(source?.markdown).toContain("perm-count")
     expect(await asAdmin.query(api.dojo.studio.drafts.openCount, {})).toBe(0)
 
-    // The committed topic publishes like any other.
+    // Accepting published it: nothing left to publish.
     const preview = await asAdmin.action(api.dojo.studio.publish.previewPublish, { courseId })
     expect(preview.errors).toEqual([])
-    expect(preview.diff?.kps.added).toEqual(["perm-count"])
+    expect(preview.diff?.isEmpty).toBe(true)
+    const course = await t.run(async (ctx) => await ctx.db.get("dojoCourses", courseId))
+    expect(course?.publishedVersion).toBe(2)
+  })
+
+  test("accepting an answer-key change on attempted items needs the re-grade confirmed", async () => {
+    const { t, asAdmin, courseId } = await setup()
+    const item = await t.run(async (ctx) => {
+      const rows = await ctx.db
+        .query("dojoItems")
+        .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+        .collect()
+      const mcq = rows.find((r) => r.format === "mcq" && r.status === "active")!
+      await ctx.db.insert("dojoAttempts", {
+        uid: "s1",
+        courseId,
+        kpId: mcq.kpId,
+        itemId: mcq._id,
+        mode: "practice",
+        responseType: "answer",
+        response: { kind: "option", index: mcq.correctIndex! },
+        correct: true,
+        answerHash: mcq.answerHash,
+        servedAtMs: T0,
+        answeredAtMs: T0 + 5000,
+        disputed: false,
+        voided: false,
+      })
+      return mcq
+    })
+    const newCorrect = item.options!.findIndex((o, i) => i !== item.correctIndex && !o.mistake)
+    const topicKey = [["binomial", binomialMd], ["combinations", combinationsMd]].find(([, md]) =>
+      md.includes(`:: id=${item.key} `)
+    )![0]
+    const draftId = await asAdmin.mutation(api.dojo.studio.drafts.draftFromTopic, { courseId, topicKey })
+    const draft = await asAdmin.query(api.dojo.studio.drafts.get, { draftId })
+    const lines = draft!.markdown.split("\n")
+    const at = lines.findIndex((l) => l.startsWith(`:: id=${item.key} `))
+    const correctLine = lines.findIndex((l, i) => i > at && l.startsWith("**Correct:**"))
+    lines[correctLine] = `**Correct:** ${newCorrect + 1}`
+    await asAdmin.mutation(api.dojo.studio.drafts.save, { draftId, markdown: lines.join("\n") })
+
+    const check = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
+    expect(check.answerKeyChanges).toEqual([{ key: item.key, attempts: 1 }])
+    const args = { draftId, courseId, expectedHash: check.markdownHash, expectedSourceHashes: check.sourceHashes }
+    await expect(asAdmin.action(api.dojo.studio.drafts.commit, args)).rejects.toThrow(/Confirm the re-grade/)
+    expect(await asAdmin.query(api.dojo.studio.drafts.openCount, {})).toBe(1)
+
+    const done = await asAdmin.action(api.dojo.studio.drafts.commit, { ...args, confirmRegradeKeys: [item.key] })
+    expect(done.version).toBe(2)
+    const jobs = await asAdmin.query(api.dojo.studio.regrade.listJobs, { courseId })
+    expect(jobs).toHaveLength(1)
+  })
+
+  test("accepting publishes other unpublished topics too, and says so", async () => {
+    const { t, asAdmin, courseId } = await setup()
+    const source = await asAdmin.query(api.dojo.studio.content.getTopicSource, {
+      courseId,
+      topicKey: "combinations",
+    })
+    await asAdmin.mutation(api.dojo.studio.content.saveTopicSource, {
+      sourceId: source!._id,
+      markdown: combinationsMd.replace(/title: .*/, "title: Combinations, reworded"),
+    })
+    const { draftId } = await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: permsTopic("combinations/comb-formula"),
+    })
+    await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: permsTopic("combinations/comb-formula", "arrangements", "arr-count"),
+    })
+    const check = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
+    expect(check.alsoPublishes).toEqual(["combinations"])
+    expect(check.answerKeyChanges).toEqual([])
+
+    // Another topic edited after the check is refused before anything is written.
+    await asAdmin.mutation(api.dojo.studio.content.saveTopicSource, {
+      sourceId: source!._id,
+      markdown: combinationsMd.replace(/title: .*/, "title: Combinations, again"),
+    })
+    await expect(
+      asAdmin.action(api.dojo.studio.drafts.commit, {
+        draftId,
+        courseId,
+        expectedHash: check.markdownHash,
+        expectedSourceHashes: check.sourceHashes,
+      })
+    ).rejects.toThrow(/Topics changed/)
+    expect(await asAdmin.query(api.dojo.studio.drafts.openCount, {})).toBe(2)
+
+    const again = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
+    const done = await asAdmin.action(api.dojo.studio.drafts.commit, {
+      draftId,
+      courseId,
+      expectedHash: again.markdownHash,
+      expectedSourceHashes: again.sourceHashes,
+    })
+    expect(done).toMatchObject({ version: 2, openDrafts: 1 })
+    const topics = await asAdmin.query(api.dojo.studio.content.listTopicSources, { courseId })
+    expect(topics.every((topic) => !topic.unpublishedChanges)).toBe(true)
   })
 
   test("a prerequisite in another open draft says to commit that draft first", async () => {
@@ -189,7 +289,7 @@ describe("drafts", () => {
     })
     const result = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
     expect(result.errors.map((e) => e.message)).toEqual([
-      'KP "arr-count": unknown prerequisite "perms/perm-count". It\'s in the draft "perms": commit that one first.',
+      'KP "arr-count": unknown prerequisite "perms/perm-count". It\'s in the draft "perms": accept that one first.',
     ])
   })
 

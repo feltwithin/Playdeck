@@ -1,4 +1,4 @@
-import { v } from "convex/values"
+import { ConvexError, v } from "convex/values"
 
 import { hashSource } from "../../../features/dojo/content/compile-course"
 import { KEY_RE, parseTopic } from "../../../features/dojo/content/parse-topic"
@@ -18,13 +18,13 @@ import { requireDojoAdmin } from "../lib/access"
 import { logAudit } from "../lib/audit"
 
 import { MAX_SOURCE_BYTES, MAX_TOPICS } from "./content"
-import { buildPlan } from "./publish"
+import { buildPlan, runPublish } from "./publish"
 
 /**
  * Drafts: topic sources the playdeck-dojo skill uploads for review
  * (docs/dojo/studio.md §2.7). The skill talks to the internal functions via
- * `npx convex run`; the admin reviews, edits and commits in Studio. A commit
- * only writes the topic source; publishing stays the usual review.
+ * `npx convex run`; the admin reviews, edits and accepts in Studio. Accepting
+ * writes the topic source and publishes the course.
  */
 
 const MAX_DRAFTS = 100
@@ -264,17 +264,26 @@ export const list = query({
   },
 })
 
+async function countOpen(ctx: QueryCtx) {
+  return (
+    await ctx.db
+      .query("dojoDrafts")
+      .withIndex("by_status", (q) => q.eq("status", "draft"))
+      .take(MAX_DRAFTS)
+  ).length
+}
+
 export const openCount = query({
   args: {},
   handler: async (ctx) => {
     await requireDojoAdmin(ctx)
-    return (
-      await ctx.db
-        .query("dojoDrafts")
-        .withIndex("by_status", (q) => q.eq("status", "draft"))
-        .take(MAX_DRAFTS)
-    ).length
+    return await countOpen(ctx)
   },
+})
+
+export const loadOpenCount = internalQuery({
+  args: {},
+  handler: async (ctx) => await countOpen(ctx),
 })
 
 export const get = query({
@@ -453,6 +462,12 @@ type DraftCheck = {
   dependents: { key: string; title: string; topicKey: string; requires: string }[]
   diff: { added: number; changed: number; retired: number } | null
   markdownHash: string
+  /** The course's source hashes with the draft in, for the publish guard. */
+  sourceHashes: Record<string, string>
+  /** Attempted items whose answer key changes: accepting needs a re-grade confirm. */
+  answerKeyChanges: { key: string; attempts: number }[]
+  /** Other topics with unpublished changes that publish along with the draft. */
+  alsoPublishes: string[]
 }
 
 /**
@@ -483,7 +498,7 @@ async function checkDraft(
     const kpKey = ref?.split("/").pop()
     const waiting = kpKey && openDrafts.find((d) => d.kps.includes(kpKey))
     return waiting
-      ? { ...e, message: `${e.message} It's in the draft "${waiting.topicKey}": commit that one first.` }
+      ? { ...e, message: `${e.message} It's in the draft "${waiting.topicKey}": accept that one first.` }
       : e
   })
   return {
@@ -522,6 +537,9 @@ async function checkDraft(
         })()
       : null,
     markdownHash: hashSource(draft.markdown),
+    sourceHashes: plan.sourceHashes,
+    answerKeyChanges: plan.answerKeyChanges,
+    alsoPublishes: plan.unpublishedTopicKeys.filter((key) => key !== draft.topicKey),
   }
 }
 
@@ -544,8 +562,15 @@ export const commit = action({
     courseId: v.id("dojoCourses"),
     /** From `check`: refuse if the draft was edited since the admin reviewed it. */
     expectedHash: v.string(),
+    /** From `check`: refuse if another topic changed since the admin reviewed it. */
+    expectedSourceHashes: v.optional(v.record(v.string(), v.string())),
+    /** From `check`: the attempted items whose answer key changes, confirmed for re-grade. */
+    confirmRegradeKeys: v.optional(v.array(v.string())),
   },
-  handler: async (ctx, args): Promise<{ slug: string; topicKey: string }> => {
+  handler: async (
+    ctx,
+    args
+  ): Promise<{ slug: string; topicKey: string; version: number; openDrafts: number }> => {
     const adminUid = await requireDojoAdmin(ctx)
     const draft: Doc<"dojoDrafts"> | null = await ctx.runQuery(
       internal.dojo.studio.drafts.loadForCommit,
@@ -555,16 +580,48 @@ export const commit = action({
     if (draft.status !== "draft") fail("This draft was already committed or discarded.")
     const result = await checkDraft(ctx, draft, args.courseId)
     if (result.errors.length > 0) {
-      fail(`Fix ${result.errors.length === 1 ? "the error" : `the ${result.errors.length} errors`} before committing.`)
+      fail(`Fix ${result.errors.length === 1 ? "the error" : `the ${result.errors.length} errors`} before accepting.`)
     }
-    return await ctx.runMutation(internal.dojo.studio.drafts.applyCommit, {
+    // Refuse before writing anything, so a refused accept leaves the course as it was.
+    if (args.expectedSourceHashes && !sameHashes(result.sourceHashes, args.expectedSourceHashes)) {
+      fail("Topics changed since you reviewed them. Check the draft again.")
+    }
+    const confirmRegradeKeys = args.confirmRegradeKeys ?? []
+    if (!sameKeys(result.answerKeyChanges.map((c) => c.key), confirmRegradeKeys)) {
+      fail("Students have attempted items whose answer key changes. Confirm the re-grade first.")
+    }
+    const committed = await ctx.runMutation(internal.dojo.studio.drafts.applyCommit, {
       draftId: args.draftId,
       courseId: args.courseId,
       expectedHash: args.expectedHash,
       adminUid,
     })
+    let version: number
+    try {
+      ;({ version } = await runPublish(ctx, args.courseId, adminUid, result.sourceHashes, confirmRegradeKeys))
+    } catch (err) {
+      const message =
+        err instanceof ConvexError && typeof err.data === "string"
+          ? err.data
+          : err instanceof Error
+            ? err.message
+            : String(err)
+      fail(`Accepted into the course, but publishing failed: ${message} Publish it from the course page.`)
+    }
+    const openDrafts: number = await ctx.runQuery(internal.dojo.studio.drafts.loadOpenCount, {})
+    return { ...committed, version, openDrafts }
   },
 })
+
+function sameHashes(a: Record<string, string>, b: Record<string, string>) {
+  return sameKeys(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k])
+}
+
+function sameKeys(a: readonly string[], b: readonly string[]) {
+  const x = [...a].sort()
+  const y = [...b].sort()
+  return x.length === y.length && x.every((k, i) => k === y[i])
+}
 
 export const applyCommit = internalMutation({
   args: {

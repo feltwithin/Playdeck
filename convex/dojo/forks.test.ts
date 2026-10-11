@@ -180,6 +180,22 @@ describe("forks", () => {
     )
   })
 
+  test("a fork with no topics of its own publishes and can be public", async () => {
+    const s = await setup()
+    const { courseId: plainId } = await s.asAdmin.mutation(api.dojo.studio.forks.createFork, {
+      parentCourseId: s.parentId,
+      title: "Plain Statistics",
+      slug: "plain-stats",
+    })
+    const preview = await publish(s.asAdmin, plainId)
+    expect(preview.errors).toEqual([])
+    await s.asAdmin.mutation(api.dojo.studio.courses.setPublic, { courseId: plainId, isPublic: true })
+
+    const plain = await mapOf(s, "plain-stats")
+    const parent = await mapOf(s, "statistics")
+    expect(plain.topics.map((t) => t.key)).toEqual(parent.topics.map((t) => t.key))
+  })
+
   test("a fork's extra items are served only in the fork", async () => {
     const s = await setup()
     const comb = await s.kpId("comb-formula")

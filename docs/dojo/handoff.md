@@ -294,8 +294,8 @@ Decisions:
 - **Unsure rule:** an exam's readiness shows "???" until at least half its enabled KPs have an attempt
   *and* there are at least 20 attempts across them (`examConfidence`).
 - **Status de-duplicates** a class exam and a course exam with the same title and date.
-- **A commit doesn't publish.** It writes `dojoTopicSources`. A draft whose topic key exists
-  replaces that source; otherwise it adds a topic.
+- **Accepting a draft publishes.** It writes `dojoTopicSources` and then publishes the course.
+  A draft whose topic key exists replaces that source; otherwise it adds a topic.
 - **The skill targets prod by default** (`--dev` for dev). It uses the logged-in Convex CLI, so only
   someone with deploy access can upload.
 

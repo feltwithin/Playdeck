@@ -3,6 +3,7 @@ import { v, type Infer } from "convex/values"
 
 import {
   compileCourse,
+  hashSource,
   type CompiledCourse,
   type CourseIssue,
   type InheritedContent,
@@ -115,6 +116,10 @@ async function courseState(ctx: QueryCtx, courseId: Id<"dojoCourses">) {
     parent,
     forks,
     sources: sources.map((s) => ({ topicKey: s.topicKey, markdown: s.markdown })),
+    /** Topics whose source differs from what's live. */
+    unpublishedTopicKeys: sources
+      .filter((s) => s.publishedHash !== hashSource(s.markdown))
+      .map((s) => s.topicKey),
     topics: topics.map((t) => ({ id: t._id, key: t.key, contentHash: t.contentHash, retired: t.retired })),
     kps: kps.map((k) => ({
       id: k._id,
@@ -232,6 +237,8 @@ export type Plan = {
   diff: PublishDiff | null
   /** Answer-key changes on items that students have attempted. */
   answerKeyChanges: { key: string; attempts: number }[]
+  /** Topics whose stored source differs from what's live (before any `withSource`). */
+  unpublishedTopicKeys: string[]
 }
 
 type ItemRef = { key: string; kpId: string; retired: boolean }
@@ -360,7 +367,8 @@ export async function buildPlan(
     state.sources,
     state.parent ? await inheritedFor(ctx, state.parent) : undefined
   )
-  if (state.sources.length === 0) {
+  // A fork can publish with only its parent's content (docs/dojo/forks.md §6).
+  if (state.sources.length === 0 && !state.parent) {
     compiled.errors.push({ topicKey: "", line: 0, message: "The course has no topics yet." })
     compiled.course = null
   }
@@ -397,6 +405,7 @@ export async function buildPlan(
     sourceHashes: compiled.sourceHashes,
     diff,
     answerKeyChanges,
+    unpublishedTopicKeys: state.unpublishedTopicKeys,
   }
 }
 

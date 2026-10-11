@@ -111,6 +111,8 @@ Because progress is shared, a pending lesson can be one the current view doesn't
 - **Fork publish:** it compiles against `InheritedContent` (the parent's non-retired
   topics and KPs, plus every parent id). The parent must be published. The diff,
   answer-key blocking and re-grade then work unchanged on the fork's own rows.
+- **A fork needs no topics of its own.** A fork with no sources publishes as just the
+  parent's content minus what it disables, and can then be made public.
 - **Parent publish** loads its forks (`by_fork_parentCourseId`):
   - It is an **error** if the new parent content takes a key a fork owns.
   - It **warns** if it retires topics or KPs that fork items, lessons or
