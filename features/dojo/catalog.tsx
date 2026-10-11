@@ -118,14 +118,14 @@ function ExamList({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
       >
         Upcoming
       </h2>
-      <ul className="flex flex-1 flex-col divide-y divide-[#1c2740]/8 border-t border-[#1c2740]/10">
+      <ul className="flex flex-col divide-y divide-[#1c2740]/8 border-t border-[#1c2740]/10">
         {exams.slice(0, MAX_EXAMS).map((exam) => {
           const days = Math.max(0, Math.ceil((exam.dateMs - nowMs) / 86_400_000))
           return (
-            <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`} className="flex-1">
+            <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`}>
               <Link
                 href={examHref(exam)}
-                className="flex h-full items-center gap-4 px-5 py-3.5 outline-none transition-colors duration-150 ease-(--ease-out) focus-visible:bg-white/40 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:ring-inset active:bg-white/30 sm:px-6"
+                className="flex items-center gap-4 px-5 py-3.5 outline-none transition-colors duration-150 ease-(--ease-out) focus-visible:bg-white/40 focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:ring-inset active:bg-white/30 sm:px-6"
               >
                 <ReadinessGauge
                   value={exam.readiness}
