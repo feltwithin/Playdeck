@@ -6,7 +6,7 @@
 
 import type { CourseSettings } from "../../../features/dojo/content/settings"
 
-import { initCard, reviewCard } from "./fsrs"
+import { gradeCard, initCard, reviewCard } from "./fsrs"
 import { widen } from "./grid"
 import { isPassed } from "./pass"
 import { evaluateTriggers } from "./triggers"
@@ -33,8 +33,6 @@ export type StepSettings = Pick<
   | "fsrsRequestRetention"
 >
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
 export type AttemptStep = KpSnapshot & {
   trigger: Trigger | null
   /** This attempt moved the KP to `passed` (the pass moment). */
@@ -59,6 +57,15 @@ export function stepAttempt(
   // Answered directly: no longer just assumed.
   if (model.inferred) model = { ...model, inferred: undefined }
 
+  // Every graded answer is FSRS evidence; the card is born at the first one
+  // (engine.md §9). FSRS alone sets when it's next due.
+  card = gradeCard(
+    card,
+    attempt.atMs,
+    correct ? "good" : "again",
+    settings.fsrsRequestRetention
+  )
+
   let passedNow = false
   if (attempt.mode === "review") {
     model = {
@@ -67,24 +74,12 @@ export function stepAttempt(
         ? 0
         : model.consecutiveReviewIncorrect + 1,
     }
-    if (card) {
-      card = reviewCard(
-        card,
-        attempt.atMs,
-        correct ? "good" : "again",
-        settings.fsrsRequestRetention
-      )
-    }
   } else if (
     model.status !== "passed" &&
     isPassed(model, kp, correct, settings)
   ) {
     passedNow = true
     model = { ...model, status: "passed", passedAtMs: attempt.atMs }
-    // Relearning keeps its card (lapses already lowered stability).
-    card = card
-      ? { ...card, dueMs: attempt.atMs + DAY_MS }
-      : initCard(attempt.atMs, settings.fsrsRequestRetention)
   }
 
   // A passed KP only leaves `passed` through rule R (review mode).
@@ -132,12 +127,6 @@ export function stepLessonCompleted(
   }
 }
 
-/**
- * An inferred pass's first review comes after this long (engine.md §4a).
- * Implicit reviews usually push it back before then.
- */
-export const INFERRED_FIRST_REVIEW_MS = 3 * DAY_MS
-
 /** Teacher/admin overrides and implicit credit (engine.md §4a, §10). */
 export function stepOverride(
   snapshot: KpSnapshot,
@@ -156,12 +145,11 @@ export function stepOverride(
     case "inferred_pass":
       // Real evidence of a gap (a lesson offer, a lapse) beats inference.
       if (model.status !== "learning") return snapshot
+      // No card yet: count the inference as one `Good`; FSRS sets the due.
+      // Implicit reviews usually push it back before then.
       return {
         model: { ...model, status: "passed", passedAtMs: atMs, inferred: true },
-        card: card ?? {
-          ...initCard(atMs, settings.fsrsRequestRetention),
-          dueMs: atMs + INFERRED_FIRST_REVIEW_MS,
-        },
+        card: card ?? initCard(atMs, settings.fsrsRequestRetention),
       }
     case "implicit_review":
       if (model.status !== "passed" || !card) return snapshot

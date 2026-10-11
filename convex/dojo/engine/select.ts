@@ -6,6 +6,7 @@ import { retrievability } from "./fsrs"
 import { mean } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
 import { mulberry32, pickOne, seedFrom } from "./random"
+import { EXAM_FOCUS_MS, type ExamWindow, kpReviewDueMs } from "./retention"
 import type { EngineItem, EngineKp, KpModel, Mode, StoredCard } from "./types"
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -114,26 +115,39 @@ export type NextActivityInput = {
   states: ReadonlyMap<string, KpModel>
   cards: ReadonlyMap<string, StoredCard>
   /** The student's exams (union over classes). */
-  exams: readonly { dateMs: number; topicIds: readonly string[] }[]
+  exams: readonly ExamWindow[]
   nowMs: number
-  settings: Pick<CourseSettings, "fsrsRequestRetention">
+  settings: Pick<CourseSettings, "fsrsRequestRetention" | "recallThreshold">
   /** The KP of the student's latest attempts and how many in a row (skips excluded). */
   streak?: { kpId: string; count: number }
+  /** Modes of the latest graded attempts in the course, newest first. */
+  recentModes?: readonly Mode[]
   /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
   seed?: string
 }
 
-const EXAM_FOCUS_MS = 14 * DAY_MS
 const RECENT_LEARNING_MS = 7 * DAY_MS
 /** Items in a row on one KP before practice rotates to another (engine.md §4). */
 export const INTERLEAVE_RUN = 2
 /** Unpassed KPs practised side by side; frontier KPs open until this many. */
 export const MAX_OPEN_KPS = 3
+/** Non-urgent reviews in a row before a practice item (engine.md §4). */
+export const REVIEW_RUN = 2
 
 /** engine.md §4: the first match wins. Pending lessons are never forced. */
 export function nextActivity(input: NextActivityInput): Activity {
   const { nowMs, states, cards } = input
   if (input.served) return { kind: "served", ...input.served }
+  const base = input.settings.fsrsRequestRetention
+  const reviewDue = (kp: EngineKp) =>
+    kpReviewDueMs(
+      kp,
+      states.get(kp.id)?.status,
+      cards.get(kp.id),
+      input.exams,
+      nowMs,
+      base
+    )
 
   const enabled = input.kps.filter((k) => k.enabled)
   const upcoming = [...input.exams]
@@ -150,8 +164,8 @@ export function nextActivity(input: NextActivityInput): Activity {
     )
 
   // One more review item right after an incorrect review (engine.md §9). It
-  // follows the model, not the card's due date: a short-term `Again` step
-  // isn't due for a minute, and the second miss must fire rule R promptly.
+  // decides rule R (two misses in a row), it doesn't schedule: FSRS puts the
+  // card hours out after an `Again`, and the second miss must fire R promptly.
   const followUp = enabled
     .map((kp) => ({ kp, s: states.get(kp.id) }))
     .filter(
@@ -163,22 +177,24 @@ export function nextActivity(input: NextActivityInput): Activity {
     .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
   if (followUp.length > 0) return { kind: "review", kpId: followUp[0].kp.id }
 
+  // Due reviews (FSRS, exam-aware). Urgent ones (fading below the recall
+  // cutoff, or in an exam soon) go first; the rest interleave with practice.
   const due = enabled
-    .filter((kp) => {
-      const card = cards.get(kp.id)
-      return card !== undefined && card.dueMs <= nowMs
+    .filter((kp) => (reviewDue(kp) ?? Infinity) <= nowMs)
+    .map((kp) => {
+      const r = retrievability(cards.get(kp.id), nowMs, base)
+      const soon = inExamSoon(kp)
+      return { kp, r, soon, urgent: soon || r < input.settings.recallThreshold }
     })
-    .map((kp) => ({
-      kp,
-      soon: inExamSoon(kp) ? 0 : 1,
-      r: retrievability(
-        cards.get(kp.id),
-        nowMs,
-        input.settings.fsrsRequestRetention
-      ),
-    }))
-    .sort((a, b) => a.soon - b.soon || a.r - b.r)
-  if (due.length > 0) return { kind: "review", kpId: due[0].kp.id }
+    .sort(
+      (a, b) =>
+        Number(b.urgent) - Number(a.urgent) ||
+        Number(b.soon) - Number(a.soon) ||
+        a.r - b.r
+    )
+  if (due.length > 0 && due[0].urgent) {
+    return { kind: "review", kpId: due[0].kp.id }
+  }
 
   const byRecent = (status: (s: KpModel) => boolean, withinMs = Infinity) =>
     enabled
@@ -219,6 +235,14 @@ export function nextActivity(input: NextActivityInput): Activity {
     pool.push({ kp, why: "frontier" })
   }
 
+  const recent = input.recentModes ?? []
+  const reviewRun =
+    recent.length >= REVIEW_RUN &&
+    recent.slice(0, REVIEW_RUN).every((m) => m === "review")
+  if (due.length > 0 && (pool.length === 0 || !reviewRun)) {
+    return { kind: "review", kpId: due[0].kp.id }
+  }
+
   if (pool.length > 0) {
     const pick = choosePracticeKp(
       pool,
@@ -230,7 +254,7 @@ export function nextActivity(input: NextActivityInput): Activity {
   }
 
   const nextDue = enabled
-    .map((kp) => cards.get(kp.id)?.dueMs)
+    .map(reviewDue)
     .filter((d): d is number => d !== undefined)
   return nextDue.length > 0
     ? { kind: "caught_up", nextReviewMs: Math.min(...nextDue) }

@@ -66,18 +66,14 @@ describe("graph", () => {
     expect(inferredCredit(["c"], kps, states, true).sort()).toEqual(["b", "c"])
   })
 
-  test("implicit reviews are the due, passed ancestors", () => {
+  test("implicit reviews are the ancestors whose review is due", () => {
     const kps = diamond()
-    const states = new Map([
-      ["a", { status: "passed" as const }],
-      ["b", { status: "passed" as const }],
-      ["c", { status: "learning" as const }],
+    // c isn't reviewed (undefined: not passed); b isn't due yet.
+    const due = new Map([
+      ["a", 100],
+      ["b", 300],
     ])
-    const cards = new Map([
-      ["a", { dueMs: 100 }],
-      ["b", { dueMs: 300 }],
-    ])
-    expect(implicitReviews("d", kps, states, cards, 200)).toEqual(["a"])
+    expect(implicitReviews("d", kps, (id) => due.get(id), 200)).toEqual(["a"])
   })
 })
 

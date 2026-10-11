@@ -18,7 +18,8 @@ convex/dojo/engine/
                  used by submitAttempt, lesson completion, overrides and replay
   routing.ts     routeLesson(targetKp, graph, states, cards, nowMs) → Offer
   select.ts      pickItem(...), nextActivity(...)
-  fsrs.ts        wrapper over ts-fsrs: initCard, review, retrievability
+  fsrs.ts        wrapper over ts-fsrs: initCard, gradeCard, review, retrievability, dueAtMs
+  retention.ts   exam-aware desired retention, kpReviewDueMs (when a KP's review is due)
   readiness.ts   kpReadiness, topicReadiness, examReadiness, dailyPlan
   replay.ts      replayKp(log) → { kpState, card }
   random.ts      mulberry32, seeded shuffle
@@ -36,6 +37,16 @@ Decisions made while building M2 (2026-10-10):
 - A trigger on a `relearning` KP keeps `relearning` (it doesn't become `needs_lesson`).
 - Routing applies "didn't help" to whichever KP the route lands on, if that KP had a
   slice completed within the window.
+
+Decisions made 2026-10-11 (FSRS-native scheduling):
+- **FSRS sets every due date.** There are no fixed learning steps, and no hand-set dues
+  (the old relearning re-pass +1 day, inferred pass +3 days and `review_first` "due now"
+  are gone). Sub-day intervals come from stability (§9).
+- **The card is born at the first graded answer**, and every graded answer (practice or
+  review) grades it. Only passed KPs are *reviewed*.
+- **Reviews mix into learning** in Continue (§4). **Exam-aware retention** brings dues
+  forward as an exam nears (§11). Both are read-time only, so replay is unaffected.
+- Existing cards were rebuilt by `jobs/reschedule.ts rescheduleAll` (a full replay).
 
 ## 1. Item response model
 
@@ -85,9 +96,9 @@ passed if  nAttempts ≥ passMinAttempts
 
 On the transition to `passed`:
 - set `passedAtMs`;
-- create the FSRS card if it doesn't exist (engine §9), or, if the status was
-  `relearning`, keep the card (its lapses already lowered stability) and set
-  its due date to `now + 1 day`;
+- leave the card alone. It already exists (born at the first graded answer, §9), and
+  the passing answer graded it, so FSRS has already set the first review. A student who
+  struggled before passing has lower stability and is reviewed sooner;
 - if every enabled KP of the topic is passed, show "Topic complete" in the UI.
 
 A passed KP doesn't stop being passed because of a single wrong answer. It only
@@ -98,10 +109,17 @@ leaves `passed` through a trigger during review (§6, rule R).
 `nextActivity(uid, course view, nowMs)` returns the first match:
 
 1. **The served item**, if a `dojoServed` row exists. Resuming is stable.
-2. **Due reviews:** cards with `dueMs ≤ now` on enabled KPs, ordered by lowest
-   current retrievability. If an exam is within 14 days, reviews of KPs in
-   that exam's topics come first.
-3. **Interleaved practice** over a pool of open KPs:
+2. **Follow-up review:** a passed KP whose last review was missed gets one more review
+   item at once (it decides rule R; it doesn't schedule).
+3. **Urgent reviews:** due reviews (`kpReviewDueMs ≤ now`: passed, enabled KPs, at the
+   exam-aware retention, §11) whose R is below `recallThreshold` (0.7) or whose topic
+   has an exam within 14 days. Exam topics first, then lowest R.
+4. **Other due reviews interleave with practice.** If practice is open (the pool below
+   isn't empty) and the student's last `REVIEW_RUN = 2` graded attempts were both
+   reviews, serve practice. Otherwise serve the lowest-R due review. A backlog then
+   runs `review, review, practice, …` instead of a wall of reviews before any new
+   learning. With nothing to practise, reviews keep coming.
+5. **Interleaved practice** over a pool of open KPs:
    - the pool is the relearning KPs, then the learning KPs with an attempt in the
      last 7 days (most recent first), then **frontier KPs** (not started, enabled,
      all prerequisites passed; ordered by nearest-exam membership, topic order,
@@ -114,7 +132,10 @@ leaves `passed` through a trigger during review (§6, rule R).
      different topic, else any other, chosen at random (seeded by the student and
      their latest attempt, so the Continue label and the served item agree);
    - a pool of one KP keeps serving it.
-4. Otherwise: "All caught up". Show the next review due time.
+6. Otherwise: "All caught up". Show the next review's due time (a countdown when it's
+   under a day: FSRS intervals can be hours).
+
+The explicit Review session (`/review`) serves reviews only.
 
 Interleaving (switching KPs every couple of items rather than drilling one KP
 until it passes) is deliberate: mixed practice makes the student pick the method
@@ -141,8 +162,9 @@ instead: it probes high in the graph, credits downward, and lets reviews and rou
 **Inferred pass** (override `inferred_pass`, actor = the student):
 - applies only to a KP that is not started or `learning`. A pending lesson
   (`needs_lesson`) or a lapse (`relearning`) is real evidence of a gap and wins;
-- sets `status = passed`, `inferred = true`, and creates the card due at
-  `now + 3 days` (`INFERRED_FIRST_REVIEW_MS`) rather than the usual short step;
+- sets `status = passed`, `inferred = true`, and, if the KP has no card yet, creates
+  one graded `Good` at `now` (FSRS puts the first review a few days out). A KP that
+  was being learned keeps its card, with its FSRS due;
 - `inferred` clears on the KP's next graded answer. A miss in review fires rule R as usual.
 
 **When credit flows:**
@@ -150,7 +172,8 @@ instead: it probes high in the graph, credits downward, and lets reviews and rou
 - a placement or test-out finishes → the placed KPs and their prerequisites do.
 
 **Implicit review** (override `implicit_review`): a correct answer on a KP grades
-`Good` the card of every passed prerequisite (transitive) that is **due**. Practising
+`Good` the card of every passed prerequisite (transitive) whose review is **due**
+(`kpReviewDueMs`, exam-aware). Practising
 above a KP keeps it fresh, so placed and passed roots don't come back as a pile of
 direct reviews.
 
@@ -232,12 +255,15 @@ routeLesson(target):
   for p in prerequisites(target) in topological order (deepest first, DFS, memoised):
      if status(p) != passed:            return routeLesson(p)  with reason routed_prereq
      if card(p) and R(p, now) < recallThreshold:
-         enqueue an immediate review of p (set card.dueMs = now)
          return { kind: "review_first", kpId: p, then: target }
   lesson = recap if target.status == relearning and recap exists else full
   return { kind: "lesson", lessonId: lesson, kpId: target }
 ```
 
+- `review_first` writes nothing. "Quick review of X" calls
+  `serveNext({ kpId: X, review: true })`, which serves X in review mode now: an early
+  review, which FSRS handles natively (elapsed < interval). The card's due is never
+  edited by hand.
 - Disabled KPs are still routing targets (data-model.md §2).
 - The UI explains the route: *"Using the complement builds on Probability over an
   unbounded interval, which you haven't passed yet. Start there?"*
@@ -280,23 +306,31 @@ within `lessonRepeatWindowDays` (7):
 Use the `ts-fsrs` npm package (pin the version; verify it runs in the Convex default
 runtime, which it should because it is pure TS). One card per `(uid, kpId)`.
 
-- **Short-term steps are on** (ts-fsrs defaults: learning steps `1m, 10m`, decided
-  2026-10-10). A fresh pass lands in `Learning` due in about 10 minutes, so the student
-  gets a quick same-session review before the card graduates to `Review` (days).
-  An `Again` lapses into `Relearning`, again with a short-term step. Short-term
-  cards that are due rank like any other due review in Continue (§4).
-- **Create** on first pass: `initCard(now)` followed by one review graded `Good`.
+- **FSRS schedules every interval** (decided 2026-10-11, replacing the 2026-10-10
+  short-term steps). The scheduler has `learning_steps: []`, `relearning_steps: []` and
+  `enable_short_term: true`, so there are no fixed `1m, 10m` steps. Same-day answers
+  update stability with FSRS-6's short-term formula (w17–w19). ts-fsrs rounds intervals
+  up to a whole day, so when `S · intervalModifier` is under a day, `reviewCard` sets
+  `due = now + that exact fraction`. A day or more keeps ts-fsrs's fuzzed whole-day due.
+  With default weights: a first `Again` ≈ 5 h (S = w0 ≈ 0.21 d), a typical lapse
+  ≈ 15 h, a fresh `Good` ≈ 2–3 days.
+- **Create** at the KP's **first graded answer** (`gradeCard`): an empty card graded
+  with that answer. Then **every graded answer grades it**, practice or review:
+  correct → `Good`, incorrect / `dont_know` → `Again`. Skips don't grade. While the KP
+  isn't passed, the card is memory state only. It never queues a review, because only
+  passed KPs are reviewed (`kpReviewDueMs`).
 - Always pass `now` explicitly, never ts-fsrs's default `new Date()`. Fuzz is on,
   and its seed comes from review time and card state, so replay is deterministic
   (Spike S3).
-- **Review mode** serves one item at review target 0.85, then grades the card:
-  - correct → `Good`
-  - incorrect → `Again` for the card, and the student gets one more review item on
-    the same KP. Two consecutive incorrect answers fire rule R.
-  - `dont_know` → `Again`, rule R fires.
-  - skip → no grade. Another item is served (max 2 skips per review).
-- `requestRetention` = effective `fsrsRequestRetention` (default 0.9).
-- `R(kp, t)` = `ts-fsrs` retrievability at time `t`. It is 0 if there is no card.
+- **Review mode** serves one item at review target 0.85, then grades the card as above.
+  An incorrect answer also gets one more review item on the same KP at once (the
+  follow-up, §4). Two consecutive incorrect answers, or a `dont_know`, fire rule R.
+  A skip gives no grade and another item is served (max 2 skips per review).
+- `requestRetention` = effective `fsrsRequestRetention` (default 0.9). This is what the
+  stored `dueMs` is computed at. Exams can raise it at read time (§11).
+- `R(kp, t)` = the FSRS forgetting curve at `t` with **fractional** elapsed days. ts-fsrs's
+  `get_retrievability` floors to whole days, so it isn't used. It is 0 if there is no card.
+- `dueAtMs(card, r)` = when R falls to `r`.
 
 ## 10. Replay (answer-key fixes, voids, overrides)
 
@@ -309,7 +343,7 @@ events = merge by time:
   overrides                        → mark_passed: status=passed + card init
                                      reset: posterior=prior, status=learning, delete card
                                      dismiss_lesson: clear pending offer
-                                     inferred_pass: §4a (status=passed, inferred, card due +3d)
+                                     inferred_pass: §4a (status=passed, inferred, card if none)
                                      implicit_review: card graded Good (§4a)
 replayKp(events, kp, settings) → { kpState, card }
 ```
@@ -330,6 +364,23 @@ for an item that has attempts, the admin confirms "Re-grade N attempts". Then:
 
 ## 11. Readiness and the daily plan
 
+### Exam-aware retention (`retention.ts`)
+
+As an exam nears, its KPs should be reviewed at a higher desired retention, so reviews
+land before the exam. FSRS memory state (S, D) doesn't depend on desired retention;
+only the due time does. So the boost is applied **when reading dueness**, never stored:
+
+```
+examRetention(exam, t) = base + (EXAM_RETENTION − base) · (1 − (exam − t) / 14 days)
+                         within 14 days before the exam, else base   (EXAM_RETENTION = 0.95)
+desired(kp, t)         = max(base, examRetention over exams covering kp's topic)
+kpReviewDueMs(kp)      = passed KPs only: min(card.dueMs, dueAtMs(card, desired))
+```
+
+Continue, the review header, the course page's due count, implicit reviews and the
+daily plan (`reviewsUntil` with the exam) all read dueness through it. Adding, moving or
+deleting an exam changes nothing stored, so replay is unaffected.
+
 Per KP, for an exam at time `T`:
 
 ```
@@ -349,7 +400,8 @@ Daily plan for an exam:
 remaining minutes =
     Σ unpassed KPs in exam topics:  estAttemptsToPass(state) × 2.5 min
   + Σ pending lessons:              lesson.estMinutes
-  + expected reviews until T:       Σ cards in exam topics × reviews_until(T) × 2 min
+  + expected reviews until T:       Σ passed KPs' cards in exam topics × reviews_until(T) × 2 min
+                                    (reviews_until uses the exam-aware due)
 estAttemptsToPass = max(passMinAttempts − nAttempts, 0) + 3·(1 − P(θ ≥ passB)) · 5   (rough; label "≈")
 minutes per day = remaining / max(daysLeft, 1)
 ```
@@ -396,8 +448,8 @@ args: { courseId, itemId, responseType, response?, correct?, answerHash }
    mistake: mcq → item.options[response.index].mistake (server-derived)
 5  insert dojoAttempts (with response and the client's answerHash); patch dojoItemStats
 6  kpState' = applyAttempt(kpState, attempt, item)       (engine)
-7  if mode=practice and isPassed(kpState') → pass transition (+ card)
-   if mode=review → card' = fsrs.review(card, grade)
+7  graded → card' = fsrs grade (created on the first graded answer)
+   if mode=practice and isPassed(kpState') → pass transition
 8  trigger = evaluateTriggers(...) ; if trigger → routing → offer / flag
 9  write kpState', card'; delete dojoServed
 10 return { kpProgress: { status, pPass }, offer?: Offer, flagCreated: boolean }
@@ -407,5 +459,5 @@ Feedback (correct/incorrect, canonical answer, explanation, mistake message, sol
 steps) is shown by the client straight away from the item it already holds. It doesn't
 wait for the round trip. Only the progress ring and the offer sheet wait for the server.
 
-`serveNext({ courseId, kpId?, mode? })` is a separate mutation. It picks via §4/§5,
+`serveNext({ courseId, kpId?, review? })` is a separate mutation. It picks via §4/§5,
 writes `dojoServed` and returns the **full** item, answer key included.

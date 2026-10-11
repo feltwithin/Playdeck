@@ -14,7 +14,7 @@ import {
   rowToModel,
 } from "../lib/courseModel"
 
-import { loadStreak, loadStudentState } from "./state"
+import { loadStreak, loadStudentState, reviewDueFn } from "./state"
 
 /** Accuracy window for the focus header ("4/4 correct"). */
 const RECENT_WINDOW = 10
@@ -64,11 +64,12 @@ export const getCourse = query({
       ...(await loadStreak(ctx, user.uid, states)),
     })
     const enabledIds = model.engineKps.filter((k) => k.enabled)
+    const reviewDue = reviewDueFn(view, model.engineKpById, states, cards, args.nowMs)
     const dueCount = enabledIds.filter(
-      (k) => (engineCards.get(k.id)?.dueMs ?? Infinity) <= args.nowMs
+      (k) => (reviewDue(k.id) ?? Infinity) <= args.nowMs
     ).length
     const nextDueMs = enabledIds
-      .map((k) => engineCards.get(k.id)?.dueMs)
+      .map((k) => reviewDue(k.id))
       .filter((d): d is number => d !== undefined && d > args.nowMs)
       .sort((a, b) => a - b)[0]
 

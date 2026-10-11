@@ -2,7 +2,10 @@ import type { Doc, Id } from "../../_generated/dataModel"
 import type { AppCtx } from "../../lib/identity"
 import type { MutationCtx } from "../../_generated/server"
 import type { CourseView } from "../lib/access"
-import { INTERLEAVE_RUN } from "../engine/select"
+import { INTERLEAVE_RUN, REVIEW_RUN } from "../engine/select"
+import { kpReviewDueMs } from "../engine/retention"
+import type { EngineKp, Mode } from "../engine/types"
+import { rowToCard } from "../lib/courseModel"
 
 /** ≤ 400 KPs per course (data-model.md §6). */
 const MAX_STATES = 401
@@ -45,7 +48,11 @@ export async function loadStreak(
   ctx: AppCtx,
   uid: string,
   states: ReadonlyMap<Id<"dojoKps">, Doc<"dojoKpStates">>
-): Promise<{ streak?: { kpId: string; count: number }; seed: string }> {
+): Promise<{
+  streak?: { kpId: string; count: number }
+  seed: string
+  recentModes?: Mode[]
+}> {
   let latest: Doc<"dojoKpStates"> | undefined
   let otherMax = -Infinity
   for (const row of states.values()) {
@@ -72,6 +79,66 @@ export async function loadStreak(
   return {
     streak: { kpId: latest.kpId, count },
     seed: `${uid}:${latest.lastAttemptMs}`,
+    recentModes: await loadRecentModes(ctx, uid, states),
+  }
+}
+
+/**
+ * Modes of the student's latest `REVIEW_RUN` graded attempts in the course,
+ * newest first, for mixing reviews into practice (engine.md §4). Reviews
+ * usually hop between KPs, so this reads the latest few KPs' logs.
+ */
+async function loadRecentModes(
+  ctx: AppCtx,
+  uid: string,
+  states: ReadonlyMap<Id<"dojoKps">, Doc<"dojoKpStates">>
+): Promise<Mode[]> {
+  const latestKps = [...states.values()]
+    .filter((r) => r.lastAttemptMs !== undefined)
+    .sort((a, b) => b.lastAttemptMs! - a.lastAttemptMs!)
+    .slice(0, REVIEW_RUN + 1)
+  const rows: Doc<"dojoAttempts">[] = []
+  for (const row of latestKps) {
+    rows.push(
+      ...(await ctx.db
+        .query("dojoAttempts")
+        .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+          q.eq("uid", uid).eq("kpId", row.kpId)
+        )
+        .order("desc")
+        .take(REVIEW_RUN + 3))
+    )
+  }
+  return rows
+    .filter((a) => !a.voided && a.responseType !== "skip")
+    .sort((a, b) => b.answeredAtMs - a.answeredAtMs)
+    .slice(0, REVIEW_RUN)
+    .map((a) => a.mode)
+}
+
+/**
+ * When each KP's review is due (FSRS, exam-aware; undefined = not reviewed).
+ * The one place Convex code reads dueness (engine/retention.ts).
+ */
+export function reviewDueFn(
+  view: Pick<CourseView, "exams" | "settings">,
+  kps: ReadonlyMap<string, Pick<EngineKp, "topicId">>,
+  states: ReadonlyMap<Id<"dojoKps">, Doc<"dojoKpStates">>,
+  cards: ReadonlyMap<Id<"dojoKps">, Doc<"dojoCards">>,
+  nowMs: number
+): (kpId: string) => number | undefined {
+  return (kpId) => {
+    const kp = kps.get(kpId)
+    if (!kp) return undefined
+    const id = kpId as Id<"dojoKps">
+    return kpReviewDueMs(
+      kp,
+      states.get(id)?.status,
+      rowToCard(cards.get(id) ?? null),
+      view.exams,
+      nowMs,
+      view.settings.fsrsRequestRetention
+    )
   }
 }
 

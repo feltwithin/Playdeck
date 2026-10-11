@@ -2,8 +2,9 @@
 
 import type { CourseSettings } from "../../../features/dojo/content/settings"
 
-import { retrievability, reviewCard } from "./fsrs"
+import { retrievability, reviewCard, reviewDueMs } from "./fsrs"
 import { pPass } from "./pass"
+import { examRetention } from "./retention"
 import type { EngineKp, KpModel, StoredCard } from "./types"
 import { initialModel } from "./update"
 
@@ -68,16 +69,31 @@ export function estAttemptsToPass(
   )
 }
 
-/** Reviews a card will need before `untilMs`, assuming each is graded Good. */
+/**
+ * Reviews a card will need before `untilMs`, assuming each is graded Good.
+ * With `examMs`, dues come forward as the exam nears (exam-aware retention,
+ * `retention.ts`), the way Continue will serve them.
+ */
 export function reviewsUntil(
   card: StoredCard,
   untilMs: number,
-  requestRetention: number
+  requestRetention: number,
+  examMs?: number
 ): number {
   let count = 0
   let c = card
-  while (c.dueMs <= untilMs && count < MAX_PROJECTED_REVIEWS) {
-    c = reviewCard(c, c.dueMs, "good", requestRetention)
+  const dueOf = (s: StoredCard) =>
+    examMs === undefined
+      ? s.dueMs
+      : reviewDueMs(
+          s,
+          examRetention(examMs, s.dueMs, requestRetention),
+          requestRetention
+        )
+  let due = dueOf(c)
+  while (due <= untilMs && count < MAX_PROJECTED_REVIEWS) {
+    c = reviewCard(c, due, "good", requestRetention)
+    due = dueOf(c)
     count++
   }
   return count
@@ -174,7 +190,9 @@ export function courseReadiness(input: {
         pendingLessonMinutes: inExam
           .map((k) => input.lessonMinutes.get(k.id))
           .filter((m): m is number => m !== undefined),
+        // Only passed KPs are reviewed; a learning KP's card is memory state.
         cards: inExam
+          .filter((k) => states.get(k.id)?.status === "passed")
           .map((k) => cards.get(k.id))
           .filter((c): c is StoredCard => c !== undefined),
         nowMs,
@@ -200,7 +218,7 @@ export type DailyPlanInput = {
   /** Every enabled KP in the exam's topics that isn't passed. */
   unpassed: readonly { model?: KpModel; kp: Pick<EngineKp, "passB"> }[]
   pendingLessonMinutes: readonly number[]
-  /** Cards of KPs in the exam's topics. */
+  /** Cards of passed KPs in the exam's topics. */
   cards: readonly StoredCard[]
   nowMs: number
   examMs: number
@@ -221,8 +239,12 @@ export function dailyPlan(input: DailyPlanInput): {
   const reviews = input.cards.reduce(
     (s, card) =>
       s +
-      reviewsUntil(card, input.examMs, settings.fsrsRequestRetention) *
-        MINUTES_PER_REVIEW,
+      reviewsUntil(
+        card,
+        input.examMs,
+        settings.fsrsRequestRetention,
+        input.examMs
+      ) * MINUTES_PER_REVIEW,
     0
   )
   const remainingMinutes = practice + lessons + reviews

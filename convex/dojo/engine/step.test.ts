@@ -6,7 +6,6 @@ import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings
 import { discreteNormal } from "./grid"
 import { isPassed } from "./pass"
 import {
-  INFERRED_FIRST_REVIEW_MS,
   stepAttempt,
   stepLessonCompleted,
   stepOverride,
@@ -92,24 +91,57 @@ describe("pass rule", () => {
     expect(isPassed(initialModel(), kp, true, settings)).toBe(false)
   })
 
-  test("passing creates a Learning card due within the hour", () => {
-    const r = run({ model: confident() }, [answer(true)])
-    expect(r.passedNow).toBe(true)
-    expect(r.model.status).toBe("passed")
-    expect(r.model.passedAtMs).toBe(NOW)
-    expect(r.card!.state).toBe(State.Learning)
-    expect(r.card!.dueMs - NOW).toBeLessThan(60 * 60 * 1000)
+  test("the card is born at the first graded answer; skips don't make one", () => {
+    const skip = run({ model: initialModel() }, [
+      { atMs: NOW, mode: "practice", responseType: "skip" },
+    ])
+    expect(skip.card).toBeUndefined()
+    const miss = run({ model: initialModel() }, [answer(false)])
+    expect(miss.card!.reps).toBe(1)
+    expect(miss.card!.lastReviewMs).toBe(NOW)
+    // FSRS's own interval for a first Again: hours, not a fixed 1-minute step.
+    expect(miss.card!.dueMs - NOW).toBeGreaterThan(60 * 60 * 1000)
+    expect(miss.card!.dueMs - NOW).toBeLessThan(DAY_MS)
   })
 
-  test("a relearning pass keeps the card and makes it due in a day", () => {
+  test("passing leaves the card to FSRS: struggling first means an earlier review", () => {
+    const aced = run({ model: confident() }, [answer(true)])
+    expect(aced.passedNow).toBe(true)
+    expect(aced.model.status).toBe("passed")
+    expect(aced.model.passedAtMs).toBe(NOW)
+    expect(aced.card!.dueMs - NOW).toBeGreaterThanOrEqual(DAY_MS)
+
+    const struggled = run({ model: initialModel() }, [
+      answer(false, NOW - 3000),
+      answer(false, NOW - 2000),
+      answer(true, NOW - 1000),
+    ])
+    const passed = run(
+      { model: confident(), card: struggled.card },
+      [answer(true)]
+    )
+    expect(passed.passedNow).toBe(true)
+    expect(passed.card!.dueMs).toBeLessThan(aced.card!.dueMs)
+  })
+
+  test("a relearning pass grades the kept card; no fixed due", () => {
     const card = run({ model: confident() }, [answer(true)]).card!
     const lapsed = { ...card, lapses: 1 }
     const r = run(
       { model: { ...confident(), status: "relearning" }, card: lapsed },
-      [answer(true)]
+      [answer(true, NOW + DAY_MS)]
     )
     expect(r.model.status).toBe("passed")
-    expect(r.card).toEqual({ ...lapsed, dueMs: NOW + DAY_MS })
+    expect(r.card!.lapses).toBe(1)
+    expect(r.card!.reps).toBe(lapsed.reps + 1)
+    expect(r.card!.lastReviewMs).toBe(NOW + DAY_MS)
+  })
+
+  test("practice answers on a passed KP still feed FSRS", () => {
+    const passed = run({ model: confident() }, [answer(true)])
+    const r = run(passed, [answer(false, NOW + DAY_MS)])
+    expect(r.card!.reps).toBe(passed.card!.reps + 1)
+    expect(r.card!.stability).toBeLessThan(passed.card!.stability)
   })
 
   test("a wrong practice answer doesn't unpass", () => {
@@ -206,7 +238,10 @@ describe("review mode (rule R)", () => {
     const p = passed()
     const r = run(p, [review(true, p.card!.dueMs)])
     const lapse = run(r, [review(false, r.card!.dueMs)])
-    expect(lapse.card!.state).toBe(State.Relearning)
+    expect(lapse.card!.lapses).toBe(r.card!.lapses + 1)
+    expect(lapse.card!.stability).toBeLessThan(r.card!.stability)
+    // No relearning step: FSRS schedules it from the post-lapse stability.
+    expect(lapse.card!.state).toBe(State.Review)
     expect(lapse.trigger).toBeNull()
     expect(lapse.model.status).toBe("passed")
   })
@@ -271,11 +306,12 @@ describe("implicit credit (engine.md §4a)", () => {
   const inferred = () =>
     stepOverride({ model: initialModel() }, "inferred_pass", NOW, settings)
 
-  test("inferred_pass passes the KP with a later first review", () => {
+  test("inferred_pass passes the KP; FSRS sets the first review", () => {
     const s = inferred()
     expect(s.model.status).toBe("passed")
     expect(s.model.inferred).toBe(true)
-    expect(s.card!.dueMs).toBe(NOW + INFERRED_FIRST_REVIEW_MS)
+    expect(s.card!.reps).toBe(1)
+    expect(s.card!.dueMs - NOW).toBeGreaterThanOrEqual(DAY_MS)
   })
 
   test("inferred_pass leaves needs_lesson, relearning and passed alone", () => {

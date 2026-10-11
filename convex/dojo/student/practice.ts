@@ -36,7 +36,12 @@ import type {
 } from "../engine/types"
 import { attemptResponseValidator } from "../validators"
 
-import { loadStreak, loadStudentState, touchEnrollment } from "./state"
+import {
+  loadStreak,
+  loadStudentState,
+  reviewDueFn,
+  touchEnrollment,
+} from "./state"
 
 /** engine.md §14: one submit per 2 s per student, with room for a short burst. */
 const rateLimiter = new RateLimiter(components.rateLimiter, {
@@ -127,14 +132,13 @@ async function reviewInfo(
   cards: Map<Id<"dojoKps">, Doc<"dojoCards">>,
   nowMs: number
 ): Promise<NonNullable<ServedItemPayload["review"]>> {
-  void view
+  const reviewDue = reviewDueFn(view, model.engineKpById, states, cards, nowMs)
   const waiting = new Set<string>([kpId])
   for (const kp of model.engineKps) {
     if (!kp.enabled) continue
-    const card = cards.get(kp.id as Id<"dojoKps">)
     const state = states.get(kp.id as Id<"dojoKps">)
     if (
-      (card && card.dueMs <= nowMs) ||
+      (reviewDue(kp.id) ?? Infinity) <= nowMs ||
       (state?.status === "passed" && state.consecutiveReviewIncorrect >= 1)
     ) {
       waiting.add(kp.id)
@@ -168,9 +172,15 @@ async function requireView(
  * Picks the student's next item (engine.md §4–5) and records it as the one
  * served row. Resumes an unanswered item. `kpId` changes the focus: the
  * unanswered item of another KP is dropped (it never became an attempt).
+ * `review` with `kpId` reviews that KP now if it's passed (the `review_first`
+ * offer, engine.md §7): an early review, which FSRS handles natively.
  */
 export const serveNext = mutation({
-  args: { courseId: v.id("dojoCourses"), kpId: v.optional(v.id("dojoKps")) },
+  args: {
+    courseId: v.id("dojoCourses"),
+    kpId: v.optional(v.id("dojoKps")),
+    review: v.optional(v.boolean()),
+  },
   handler: async (ctx, args): Promise<ServeResult> => {
     const user = await requireDojoStudent(ctx)
     const view = await requireView(ctx, user.uid, args.courseId)
@@ -222,6 +232,7 @@ export const serveNext = mutation({
       const kp = model.engineKpById.get(args.kpId)
       if (!kp || !kp.enabled) fail("That topic isn't available.")
       kpId = args.kpId
+      if (args.review && states.get(kpId)?.status === "passed") mode = "review"
     } else {
       const activity = nextActivity({
         kps: model.engineKps,
@@ -511,7 +522,12 @@ export const submitAttempt = mutation({
       await applyCredit(ctx, {
         ...credit,
         kind: "implicit_review",
-        kpIds: implicitReviews(kp._id, model.engineKpById, states, cards, nowMs),
+        kpIds: implicitReviews(
+          kp._id,
+          model.engineKpById,
+          reviewDueFn(view, model.engineKpById, states, cards, nowMs),
+          nowMs
+        ),
       })
     }
     if (result.passedNow) {
@@ -714,8 +730,8 @@ async function routeAndOffer(
       })
     }
   } else if (offer.kind === "review_first") {
-    const card = cards.get(offer.kpId as Id<"dojoKps">)
-    if (card) await ctx.db.patch("dojoCards", card._id, { dueMs: nowMs })
+    // Nothing to write: the offer serves an early review of the KP
+    // (`serveNext` with `review`); FSRS alone keeps the card's due.
   } else {
     await upsertStuckFlag(ctx, uid, view.progressCourseId, offer.kpId as Id<"dojoKps">, nowMs)
     if (offer.alternativeLessonId) {

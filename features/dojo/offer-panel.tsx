@@ -67,7 +67,8 @@ export function OfferPanel({
   onKeepPracticing: () => void
   /** Stands in for Continue on this screen, so it waits for the save too. */
   keepPracticingDisabled?: boolean
-  onReviewFirst: () => void
+  /** Serves an early review of the prerequisite (no due date is changed). */
+  onReviewFirst: (kpId: SubmitOffer["kpId"]) => void
 }) {
   const lessonHref = (key: string, kpId: string) =>
     `/dojo/${slug}/lesson/${encodeURIComponent(key)}?kp=${kpId}`
@@ -88,6 +89,7 @@ export function OfferPanel({
       </Link>
     )
   } else if (offer.kind === "review_first") {
+    const reviewKpId = offer.kpId
     copy = {
       title: "A quick review first",
       body: `${kpTitle(offer.thenKpId)} builds on ${kpTitle(offer.kpId)}, which may have faded. A short review first?`,
@@ -97,7 +99,7 @@ export function OfferPanel({
         type="button"
         size="lg"
         className={ACTION_TEXT}
-        onClick={onReviewFirst}
+        onClick={() => onReviewFirst(reviewKpId)}
       >
         Quick review of {kpTitle(offer.kpId)}
       </Button>

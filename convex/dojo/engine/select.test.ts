@@ -5,7 +5,13 @@ import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings
 import { initCard } from "./fsrs"
 import { discreteNormal } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
-import { INTERLEAVE_RUN, nextActivity, pickItem, type PickInput } from "./select"
+import {
+  INTERLEAVE_RUN,
+  nextActivity,
+  pickItem,
+  REVIEW_RUN,
+  type PickInput,
+} from "./select"
 import { syntheticBank } from "./simulate"
 import type { EngineKp, KpModel } from "./types"
 import { initialModel } from "./update"
@@ -313,6 +319,75 @@ describe("nextActivity", () => {
       expect(
         nextActivity({ ...ibase, states, cards: new Map([["d", due]]), streak })
       ).toEqual({ kind: "review", kpId: "d" })
+    })
+  })
+
+  describe("mixing reviews into learning", () => {
+    const ikps = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0), kp("d", 1, 1)]
+    const ibase = { ...base, kps: ikps }
+    // Due a moment ago with R just under 0.9: due, but not urgent.
+    const justDue = (() => {
+      const card = initCard(NOW - 3 * DAY_MS, settings.fsrsRequestRetention)
+      return { ...card, dueMs: NOW - 60_000 }
+    })()
+    const learningAndDue = () => ({
+      states: new Map([
+        ["a", state("learning", NOW - 1000)],
+        ["d", state("passed")],
+      ]),
+      cards: new Map([["d", justDue]]),
+    })
+
+    test("a non-urgent review waits after REVIEW_RUN reviews in a row", () => {
+      const s = learningAndDue()
+      const reviewed = Array<"review">(REVIEW_RUN).fill("review")
+      expect(
+        nextActivity({ ...ibase, ...s, recentModes: reviewed })
+      ).toMatchObject({ kind: "practice", kpId: "a" })
+      expect(
+        nextActivity({ ...ibase, ...s, recentModes: ["practice", "review"] })
+      ).toEqual({ kind: "review", kpId: "d" })
+    })
+
+    test("urgent reviews (R below the recall cutoff) never wait", () => {
+      const fading = initCard(NOW - 60 * DAY_MS, settings.fsrsRequestRetention)
+      const s = learningAndDue()
+      s.cards.set("d", fading)
+      expect(
+        nextActivity({ ...ibase, ...s, recentModes: ["review", "review"] })
+      ).toEqual({ kind: "review", kpId: "d" })
+    })
+
+    test("with nothing to practise, reviews keep coming", () => {
+      const states = new Map(ikps.map((k) => [k.id, state("passed")]))
+      expect(
+        nextActivity({
+          ...ibase,
+          states,
+          cards: new Map([["d", justDue]]),
+          recentModes: ["review", "review"],
+        })
+      ).toEqual({ kind: "review", kpId: "d" })
+    })
+
+    test("a card on an unpassed KP never queues a review", () => {
+      const states = new Map([["a", state("learning", NOW - 1000)]])
+      const cards = new Map([["a", justDue]])
+      expect(nextActivity({ ...ibase, states, cards })).toMatchObject({
+        kind: "practice",
+      })
+    })
+
+    test("an exam close by brings a not-yet-due review forward", () => {
+      const card = initCard(NOW - 2 * DAY_MS, settings.fsrsRequestRetention)
+      const states = new Map(ikps.map((k) => [k.id, state("passed")]))
+      const cards = new Map([["c", { ...card, dueMs: NOW + 2 * DAY_MS }]])
+      expect(nextActivity({ ...ibase, states, cards }).kind).toBe("caught_up")
+      const exams = [{ dateMs: NOW + DAY_MS, topicIds: ["t1"] }]
+      expect(nextActivity({ ...ibase, states, cards, exams })).toEqual({
+        kind: "review",
+        kpId: "c",
+      })
     })
   })
 

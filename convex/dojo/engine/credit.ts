@@ -4,7 +4,7 @@
  * practice of those KPs too.
  */
 
-import type { EngineKp, KpModel, StoredCard } from "./types"
+import type { EngineKp, KpModel } from "./types"
 
 /** Every KP `kpId` builds on, directly or not (not including itself). */
 export function ancestorsOf(
@@ -67,23 +67,18 @@ export function inferredCredit(
 }
 
 /**
- * KPs whose review a correct answer on `kpId` stands in for: passed
- * ancestors whose card is due. They get an `implicit_review` instead of a
+ * KPs whose review a correct answer on `kpId` stands in for: ancestors whose
+ * review is due. `reviewDueMs` is `retention.ts kpReviewDueMs` (undefined
+ * for KPs that aren't reviewed). They get an `implicit_review` instead of a
  * direct review item.
  */
 export function implicitReviews(
   kpId: string,
   kps: ReadonlyMap<string, Pick<EngineKp, "prerequisiteIds">>,
-  states: ReadonlyMap<string, Pick<KpModel, "status">>,
-  cards: ReadonlyMap<string, Pick<StoredCard, "dueMs">>,
+  reviewDueMs: (kpId: string) => number | undefined,
   nowMs: number
 ): string[] {
-  return [...ancestorsOf(kpId, kps)].filter((id) => {
-    const card = cards.get(id)
-    return (
-      states.get(id)?.status === "passed" &&
-      card !== undefined &&
-      card.dueMs <= nowMs
-    )
-  })
+  return [...ancestorsOf(kpId, kps)].filter(
+    (id) => (reviewDueMs(id) ?? Infinity) <= nowMs
+  )
 }

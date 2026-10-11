@@ -42,7 +42,7 @@ vi.mock("@/features/live/auth-provider", () => ({
   useAuthUser: () => ({ user: { uid: "u1", displayName: "Alex" } }),
 }))
 
-import { DojoPracticeScreen } from "./practice-screen"
+import { DojoPracticeScreen, formatNextReview } from "./practice-screen"
 
 const map = {
   placement: { offer: false, active: null as { targetKpId: string | null } | null },
@@ -321,5 +321,19 @@ describe("DojoPracticeScreen", () => {
       })
     )
     expect(await screen.findByText(/question 1 of up to 2/)).toBeInTheDocument()
+  })
+})
+
+describe("formatNextReview", () => {
+  const now = Date.UTC(2026, 9, 10, 9)
+  const MIN = 60_000
+  it("counts down FSRS's sub-day intervals", () => {
+    expect(formatNextReview(now + 30_000, now)).toBe("in 1 min")
+    expect(formatNextReview(now + 45 * MIN, now)).toBe("in 45 min")
+    expect(formatNextReview(now + 5 * 60 * MIN, now)).toBe("in 5 h")
+    expect(formatNextReview(now + (4 * 60 + 10) * MIN, now)).toBe("in 4 h 10 min")
+  })
+  it("shows a date and time from a day out", () => {
+    expect(formatNextReview(now + 3 * 24 * 60 * MIN, now)).not.toMatch(/^in /)
   })
 })

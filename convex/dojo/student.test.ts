@@ -518,6 +518,8 @@ describe("practice loop", () => {
 
 describe("reviews", () => {
   const DAY = 24 * 60 * 60 * 1000
+  /** Past the FSRS due of a card built from five quick correct answers (~2–3 d). */
+  const REVIEW_AT = 5 * DAY
 
   function wrongResponse(item: {
     format: "input" | "mcq"
@@ -529,12 +531,12 @@ describe("reviews", () => {
       : { kind: "math" as const, value: [{ kind: "expression" as const, latex: "0" }] }
   }
 
-  /** A student who passed `binom-point`, one day later: the card is due. */
+  /** A student who passed `binom-point`, days later: the card is due. */
   async function dueStudent(s: Setup, student: string) {
     await classWith(s, "Period 3", "777777", [student])
     const point = await kpId(s, "binom-point")
     await practiseToPass(s, student, point)
-    vi.setSystemTime(T0 + 2 * DAY)
+    vi.setSystemTime(T0 + REVIEW_AT)
     return { as: s.t.withIdentity({ tokenIdentifier: student }), point }
   }
 
@@ -547,14 +549,45 @@ describe("reviews", () => {
     if (served.kind !== "item") throw new Error("Expected an item")
     expect(served.item.mode).toBe("review")
     expect(served.item.kpId).toBe(point)
-    expect(served.item.review).toEqual({ left: 1, skipsLeft: 2 })
+    expect(served.item.review?.skipsLeft).toBe(2)
 
     const map = await as.query(api.dojo.student.course.getCourse, {
       slug: "statistics",
-      nowMs: T0 + 2 * DAY,
+      nowMs: T0 + REVIEW_AT,
     })
-    expect(map!.reviews.due).toBe(1)
+    // binom-point plus the prerequisites it credited (engine.md §4a).
+    expect(map!.reviews.due).toBeGreaterThanOrEqual(1)
+    expect(served.item.review?.left).toBe(map!.reviews.due)
     expect(map!.next.kind).toBe("review")
+  })
+
+  test("review_first serves an early review without touching the card", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const point = await kpId(s, "binom-point")
+    await practiseToPass(s, "student", point)
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const cardDue = () =>
+      s.t.run(async (ctx) =>
+        (
+          await ctx.db
+            .query("dojoCards")
+            .withIndex("by_uid_and_kpId", (q) =>
+              q.eq("uid", "student").eq("kpId", point)
+            )
+            .unique()
+        )?.dueMs
+      )
+    const before = await cardDue()
+    expect(before).toBeGreaterThan(Date.now())
+    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+      kpId: point,
+      review: true,
+    })
+    if (served.kind !== "item") throw new Error("Expected an item")
+    expect(served.item.mode).toBe("review")
+    expect(await cardDue()).toBe(before)
   })
 
   test("a missed review gets a follow-up item; the second miss lapses the KP", async () => {
@@ -564,7 +597,7 @@ describe("reviews", () => {
       courseId: s.courseId,
     })
     if (first.kind !== "item") throw new Error("Expected an item")
-    vi.setSystemTime(T0 + 2 * DAY + 3000)
+    vi.setSystemTime(T0 + REVIEW_AT + 3000)
     const miss1 = await as.mutation(api.dojo.student.practice.submitAttempt, {
       courseId: s.courseId,
       itemId: first.item.itemId,
@@ -577,7 +610,7 @@ describe("reviews", () => {
     expect(miss1.offer).toBeNull()
 
     // Right after the miss the card isn't due for FSRS, but a follow-up is owed.
-    vi.setSystemTime(T0 + 2 * DAY + 6000)
+    vi.setSystemTime(T0 + REVIEW_AT + 6000)
     const second = await as.mutation(api.dojo.student.practice.serveNext, {
       courseId: s.courseId,
     })
@@ -585,7 +618,7 @@ describe("reviews", () => {
     expect(second.item.mode).toBe("review")
     expect(second.item.kpId).toBe(point)
 
-    vi.setSystemTime(T0 + 2 * DAY + 9000)
+    vi.setSystemTime(T0 + REVIEW_AT + 9000)
     const miss2 = await as.mutation(api.dojo.student.practice.submitAttempt, {
       courseId: s.courseId,
       itemId: second.item.itemId,
@@ -602,7 +635,7 @@ describe("reviews", () => {
     const s = await setup()
     const { as } = await dueStudent(s, "student")
     for (let i = 0; i < 2; i++) {
-      vi.setSystemTime(T0 + 2 * DAY + (i + 1) * 3000)
+      vi.setSystemTime(T0 + REVIEW_AT + (i + 1) * 3000)
       const served = await as.mutation(api.dojo.student.practice.serveNext, {
         courseId: s.courseId,
       })
@@ -615,7 +648,7 @@ describe("reviews", () => {
         answerHash: served.item.answerHash,
       })
     }
-    vi.setSystemTime(T0 + 2 * DAY + 9000)
+    vi.setSystemTime(T0 + REVIEW_AT + 9000)
     const third = await as.mutation(api.dojo.student.practice.serveNext, {
       courseId: s.courseId,
     })

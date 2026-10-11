@@ -64,6 +64,24 @@ function errorMessage(e: unknown): string {
   return "Something went wrong. Try again."
 }
 
+/** FSRS dues can be hours away, so near ones read as a countdown. */
+export function formatNextReview(dueMs: number, nowMs: number): string {
+  const minutes = Math.max(Math.ceil((dueMs - nowMs) / MINUTE_MS), 1)
+  if (minutes < 60) return `in ${minutes} min`
+  if (minutes < 24 * 60) {
+    const h = Math.floor(minutes / 60)
+    const m = minutes % 60
+    return m === 0 ? `in ${h} h` : `in ${h} h ${m} min`
+  }
+  return new Date(dueMs).toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  })
+}
+
 /**
  * Dojo's main screen: the live viewer's frosted chrome and question card,
  * with Alcumus-style focus controls. Feedback is graded in the browser from
@@ -289,12 +307,20 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     }
   }
 
-  // "Quick review": drop the focus so the engine serves the due review.
-  function startReview() {
+  // "Quick review": review that KP now (an early review; FSRS handles it).
+  // Dropping the focus afterwards resumes the served review, then Continue
+  // takes over.
+  async function startReview(kpId: Id<"dojoKps">) {
+    if (!courseId) return
     setServed(null)
     setRound(null)
-    if (focusParam) router.replace(`/dojo/${slug}`)
-    else void load(null)
+    try {
+      const result = await serveNext({ courseId, kpId, review: true })
+      if (focusParam) router.replace(`/dojo/${slug}`)
+      else setServed(result)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    }
   }
 
   // "I know this": test out of the current KP (and what it builds on).
@@ -497,7 +523,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             keepPracticingDisabled={
                               round?.save.status !== "saved"
                             }
-                            onReviewFirst={startReview}
+                            onReviewFirst={(kpId) => void startReview(kpId)}
                           />
                         ) : null}
 
@@ -600,16 +626,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                         </p>
                         {served.nextReviewMs ? (
                           <p className="rounded-full bg-white/60 px-4 py-1.5 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
-                            Next review:{" "}
-                            {new Date(served.nextReviewMs).toLocaleDateString(
-                              undefined,
-                              {
-                                weekday: "short",
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              }
-                            )}
+                            Next review{" "}
+                            {formatNextReview(served.nextReviewMs, nowMs)}
                           </p>
                         ) : null}
                       </div>
