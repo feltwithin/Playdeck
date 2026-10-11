@@ -545,6 +545,20 @@ export default defineSchema({
     mode: v.union(v.literal("practice"), v.literal("review")),
     targetP: v.number(),
     servedAtMs: v.number(),
+    /**
+     * A foundation question (engine.md §7): `kpId` is a prerequisite of
+     * `targetKpId`, which fired `reason`; `results` are the questions
+     * already answered for that trigger.
+     */
+    probe: v.optional(
+      v.object({
+        targetKpId: v.id("dojoKps"),
+        reason: triggerReasonValidator,
+        results: v.array(
+          v.object({ kpId: v.id("dojoKps"), correct: v.boolean() })
+        ),
+      })
+    ),
   }).index("by_uid_and_courseId", ["uid", "courseId"]),
 
   dojoAttempts: defineTable({
@@ -563,6 +577,8 @@ export default defineSchema({
     /** The answerHash the client graded against. */
     answerHash: v.string(),
     afterLessonId: v.optional(v.id("dojoLessons")),
+    /** A foundation question asked by routing (engine.md §7). */
+    probe: v.optional(v.boolean()),
     servedAtMs: v.number(),
     answeredAtMs: v.number(),
     /** Student filed a wrong_answer_key report. */

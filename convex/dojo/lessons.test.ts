@@ -195,15 +195,27 @@ describe("lessons, routing and flags (M4)", () => {
     ])
     await seedPassed(s, "student", [formula, point])
 
-    // Don't know on the complement with binom-upper unpassed → routed to its slice.
+    // Don't know on the complement with binom-upper unpassed → one question on binom-upper.
+    const probe = await dontKnow(s, "student", complement)
+    expect(probe.offer).toEqual({ kind: "probe", kpId: upper, thenKpId: complement })
+    // Missing it (the complement still in focus) → routed to binom-upper's slice.
     const first = await dontKnow(s, "student", complement)
+    expect(first.kpId).toBe(upper)
     expect(first.offer).toMatchObject({
       kind: "lesson",
       kpId: upper,
       lessonKey: "binom-L1",
       reason: "routed_prereq",
     })
-    // A second one doesn't stack a second offer.
+    const pendingOnUpper = await s.t.run(async (ctx) =>
+      ctx.db
+        .query("dojoKpStates")
+        .withIndex("by_uid_and_kpId", (q) => q.eq("uid", "student").eq("kpId", upper))
+        .first()
+    )
+    expect(pendingOnUpper).toMatchObject({ status: "needs_lesson" })
+    expect(pendingOnUpper!.pendingLessonId).toBeDefined()
+    // A known gap isn't asked about again, and doesn't stack a second offer.
     const second = await dontKnow(s, "student", complement)
     expect(second.offer).toMatchObject({ kind: "lesson", kpId: upper })
     const offered = (await lessonRows(s, "student", upper)).filter((r) => r.status === "offered")
@@ -267,7 +279,10 @@ describe("lessons, routing and flags (M4)", () => {
         course: (await ctx.db.get("dojoCourses", s.courseId))!,
       }
     })
-    expect(upperState.attempts[0].afterLessonId).toBe(lessonId)
+    // The first attempt was the foundation question, before the lesson.
+    expect(upperState.attempts[0]).toMatchObject({ probe: true })
+    expect(upperState.attempts[0].afterLessonId).toBeUndefined()
+    expect(upperState.attempts[1].afterLessonId).toBe(lessonId)
     expect(upperState.state.pendingLessonId).toBeUndefined()
     expect(upperState.state.lastLessonCompletedMs).toBeDefined()
 
@@ -281,6 +296,7 @@ describe("lessons, routing and flags (M4)", () => {
         mode: a.mode,
         responseType: a.responseType,
         correct: a.correct,
+        probe: a.probe,
       })),
       {
         kind: "lesson_completed",
@@ -343,6 +359,50 @@ describe("lessons, routing and flags (M4)", () => {
     })
     const kp = map!.topics.flatMap((t) => t.kps).find((k) => k.id === complement)!
     expect(kp.pendingLessonKey).toBe("binom-A1")
+  })
+
+  test("a foundation question answered right moves on to the KP's own lesson", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "555555", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const [formula, point, upper, complement] = await Promise.all([
+      kpId(s, "comb-formula"),
+      kpId(s, "binom-point"),
+      kpId(s, "binom-upper"),
+      kpId(s, "binom-complement"),
+    ])
+    await seedPassed(s, "student", [formula, point])
+
+    const probe = await dontKnow(s, "student", complement)
+    expect(probe.offer).toMatchObject({ kind: "probe", kpId: upper })
+
+    // The complement's focus resumes the question on binom-upper.
+    vi.setSystemTime(Date.now() + 3000)
+    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+      kpId: complement,
+    })
+    if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+    expect(served.item.kpId).toBe(upper)
+    expect(served.item.probe).toEqual({ forKpId: complement })
+
+    const right = await as.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: served.item.itemId,
+      responseType: "answer",
+      response: correctResponse(served.item),
+      correct: true,
+      answerHash: served.item.answerHash,
+    })
+    expect(right.offer).toMatchObject({
+      kind: "lesson",
+      kpId: complement,
+      reason: "new_topic",
+    })
+    const attempt = await s.t.run(async (ctx) =>
+      ctx.db.get("dojoAttempts", right.attemptId)
+    )
+    expect(attempt).toMatchObject({ kpId: upper, mode: "practice", probe: true })
   })
 
   test("lessons are closed to students without access, and a not-completed offer stays pending", async () => {

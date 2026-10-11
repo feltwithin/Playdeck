@@ -82,11 +82,16 @@ export function stepAttempt(
     model = { ...model, status: "passed", passedAtMs: attempt.atMs }
   }
 
-  // A passed KP only leaves `passed` through rule R (review mode).
+  // A passed KP only leaves `passed` through rule R (review mode). A missed
+  // foundation question is the gap routing was looking for.
   const trigger =
     passedNow || (attempt.mode === "practice" && model.status === "passed")
       ? null
-      : evaluateTriggers({
+      : attempt.probe
+        ? correct
+          ? null
+          : { reason: "routed_prereq" as const }
+        : evaluateTriggers({
           mode: attempt.mode,
           responseType: attempt.responseType,
           before,

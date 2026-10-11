@@ -252,21 +252,56 @@ Thresholds come from course settings (content-format.md §5).
 
 ```
 routeLesson(target):
-  for p in prerequisites(target) in topological order (deepest first, DFS, memoised):
-     if status(p) != passed:            return routeLesson(p)  with reason routed_prereq
+  for p in prerequisites(target) (DFS, memoised):
+     if status(p) != passed:
+         if probed[p] == correct:       continue
+         if p not probed and probeable(p) and probesLeft > 0:
+             return { kind: "probe", kpId: p, then: target }
+         return routeLesson(p)  with reason routed_prereq
      if card(p) and R(p, now) < recallThreshold:
          return { kind: "review_first", kpId: p, then: target }
   lesson = recap if target.status == relearning and recap exists else full
   return { kind: "lesson", lessonId: lesson, kpId: target }
 ```
 
+### Foundation questions (decided 2026-10-11)
+
+"Unpassed" often only means "never practised", so routing doesn't send the
+student to a prerequisite's lesson on that alone. It first **asks one
+question** on the closest unpassed prerequisite p. This is a local version of
+placement.
+
+- `probeable(p)`: p is not started or plainly `learning` (a KP with
+  `needs_lesson` or `relearning` is a known gap), it is enabled, and it has an
+  active item. Items are picked like placement items (`pickPlacementItem`, near
+  `passB`, not recently attempted).
+- `submitAttempt` writes the question as the **next `dojoServed` row**, with
+  `probe: { targetKpId, reason, results }`, and returns
+  `{ kind: "probe", kpId: p, thenKpId: target }`. The UI shows no panel, only
+  "Next: a quick question on p, which target builds on" and Continue. A focus
+  on the target resumes the question.
+- The answer is a real practice attempt on p (`dojoAttempts.probe = true`). In
+  `stepAttempt`, a miss or `dont_know` is trigger `routed_prereq` on p, and a
+  right answer triggers nothing.
+- Then routing runs again **from the target**, with the answers so far:
+  - Right: p is skipped. The next unpassed prerequisite gets a question, or the
+    target's own lesson is offered with its original reason.
+  - Missed: routing descends into p. p's own unpassed prerequisites get
+    questions, then p's lesson is offered.
+- At most `MAX_PREREQ_PROBES` (3) questions per trigger. After that, or with
+  nothing to ask, routing falls back to deepest-first lessons.
+- A skipped question ends the chain without an offer.
+- A lesson routed to a KP other than the one answered is stored as **that
+  KP's** pending lesson, because lesson completion clears it there.
+
 - `review_first` writes nothing. "Quick review of X" calls
   `serveNext({ kpId: X, review: true })`, which serves X in review mode now: an early
   review, which FSRS handles natively (elapsed < interval). The card's due is never
   edited by hand.
 - Disabled KPs are still routing targets (data-model.md §2).
-- The UI explains the route: *"Using the complement builds on Probability over an
-  unbounded interval, which you haven't passed yet. Start there?"*
+- The UI explains the route after a missed foundation question: *"Learn
+  Probability over an unbounded interval first. Using the complement builds on
+  it, and that question shows it needs a lesson."*
 
 ### The lesson slice for a KP
 

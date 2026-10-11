@@ -87,6 +87,11 @@ export type AttemptInput = {
   responseType: ResponseType
   /** Client-graded; required for `answer`, ignored otherwise. */
   correct?: boolean
+  /**
+   * A foundation question asked by routing (engine.md §7): a miss is the gap
+   * routing was looking for, a right answer triggers nothing.
+   */
+  probe?: boolean
 }
 
 export type OverrideKind =

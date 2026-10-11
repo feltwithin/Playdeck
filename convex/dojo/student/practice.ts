@@ -25,7 +25,8 @@ import type { CourseModel } from "../lib/courseModel"
 import { applyCredit } from "../lib/credit"
 import { implicitReviews, inferredCredit } from "../engine/credit"
 import { pPass } from "../engine/pass"
-import { routeLesson } from "../engine/routing"
+import { pickPlacementItem } from "../engine/placement"
+import { MAX_PREREQ_PROBES, routeLesson } from "../engine/routing"
 import type { Offer } from "../engine/routing"
 import { nextActivity, pickItem } from "../engine/select"
 import { stepAttempt } from "../engine/step"
@@ -72,11 +73,13 @@ export type ServedItemPayload = {
   answerHash: string
   /** Review mode only: the "Review · N left" header and the skip cap. */
   review?: { left: number; skipsLeft: number }
+  /** A foundation question for `forKpId`, which builds on this item's KP. */
+  probe?: { forKpId: Id<"dojoKps"> }
 }
 
 export function payload(
   item: Doc<"dojoItems">,
-  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs">,
+  served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs" | "probe">,
   review?: ServedItemPayload["review"]
 ): ServedItemPayload {
   return {
@@ -94,6 +97,7 @@ export function payload(
     solutionSteps: item.solutionSteps,
     answerHash: item.answerHash,
     ...(review ? { review } : {}),
+    ...(served.probe ? { probe: { forKpId: served.probe.targetKpId } } : {}),
   }
 }
 
@@ -195,13 +199,16 @@ export const serveNext = mutation({
       )
       .first()
 
-    // Resume: the same item, unless the student is changing focus or it was retired.
+    // Resume: the same item, unless the student is changing focus or it was
+    // retired. A foundation question belongs to the KP it was asked for.
     if (servedRow) {
       const item = await ctx.db.get("dojoItems", servedRow.itemId)
       const keep =
         item != null &&
         isServable(item, view) &&
-        (args.kpId == null || args.kpId === servedRow.kpId)
+        (args.kpId == null ||
+          args.kpId === servedRow.kpId ||
+          args.kpId === servedRow.probe?.targetKpId)
       if (keep) {
         await touchEnrollment(ctx, user.uid, view, nowMs)
         let review: ServedItemPayload["review"]
@@ -326,6 +333,8 @@ export type SubmitOffer =
       reason: TriggerReason
     }
   | { kind: "review_first"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
+  /** The next item is already served: one question on `kpId`, which `thenKpId` builds on. */
+  | { kind: "probe"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
   | {
       kind: "didnt_help"
       kpId: Id<"dojoKps">
@@ -423,6 +432,7 @@ export const submitAttempt = mutation({
         mode: served.mode,
         responseType: args.responseType,
         correct,
+        ...(served.probe ? { probe: true } : {}),
       },
       kp,
       toEngineItem(item),
@@ -448,6 +458,7 @@ export const submitAttempt = mutation({
       mistake,
       answerHash: args.answerHash,
       ...(afterLessonId ? { afterLessonId } : {}),
+      ...(served.probe ? { probe: true } : {}),
       servedAtMs: served.servedAtMs,
       answeredAtMs: nowMs,
       disputed: false,
@@ -455,34 +466,58 @@ export const submitAttempt = mutation({
     })
     await bumpItemStats(ctx, item, args.responseType, args.response, correct, mistake)
 
+    // A trigger routes from the KP answered; a foundation question routes
+    // again from the KP it was asked for, with this answer added.
+    const routing =
+      served.probe && correct !== undefined
+        ? {
+            targetKpId: served.probe.targetKpId,
+            reason: served.probe.reason,
+            results: [...served.probe.results, { kpId: kp._id, correct }],
+          }
+        : result.trigger
+          ? { targetKpId: kp._id, reason: result.trigger.reason, results: [] }
+          : null
     let offer: Offer | null = null
     let pending: Pick<Doc<"dojoKpStates">, "pendingLessonId" | "pendingTriggerReason"> =
       {
         pendingLessonId: stateRow?.pendingLessonId,
         pendingTriggerReason: stateRow?.pendingTriggerReason,
       }
-    if (result.trigger) {
+    if (routing) {
       offer = await routeAndOffer(ctx, {
         uid: user.uid,
         view,
+        servedCourseId: args.courseId,
         model,
         states,
         cards,
-        targetKpId: kp._id,
-        targetStatus: result.model.status,
-        reason: result.trigger.reason,
+        ...routing,
+        answered: { kpId: kp._id, status: result.model.status },
         nowMs,
       })
-      if (offer.kind === "lesson") {
+      const lesson =
+        offer.kind === "lesson"
+          ? { lessonId: offer.lessonId, reason: offer.reason }
+          : offer.kind === "didnt_help" && offer.alternativeLessonId
+            ? { lessonId: offer.alternativeLessonId, reason: routing.reason }
+            : null
+      if (lesson && offer.kpId === kp._id) {
         pending = {
-          pendingLessonId: offer.lessonId as Id<"dojoLessons">,
-          pendingTriggerReason: offer.reason,
+          pendingLessonId: lesson.lessonId as Id<"dojoLessons">,
+          pendingTriggerReason: lesson.reason,
         }
-      } else if (offer.kind === "didnt_help" && offer.alternativeLessonId) {
-        pending = {
-          pendingLessonId: offer.alternativeLessonId as Id<"dojoLessons">,
-          pendingTriggerReason: result.trigger.reason,
-        }
+      } else if (lesson) {
+        // The lesson is for another KP (a prerequisite, or the KP a
+        // foundation question was asked for): it waits there.
+        await setPendingLesson(ctx, {
+          uid: user.uid,
+          courseId: view.progressCourseId,
+          kpId: offer.kpId as Id<"dojoKps">,
+          row: states.get(offer.kpId as Id<"dojoKps">) ?? null,
+          lessonId: lesson.lessonId as Id<"dojoLessons">,
+          reason: lesson.reason,
+        })
       }
     }
 
@@ -574,8 +609,9 @@ async function toSubmitOffer(
         reason: offer.reason,
       }
     case "review_first":
+    case "probe":
       return {
-        kind: "review_first",
+        kind: offer.kind,
         kpId: offer.kpId as Id<"dojoKps">,
         thenKpId: offer.thenKpId as Id<"dojoKps">,
       }
@@ -665,8 +701,8 @@ async function bumpItemStats(
 
 /**
  * engine.md §6–7: where a trigger sends the student. Stores the offer (a
- * `dojoLessonProgress` row, once) and, for `review_first`, makes the
- * prerequisite's card due now. "Lesson didn't help" upserts the inbox flag
+ * `dojoLessonProgress` row, once). A foundation question is served right
+ * away as the next item. "Lesson didn't help" upserts the inbox flag
  * (engine.md §7).
  */
 async function routeAndOffer(
@@ -674,16 +710,21 @@ async function routeAndOffer(
   input: {
     uid: string
     view: CourseView
+    /** The course being practised (`dojoServed.courseId`). */
+    servedCourseId: Id<"dojoCourses">
     model: CourseModel
     states: Map<string, Doc<"dojoKpStates">>
     cards: Map<string, Doc<"dojoCards">>
     targetKpId: Id<"dojoKps">
-    targetStatus: KpModel["status"]
     reason: TriggerReason
+    /** Foundation questions already answered for this trigger. */
+    results: { kpId: Id<"dojoKps">; correct: boolean }[]
+    /** The KP just answered, with its status after the attempt. */
+    answered: { kpId: Id<"dojoKps">; status: KpModel["status"] }
     nowMs: number
   }
 ): Promise<Offer> {
-  const { uid, view, model, states, cards, targetKpId, nowMs } = input
+  const { uid, view, model, states, cards, targetKpId, answered, nowMs } = input
 
   const progress = await ctx.db
     .query("dojoLessonProgress")
@@ -700,16 +741,65 @@ async function routeAndOffer(
       atMs: p.completedAtMs ?? p.offeredAtMs,
     }))
 
-  const offer = routeLesson(targetKpId, input.reason, {
-    kps: model.engineKpById,
-    status: (id) =>
-      id === targetKpId ? input.targetStatus : states.get(id as Id<"dojoKps">)?.status,
-    card: (id) => rowToCard(cards.get(id as Id<"dojoKps">) ?? null),
-    lessons: model.lessons,
-    completed,
-    nowMs,
-    settings: view.settings,
-  })
+  // A KP picked for a question but without one to ask is routed past.
+  const noItems = new Set<string>()
+  const route = () =>
+    routeLesson(targetKpId, input.reason, {
+      kps: model.engineKpById,
+      status: (id) =>
+        id === answered.kpId
+          ? answered.status
+          : states.get(id as Id<"dojoKps">)?.status,
+      card: (id) => rowToCard(cards.get(id as Id<"dojoKps">) ?? null),
+      lessons: model.lessons,
+      completed,
+      nowMs,
+      settings: view.settings,
+      probeable: (id) =>
+        !noItems.has(id) && (model.engineKpById.get(id)?.enabled ?? false),
+      probed: new Map(input.results.map((r) => [r.kpId as string, r.correct])),
+      probesLeft: MAX_PREREQ_PROBES - input.results.length,
+    })
+  let offer = route()
+  while (offer.kind === "probe") {
+    const probeKpId = offer.kpId as Id<"dojoKps">
+    const probeKp = model.engineKpById.get(probeKpId)
+    const items = await loadActiveItems(ctx, probeKpId, view)
+    const recent = await ctx.db
+      .query("dojoAttempts")
+      .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+        q.eq("uid", uid).eq("kpId", probeKpId)
+      )
+      .order("desc")
+      .take(MAX_ATTEMPTS_FOR_PICK)
+    const picked = pickPlacementItem(
+      items.map(toEngineItem),
+      probeKp?.passB ?? 0,
+      new Set(recent.map((a) => a.itemId as string)),
+      false,
+      `${uid}:${nowMs}`
+    )
+    if (!picked) {
+      noItems.add(probeKpId)
+      offer = route()
+      continue
+    }
+    await ctx.db.insert("dojoServed", {
+      uid,
+      courseId: input.servedCourseId,
+      kpId: probeKpId,
+      itemId: picked.id as Id<"dojoItems">,
+      mode: "practice",
+      targetP: 0.5,
+      servedAtMs: nowMs,
+      probe: {
+        targetKpId,
+        reason: input.reason,
+        results: input.results,
+      },
+    })
+    return offer
+  }
 
   if (offer.kind === "lesson") {
     const existing = progress.find(
@@ -755,6 +845,44 @@ async function routeAndOffer(
     }
   }
   return offer
+}
+
+/**
+ * A lesson routed to a KP other than the one answered waits on that KP, so
+ * the map banner and lesson completion find it there. A KP still plainly
+ * learning now needs the lesson.
+ */
+async function setPendingLesson(
+  ctx: MutationCtx,
+  input: {
+    uid: string
+    courseId: Id<"dojoCourses">
+    kpId: Id<"dojoKps">
+    row: Doc<"dojoKpStates"> | null
+    lessonId: Id<"dojoLessons">
+    reason: TriggerReason
+  }
+) {
+  const model = rowToModel(input.row)
+  const fields = {
+    ...modelToFields({
+      ...model,
+      status: model.status === "learning" ? "needs_lesson" : model.status,
+    }),
+    pendingLessonId: input.lessonId,
+    pendingTriggerReason: input.reason,
+  }
+  if (input.row) {
+    await ctx.db.patch("dojoKpStates", input.row._id, fields)
+  } else {
+    await ctx.db.insert("dojoKpStates", {
+      uid: input.uid,
+      courseId: input.courseId,
+      kpId: input.kpId,
+      replayVersion: 0,
+      ...fields,
+    })
+  }
 }
 
 /** At most one open flag per (uid, kpId): bump it instead of stacking. */

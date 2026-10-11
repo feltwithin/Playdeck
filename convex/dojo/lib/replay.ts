@@ -73,6 +73,7 @@ export async function replayKpRow(
       mode: a.mode,
       responseType: a.responseType,
       correct: a.correct,
+      ...(a.probe ? { probe: true } : {}),
       voided: a.voided,
     })
   }

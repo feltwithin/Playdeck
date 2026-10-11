@@ -13,8 +13,16 @@ import type {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
+/** Foundation questions asked for one trigger before routing falls back to lessons. */
+export const MAX_PREREQ_PROBES = 3
+
 export type Offer =
   | { kind: "lesson"; lessonId: string; kpId: string; reason: TriggerReason }
+  /**
+   * Ask one question on an unpassed prerequisite before offering a lesson.
+   * `reason` is the trigger on `thenKpId`, kept for its lesson offer.
+   */
+  | { kind: "probe"; kpId: string; thenKpId: string; reason: TriggerReason }
   /** Recall a passed prerequisite first; the caller sets its card due now. */
   | { kind: "review_first"; kpId: string; thenKpId: string }
   /** "The lesson didn't help": show the solution, maybe an alternative, flag. */
@@ -36,12 +44,21 @@ export type RoutingInput = {
     CourseSettings,
     "recallThreshold" | "fsrsRequestRetention" | "lessonRepeatWindowDays"
   >
+  /** KPs a foundation question can be asked on (enabled, with items). */
+  probeable?: (kpId: string) => boolean
+  /** Foundation answers so far for this trigger: KP → answered correctly. */
+  probed?: ReadonlyMap<string, boolean>
+  /** Foundation questions still allowed for this trigger. */
+  probesLeft?: number
 }
 
 /**
- * Where a trigger on `targetKpId` sends the student. Unpassed prerequisites
- * are followed deepest first (disabled KPs included: correctness beats
- * configuration); a passed one below the recall cutoff gets a review first.
+ * Where a trigger on `targetKpId` sends the student. An unpassed
+ * prerequisite is first checked with one question (closest first); one the
+ * student got right is skipped, one they missed is followed down. Without a
+ * question to ask, unpassed prerequisites are followed deepest first
+ * (disabled KPs included: correctness beats configuration). A passed one
+ * below the recall cutoff gets a review first.
  */
 export function routeLesson(
   targetKpId: string,
@@ -50,13 +67,33 @@ export function routeLesson(
 ): Offer {
   const checked = new Set<string>()
   const visiting = new Set<string>()
+  const probed = input.probed ?? new Map<string, boolean>()
+  // A KP already waiting on a lesson, or relearning, is a known gap: no question.
+  const canProbe = (kpId: string) => {
+    const status = input.status(kpId)
+    return (
+      (status === undefined || status === "learning") &&
+      (input.probesLeft ?? 0) > 0 &&
+      (input.probeable?.(kpId) ?? false)
+    )
+  }
 
   const route = (kpId: string, why: TriggerReason): Offer => {
     visiting.add(kpId)
     const kp = input.kps.get(kpId)
     for (const p of kp?.prerequisiteIds ?? []) {
       if (checked.has(p) || visiting.has(p) || !input.kps.has(p)) continue
-      if (input.status(p) !== "passed") return route(p, "routed_prereq")
+      if (input.status(p) !== "passed") {
+        const answer = probed.get(p)
+        if (answer === true) {
+          checked.add(p)
+          continue
+        }
+        if (answer === undefined && canProbe(p)) {
+          return { kind: "probe", kpId: p, thenKpId: targetKpId, reason }
+        }
+        return route(p, "routed_prereq")
+      }
       const r = retrievability(
         input.card(p),
         input.nowMs,

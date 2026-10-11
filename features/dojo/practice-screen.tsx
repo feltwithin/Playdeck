@@ -376,6 +376,11 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   }
 
   const result = round?.save.status === "saved" ? round.save.result : null
+  // A foundation question is already served: Continue goes to it, no panel.
+  const probeNext = result?.offer?.kind === "probe" ? result.offer : null
+  const panelOffer =
+    result?.offer && result.offer.kind !== "probe" ? result.offer : null
+  const kpTitle = (id: string) => kpById.get(id)?.title ?? "this topic"
   const block = item ? servedItemToQuestionBlock(item) : null
   const typed = item?.format === "input"
 
@@ -461,6 +466,12 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
                     {item && block ? (
                       <>
+                        {item.probe ? (
+                          <p className="self-start rounded-full bg-white/60 px-3 py-1 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
+                            Checking the basics for{" "}
+                            {kpTitle(item.probe.forKpId)}
+                          </p>
+                        ) : null}
                         <QuestionSlideCard
                           layout="overlay"
                           variant="audience"
@@ -511,14 +522,12 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           </Alert>
                         ) : null}
 
-                        {result?.offer ? (
+                        {result && panelOffer ? (
                           <OfferPanel
-                            offer={result.offer}
+                            offer={panelOffer}
                             slug={slug}
-                            targetKpId={result.kpId}
-                            kpTitle={(id) =>
-                              kpById.get(id)?.title ?? "this topic"
-                            }
+                            targetKpId={item.probe?.forKpId ?? result.kpId}
+                            kpTitle={kpTitle}
                             onKeepPracticing={next}
                             keepPracticingDisabled={
                               round?.save.status !== "saved"
@@ -547,8 +556,16 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           </Alert>
                         ) : null}
 
+                        {probeNext ? (
+                          <p className="text-sm text-[#1c2740]/75">
+                            Next: a quick question on{" "}
+                            <strong>{kpTitle(probeNext.kpId)}</strong>, which{" "}
+                            {kpTitle(probeNext.thenKpId)} builds on.
+                          </p>
+                        ) : null}
+
                         <div className="flex flex-wrap items-center gap-3">
-                          {round && result?.offer ? null : round ? (
+                          {round && panelOffer ? null : round ? (
                             <Button
                               type="button"
                               size="lg"
@@ -579,6 +596,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                                 I don&apos;t know
                               </Button>
                               {item.mode === "practice" &&
+                              !item.probe &&
                               focusKp?.status !== "passed" ? (
                                 <Button
                                   type="button"

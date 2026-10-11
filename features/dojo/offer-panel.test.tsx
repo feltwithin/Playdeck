@@ -10,7 +10,7 @@ const titles: Record<string, string> = {
   comp: "Using the complement",
 }
 
-function renderOffer(offer: SubmitOffer) {
+function renderOffer(offer: Exclude<SubmitOffer, { kind: "probe" }>) {
   const onKeepPracticing = vi.fn()
   const onReviewFirst = vi.fn()
   render(
@@ -27,7 +27,7 @@ function renderOffer(offer: SubmitOffer) {
 }
 
 describe("OfferPanel", () => {
-  test("a routed lesson explains the prerequisite and links to the slice", () => {
+  test("a routed lesson names the missed prerequisite and links to the slice", () => {
     const { onKeepPracticing } = renderOffer({
       kind: "lesson",
       lessonId: "l1" as never,
@@ -35,6 +35,9 @@ describe("OfferPanel", () => {
       kpId: "upper" as never,
       reason: "routed_prereq",
     })
+    expect(
+      screen.getByText("Learn Probability over an unbounded interval first")
+    ).toBeTruthy()
     expect(
       screen.getByText(/Using the complement builds on .*unbounded interval/)
     ).toBeTruthy()
@@ -60,7 +63,7 @@ describe("OfferPanel", () => {
   test("didn't help shows the teacher line only for class students", () => {
     const base = { kind: "didnt_help", kpId: "comp" as never } as const
     const { unmount } = (() => {
-      renderOffer({ ...base, hasClass: true, alternativeLessonKey: "binom-A1" } as SubmitOffer)
+      renderOffer({ ...base, hasClass: true, alternativeLessonKey: "binom-A1" })
       return { unmount: () => screen.getByText(/Your teacher has been let know/) }
     })()
     unmount()

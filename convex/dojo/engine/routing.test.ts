@@ -139,6 +139,79 @@ describe("routeLesson", () => {
     ).toMatchObject({ kind: "lesson", lessonId: "full-a" })
   })
 
+  describe("foundation questions", () => {
+    // c builds on a and b; b builds on z.
+    const kps = [kp("z"), kp("a"), kp("b", ["z"]), kp("c", ["a", "b"])]
+    const probing = (
+      probed: Record<string, boolean>,
+      over: Partial<RoutingInput> = {},
+      statuses: Record<string, KpStatus> = {}
+    ) =>
+      routeLesson(
+        "c",
+        "new_topic",
+        input(kps, statuses, {
+          probeable: () => true,
+          probed: new Map(Object.entries(probed)),
+          probesLeft: 3,
+          ...over,
+        })
+      )
+
+    test("an unpassed prerequisite is asked about, closest first", () => {
+      expect(probing({})).toEqual({
+        kind: "probe",
+        kpId: "a",
+        thenKpId: "c",
+        reason: "new_topic",
+      })
+    })
+
+    test("a right answer moves on, then the target's own lesson", () => {
+      expect(probing({ a: true })).toMatchObject({ kind: "probe", kpId: "b" })
+      expect(probing({ a: true, b: true })).toEqual({
+        kind: "lesson",
+        lessonId: "full-c",
+        kpId: "c",
+        reason: "new_topic",
+      })
+    })
+
+    test("a missed one is followed down before its lesson is offered", () => {
+      expect(probing({ a: true, b: false })).toMatchObject({
+        kind: "probe",
+        kpId: "z",
+        thenKpId: "c",
+      })
+      expect(probing({ a: true, b: false, z: true })).toEqual({
+        kind: "lesson",
+        lessonId: "full-b",
+        kpId: "b",
+        reason: "routed_prereq",
+      })
+      expect(probing({ a: false })).toMatchObject({
+        kind: "lesson",
+        kpId: "a",
+        reason: "routed_prereq",
+      })
+    })
+
+    test("no questions left, none to ask, or a known gap: the routed lesson", () => {
+      expect(probing({}, { probesLeft: 0 })).toMatchObject({
+        kind: "lesson",
+        kpId: "a",
+      })
+      expect(probing({}, { probeable: (id) => id !== "a" })).toMatchObject({
+        kind: "lesson",
+        kpId: "a",
+      })
+      expect(probing({}, {}, { a: "needs_lesson" })).toMatchObject({
+        kind: "lesson",
+        kpId: "a",
+      })
+    })
+  })
+
   test("survives a cycle in bad data", () => {
     const kps = [kp("a", ["b"]), kp("b", ["a"])]
     expect(routeLesson("a", "model", input(kps, {})).kind).toBe("lesson")

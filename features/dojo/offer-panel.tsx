@@ -24,8 +24,8 @@ function lessonCopy(
       }
     case "routed_prereq":
       return {
-        title: "Start with the basics",
-        body: `${targetKp} builds on ${offerKp}, which you haven't passed yet. Start there?`,
+        title: `Learn ${offerKp} first`,
+        body: `${targetKp} builds on ${offerKp}, and that question shows it needs a lesson.`,
       }
     case "review_lapse":
       return {
@@ -49,6 +49,7 @@ function lessonCopy(
  * What the engine decided after an attempt (student-experience.md §3): a
  * lesson, a quick review of a prerequisite, or the "lesson didn't help" path.
  * Inline rather than a modal so the worked solution above stays readable.
+ * A foundation question isn't an offer: the screen just serves it next.
  */
 export function OfferPanel({
   offer,
@@ -59,7 +60,7 @@ export function OfferPanel({
   keepPracticingDisabled = false,
   onReviewFirst,
 }: {
-  offer: SubmitOffer
+  offer: Exclude<SubmitOffer, { kind: "probe" }>
   slug: string
   kpTitle: (kpId: string) => string
   /** The KP the student was answering (differs from the lesson's KP when routed). */

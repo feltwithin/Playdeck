@@ -202,6 +202,19 @@ describe("triggers", () => {
     ).toEqual({ reason: "model" })
   })
 
+  test("a missed foundation question is the gap; a right one triggers nothing", () => {
+    const probe = (a: AttemptInput): AttemptInput => ({ ...a, probe: true })
+    const wrong = run({ model: initialModel() }, [probe(answer(false))])
+    expect(wrong.trigger).toEqual({ reason: "routed_prereq" })
+    expect(wrong.model.status).toBe("needs_lesson")
+    expect(
+      run({ model: initialModel() }, [probe(dontKnow())]).trigger
+    ).toEqual({ reason: "routed_prereq" })
+    const right = run({ model: initialModel() }, [probe(answer(true))])
+    expect(right.trigger).toBeNull()
+    expect(right.card).toBeDefined()
+  })
+
   test("skips never trigger", () => {
     const r = run({ model: initialModel() }, [
       { atMs: NOW, mode: "practice", responseType: "skip" },
