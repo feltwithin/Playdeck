@@ -26,13 +26,13 @@ afterEach(() => {
 })
 
 /** A new topic whose KP requires a published one. */
-function permsTopic(prerequisite: string) {
+function permsTopic(prerequisite: string, topicKey = "perms", kpKey = "perm-count") {
   return `---
-topic: perms
+topic: ${topicKey}
 title: Permutations
 order: 8
 kps:
-  - key: perm-count
+  - key: ${kpKey}
     title: Counting arrangements
     prerequisites: [${prerequisite}]
 ---
@@ -41,7 +41,7 @@ kps:
 :: id=perm-L1 minutes=5
 
 ## Arrangements
-:: role=example kp=perm-count
+:: role=example kp=${kpKey}
 
 There are $n!$ ways to arrange $n$ items.
 
@@ -49,7 +49,7 @@ There are $n!$ ways to arrange $n$ items.
 
 # Practice
 
-:: id=perm-001 kp=perm-count d=1
+:: id=perm-001 kp=${kpKey} d=1
 ? How many ways can 3 books be arranged?
 
 **Answer:** 6
@@ -91,7 +91,10 @@ describe("drafts", () => {
     })
     const asStudent = t.withIdentity({ tokenIdentifier: "student" })
     const refused = /Only Dojo admins/
-    await expect(asStudent.query(api.dojo.studio.drafts.list, { status: "draft" })).rejects.toThrow(refused)
+    await expect(asStudent.query(api.dojo.studio.drafts.list, {})).rejects.toThrow(refused)
+    await expect(
+      asStudent.mutation(api.dojo.studio.drafts.draftFromTopic, { courseId, topicKey: "combinations" })
+    ).rejects.toThrow(refused)
     await expect(asStudent.query(api.dojo.studio.drafts.openCount, {})).rejects.toThrow(refused)
     await expect(asStudent.query(api.dojo.studio.drafts.get, { draftId })).rejects.toThrow(refused)
     await expect(asStudent.query(api.dojo.studio.drafts.targetCourses, {})).rejects.toThrow(refused)
@@ -127,7 +130,7 @@ describe("drafts", () => {
       markdown: permsTopic("no-such-kp"),
       sourceNotes: "Lesson 4 from the textbook",
     })
-    const list = await asAdmin.query(api.dojo.studio.drafts.list, { status: "draft" })
+    const list = await asAdmin.query(api.dojo.studio.drafts.list, {})
     expect(list).toMatchObject([{ topicKey: "perms", kpCount: 1, itemCount: 1, lessonCount: 1 }])
     expect(await asAdmin.query(api.dojo.studio.drafts.openCount, {})).toBe(1)
 
@@ -174,6 +177,22 @@ describe("drafts", () => {
     expect(preview.diff?.kps.added).toEqual(["perm-count"])
   })
 
+  test("a prerequisite in another open draft says to commit that draft first", async () => {
+    const { t, asAdmin, courseId } = await setup()
+    await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: permsTopic("combinations/comb-formula"),
+    })
+    const { draftId } = await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: permsTopic("perms/perm-count", "arrangements", "arr-count"),
+    })
+    const result = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
+    expect(result.errors.map((e) => e.message)).toEqual([
+      'KP "arr-count": unknown prerequisite "perms/perm-count". It\'s in the draft "perms": commit that one first.',
+    ])
+  })
+
   test("a draft for an existing topic replaces its source", async () => {
     const { t, asAdmin, courseId } = await setup()
     const edited = combinationsMd.replace(/title: .*/, "title: Combinations, reworded")
@@ -210,5 +229,67 @@ describe("drafts", () => {
       draftId: first.draftId as Id<"dojoDrafts">,
     })
     expect(second.draftId).toBe(first.draftId)
+  })
+
+  test("a published topic opens as a draft, and a committed draft goes back into review", async () => {
+    const { t, asAdmin, courseId } = await setup()
+    const draftId = await asAdmin.mutation(api.dojo.studio.drafts.draftFromTopic, {
+      courseId,
+      topicKey: "combinations",
+    })
+    expect(
+      await asAdmin.mutation(api.dojo.studio.drafts.draftFromTopic, { courseId, topicKey: "combinations" })
+    ).toBe(draftId)
+    expect(await asAdmin.query(api.dojo.studio.drafts.get, { draftId })).toMatchObject({
+      topicKey: "combinations",
+      status: "draft",
+      replaces: true,
+      markdown: combinationsMd,
+    })
+
+    // The skill uploading the same topic replaces the open draft.
+    const edited = combinationsMd.replace(/title: .*/, "title: Combinations, reworded")
+    const upload = await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: edited,
+    })
+    expect(upload.draftId).toBe(draftId)
+    expect(await asAdmin.query(api.dojo.studio.drafts.list, {})).toHaveLength(1)
+
+    const check = await asAdmin.action(api.dojo.studio.drafts.check, { draftId, courseId })
+    await asAdmin.action(api.dojo.studio.drafts.commit, { draftId, courseId, expectedHash: check.markdownHash })
+    expect(await asAdmin.query(api.dojo.studio.drafts.list, {})).toEqual([])
+
+    // Re-uploading with the committed draft's id puts it back in review.
+    const again = await t.mutation(internal.dojo.studio.drafts.uploadDraft, {
+      courseSlug: "statistics",
+      markdown: edited.replace("Combinations, reworded", "Combinations, again"),
+      draftId,
+    })
+    expect(again.draftId).toBe(draftId)
+    expect(await asAdmin.query(api.dojo.studio.drafts.get, { draftId })).toMatchObject({ status: "draft" })
+    await asAdmin.mutation(api.dojo.studio.drafts.setStatus, { draftId, status: "discarded" })
+
+    // Reopening from Studio starts from the course's current source.
+    const second = await asAdmin.mutation(api.dojo.studio.drafts.draftFromTopic, {
+      courseId,
+      topicKey: "binomial",
+    })
+    const recheck = await asAdmin.action(api.dojo.studio.drafts.check, { draftId: second, courseId })
+    await asAdmin.action(api.dojo.studio.drafts.commit, {
+      draftId: second,
+      courseId,
+      expectedHash: recheck.markdownHash,
+    })
+    const source = await asAdmin.query(api.dojo.studio.content.getTopicSource, { courseId, topicKey: "binomial" })
+    await asAdmin.mutation(api.dojo.studio.content.saveTopicSource, {
+      sourceId: source!._id,
+      markdown: `${binomialMd}\n`,
+    })
+    await asAdmin.mutation(api.dojo.studio.drafts.setStatus, { draftId: second, status: "draft" })
+    expect(await asAdmin.query(api.dojo.studio.drafts.get, { draftId: second })).toMatchObject({
+      status: "draft",
+      markdown: `${binomialMd}\n`,
+    })
   })
 })

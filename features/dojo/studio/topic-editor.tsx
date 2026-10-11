@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useMutation, useQuery } from "convex/react"
 import type { OnMount } from "@monaco-editor/react"
@@ -13,6 +14,7 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  Button,
   buttonVariants,
   cn,
 } from "@/design-system"
@@ -88,6 +90,10 @@ function SourceEditor({
   initialLine?: number
 }) {
   const saveSource = useMutation(api.dojo.studio.content.saveTopicSource)
+  const draftFromTopic = useMutation(api.dojo.studio.drafts.draftFromTopic)
+  const router = useRouter()
+  const [drafting, setDrafting] = useState(false)
+  const [draftError, setDraftError] = useState<string | null>(null)
   const save = useCallback(
     (markdown: string) => saveSource({ sourceId: source._id, markdown }),
     [saveSource, source._id]
@@ -100,9 +106,32 @@ function SourceEditor({
       back={{ href: `/studio/dojo/${slug}`, label: courseTitle }}
       title={source.topicKey}
       actions={
-        <Link href={`/studio/dojo/${slug}/publish`} className={buttonVariants({ variant: "outline" })}>
-          Review &amp; publish
-        </Link>
+        <>
+          {draftError ? <span className="text-xs text-destructive">{draftError}</span> : null}
+          <Button
+            variant="outline"
+            pending={drafting}
+            onClick={async () => {
+              setDrafting(true)
+              setDraftError(null)
+              try {
+                const draftId = await draftFromTopic({
+                  courseId: source.courseId,
+                  topicKey: source.topicKey,
+                })
+                router.push(`/studio/dojo/drafts/${draftId}`)
+              } catch (err) {
+                setDraftError(toErrorMessage(err) ?? "Could not open a draft.")
+                setDrafting(false)
+              }
+            }}
+          >
+            Draft changes
+          </Button>
+          <Link href={`/studio/dojo/${slug}/publish`} className={buttonVariants({ variant: "outline" })}>
+            Review &amp; publish
+          </Link>
+        </>
       }
     />
   )
@@ -563,7 +592,7 @@ function ItemPreview({
         {item.solutionSteps ? <Pill tone="good">{item.solutionSteps.length} solution steps</Pill> : null}
       </button>
       <LessonBlockRunner blocks={[block]} lessonId={`dojo-preview:${item.id}`} scrollRoot={scrollRoot} answered />
-      {item.solutionSteps ? <SolutionSteps steps={item.solutionSteps} expanded /> : null}
+      {item.solutionSteps ? <SolutionSteps steps={item.solutionSteps} /> : null}
     </div>
   )
 }

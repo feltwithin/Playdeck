@@ -6,9 +6,21 @@ description: Turn a lesson and a few sample exercises into PlayDeck Dojo content
 # PlayDeck Dojo topics
 
 The user (the Dojo admin) gives you **lesson content** and **sample exercises**. You produce **one
-topic file**: a reworded lesson with the same flow, a recap, and **≥ 15 derivative practice items
+topic**: a reworded lesson with the same flow, a recap, and **≥ 15 derivative practice items
 per knowledge point (KP)**, fitted into an existing course's skill tree. You upload it as a
 **draft on prod**. Nothing goes live until the admin commits the draft in Studio and publishes.
+
+A topic is a **directory of small files**, so you never read or write one huge file:
+
+```
+dojo/<course>/<topic-key>/
+  lesson.md               front matter (kps) + # Lesson: full + # Lesson: recap
+  practice/<kp-key>.md    that KP's practice items only, separated by ---
+```
+
+`dojo.mjs check` and `upload` take the directory and join it into the one Markdown source the
+app stores. Check errors name the file and line (`practice/ratio-test.md:42`). Open only that
+file.
 
 - **Fidelity to the Math Academy lesson (same content and asks, better form, linked):
   `references/ma-fidelity.md`**
@@ -27,14 +39,17 @@ should be cheap.
   own words.
 - Read each reference above **once**. Don't read app code, other topics' files or old drafts
   unless a check error points there. The outline is enough context for the tree.
-- Write the topic file in a few large `Write`s (lesson, then the items for each KP). Fix check
-  errors with targeted `Edit`s. Don't re-read what you just wrote.
+- One `Write` for `lesson.md`, then one `Write` per `practice/<kp>.md`. Fix check errors with
+  targeted `Edit`s in the file the error names. Don't re-read what you just wrote, and never
+  read the whole topic to fix one item.
 - Run **one** check command (`dojo.mjs check`, step 6) and fix only what it prints.
 - In chat: the KP plan (step 2) and the final report (step 7). No narration, no pasting content.
-- **Never save tokens on teaching.** Every Explain, Solution and worked example walks the student
+- **Never save tokens on teaching.** Every Solution and worked example walks the student
   through the problem so they understand it (`instruction.md`). The savings come from cutting
   overhead, never from the explanations.
-- No mistake tags and no `mistakes:` map. A wrong answer is simply wrong, and the Explain teaches.
+- **No `**Explain:**`.** The `**Solution:**` is the one walkthrough. The student sees it after
+  every answer, right or wrong. The validator rejects an Explain.
+- No mistake tags and no `mistakes:` map. A wrong answer is simply wrong, and the Solution teaches.
 
 ## Generator mode (Freebuff and other non-Claude agents)
 
@@ -45,24 +60,25 @@ generator (anything other than Claude Code):
   prints OK for every check, then report the file path and item counts.
 - **Never run `upload` or `figure`.** Don't draw figures. Where a figure belongs, leave
   `<!-- FIGURE: what it shows, with the key points and labels from the source -->`.
-- Teaching quality is what the review judges. Write every Explain and Solution in full; the
-  reviewer rewrites thin ones, which defeats the point of generating.
+- Teaching quality is what the review judges. Write every Solution in full; the reviewer
+  rewrites thin ones, which defeats the point of generating.
 
 ## Review a generated topic (Claude)
 
-When asked to review a topic someone else generated, don't regenerate it. Read the topic file and
-its brief in `dojo/<course>/.sources/` once, and the references once.
+When asked to review a topic someone else generated, don't regenerate it. Read the references
+once, then `lesson.md`, then **one `practice/<kp>.md` at a time** next to its brief in
+`dojo/<course>/.sources/`.
 
 1. Run `dojo.mjs check` (step 6). Fix any failures.
 2. Read every lesson block and item and check:
-   - the math in each Explain, Solution and worked example is right, and each key matches it;
+   - the math in each Solution and worked example is right, and each key matches it;
    - each one walks the student through (`instruction.md`), not a bare derivation;
    - every MA ask is covered, no ask kind is invented, and ≥ 70% of items are typed (`ma-fidelity.md`).
 3. Fix with targeted `Edit`s. Rewrite an item only when it is wrong or doesn't teach, never for style.
    If you change a numeric key, re-run `check-answers.mjs` for it.
 4. Draw each `<!-- FIGURE: … -->` placeholder (Figures, step 3), then re-run the check.
 5. Upload (step 7). Report the draft URL, item counts, and a short list of **what you fixed by kind**
-   (e.g. "4 Explains skipped the why", "1 wrong key"), so the generator instructions can be tightened.
+   (e.g. "4 Solutions skipped the why", "1 wrong key"), so the generator instructions can be tightened.
 
 ## Getting the source yourself (Math Academy)
 
@@ -72,19 +88,25 @@ user's own logged-in session (`~/.ma-session.json`).
 
 ```bash
 MA="$HOME/Projects/math academy"
-# id from a name (searches enrolled courses; add --course <id> to narrow)
-(cd "$MA" && python3 ma.py find "augmented matri")
-# a read-only source brief: tutorials, worked examples, sample questions, TikZ sources
-(cd "$MA" && python3 ma.py brief 148 --out "$PWD/dojo/<course>/.sources/")
+# a read-only source brief, fetched by its name (or an id or URL):
+# tutorials, worked examples, sample questions, TikZ sources
+(cd "$MA" && python3 ma.py brief "The Ratio Test" --course 106 --out "$PWD/dojo/<course>/.sources/")
+# browse names when you don't know the exact one
+(cd "$MA" && python3 ma.py find "ratio" --course 106)
 ```
 
-- Briefs are kept in **`dojo/<course>/.sources/topic-<id>.md`** (gitignored), so later sessions
-  can revise a topic from the same source. Check there before fetching again. Never copy a brief
-  anywhere else (topic files, drafts, commits).
-- Record which MA ids feed which topic in `dojo/<course>/.sources/manifest.json`
-  (`{"topics": {"<topic-key>": [ids]}}`), and link the topic's examples and items in
-  `<topic-key>.links.json` (`ma-fidelity.md` §1).
-- Several lessons: pass several ids (`brief 148 149 150 --out <dir>/`).
+- **Fetch by name.** A name matches exactly (any case), or as the only topic containing it. If
+  several topics match, `brief` lists them (id, name, course) and stops. Pick one and re-run.
+- Name search covers the user's **enrolled** MA courses unless you pass `--course <id>`. The
+  course's MA id is `maCourse` in `.sources/manifest.json` (Calculus II is 106).
+- Briefs are kept in **`dojo/<course>/.sources/<name-slug>-<id>.md`** (gitignored), e.g.
+  `the-ratio-test-746.md`, with the name in the heading. Later sessions revise a topic from the same
+  source, so check there before fetching again. Never copy a brief anywhere else (topic files,
+  drafts, commits).
+- Record which MA lessons feed which topic in `dojo/<course>/.sources/manifest.json`
+  (`{"maCourse": 106, "topics": {"<topic-key>": [{"id": 746, "name": "The Ratio Test"}]}}`), and
+  link the topic's examples and items in `<topic-key>.links.json` (`ma-fidelity.md` §1).
+- Several lessons: pass several names or ids (`brief "The Ratio Test" "The Root Test" --out <dir>/`).
 - If a command prints `Not logged in` or a session-expired error, ask the user to run
   `! cd ~/Projects/math\ academy && python3 ma.py login` (interactive), then retry.
 - The brief omits Math Academy's own prerequisites and placement **on purpose**. Don't go looking
@@ -137,9 +159,13 @@ one clause naming where the dependent method uses it) and **wait for the user's 
   numbers, contexts and notation choices. **Never copy sentences, examples, figures or answer
   choices**, including "lightly edited" ones: write from the idea, not from the text. The
   originality check in step 6 enforces this.
+- Write it to **`dojo/<course>/<topic-key>/lesson.md`**: the front matter, then `# Lesson: full`
+  and `# Lesson: recap`. Practice items go in their own files (step 4).
 - `# Lesson: full`: tutorial blocks, then for each KP at least one `role=example kp=…` block
-  (worked example first) and 1–3 `role=check kp=… id=…` blocks (same form as the example).
-- **Be instructional, not concise.** Worked examples and every explanation are narrated like a
+  (worked example first) and 1–3 `role=check kp=… id=…` blocks (same form as the example). A
+  check ends with a `**Solution:**` of one or more `**Step:**` lines, like a practice item, and no
+  Explain.
+- **Be instructional, not concise.** Worked examples and every solution are narrated like a
   tutor at a whiteboard: say what is being asked, name the method and the cue that calls for
   it, show each move and say *why*, then interpret and check. Read `references/instruction.md`.
 - `# Lesson: recap`: per KP, a short method summary plus one fresh example.
@@ -170,7 +196,10 @@ refers to: the key points, ticks and labels, no grid, no decoration.
 
 ### 4. Write the derivative practice pool
 
-For each KP, from the samples (MA's, or the user's pasted ones):
+For each KP, from the samples (MA's, or the user's pasted ones), write
+**`dojo/<course>/<topic-key>/practice/<kp-key>.md`**: that KP's items only, separated by `---`,
+with no front matter and no `# Practice` heading (the join adds it). Write one KP file, then move
+on to the next.
 
 1. Classify each sample by difficulty (`references/difficulty.md`).
 2. **Every item repeats the ask of one sample** (`ma-fidelity.md` §3): the same givens, the same
@@ -184,13 +213,13 @@ For each KP, from the samples (MA's, or the user's pasted ones):
    5-option MCQ only for verdicts, "which of I/II/III" and "which statements are true", with MA's
    option structure and our own statements. Aim for ≥ 70% typed. Each statement and each
    given goes on its own line (`format.md` §5).
-5. Every item has an instructional `**Explain:**` **and** a full `**Solution:**` with `**Step:**`
-   lines, at every difficulty, modelled on MA's worked solution for that kind of problem and
-   fuller than it (`instruction.md`). Lay the Explain out in short paragraphs, one move each,
-   with key equations as `$$…$$` on their own lines. A solution teaches: read the problem, set up, work in small moves
-   with the reason for each, interpret, and check (`references/instruction.md`). A bare
-   derivation or a one-line explain is wrong even when the answer is right; the validator
-   rejects it.
+5. Every item ends with a full `**Solution:**` of `**Step:**` lines, at every difficulty, and
+   **no `**Explain:**`**. Model it on MA's worked solution for that kind of problem and make it
+   fuller (`instruction.md`). The student sees it after every answer, so it must teach the
+   student who got it wrong and still read well for the one who got it right. A solution
+   teaches: read the problem, set up, work in small moves with the reason for each, interpret,
+   and check. Put key equations as `$$…$$` on their own lines. A bare derivation is wrong even
+   when the answer is right; the validator rejects it.
 6. Avoid near-duplicates: two items differing only in one number are fine; ten are not.
 
 ### 5. Compute every key (never guess a number)
@@ -215,17 +244,17 @@ the validator, which grades each item's own answer with the real grader.
 ### 6. Check (one command)
 
 ```bash
-node .claude/skills/playdeck-dojo/scripts/dojo.mjs check dojo/<course-slug>/<topic-key>.md --course <course-slug>
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs check dojo/<course-slug>/<topic-key> --course <course-slug>
 ```
 
-It runs every check and prints only the failures. **Fix until every line says `OK`.**
+It runs every check and prints only the failures, each with its file and line
+(`practice/<kp>.md:42`). **Fix until every line says `OK`.**
 
 - **validate**: the real `parseTopic` and `compileCourse` with the course's other sources. It checks
   prerequisites, cycles, id clashes (drafts in review included), KaTeX, answer parsing, self-grading,
   the pool shape (≥ 15, ≥ 3 easy, ≥ 3 hard), the instructional floors and the layout (`format.md` §5).
-- **originality** (when `.sources/manifest.json` lists MA briefs for the topic): fails on any
-  6-word run of prose shared with a brief, and warns on identical long math. Reword, and change the
-  numbers behind every math warning.
+- **originality** (when `.sources/manifest.json` lists MA briefs for the topic): warns on identical
+  long math. Change the numbers behind every math warning. Prose is not compared mechanically.
 - **fidelity** (same condition): fails on an unlinked item or example, an MA ask with nothing
   matching it, and an MCQ whose MA answer was a value.
 
@@ -234,27 +263,41 @@ them in the report and move on.
 
 ### 7. Save and upload the draft
 
-Save the file to `dojo/<course-slug>/<topic-key>.md` (the source archive), then:
+The topic directory `dojo/<course-slug>/<topic-key>/` is the source archive. Upload it:
 
 ```bash
-node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload dojo/<course-slug>/<topic-key>.md \
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload dojo/<course-slug>/<topic-key> \
   --course <course-slug> --notes "MA <ids>: <one line: what it was written from>"
 ```
 
-To revise a draft that is still in review, add `--draft <draftId>` (it replaces that draft's text).
+Uploading a topic that already has a draft in review replaces that draft (no duplicates). To revise
+a specific draft, add `--draft <draftId>`; a committed or discarded draft goes back into review.
 Report only these: the draft URL, the KP table with prerequisites, and item counts per KP and
 difficulty.
 
 Then the admin opens **Studio → Drafts**, edits if needed, checks the skill-tree panel, and presses
 **Commit and review publish**. Commit writes the topic source, and publishing is the normal review.
 
+**Drafts commit one at a time, in dependency order.** Studio checks a draft against the committed
+topics only, so a prerequisite into another draft shows as "unknown" until that draft is committed.
+A prerequisite may only point to an **earlier** topic (lower `order`). Never wire a KP to a later
+topic, even in the same series: two drafts that need each other can never be committed. Put such a
+KP in a topic after both. `check` errors on such a loop, warns on a forward prerequisite, and prints
+the commit order as a `note`. Report that order with the draft URL.
+
 ## Adding to an existing topic
 
-If the new material belongs in a topic the course already has, take that topic's Markdown from the
-outline, **append** your KPs, lesson blocks and items (keep every existing id unchanged), and
-upload the whole topic. The draft then *replaces* that topic's source on commit; Studio says so.
-Never edit or renumber existing items' ids or answer keys. Answer-key changes on attempted items
-are blocked at publish.
+If the new material belongs in a topic the course already has, work in its directory under
+`dojo/<course>/`. If it only exists in the outline, save its Markdown as `<topic-key>.md` and run
+`dojo.mjs split dojo/<course>/<topic-key>.md` first. Then add the new KPs to `lesson.md`'s front
+matter and add their lesson blocks. Put new items in a new `practice/<kp>.md`, or append them to
+an existing one. Keep every existing id unchanged, and upload the whole directory. The draft then
+*replaces* that topic's source on commit; Studio says so. Never edit or renumber existing items'
+ids or answer keys. Answer-key changes on attempted items are blocked at publish.
+
+A topic that is still one large `.md` file: run `dojo.mjs split <file> --drop-explain` first. Each
+Explain becomes the Solution's steps where the block has no Solution, and is deleted where it has
+one. The original file is removed only when every block survived the split.
 
 ## Dojo-ifying a TakeAway
 
@@ -266,12 +309,14 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Course outline read; KP plan and prerequisites confirmed by the user
 - [ ] Lesson reworded with the same flow; every KP has an example; recap written
 - [ ] Every source graph redrawn with the figure kit, previewed, uploaded, with alt text
-- [ ] Every item (all d) has a Solution and Explain that walk the student through; examples narrated too
-- [ ] Statements and givens on their own lines; Explains in short paragraphs with display math
+- [ ] Topic written as `lesson.md` + one `practice/<kp>.md` per KP
+- [ ] Every item (all d) and every lesson check has a Solution that walks the student through, and
+      no Explain; examples narrated too
+- [ ] Statements and givens on their own lines; key equations as display math
 - [ ] ≥ 15 items per KP, ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4; no mistake tags
 - [ ] Every numeric key from `check-answers.mjs`
 - [ ] `dojo.mjs check --course` prints OK for every check
 - [ ] From a Math Academy brief: briefs in `.sources/`, manifest updated, `links.json` written;
       every item repeats an MA ask, ≥ 70% typed; the tree was planned from our outline (not the
       source's order or prerequisites)
-- [ ] Saved under `dojo/<course>/`, uploaded, and draft URL reported
+- [ ] Saved under `dojo/<course>/<topic-key>/`, uploaded, and draft URL reported

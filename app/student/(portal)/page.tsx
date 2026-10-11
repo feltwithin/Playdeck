@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight } from "@react-zero-ui/icon-sprite"
-import { useQuery } from "convex/react"
+import { useQuery } from "convex-helpers/react/cache/hooks"
 
 import { Button, buttonVariants, GlassLoader } from "@/design-system"
 import {
@@ -586,9 +586,14 @@ export default function JoinPage() {
                 aria-label="Open PlayDeck Dojo"
                 className="group relative flex flex-1 flex-col justify-center gap-1.5 rounded-3xl p-5 outline-none transition-[background-color,transform] duration-200 hover:bg-white/25 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
               >
-                <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]">
-                  Dojo
-                </h2>
+                <div className="flex items-center gap-2.5">
+                  <h2 className="font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]">
+                    Dojo
+                  </h2>
+                  <span className="rounded-full border border-white/70 bg-white/50 px-2.5 py-0.5 text-[0.75rem] font-semibold text-[#1c2740]/60">
+                    Alpha
+                  </span>
+                </div>
                 <p className="text-sm leading-snug text-[#1c2740]/65">
                   Practise on your own, at your own pace.
                 </p>

@@ -17,9 +17,10 @@ means "same sentence".
 
 ## 1. Sources and links (required)
 
-- Briefs live in `dojo/<course>/.sources/topic-<id>.md` (gitignored; never committed, uploaded
-  or pasted). `dojo/<course>/.sources/manifest.json` maps each topic key to the MA topic ids it is
-  built from. Add new ids there when you fetch.
+- Briefs live in `dojo/<course>/.sources/<name-slug>-<id>.md`, named after the MA topic
+  (gitignored; never committed, uploaded or pasted). `dojo/<course>/.sources/manifest.json` maps
+  each topic key to the MA lessons it is built from, as `{ "id": …, "name": … }`. Add new ones
+  there when you fetch.
 - Every topic has a links file, `dojo/<course>/.sources/<topic-key>.links.json`:
 
   ```json
@@ -33,6 +34,9 @@ means "same sentence".
   `examples` lists, in order, the MA worked example behind each `role=example` block of
   `# Lesson: full`. `items` maps every practice item to the MA sample whose ask it repeats.
   `exN` / `qN` count worked examples and sample questions in the brief, from 1, in file order.
+  When one MA lesson is split across two topics, each topic's links file says which parts it
+  takes with `"only": { "860": ["ex4", "q7", "q8"] }`. The other topic lists the rest, and every
+  part must belong to exactly one of the two.
 - Pass `--notes "MA <ids>: …"` on upload so the draft names its sources in Studio.
 - `scripts/fidelity.mjs` checks the links (SKILL.md step 6).
 

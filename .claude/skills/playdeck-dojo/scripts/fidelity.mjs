@@ -4,13 +4,15 @@
 //   node fidelity.mjs <topic.md> [--links <file.links.json>]
 //
 // The links file defaults to dojo/<course>/.sources/<topic-key>.links.json, and the briefs to
-// topic-<id>.md next to it (references/ma-fidelity.md §1).
+// <name>-<id>.md (or the older topic-<id>.md) next to it (references/ma-fidelity.md §1).
 //
 // Fails on: an unlinked practice item or lesson example, a link to a sample or worked example
 // that doesn't exist, an MA sample or worked example nothing covers, and an MCQ whose MA sample
 // only had numeric/expression choices (type it instead). Warns when < 70% of items are typed.
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+
+import { briefPath } from "./topic-files.mjs";
 
 const args = process.argv.slice(2);
 const topicPath = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--links");
@@ -49,7 +51,7 @@ const MATH_ONLY = /^\s*(\$[^$]*\$|\\\(.*\\\)|[-\d.,\s]+)\s*\.?\s*$/;
 const RELATION = /[<>]|\\[lg]eq?\b|\\neq\b/;
 const briefs = new Map();
 for (const id of links.ma ?? []) {
-  const path = join(briefDir, `topic-${id}.md`);
+  const path = briefPath(briefDir, id);
   if (!existsSync(path)) {
     console.error(`FAIL: brief ${path} is missing. Fetch it with ma.py brief ${id} --out ${briefDir}/`);
     process.exit(1);
@@ -74,9 +76,12 @@ for (const id of links.ma ?? []) {
 
 const errors = [];
 const warnings = [];
+// `only: { "<id>": ["ex4", "q7", …] }` when one MA lesson is split across topics: this topic
+// links to, and must cover, just those parts of that brief.
+const owned = (id, part) => !links.only?.[id] || links.only[id].includes(part);
 const resolve = (ref, kind) => {
   const m = String(ref).match(/^(\d+)\/(ex|q)(\d+)$/);
-  if (!m || m[2] !== kind) return null;
+  if (!m || m[2] !== kind || !owned(m[1], `${kind}${m[3]}`)) return null;
   const brief = briefs.get(m[1]);
   const list = kind === "ex" ? brief?.examples : brief?.samples;
   return list?.[Number(m[3]) - 1] ? { key: `${m[1]}/${kind}${m[3]}`, value: list[Number(m[3]) - 1] } : null;
@@ -95,7 +100,7 @@ for (const ref of exLinks) {
 }
 for (const [id, b] of briefs) {
   b.examples.forEach((title, i) => {
-    if (!coveredEx.has(`${id}/ex${i + 1}`)) errors.push(`MA worked example ${id}/ex${i + 1} "${title}" has no lesson example.`);
+    if (owned(id, `ex${i + 1}`) && !coveredEx.has(`${id}/ex${i + 1}`)) errors.push(`MA worked example ${id}/ex${i + 1} "${title}" has no lesson example.`);
   });
 }
 
@@ -123,7 +128,7 @@ for (const id of Object.keys(links.items ?? {})) {
 for (const [id, b] of briefs) {
   b.samples.forEach((s, i) => {
     const key = `${id}/q${i + 1}`;
-    if (!coveredQ.has(key)) errors.push(`MA sample ${key} (d${s.d}, "${s.stem}") has no item asking the same thing.`);
+    if (owned(id, `q${i + 1}`) && !coveredQ.has(key)) errors.push(`MA sample ${key} (d${s.d}, "${s.stem}") has no item asking the same thing.`);
   });
 }
 
@@ -139,7 +144,10 @@ if (share < 0.7) {
 
 console.log(`MA ${[...briefs.keys()].join(", ")} · ${lessonExamples} lesson examples · ${items.length} items (${typed} typed)`);
 for (const [id, b] of briefs) {
-  const line = b.samples.map((_, i) => `q${i + 1}×${coveredQ.get(`${id}/q${i + 1}`) ?? 0}`).join(" ");
+  const line = b.samples
+    .map((_, i) => (owned(id, `q${i + 1}`) ? `q${i + 1}×${coveredQ.get(`${id}/q${i + 1}`) ?? 0}` : null))
+    .filter(Boolean)
+    .join(" ");
   console.log(`  ${id}: ${line}`);
 }
 for (const w of warnings) console.log(`WARN ${w}`);

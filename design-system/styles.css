@@ -219,6 +219,14 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind's preflight leaves buttons with the browser's arrow cursor, and
+     every control here is an action, so hovering one should read as clickable.
+     Utilities (cursor-default, cursor-not-allowed) still win over this. */
+  button:not(:disabled),
+  input:where([type="button"], [type="submit"], [type="reset"]):not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   h1,
   h2,
   h3 {
@@ -629,10 +637,27 @@
     }
   }
 
+  /* Clear-sky glows: slow drift out and back (--dx/--dy set per glow). */
+  .pd-sky-glow {
+    animation: pd-sky-drift 50s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes pd-sky-drift {
+    50% {
+      transform: translate3d(var(--dx), var(--dy), 0);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .glass-skeleton::after {
       animation: none;
       display: none;
+    }
+
+    .pd-sky-glow {
+      animation: none;
+      will-change: auto;
     }
   }
 
@@ -723,7 +748,9 @@
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.9),
       0 6px 20px -10px var(--tile-glow);
-    backdrop-filter: blur(16px) saturate(1.4);
+    /* No backdrop-filter: tiles sit inside the frosted stage, which is
+       already the backdrop root, so a blur here only re-blurs the stage's
+       own surface every frame. */
     transition:
       transform 100ms var(--ease-out),
       background-color 200ms var(--ease-smooth),

@@ -22,6 +22,8 @@ import {
   writeCard,
 } from "../lib/courseModel"
 import type { CourseModel } from "../lib/courseModel"
+import { applyCredit } from "../lib/credit"
+import { implicitReviews, inferredCredit } from "../engine/credit"
 import { pPass } from "../engine/pass"
 import { routeLesson } from "../engine/routing"
 import type { Offer } from "../engine/routing"
@@ -67,7 +69,7 @@ export type ServedItemPayload = {
   review?: { left: number; skipsLeft: number }
 }
 
-function payload(
+export function payload(
   item: Doc<"dojoItems">,
   served: Pick<Doc<"dojoServed">, "mode" | "servedAtMs">,
   review?: ServedItemPayload["review"]
@@ -495,6 +497,30 @@ export const submitAttempt = mutation({
       await writeCard(ctx, user.uid, view.progressCourseId, kp._id, cardRow, result.card)
     }
     await ctx.db.delete("dojoServed", served._id)
+
+    // ── Implicit credit down the graph (engine.md §4a) ──
+    const credit = {
+      uid: user.uid,
+      courseId: view.progressCourseId,
+      nowMs,
+      settings: view.settings,
+      states,
+      cards,
+    }
+    if (correct) {
+      await applyCredit(ctx, {
+        ...credit,
+        kind: "implicit_review",
+        kpIds: implicitReviews(kp._id, model.engineKpById, states, cards, nowMs),
+      })
+    }
+    if (result.passedNow) {
+      await applyCredit(ctx, {
+        ...credit,
+        kind: "inferred_pass",
+        kpIds: inferredCredit([kp._id], model.engineKpById, states),
+      })
+    }
 
     return {
       attemptId,

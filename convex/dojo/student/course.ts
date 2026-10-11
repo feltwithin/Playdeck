@@ -134,6 +134,8 @@ export const getCourse = query({
               id: kp._id,
               title: kp.title,
               status: (state?.status ?? "not_started") as MapKpStatus,
+              /** Passed by implicit credit, not yet answered (engine.md §4a). */
+              inferred: state?.inferred === true,
               /** The progress ring: P(θ ≥ passB). Raw θ is never sent. */
               pPass: state ? pPass(state, kp) : 0,
               /** R now for passed KPs (below 0.7 the map shows "fading"). */
@@ -171,7 +173,23 @@ export const getCourse = query({
       )
       .first()
 
+    const placementRow = await ctx.db
+      .query("dojoPlacements")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", view.progressCourseId)
+      )
+      .unique()
+    const placement = {
+      /** First visit: nothing started and never placed or declined. */
+      offer: placementRow === null && states.size === 0,
+      active:
+        placementRow?.status === "active"
+          ? { targetKpId: placementRow.targetKpId ?? null }
+          : null,
+    }
+
     return {
+      placement,
       course: {
         id: course._id,
         slug: course.slug,

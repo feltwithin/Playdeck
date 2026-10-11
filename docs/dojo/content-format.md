@@ -65,7 +65,9 @@ mistakes:
 
 **Answer:** 0.0256
 **Tolerance:** 0.00005
-**Explain:** …
+
+**Solution:**
+**Step:** …
 
 ---
 
@@ -87,7 +89,7 @@ mistakes:
 ? Given $X \sim B(3, 0.5)$, compute $P(X = 1)$. Give an exact fraction.
 
 **Answer:** \frac{3}{8}
-**Explain:** …
+
 **Solution:**
 **Step:** Write the pmf …
 **Step:** Substitute …
@@ -104,7 +106,9 @@ mistakes:
 5. $0.2335$
 
 **Correct:** 2
-**Explain:** …
+
+**Solution:**
+**Step:** …
 
 ```
 
@@ -176,10 +180,19 @@ Allowed formats:
 Additional item sections, both parsed by the Dojo parser before the block is handed to
 the TakeAway parser:
 
-- `**Explain:**`: required (TakeAway already requires it). Shown after every submit.
-- `**Solution:**` followed by `**Step:**` lines: optional full worked solution,
-  shown step by step after "Don't know" and in the "lesson didn't help" path
-  (engine.md §7). If missing, the explanation is shown instead.
+- `**Solution:**` followed by `**Step:**` lines: the full worked solution, and the
+  only walkthrough. It is shown after every answer (right, wrong or "Don't know") and in
+  the "lesson didn't help" path (engine.md §7). It must be the last section.
+- `**Explain:**`: retired (2026-10-11). An item needs a Solution or an Explain. Older
+  content with an Explain still parses, and its Explain shows only when the item has no
+  Solution. When a block has no Explain, the parser stands one in for the TakeAway parser
+  and stores an empty `explanation`.
+- Lesson checks take a `**Solution:**` too. The parser renders its steps as the block's
+  explanation (`**1.** …`), so the lesson player shows them unchanged.
+
+In the repo, the authoring skill keeps each topic as `<topic>/lesson.md` plus one
+`<topic>/practice/<kp>.md` per KP, and joins them into this single source on upload
+(`.claude/skills/playdeck-dojo/scripts/topic-files.mjs`).
 
 Difficulty mapping (engine.md §1): `d=1..5 → b = −2, −1, 0, 1, 2`.
 

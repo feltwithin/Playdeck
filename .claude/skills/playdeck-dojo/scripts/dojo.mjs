@@ -3,19 +3,26 @@
 //
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs courses
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs outline <course-slug> [--out file.json]
-//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs check <topic.md> --course <slug>
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs check <topic-dir | topic.md> --course <slug>
 //        validate + (with MA briefs in .sources/manifest.json) originality + fidelity
-//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic.md> --course <slug>
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic-dir | topic.md> --course <slug>
 //        [--notes "what it was written from"] [--draft <draftId>]
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs split <topic.md> [--drop-explain]
+//        turns one topic file into <topic>/lesson.md + <topic>/practice/<kp>.md
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs figure <fig.py | fig.svg> [--alt "…"]
 //        renders a figure script (if .py), uploads the SVG, prints `![alt](url)`
+//
+// A topic directory is joined into one Markdown file for checking and upload
+// (topic-files.mjs); check reports errors as practice/<kp>.md:<line>.
 //
 // Exit 0 = ok, 1 = failed.
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 
 import { repo, runConvex, targetFrom } from "./convex.mjs"
+import { briefPath, manifestIds, readTopic, relabelLines, splitTopic } from "./topic-files.mjs"
 
 const argv = process.argv.slice(2)
 const [command, positional] = argv
@@ -71,11 +78,11 @@ try {
     }
   } else if (command === "upload") {
     if (!positional || !fs.existsSync(positional)) {
-      throw new Error("usage: dojo.mjs upload <topic.md> --course <slug> [--notes …] [--draft id]")
+      throw new Error("usage: dojo.mjs upload <topic-dir | topic.md> --course <slug> [--notes …] [--draft id]")
     }
     const course = flag("course")
     if (!course) throw new Error("--course <slug> is required")
-    const markdown = fs.readFileSync(positional, "utf8")
+    const { markdown } = readTopic(positional)
     const notes = flag("notes")
     const draftId = flag("draft")
     const result = runConvex(
@@ -119,34 +126,50 @@ try {
   } else if (command === "check") {
     // Every check in one call: validate, then originality and fidelity when the topic has MA briefs.
     const course = flag("course")
-    if (!positional || !course) throw new Error("usage: dojo.mjs check <topic.md> --course <slug> [--dev]")
+    if (!positional || !course) throw new Error("usage: dojo.mjs check <topic-dir | topic.md> --course <slug> [--dev]")
     const scripts = path.join(repo, ".claude/skills/playdeck-dojo/scripts")
-    const sources = path.join(path.dirname(positional), ".sources")
-    const manifestPath = path.join(sources, "manifest.json")
-    const topicKey = path.basename(positional, ".md")
-    const ids = fs.existsSync(manifestPath)
-      ? JSON.parse(fs.readFileSync(manifestPath, "utf8")).topics?.[topicKey] ?? []
-      : []
-    const runs = [["validate", ["validate.mjs", positional, "--course", course, ...(target === "dev" ? ["--dev"] : [])]]]
+    const topic = readTopic(positional)
+    const joined = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "dojo-")), `${topic.topicKey}.md`)
+    fs.writeFileSync(joined, topic.markdown)
+    const sources = path.join(topic.courseDir, ".sources")
+    const ids = manifestIds(sources, topic.topicKey)
+    const runs = [["validate", ["validate.mjs", joined, "--course", course, ...(target === "dev" ? ["--dev"] : [])]]]
     if (ids.length) {
-      runs.push(["originality", ["originality.mjs", positional, ...ids.map((id) => path.join(sources, `topic-${id}.md`))]])
-      runs.push(["fidelity", ["fidelity.mjs", positional]])
+      runs.push(["originality", ["originality.mjs", joined, ...ids.map((id) => briefPath(sources, id))]])
+      runs.push(["fidelity", ["fidelity.mjs", joined, "--links", path.join(sources, `${topic.topicKey}.links.json`)]])
     }
     let failed = false
     for (const [name, [script, ...args]] of runs) {
       const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8" })
       if (res.status === 0) {
-        console.log(`${name}: OK`)
+        // Commit order and warnings still matter when the check passes.
+        const extra = res.stdout.split("\n").filter((l) => /^\s+(note|warn)\s/.test(l))
+        console.log([`${name}: OK`, ...extra].join("\n"))
       } else {
         failed = true
-        console.log(`${name}: FAILED\n${(res.stdout + res.stderr).trim()}\n`)
+        console.log(`${name}: FAILED\n${relabelLines((res.stdout + res.stderr).trim(), topic.where)}\n`)
       }
     }
-    if (!ids.length) console.log(`(no MA briefs for ${topicKey} in ${manifestPath}; skipped originality and fidelity)`)
+    if (!ids.length) console.log(`(no MA briefs for ${topic.topicKey} in ${sources}/manifest.json; skipped originality and fidelity)`)
     if (failed) process.exit(1)
+  } else if (command === "split") {
+    if (!positional || !positional.endsWith(".md") || !fs.existsSync(positional)) {
+      throw new Error("usage: dojo.mjs split <topic.md> [--drop-explain]")
+    }
+    // Every block's meta line must survive the split; only then is the single file removed.
+    const metas = (md) => (md.match(/^::\s.*$/gm) ?? []).sort().join("\n")
+    const before = readTopic(positional).markdown
+    const { dir, kps } = splitTopic(positional, { dropExplain: argv.includes("--drop-explain") })
+    if (metas(readTopic(dir).markdown) !== metas(before)) {
+      console.error(`Warning: ${dir} lost or changed blocks; compare it with ${positional} (kept).`)
+    } else {
+      fs.rmSync(positional)
+    }
+    console.log(`${dir}/lesson.md`)
+    for (const [kp, n] of kps) console.log(`${dir}/practice/${kp}.md  (${n} items)`)
   } else {
     console.error(
-      "usage: dojo.mjs courses | outline <slug> | check <topic.md> --course <slug> | upload <topic.md> --course <slug> | figure <fig.py|fig.svg>  [--dev]"
+      "usage: dojo.mjs courses | outline <slug> | check <topic> --course <slug> | upload <topic> --course <slug> | split <topic.md> [--drop-explain] | figure <fig.py|fig.svg>  [--dev]"
     )
     process.exit(1)
   }

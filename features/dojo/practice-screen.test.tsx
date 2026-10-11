@@ -6,9 +6,11 @@ const h = vi.hoisted(() => ({
   serve: vi.fn(),
   submit: vi.fn(),
   replace: vi.fn(),
+  /** Placement mutations, keyed by function name. */
+  placement: {} as Record<string, ReturnType<typeof vi.fn>>,
 }))
 
-vi.mock("convex/react", async () => {
+vi.mock("convex-helpers/react/cache/hooks", async () => {
   const { getFunctionName } = await import("convex/server")
   return {
     useQuery: (ref: Parameters<typeof getFunctionName>[0], args: unknown) => {
@@ -17,8 +19,17 @@ vi.mock("convex/react", async () => {
       if (name.endsWith(":getCourse")) return h.map
       throw new Error(`Unexpected query ${name}`)
     },
-    useMutation: (ref: Parameters<typeof getFunctionName>[0]) =>
-      getFunctionName(ref).endsWith(":serveNext") ? h.serve : h.submit,
+  }
+})
+
+vi.mock("convex/react", async () => {
+  const { getFunctionName } = await import("convex/server")
+  return {
+    useMutation: (ref: Parameters<typeof getFunctionName>[0]) => {
+      const name = getFunctionName(ref)
+      if (name.includes("placement:")) return h.placement[name.split(":")[1]]
+      return name.endsWith(":serveNext") ? h.serve : h.submit
+    },
   }
 })
 
@@ -34,6 +45,7 @@ vi.mock("@/features/live/auth-provider", () => ({
 import { DojoPracticeScreen } from "./practice-screen"
 
 const map = {
+  placement: { offer: false, active: null as { targetKpId: string | null } | null },
   course: { id: "course1", slug: "statistics", title: "Statistics", passRingTarget: 0.8 },
   totals: { passed: 1, total: 4 },
   next: { kind: "practice", kpId: "kp2", label: "Keep going: Using the complement" },
@@ -89,6 +101,12 @@ beforeEach(() => {
   h.serve.mockReset().mockResolvedValue({ kind: "item", item: mcqItem })
   h.submit.mockReset()
   h.replace.mockReset()
+  h.placement = {
+    startPlacement: vi.fn().mockResolvedValue(null),
+    declinePlacement: vi.fn().mockResolvedValue(null),
+    servePlacement: vi.fn(),
+    submitPlacement: vi.fn().mockResolvedValue(null),
+  }
 })
 
 async function showItem() {
@@ -155,7 +173,20 @@ describe("DojoPracticeScreen", () => {
     fireEvent.click(tile)
 
     expect(await screen.findByText("Subtract it from 1.")).toBeInTheDocument()
-    expect(screen.getByRole("region", { name: "Worked solution" })).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Explanation" })).toBeInTheDocument()
+  })
+
+  it("shows the worked solution, not the Explain, after a correct answer too", async () => {
+    h.submit.mockResolvedValue({ kpId: "kp2", status: "learning", pPass: 0.6, nAttempts: 4, passedNow: false, offer: null })
+    await showItem()
+    const tile = screen
+      .getAllByRole("button", { name: /answer with option/i })
+      .find((b) => b.textContent?.includes("0.6723"))!
+    fireEvent.click(tile)
+
+    expect(await screen.findByText(/Subtract from 1\./)).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Explanation" })).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Answer explanation" })).not.toBeInTheDocument()
   })
 
   it("I don't know records dont_know and walks through the solution", async () => {
@@ -168,9 +199,9 @@ describe("DojoPracticeScreen", () => {
         expect.objectContaining({ responseType: "dont_know", itemId: "item1" })
       )
     )
-    expect(await screen.findByRole("region", { name: "Worked solution" })).toBeInTheDocument()
-    expect(screen.queryByText(/Subtract from 1\./)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "Next step" }))
+    expect(await screen.findByRole("region", { name: "Explanation" })).toBeInTheDocument()
+    expect(screen.getAllByRole("region", { name: "Explanation" })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: "Next step" })).not.toBeInTheDocument()
     expect(await screen.findByText(/Subtract from 1\./)).toBeInTheDocument()
   })
 
@@ -226,6 +257,69 @@ describe("DojoPracticeScreen", () => {
   it("shows an honest empty state when everything is caught up", async () => {
     h.serve.mockResolvedValue({ kind: "caught_up" })
     render(<DojoPracticeScreen slug="statistics" />)
-    expect(await screen.findByText("All caught up")).toBeInTheDocument()
+    expect(await screen.findByText("You're all caught up")).toBeInTheDocument()
+  })
+
+  it("offers placement on a first visit and serves no practice until it's settled", async () => {
+    h.map = { ...map, placement: { offer: true, active: null } }
+    render(<DojoPracticeScreen slug="statistics" />)
+    expect(await screen.findByText("Know some of this already?")).toBeInTheDocument()
+    expect(h.serve).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole("button", { name: "Start from the beginning" }))
+    await waitFor(() => expect(h.placement.declinePlacement).toHaveBeenCalled())
+    await screen.findByText(/what is/i)
+    expect(h.serve).toHaveBeenCalled()
+  })
+
+  it("runs a placement: answers are graded locally, then the result", async () => {
+    h.map = { ...map, placement: { offer: true, active: null } }
+    h.placement.servePlacement
+      .mockResolvedValueOnce({
+        kind: "item",
+        item: mcqItem,
+        progress: { answered: 0, max: 12 },
+      })
+      .mockResolvedValueOnce({ kind: "done", placedCount: 5, testOut: false })
+    render(<DojoPracticeScreen slug="statistics" />)
+    fireEvent.click(await screen.findByRole("button", { name: "Quick placement" }))
+
+    expect(await screen.findByText(/question 1 of up to 12/)).toBeInTheDocument()
+    const tile = screen
+      .getAllByRole("button", { name: /answer with option/i })
+      .find((b) => b.textContent?.includes("0.6723"))!
+    fireEvent.click(tile)
+    await waitFor(() =>
+      expect(h.placement.submitPlacement).toHaveBeenCalledWith(
+        expect.objectContaining({ itemId: "item1", correct: true })
+      )
+    )
+    // Placement measures: no worked solution.
+    expect(screen.queryByText("Explanation")).not.toBeInTheDocument()
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled())
+    fireEvent.click(screen.getByRole("button", { name: "Next" }))
+    expect(await screen.findByText(/skipped 5 skills/)).toBeInTheDocument()
+    expect(h.serve).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+    await waitFor(() => expect(h.serve).toHaveBeenCalled())
+  })
+
+  it("I know this starts a test-out of the current skill", async () => {
+    h.placement.servePlacement.mockResolvedValue({
+      kind: "item",
+      item: { ...mcqItem, itemId: "hard1" },
+      progress: { answered: 0, max: 2 },
+    })
+    await showItem()
+    fireEvent.click(screen.getByRole("button", { name: "I know this" }))
+    await waitFor(() =>
+      expect(h.placement.startPlacement).toHaveBeenCalledWith({
+        courseId: "course1",
+        kpId: "kp2",
+      })
+    )
+    expect(await screen.findByText(/question 1 of up to 2/)).toBeInTheDocument()
   })
 })

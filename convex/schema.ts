@@ -503,6 +503,8 @@ export default defineSchema({
     easyRemaining: v.number(),
     consecutiveReviewIncorrect: v.number(),
     lastLessonCompletedMs: v.optional(v.number()),
+    /** Passed by implicit credit, not yet answered directly (engine.md §4a). */
+    inferred: v.optional(v.boolean()),
     pendingLessonId: v.optional(v.id("dojoLessons")),
     pendingTriggerReason: v.optional(triggerReasonValidator),
     lastAttemptMs: v.optional(v.number()),
@@ -709,9 +711,48 @@ export default defineSchema({
     kind: v.union(
       v.literal("mark_passed"),
       v.literal("reset"),
-      v.literal("dismiss_lesson")
+      v.literal("dismiss_lesson"),
+      v.literal("inferred_pass"),
+      v.literal("implicit_review")
     ),
+    /** The student themself for `inferred_pass` / `implicit_review`. */
     actorUid: v.string(),
     atMs: v.number(),
   }).index("by_uid_and_kpId_and_atMs", ["uid", "kpId", "atMs"]),
+
+  /**
+   * A placement probe (engine.md §4a), one per (uid, course): the first-visit
+   * placement, or an "I know this" test-out on one KP (`targetKpId`). Its
+   * answers aren't `dojoAttempts`: they only decide the inferred passes.
+   */
+  dojoPlacements: defineTable({
+    uid: v.string(),
+    /** The progress course. */
+    courseId: v.id("dojoCourses"),
+    status: v.union(
+      v.literal("active"),
+      v.literal("done"),
+      v.literal("declined")
+    ),
+    targetKpId: v.optional(v.id("dojoKps")),
+    /** At most PLACEMENT_MAX_ITEMS. */
+    answers: v.array(
+      v.object({
+        kpId: v.id("dojoKps"),
+        itemId: v.id("dojoItems"),
+        correct: v.boolean(),
+      })
+    ),
+    served: v.optional(
+      v.object({
+        kpId: v.id("dojoKps"),
+        itemId: v.id("dojoItems"),
+        servedAtMs: v.number(),
+      })
+    ),
+    /** KPs credited when it finished. */
+    placedCount: v.optional(v.number()),
+    startedAtMs: v.number(),
+    finishedAtMs: v.optional(v.number()),
+  }).index("by_uid_and_courseId", ["uid", "courseId"]),
 })

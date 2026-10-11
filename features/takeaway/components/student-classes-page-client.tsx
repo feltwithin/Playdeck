@@ -50,10 +50,16 @@ export function StudentClassesPageClient() {
         </Alert>
       ) : classes.data.length === 0 ? (
         <EmptyState
-          icon={<GraduationCap className="size-8" aria-hidden />}
+          className="border-white/70 bg-white/30 text-[#1c2740] backdrop-blur-xl [&_p:not(:first-of-type)]:text-[#1c2740]/65"
+          icon={<GraduationCap className="size-8 text-[#1c2740]/70" aria-hidden />}
           title="No classes yet"
           description="Join with a class code from your teacher to review TakeAways."
-          action={<JoinClassDialog variant="default" />}
+          action={
+            <JoinClassDialog
+              variant="default"
+              triggerClassName="bg-[#1c2740] text-white [--btn-tint:oklch(1_0_0/0.12)]"
+            />
+          }
         />
       ) : (
         <div className={GRID}>

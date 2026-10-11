@@ -1,10 +1,11 @@
-"use client"
-
-import { motion, useReducedMotion } from "framer-motion"
+import type { CSSProperties } from "react"
 import { cn } from "../lib/utils"
 
 // Soft, out-of-focus patches of light drifting across a clear sky: the same
-// blue as SkyBackground, with no clouds. Plain CSS, so it costs no WebGL.
+// blue as SkyBackground, with no clouds. Plain CSS, so it costs no WebGL. The
+// drift is a compositor-only transform animation (`pd-sky-drift`) and the
+// glows are gradients, not CSS blurs: this sits under every frosted panel, and
+// a backdrop that repaints each frame makes backdrop-filter re-blur per frame.
 // left, top, size (vmax), colour, drift (vw, vh), period (s)
 const GLOWS: [string, string, number, string, [number, number], number][] = [
   ["-12%", "-18%", 70, "rgb(214 228 255 / 0.55)", [6, 4], 48],
@@ -18,8 +19,6 @@ const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
 export function ClearSkyBackground({ className }: { className?: string }) {
-  const reduceMotion = useReducedMotion()
-
   return (
     <div
       aria-hidden
@@ -30,22 +29,21 @@ export function ClearSkyBackground({ className }: { className?: string }) {
       style={{ background: "linear-gradient(to bottom, #6a93d1, #7da3da)" }}
     >
       {GLOWS.map(([left, top, size, color, [dx, dy], period], i) => (
-        <motion.div
+        <div
           key={i}
-          className="absolute rounded-full blur-3xl"
-          style={{
-            left,
-            top,
-            width: `${size}vmax`,
-            height: `${size}vmax`,
-            background: `radial-gradient(closest-side, ${color}, transparent)`,
-          }}
-          animate={
-            reduceMotion
-              ? undefined
-              : { x: ["0vw", `${dx}vw`, "0vw"], y: ["0vh", `${dy}vh`, "0vh"] }
+          className="pd-sky-glow absolute rounded-full"
+          style={
+            {
+              left,
+              top,
+              width: `${size}vmax`,
+              height: `${size}vmax`,
+              background: `radial-gradient(closest-side, ${color}, transparent)`,
+              "--dx": `${dx}vw`,
+              "--dy": `${dy}vh`,
+              animationDuration: `${period}s`,
+            } as CSSProperties
           }
-          transition={{ duration: period, repeat: Infinity, ease: "easeInOut" }}
         />
       ))}
       <div

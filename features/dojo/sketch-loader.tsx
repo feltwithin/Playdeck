@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react"
 
 import { cn } from "@/design-system"
+import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 
 /**
  * Dojo's one loading state (replaces skeletons). Between questions: a pencil scribbling up and down while it travels
@@ -119,6 +120,16 @@ export function SketchLoader({
           />
         ) : null}
       </svg>
+    </div>
+  )
+}
+
+/** Full-page Dojo loader: clear sky with the scribble dead centre. */
+export function DojoPageLoader({ label }: { label?: string }) {
+  return (
+    <div className="flex min-h-svh items-center justify-center">
+      <ClearSkyBackground />
+      <SketchLoader label={label} />
     </div>
   )
 }

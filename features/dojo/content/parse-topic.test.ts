@@ -452,6 +452,33 @@ describe("parseTopic: practice items", () => {
     expect(early.errors.map((e) => e.message)).toContain("`**Solution:**` must be the last section of an item.")
   })
 
+  it("takes a Solution in place of Explain", () => {
+    const input = parse(item(":: id=i1 kp=a d=1", "? 1+1?\n\n**Answer:** 2\n\n**Solution:**\n**Step:** Add them."))
+    expect(input.errors).toEqual([])
+    expect(input.topic!.items[0]).toMatchObject({ explanation: "", solutionSteps: ["Add them."] })
+
+    const mcq = parse(
+      item(":: id=m1 kp=a d=1", "? Pick.\n\n1. A\n2. B\n3. C\n4. D\n5. E\n\n**Correct:** 2\n\n**Solution:**\n**Step:** B.")
+    )
+    expect(mcq.errors).toEqual([])
+    expect(mcq.topic!.items[0]).toMatchObject({ format: "mcq", correctIndex: 1, explanation: "" })
+
+    const neither = parse(item(":: id=i1 kp=a d=1", "? 1+1?\n\n**Answer:** 2"))
+    expect(neither.errors.map((e) => e.message)).toContain(
+      "A practice item needs a `**Solution:**` with `**Step:**` lines."
+    )
+  })
+
+  it("renders a lesson check's Solution as its explanation", () => {
+    const src = parseTopic(
+      HEADER + LESSON + "\n---\n\n:: role=check kp=a id=c1\n? 2+2?\n\n**Answer:** 4\n\n**Solution:**\n**Step:** Add.\n**Step:** Four."
+    )
+    expect(src.errors).toEqual([])
+    const check = src.topic!.lessons[0].blocks[1]
+    expect(check.solutionSteps).toEqual(["Add.", "Four."])
+    expect(check.block).toMatchObject({ type: "input", explanation: "**1.** Add.\n\n**2.** Four." })
+  })
+
   it("strips mistake tags from MCQ options and validates them", () => {
     const mcq = (opts: string[], correct = 2) =>
       `? Pick.\n\n${opts.map((o, i) => `${i + 1}. ${o}`).join("\n")}\n\n**Correct:** ${correct}\n**Explain:** B.`

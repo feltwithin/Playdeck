@@ -65,6 +65,7 @@ for (const kp of r.kps) {
   const pre = kp.prerequisites.length ? ` ← ${kp.prerequisites.join(", ")}` : ""
   console.log(`  ${kp.key}: ${kp.items} items (${kp.low} easy, ${kp.high} hard)${pre}`)
 }
+for (const n of r.notes ?? []) console.log(`  note  ${n}`)
 for (const w of r.warnings) console.log(`  warn  ${w}`)
 for (const e of r.errors) console.log(`  ERROR ${e}`)
 console.log(r.errors.length ? `FAILED (${r.errors.length} error(s))` : "OK")

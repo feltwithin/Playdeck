@@ -24,6 +24,7 @@ def main() -> int:
     os.environ["PLAYDECK_FIG_OUT"] = stem
     os.environ["PLAYDECK_FIG_PNG"] = "1" if "--png" in sys.argv else "0"
     sys.path.insert(0, here)
+    sys.path.insert(1, os.path.dirname(script))  # lets a script import a helper next to it
     runpy.run_path(script, run_name="__main__")
     svg = stem + ".svg"
     if not os.path.exists(svg):

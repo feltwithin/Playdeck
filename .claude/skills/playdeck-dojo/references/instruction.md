@@ -48,32 +48,35 @@ Write the steps in this order (merge or split to fit, but cover all of it):
 A step is a short paragraph: usually 1–3 sentences plus the math. A step that is only a formula
 is not enough.
 
-## What `**Explain:**` contains
+## The Solution is the only walkthrough (no `**Explain:**`)
 
-Shown after every submit (also after a **correct** answer). It walks the student through the
-problem so they understand it: *which method, why it applies, the key moves, the result*. It must
-stand on its own for a student who got it wrong, since a wrong pick carries no other message.
-Never just restate the answer or print one equation.
+There is no Explain. The student sees the Solution after **every** answer: after a wrong one,
+after "Don't know", and after a correct one. So it must:
 
-Lay it out in **short paragraphs, one move each, with a blank line between**. Put any equation the
-reasoning turns on on its own line as `$$…$$` (`format.md` §5). For "which of I, II, III", give
-each statement its own paragraph and end with the combined answer.
+- stand on its own for a student who got it wrong, since a wrong pick carries no other message;
+- read well for a student who got it right, who checks their reasoning against it.
+
+Put any equation the reasoning turns on on its own line as `$$…$$` (`format.md` §5).
 
 ## Lesson examples and checks
 
-The same standard applies to `role=example` blocks and to the `**Explain:**` of lesson checks:
-narrate the worked example in full, with the reasoning for each move, not only the derivation.
-A worked example should read like the tutor working it on a whiteboard: "First…, now that we
-have …, notice that …, so …".
+The same standard applies to `role=example` blocks and to lesson checks. Narrate the worked
+example in full, with the reasoning for each move, not only the derivation. It should read like
+a tutor working at a whiteboard: "First…, now that we have …, notice that …, so …".
+
+A lesson check also ends with a `**Solution:**`. It may be shorter than a practice item's,
+because the worked example just above it carries the method. One step can be enough. It still
+names the move and why, and is never a bare result.
 
 ## Minimums the validator enforces
 
 | Part | Rule |
 |---|---|
-| `**Solution:**` | present on **every** item (all difficulties) |
-| steps | ≥ 3 at d ≤ 2, ≥ 4 at d ≥ 3, ≥ 5 at d = 5 |
-| step length | average ≥ 70 characters of text (math included), no step under 25 |
-| `**Explain:**` | ≥ 100 characters; over ~280 characters it needs paragraph breaks |
+| `**Solution:**` | present on **every** item (all difficulties) and every lesson check |
+| item steps | ≥ 3 at d ≤ 2, ≥ 4 at d ≥ 3, ≥ 5 at d = 5 |
+| item step length | average ≥ 70 characters of text (math included), no step under 25 |
+| lesson check | ≥ 1 step, average ≥ 50 characters, no step under 25 |
+| `**Explain:**` | not allowed (any `**Explain:**` line fails) |
 | prompts | statements I, II, III each on their own line |
 
 These are floors for a *bad* solution, not targets. Real solutions are usually well above them.
@@ -83,7 +86,6 @@ These are floors for a *bad* solution, not targets. Real solutions are usually w
 **Too concise** (do not write this):
 
 ```
-**Explain:** $L = 1/3$, converges.
 **Solution:**
 **Step:** $\dfrac{a_{n+1}}{a_n} = \dfrac{(n+1)^2}{3^{n+1}}\cdot\dfrac{3^n}{n^2}$.
 **Step:** Simplify: $\dfrac13\left(\dfrac{n+1}{n}\right)^2$.
@@ -93,14 +95,6 @@ These are floors for a *bad* solution, not targets. Real solutions are usually w
 **Instructional** (write this):
 
 ```
-**Explain:** The terms mix a power of $n$ with $3^n$, which is exactly the shape where a ratio of
-consecutive terms collapses nicely, so we use the ratio test.
-
-Dividing one term by the previous one, the powers of 3 cancel to a single $\tfrac13$:
-
-$$\frac{a_{n+1}}{a_n} = \frac13\left(\frac{n+1}{n}\right)^2 \to \frac13$$
-
-The limit is below 1, so the ratio test says the series converges.
 **Solution:**
 **Step:** We need to decide whether $\sum \dfrac{n^2}{3^n}$ converges. Each term has an exponential
 $3^n$ in it, and exponentials simplify well when we divide one term by the previous one, so we use

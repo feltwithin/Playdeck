@@ -1,10 +1,10 @@
 "use client"
 
-import { useMutation, useQuery } from "convex/react"
+import { useMutation } from "convex/react"
+import { useQuery } from "convex-helpers/react/cache/hooks"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
-import { ChevronRight, Target } from "@react-zero-ui/icon-sprite"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -13,7 +13,6 @@ import {
   AlertDescription,
   Button,
   CourseBanner,
-  EmptyState,
 } from "@/design-system"
 import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 
@@ -21,12 +20,20 @@ import { ReadinessGauge } from "./readiness-gauge"
 import { SketchLoader } from "./sketch-loader"
 
 const GRID =
-  "grid items-start gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),22rem))]"
+  "grid items-start gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]"
 const SECTION_HEADING =
   "font-display text-2xl font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(60_80_140/0.3)]"
 const CARD =
   "glass-panel flex flex-col overflow-hidden rounded-3xl text-[#1c2740]"
 const MINUTE_MS = 60_000
+
+/**
+ * Cards stretch to fill their row, but a short row would stretch them too far:
+ * cap the grid so each of `count` cards stays at most `cardRem` wide.
+ */
+function capWidth(count: number, cardRem: number, gapRem = 1.25) {
+  return { maxWidth: `${count * cardRem + (count - 1) * gapRem}rem` }
+}
 
 /** `/dojo`: exam status, your courses and the public ones you can start. */
 export function DojoCatalog() {
@@ -84,23 +91,12 @@ function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
   if (exams.length === 0) return null
   return (
     <ul
-      className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),22rem))]"
+      className="grid gap-x-5 gap-y-7 pt-3 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]"
+      style={capWidth(Math.min(exams.length, MAX_QUESTS), 16)}
       aria-label="Quests"
     >
       {exams.slice(0, MAX_QUESTS).map((exam) => {
         const days = Math.max(0, Math.ceil((exam.dateMs - nowMs) / 86_400_000))
-        const onTrack = exam.readiness != null && exam.minutesPerDay < 1
-        const action = exam.focus
-          ? onTrack
-            ? `Keep ${exam.focus.title} sharp`
-            : `Practise ${exam.focus.title}`
-          : `Practise for ${exam.examTitle}`
-        const tail =
-          exam.readiness == null
-            ? "A few more answers unlock your readiness"
-            : onTrack
-              ? "You're on track"
-              : `≈ ${Math.round(exam.minutesPerDay)} min a day`
         const href = exam.focus
           ? `/dojo/${exam.courseSlug}?kp=${exam.focus.kpId}`
           : `/dojo/${exam.courseSlug}`
@@ -108,35 +104,24 @@ function Quests({ exams, nowMs }: { exams: Exam[]; nowMs: number }) {
           <li key={`${exam.courseSlug}|${exam.examTitle}|${exam.dateMs}`} className="h-full">
             <Link
               href={href}
-              className="glass-panel flex h-full flex-col gap-4 rounded-3xl p-4 text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
+              className="glass-panel relative flex h-full flex-col items-center gap-5 rounded-3xl p-5 text-[#1c2740] transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold tracking-[0.06em] text-[#1c2740]/55 uppercase">
-                    {exam.courseTitle}
-                  </p>
-                  <p className="truncate font-bold tracking-[-0.01em]">
-                    {exam.examTitle}
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
-                    days <= 1 ? "bg-[#e0892f]/15 text-[#a85a12]" : "bg-[#1c2740]/8 text-[#1c2740]/70"
-                  }`}
-                >
-                  {daysPhrase(days)}
-                </span>
+              <div className="min-w-0 self-stretch pr-6">
+                <p className="truncate text-xs font-semibold tracking-[0.06em] text-[#1c2740]/55 uppercase">
+                  {exam.courseTitle}
+                </p>
+                <p className="truncate font-bold tracking-[-0.01em]">
+                  {exam.examTitle}
+                </p>
               </div>
-              <div className="mt-auto flex items-center gap-3">
-                <ReadinessGauge value={exam.readiness} compact className="w-20 shrink-0" />
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="line-clamp-2 text-lg leading-snug font-bold tracking-[-0.01em]">
-                    {action}
-                  </p>
-                  <p className="text-sm text-[#1c2740]/60">{tail}</p>
-                </div>
-                <ChevronRight className="size-5 shrink-0 text-[#1c2740]/40" aria-hidden />
-              </div>
+              <span
+                className={`absolute -top-3 -right-3 shrink-0 rounded-full border border-white/70 px-2.5 py-1 text-xs font-semibold tabular-nums shadow-[0_4px_12px_-2px_rgb(40_60_120/0.3)] backdrop-blur-xl ${
+                  days <= 1 ? "bg-[#fbe6cf] text-[#a85a12]" : "bg-[#dfe7f5] text-[#1c2740]/75"
+                }`}
+              >
+                {daysPhrase(days)}
+              </span>
+              <ReadinessGauge value={exam.readiness} className="w-32 shrink-0" />
             </Link>
           </li>
         )
@@ -192,17 +177,17 @@ function CourseSections({
       <section className="space-y-4">
         <h2 className={SECTION_HEADING}>Your courses</h2>
         {mine.length === 0 ? (
-          <EmptyState
-            icon={<Target className="size-8" aria-hidden />}
-            title="No courses yet"
-            description={
-              catalog.explore.length > 0
-                ? "Start one below, or wait for your teacher to link one to your class."
-                : "A course appears here when your teacher links one to your class."
-            }
-          />
+          <div
+            role="status"
+            className="glass-panel flex flex-col items-center gap-1 rounded-3xl px-6 py-14 text-center font-display text-xl tracking-[-0.01em] text-[#1c2740]"
+          >
+            <p>When the student is ready, the teacher will appear.</p>
+            <p className="text-[#1c2740]/60">
+              When the student is truly ready, the teacher will disappear.
+            </p>
+          </div>
         ) : (
-          <div className={GRID}>
+          <div className={GRID} style={capWidth(mine.length, 28)}>
             {mine.map((course) => {
               const share = course.total > 0 ? course.passed / course.total : 0
               const meta = [
@@ -262,7 +247,7 @@ function CourseSections({
       {catalog.explore.length > 0 ? (
         <section className="space-y-4">
           <h2 className={SECTION_HEADING}>Available courses</h2>
-          <div className={GRID}>
+          <div className={GRID} style={capWidth(catalog.explore.length, 28)}>
             {catalog.explore.map((course) => (
               <article key={course.id} className={CARD}>
                 <CourseBanner seed={course.id} title={course.title} className="aspect-[5/2] w-full" />

@@ -49,6 +49,9 @@ importers:
       convex:
         specifier: ^1.46.0
         version: 1.46.0(@clerk/react@6.16.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(bufferutil@4.1.0)(react@19.3.0)(utf-8-validate@6.0.6)
+      convex-helpers:
+        specifier: ^0.1.128
+        version: 0.1.128(@standard-schema/spec@1.1.0)(convex@1.46.0(@clerk/react@6.16.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(bufferutil@4.1.0)(react@19.3.0)(utf-8-validate@6.0.6))(hono@4.13.7)(react@19.3.0)(typescript@5.9.3)(zod@4.6.2)
       fflate:
         specifier: ^0.8.3
         version: 0.8.3

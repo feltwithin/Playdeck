@@ -173,7 +173,10 @@ export const studentDetail = query({
           )
           .order("desc")
           .take(MAX_OVERRIDES)
-      ).map((o) => ({ kind: o.kind, atMs: o.atMs }))
+      )
+        // Implicit reviews are bookkeeping, not decisions a teacher reads.
+        .filter((o) => o.kind !== "implicit_review")
+        .map((o) => ({ kind: o.kind, atMs: o.atMs }))
     }
 
     const lessonTitle = new Map(tree.lessons.map((l) => [l._id as string, l.title]))

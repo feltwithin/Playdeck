@@ -56,6 +56,30 @@ async function requireDraft(ctx: QueryCtx, draftId: Id<"dojoDrafts">) {
   return draft
 }
 
+/** The draft still in review for this course's topic, if any. */
+async function openDraftFor(ctx: QueryCtx, courseId: Id<"dojoCourses">, topicKey: string) {
+  const open = await ctx.db
+    .query("dojoDrafts")
+    .withIndex("by_courseId_and_status", (q) => q.eq("courseId", courseId).eq("status", "draft"))
+    .take(MAX_DRAFTS)
+  return open.find((d) => d.topicKey === topicKey) ?? null
+}
+
+async function requireRoomForDraft(ctx: QueryCtx) {
+  const open = await ctx.db
+    .query("dojoDrafts")
+    .withIndex("by_status", (q) => q.eq("status", "draft"))
+    .take(MAX_DRAFTS)
+  if (open.length >= MAX_DRAFTS) fail("Too many drafts in review. Commit or discard some first.")
+}
+
+async function topicSource(ctx: QueryCtx, courseId: Id<"dojoCourses">, topicKey: string) {
+  return await ctx.db
+    .query("dojoTopicSources")
+    .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", courseId).eq("topicKey", topicKey))
+    .unique()
+}
+
 async function courseBySlug(ctx: QueryCtx, slug: string) {
   return await ctx.db
     .query("dojoCourses")
@@ -146,7 +170,11 @@ export const courseOutline = internalQuery({
   },
 })
 
-/** Upload a new draft, or replace one still in review (`draftId`). */
+/**
+ * Upload a new draft, or replace one (`draftId`; a committed or discarded
+ * draft goes back into review). Without `draftId`, an open draft for the same
+ * course topic is replaced rather than duplicated.
+ */
 export const uploadDraft = internalMutation({
   args: {
     courseSlug: v.optional(v.string()),
@@ -166,23 +194,26 @@ export const uploadDraft = internalMutation({
       courseId = course._id
     }
     const now = nowIso()
-    if (args.draftId) {
-      const draft = await requireDraft(ctx, args.draftId)
-      if (draft.status !== "draft") fail("That draft was already committed or discarded.")
-      await ctx.db.patch("dojoDrafts", draft._id, {
+    const target = args.draftId
+      ? await requireDraft(ctx, args.draftId)
+      : courseId
+        ? await openDraftFor(ctx, courseId, info.topicKey)
+        : null
+    if (target) {
+      if (target.status !== "draft") await requireRoomForDraft(ctx)
+      await ctx.db.patch("dojoDrafts", target._id, {
         ...info,
         markdown: args.markdown,
         ...(courseId ? { courseId } : {}),
         ...(args.sourceNotes !== undefined ? { sourceNotes: args.sourceNotes } : {}),
+        status: "draft",
+        committedAt: undefined,
+        committedBy: undefined,
         updatedAt: now,
       })
-      return { draftId: draft._id, ...info }
+      return { draftId: target._id, ...info }
     }
-    const open = await ctx.db
-      .query("dojoDrafts")
-      .withIndex("by_status", (q) => q.eq("status", "draft"))
-      .take(MAX_DRAFTS)
-    if (open.length >= MAX_DRAFTS) fail("Too many drafts in review. Commit or discard some first.")
+    await requireRoomForDraft(ctx)
     const draftId = await ctx.db.insert("dojoDrafts", {
       ...info,
       courseId,
@@ -200,13 +231,14 @@ export const uploadDraft = internalMutation({
 // Studio (admin)
 // ---------------------------------------------------------------------------
 
+/** Drafts in review. Committed topics live on their course page. */
 export const list = query({
-  args: { status: v.union(v.literal("draft"), v.literal("committed"), v.literal("discarded")) },
-  handler: async (ctx, args) => {
+  args: {},
+  handler: async (ctx) => {
     await requireDojoAdmin(ctx)
     const rows = await ctx.db
       .query("dojoDrafts")
-      .withIndex("by_status", (q) => q.eq("status", args.status))
+      .withIndex("by_status", (q) => q.eq("status", "draft"))
       .order("desc")
       .take(MAX_DRAFTS)
     const courses = new Map<string, Doc<"dojoCourses"> | null>()
@@ -226,7 +258,6 @@ export const list = query({
         itemCount: row.itemCount,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
-        committedAt: row.committedAt ?? null,
       })
     }
     return out
@@ -253,14 +284,7 @@ export const get = query({
     const draft = await ctx.db.get("dojoDrafts", args.draftId)
     if (!draft) return null
     const course = draft.courseId ? await ctx.db.get("dojoCourses", draft.courseId) : null
-    const existing = course
-      ? await ctx.db
-          .query("dojoTopicSources")
-          .withIndex("by_courseId_and_topicKey", (q) =>
-            q.eq("courseId", course._id).eq("topicKey", draft.topicKey)
-          )
-          .unique()
-      : null
+    const existing = course ? await topicSource(ctx, course._id, draft.topicKey) : null
     return {
       id: draft._id,
       title: draft.title,
@@ -341,9 +365,56 @@ export const setStatus = mutation({
   handler: async (ctx, args) => {
     await requireDojoAdmin(ctx)
     const draft = await requireDraft(ctx, args.draftId)
-    if (draft.status === "committed") fail("A committed draft can't change.")
-    await ctx.db.patch("dojoDrafts", draft._id, { status: args.status, updatedAt: nowIso() })
+    if (draft.status === args.status) return null
+    if (args.status === "discarded") {
+      if (draft.status === "committed") fail("A committed draft can't be discarded.")
+      await ctx.db.patch("dojoDrafts", draft._id, { status: "discarded", updatedAt: nowIso() })
+      return null
+    }
+    // Back into review. The topic may have been edited since a commit, so a
+    // committed draft restarts from the course's current source.
+    if (draft.courseId) {
+      const other = await openDraftFor(ctx, draft.courseId, draft.topicKey)
+      if (other) fail("This topic already has a draft in review.")
+    }
+    await requireRoomForDraft(ctx)
+    const source =
+      draft.status === "committed" && draft.courseId
+        ? await topicSource(ctx, draft.courseId, draft.topicKey)
+        : null
+    await ctx.db.patch("dojoDrafts", draft._id, {
+      ...(source ? { ...describe(source.markdown), markdown: source.markdown } : {}),
+      status: "draft",
+      committedAt: undefined,
+      committedBy: undefined,
+      updatedAt: nowIso(),
+    })
     return null
+  },
+})
+
+/**
+ * Open a course topic as a draft (Studio's "Draft changes"): the open draft
+ * for it if there is one, else a new draft of its current source.
+ */
+export const draftFromTopic = mutation({
+  args: { courseId: v.id("dojoCourses"), topicKey: v.string() },
+  handler: async (ctx, args) => {
+    await requireDojoAdmin(ctx)
+    const open = await openDraftFor(ctx, args.courseId, args.topicKey)
+    if (open) return open._id
+    const source = await topicSource(ctx, args.courseId, args.topicKey)
+    if (!source) fail("Topic not found.")
+    await requireRoomForDraft(ctx)
+    const now = nowIso()
+    return await ctx.db.insert("dojoDrafts", {
+      ...describe(source.markdown),
+      courseId: args.courseId,
+      markdown: source.markdown,
+      status: "draft",
+      createdAt: now,
+      updatedAt: now,
+    })
   },
 })
 
@@ -351,6 +422,22 @@ export const loadForCommit = internalQuery({
   args: { draftId: v.id("dojoDrafts") },
   handler: async (ctx, args) => await ctx.db.get("dojoDrafts", args.draftId),
 })
+
+/** The KP keys of the course's other open drafts, to say where a missing prerequisite waits. */
+export const openDraftKps = internalQuery({
+  args: { courseId: v.id("dojoCourses"), exceptDraftId: v.id("dojoDrafts") },
+  handler: async (ctx, args) => {
+    const open = await ctx.db
+      .query("dojoDrafts")
+      .withIndex("by_courseId_and_status", (q) => q.eq("courseId", args.courseId).eq("status", "draft"))
+      .take(MAX_DRAFTS)
+    return open
+      .filter((d) => d._id !== args.exceptDraftId)
+      .map((d) => ({ topicKey: d.topicKey, kps: parseTopic(d.markdown).topic?.kps.map((k) => k.key) ?? [] }))
+  },
+})
+
+const UNKNOWN_PREREQ = /: unknown prerequisite "([^"]+)"\.$/
 
 type DraftCheck = {
   errors: { topicKey: string; line: number; message: string }[]
@@ -387,9 +474,21 @@ async function checkDraft(
   const draftKps = course?.kps.filter((k) => k.topicKey === draft.topicKey) ?? []
   const draftKeys = new Set(draftKps.map((k) => k.key))
   const relevant = (topicKey: string) => topicKey === draft.topicKey || topicKey === ""
+  // A prerequisite in another draft resolves once that draft is committed: say which.
+  const openDrafts: { topicKey: string; kps: string[] }[] = plan.errors.some((e) => UNKNOWN_PREREQ.test(e.message))
+    ? await ctx.runQuery(internal.dojo.studio.drafts.openDraftKps, { courseId, exceptDraftId: draft._id })
+    : []
+  const errors = plan.errors.map((e) => {
+    const ref = e.message.match(UNKNOWN_PREREQ)?.[1]
+    const kpKey = ref?.split("/").pop()
+    const waiting = kpKey && openDrafts.find((d) => d.kps.includes(kpKey))
+    return waiting
+      ? { ...e, message: `${e.message} It's in the draft "${waiting.topicKey}": commit that one first.` }
+      : e
+  })
   return {
     // Other topics' errors block the commit too (publish would fail), so keep them.
-    errors: plan.errors,
+    errors,
     warnings: plan.warnings.filter((w) => relevant(w.topicKey)),
     kps: draftKps.map((k) => ({
       key: k.key,

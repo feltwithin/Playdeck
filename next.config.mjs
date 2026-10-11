@@ -4,6 +4,10 @@ const nextConfig = {
   serverExternalPackages: ["canvas"],
   experimental: {
     optimizePackageImports: ["framer-motion"],
+    // Reuse visited pages for 5 min so going back and forth skips the server
+    // round trip (and its loading boundary). Pages here are client shells;
+    // their data is live Convex queries, so nothing goes stale.
+    staleTimes: { dynamic: 300, static: 300 },
   },
   compiler: {
     removeConsole: { exclude: ["error", "warn"] },

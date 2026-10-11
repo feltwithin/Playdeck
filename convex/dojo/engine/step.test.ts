@@ -6,6 +6,7 @@ import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings
 import { discreteNormal } from "./grid"
 import { isPassed } from "./pass"
 import {
+  INFERRED_FIRST_REVIEW_MS,
   stepAttempt,
   stepLessonCompleted,
   stepOverride,
@@ -263,5 +264,50 @@ describe("lesson completion and overrides", () => {
     expect(
       stepOverride(needs, "dismiss_lesson", NOW, settings).model.status
     ).toBe("learning")
+  })
+})
+
+describe("implicit credit (engine.md §4a)", () => {
+  const inferred = () =>
+    stepOverride({ model: initialModel() }, "inferred_pass", NOW, settings)
+
+  test("inferred_pass passes the KP with a later first review", () => {
+    const s = inferred()
+    expect(s.model.status).toBe("passed")
+    expect(s.model.inferred).toBe(true)
+    expect(s.card!.dueMs).toBe(NOW + INFERRED_FIRST_REVIEW_MS)
+  })
+
+  test("inferred_pass leaves needs_lesson, relearning and passed alone", () => {
+    const needs = run({ model: initialModel() }, [dontKnow()])
+    expect(stepOverride(needs, "inferred_pass", NOW, settings)).toBe(needs)
+    const passed = run({ model: confident() }, [answer(true)])
+    expect(stepOverride(passed, "inferred_pass", NOW, settings)).toBe(passed)
+  })
+
+  test("a direct answer clears the inferred flag", () => {
+    const r = run(inferred(), [
+      { atMs: NOW + DAY_MS, mode: "review", responseType: "answer", correct: true },
+    ])
+    expect(r.model.inferred).toBeUndefined()
+    expect(r.model.status).toBe("passed")
+  })
+
+  test("a lapse on an inferred KP still fires rule R", () => {
+    const r = run(inferred(), [dontKnow("review")])
+    expect(r.trigger).toEqual({ reason: "review_lapse" })
+    expect(r.model.status).toBe("relearning")
+  })
+
+  test("implicit_review grades a passed KP's card Good", () => {
+    const s = inferred()
+    const at = s.card!.dueMs
+    const r = stepOverride(s, "implicit_review", at, settings)
+    expect(r.card!.reps).toBe(s.card!.reps + 1)
+    expect(r.card!.dueMs).toBeGreaterThan(at)
+    expect(r.model).toBe(s.model)
+    // Not passed: nothing to review.
+    const fresh = { model: initialModel() }
+    expect(stepOverride(fresh, "implicit_review", NOW, settings)).toBe(fresh)
   })
 })

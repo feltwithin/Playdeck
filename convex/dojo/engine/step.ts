@@ -56,6 +56,8 @@ export function stepAttempt(
   if (correct === undefined) {
     return { model, card, trigger: null, passedNow: false }
   }
+  // Answered directly: no longer just assumed.
+  if (model.inferred) model = { ...model, inferred: undefined }
 
   let passedNow = false
   if (attempt.mode === "review") {
@@ -130,7 +132,13 @@ export function stepLessonCompleted(
   }
 }
 
-/** Teacher/admin overrides (engine.md §10). */
+/**
+ * An inferred pass's first review comes after this long (engine.md §4a).
+ * Implicit reviews usually push it back before then.
+ */
+export const INFERRED_FIRST_REVIEW_MS = 3 * DAY_MS
+
+/** Teacher/admin overrides and implicit credit (engine.md §4a, §10). */
 export function stepOverride(
   snapshot: KpSnapshot,
   kind: OverrideKind,
@@ -144,6 +152,22 @@ export function stepOverride(
       return {
         model: { ...model, status: "passed", passedAtMs: atMs },
         card: card ?? initCard(atMs, settings.fsrsRequestRetention),
+      }
+    case "inferred_pass":
+      // Real evidence of a gap (a lesson offer, a lapse) beats inference.
+      if (model.status !== "learning") return snapshot
+      return {
+        model: { ...model, status: "passed", passedAtMs: atMs, inferred: true },
+        card: card ?? {
+          ...initCard(atMs, settings.fsrsRequestRetention),
+          dueMs: atMs + INFERRED_FIRST_REVIEW_MS,
+        },
+      }
+    case "implicit_review":
+      if (model.status !== "passed" || !card) return snapshot
+      return {
+        model,
+        card: reviewCard(card, atMs, "good", settings.fsrsRequestRetention),
       }
     case "reset":
       return {

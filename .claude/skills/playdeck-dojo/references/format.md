@@ -19,7 +19,12 @@ The Dojo parser (`features/dojo/content/parse-topic.ts`, shared by client and
 Convex) splits sections, strips and parses meta lines, then hands each block body
 to the existing TakeAway segment parser. Errors carry line numbers.
 
-## 1. Topic file
+**On disk the skill keeps a topic as a directory**: `<topic>/lesson.md` (front
+matter and the lessons) and `<topic>/practice/<kp>.md` (one KP's items, no heading).
+`dojo.mjs check` and `upload` join them, in the front matter's KP order, into the one
+source below. The `# Practice` heading is added by the join.
+
+## 1. Topic file (as joined)
 
 ```markdown
 ---
@@ -61,7 +66,9 @@ kps:
 
 **Answer:** 0.0256
 **Tolerance:** 0.00005
-**Explain:** …
+
+**Solution:**
+**Step:** …
 
 ---
 
@@ -83,7 +90,7 @@ kps:
 ? Given $X \sim B(3, 0.5)$, compute $P(X = 1)$. Give an exact fraction.
 
 **Answer:** \frac{3}{8}
-**Explain:** …
+
 **Solution:**
 **Step:** Write the pmf …
 **Step:** Substitute …
@@ -106,13 +113,14 @@ III. $P(X \ge 2) > 0.8$.
 5. I, II and III
 
 **Correct:** 2
-**Explain:** …first move, in its own short paragraph…
 
-…next move, with the key equation on its own line:
+**Solution:**
+**Step:** Statement I: …its method, work and verdict…
+**Step:** Statement II: …
+**Step:** Statement III: …with the key equation on its own line:
 
 $$P(X \ge 2) = 1 - (0.7^{10} + 10 \cdot 0.3 \cdot 0.7^{9}) \approx 0.8507$$
-
-…the conclusion.
+**Step:** …combine the verdicts into the answer.
 
 ```
 
@@ -177,19 +185,17 @@ Allowed formats:
 - **input** (TakeAway input block): preferred. No guessing floor. Supports
   `**Tolerance:**`, multiple inputs and matrices, exactly as TakeAway does.
 - **mcq** (TakeAway MCQ block, exactly 5 options). No `{mistake=…}` tags and no
-  `mistakes:` front matter: a wrong pick is simply wrong, and `**Explain:**` teaches.
+  `mistakes:` front matter: a wrong pick is simply wrong, and the Solution teaches.
 - **reveal** blocks are **not allowed** in `# Practice`, because they can't be graded.
 
-Additional item sections, both parsed by the Dojo parser before the block is handed to
-the TakeAway parser:
+Every item (and every lesson check) ends with **`**Solution:**`** followed by `**Step:**`
+lines: the one worked walkthrough, shown after every answer (right, wrong or "Don't know").
+The Dojo parser cuts it off before handing the block to the TakeAway parser.
 
-- `**Explain:**`: required (TakeAway already requires it). Shown after every submit.
-- `**Solution:**` followed by `**Step:**` lines: the full worked solution,
-  shown step by step after "Don't know" and in the "lesson didn't help" path
-  (engine.md §7). The parser accepts it as optional (the explanation is shown if missing), but
-  the skill writes it on **every** item and the skill's validator enforces it. A step is a short
-  instructional paragraph, not a bare formula; may span several lines and contain display math.
-  See `instruction.md`.
+- **No `**Explain:**`.** The parser still accepts one on older content (it is shown only
+  when an item has no Solution), but the skill never writes it, and the validator fails on it.
+- A step is a short instructional paragraph, not a bare formula. It may span several lines
+  and contain display math. See `instruction.md`.
 
 Difficulty mapping (engine.md §1): `d=1..5 → b = −2, −1, 0, 1, 2`.
 
@@ -205,9 +211,6 @@ because a wall of text with inline fractions is hard to read on a phone.
 
 - **Prompts:** each statement (`I.`, `II.`, `III.`), each series and each given goes on
   **its own line, with a blank line between them**. Never write `I. … II. … III.` on one line.
-- **`**Explain:**` and steps:** keep the full walkthrough, but write it as **short
-  paragraphs, one move each**, with a blank line between them. A fraction or key equation
-  that the reasoning turns on goes on its own line as `$$…$$`, not as an inline `\frac`
-  in the middle of a sentence.
-- The validator fails on statements that share a line and on an Explain longer than about
-  280 characters with no paragraph break.
+- **Steps:** one move per step. A fraction or key equation that the reasoning turns on
+  goes on its own line as `$$…$$`, not as an inline `\frac` in the middle of a sentence.
+- The validator fails on statements that share a line.

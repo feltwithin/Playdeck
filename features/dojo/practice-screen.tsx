@@ -1,6 +1,7 @@
 "use client"
 
-import { useMutation, useQuery } from "convex/react"
+import { useMutation } from "convex/react"
+import { useQuery } from "convex-helpers/react/cache/hooks"
 import { AnimatePresence } from "framer-motion"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { ServeResult, SubmitResult } from "@/convex/dojo/student/practice"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Alert, AlertDescription, Button, GlassLoader } from "@/design-system"
+import { Alert, AlertDescription, Button } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { Confetti } from "@/features/feedback/confetti"
@@ -22,6 +23,7 @@ import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { ChangeFocusDialog, type CourseMap } from "./change-focus"
 import { FocusHeader, type FocusInfo } from "./focus-header"
 import { OfferPanel } from "./offer-panel"
+import { PlacementFlow, PlacementOffer } from "./placement-flow"
 import { ReportSheet } from "./report-sheet"
 import {
   type DojoGrade,
@@ -31,7 +33,7 @@ import {
   servedItemToQuestionBlock,
   typedResultIndex,
 } from "./grade"
-import { SketchLoader } from "./sketch-loader"
+import { DojoPageLoader, SketchLoader } from "./sketch-loader"
 import { SolutionSteps } from "./solution-steps"
 
 type ServedItem = Extract<ServeResult, { kind: "item" }>["item"]
@@ -102,6 +104,21 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const [focusOpen, setFocusOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
 
+  // Placement (engine.md §4a): offered on a first visit; "I know this" runs
+  // a test-out of one KP. Practice serving waits until it's over.
+  const startPlacement = useMutation(api.dojo.student.placement.startPlacement)
+  const [placementRunning, setPlacementRunning] = useState(false)
+  const [placementSettled, setPlacementSettled] = useState(false)
+  if (map?.placement.active && !placementRunning && !placementSettled) {
+    setPlacementRunning(true)
+  }
+  const placementMode: "offer" | "flow" | null = placementRunning
+    ? "flow"
+    : map?.placement.offer && !placementSettled
+      ? "offer"
+      : null
+  const inPlacement = placementMode !== null
+
   const load = useCallback(
     async (kpId: Id<"dojoKps"> | null) => {
       if (!courseId) return
@@ -118,7 +135,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
   // First item, and whenever the focus changes.
   useEffect(() => {
-    if (!courseId) return
+    if (!courseId || inPlacement) return
     let cancelled = false
     const start = startRef.current
     startRef.current = null
@@ -134,7 +151,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     return () => {
       cancelled = true
     }
-  }, [courseId, focusParam, serveNext])
+  }, [courseId, focusParam, serveNext, inPlacement])
 
   useEffect(() => {
     if (startParam) router.replace(`/dojo/${slug}`)
@@ -280,6 +297,27 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     else void load(null)
   }
 
+  // "I know this": test out of the current KP (and what it builds on).
+  async function testOut() {
+    if (!item || !courseId || round) return
+    try {
+      await startPlacement({ courseId, kpId: item.kpId })
+      setServed(null)
+      setPlacementRunning(true)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    }
+  }
+
+  function endPlacement() {
+    setPlacementRunning(false)
+    setPlacementSettled(true)
+    setServed(null)
+    setRound(null)
+    // A focus the student just tested out of hands control back to the engine.
+    if (focusParam) router.replace(`/dojo/${slug}`)
+  }
+
   function changeFocus(kpId: Id<"dojoKps"> | null) {
     setFocusOpen(false)
     if (kpId === focusParam) return
@@ -289,7 +327,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   }
 
   // ── Render ──
-  if (map === undefined) return <GlassLoader />
+  if (map === undefined) return <DojoPageLoader />
 
   if (map === null) {
     return (
@@ -331,9 +369,12 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
       myAnswer = typed ? typedResultIndex(false) : -1
     }
   }
-  const wrongAnswer =
-    round?.phase === "answered" && round.grade?.correct === false
+  // The Solution is the one walkthrough, shown after every answer (right or wrong).
   const solutionSteps = item?.solutionSteps ?? []
+  const showSteps =
+    solutionSteps.length > 0 &&
+    (round?.phase === "gave_up" ||
+      (round?.phase === "answered" && round.grade != null))
 
   return (
     <div className="live-frost relative flex h-svh min-h-[32rem] flex-col">
@@ -356,12 +397,28 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
           <AnimatePresence initial={false} mode="wait">
             <StageOverlay
               key={
-                item
-                  ? `${item.itemId}:${item.servedAtMs}`
-                  : (served?.kind ?? "loading")
+                placementMode
+                  ? `placement:${placementMode}`
+                  : item
+                    ? `${item.itemId}:${item.servedAtMs}`
+                    : (served?.kind ?? "loading")
               }
             >
-              {!served && !serveError ? (
+              {placementMode && courseId ? (
+                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
+                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">
+                    {placementMode === "offer" ? (
+                      <PlacementOffer
+                        courseId={courseId}
+                        onStarted={() => setPlacementRunning(true)}
+                        onDeclined={() => setPlacementSettled(true)}
+                      />
+                    ) : (
+                      <PlacementFlow courseId={courseId} onFinished={endPlacement} />
+                    )}
+                  </div>
+                </div>
+              ) : !served && !serveError ? (
                 <SketchLoader
                   label="Loading next question"
                   className="absolute inset-0"
@@ -384,6 +441,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           block={block}
                           state="open"
                           instantFeedback
+                          showExplanation={!showSteps}
                           selfResultFootnote={null}
                           counts={block.options.map(() => 0)}
                           answeredCount={0}
@@ -413,9 +471,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           </Alert>
                         ) : null}
 
-                        {round &&
-                        solutionSteps.length > 0 &&
-                        (round.phase === "gave_up" || wrongAnswer) ? (
+                        {showSteps ? (
                           <SolutionSteps steps={solutionSteps} />
                         ) : null}
 
@@ -496,6 +552,17 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                               >
                                 I don&apos;t know
                               </Button>
+                              {item.mode === "practice" &&
+                              focusKp?.status !== "passed" ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => void testOut()}
+                                  title="Answer two harder questions to skip this skill and what it builds on"
+                                >
+                                  I know this
+                                </Button>
+                              ) : null}
                             </>
                           )}
                           <button
@@ -509,22 +576,42 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
                       </>
                     ) : served?.kind === "caught_up" ? (
-                      <div className="space-y-2 text-left">
-                        <h2 className="font-display text-2xl font-medium text-[#1c2740]">
-                          All caught up
+                      <div className="flex flex-col items-center gap-4 py-4 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="size-8 text-[#3b6fd8]"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2.4}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        </div>
+                        <h2 className="font-display text-3xl font-medium text-[#1c2740]">
+                          You&apos;re all caught up
                         </h2>
-                        <p className="text-[#1c2740]/70">
-                          {served.nextReviewMs
-                            ? `Your next review is ${new Date(served.nextReviewMs).toLocaleString()}.`
-                            : "There's nothing left to practise right now."}{" "}
-                          You can still pick a topic to practise.
+                        <p className="max-w-md text-balance text-[#1c2740]/70">
+                          Great work. Everything is fresh in your mind right
+                          now, so take a well-earned break.
                         </p>
-                        <Button
-                          type="button"
-                          onClick={() => setFocusOpen(true)}
-                        >
-                          Change focus
-                        </Button>
+                        {served.nextReviewMs ? (
+                          <p className="rounded-full bg-white/60 px-4 py-1.5 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
+                            Next review:{" "}
+                            {new Date(served.nextReviewMs).toLocaleDateString(
+                              undefined,
+                              {
+                                weekday: "short",
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              }
+                            )}
+                          </p>
+                        ) : null}
                       </div>
                     ) : served?.kind === "no_items" ? (
                       <div className="space-y-2 text-left">

@@ -130,6 +130,49 @@ KP and topic (SPEC flow: "Do not force the lesson").
 The student may also open any enabled KP directly. If its prerequisites aren't passed,
 show a soft warning ("Builds on X; practise that first?") and let them proceed.
 
+## 4a. Placement and implicit credit
+
+The frontier rule alone starts every new student at the roots and makes them pass each
+one (`passMinAttempts` answers) before anything above opens. Dojo works top-down
+instead: it probes high in the graph, credits downward, and lets reviews and routing
+(§6–7) catch anything the credit got wrong. Code: `engine/credit.ts`,
+`engine/placement.ts`, `lib/credit.ts`, `student/placement.ts`.
+
+**Inferred pass** (override `inferred_pass`, actor = the student):
+- applies only to a KP that is not started or `learning`. A pending lesson
+  (`needs_lesson`) or a lapse (`relearning`) is real evidence of a gap and wins;
+- sets `status = passed`, `inferred = true`, and creates the card due at
+  `now + 3 days` (`INFERRED_FIRST_REVIEW_MS`) rather than the usual short step;
+- `inferred` clears on the KP's next graded answer. A miss in review fires rule R as usual.
+
+**When credit flows:**
+- a KP passes in practice → every transitive prerequisite gets `inferred_pass`;
+- a placement or test-out finishes → the placed KPs and their prerequisites do.
+
+**Implicit review** (override `implicit_review`): a correct answer on a KP grades
+`Good` the card of every passed prerequisite (transitive) that is **due**. Practising
+above a KP keeps it fresh, so placed and passed roots don't come back as a pile of
+direct reviews.
+
+**Placement** (first visit, opt-in). Offered while the student has no KP state and no
+`dojoPlacements` row. One item per probe, near the KP's `passB`:
+- correct → the KP and its ancestors are *known*; wrong or Don't know → the KP and its
+  descendants are *unknown*. A direct answer beats an implied one; a KP implied both
+  ways is unknown;
+- the next probe is the unresolved KP (with servable items) maximising
+  `min(|unresolved ancestors|, |unresolved descendants|)`, a binary search over the
+  DAG, ties going to later KPs;
+- stop at `PLACEMENT_MAX_ITEMS = 12`, when everything is resolved, or on "Stop here"
+  (what's answered still counts). Then `inferred_pass` the known set.
+
+**"I know this"** (test-out of the current KP): `TEST_OUT_ITEMS = 2` of its hardest
+items. Both correct → `inferred_pass` the KP and its prerequisites; a wrong answer ends
+it with nothing placed.
+
+Placement answers are stored on the `dojoPlacements` row, not as `dojoAttempts`. They
+don't touch posteriors or replay; only the resulting overrides do. No solutions are
+shown: placement measures, it doesn't teach.
+
 ## 5. Picking an item within a KP
 
 ```
@@ -266,6 +309,8 @@ events = merge by time:
   overrides                        → mark_passed: status=passed + card init
                                      reset: posterior=prior, status=learning, delete card
                                      dismiss_lesson: clear pending offer
+                                     inferred_pass: §4a (status=passed, inferred, card due +3d)
+                                     implicit_review: card graded Good (§4a)
 replayKp(events, kp, settings) → { kpState, card }
 ```
 

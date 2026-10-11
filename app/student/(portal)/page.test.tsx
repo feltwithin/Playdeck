@@ -51,7 +51,7 @@ vi.mock("@/features/live/use-live-session", () => ({
   }),
 }))
 
-vi.mock("convex/react", () => ({
+vi.mock("convex-helpers/react/cache/hooks", () => ({
   useQuery: () => null,
 }))
 

@@ -36,6 +36,8 @@ export type ParsedLessonBlock = {
   /** Check id, for exposure tracking. */
   checkId?: string
   block: LessonBlock
+  /** A check's `**Solution:**` steps; also rendered into `block.explanation`. */
+  solutionSteps?: string[]
   line: number
 }
 
@@ -534,7 +536,7 @@ function parseLessonChunk(
   claimId: (id: string, line: number) => boolean,
   errors: DojoIssue[]
 ) {
-  const { meta, body } = extractMeta(chunk, errors)
+  const { meta, body, bodyLines } = extractMeta(chunk, errors)
   const line = meta?.line ?? chunk.startLine + firstNonBlank(chunk.lines)
   if (meta && !checkMetaKeys(meta, ["role", "kp", "id"], errors)) return
   const role = (meta?.values.get("role") ?? "tutorial") as BlockRole
@@ -569,18 +571,25 @@ function parseLessonChunk(
     if (!claimId(checkId, line)) return
   }
   // Older sources tag lesson-check options too; drop the tags so they never render.
-  const lines = body.map((l) => MISTAKE_OPTION_RE.exec(l)?.[1] ?? l)
+  let lines = body.map((l) => MISTAKE_OPTION_RE.exec(l)?.[1] ?? l)
+  const cut = role === "check" ? cutSolution(lines, bodyLines, errors) : null
+  if (cut === false) return
+  if (cut) lines = withStandInExplain(cut.blockLines)
   const block = parseSingleBlock(lines, line, errors)
   if (!block) return
   if (role === "check" && block.type === "content") {
     errors.push({ line, message: "A check block must be an MCQ, input or reveal block." })
     return
   }
+  if (cut && block.type !== "content" && block.type !== "reveal") {
+    block.explanation = cut.hadExplain ? block.explanation : stepsAsMarkdown(cut.steps)
+  }
   lesson.blocks.push({
     role,
     ...(role !== "tutorial" && kp ? { kp } : {}),
     ...(checkId != null ? { checkId } : {}),
     block,
+    ...(cut ? { solutionSteps: cut.steps } : {}),
     line,
   })
 }
@@ -627,15 +636,19 @@ function parseItemChunk(
     ok = false
   }
 
-  // Cut the Solution steps (the TakeAway parser would read **Step:** as a reveal block).
   let blockLines = body
   let solutionSteps: string[] | undefined
-  const solIndex = body.findIndex((l) => SOLUTION_RE.test(l.trim()))
-  if (solIndex >= 0) {
-    const steps = parseSolution(body.slice(solIndex), bodyLines.slice(solIndex), errors)
-    if (!steps) ok = false
-    else solutionSteps = steps
-    blockLines = body.slice(0, solIndex)
+  let hadExplain = true
+  const cut = cutSolution(body, bodyLines, errors)
+  if (cut === false) ok = false
+  else if (cut) {
+    solutionSteps = cut.steps
+    hadExplain = cut.hadExplain
+    blockLines = withStandInExplain(cut.blockLines)
+  } else if (!body.some((l) => EXPLAIN_RE.test(l.trim()))) {
+    // Neither: parse anyway so content and reveal blocks get their own message below.
+    hadExplain = false
+    blockLines = withStandInExplain(body)
   }
 
   // Strip `{mistake=tag}` from option lines, remembering the tag per option.
@@ -667,11 +680,15 @@ function parseItemChunk(
   const block = parseSingleBlock(blockLines, line, errors)
   if (!block || !ok) return null
   if (block.type === "content") {
-    errors.push({ line, message: "A practice item must be an input or MCQ block (`?` prompt, answer, `**Explain:**`)." })
+    errors.push({ line, message: "A practice item must be an input or MCQ block (`?` prompt, answer, `**Solution:**`)." })
     return null
   }
   if (block.type === "reveal") {
     errors.push({ line, message: "Reveal blocks can't be graded, so they are not allowed in `# Practice`." })
+    return null
+  }
+  if (!hadExplain && !solutionSteps) {
+    errors.push({ line, message: "A practice item needs a `**Solution:**` with `**Step:**` lines." })
     return null
   }
   const base = {
@@ -681,7 +698,7 @@ function parseItemChunk(
     status: statusText === "paused" ? ("paused" as const) : ("active" as const),
     ...(block.title != null ? { title: block.title } : {}),
     prompt: block.prompt,
-    explanation: block.explanation,
+    explanation: hadExplain ? block.explanation : "",
     ...(solutionSteps ? { solutionSteps } : {}),
     line,
   }
@@ -710,6 +727,36 @@ function parseItemChunk(
     }),
     correctIndex: block.correctIndex,
   }
+}
+
+/**
+ * Cut a block's trailing `**Solution:**` (the TakeAway parser would read `**Step:**` as a
+ * reveal block). Null when there is none, false when it is malformed.
+ */
+function cutSolution(
+  body: string[],
+  bodyLines: number[],
+  errors: DojoIssue[]
+): { blockLines: string[]; steps: string[]; hadExplain: boolean } | null | false {
+  const solIndex = body.findIndex((l) => SOLUTION_RE.test(l.trim()))
+  if (solIndex < 0) return null
+  const steps = parseSolution(body.slice(solIndex), bodyLines.slice(solIndex), errors)
+  if (!steps) return false
+  const blockLines = body.slice(0, solIndex)
+  return { blockLines, steps, hadExplain: blockLines.some((l) => EXPLAIN_RE.test(l.trim())) }
+}
+
+/**
+ * Dojo teaches through the Solution and has no `**Explain:**`, but the TakeAway parser
+ * needs one to recognise the block, so stand one in. Callers replace the explanation.
+ */
+function withStandInExplain(lines: string[]): string[] {
+  return lines.some((l) => EXPLAIN_RE.test(l.trim())) ? lines : [...lines, "", "**Explain:** -"]
+}
+
+/** Solution steps as one Markdown explanation, for players that show `block.explanation`. */
+function stepsAsMarkdown(steps: string[]): string {
+  return steps.map((s, i) => `**${i + 1}.** ${s}`).join("\n\n")
 }
 
 function parseSolution(lines: string[], lineNos: number[], errors: DojoIssue[]): string[] | null {

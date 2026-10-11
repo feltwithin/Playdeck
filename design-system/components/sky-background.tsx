@@ -6,7 +6,9 @@ import { cn } from "../lib/utils"
 type Ogl = typeof import("ogl")
 
 // x, y (uv, y up), radius (in screen heights), x-stretch. A real-sky layout:
-// big banks low-left and right, smaller puffs drifting higher up.
+// big banks low-left and right, smaller puffs drifting higher up. Only y,
+// radius and stretch are used as-is: the x start is reseeded per mount by
+// randomStartLayout, so no two loads open on the same sky.
 const CLOUD_LAYOUT: [number, number, number, number][] = [
   [0.04, 0.28, 0.26, 1.45],
   [0.3, 0.06, 0.14, 1.7],
@@ -17,6 +19,32 @@ const CLOUD_LAYOUT: [number, number, number, number][] = [
   [0.46, 0.2, 0.1, 1.8],
 ]
 const MAX_CLOUDS = CLOUD_LAYOUT.length
+
+// How far a cloud's height may wander from its layout height (uv).
+const Y_JITTER = 0.08
+
+/**
+ * Randomised starting sky. Each cloud keeps its size and roughly its height,
+ * but drops into a random point of its own slot of the width, and the slots
+ * are shuffled: every load gets a fresh arrangement, still evenly spread out
+ * instead of clumping into one corner.
+ */
+function randomStartLayout(): typeof CLOUD_LAYOUT {
+  const slot = 1 / CLOUD_LAYOUT.length
+  const slots = CLOUD_LAYOUT.map((_, i) => i)
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const tmp = slots[i]
+    slots[i] = slots[j]
+    slots[j] = tmp
+  }
+  return CLOUD_LAYOUT.map(([, y, r, s], i) => [
+    (slots[i] + Math.random()) * slot,
+    Math.min(1, Math.max(0, y + (Math.random() * 2 - 1) * Y_JITTER)),
+    r,
+    s,
+  ])
+}
 
 // Wind, in uv widths per second. Every cloud shares it, so the cursor trail
 // can be stored in "cloud space" and drift along with them.
@@ -306,7 +334,7 @@ function mountSky(
 
   // Plain arrays, not Float32Array: OGL only binds `uClouds[0]`-style array
   // uniforms when Array.isArray(value) is true.
-  const clouds = CLOUD_LAYOUT.map(([x, y, r, s]) => ({ x, y, r, s }))
+  const clouds = randomStartLayout().map(([x, y, r, s]) => ({ x, y, r, s }))
   const cloudData: number[] = new Array(MAX_CLOUDS * 4).fill(0)
   const seedData: number[] = clouds.flatMap(() => [
     Math.random() * 100,

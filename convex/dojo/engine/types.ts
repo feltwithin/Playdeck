@@ -63,6 +63,8 @@ export type KpModel = {
   passedAtMs?: number
   /** Last completed lesson slice for this KP (rule A, "didn't help"). */
   lastLessonCompletedMs?: number
+  /** Passed by implicit credit (engine.md §4a), not yet answered directly. */
+  inferred?: boolean
 }
 
 /** `dojoCards`: ts-fsrs `Card` with epoch-ms dates (Convex can't store Date). */
@@ -87,6 +89,13 @@ export type AttemptInput = {
   correct?: boolean
 }
 
-export type OverrideKind = "mark_passed" | "reset" | "dismiss_lesson"
+export type OverrideKind =
+  | "mark_passed"
+  | "reset"
+  | "dismiss_lesson"
+  /** Implicit credit from a dependent KP or placement (engine.md §4a). */
+  | "inferred_pass"
+  /** A correct answer on a dependent KP counted as this KP's review. */
+  | "implicit_review"
 
 export type Trigger = { reason: TriggerReason }

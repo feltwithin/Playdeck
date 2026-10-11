@@ -13,7 +13,6 @@ import {
   AlertTitle,
   Button,
   buttonVariants,
-  cn,
   EmptyState,
 } from "@/design-system"
 import { toErrorMessage } from "@/features/live/mutation-errors"
@@ -21,14 +20,6 @@ import { toErrorMessage } from "@/features/live/mutation-errors"
 import { Pill, StudioHeader } from "./studio-ui"
 import { TopicWorkbench } from "./topic-editor"
 import { SketchLoader } from "../sketch-loader"
-
-type Status = "draft" | "committed" | "discarded"
-
-const STATUS_TABS: [Status, string][] = [
-  ["draft", "In review"],
-  ["committed", "Committed"],
-  ["discarded", "Discarded"],
-]
 
 function when(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -41,8 +32,7 @@ function when(iso: string) {
 
 /** /studio/dojo/drafts: topics the playdeck-dojo skill uploaded for review. */
 export function DojoDraftsPage() {
-  const [status, setStatus] = useState<Status>("draft")
-  const drafts = useQuery(api.dojo.studio.drafts.list, { status })
+  const drafts = useQuery(api.dojo.studio.drafts.list, {})
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
@@ -51,35 +41,12 @@ export function DojoDraftsPage() {
         title="Drafts"
         subtitle="Lessons and practice written by Claude. Review, edit, then commit to a course."
       />
-      <div role="tablist" className="flex gap-1 self-start rounded-sm border border-border bg-muted/40 p-1">
-        {STATUS_TABS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={status === id}
-            onClick={() => setStatus(id)}
-            className={cn(
-              "rounded-sm px-3 py-1.5 text-sm",
-              status === id
-                ? "bg-background font-medium shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       {drafts === undefined ? (
         <SketchLoader className="h-40" />
       ) : drafts.length === 0 ? (
         <EmptyState
-          title={status === "draft" ? "Nothing to review" : "None yet"}
-          description={
-            status === "draft"
-              ? "Give Claude a lesson and sample exercises with the playdeck-dojo skill. Its drafts land here."
-              : undefined
-          }
+          title="Nothing to review"
+          description="Give Claude a lesson and sample exercises with the playdeck-dojo skill, or press Draft changes on a course topic. Drafts land here."
         />
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-sm border border-border">
@@ -101,7 +68,7 @@ export function DojoDraftsPage() {
                   <span>{draft.kpCount} KPs</span>
                   <span>{draft.lessonCount} lessons</span>
                   <span>{draft.itemCount} items</span>
-                  <span className="w-28 text-right">{when(draft.committedAt ?? draft.updatedAt)}</span>
+                  <span className="w-28 text-right">{when(draft.updatedAt)}</span>
                 </div>
               </Link>
             </li>
@@ -124,6 +91,35 @@ export function DraftsLink() {
         </span>
       ) : null}
     </Link>
+  )
+}
+
+/** Put a committed or discarded draft back into review. */
+function ReopenButton({ draftId, label }: { draftId: Id<"dojoDrafts">; label: string }) {
+  const setStatus = useMutation(api.dojo.studio.drafts.setStatus)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        pending={pending}
+        onClick={async () => {
+          setPending(true)
+          setError(null)
+          try {
+            await setStatus({ draftId, status: "draft" })
+          } catch (err) {
+            setError(toErrorMessage(err) ?? "Could not reopen the draft.")
+          }
+          setPending(false)
+        }}
+      >
+        {label}
+      </Button>
+      {error ? <span className="text-xs text-destructive">{error}</span> : null}
+    </>
   )
 }
 
@@ -183,15 +179,10 @@ export function DojoDraftReview({ draftId }: { draftId: Id<"dojoDrafts"> }) {
                 >
                   Open topic
                 </Link>
+                <ReopenButton draftId={draftId} label="Edit as draft" />
               </>
             ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setStatus({ draftId, status: "draft" })}
-              >
-                Back to review
-              </Button>
+              <ReopenButton draftId={draftId} label="Back to review" />
             )}
           </AlertDescription>
         </Alert>

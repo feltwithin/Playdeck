@@ -1,18 +1,20 @@
 "use client"
 
-import { useMutation, useQuery } from "convex/react"
+import { useMutation } from "convex/react"
+import { useQuery } from "convex-helpers/react/cache/hooks"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Alert, AlertDescription, Button, GlassLoader } from "@/design-system"
+import { Alert, AlertDescription, Button } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import { useSound } from "@/features/feedback/sound"
 import { GlassPanel } from "@/features/live/join-shell"
 import { FrostProgress } from "@/features/slides/frost-stage"
 import { ReportSheet } from "./report-sheet"
+import { DojoPageLoader } from "./sketch-loader"
 import {
   LessonBlockCard,
   isBlockDone,
@@ -107,7 +109,7 @@ export function DojoLessonSlicePlayer({
       </div>
     )
   }
-  if (slice === undefined) return <GlassLoader />
+  if (slice === undefined) return <DojoPageLoader />
 
   const blocks = slice.blocks as unknown as LessonBlock[]
   const total = blocks.length

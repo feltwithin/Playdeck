@@ -31,6 +31,7 @@ type Report = {
   topicKey: string | null
   errors: string[]
   warnings: string[]
+  notes: string[]
   counts: Record<string, number>
   kps: { key: string; title: string; prerequisites: string[]; items: number; low: number; high: number }[]
 }
@@ -58,52 +59,113 @@ function checkFigures(markdown: string, r: Report) {
   })
 }
 
-// Layout (format.md): statements on their own lines, explanations in short paragraphs.
+/**
+ * Studio checks a draft against the COMMITTED topics only, so a prerequisite into another
+ * draft resolves only once that draft is committed. Drafts that need each other can never
+ * be committed, and a prerequisite into a later topic (higher `order`) is how that starts.
+ */
+function checkCommitOrder(topicKey: string, markdown: string, outline: Outline, r: Report) {
+  const parse = (md: string) => parseTopic(md).topic
+  const committed = new Map(outline.sources.map((s) => [s.topicKey, parse(s.markdown)]))
+  const committedKps = new Set([
+    ...[...committed.values()].flatMap((t) => t?.kps.map((k) => k.key) ?? []),
+    ...(outline.parent?.published.kps.map((k) => k.key) ?? []),
+  ])
+  const pending = new Map<string, ReturnType<typeof parse>>([[topicKey, parse(markdown)]])
+  for (const d of outline.pendingDrafts) if (!pending.has(d.topicKey)) pending.set(d.topicKey, parse(d.markdown))
+
+  const owner = new Map<string, string>()
+  const order = new Map<string, number>()
+  for (const [key, t] of [...committed, ...pending]) {
+    if (t) order.set(key, t.order)
+  }
+  for (const [key, t] of pending) for (const kp of t?.kps ?? []) owner.set(kp.key, key)
+  for (const [key, t] of committed) for (const kp of t?.kps ?? []) if (!owner.has(kp.key)) owner.set(kp.key, key)
+
+  // Draft → the other drafts it needs committed first.
+  const needs = new Map<string, Set<string>>()
+  for (const [key, t] of pending) {
+    const set = new Set<string>()
+    for (const kp of t?.kps ?? []) {
+      for (const ref of kp.prerequisites) {
+        const kpKey = ref.split("/").pop()!
+        const from = owner.get(kpKey)
+        if (from && from !== key && pending.has(from) && !committedKps.has(kpKey)) set.add(from)
+      }
+    }
+    needs.set(key, set)
+  }
+
+  // Forward references from this topic.
+  const mine = pending.get(topicKey)
+  for (const kp of mine?.kps ?? []) {
+    for (const ref of kp.prerequisites) {
+      const from = owner.get(ref.split("/").pop()!)
+      if (from && from !== topicKey && (order.get(from) ?? 0) > (mine?.order ?? 0)) {
+        r.warnings.push(
+          `KP ${kp.key} requires ${ref}, in topic ${from} (order ${order.get(from)}), which comes after this one (order ${mine?.order}). Move the KP to a later topic.`
+        )
+      }
+    }
+  }
+
+  // Depth-first from this draft: a loop anywhere it leads blocks it; otherwise the
+  // finishing order is the commit order.
+  const path: string[] = []
+  const done: string[] = []
+  const loops: string[][] = []
+  const walk = (key: string) => {
+    const at = path.indexOf(key)
+    if (at >= 0) return void loops.push([...path.slice(at), key])
+    if (done.includes(key)) return
+    path.push(key)
+    for (const next of needs.get(key) ?? []) walk(next)
+    path.pop()
+    done.push(key)
+  }
+  walk(topicKey)
+  for (const loop of loops) {
+    r.errors.push(`Drafts ${loop.join(" → ")} require each other's KPs, so none of them can be committed first. Move a KP so prerequisites only point to earlier topics.`)
+  }
+  if (loops.length) return
+
+  const first = done.filter((key) => key !== topicKey)
+  if (first.length) r.notes.push(`Commit order in Studio: ${[...first, topicKey].join(" → ")} (this draft's prerequisites resolve only once those drafts are committed).`)
+}
+
+// Layout (format.md): statements on their own lines.
 const STATEMENTS_ON_ONE_LINE = /(^|[?:.]\s+)(\*\*)?I\.(\*\*)?\s.*\s(\*\*)?II\.(\*\*)?\s/
-const EXPLAIN_PARAGRAPH_CHARS = 280
 
 function checkLayout(markdown: string, r: Report) {
   markdown.split("\n").forEach((l, i) => {
     if (STATEMENTS_ON_ONE_LINE.test(l)) {
       r.errors.push(`line ${i + 1}: statements I, II, III share one line. Put each on its own line, with a blank line between.`)
     }
+    if (/^\*\*Explain:\*\*/.test(l.trim())) {
+      r.errors.push(`line ${i + 1}: **Explain:** is retired. The **Solution:** is the one walkthrough; fold anything this adds into its steps and delete it.`)
+    }
   })
 }
 
-function checkExplainParagraphs(where: string, explanation: string, r: Report) {
-  if (explanation.trim().length > EXPLAIN_PARAGRAPH_CHARS && !/\n\s*\n/.test(explanation.trim())) {
-    r.errors.push(`${where}: **Explain:** is one long paragraph. Split it into short paragraphs (one move each, blank line between), with key equations as $$…$$ on their own lines.`)
-  }
-}
-
 // Instructional floor (references/instruction.md): solutions teach, they do not just state.
-function checkInstructional(
-  where: string,
-  item: { difficulty: number; explanation: string; solutionSteps?: string[] },
-  r: Report,
-) {
-  const steps = item.solutionSteps ?? []
-  const minSteps = item.difficulty >= 5 ? 5 : item.difficulty >= 3 ? 4 : 3
+function checkSteps(where: string, steps: string[], minSteps: number, minAvg: number, r: Report) {
   if (steps.length === 0) {
-    r.errors.push(`${where}: no **Solution:**. Every item needs a narrated, step-by-step solution (instruction.md).`)
-  } else {
-    if (steps.length < minSteps) {
-      r.errors.push(`${where}: ${steps.length} solution steps; d=${item.difficulty} needs at least ${minSteps}. Explain each move separately.`)
-    }
-    const short = steps.filter((s) => s.replace(/\s+/g, " ").length < 25).length
-    if (short > 0) r.errors.push(`${where}: ${short} solution step(s) under 25 characters. A step explains a move and why; it is not a bare formula.`)
-    const avg = steps.reduce((n, s) => n + s.replace(/\s+/g, " ").length, 0) / steps.length
-    if (avg < 70) r.errors.push(`${where}: solution steps average ${Math.round(avg)} characters; write at least 70 (say what you do and why).`)
+    r.errors.push(`${where}: no **Solution:**. Every item and lesson check needs a narrated, step-by-step solution (instruction.md).`)
+    return
   }
-  if (item.explanation.replace(/\s+/g, " ").trim().length < 100) {
-    r.errors.push(`${where}: **Explain:** is under 100 characters. Say which method, why it applies, the key move and the result.`)
+  if (steps.length < minSteps) {
+    r.errors.push(`${where}: ${steps.length} solution steps; it needs at least ${minSteps}. Explain each move separately.`)
   }
+  const short = steps.filter((s) => s.replace(/\s+/g, " ").length < 25).length
+  if (short > 0) r.errors.push(`${where}: ${short} solution step(s) under 25 characters. A step explains a move and why; it is not a bare formula.`)
+  const avg = steps.reduce((n, s) => n + s.replace(/\s+/g, " ").length, 0) / steps.length
+  if (avg < minAvg) r.errors.push(`${where}: solution steps average ${Math.round(avg)} characters; write at least ${minAvg} (say what you do and why).`)
 }
 
 it("validates the topic", async () => {
   const markdown = fs.readFileSync(file, "utf8")
   const outline: Outline | null = outlinePath ? JSON.parse(fs.readFileSync(outlinePath, "utf8")) : null
-  const r: Report = { topicKey: null, errors: [], warnings: [], counts: {}, kps: [] }
+  const r: Report = { topicKey: null, errors: [], warnings: [], notes: [], counts: {}, kps: [] }
 
   const parsed = parseTopic(markdown)
   for (const e of parsed.errors) r.errors.push(`line ${e.line}: ${e.message}`)
@@ -123,19 +185,18 @@ it("validates the topic", async () => {
     // Math renders, and every typed answer parses and grades itself correct.
     for (const lesson of topic.lessons) {
       for (const b of lesson.blocks) {
-        checkMath(`lesson ${lesson.id} line ${b.line}`, JSON.stringify(b.block), r)
-        if (b.block.type === "mcq" || b.block.type === "input") {
-          checkExplainParagraphs(`lesson ${lesson.id} line ${b.line}`, b.block.explanation, r)
+        const where = `lesson ${lesson.id} check (line ${b.line})`
+        checkMath(where, JSON.stringify(b.block), r)
+        if (b.role === "check" && (b.block.type === "mcq" || b.block.type === "input")) {
+          checkSteps(where, b.solutionSteps ?? [], 1, 50, r)
         }
       }
     }
     for (const item of topic.items) {
       const where = `item ${item.id} (line ${item.line})`
       checkMath(where, item.prompt, r)
-      checkMath(`${where} explain`, item.explanation, r)
       for (const step of item.solutionSteps ?? []) checkMath(`${where} step`, step, r)
-      checkInstructional(where, item, r)
-      checkExplainParagraphs(where, item.explanation, r)
+      checkSteps(where, item.solutionSteps ?? [], item.difficulty >= 5 ? 5 : item.difficulty >= 3 ? 4 : 3, 70, r)
       for (const option of item.options ?? []) checkMath(`${where} option`, option.markdown, r)
       if (item.answerSpec) {
         for (const field of item.answerSpec.fields) {
@@ -213,6 +274,7 @@ it("validates the topic", async () => {
           .filter((id) => myIds.has(id))
         if (clash.length) r.errors.push(`ids ${clash.slice(0, 5).join(", ")} clash with draft ${draft.id} (${draft.topicKey}).`)
       }
+      checkCommitOrder(topic.key, markdown, outline, r)
     } else {
       r.warnings.push("No course outline: prerequisites into other topics were not checked (pass --course).")
     }

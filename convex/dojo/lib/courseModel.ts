@@ -165,6 +165,7 @@ export function rowToModel(row: Doc<"dojoKpStates"> | null): KpModel {
     lastAttemptMs: row.lastAttemptMs,
     passedAtMs: row.passedAtMs,
     lastLessonCompletedMs: row.lastLessonCompletedMs,
+    inferred: row.inferred,
   }
 }
 
@@ -180,6 +181,7 @@ export function modelToFields(model: KpModel) {
     lastAttemptMs: model.lastAttemptMs,
     passedAtMs: model.passedAtMs,
     lastLessonCompletedMs: model.lastLessonCompletedMs,
+    inferred: model.inferred,
   }
 }
 
