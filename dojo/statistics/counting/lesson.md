@@ -21,7 +21,7 @@ kps:
 :: id=counting-lesson minutes=100 title="Counting techniques"
 
 ## Why we count
-:: role=tutorial
+:: role=tutorial kp=multiplication-rule
 
 Many probabilities come down to one question: *how many ways can this happen?* If a lot of $N$ sensors is sampled, how many different samples are there? How many distinct serial numbers can a product line use? How many orders can a technician test the boards in?
 
@@ -30,7 +30,7 @@ Listing the possibilities one by one works for tiny cases and becomes hopeless f
 ---
 
 ## The rule of sum: "this or that"
-:: role=tutorial
+:: role=tutorial kp=multiplication-rule
 
 A technician needs **one** probe for a job. The bench holds $3$ temperature probes and $4$ pressure probes. Picking a probe means choosing *either* a temperature probe *or* a pressure probe, never both. The choices are separate piles, so we just add them up:
 
@@ -63,7 +63,7 @@ $$3 + 5 + 2 = 10.$$
 **Answer:** 18
 
 **Solution:**
-**Step:** One fuse is taken, and it is type A *or* B *or* C *or* D, so we add the group sizes. The fuses are in separate groups, so none is counted twice: $6 + 4 + 7 + 1 = 18$ choices.
+**Step:** Recall the rule of sum: if a task is done in one of several separate groups of ways, the total is $m_1 + m_2 + \cdots$. One fuse is taken, and it is type A *or* B *or* C *or* D, so we add the group sizes. The fuses are in separate groups, so none is counted twice: $6 + 4 + 7 + 1 = 18$ choices.
 
 ---
 
@@ -73,12 +73,12 @@ $$3 + 5 + 2 = 10.$$
 **Answer:** 16
 
 **Solution:**
-**Step:** The tester picks one build from the stable group *or* the beta group *or* the nightly group, so the rule of sum applies. A build has one tag, so the groups do not overlap: $4 + 3 + 9 = 16$ builds.
+**Step:** Recall the rule of sum: if a task is done in one of several separate groups of ways, the total is $m_1 + m_2 + \cdots$. The tester picks one build from the stable group *or* the beta group *or* the nightly group, so the rule of sum applies. A build has one tag, so the groups do not overlap: $4 + 3 + 9 = 16$ builds.
 
 ---
 
 ## The rule of product: "this and that"
-:: role=tutorial
+:: role=tutorial kp=multiplication-rule
 
 Now suppose an order for a VS-100 sensor needs a housing colour **and** a cable length. There are $3$ colours and $2$ cable lengths. Every colour can be paired with every length, so we list the pairs in a table:
 
@@ -121,7 +121,7 @@ $$8 \times 2 \times 2 = 32.$$
 **Answer:** 60
 
 **Solution:**
-**Step:** An order includes a colour *and* a cable length *and* a connector, so we multiply the number of options for each choice. The counts are $3$, $4$ and $5$: $3 \times 4 \times 5 = 60$ orders.
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, the total is $m_1 \times m_2 \times \cdots$. An order includes a colour *and* a cable length *and* a connector, so we multiply the number of options for each choice. The counts are $3$, $4$ and $5$: $3 \times 4 \times 5 = 60$ orders.
 
 ---
 
@@ -131,12 +131,12 @@ $$8 \times 2 \times 2 = 32.$$
 **Answer:** 32
 
 **Solution:**
-**Step:** Each of the $5$ jumpers makes its own choice between $2$ options, so we multiply: $2 \times 2 \times 2 \times 2 \times 2 = 2^5 = 32$ settings. (Each extra jumper doubles the count.)
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, the total is $m_1 \times m_2 \times \cdots$. Each of the $5$ jumpers makes its own choice between $2$ options, so we multiply: $2 \times 2 \times 2 \times 2 \times 2 = 2^5 = 32$ settings. (Each extra jumper doubles the count.)
 
 ---
 
 ## Slots: using both rules together
-:: role=tutorial
+:: role=tutorial kp=multiplication-rule
 
 Many counting problems describe a code with several **slots**, such as a serial number or a lock. The method is the same every time:
 
@@ -177,7 +177,7 @@ $$18 \times 18 \times 18 \times 18 \times 18 = 18^5 = 1\,889\,568.$$
 **Answer:** 2197
 
 **Solution:**
-**Step:** Each slot holds a letter *or* a digit, so a slot has $3 + 10 = 13$ options by the rule of sum. The three slots are chosen independently, so we multiply: $13^3 = 13 \times 13 \times 13 = 2197$ codes.
+**Step:** Recall the rule of product, and the rule of sum for a slot that allows "this *or* that": $\text{total} = m_1 \times m_2 \times \cdots$ and $m_{\text{slot}} = m_a + m_b$. Each slot holds a letter *or* a digit, so a slot has $3 + 10 = 13$ options by the rule of sum. The three slots are chosen independently, so we multiply: $13^3 = 13 \times 13 \times 13 = 2197$ codes.
 
 ---
 
@@ -187,12 +187,12 @@ $$18 \times 18 \times 18 \times 18 \times 18 = 18^5 = 1\,889\,568.$$
 **Answer:** 38416
 
 **Solution:**
-**Step:** A slot holds a letter *or* a digit: $4 + 10 = 14$ options by the rule of sum. There are four slots, so the rule of product gives $14^4 = 14 \times 14 \times 14 \times 14 = 38\,416$ codes.
+**Step:** Recall the rule of product, and the rule of sum for a slot that allows "this *or* that": $\text{total} = m_1 \times m_2 \times \cdots$ and $m_{\text{slot}} = m_a + m_b$. A slot holds a letter *or* a digit: $4 + 10 = 14$ options by the rule of sum. There are four slots, so the rule of product gives $14^4 = 14 \times 14 \times 14 \times 14 = 38\,416$ codes.
 
 ---
 
 ## Arranging objects in a line: n!
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 How many ways can $3$ sensors, called $A$, $B$ and $C$, be mounted in a row? We fill three slots with the rule of product, remembering that a sensor already mounted cannot be used again:
 
@@ -233,7 +233,7 @@ $$6! = 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 720.$$
 **Answer:** 5040
 
 **Solution:**
-**Step:** All $7$ different boards are used, so the number of orders is $7!$. The first test can use any of $7$ boards, the next $6$, and so on: $7! = 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 5040$.
+**Step:** Recall that $n$ different objects can be arranged in order in $n! = n(n-1)\cdots 2 \cdot 1$ ways. All $7$ different boards are used, so the number of orders is $7!$. The first test can use any of $7$ boards, the next $6$, and so on: $7! = 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 5040$.
 
 ---
 
@@ -243,12 +243,12 @@ $$6! = 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 720.$$
 **Answer:** 24
 
 **Solution:**
-**Step:** The $4$ different layers can be stacked in $4!$ orders: $4$ choices for the bottom layer, $3$ for the next, then $2$, then $1$. So $4! = 4 \times 3 \times 2 \times 1 = 24$.
+**Step:** Recall that $n$ different objects can be arranged in order in $n! = n(n-1)\cdots 2 \cdot 1$ ways. The $4$ different layers can be stacked in $4!$ orders: $4$ choices for the bottom layer, $3$ for the next, then $2$, then $1$. So $4! = 4 \times 3 \times 2 \times 1 = 24$.
 
 ---
 
 ## Permutations: order matters
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 A **permutation** is a selection or arrangement where **order matters**. The arrangements $A, B, C$ and $C, B, A$ use the same objects but are different permutations.
 
@@ -279,7 +279,7 @@ $$7! = 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 5040.$$
 **Answer:** 720
 
 **Solution:**
-**Step:** The letters F, I, L, T, E, R are all different, so every rearrangement counts and the answer is $n!$ with $n = 6$ letters: $6! = 720$.
+**Step:** Recall that $n$ different objects can be arranged in order in $n! = n(n-1)\cdots 2 \cdot 1$ ways. The letters F, I, L, T, E, R are all different, so every rearrangement counts and the answer is $n!$ with $n = 6$ letters: $6! = 720$.
 
 ---
 
@@ -289,12 +289,12 @@ $$7! = 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 5040.$$
 **Answer:** 40320
 
 **Solution:**
-**Step:** SPECTRUM has $8$ letters and none repeats (S, P, E, C, T, R, U, M), so the number of permutations is $8! = 8 \times 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 40\,320$.
+**Step:** Recall that $n$ different objects can be arranged in order in $n! = n(n-1)\cdots 2 \cdot 1$ ways. SPECTRUM has $8$ letters and none repeats (S, P, E, C, T, R, U, M), so the number of permutations is $8! = 8 \times 7 \times 6 \times 5 \times 4 \times 3 \times 2 \times 1 = 40\,320$.
 
 ---
 
 ## Choosing and ordering only some objects: P(n, r)
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 Often we use only some of the objects. Suppose $5$ prototype boards are available and we place $3$ of them in a rack with $3$ slots. The order matters, because slot 1, slot 2 and slot 3 are different. Fill the slots one at a time:
 
@@ -337,7 +337,7 @@ $$\frac{12 \cdot 11 \cdot 10!}{10!} = 12 \cdot 11 = 132.$$
 **Answer:** 720
 
 **Solution:**
-**Step:** With $n = 10$ and $r = 3$ we want three factors counting down from $10$: $\dfrac{10!}{7!} = 10 \cdot 9 \cdot 8 = 720$, because the $7!$ cancels the rest of $10!$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = {}_nP_r = \dfrac{n!}{(n-r)!}$. With $n = 10$ and $r = 3$ we want three factors counting down from $10$: $\dfrac{10!}{7!} = 10 \cdot 9 \cdot 8 = 720$, because the $7!$ cancels the rest of $10!$.
 
 ---
 
@@ -347,12 +347,12 @@ $$\frac{12 \cdot 11 \cdot 10!}{10!} = 12 \cdot 11 = 132.$$
 **Answer:** 15120
 
 **Solution:**
-**Step:** Here $n = 9$ and $r = 5$, so we multiply five factors counting down from $9$: $\dfrac{9!}{4!} = 9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 = 15\,120$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = {}_nP_r = \dfrac{n!}{(n-r)!}$. Here $n = 9$ and $r = 5$, so we multiply five factors counting down from $9$: $\dfrac{9!}{4!} = 9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 = 15\,120$.
 
 ---
 
 ## Other notation for permutations
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 You will see the same quantity written in several ways:
 
@@ -385,7 +385,7 @@ $$P(10, 4) = \frac{10!}{6!} = \frac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6!}{6!} = 1
 **Answer:** 1716
 
 **Solution:**
-**Step:** $P(13, 3)$ means $n = 13$ and $r = 3$, so it is $\dfrac{13!}{10!} = 13 \cdot 12 \cdot 11$. Multiplying, $13 \cdot 12 = 156$ and $156 \cdot 11 = 1716$.
+**Step:** Recall $P(n, r) = \dfrac{n!}{(n-r)!}$. $P(13, 3)$ means $n = 13$ and $r = 3$, so it is $\dfrac{13!}{10!} = 13 \cdot 12 \cdot 11$. Multiplying, $13 \cdot 12 = 156$ and $156 \cdot 11 = 1716$.
 
 ---
 
@@ -395,12 +395,12 @@ $$P(10, 4) = \frac{10!}{6!} = \frac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6!}{6!} = 1
 **Answer:** 20160
 
 **Solution:**
-**Step:** Here $n = 8$ and $r = 6$, so we multiply six factors counting down from $8$: $8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3$. Step by step, $8 \cdot 7 = 56$, then $\cdot 6 = 336$, then $\cdot 5 = 1680$, then $\cdot 4 = 6720$, then $\cdot 3 = 20\,160$.
+**Step:** Recall $P(n, r) = \dfrac{n!}{(n-r)!}$. Here $n = 8$ and $r = 6$, so we multiply six factors counting down from $8$: $8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3$. Step by step, $8 \cdot 7 = 56$, then $\cdot 6 = 336$, then $\cdot 5 = 1680$, then $\cdot 4 = 6720$, then $\cdot 3 = 20\,160$.
 
 ---
 
 ## Ordered selections from a small group
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 The formula becomes a tool for word problems when you can spot the two numbers.
 
@@ -434,7 +434,7 @@ $$P(9, 4) = \frac{9!}{5!} = \frac{9 \cdot 8 \cdot 7 \cdot 6 \cdot 5!}{5!} = 9 \c
 **Answer:** 336
 
 **Solution:**
-**Step:** The stations are different, so swapping two inspectors gives a new arrangement: order matters. We fill $r = 3$ stations from $n = 8$ inspectors, so $P(8, 3) = 8 \cdot 7 \cdot 6 = 336$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = \dfrac{n!}{(n-r)!}$. The stations are different, so swapping two inspectors gives a new arrangement: order matters. We fill $r = 3$ stations from $n = 8$ inspectors, so $P(8, 3) = 8 \cdot 7 \cdot 6 = 336$.
 
 ---
 
@@ -444,12 +444,12 @@ $$P(9, 4) = \frac{9!}{5!} = \frac{9 \cdot 8 \cdot 7 \cdot 6 \cdot 5!}{5!} = 9 \c
 **Answer:** 360
 
 **Solution:**
-**Step:** The four positions are different, so order matters. We choose and place $r = 4$ antennas from $n = 6$: $P(6, 4) = 6 \cdot 5 \cdot 4 \cdot 3 = 360$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = \dfrac{n!}{(n-r)!}$. The four positions are different, so order matters. We choose and place $r = 4$ antennas from $n = 6$: $P(6, 4) = 6 \cdot 5 \cdot 4 \cdot 3 = 360$.
 
 ---
 
 ## Ordered selections from a large group
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 Nothing changes when the group is large. The numbers are bigger, but cancelling the tail of the factorial means we multiply only $r$ numbers, never all of $n!$. Do not expand $25!$: for $r = 3$, write the three factors $25 \cdot 24 \cdot 23$ and stop.
 
@@ -476,7 +476,7 @@ $$P(25, 3) = 25 \cdot 24 \cdot 23 = 600 \cdot 23 = 13\,800.$$
 **Answer:** 59280
 
 **Solution:**
-**Step:** The ranks are different, so order matters, with $n = 40$ and $r = 3$. The slot method gives $40 \cdot 39 \cdot 38$: $40 \cdot 39 = 1560$, and $1560 \cdot 38 = 59\,280$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = \dfrac{n!}{(n-r)!}$. The ranks are different, so order matters, with $n = 40$ and $r = 3$. The slot method gives $40 \cdot 39 \cdot 38$: $40 \cdot 39 = 1560$, and $1560 \cdot 38 = 59\,280$.
 
 ---
 
@@ -486,12 +486,12 @@ $$P(25, 3) = 25 \cdot 24 \cdot 23 = 600 \cdot 23 = 13\,800.$$
 **Answer:** 95040
 
 **Solution:**
-**Step:** Each job goes to one chamber, and the jobs are different, so order matters. We fill $r = 5$ jobs from $n = 12$ chambers: $12 \cdot 11 \cdot 10 \cdot 9 \cdot 8 = 95\,040$.
+**Step:** Recall the number of ways to choose and order $r$ of $n$ different objects: $P(n, r) = \dfrac{n!}{(n-r)!}$. Each job goes to one chamber, and the jobs are different, so order matters. We fill $r = 5$ jobs from $n = 12$ chambers: $12 \cdot 11 \cdot 10 \cdot 9 \cdot 8 = 95\,040$.
 
 ---
 
 ## When some objects are identical
-:: role=tutorial
+:: role=tutorial kp=permutations-of-similar-objects
 
 So far all the objects were different. If some are identical, swapping them changes nothing, so $n!$ **overcounts**.
 
@@ -532,7 +532,7 @@ $$\frac{6!}{2!} = \frac{720}{2} = 360.$$
 **Answer:** 20
 
 **Solution:**
-**Step:** ERROR has $5$ letters: R appears $3$ times, E once and O once. Swapping the identical R's changes nothing, so we divide $5!$ by $3!$: $\dfrac{5!}{3!} = \dfrac{120}{6} = 20$ distinct arrangements.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. ERROR has $5$ letters: R appears $3$ times, E once and O once. Swapping the identical R's changes nothing, so we divide $5!$ by $3!$: $\dfrac{5!}{3!} = \dfrac{120}{6} = 20$ distinct arrangements.
 
 ---
 
@@ -542,7 +542,7 @@ $$\frac{6!}{2!} = \frac{720}{2} = 360.$$
 **Answer:** 2520
 
 **Solution:**
-**Step:** CHANNEL has $7$ letters. Only N is repeated, twice; C, H, A, E, L each appear once. So the count is $\dfrac{7!}{2!} = \dfrac{5040}{2} = 2520$.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. CHANNEL has $7$ letters. Only N is repeated, twice; C, H, A, E, L each appear once. So the count is $\dfrac{7!}{2!} = \dfrac{5040}{2} = 2520$.
 
 ---
 
@@ -569,7 +569,7 @@ $$\frac{6!}{2!\,3!\,1!} = \frac{720}{2 \cdot 6 \cdot 1} = \frac{720}{12} = 60.$$
 **Answer:** 105
 
 **Solution:**
-**Step:** There are $N = 7$ digits: $7$ appears $4$ times, $0$ appears $2$ times and $3$ appears once ($4 + 2 + 1 = 7$). So the count is $\dfrac{7!}{4!\,2!\,1!} = \dfrac{5040}{24 \cdot 2} = \dfrac{5040}{48} = 105$.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. There are $N = 7$ digits: $7$ appears $4$ times, $0$ appears $2$ times and $3$ appears once ($4 + 2 + 1 = 7$). So the count is $\dfrac{7!}{4!\,2!\,1!} = \dfrac{5040}{24 \cdot 2} = \dfrac{5040}{48} = 105$.
 
 ---
 
@@ -579,7 +579,7 @@ $$\frac{6!}{2!\,3!\,1!} = \frac{720}{2 \cdot 6 \cdot 1} = \frac{720}{12} = 60.$$
 **Answer:** 3360
 
 **Solution:**
-**Step:** There are $N = 8$ digits: $6$ appears $3$ times, $2$ appears $2$ times, and $9$, $3$, $4$ appear once each. So the count is $\dfrac{8!}{3!\,2!} = \dfrac{40\,320}{6 \cdot 2} = \dfrac{40\,320}{12} = 3360$.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. There are $N = 8$ digits: $6$ appears $3$ times, $2$ appears $2$ times, and $9$, $3$, $4$ appear once each. So the count is $\dfrac{8!}{3!\,2!} = \dfrac{40\,320}{6 \cdot 2} = \dfrac{40\,320}{12} = 3360$.
 
 ---
 
@@ -606,7 +606,7 @@ $$\frac{11!}{6!\,3!\,2!} = \frac{11 \cdot 10 \cdot 9 \cdot 8 \cdot 7}{3! \cdot 2
 **Answer:** 7560
 
 **Solution:**
-**Step:** $N = 10$, with $m = 5, 2, 2, 1$. The formula gives $\dfrac{10!}{5!\,2!\,2!\,1!} = \dfrac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6}{4} = \dfrac{30\,240}{4} = 7560$.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. $N = 10$, with $m = 5, 2, 2, 1$. The formula gives $\dfrac{10!}{5!\,2!\,2!\,1!} = \dfrac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6}{4} = \dfrac{30\,240}{4} = 7560$.
 
 ---
 
@@ -616,12 +616,12 @@ $$\frac{11!}{6!\,3!\,2!} = \frac{11 \cdot 10 \cdot 9 \cdot 8 \cdot 7}{3! \cdot 2
 **Answer:** 1680
 
 **Solution:**
-**Step:** Each digit $1$, $2$, $3$ appears $3$ times and $N = 9$, so the count is $\dfrac{9!}{3!\,3!\,3!} = \dfrac{362\,880}{6 \cdot 6 \cdot 6} = \dfrac{362\,880}{216} = 1680$.
+**Step:** Recall the count of distinguishable arrangements with repeats: for $N$ objects with $m_1, m_2, \dots$ of each kind, $\dfrac{N!}{m_1!\,m_2!\cdots}$. Each digit $1$, $2$, $3$ appears $3$ times and $N = 9$, so the count is $\dfrac{9!}{3!\,3!\,3!} = \dfrac{362\,880}{6 \cdot 6 \cdot 6} = \dfrac{362\,880}{216} = 1680$.
 
 ---
 
 ## Combinations: order does not matter
-:: role=tutorial
+:: role=tutorial kp=combinations
 
 A **combination** is a selection where **order does not matter**. Picking sensors A then B is the same selection as B then A.
 
@@ -666,7 +666,7 @@ $$\frac{8 \cdot 7 \cdot 6!}{2!\,6!} = \frac{8 \cdot 7}{2} = \frac{56}{2} = 28.$$
 **Answer:** 84
 
 **Solution:**
-**Step:** With $n = 9$ and $r = 3$, ${}_9C_3 = \dfrac{9!}{6!\,3!} = \dfrac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = \dfrac{504}{6} = 84$, because the $6!$ cancels.
+**Step:** Recall the number of combinations ${}_nC_r = \binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$. With $n = 9$ and $r = 3$, ${}_9C_3 = \dfrac{9!}{6!\,3!} = \dfrac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = \dfrac{504}{6} = 84$, because the $6!$ cancels.
 
 ---
 
@@ -676,12 +676,12 @@ $$\frac{8 \cdot 7 \cdot 6!}{2!\,6!} = \frac{8 \cdot 7}{2} = \frac{56}{2} = 28.$$
 **Answer:** 120
 
 **Solution:**
-**Step:** Choosing $7$ from $10$ is the same as choosing the $3$ to leave out, so ${}_{10}C_7 = {}_{10}C_3 = \dfrac{10 \cdot 9 \cdot 8}{3 \cdot 2 \cdot 1} = \dfrac{720}{6} = 120$. This avoids a long product.
+**Step:** Recall the number of combinations and its symmetry, $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!} = \binom{n}{n-r}$. Choosing $7$ from $10$ is the same as choosing the $3$ to leave out, so ${}_{10}C_7 = {}_{10}C_3 = \dfrac{10 \cdot 9 \cdot 8}{3 \cdot 2 \cdot 1} = \dfrac{720}{6} = 120$. This avoids a long product.
 
 ---
 
 ## Combination notation: n choose r
-:: role=tutorial
+:: role=tutorial kp=combinations
 
 The same count is often written with a stacked pair of numbers:
 
@@ -714,7 +714,7 @@ $$\binom{13}{2} = \frac{13!}{11!\,2!} = \frac{13 \cdot 12}{2} = \frac{156}{2} = 
 **Answer:** 105
 
 **Solution:**
-**Step:** Since $15 - 13 = 2$, $\dbinom{15}{13} = \dbinom{15}{2} = \dfrac{15 \cdot 14}{2} = \dfrac{210}{2} = 105$.
+**Step:** Recall the number of combinations and its symmetry, $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!} = \binom{n}{n-r}$. Since $15 - 13 = 2$, $\dbinom{15}{13} = \dbinom{15}{2} = \dfrac{15 \cdot 14}{2} = \dfrac{210}{2} = 105$.
 
 ---
 
@@ -724,12 +724,12 @@ $$\binom{13}{2} = \frac{13!}{11!\,2!} = \frac{13 \cdot 12}{2} = \frac{156}{2} = 
 **Answer:** 330
 
 **Solution:**
-**Step:** With $n = 11$ and $r = 4$, the formula gives $\dfrac{11!}{7!\,4!} = \dfrac{11 \cdot 10 \cdot 9 \cdot 8}{4 \cdot 3 \cdot 2 \cdot 1} = \dfrac{7920}{24} = 330$.
+**Step:** Recall the number of combinations $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$. With $n = 11$ and $r = 4$, the formula gives $\dfrac{11!}{7!\,4!} = \dfrac{11 \cdot 10 \cdot 9 \cdot 8}{4 \cdot 3 \cdot 2 \cdot 1} = \dfrac{7920}{24} = 330$.
 
 ---
 
 ## Choosing a group from a small pool
-:: role=tutorial
+:: role=tutorial kp=combinations
 
 The cue for a combination in a word problem is a **group, team, set or sample** with no roles: only *who is in* matters, not who was picked first. Identify $n$ (the pool) and $r$ (the group size), then compute $\dbinom{n}{r}$.
 
@@ -756,7 +756,7 @@ $$\binom{9}{4} = \frac{9!}{5!\,4!} = \frac{9 \cdot 8 \cdot 7 \cdot 6}{4 \cdot 3 
 **Answer:** 56
 
 **Solution:**
-**Step:** A set of channels has no order, so this is a combination with $n = 8$ and $r = 3$: $\dbinom{8}{3} = \dfrac{8 \cdot 7 \cdot 6}{3 \cdot 2 \cdot 1} = \dfrac{336}{6} = 56$.
+**Step:** Recall the number of combinations $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$ for an unordered selection of $r$ of $n$ objects. A set of channels has no order, so this is a combination with $n = 8$ and $r = 3$: $\dbinom{8}{3} = \dfrac{8 \cdot 7 \cdot 6}{3 \cdot 2 \cdot 1} = \dfrac{336}{6} = 56$.
 
 ---
 
@@ -766,12 +766,12 @@ $$\binom{9}{4} = \frac{9!}{5!\,4!} = \frac{9 \cdot 8 \cdot 7 \cdot 6}{4 \cdot 3 
 **Answer:** 36
 
 **Solution:**
-**Step:** A shortlist is a group, so order does not matter: $n = 9$ and $r = 2$. Then $\dbinom{9}{2} = \dfrac{9 \cdot 8}{2 \cdot 1} = \dfrac{72}{2} = 36$.
+**Step:** Recall the number of combinations $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$ for an unordered selection of $r$ of $n$ objects. A shortlist is a group, so order does not matter: $n = 9$ and $r = 2$. Then $\dbinom{9}{2} = \dfrac{9 \cdot 8}{2 \cdot 1} = \dfrac{72}{2} = 36$.
 
 ---
 
 ## Choosing a group from a large pool
-:: role=tutorial
+:: role=tutorial kp=combinations
 
 For large pools do not expand the factorials. Write only $r$ factors on top, counting down from $n$, and divide by $r!$. For example, $\dbinom{40}{3} = \dfrac{40 \cdot 39 \cdot 38}{3 \cdot 2 \cdot 1}$. If $r$ is more than half of $n$, switch to $\dbinom{n}{n-r}$ first to keep the product short.
 
@@ -802,7 +802,7 @@ $$\frac{524\,160}{120} = 4368.$$
 **Answer:** 4060
 
 **Solution:**
-**Step:** The set of wafers has no order, so use $n = 30$, $r = 3$: $\dbinom{30}{3} = \dfrac{30 \cdot 29 \cdot 28}{3 \cdot 2 \cdot 1} = \dfrac{24\,360}{6} = 4060$.
+**Step:** Recall the number of combinations $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$ for an unordered selection of $r$ of $n$ objects. The set of wafers has no order, so use $n = 30$, $r = 3$: $\dbinom{30}{3} = \dfrac{30 \cdot 29 \cdot 28}{3 \cdot 2 \cdot 1} = \dfrac{24\,360}{6} = 4060$.
 
 ---
 
@@ -812,7 +812,7 @@ $$\frac{524\,160}{120} = 4368.$$
 **Answer:** 3003
 
 **Solution:**
-**Step:** The chosen bugs form a group with no order: $n = 14$, $r = 6$. Then $\dbinom{14}{6} = \dfrac{14 \cdot 13 \cdot 12 \cdot 11 \cdot 10 \cdot 9}{6!} = \dfrac{2\,162\,160}{720} = 3003$.
+**Step:** Recall the number of combinations $\binom{n}{r} = \dfrac{n!}{(n-r)!\,r!}$ for an unordered selection of $r$ of $n$ objects. The chosen bugs form a group with no order: $n = 14$, $r = 6$. Then $\dbinom{14}{6} = \dfrac{14 \cdot 13 \cdot 12 \cdot 11 \cdot 10 \cdot 9}{6!} = \dfrac{2\,162\,160}{720} = 3003$.
 
 ---
 
@@ -820,7 +820,7 @@ $$\frac{524\,160}{120} = 4368.$$
 :: id=counting-recap minutes=8 title="Counting techniques: recap"
 
 ## Rules of sum and product
-:: role=tutorial
+:: role=tutorial kp=multiplication-rule
 
 "Or" means **add**: one item from one group out of several (rule of sum). "And" means **multiply**: a choice in every slot (rule of product). In a slot-by-slot problem, count the options in each slot (using the rule of sum inside a slot if it can be a letter *or* a digit), then multiply the slots.
 
@@ -834,7 +834,7 @@ A code has $3$ characters, each a letter A–E or a digit $0$–$9$. Each slot h
 ---
 
 ## Permutations
-:: role=tutorial
+:: role=tutorial kp=permutations
 
 Order matters. All $n$ different objects in a line: $n!$. Some of them, $r$ positions: $P(n, r) = \dfrac{n!}{(n-r)!}$, which is $r$ factors counting down from $n$. The cue: swapping two chosen objects gives a different result.
 
@@ -848,7 +848,7 @@ Rank the top $3$ of $12$ designs: $P(12, 3) = 12 \cdot 11 \cdot 10 = 1320$ ways.
 ---
 
 ## Identical objects
-:: role=tutorial
+:: role=tutorial kp=permutations-of-similar-objects
 
 When some objects are identical, divide $N!$ by the factorial of each repeated count: $\dfrac{N!}{m_1!\, m_2! \cdots m_k!}$. Check that the counts add to $N$.
 
@@ -862,7 +862,7 @@ The letters of LEVEL: $N = 5$, with L twice, E twice and V once. The count is $\
 ---
 
 ## Combinations
-:: role=tutorial
+:: role=tutorial kp=combinations
 
 Order does not matter. $\dbinom{n}{r} = \dfrac{n!}{(n-r)!\, r!} = \dfrac{P(n, r)}{r!}$, and $\dbinom{n}{r} = \dbinom{n}{n-r}$. The cue: a group, team or sample, where who is in matters but not the order.
 

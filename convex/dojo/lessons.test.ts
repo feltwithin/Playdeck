@@ -266,6 +266,19 @@ describe("lessons, routing and flags (M4)", () => {
     })
     expect(again!.blocks).toHaveLength(slice!.blocks.length - 1)
 
+    // The whole lesson is one choice away, and the part's size is reported.
+    const full = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      slug: "statistics",
+      lessonKey: "binom-L1",
+      kpId: complement,
+      scope: "full",
+    })
+    expect(full!.scope).toBe("full")
+    expect(full!.blocks).toHaveLength(full!.fullSize)
+    expect(full!.checkKeys).toContain("binom-L1-c4")
+    expect(full!.partSize).toBe(again!.blocks.length)
+    expect(again!.scope).toBe("part")
+
     // Practise binom-upper to passed; post-lesson attempts are tagged.
     const { result } = await practiseToPass(s, "student", upper)
     expect(result.status).toBe("passed")

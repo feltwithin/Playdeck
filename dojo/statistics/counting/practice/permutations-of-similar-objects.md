@@ -4,6 +4,8 @@
 **Answer:** 60
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** We rearrange all $5$ letters, but a repeated letter makes some arrangements look the same, so we divide $5!$ by the factorial of each repeat count.
 **Step:** Tally the letters: M appears $2$ times, and O, D, E appear once each. The counts $2 + 1 + 1 + 1$ add up to $5$.
 **Step:** Apply the formula:
@@ -19,7 +21,9 @@ $$\frac{5!}{2!} = \frac{120}{2} = 60.$$
 **Answer:** 12
 
 **Solution:**
-**Step:** The word has $N = 4$ letters, and the letter O is repeated, so some arrangements are identical. We use $\dfrac{N!}{m_1!\,m_2!\cdots}$.
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
+**Step:** The word has $N = 4$ letters, and the letter O is repeated, so some arrangements are identical.
 **Step:** Tally: O appears twice, L once, P once. Check that $2 + 1 + 1 = 4$.
 **Step:** Divide the total orderings by the ways to swap the O's:
 
@@ -34,6 +38,8 @@ $$\frac{4!}{2!} = \frac{24}{2} = 12.$$
 **Answer:** 2520
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** BATTERY has $N = 7$ letters. We check for repeats so we know what to divide by.
 **Step:** The letter T appears twice. B, A, E, R, Y appear once each. The counts add up: $2 + 5 \cdot 1 = 7$.
 **Step:** The number of distinct permutations is
@@ -49,6 +55,8 @@ $$\frac{7!}{2!} = \frac{5040}{2} = 2520.$$
 **Answer:** 360
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** The word BUFFER has $N = 6$ letters, so $6!$ would count every ordering if all letters were different. They are not all different.
 **Step:** F appears twice, and B, U, E, R each appear once. Swapping the two F's gives an identical word, so we divide by $2!$.
 **Step:** Compute:
@@ -66,6 +74,8 @@ $$8,\quad k,\quad 8,\quad 5,\quad k,\quad k$$
 **Answer:** 60
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** There are $N = 6$ characters, and two of them repeat, so the denominator will have two factorials.
 **Step:** Tally: the digit $8$ appears $2$ times, the letter $k$ appears $3$ times, and the digit $5$ appears once. Check: $2 + 3 + 1 = 6$.
 **Step:** Divide $6!$ by the factorial of each count:
@@ -81,6 +91,8 @@ $$\frac{6!}{2!\,3!\,1!} = \frac{720}{2 \cdot 6 \cdot 1} = \frac{720}{12} = 60.$$
 **Answer:** 10
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** Each number is an arrangement of the five given digits, with two kinds of digit repeated. So we use the formula with $N = 5$.
 **Step:** The digit $4$ appears $3$ times and the digit $2$ appears $2$ times. Check: $3 + 2 = 5$.
 **Step:** Compute:
@@ -96,6 +108,8 @@ $$\frac{5!}{3!\,2!} = \frac{120}{6 \cdot 2} = \frac{120}{12} = 10.$$
 **Answer:** 7560
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** There are $N = 9$ digits, and several of them repeat. Start by tallying each digit.
 **Step:** The digit $5$ appears $3$ times, and each of $2$, $8$ and $0$ appears $2$ times. Check: $3 + 2 + 2 + 2 = 9$.
 **Step:** Put $9!$ on top and the factorial of each count on the bottom:
@@ -111,6 +125,8 @@ $$\frac{9!}{3!\,2!\,2!\,2!} = \frac{362\,880}{6 \cdot 2 \cdot 2 \cdot 2} = \frac
 **Answer:** 2520
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** A loading sequence is an arrangement of all $N = 10$ items. Items of one kind are interchangeable, so swapping two sensors gives the same sequence.
 **Step:** The repeat counts are $5$, $3$ and $2$, and $5 + 3 + 2 = 10$, so there are no other items.
 **Step:** Apply the formula and cancel the $5!$:
@@ -126,6 +142,8 @@ $$\frac{10!}{5!\,3!\,2!} = \frac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6}{3! \cdot 2!
 **Answer:** 420
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** ANTENNA has $N = 7$ letters, and two letters repeat. Tally them first.
 **Step:** N appears $3$ times, A appears $2$ times, and T and E appear once each. Check: $3 + 2 + 1 + 1 = 7$.
 **Step:** The formula gives
@@ -143,6 +161,8 @@ $$7,\quad B,\quad 7,\quad B,\quad 7,\quad B,\quad 2$$
 **Answer:** 140
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** There are $N = 7$ characters with two repeated kinds, so we need the count of each kind.
 **Step:** The digit $7$ appears $3$ times, the letter $B$ appears $3$ times, and the digit $2$ appears once. Check: $3 + 3 + 1 = 7$.
 **Step:** Compute:
@@ -158,6 +178,8 @@ $$\frac{7!}{3!\,3!\,1!} = \frac{5040}{36} = 140.$$
 **Template:** $\dfrac{\blank{9}!}{\blank{4}!\,\blank{3}!\,\blank{2}!}$
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** A code is an arrangement of all the digits, with identical digits interchangeable. So we divide $N!$ by the factorial of each repeat count.
 **Step:** The total number of digits is $N = 4 + 3 + 2 = 9$, which goes in the numerator.
 **Step:** The denominator has one factorial per kind of digit: $4!$ for the 1s, $3!$ for the 2s and $2!$ for the 3s.
@@ -189,6 +211,8 @@ $$\frac{8!}{4!\,3!\,1!} = \frac{40\,320}{24 \cdot 6} = \frac{40\,320}{144} = 280
 **Answer:** 181440
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** TOLERANCE has $N = 9$ letters. We look for repeats before choosing the formula.
 **Step:** E appears twice, and T, O, L, R, A, N, C appear once each. Check: $2 + 7 = 9$.
 **Step:** Dividing $9!$ by $2!$ for the repeated E:
@@ -204,6 +228,8 @@ $$\frac{9!}{2!} = \frac{362\,880}{2}.$$
 **Answer:** 210
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** A bit string is an arrangement of $N = 10$ symbols, of which $4$ are identical ones and $6$ are identical zeros. Swapping two ones, or two zeros, gives the same string.
 **Step:** Divide $10!$ by the factorials of the two counts:
 
@@ -221,6 +247,8 @@ $$\frac{10 \cdot 9 \cdot 8 \cdot 7}{4!} = \frac{5040}{24} = 210.$$
 **Answer:** 34650
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** MISSISSIPPI has $N = 11$ letters, with several repeated, so we tally every letter carefully.
 **Step:** I appears $4$ times, S appears $4$ times, P appears $2$ times and M appears once. Check: $4 + 4 + 2 + 1 = 11$.
 **Step:** Put the factorials in the denominator:
@@ -237,6 +265,8 @@ $$\frac{11!}{4!\,4!\,2!\,1!} = \frac{39\,916\,800}{24 \cdot 24 \cdot 2}.$$
 **Answer:** 6306300
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** A row is an arrangement of all $N = 15$ boxes, and boxes of one type are interchangeable. So we need $\dfrac{N!}{m_1!\,m_2!\,m_3!\,m_4!}$.
 **Step:** The counts are $6$, $4$, $3$ and $2$, and $6 + 4 + 3 + 2 = 15$.
 **Step:** Cancel the largest factorial first, $6!$, to keep the numbers small:
@@ -253,6 +283,8 @@ $$\frac{15!}{6!\,4!\,3!\,2!} = \frac{15 \cdot 14 \cdot 13 \cdot 12 \cdot 11 \cdo
 **Answer:** 83160
 
 **Solution:**
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
 **Step:** The log is an arrangement of all $N = 12$ events, and events of one kind cannot be told apart. This is the multinomial formula with four kinds.
 **Step:** The counts are $5$, $4$, $2$ and $1$. Check: $5 + 4 + 2 + 1 = 12$, so every event is accounted for.
 **Step:** Set up the fraction:
@@ -269,7 +301,9 @@ $$\frac{12!}{5!\,4!\,2!\,1!}.$$
 **Answer:** 50400
 
 **Solution:**
-**Step:** STATISTICS has $N = 10$ letters. Tally each letter before writing the formula.
+**Step:** Recall the count of distinguishable arrangements when some objects are identical. If there are $N$ objects in total, with $m_1$ of one kind, $m_2$ of another, and so on, then
+$$\frac{N!}{m_1!\,m_2!\,m_3!\cdots}.$$
+**Step:** STATISTICS has $N = 10$ letters. Tally each letter before using the formula.
 **Step:** S appears $3$ times, T appears $3$ times, I appears $2$ times, and A and C appear once each. Check: $3 + 3 + 2 + 1 + 1 = 10$.
 **Step:** The number of distinct permutations is
 

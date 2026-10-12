@@ -8,6 +8,9 @@ What is the upper quartile?
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, the whiskers reach out to the minimum and the maximum, and
+$$\text{IQR} = Q_3 - Q_1$$
+is the length of the box.
 **Step:** The upper quartile $Q_3$ is the right end of the box. The box has two ends: $Q_1$ on the left and $Q_3$ on the right, and the line inside it is the median.
 **Step:** Follow the right end of the box straight down to the scale. It lines up with the mark at $20$.
 **Step:** So $Q_3 = 20$ years. Check the order of the five numbers: $6 < 10 < 14 < 20 < 26$.
@@ -24,6 +27,9 @@ What is the upper quartile?
 **Answer:** 52
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, the whiskers reach out to the minimum and the maximum, and
+$$\text{IQR} = Q_3 - Q_1$$
+is the length of the box.
 **Step:** The upper quartile is the right-hand edge of the box, not the right whisker. The whisker's end is the maximum, which is a different number.
 **Step:** The right edge of the box lines up with $52$ on the scale. The scale here is marked every $4$ units, and the edge sits exactly on a mark.
 **Step:** So $Q_3 = 52$. The maximum is $60$ and the median is $44$, and $44 < 52 < 60$ is the right order.
@@ -40,6 +46,9 @@ What is the interquartile range?
 **Answer:** 25
 
 **Solution:**
+**Step:** Recall the interquartile range:
+$$\text{IQR} = Q_3 - Q_1,$$
+the length of the box, from the lower quartile to the upper quartile.
 **Step:** The interquartile range is the length of the box: the upper quartile minus the lower quartile. The whiskers play no part in it.
 **Step:** Read the two ends of the box from the scale: $Q_1 = 20$ on the left and $Q_3 = 45$ on the right.
 **Step:** Subtract: $\text{IQR} = 45 - 20 = 25$. The median at $35$ is not needed here.
@@ -56,6 +65,9 @@ What is the interquartile range?
 **Answer:** 8
 
 **Solution:**
+**Step:** Recall the interquartile range:
+$$\text{IQR} = Q_3 - Q_1,$$
+the length of the box, from the lower quartile to the upper quartile.
 **Step:** The IQR is the width of the box, $Q_3 - Q_1$. It describes the spread of the middle half of the boards.
 **Step:** The left edge of the box is at $6$ and the right edge is at $14$. Take care to use the edges of the box, not the whisker ends at $2$ and $16$.
 **Step:** $\text{IQR} = 14 - 6 = 8$ faults.
@@ -73,6 +85,7 @@ Build its box plot on the number line.
 **Answer:** low=5 q1=10 median=12 q3=18 high=20
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach out to the minimum and the maximum when there are no outliers.
 **Step:** A box plot is drawn straight from the five numbers. The whiskers end at the minimum and the maximum, because this data set has no outliers to mark.
 **Step:** Put the lower whisker at $5$ and the upper whisker at $20$. These are the two extremes.
 **Step:** The box runs from $Q_1 = 10$ to $Q_3 = 18$, and the median line goes inside it at $12$. The median is nearer the left end of the box, so the box is longer on the right.
@@ -91,6 +104,8 @@ Build its box plot on the number line.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall what a valid five-number summary looks like. Its numbers are a minimum, the quartiles and the maximum, so they must satisfy
+$$\min \le Q_1 \le \text{median} \le Q_3 \le \max.$$
 **Step:** A five-number summary must be in increasing order, $\min \le Q_1 \le \text{median} \le Q_3 \le \max$. We also need $Q_1 = 100$ and $\max = 120$. Test each option.
 **Step:** Option 1 has a maximum of $110$, which is not $120$ (and is below $Q_3$). Option 2 has $Q_1 = 105$, not $100$.
 **Step:** Option 4 has a median of $95$, which is below $Q_1 = 100$. Option 5 has $Q_3 = 125$, which is above the maximum $120$.
@@ -109,6 +124,7 @@ Build the box plot of this data.
 **Answer:** low=18 q1=21 median=25 q3=30 high=36
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach out to the minimum and the maximum when there are no outliers. The quartiles are the medians of the lower and upper halves of the sorted data.
 **Step:** Sort the data first: $18, 21, 24, 25, 27, 30, 36$. The minimum is $18$ and the maximum is $36$, so those are the whisker ends.
 **Step:** With $n = 7$ the median is the fourth value, $25$. Because $n$ is odd, the median is left out when we split the data into halves.
 **Step:** The lower half is $18, 21, 24$ with median $Q_1 = 21$, and the upper half is $27, 30, 36$ with median $Q_3 = 30$.
@@ -127,6 +143,7 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 **Answer:** low=7 q1=8.5 median=12 q3=16.5 high=20
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach out to the minimum and the maximum when there are no outliers. The quartiles are the medians of the lower and upper halves of the sorted data.
 **Step:** Sort the data: $7, 8, 9, 11, 12, 14, 15, 18, 20$. The whiskers go to the minimum $7$ and the maximum $20$.
 **Step:** With $n = 9$ the median is the fifth value, $12$, and it is left out of the halves.
 **Step:** The lower half is $7, 8, 9, 11$, whose median is $\dfrac{8 + 9}{2} = 8.5$, so $Q_1 = 8.5$. The upper half is $14, 15, 18, 20$, whose median is $\dfrac{15 + 18}{2} = 16.5$, so $Q_3 = 16.5$.
@@ -145,6 +162,7 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 **Answer:** low=4 q1=5.5 median=8.5 q3=11.5 high=15
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach out to the minimum and the maximum when there are no outliers. The quartiles are the medians of the lower and upper halves of the sorted data.
 **Step:** Sort the data: $4, 5, 6, 8, 9, 11, 12, 15$. The minimum is $4$ and the maximum is $15$.
 **Step:** With $n = 8$ the median is the mean of the fourth and fifth values: $\dfrac{8 + 9}{2} = 8.5$. The data splits into two halves of four values with no value left out.
 **Step:** The lower half $4, 5, 6, 8$ has median $\dfrac{5 + 6}{2} = 5.5 = Q_1$, and the upper half $9, 11, 12, 15$ has median $\dfrac{11 + 12}{2} = 11.5 = Q_3$.
@@ -163,6 +181,7 @@ Build the box plot of this data.
 **Answer:** low=40 q1=45 median=49 q3=55 high=60
 
 **Solution:**
+**Step:** Recall how a box plot is drawn from the five-number summary $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$. The box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach out to the minimum and the maximum when there are no outliers. The quartiles are the medians of the lower and upper halves of the sorted data.
 **Step:** Sort the data: $40, 43, 45, 47, 48, 50, 52, 55, 58, 60$. The whisker ends are the minimum $40$ and the maximum $60$.
 **Step:** With $n = 10$ the median is the mean of the fifth and sixth values: $\dfrac{48 + 50}{2} = 49$.
 **Step:** Split into two halves of five. The lower half $40, 43, 45, 47, 48$ has middle value $45 = Q_1$, and the upper half $50, 52, 55, 58, 60$ has middle value $55 = Q_3$.
@@ -186,6 +205,7 @@ Which statement best describes the distribution?
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall how skew shows on a box plot. Compare the two parts of the box either side of the median, $\text{median} - Q_1$ and $Q_3 - \text{median}$. The longer side points toward the longer tail: a longer right side means right skew, a longer left side means left skew, and equal sides suggest symmetry.
 **Step:** Compare the two parts of the box either side of the median line. The median is at $8$, the lower quartile at $6$ and the upper quartile at $14$.
 **Step:** The distance from the median down to $Q_1$ is $8 - 6 = 2$, and the distance from the median up to $Q_3$ is $14 - 8 = 6$. The right part is the longer one.
 **Step:** The right whisker, from $14$ to $24$, is also longer than the left one, from $4$ to $6$. The long tail is on the right, so the distribution is right-skewed. A distribution cannot be symmetric and skewed at the same time.
@@ -208,6 +228,7 @@ Which statement best describes the distribution?
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall how skew shows on a box plot. Compare the two parts of the box either side of the median, $\text{median} - Q_1$ and $Q_3 - \text{median}$. The longer side points toward the longer tail: a longer right side means right skew, a longer left side means left skew, and equal sides suggest symmetry.
 **Step:** The median is at $40$, the lower quartile at $28$ and the upper quartile at $44$. Measure the two sides of the box from the median.
 **Step:** The left side is $40 - 28 = 12$ long and the right side is only $44 - 40 = 4$ long. The median sits close to the right end of the box.
 **Step:** The longer tail is on the left, which is confirmed by the left whisker being much longer, $28 - 12 = 16$ against $48 - 44 = 4$. So the distribution is left-skewed.
@@ -230,6 +251,7 @@ Which statement best describes the distribution?
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall how a box plot is read. Its five marks are $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach the minimum and the maximum. Between each pair of neighbouring marks lies about a quarter of the data.
 **Step:** Read the five numbers: minimum $20$, $Q_1 = 30$, median $40$, $Q_3 = 50$, maximum $60$.
 **Step:** The median is $10$ above $Q_1$ and $10$ below $Q_3$, and the whiskers are $10$ long on both sides. Every piece of the plot is matched on the other side of the median.
 **Step:** There is no longer tail on either side, so the distribution is symmetric. Only option 3 says that without adding a contradictory skew.
@@ -249,6 +271,7 @@ Give a typical value and the width of the middle half of the data.
 **Answer:** 30
 
 **Solution:**
+**Step:** Recall how a box plot is read. Its five marks are $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach the minimum and the maximum.
 **Step:** A typical value is the centre of the distribution, which on a box plot is the median, the line inside the box. It lines up with $40$ on the scale.
 **Step:** The width of the middle half of the data is the interquartile range, the length of the box. The box runs from $Q_1 = 30$ to $Q_3 = 60$.
 **Step:** $\text{IQR} = 60 - 30 = 30$ seconds. The maximum, $85$, is part of the overall spread, but it is not the centre.
@@ -268,6 +291,7 @@ Give a typical value and the width of the middle half of the data.
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall how a box plot is read. Its five marks are $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach the minimum and the maximum.
 **Step:** The median is the typical value, and it is the line in the box, at $20$ on the scale.
 **Step:** The middle half of the data is the box, running from $Q_1 = 12$ to $Q_3 = 32$.
 **Step:** So the width of the middle half is $\text{IQR} = 32 - 12 = 20$. Note that the median is nearer the left end of the box, which hints at right skew.
@@ -284,6 +308,9 @@ Find the range of the data.
 **Answer:** 36
 
 **Solution:**
+**Step:** Recall the range:
+$$\text{range} = \max - \min,$$
+the distance from the end of the left whisker to the end of the right whisker.
 **Step:** The range is the largest value minus the smallest. On a box plot these are the ends of the two whiskers.
 **Step:** The left whisker ends at $6$ and the right whisker ends at $42$.
 **Step:** $\text{range} = 42 - 6 = 36$ ms. The IQR, by contrast, is the length of the box, $30 - 12 = 18$.
@@ -296,6 +323,7 @@ Find the range of the data.
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall how a box plot is read. Its five marks are $\min,\ Q_1,\ \text{median},\ Q_3,\ \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach the minimum and the maximum.
 **Step:** The quartiles cut the sorted data into four parts holding about the same number of observations each. The box runs from the first cut, $Q_1$, to the third cut, $Q_3$.
 **Step:** Each of the four parts holds about $\dfrac{40}{4} = 10$ observations.
 **Step:** The box covers the two middle parts, one on each side of the median: $10 + 10 = 20$ observations. This is why the box is said to hold the middle half of the data.
@@ -310,6 +338,8 @@ Find the range of the data.
 **Answer:** low=30 q1=42 median=50 q3=58 high=70
 
 **Solution:**
+**Step:** Recall what symmetry means on a box plot: the distances on the two sides of the median match, so
+$$\text{median} - Q_1 = Q_3 - \text{median}, \qquad \text{median} - \min = \max - \text{median}.$$
 **Step:** In a symmetric box plot every piece is matched on the other side of the median: the right part of the box has the same length as the left part, and the right whisker has the same length as the left whisker.
 **Step:** The left part of the box is $50 - 42 = 8$ long, so the right part is also $8$ long and $Q_3 = 50 + 8 = 58$.
 **Step:** The left whisker is $42 - 30 = 12$ long, so the right whisker is $12$ long and the maximum is $58 + 12 = 70$.
@@ -344,6 +374,8 @@ How much larger is the interquartile range of machine B than that of machine A?
 **Answer:** low=22 q1=34 median=43 q3=52 high=64
 
 **Solution:**
+**Step:** Recall that the box length is the interquartile range:
+$$\text{IQR} = Q_3 - Q_1 \quad\Longrightarrow\quad Q_3 = Q_1 + \text{IQR}.$$
 **Step:** We know the box has length $18$, so the upper quartile is $Q_3 = Q_1 + \text{IQR} = 34 + 18 = 52$.
 **Step:** The median is halfway between the quartiles: $\dfrac{34 + 52}{2} = 43$. This is a symmetric box.
 **Step:** The left whisker runs $12$ below $Q_1$, so it ends at $34 - 12 = 22$, and the right whisker runs $12$ above $Q_3$, so it ends at $52 + 12 = 64$.

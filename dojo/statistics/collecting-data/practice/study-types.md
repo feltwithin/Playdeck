@@ -16,6 +16,7 @@ III. The energy outputs were produced without any imposed change.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Data are experimental when the researcher deliberately assigns a condition (a treatment) and then measures the effect. So first find what, if anything, was assigned.
 **Step:** The researcher chose which panels got weekly cleaning and which got monthly cleaning. A treatment was imposed, so I is true, and the treatment is the cleaning schedule, so II is true.
 **Step:** The energy outputs were recorded after the assigned schedules, so they were produced under an imposed change, and III is false. The answer is "I and II only".
@@ -40,6 +41,7 @@ III. The firmware version is the treatment that was deliberately assigned.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Start by finding the condition the engineer deliberately assigned. Here it is the firmware version: each switch got either the new or the current one.
 **Step:** Because a condition was assigned before anything was measured, the data are experimental (II true), and the firmware version is the treatment (III true).
 **Step:** The dropped-packet count is what was measured in response, the outcome, not the treatment, so I is false. The answer is "II and III only".
@@ -76,6 +78,7 @@ III. The firmware version is the treatment that was deliberately assigned.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Look for the study in which the researcher assigns a condition before measuring.
 **Step:** In option 1 the lab decides which samples are quenched in oil and which in water. That assigned quenching method is the treatment, and hardness is measured afterwards, so the data are experimental.
 **Step:** Options 2 to 5 record wind and vibration, old reports, published figures or noise levels without changing anything, so their data are observational.
@@ -100,6 +103,7 @@ III. The number of calibration errors is the outcome measured in response to the
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Find what the lab did *before* the errors were recorded: it randomly assigned each analyser a cleaning protocol. That is a deliberately imposed change.
 **Step:** Statement II: the condition that was assigned is the cleaning protocol, so it is the treatment. II is true.
 **Step:** Statement III: the calibration errors were recorded to see the effect of the protocol, so they are the outcome. III is true.
@@ -125,6 +129,7 @@ III. The researcher imposed a controlled intervention on the workers.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Check whether anything was assigned. The workers kept their usual habits, and the researcher only recorded screen time and complaints.
 **Step:** With no assigned treatment, the data are observational (I true), and the variables were recorded as they naturally were (II true).
 **Step:** III claims an intervention, but nothing was imposed, so III is false. The answer is "I and II only".
@@ -149,6 +154,7 @@ III. The age and leak rate were measured as they naturally occurred.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Ask what the engineer did before measuring: nothing was repaired or changed. The mains were measured as they are.
 **Step:** So there is no treatment and the data are observational (II true), and both variables were measured as they naturally occurred (III true).
 **Step:** I says an intervention was imposed, which did not happen, so I is false. The answer is "II and III only".
@@ -203,6 +209,7 @@ III. The age and leak rate were measured as they naturally occurred.
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Use the checklist: what was done before measuring? The study gave one group new gloves. That is an assigned treatment.
 **Step:** A treatment was imposed and the outcome (hand strain) was measured afterwards, so the data are experimental, and the reason is the assigned gloves.
 **Step:** Option 2 also says "experimental" but gives the wrong reason: splitting into groups doesn't make a study an experiment, assigning a treatment does. Option 1's reason, that results were recorded, is true of every study.
@@ -221,6 +228,7 @@ III. The age and leak rate were measured as they naturally occurred.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Find what happened before the collisions were counted: the study fitted a new system to half of the buses. That is a deliberately assigned treatment.
 **Step:** So the data are experimental, and a complete justification names the treatment: the driver-assist system was assigned to half the buses.
 **Step:** Option 3 has the right label but the wrong reason (the split itself is not a treatment), and options 2 and 4 ignore the assigned system.
@@ -245,6 +253,7 @@ III. No condition was deliberately imposed on the drivers.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** Work through the checklist. Before collecting the answers, did the study assign anything? No: it only asked drivers about their existing habits and history.
 **Step:** Statement III: nothing was imposed, so III is true.
 **Step:** Statement I: with no assigned treatment, the data are observational, so I is true. Statement II contradicts this, so it is false.
@@ -270,6 +279,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. In an **experiment** the researcher deliberately assigns a treatment (a condition) and then measures the effect; in an **observational study** the researcher only records variables as they are, with no assigned treatment.
 **Step:** The key question is who decided which volunteers use a standing desk. Here the volunteers already used one or didn't before the study began; the researchers only sorted them by an existing habit.
 **Step:** Statement III: the researchers did not impose standing-desk use, they observed it. III is false.
 **Step:** Statement I: comparing two groups doesn't make a study experimental. Without an assigned treatment, the groups are just existing habits. I is false.
@@ -309,6 +319,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. A **retrospective** study uses data that were already collected before the study began; a **prospective** study collects new data going forward. Separately, an experiment assigns a treatment on purpose and an observational study does not.
 **Step:** Ask when the data were collected and whether anything was changed. These logs were collected over the past three years, for monitoring, not for this question.
 **Step:** Analysing records that already exist is a retrospective study.
 **Step:** Nothing is changed on purpose, so it isn't a designed experiment, and no new data are gathered, so it isn't an observational study in the planned sense. The answer is option 3.
@@ -327,6 +338,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. A **retrospective** study uses data that were already collected before the study began; a **prospective** study collects new data going forward. Separately, an experiment assigns a treatment on purpose and an observational study does not.
 **Step:** The data are new (collected over the next month), so this is not a retrospective study, which uses records already collected.
 **Step:** The voltage is not changed on purpose: the transformer runs normally and the engineer only records. So it is not a designed experiment either; fitting sensors is just how the data are recorded.
 **Step:** Recording the process as it runs, without changing it, is an observational study. The answer is option 2.
@@ -351,6 +363,7 @@ III. Setting the etch time to three chosen values on test wafers and measuring l
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. A **retrospective** study uses data that were already collected before the study began; a **prospective** study collects new data going forward. Separately, an experiment assigns a treatment on purpose and an observational study does not.
 **Step:** Classify each plan by two questions: were the data already collected, and does anyone change the etch time on purpose?
 **Step:** Statement I: last year's records already exist and were kept for other reasons, so using them is a retrospective study. I is true.
 **Step:** Statement II: the data are new, but the etch time is only recorded, not set. That is an observational study, not a designed experiment, so II is false.
@@ -377,6 +390,7 @@ III. Deliberately running reactors with catalysts of several chosen ages and mea
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definitions. A **retrospective** study uses data that were already collected before the study began; a **prospective** study collects new data going forward. Separately, an experiment assigns a treatment on purpose and an observational study does not.
 **Step:** Sort each plan by whether its data already exist and whether catalyst age is changed on purpose.
 **Step:** Statement I: the historian holds past records, so using them is a retrospective study. Because the catalyst was always replaced at the same age, the records contain almost no variation in age. A variable that never changes can't show its effect. I is true.
 **Step:** Statement II: new data collected while the process runs normally form an observational study. Nothing is assigned, so the data are observational, not experimental. II is false.

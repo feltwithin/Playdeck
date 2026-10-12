@@ -46,6 +46,33 @@ function ticks(axis: PlotAxis, maxLabels: number): { all: number[]; labelled: Se
 
 const same = (a: PlotPoint, b: PlotPoint) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9
 
+/** Flat segments of a CDF drawn from its points, with open dots at the jumps. */
+function StepLines({ spec, points, tone }: { spec: PlotSpec; points: PlotPoint[]; tone: "brand" | "correct" }) {
+  const { x, y } = spec
+  const sorted = [...points].sort((a, b) => a[0] - b[0])
+  const stroke = tone === "correct" ? "stroke-success" : "stroke-brand"
+  const segs: { x1: number; x2: number; y: number; open: boolean }[] = []
+  if (sorted.length > 0 && sorted[0][0] > x.min + 1e-9) {
+    segs.push({ x1: x.min, x2: sorted[0][0], y: y.min, open: true })
+  }
+  sorted.forEach(([px, py], i) => {
+    const next = sorted[i + 1]
+    segs.push({ x1: px, x2: next ? next[0] : x.max, y: py, open: !!next })
+  })
+  return (
+    <g>
+      {segs.map((s, i) => (
+        <g key={i}>
+          <line x1={xPx(x, s.x1)} x2={xPx(x, s.x2)} y1={yPx(y, s.y)} y2={yPx(y, s.y)} className={stroke} strokeWidth={3} />
+          {s.open ? (
+            <circle cx={xPx(x, s.x2)} cy={yPx(y, s.y)} r={6} className={cn("fill-card", stroke)} strokeWidth={2.5} />
+          ) : null}
+        </g>
+      ))}
+    </g>
+  )
+}
+
 type ViewProps = {
   spec: PlotSpec
   /** The student's points (or, in a review, the correct ones). */
@@ -147,6 +174,9 @@ export const PlotView = memo(function PlotView({
           {y.label}
         </text>
       ) : null}
+
+      {/* step function: one flat step per point, open dot where it jumps */}
+      {spec.steps ? <StepLines spec={spec} points={[...spec.given, ...added]} tone={tone} /> : null}
 
       {/* given points */}
       {spec.given.map(([px, py]) => (

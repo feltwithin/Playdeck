@@ -15,7 +15,7 @@ kps:
 :: id=probability-axioms-lesson minutes=70 title="Probability and its axioms"
 
 ## From counting to probability
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 A technician pulls one board at random from a tray. Before looking, how likely is it that the board is a particular model? The last two lessons gave us the tools: a **sample space** $S$ lists every outcome, an **event** is a collection of outcomes, and **counting** tells us how many there are.
 
@@ -57,7 +57,7 @@ $$P(\text{firmware}) = \frac{14}{40} = \frac{7}{20}.$$
 **Answer:** \frac{12}{25}
 
 **Solution:**
-**Step:** The outcomes are the fuses, all equally likely, so $N = 9 + 12 + 4 = 25$. There are $n = 12$ fuses rated $10$ A, so $P = \dfrac{12}{25}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. The outcomes are the fuses, all equally likely, so $N = 9 + 12 + 4 = 25$. There are $n = 12$ fuses rated $10$ A, so $P = \dfrac{12}{25}$.
 
 ---
 
@@ -67,12 +67,12 @@ $$P(\text{firmware}) = \frac{14}{40} = \frac{7}{20}.$$
 **Answer:** \frac{3}{10}
 
 **Solution:**
-**Step:** The $50$ engineers are the equally likely outcomes, so $N = 50$ and the table confirms it: $22 + 15 + 8 + 5 = 50$. The favourable count is $n = 15$, so $P = \dfrac{15}{50} = \dfrac{3}{10}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. The $50$ engineers are the equally likely outcomes, so $N = 50$ and the table confirms it: $22 + 15 + 8 + 5 = 50$. The favourable count is $n = 15$, so $P = \dfrac{15}{50} = \dfrac{3}{10}$.
 
 ---
 
 ## Equally likely: a condition you must check
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 The formula $n/N$ is only valid when the outcomes in $S$ are equally likely. A fair die, a well-shuffled deck and "pick one at random" all give that. A loaded die does not.
 
@@ -110,7 +110,7 @@ $$P = \frac{6}{10} = \frac{3}{5}.$$
 **Answer:** \frac{3}{4}
 
 **Solution:**
-**Step:** $N = 12$. The multiples of $4$ are $4, 8, 12$, so $3$ faces are excluded and $n = 12 - 3 = 9$ faces remain. $P = \dfrac{9}{12} = \dfrac{3}{4}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. $N = 12$. The multiples of $4$ are $4, 8, 12$, so $3$ faces are excluded and $n = 12 - 3 = 9$ faces remain. $P = \dfrac{9}{12} = \dfrac{3}{4}$.
 
 ---
 
@@ -120,7 +120,7 @@ $$P = \frac{6}{10} = \frac{3}{5}.$$
 **Answer:** \frac{1}{2}
 
 **Solution:**
-**Step:** $N = 8$ and the sections are equal, so each is equally likely. The evens are $2, 4, 6, 8$, so the numbers that are *not* even are $1, 3, 5, 7$ and $n = 4$. $P = \dfrac{4}{8} = \dfrac{1}{2}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. $N = 8$ and the sections are equal, so each is equally likely. The evens are $2, 4, 6, 8$, so the numbers that are *not* even are $1, 3, 5, 7$ and $n = 4$. $P = \dfrac{4}{8} = \dfrac{1}{2}$.
 
 ---
 
@@ -151,7 +151,7 @@ $$P = \frac{5}{15} = \frac{1}{3}.$$
 **Answer:** \frac{1}{4}
 
 **Solution:**
-**Step:** $N = 20$. The multiples of $6$ are $6, 12, 18$ and the multiples of $7$ are $7, 14$. No number is in both lists, so $n = 3 + 2 = 5$ and $P = \dfrac{5}{20} = \dfrac{1}{4}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. $N = 20$. The multiples of $6$ are $6, 12, 18$ and the multiples of $7$ are $7, 14$. No number is in both lists, so $n = 3 + 2 = 5$ and $P = \dfrac{5}{20} = \dfrac{1}{4}$.
 
 ---
 
@@ -161,12 +161,12 @@ $$P = \frac{5}{15} = \frac{1}{3}.$$
 **Answer:** \frac{11}{20}
 
 **Solution:**
-**Step:** The total is $N = 6 + 5 + 9 = 20$ pens. A pen has one colour, so the black and blue groups do not overlap and $n = 6 + 5 = 11$. $P = \dfrac{11}{20}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. The total is $N = 6 + 5 + 9 = 20$ pens. A pen has one colour, so the black and blue groups do not overlap and $n = 6 + 5 = 11$. $P = \dfrac{11}{20}$.
 
 ---
 
 ## Playing cards
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 Many exercises use a standard deck of $52$ cards. It has $4$ **suits**: hearts and diamonds are red, clubs and spades are black. Each suit has $13$ cards: ace, $2$ to $10$, jack, queen and king. The jack, queen and king are the **face cards**, so there are $3 \times 4 = 12$ of them.
 
@@ -207,7 +207,7 @@ $$P = \frac{8}{52} = \frac{2}{13}.$$
 **Answer:** \frac{3}{26}
 
 **Solution:**
-**Step:** $N = 52$. The black suits are clubs and spades, each with $3$ face cards, so $n = 3 + 3 = 6$. $P = \dfrac{6}{52} = \dfrac{3}{26}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. $N = 52$. The black suits are clubs and spades, each with $3$ face cards, so $n = 3 + 3 = 6$. $P = \dfrac{6}{52} = \dfrac{3}{26}$.
 
 ---
 
@@ -217,12 +217,12 @@ $$P = \frac{8}{52} = \frac{2}{13}.$$
 **Answer:** \frac{2}{13}
 
 **Solution:**
-**Step:** $N = 52$. There are $4$ aces and $4$ tens, and no card is both, so $n = 4 + 4 = 8$. $P = \dfrac{8}{52} = \dfrac{2}{13}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with $N$ outcomes in all and $n$ in the event. $N = 52$. There are $4$ aces and $4$ tens, and no card is both, so $n = 4 + 4 = 8$. $P = \dfrac{8}{52} = \dfrac{2}{13}$.
 
 ---
 
 ## When the outcomes are arrangements
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 Often the experiment is "make a code" or "pick several items", and the outcomes are too many to list. We still count $N$ and $n$, now with the tools from the counting lesson.
 
@@ -260,7 +260,7 @@ $$P = \frac{120}{216} = \frac{5}{9}.$$
 **Answer:** \frac{21}{32}
 
 **Solution:**
-**Step:** With repeats, $N = 8^3 = 512$. With no repeats, $n = 8 \cdot 7 \cdot 6 = 336$. $P = \dfrac{336}{512} = \dfrac{21}{32}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with the counts found by the rule of product (one factor per slot). With repeats, $N = 8^3 = 512$. With no repeats, $n = 8 \cdot 7 \cdot 6 = 336$. $P = \dfrac{336}{512} = \dfrac{21}{32}$.
 
 ---
 
@@ -270,7 +270,7 @@ $$P = \frac{120}{216} = \frac{5}{9}.$$
 **Answer:** \frac{24}{125}
 
 **Solution:**
-**Step:** Allowing repeats, $N = 5^4 = 625$. All different means $n = 5 \cdot 4 \cdot 3 \cdot 2 = 120$. $P = \dfrac{120}{625} = \dfrac{24}{125}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with the counts found by the rule of product (one factor per slot). Allowing repeats, $N = 5^4 = 625$. All different means $n = 5 \cdot 4 \cdot 3 \cdot 2 = 120$. $P = \dfrac{120}{625} = \dfrac{24}{125}$.
 
 ---
 
@@ -301,7 +301,7 @@ $$P = \frac{10}{66} = \frac{5}{33}.$$
 **Answer:** \frac{1}{21}
 
 **Solution:**
-**Step:** The order of the three does not matter, so $N = \dbinom{9}{3} = 84$. All three faulty means choosing $3$ of the $4$ faulty ones, so $n = \dbinom{4}{3} = 4$. $P = \dfrac{4}{84} = \dfrac{1}{21}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. The order of the three does not matter, so $N = \dbinom{9}{3} = 84$. All three faulty means choosing $3$ of the $4$ faulty ones, so $n = \dbinom{4}{3} = 4$. $P = \dfrac{4}{84} = \dfrac{1}{21}$.
 
 ---
 
@@ -311,12 +311,12 @@ $$P = \frac{10}{66} = \frac{5}{33}.$$
 **Answer:** \frac{15}{91}
 
 **Solution:**
-**Step:** $N = \dbinom{14}{2} = 91$ pairs, and the favourable pairs come from the $6$ bad sensors, $n = \dbinom{6}{2} = 15$. $P = \dfrac{15}{91}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{14}{2} = 91$ pairs, and the favourable pairs come from the $6$ bad sensors, $n = \dbinom{6}{2} = 15$. $P = \dfrac{15}{91}$.
 
 ---
 
 ## Choosing from two or more groups
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 What if the group we draw must contain a mix, such as "exactly $2$ red and $2$ blue"? Choose from each group separately, then **multiply** (the rule of product):
 
@@ -353,7 +353,7 @@ $$P = \frac{150}{1365} = \frac{10}{91}.$$
 **Answer:** \frac{2}{11}
 
 **Solution:**
-**Step:** $N = \dbinom{11}{4} = 330$. Choose $3$ of $5$ reds and $1$ of $6$ greens, so $n = \dbinom{5}{3}\dbinom{6}{1} = 10 \cdot 6 = 60$. $P = \dfrac{60}{330} = \dfrac{2}{11}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{11}{4} = 330$. Choose $3$ of $5$ reds and $1$ of $6$ greens, so $n = \dbinom{5}{3}\dbinom{6}{1} = 10 \cdot 6 = 60$. $P = \dfrac{60}{330} = \dfrac{2}{11}$.
 
 ---
 
@@ -363,12 +363,12 @@ $$P = \frac{150}{1365} = \frac{10}{91}.$$
 **Answer:** \frac{15}{28}
 
 **Solution:**
-**Step:** $N = \dbinom{8}{3} = 56$. Exactly one defective means one of the $3$ defective and the other two from the $5$ good, so $n = \dbinom{3}{1}\dbinom{5}{2} = 3 \cdot 10 = 30$. $P = \dfrac{30}{56} = \dfrac{15}{28}$.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{8}{3} = 56$. Exactly one defective means one of the $3$ defective and the other two from the $5$ good, so $n = \dbinom{3}{1}\dbinom{5}{2} = 3 \cdot 10 = 30$. $P = \dfrac{30}{56} = \dfrac{15}{28}$.
 
 ---
 
 ## Not every outcome is equally likely
-:: role=tutorial
+:: role=tutorial kp=axioms-and-complements
 
 A real sensor may report "ok" most of the time and "fault" rarely. The outcomes are then not equally likely and we cannot count. Instead each outcome $o$ is given a probability $P(o)$ directly (from a model or from long-run data). These numbers follow two rules, called the **axioms** of probability:
 
@@ -412,7 +412,7 @@ $$0.21 + 0.08 + 0.09 = 0.38.$$
 **Answer:** 0.25
 
 **Solution:**
-**Step:** The six outcomes make up the whole sample space, so their probabilities sum to $1$. The five known values add to $0.75$, so $P(6) = 1 - 0.75 = 0.25$.
+**Step:** Recall the second axiom, $P(S) = 1$: the probabilities of mutually exclusive outcomes that make up the whole sample space add to $1$. The six outcomes make up the whole sample space, so their probabilities sum to $1$. The five known values add to $0.75$, so $P(6) = 1 - 0.75 = 0.25$.
 
 ---
 
@@ -422,12 +422,12 @@ $$0.21 + 0.08 + 0.09 = 0.38.$$
 **Answer:** 0.05
 
 **Solution:**
-**Step:** The three outcomes cover the sample space, so $0.88 + 0.07 + P(\text{dropped}) = 1$. The known part is $0.95$, so $P(\text{dropped}) = 1 - 0.95 = 0.05$.
+**Step:** Recall the second axiom, $P(S) = 1$: the probabilities of mutually exclusive outcomes that make up the whole sample space add to $1$. The three outcomes cover the sample space, so $0.88 + 0.07 + P(\text{dropped}) = 1$. The known part is $0.95$, so $P(\text{dropped}) = 1 - 0.95 = 0.05$.
 
 ---
 
 ## The complement of an event
-:: role=tutorial
+:: role=tutorial kp=axioms-and-complements
 
 The **complement** of an event $A$, written $A'$, is the opposite event: it contains every outcome of $S$ that is **not** in $A$. If $A$ is "the part passes", then $A'$ is "the part fails".
 
@@ -466,7 +466,7 @@ $$P(A') = 1 - P(A) = 1 - \frac14 = \frac34.$$
 **Answer:** \frac{5}{6}
 
 **Solution:**
-**Step:** $A'$ is the event "the sum is not $7$". By the complement rule, $P(A') = 1 - P(A) = 1 - \dfrac16 = \dfrac56$.
+**Step:** Recall the complement rule $P(A') = 1 - P(A)$. $A'$ is the event "the sum is not $7$". By the complement rule, $P(A') = 1 - P(A) = 1 - \dfrac16 = \dfrac56$.
 
 ---
 
@@ -482,7 +482,7 @@ $$P(A') = 1 - P(A) = 1 - \frac14 = \frac34.$$
 **Correct:** 2
 
 **Solution:**
-**Step:** The opposite of "at least one head" is "no heads", which means $TT$. Only $1$ of the $4$ equally likely outcomes is $TT$, so $P(A') = \dfrac14$, option 2. Check with the rule: $P(A) = \dfrac34$ and $1 - \dfrac34 = \dfrac14$.
+**Step:** Recall the complement rule $P(A) = 1 - P(A')$. The opposite of "at least one head" is "no heads", which means $TT$. Only $1$ of the $4$ equally likely outcomes is $TT$, so $P(A') = \dfrac14$, option 2. Check with the rule: $P(A) = \dfrac34$ and $1 - \dfrac34 = \dfrac14$.
 
 ---
 
@@ -507,7 +507,7 @@ $$P(A') = 1 - P(A) = 1 - 0.58 = 0.42.$$
 **Answer:** 0.59
 
 **Solution:**
-**Step:** "At least one heart" is the opposite of "no heart", so it is $A'$. $P(A') = 1 - 0.41 = 0.59$.
+**Step:** Recall the complement rule $P(A') = 1 - P(A)$. "At least one heart" is the opposite of "no heart", so it is $A'$. $P(A') = 1 - 0.41 = 0.59$.
 
 ---
 
@@ -517,7 +517,7 @@ $$P(A') = 1 - P(A) = 1 - 0.58 = 0.42.$$
 **Answer:** 0.63
 
 **Solution:**
-**Step:** "At least one fails" is the opposite of "all pass". The complement rule gives $1 - 0.37 = 0.63$.
+**Step:** Recall the complement rule $P(A') = 1 - P(A)$. "At least one fails" is the opposite of "all pass". The complement rule gives $1 - 0.37 = 0.63$.
 
 ---
 
@@ -560,7 +560,7 @@ III. $P(A') = 0.75$
 **Correct:** 3
 
 **Solution:**
-**Step:** I: only $HH$ of the four outcomes is in $A$, so $P(A) = 0.25$, not $0.5$. False.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the complement rule $P(A') = 1 - P(A)$. I: only $HH$ of the four outcomes is in $A$, so $P(A) = 0.25$, not $0.5$. False.
 **Step:** II: the opposite of "two heads" is "at least one tail", which also includes $HT$ and $TH$. False. III: $P(A') = 1 - 0.25 = 0.75$. True. Only III is true, option 3.
 
 ---
@@ -583,13 +583,13 @@ III. $P(A') = \dfrac23$
 **Correct:** 2
 
 **Solution:**
-**Step:** I: the faces $5$ and $6$ are in $A$, so $P(A) = \dfrac26 = \dfrac13$. True.
+**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the complement rule $P(A') = 1 - P(A)$. I: the faces $5$ and $6$ are in $A$, so $P(A) = \dfrac26 = \dfrac13$. True.
 **Step:** II: the opposite of "more than $4$" is "at most $4$", which includes the face $4$. "Less than $4$" leaves it out, so II is false. III: $P(A') = 1 - \dfrac13 = \dfrac23$, true. I and III only, option 2.
 
 ---
 
 ## Counting the complement: "at least two the same"
-:: role=tutorial
+:: role=tutorial kp=axioms-and-complements
 
 The complement rule combines with counting for the classic "at least two share" problems. The event "at least two items match" is hard to count directly, but its opposite "all items are different" is a single permutation count. So:
 
@@ -628,7 +628,7 @@ $$P(A') = \frac{360}{1296} \approx 0.278, \qquad P(A) = 1 - 0.278 = 0.722.$$
 **Answer:** 0.28
 
 **Solution:**
-**Step:** Let $A'$ be "all three slots differ". $N = 10^3 = 1000$ and $n = 10 \cdot 9 \cdot 8 = 720$, so $P(A') = 0.72$. Then $P(A) = 1 - 0.72 = 0.28$.
+**Step:** Recall the complement rule $P(A) = 1 - P(A')$ and the equally-likely rule $P(A') = \dfrac{n}{N}$. Let $A'$ be "all three slots differ". $N = 10^3 = 1000$ and $n = 10 \cdot 9 \cdot 8 = 720$, so $P(A') = 0.72$. Then $P(A) = 1 - 0.72 = 0.28$.
 
 ---
 
@@ -640,7 +640,7 @@ $$P(A') = \frac{360}{1296} \approx 0.278, \qquad P(A) = 1 - 0.278 = 0.722.$$
 **Tolerance:** 0.0005
 
 **Solution:**
-**Step:** The complement is "all five chips in different bins": $N = 8^5 = 32768$ and $n = 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 = 6720$, so $P(A') = \dfrac{6720}{32768} \approx 0.205$. Then $P(A) = 1 - 0.205 = 0.795$.
+**Step:** Recall the complement rule $P(A) = 1 - P(A')$ and the equally-likely rule $P(A') = \dfrac{n}{N}$. The complement is "all five chips in different bins": $N = 8^5 = 32768$ and $n = 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 = 6720$, so $P(A') = \dfrac{6720}{32768} \approx 0.205$. Then $P(A) = 1 - 0.205 = 0.795$.
 
 ---
 
@@ -648,7 +648,7 @@ $$P(A') = \frac{360}{1296} \approx 0.278, \qquad P(A) = 1 - 0.278 = 0.722.$$
 :: id=probability-axioms-recap minutes=8 title="Probability and its axioms: recap"
 
 ## Probability by counting
-:: role=tutorial
+:: role=tutorial kp=equally-likely-outcomes
 
 When the outcomes are **equally likely**, $P(A) = \dfrac{n}{N}$, the number of favourable outcomes over the number of outcomes in $S$. Count $N$ and $n$ in the same way: with the product rule or permutations when order matters (and $n^r$ if repeats are allowed), and with combinations when it does not. For a mix such as "exactly $2$ red and $2$ blue", multiply the combinations from each group. "Or" adds counts only when the events share no outcome.
 
@@ -662,7 +662,7 @@ A bag has $5$ red and $6$ green beads and $4$ are drawn. For exactly $3$ red and
 ---
 
 ## The axioms and the complement
-:: role=tutorial
+:: role=tutorial kp=axioms-and-complements
 
 Probabilities lie between $0$ and $1$, and the probabilities of all the outcomes in $S$ add up to $1$. So a missing outcome probability is $1$ minus the rest. The complement rule is $P(A') = 1 - P(A)$. Use it for "at least one": find the probability of "none" and subtract from $1$. For "at least two share", count the all-different case with a permutation, divide by $n^r$, and subtract.
 

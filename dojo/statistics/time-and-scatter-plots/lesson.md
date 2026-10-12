@@ -14,7 +14,7 @@ kps:
 :: id=time-and-scatter-plots-lesson minutes=80 title="Time-sequence plots, scatter diagrams and correlation"
 
 ## Keep the order: the time-sequence plot
-:: role=tutorial
+:: role=tutorial kp=time-sequence-plots
 
 Every plot so far has thrown the order of the data away. A histogram, a stem-and-leaf diagram and a box plot all pile the measurements together and ask how they are spread. That is fine for a one-off sample. But when the readings were taken one after another, such as one voltage reading every hour or one sensor tested every few minutes, the order carries information of its own. Was the process behaving the same at the end as at the start?
 
@@ -58,12 +58,12 @@ Five points are already on the grid. Add the two missing points, for hours $6$ a
 **Answer:** (6,16) (7,15)
 
 **Solution:**
-**Step:** Each reading is one point: go right to the hour, then up to the voltage. For hour $6$ the voltage is $16$ V, so the point is $(6, 16)$, and for hour $7$ it is $(7, 15)$.
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), with time on the horizontal axis and the reading on the vertical axis. Each reading is one point: go right to the hour, then up to the voltage. For hour $6$ the voltage is $16$ V, so the point is $(6, 16)$, and for hour $7$ it is $(7, 15)$.
 
 ---
 
 ## What the shape tells you
-:: role=tutorial
+:: role=tutorial kp=time-sequence-plots
 
 Once the readings are in order, look for one of a handful of patterns.
 
@@ -111,7 +111,7 @@ Which pattern does the plot show?
 **Correct:** 3
 
 **Solution:**
-**Step:** The dots start near $48$ and end near $33$, falling steadily with small wobbles. They do not jump to a new level and they do not repeat a wave, so the pattern is a **downward trend**.
+**Step:** Recall the patterns a time-sequence plot can show: a trend (steady rise or fall), a shift (a jump to a new level that stays), a cycle (a repeating pattern), or no pattern. The dots start near $48$ and end near $33$, falling steadily with small wobbles. They do not jump to a new level and they do not repeat a wave, so the pattern is a **downward trend**.
 
 ---
 
@@ -146,7 +146,7 @@ By how much did the level shift?
 **Answer:** 7
 
 **Solution:**
-**Step:** The plot jumps once and then stays at the new level, so this is a shift. The average of the first five readings is $\dfrac{105}{5} = 21$ and the average of the last five is $\dfrac{140}{5} = 28$. The level moved up by $28 - 21 = 7$ V.
+**Step:** Recall that a shift is a jump to a new level that then stays, with size $\text{shift} = \bar{x}_{\text{after}} - \bar{x}_{\text{before}}$. The plot jumps once and then stays at the new level, so this is a shift. The average of the first five readings is $\dfrac{105}{5} = 21$ and the average of the last five is $\dfrac{140}{5} = 28$. The level moved up by $28 - 21 = 7$ V.
 
 ---
 
@@ -175,12 +175,12 @@ The peaks are at readings $2$, $6$, $10$ and $14$. How many readings long is one
 **Answer:** 4
 
 **Solution:**
-**Step:** The period is the distance from one peak to the next. The peaks are at $2, 6, 10, 14$, and each is $6 - 2 = 4$ readings after the one before. So one cycle is $4$ readings long.
+**Step:** Recall that the period of a cycle is the gap between one peak and the next, $\text{period} = t_{\text{next peak}} - t_{\text{this peak}}$. The period is the distance from one peak to the next. The peaks are at $2, 6, 10, 14$, and each is $6 - 2 = 4$ readings after the one before. So one cycle is $4$ readings long.
 
 ---
 
 ## Pairs of measurements: the scatter diagram
-:: role=tutorial
+:: role=tutorial kp=sample-correlation
 
 Often each unit gives *two* numbers: a sensor's temperature and its response time, a board's line speed and its number of defects. To see how the two numbers relate, draw a **scatter diagram**: one dot per unit, placed at the point $(x, y)$ made from its pair of values.
 
@@ -226,7 +226,7 @@ Four points are already on the grid. Add the two missing points, for $15$ s and 
 **Answer:** (15,4) (25,10)
 
 **Solution:**
-**Step:** Each wafer is one dot. For the $15$ s wafer, go right to $15$ and up to the depth $4$, giving $(15, 4)$. For the $25$ s wafer, go right to $25$ and up to $10$, giving $(25, 10)$.
+**Step:** Recall how a scatter diagram is drawn and read: one dot at $(x, y)$ per pair, with $x$ on the horizontal axis and $y$ on the vertical axis. Each wafer is one dot. For the $15$ s wafer, go right to $15$ and up to the depth $4$, giving $(15, 4)$. For the $25$ s wafer, go right to $25$ and up to $10$, giving $(25, 10)$.
 
 ---
 
@@ -256,7 +256,7 @@ Nine VS-100 sensors were tested at different temperatures, and the scatter diagr
 **Answer:** 4
 
 **Solution:**
-**Step:** For the first question, find $10$ on the horizontal axis, go up to the dot and across: its strength is $60$ MPa. For the second, find $20$ on the vertical axis, go across to the dot and down: its cure time is $4$ hours.
+**Step:** Recall how a scatter diagram is drawn and read: one dot at $(x, y)$ per pair, with $x$ on the horizontal axis and $y$ on the vertical axis. For the first question, find $10$ on the horizontal axis, go up to the dot and across: its strength is $60$ MPa. For the second, find $20$ on the vertical axis, go across to the dot and down: its cure time is $4$ hours.
 
 ---
 
@@ -309,14 +309,14 @@ The vertical axis is in hundreds of dollars.
 **Correct:** 3
 
 **Solution:**
-**Step:** Statement I: two dots sit above age $5$, at costs $12$ and $14$. True.
+**Step:** Recall how a scatter diagram is drawn and read: one dot at $(x, y)$ per pair, with $x$ on the horizontal axis and $y$ on the vertical axis. Statement I: two dots sit above age $5$, at costs $12$ and $14$. True.
 **Step:** Statement II: the lowest dot is at cost $4$ (hundred), which is $\$400$, so no machine cost less than that. True.
 **Step:** Statement III: the level $12$ has two dots, at ages $5$ and $6$, so two machines cost $\$1200$, not one. False. Only I and II are true.
 
 ---
 
 ## How tight is the pattern? The correlation coefficient
-:: role=tutorial
+:: role=tutorial kp=sample-correlation
 
 A scatter diagram shows the direction of a relationship (do the dots rise or fall?) and how closely the dots follow a straight line. The **sample correlation coefficient** $r$ puts both into one number.
 
@@ -337,8 +337,24 @@ Two warnings. $r$ only measures *straight-line* patterns: dots that follow a cle
 
 ---
 
+:: role=check kp=sample-correlation id=sample-correlation-lesson-check-0
+? Five scatter diagrams have these correlation coefficients. Which one shows the **tightest** straight-line pattern?
+
+1. $r = 0.6$
+2. $r = -0.9$
+3. $r = 0.05$
+4. $r = 0.75$
+5. $r = -0.3$
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that the correlation coefficient satisfies $-1 \le r \le 1$: the sign gives the direction of the trend and $|r|$ gives how tightly the dots follow a line. Tightness is the size $|r|$, not the sign, because the sign only gives the direction. The sizes are $0.6$, $0.9$, $0.05$, $0.75$ and $0.3$, and the largest is $0.9$, which belongs to $r = -0.9$: the dots hug a falling line very closely.
+
+---
+
 ## Computing r
-:: role=tutorial
+:: role=tutorial kp=sample-correlation
 
 The correlation coefficient compares how $x$ and $y$ vary *together* with how each varies *alone*:
 
@@ -383,7 +399,7 @@ $$r = \frac{-10.8}{3 \cdot 6} = \frac{-10.8}{18} = -0.6.$$
 **Answer:** 0.78
 
 **Solution:**
-**Step:** Divide the covariance by the product of the standard deviations: $r = \dfrac{15.6}{4 \cdot 5} = \dfrac{15.6}{20} = 0.78$. This is above $0.7$, so it is a strong positive correlation.
+**Step:** Recall $r = \dfrac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}$. Divide the covariance by the product of the standard deviations: $r = \dfrac{15.6}{4 \cdot 5} = \dfrac{15.6}{20} = 0.78$. This is above $0.7$, so it is a strong positive correlation.
 
 ---
 
@@ -433,13 +449,13 @@ with $\bar{x} = 6$ and $\bar{y} = 13$. Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
-**Step:** The deviations of $x$ are $-3, -1, 0, 4$ and of $y$ are $-2, -4, 1, 5$. So $S_{xy} = 6 + 4 + 0 + 20 = 30$, $S_{xx} = 9 + 1 + 0 + 16 = 26$ and $S_{yy} = 4 + 16 + 1 + 25 = 46$.
+**Step:** Recall $r = \dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$ with $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$, $S_{xx} = \sum (x_i - \bar{x})^2$ and $S_{yy} = \sum (y_i - \bar{y})^2$. The deviations of $x$ are $-3, -1, 0, 4$ and of $y$ are $-2, -4, 1, 5$. So $S_{xy} = 6 + 4 + 0 + 20 = 30$, $S_{xx} = 9 + 1 + 0 + 16 = 26$ and $S_{yy} = 4 + 16 + 1 + 25 = 46$.
 **Step:** Then $r = \dfrac{30}{\sqrt{26 \cdot 46}} = \dfrac{30}{\sqrt{1196}} \approx \dfrac{30}{34.58} \approx 0.87$, a strong positive correlation.
 
 ---
 
 ## A shortcut when the means are untidy
-:: role=tutorial
+:: role=tutorial kp=sample-correlation
 
 When the means are not whole numbers, subtracting them from every value is tedious and invites rounding slips. The sums of squared deviations can be rewritten using only the raw sums $\sum x$, $\sum y$, $\sum x^2$, $\sum y^2$ and $\sum xy$ (you met the first form of this for the variance):
 
@@ -491,7 +507,7 @@ Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
-**Step:** $S_{xx} = 366 - \dfrac{40^2}{5} = 366 - 320 = 46$, $S_{yy} = 4734 - \dfrac{150^2}{5} = 4734 - 4500 = 234$ and $S_{xy} = 1302 - \dfrac{40 \cdot 150}{5} = 1302 - 1200 = 102$.
+**Step:** Recall $r = \dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$ and the shortcut forms $S_{xx} = \sum x^2 - \dfrac{(\sum x)^2}{n}$, $S_{yy} = \sum y^2 - \dfrac{(\sum y)^2}{n}$, $S_{xy} = \sum xy - \dfrac{(\sum x)(\sum y)}{n}$. Here $S_{xx} = 366 - \dfrac{40^2}{5} = 366 - 320 = 46$, $S_{yy} = 4734 - \dfrac{150^2}{5} = 4734 - 4500 = 234$ and $S_{xy} = 1302 - \dfrac{40 \cdot 150}{5} = 1302 - 1200 = 102$.
 **Step:** So $r = \dfrac{102}{\sqrt{46 \cdot 234}} = \dfrac{102}{\sqrt{10\,764}} \approx \dfrac{102}{103.75} \approx 0.98$, a strong positive correlation.
 
 ---
@@ -531,11 +547,63 @@ Only I and III are true.
 
 ---
 
+:: role=check kp=sample-correlation id=sample-correlation-lesson-check-7
+? A technician records the age $x$ (in weeks) of a cutting tool and the number of defective parts $y$ from four runs:
+
+| $x$ | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|
+| $y$ | 9 | 7 | 8 | 4 |
+
+The means are $\bar{x} = 5$ and $\bar{y} = 7$. Which statements are true?
+
+I. $r \approx -0.84$.
+
+II. There is a strong negative correlation between $x$ and $y$.
+
+III. There is a weak negative correlation between $x$ and $y$.
+
+1. I only
+2. I and II only
+3. II and III only
+4. III only
+5. I, II and III
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall $r = \dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$ with $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$, $S_{xx} = \sum (x_i - \bar{x})^2$ and $S_{yy} = \sum (y_i - \bar{y})^2$. The deviations of $x$ are $-3, -1, 1, 3$ and of $y$ are $2, 0, 1, -3$. So $S_{xy} = -6 + 0 + 1 - 9 = -14$, $S_{xx} = 9 + 1 + 1 + 9 = 20$ and $S_{yy} = 4 + 0 + 1 + 9 = 14$, which gives $r = \dfrac{-14}{\sqrt{20 \cdot 14}} = \dfrac{-14}{\sqrt{280}} \approx -0.84$. Statement I is true.
+**Step:** $|r| = 0.84$ is above $0.7$, so the correlation is strong (II true) and not weak (III false). The answer is "I and II only".
+
+---
+
+:: role=check kp=sample-correlation id=sample-correlation-lesson-check-7b
+? A lab records the oven set-point $x$ (in coded units) and the resulting hardness $y$ of four samples:
+
+| $x$ | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| $y$ | 5 | 9 | 6 | 10 |
+
+The means are $\bar{x} = 2.5$ and $\bar{y} = 7.5$. Which best describes the correlation between $x$ and $y$?
+
+1. Strong and positive.
+2. Weak and positive.
+3. Weak and negative.
+4. Strong and negative.
+5. Negligible.
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall $r = \dfrac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}$ with $S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y})$, $S_{xx} = \sum (x_i - \bar{x})^2$ and $S_{yy} = \sum (y_i - \bar{y})^2$. The deviations of $x$ are $-1.5, -0.5, 0.5, 1.5$ and of $y$ are $-2.5, 1.5, -1.5, 2.5$. Then $S_{xy} = 3.75 - 0.75 - 0.75 + 3.75 = 6$, $S_{xx} = 5$ and $S_{yy} = 17$, so $r = \dfrac{6}{\sqrt{5 \cdot 17}} = \dfrac{6}{\sqrt{85}} \approx 0.65$.
+**Step:** The sign is positive, and $0.3 \le 0.65 \le 0.7$ puts the size in the weak band, so the correlation is weak and positive (option 2).
+
+---
+
 # Lesson: recap
 :: id=time-and-scatter-plots-recap minutes=8 title="Time-sequence and scatter plots: recap"
 
 ## Time-sequence plots
-:: role=tutorial
+:: role=tutorial kp=time-sequence-plots
 
 Plot readings in the order taken (order on the horizontal axis, value on the vertical axis) and join the dots. Look for a **stable** wobble around one level, a **trend** (steady drift), a **shift** (a jump to a new level that stays) and a **cycle** (a repeating wave, with its period measured peak to peak). A pattern needs several points in a row, and the plot says when something changed, not why.
 
@@ -549,7 +617,7 @@ Eight readings: $31, 30, 32, 31, 40, 41, 39, 40$. The first four average $31$ an
 ---
 
 ## Scatter diagrams and r
-:: role=tutorial
+:: role=tutorial kp=sample-correlation
 
 A scatter diagram has one dot per unit at $(x, y)$: the variable you set goes on the horizontal axis, and the dots are not joined. Read a value by going straight from one axis to the dot and across to the other. The correlation coefficient is
 

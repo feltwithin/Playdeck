@@ -10,6 +10,8 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall what a valid set of classes needs: classes of equal width that do not overlap, with the first class starting at or below the smallest value and the last class ending above the largest, so every value falls in exactly one class. The number of classes is about
+$$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qquad \text{range} = \max - \min.$$
 **Step:** Three conditions must all hold: the first class starts at or below the smallest value $7.4$, the last class ends above the largest value $34.6$, and each class begins exactly where the previous one ends. Test each option against these.
 **Step:** Option 1 starts at $10$, so the value $7.4$ falls in no class. Option 2 ends at $30$, so $34.6$ falls in no class.
 **Step:** Option 4 has overlapping classes, because $15$ to $20$ belongs to both the first and second class. Option 5 has gaps, since nothing covers $15$ to $20$ or $30$ to $35$.
@@ -29,6 +31,7 @@
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall what a valid set of classes needs: classes of equal width that do not overlap, with the first class starting at or below the smallest value and the last class ending above the largest, so every value falls in exactly one class.
 **Step:** The data run from $0.82$ to $3.47$. A valid set of classes must start at or below $0.82$, end above $3.47$, have one common width and be joined end to end.
 **Step:** Option 1 starts at $1.0$, so $0.82$ is not covered. Option 3 stops at $3.0$, so $3.47$ is not covered.
 **Step:** Option 4 joins up correctly, but the first class has width $0.5$ and the others have width $0.6$, so the widths are not equal, and it also stops at $3.4 < 3.47$. Option 5 leaves a gap from $1.0$ to $1.2$.
@@ -48,6 +51,9 @@
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall how class width and class count are linked:
+$$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qquad \text{range} = \max - \min,$$
+and a common rule of thumb is to use about $\sqrt{n}$ classes for $n$ observations.
 **Step:** The number of classes is the range divided by the width: $\dfrac{100}{2} = 50$ classes. With a rule of thumb of about $4$ to $10$ classes, or $\sqrt{12} \approx 3.5$, that is far too many.
 **Step:** With only $12$ delays spread over $50$ classes, at most $12$ classes could hold anything, and most would hold one delay or none. The bars would be a scatter of short spikes and the overall shape would not be visible. That is option 4.
 **Step:** The other options describe problems that equal-width classes of the form $a \le x < b$ do not have: they can be used on continuous data, they are not too wide here, they do not overlap, and they leave no gaps.
@@ -69,6 +75,7 @@ Tally them into the classes $0 \le x < 10$, $10 \le x < 20$ and $20 \le x < 30$.
 **Answer:** 4
 
 **Solution:**
+**Step:** Recall the class convention: each class $a \le x < b$ includes its lower boundary $a$ and excludes its upper boundary $b$, so a value equal to a boundary goes in the class that starts there.
 **Step:** Go through the data once and decide a class for each value, using the rule that a boundary value belongs to the class that starts there.
 **Step:** Class $0 \le x < 10$: the values below $10$ are $7, 5, 3$. That is $3$. The value $10$ is not in this class, because it starts the next one.
 **Step:** Class $10 \le x < 20$: the values are $10, 14, 10, 19$. Both $10$s are boundary values and count here. That is $4$.
@@ -92,6 +99,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 **Answer:** 3
 
 **Solution:**
+**Step:** Recall the class convention: each class $a \le x < b$ includes its lower boundary $a$ and excludes its upper boundary $b$.
 **Step:** Each class includes its lower boundary and excludes its upper boundary, so a value of exactly $3.0$ or $4.0$ goes in the class that starts there.
 **Step:** Class $2 \le x < 3$: the values $2.0, 2.5, 2.9$. The value $2.0$ sits on the lower boundary and is included. That is $3$.
 **Step:** Class $3 \le x < 4$: the values $3.0, 3.0, 3.9, 3.5$. Both $3.0$s start this class. That is $4$.
@@ -111,6 +119,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 **Answer:** 30
 
 **Solution:**
+**Step:** Recall the class convention: each class $a \le x < b$ includes its lower boundary $a$ and excludes its upper boundary $b$.
 **Step:** The classes begin at $20, 25, 30, 35, \ldots$, and each one includes its lower boundary but not its upper boundary.
 **Step:** The value $25$ is exactly on the boundary between the first and second class. It belongs to the class that starts at $25$, so the answer is $25$.
 **Step:** The value $24.9$ is just below $25$, so it is still in the first class, $20 \le x < 25$, and the answer is $20$.
@@ -127,6 +136,8 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 **Answer:** 3
 
 **Solution:**
+**Step:** Recall that the frequencies of a frequency table add to the number of observations:
+$$\sum_i f_i = n.$$
 **Step:** In a correct frequency table every measurement falls in exactly one class, so the frequencies must add to the number of measurements, $n = 25$.
 **Step:** Add the frequencies: $4 + 7 + 6 + 5 = 22$. The table accounts for $22$ measurements.
 **Step:** Compare with $n$: $25 - 22 = 3$. So $3$ measurements are missing from the table, and the table is incorrect. A class has been under-counted or a whole class is absent, and the original data must be re-tallied.
@@ -149,6 +160,8 @@ Find the missing frequency.
 **Answer:** 5
 
 **Solution:**
+**Step:** Recall that the frequencies of a frequency table add to the number of observations:
+$$\sum_i f_i = n.$$
 **Step:** Every observation lies in exactly one class, so the five frequencies must add to the total of $30$. The missing frequency is the total minus the known ones.
 **Step:** The known frequencies add to $4 + 7 + 6 + 8 = 25$.
 **Step:** The missing frequency is $30 - 25 = 5$.
@@ -161,6 +174,8 @@ Find the missing frequency.
 **Answer:** 13
 
 **Solution:**
+**Step:** Recall that the frequencies of a frequency table add to the number of observations:
+$$\sum_i f_i = n.$$
 **Step:** The six frequencies must add to the total number of readings, $48$, because each reading is in exactly one class.
 **Step:** Add the five known frequencies: $2 + 9 + 15 + 6 + 3 = 35$.
 **Step:** Subtract from the total: $48 - 35 = 13$. The missing frequency is $13$, which would make the fourth class the second largest, which is plausible.
@@ -189,6 +204,7 @@ Which description matches the histogram of this table?
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall how a histogram is drawn: the measurement scale runs along the horizontal axis, there is one bar per class over its interval, the bars touch, and each bar's height is the class frequency $f_i$.
 **Step:** A histogram of a frequency table has touching bars over the classes, in order, with each height equal to that class's own frequency. The heights should read $2, 6, 10, 7, 5$ from left to right.
 **Step:** Option 1 has the right heights but gaps, which would make the classes look like separate categories. Option 2 reverses the order, so the tallest bar would be in the wrong place relative to the data.
 **Step:** Option 3 plots the running totals $2, 2 + 6, 2 + 6 + 10, \ldots$, which are cumulative frequencies, not class frequencies. Option 5 shifts every bar one class to the left.
@@ -214,6 +230,7 @@ III. The height of each bar equals the frequency of its class.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall how a histogram is drawn: the measurement scale runs along the horizontal axis, there is one bar per class over its interval, the bars touch, and each bar's height is the class frequency $f_i$.
 **Step:** Statement I: the measurement scale runs along the horizontal axis, and each class is an interval on it. So I is true.
 **Step:** Statement II: classes of continuous data join end to end, so the bars touch. A gap would show that no data lies there, so II is false.
 **Step:** Statement III: the height of each bar is its class frequency. So III is true.
@@ -227,6 +244,8 @@ III. The height of each bar equals the frequency of its class.
 **Answer:** 50
 
 **Solution:**
+**Step:** Recall how a frequency polygon is drawn: one point per class at (midpoint, frequency), joined by line segments, where
+$$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
 **Step:** A polygon plots one point per class at its midpoint, and the midpoint is the mean of the class's lower and upper boundaries.
 **Step:** Here the boundaries are $45$ and $55$, so the midpoint is $\dfrac{45 + 55}{2} = \dfrac{100}{2} = 50$.
 **Step:** The result must lie inside the class, and halfway between its ends. $50$ does, since $45 < 50 < 55$.
@@ -239,6 +258,8 @@ III. The height of each bar equals the frequency of its class.
 **Answer:** 0.8
 
 **Solution:**
+**Step:** Recall the midpoint of a class:
+$$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
 **Step:** The midpoint of a class is the average of its two boundaries, because it is the point halfway between them.
 **Step:** The boundaries are $0.6$ and $1.0$, so the midpoint is $\dfrac{0.6 + 1.0}{2} = \dfrac{1.6}{2} = 0.8$.
 **Step:** The class width is $0.4$, and $0.8$ is $0.2$ from each end, which confirms that it is halfway.
@@ -267,6 +288,7 @@ III. The distribution is roughly symmetric.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
 **Step:** Statement I: the polygon rises to one high point, at midpoint $15$ with frequency $12$, and falls steadily on both sides. It has a single peak, so I is true.
 **Step:** Statement II: the data run from about $0$ to $60$, so the centre of the range is about $30$. The peak at $15$ is well to the left of that, so II is false.
 **Step:** Statement III: the left side drops from the peak to $3$ in one step, while the right side tails off gradually through $9$, $5$, $2$ and $1$. The two sides are not mirror images, so III is false.
@@ -296,6 +318,7 @@ III. The tallest point lies above $50$.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
 **Step:** Statement I: the polygon has one high point, at midpoint $35$ with frequency $13$, and the data span about $0$ to $70$, whose centre is $35$. So I is true.
 **Step:** Statement II: the heights on the left, $1, 4, 9$, mirror the heights on the right, $9, 4, 1$, so the two sides are matching mirror images. II is true.
 **Step:** Statement III: the tallest point is at $35$, which is below $50$, so III is false.
@@ -319,6 +342,7 @@ Which statement best describes its shape?
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
 **Step:** Look at the peaks. The polygon rises to a high point at $15$, falls to a low point near $35$, and rises again to a second high point at $55$.
 **Step:** Two separated peaks mean the distribution is bimodal, which is option 5. The valley between them rules out a single central peak and a uniform shape.
 **Step:** A single long tail would make it skewed, but here the heights fall away on both outer sides, so options 1 and 2 do not fit either.
@@ -341,6 +365,7 @@ Which statement best describes its shape?
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
 **Step:** Find the peak first. The highest point is at $45$ with frequency $12$, toward the right end of the data, and there is only one peak, which rules out option 5.
 **Step:** Look at the tails. To the right of the peak the polygon drops steeply to $3$ and stops. To the left it descends gradually through $9$, $5$, $2$ and $1$, which is a long tail toward the low values.
 **Step:** The skew is named by the longer tail, so the distribution is skewed to the left, which is option 1.
@@ -353,6 +378,8 @@ Which statement best describes its shape?
 **Answer:** 0.375
 
 **Solution:**
+**Step:** Recall the relative frequency of a class with frequency $f_i$, out of $n$ observations:
+$$\text{relative frequency} = \frac{f_i}{n}, \qquad \sum_i \frac{f_i}{n} = 1.$$
 **Step:** The relative frequency of a class is its share of all the observations: its frequency divided by $n$. Here $n = 8 + 15 + 12 + 5 = 40$, which agrees with the forty readings.
 **Step:** The second class has frequency $15$, so
 
@@ -378,6 +405,8 @@ How many readings are below $50$ MPa?
 **Answer:** 26
 
 **Solution:**
+**Step:** Recall the relative frequency of a class with frequency $f_i$, out of $n$ observations, and that a proportion over several classes adds their frequencies:
+$$\text{relative frequency} = \frac{f_i}{n}, \qquad \hat{p} = \frac{\sum f_i \text{ over the classes}}{n}.$$
 **Step:** "Below $50$" means every reading in the classes that end at or before $50$. The class $40 \le x < 50$ ends at $50$ and excludes it, so it is included, while $50 \le x < 60$ and above are not.
 **Step:** This is the cumulative frequency of the class $40 \le x < 50$: add the first three frequencies.
 
@@ -404,6 +433,8 @@ What fraction of the readings are at least $160$ MPa? Give a decimal.
 **Answer:** 0.2
 
 **Solution:**
+**Step:** Recall the relative frequency of a class with frequency $f_i$, out of $n$ observations, and that a proportion over several classes adds their frequencies:
+$$\text{relative frequency} = \frac{f_i}{n}, \qquad \hat{p} = \frac{\sum f_i \text{ over the classes}}{n}.$$
 **Step:** "At least $160$" includes $160$, so it means the class that starts at $160$ and every class above it: $160 \le x < 180$ and $180 \le x < 200$.
 **Step:** Add their frequencies: $6 + 2 = 8$ readings out of $40$.
 **Step:** Divide to get the fraction, which is the sum of those two relative frequencies:
@@ -420,6 +451,8 @@ $$\frac{8}{40} = 0.2.$$
 **Answer:** 16
 
 **Solution:**
+**Step:** Recall the relative frequency of a class with frequency $f_i$, out of $n$ observations:
+$$\text{relative frequency} = \frac{f_i}{n} \quad\Longrightarrow\quad n = \frac{f_i}{\text{relative frequency}}.$$
 **Step:** The relative frequency is the frequency divided by the total number of readings $n$. We know it for the third class, $\dfrac{15}{n} = 0.30$, so we can find $n$ first.
 **Step:** Solve for $n$:
 
@@ -441,6 +474,8 @@ What fraction of the pins have a diameter below $35$ mm? Give your answer as a f
 **Answer:** \frac{5}{12}
 
 **Solution:**
+**Step:** Recall how a histogram is read: each bar's height is the class frequency $f_i$, the frequencies add to the total, and a class's share is
+$$\text{relative frequency} = \frac{f_i}{n}, \qquad n = \sum_i f_i.$$
 **Step:** Read the bar heights from the histogram. The classes are $20$–$25$, $25$–$30$, $30$–$35$, $35$–$40$, $40$–$45$ and $45$–$50$, with frequencies $2, 5, 8, 11, 7, 3$. They add to $36$, which confirms the total.
 **Step:** Diameters below $35$ are in the first three classes, since the class $30 \le x < 35$ ends at $35$ and excludes it. Their frequencies add to $2 + 5 + 8 = 15$.
 **Step:** The fraction is the count over the total:
@@ -457,6 +492,8 @@ $$\frac{15}{36} = \frac{5}{12}.$$
 **Answer:** 14
 
 **Solution:**
+**Step:** Recall the relative frequency of a class with frequency $f_i$, out of $n = \sum f_i$ observations:
+$$\text{relative frequency} = \frac{f_i}{n}.$$
 **Step:** Let $x$ be the unknown frequency. The total number of readings is $n = 8 + 14 + x + 9 + 5 = 36 + x$, and the number in the first three classes is $8 + 14 + x = 22 + x$.
 **Step:** The cumulative relative frequency is that count divided by $n$:
 

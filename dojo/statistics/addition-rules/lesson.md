@@ -21,7 +21,7 @@ kps:
 :: id=addition-rules-lesson minutes=90 title="Addition rules"
 
 ## Why we subtract the overlap
-:: role=tutorial
+:: role=tutorial kp=addition-rule-two-events
 
 A test engineer wants the chance that a sensor fails the heat test **or** the vibration test. Call these events $A$ and $B$. The word "or" means the sensor is in $A$, in $B$, or in both, so we are after $P(A \cup B)$.
 
@@ -68,7 +68,7 @@ $$P(F \cup V) = 0.35 + 0.42 - 0.18 = 0.59.$$
 **Answer:** 0.56
 
 **Solution:**
-**Step:** We want "$A$ or $B$", so we use the addition rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. We want "$A$ or $B$", so we use the addition rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$.
 **Step:** Substitute the three known values: $0.28 + 0.4 - 0.12 = 0.68 - 0.12 = 0.56$. The overlap was counted twice in $0.68$, so we remove it once.
 
 ---
@@ -79,7 +79,7 @@ $$P(F \cup V) = 0.35 + 0.42 - 0.18 = 0.59.$$
 **Answer:** \frac{7}{15}
 
 **Solution:**
-**Step:** Use the addition rule, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, and write every fraction over the common denominator $15$: $\dfrac{5}{15} + \dfrac{3}{15} - \dfrac{1}{15}$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Use the addition rule, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, and write every fraction over the common denominator $15$: $\dfrac{5}{15} + \dfrac{3}{15} - \dfrac{1}{15}$.
 **Step:** Combine the numerators: $5 + 3 - 1 = 7$, so $P(A \cup B) = \dfrac{7}{15}$.
 
 ---
@@ -115,7 +115,7 @@ $$P(A \cap B) = 0.64 + 0.5 - 0.82 = 0.32.$$
 **Answer:** 0.23
 
 **Solution:**
-**Step:** Write the addition rule with the unknown overlap: $0.6 = 0.45 + 0.38 - P(A \cap B)$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Write the addition rule with the unknown overlap: $0.6 = 0.45 + 0.38 - P(A \cap B)$.
 **Step:** Rearrange: $P(A \cap B) = 0.45 + 0.38 - 0.6 = 0.83 - 0.6 = 0.23$. The two events add to more than the union, and the difference is the overlap.
 
 ---
@@ -126,7 +126,7 @@ $$P(A \cap B) = 0.64 + 0.5 - 0.82 = 0.32.$$
 **Answer:** 0.48
 
 **Solution:**
-**Step:** The unknown this time is $P(B)$. Write the addition rule: $0.8 = 0.52 + P(B) - 0.2$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The unknown this time is $P(B)$. Write the addition rule: $0.8 = 0.52 + P(B) - 0.2$.
 **Step:** Move the known numbers across: $P(B) = 0.8 + 0.2 - 0.52 = 1 - 0.52 = 0.48$. Substituting back, $0.52 + 0.48 - 0.2 = 0.8$, which is the given union.
 
 ---
@@ -160,7 +160,7 @@ $$P(R \cup D) = \frac{6}{16} + \frac{8}{16} - \frac{5}{16} = \frac{9}{16}.$$
 **Answer:** \frac{13}{20}
 
 **Solution:**
-**Step:** Let $M$ be "multiple of $3$" and $E$ be "even". The multiples of $3$ are $3, 6, 9, 12, 15, 18$, so $6$ faces. The even numbers number $10$ faces. The numbers that are both are the multiples of $6$: $6, 12, 18$, so $3$ faces.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Let $M$ be "multiple of $3$" and $E$ be "even". The multiples of $3$ are $3, 6, 9, 12, 15, 18$, so $6$ faces. The even numbers number $10$ faces. The numbers that are both are the multiples of $6$: $6, 12, 18$, so $3$ faces.
 **Step:** Apply the addition rule to the counts: $\dfrac{6}{20} + \dfrac{10}{20} - \dfrac{3}{20} = \dfrac{13}{20}$.
 
 ---
@@ -171,7 +171,7 @@ $$P(R \cup D) = \frac{6}{16} + \frac{8}{16} - \frac{5}{16} = \frac{9}{16}.$$
 **Answer:** \frac{3}{5}
 
 **Solution:**
-**Step:** Let $F$ be "multiple of $5$" and $D$ be "odd". The multiples of $5$ are $5, 10, 15, 20, 25$, so $5$ tags. The odd numbers from $1$ to $25$ number $13$ tags. The tags that are both, the odd multiples of $5$, are $5, 15, 25$, so $3$ tags.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Let $F$ be "multiple of $5$" and $D$ be "odd". The multiples of $5$ are $5, 10, 15, 20, 25$, so $5$ tags. The odd numbers from $1$ to $25$ number $13$ tags. The tags that are both, the odd multiples of $5$, are $5, 15, 25$, so $3$ tags.
 **Step:** Apply the addition rule: $\dfrac{5}{25} + \dfrac{13}{25} - \dfrac{3}{25} = \dfrac{15}{25} = \dfrac{3}{5}$.
 
 ---
@@ -205,7 +205,7 @@ $$P(E \cup R) = \frac{20}{52} + \frac{26}{52} - \frac{10}{52} = \frac{36}{52} = 
 **Answer:** \frac{7}{13}
 
 **Solution:**
-**Step:** The cards numbered $2$ to $6$ are five values in each of four suits, so $20$ cards. There are $13$ clubs. The cards that are both are the $2$ to $6$ of clubs, so $5$ cards.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The cards numbered $2$ to $6$ are five values in each of four suits, so $20$ cards. There are $13$ clubs. The cards that are both are the $2$ to $6$ of clubs, so $5$ cards.
 **Step:** Apply the addition rule: $\dfrac{20}{52} + \dfrac{13}{52} - \dfrac{5}{52} = \dfrac{28}{52} = \dfrac{7}{13}$.
 
 ---
@@ -216,7 +216,7 @@ $$P(E \cup R) = \frac{20}{52} + \frac{26}{52} - \frac{10}{52} = \frac{36}{52} = 
 **Answer:** \frac{4}{13}
 
 **Solution:**
-**Step:** There are $13$ spades and $4$ jacks. The jack of spades is in both groups, so it is the one card that is counted twice.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. There are $13$ spades and $4$ jacks. The jack of spades is in both groups, so it is the one card that is counted twice.
 **Step:** Apply the addition rule: $\dfrac{13}{52} + \dfrac{4}{52} - \dfrac{1}{52} = \dfrac{16}{52} = \dfrac{4}{13}$.
 
 ---
@@ -246,7 +246,7 @@ $$P = \frac{10}{15} = \frac{2}{3}.$$
 **Answer:** \frac{1}{2}
 
 **Solution:**
-**Step:** The multiples of $3$ are $3, 6, 9, 12, 15, 18$, so $6$ cards. The cards above $15$ are $16, 17, 18, 19, 20$. Of those, $18$ is already counted, so only $16, 17, 19, 20$ are new, which is $4$ cards.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The multiples of $3$ are $3, 6, 9, 12, 15, 18$, so $6$ cards. The cards above $15$ are $16, 17, 18, 19, 20$. Of those, $18$ is already counted, so only $16, 17, 19, 20$ are new, which is $4$ cards.
 **Step:** The favourable total is $6 + 4 = 10$ out of $20$ cards, so $P = \dfrac{10}{20} = \dfrac{1}{2}$.
 
 ---
@@ -257,13 +257,13 @@ $$P = \frac{10}{15} = \frac{2}{3}.$$
 **Answer:** \frac{2}{3}
 
 **Solution:**
-**Step:** The even sections are $2, 4, 6, 8, 10, 12$, so $6$ sections. The sections below $5$ are $1, 2, 3, 4$. Of those, $2$ and $4$ are already counted, so $1$ and $3$ are the new ones.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The even sections are $2, 4, 6, 8, 10, 12$, so $6$ sections. The sections below $5$ are $1, 2, 3, 4$. Of those, $2$ and $4$ are already counted, so $1$ and $3$ are the new ones.
 **Step:** The favourable total is $6 + 2 = 8$ out of $12$ sections, so $P = \dfrac{8}{12} = \dfrac{2}{3}$.
 
 ---
 
 ## Events that cannot happen together
-:: role=tutorial
+:: role=tutorial kp=mutually-exclusive-events
 
 Some events can never occur on the same trial. A fair die cannot land on $5$ and on $6$ at once. Two events like this are **mutually exclusive**. They share no outcome, so their intersection is empty and
 
@@ -310,7 +310,7 @@ $$P(A \cap B) = \frac{6}{15} + \frac{5}{15} - \frac{11}{15} = 0.$$
 **Correct:** 2
 
 **Solution:**
-**Step:** Find the overlap with the addition rule over the common denominator $12$: $P(A \cap B) = \dfrac{3}{12} + \dfrac{2}{12} - \dfrac{4}{12} = \dfrac{1}{12}$.
+**Step:** Recall that events are mutually exclusive exactly when $P(A \cap B) = 0$, and the addition rule solved for the overlap is $P(A \cap B) = P(A) + P(B) - P(A \cup B)$. Find the overlap with the addition rule over the common denominator $12$: $P(A \cap B) = \dfrac{3}{12} + \dfrac{2}{12} - \dfrac{4}{12} = \dfrac{1}{12}$.
 **Step:** The overlap is not $0$, so the events are not mutually exclusive. That is option 2. Whether the two probabilities differ, or whether the union is below $1$, says nothing about the overlap.
 
 ---
@@ -327,7 +327,7 @@ $$P(A \cap B) = \frac{6}{15} + \frac{5}{15} - \frac{11}{15} = 0.$$
 **Correct:** 3
 
 **Solution:**
-**Step:** Find the overlap: $P(A \cap B) = 0.3 + 0.45 - 0.75 = 0$.
+**Step:** Recall that events are mutually exclusive exactly when $P(A \cap B) = 0$, and $P(A \cap B) = P(A) + P(B) - P(A \cup B)$. Find the overlap: $P(A \cap B) = 0.3 + 0.45 - 0.75 = 0$.
 **Step:** The overlap is $0$, so the events cannot occur together, which is option 3. The union equals the plain sum $P(A) + P(B)$, which is the signature of mutually exclusive events.
 
 ---
@@ -357,7 +357,7 @@ $$0.5 = 0.28 + P(B) \quad\Rightarrow\quad P(B) = 0.5 - 0.28 = 0.22.$$
 **Answer:** \frac{1}{4}
 
 **Solution:**
-**Step:** Mutually exclusive means $P(A \cap B) = 0$, so $P(A \cup B) = P(A) + P(B)$ and $P(B) = P(A \cup B) - P(A)$.
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so $P(A \cup B) = P(A) + P(B)$. Mutually exclusive means $P(A \cap B) = 0$, so $P(A \cup B) = P(A) + P(B)$ and $P(B) = P(A \cup B) - P(A)$.
 **Step:** Over a common denominator of $12$: $P(B) = \dfrac{5}{12} - \dfrac{2}{12} = \dfrac{3}{12} = \dfrac14$.
 
 ---
@@ -368,7 +368,7 @@ $$0.5 = 0.28 + P(B) \quad\Rightarrow\quad P(B) = 0.5 - 0.28 = 0.22.$$
 **Answer:** 0.25
 
 **Solution:**
-**Step:** The events cannot occur together, so the overlap term is $0$ and $P(A \cup B) = P(A) + P(B)$.
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so $P(A \cup B) = P(A) + P(B)$. The events cannot occur together, so the overlap term is $0$ and $P(A \cup B) = P(A) + P(B)$.
 **Step:** Solve for the unknown: $P(B) = 0.66 - 0.41 = 0.25$. Adding back, $0.41 + 0.25 = 0.66$.
 
 ---
@@ -396,7 +396,7 @@ $$P = \frac{5}{30} + \frac{4}{30} - 0 = \frac{9}{30} = \frac{3}{10}.$$
 **Answer:** \frac{5}{8}
 
 **Solution:**
-**Step:** A marble has exactly one colour, so "red" and "blue" cannot both happen. The events are mutually exclusive and the overlap is $0$.
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so $P(A \cup B) = P(A) + P(B)$. A marble has exactly one colour, so "red" and "blue" cannot both happen. The events are mutually exclusive and the overlap is $0$.
 **Step:** Add the probabilities: $\dfrac{7}{24} + \dfrac{8}{24} = \dfrac{15}{24} = \dfrac{5}{8}$.
 
 ---
@@ -407,13 +407,13 @@ $$P = \frac{5}{30} + \frac{4}{30} - 0 = \frac{9}{30} = \frac{3}{10}.$$
 **Answer:** \frac{5}{17}
 
 **Solution:**
-**Step:** The only card that was both an ace and a spade has been removed, so no remaining card is in both groups. The events are mutually exclusive.
+**Step:** Recall that events are mutually exclusive when they share no outcome, $P(A \cap B) = 0$; otherwise $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. The only card that was both an ace and a spade has been removed, so no remaining card is in both groups. The events are mutually exclusive.
 **Step:** The deck now has $3$ aces and $12$ spades out of $51$ cards, so $P = \dfrac{3}{51} + \dfrac{12}{51} = \dfrac{15}{51} = \dfrac{5}{17}$.
 
 ---
 
 ## Venn diagrams with numbers in them
-:: role=tutorial
+:: role=tutorial kp=venn-probabilities
 
 A Venn diagram is a picture of the addition rule. Draw a rectangle for the whole sample space and two overlapping circles for $A$ and $B$. The circles cut the rectangle into **four regions**:
 
@@ -457,7 +457,7 @@ A lot has $60$ chips. Of these, $24$ fail the heat test, $18$ fail the vibration
 **Answer:** 13
 
 **Solution:**
-**Step:** The $9$ students who take both subjects are inside the Physics circle, but they are not "only Physics".
+**Step:** Recall that in a two-circle Venn diagram $n(A \text{ only}) = n(A) - n(A \cap B)$, $n(B \text{ only}) = n(B) - n(A \cap B)$, and the four regions add to $n(S)$. The $9$ students who take both subjects are inside the Physics circle, but they are not "only Physics".
 **Step:** Subtract the overlap from the Physics total: $22 - 9 = 13$ students take only Physics.
 
 ---
@@ -468,7 +468,7 @@ A lot has $60$ chips. Of these, $24$ fail the heat test, $18$ fail the vibration
 **Answer:** 15
 
 **Solution:**
-**Step:** Fill the regions from the middle outwards. Only car is $40 - 10 = 30$, only bike is $25 - 10 = 15$, and both is $10$, so the circles hold $30 + 10 + 15 = 55$ drivers.
+**Step:** Recall that in a two-circle Venn diagram $n(A \text{ only}) = n(A) - n(A \cap B)$, $n(B \text{ only}) = n(B) - n(A \cap B)$, and the four regions add to $n(S)$. Fill the regions from the middle outwards. Only car is $40 - 10 = 30$, only bike is $25 - 10 = 15$, and both is $10$, so the circles hold $30 + 10 + 15 = 55$ drivers.
 **Step:** The remaining drivers are in neither circle: $70 - 55 = 15$.
 
 ---
@@ -504,7 +504,7 @@ $$P(A \cup B) = \frac{55}{100} = 0.55.$$
 **Answer:** 0.06
 
 **Solution:**
-**Step:** The total is $14 + 6 + 20 + 60 = 100$ outcomes.
+**Step:** Recall that for equally likely outcomes $P(E) = \dfrac{n(E)}{n(S)}$, with $n(S)$ the sum of all four regions. The total is $14 + 6 + 20 + 60 = 100$ outcomes.
 **Step:** $A \cap B$ is the overlap, which holds $6$ outcomes, so $P(A \cap B) = \dfrac{6}{100} = 0.06$.
 
 ---
@@ -517,7 +517,7 @@ $$P(A \cup B) = \frac{55}{100} = 0.55.$$
 **Answer:** 0.25
 
 **Solution:**
-**Step:** The total is $9 + 16 + 5 + 70 = 100$. The event $A$ is the whole of its circle, which is the "only $A$" region and the overlap together.
+**Step:** Recall that for equally likely outcomes $P(E) = \dfrac{n(E)}{n(S)}$, with $n(S)$ the sum of all four regions. The total is $9 + 16 + 5 + 70 = 100$. The event $A$ is the whole of its circle, which is the "only $A$" region and the overlap together.
 **Step:** That is $9 + 16 = 25$ outcomes, so $P(A) = \dfrac{25}{100} = 0.25$.
 
 ---
@@ -547,7 +547,7 @@ $$P(P \cup C) = \frac{95}{120} = \frac{19}{24}.$$
 **Answer:** 0.7875
 
 **Solution:**
-**Step:** The homes with at least one connection number $45 + 30 - 12 = 63$, because the $12$ homes with both are in each total and must be counted once.
+**Step:** Recall the counting form of the addition rule, $n(A \cup B) = n(A) + n(B) - n(A \cap B)$, and $n(\text{neither}) = n(S) - n(A \cup B)$. The homes with at least one connection number $45 + 30 - 12 = 63$, because the $12$ homes with both are in each total and must be counted once.
 **Step:** The probability is $\dfrac{63}{80} = 0.7875$.
 
 ---
@@ -558,7 +558,7 @@ $$P(P \cup C) = \frac{95}{120} = \frac{19}{24}.$$
 **Answer:** 0.5
 
 **Solution:**
-**Step:** The boards that fail at least one check number $36 + 28 - 14 = 50$, so $50$ boards fail neither.
+**Step:** Recall the counting form of the addition rule, $n(A \cup B) = n(A) + n(B) - n(A \cap B)$, and $n(\text{neither}) = n(S) - n(A \cup B)$. The boards that fail at least one check number $36 + 28 - 14 = 50$, so $50$ boards fail neither.
 **Step:** The probability is $\dfrac{50}{100} = 0.5$.
 
 ---
@@ -590,7 +590,7 @@ $$P(A \cap B') = 0.4.$$
 **Answer:** 0.3
 
 **Solution:**
-**Step:** $A' \cap B$ is the "only $B$" region. Everything in $A \cup B$ is either in $A$ or only in $B$, so $P(A' \cap B) = P(A \cup B) - P(A)$.
+**Step:** Recall that $P(A' \cap B) = P(B) - P(A \cap B)$ and $P(B) = P(A \cup B) - P(A) + P(A \cap B)$. $A' \cap B$ is the "only $B$" region. Everything in $A \cup B$ is either in $A$ or only in $B$, so $P(A' \cap B) = P(A \cup B) - P(A)$.
 **Step:** Substitute: $0.8 - 0.5 = 0.3$. Check with $P(B) = 0.8 + 0.15 - 0.5 = 0.45$, then only $B$ is $0.45 - 0.15 = 0.3$ as well.
 
 ---
@@ -601,7 +601,7 @@ $$P(A \cap B') = 0.4.$$
 **Answer:** 0.3
 
 **Solution:**
-**Step:** The overlap is $P(A \cap B) = 0.45 + 0.3 - 0.6 = 0.15$.
+**Step:** Recall the addition rule solved for the overlap, $P(A \cap B) = P(A) + P(B) - P(A \cup B)$. The overlap is $P(A \cap B) = 0.45 + 0.3 - 0.6 = 0.15$.
 **Step:** The region "$A$ but not $B$" is the part of $A$ outside the overlap: $0.45 - 0.15 = 0.3$.
 
 ---
@@ -631,7 +631,7 @@ $$P(A \cup B') = 0.1 + 0.2 + 0.35 = 0.65.$$
 **Answer:** 0.8
 
 **Solution:**
-**Step:** $A' \cup B$ covers everything except the one region that is in $A$ and not in $B$, namely "only $A$". Only $A$ has probability $0.4 - 0.2 = 0.2$.
+**Step:** Recall the complement rule $P(E) = 1 - P(E')$, and that $(A' \cup B)' = A \cap B'$. $A' \cup B$ covers everything except the one region that is in $A$ and not in $B$, namely "only $A$". Only $A$ has probability $0.4 - 0.2 = 0.2$.
 **Step:** Take that region away from the whole sample space: $P(A' \cup B) = 1 - 0.2 = 0.8$.
 
 ---
@@ -642,7 +642,7 @@ $$P(A \cup B') = 0.1 + 0.2 + 0.35 = 0.65.$$
 **Answer:** \frac{5}{6}
 
 **Solution:**
-**Step:** $A \cup B'$ covers everything except the region "only $B$", which has probability $P(B) - P(A \cap B) = \dfrac{3}{12} - \dfrac{1}{12} = \dfrac{2}{12}$.
+**Step:** Recall the complement rule $P(E) = 1 - P(E')$, and that $(A \cup B')' = A' \cap B$. $A \cup B'$ covers everything except the region "only $B$", which has probability $P(B) - P(A \cap B) = \dfrac{3}{12} - \dfrac{1}{12} = \dfrac{2}{12}$.
 **Step:** Take that region away from the whole sample space: $P(A \cup B') = 1 - \dfrac{2}{12} = \dfrac{10}{12} = \dfrac56$.
 
 ---
@@ -672,7 +672,7 @@ $$P(A') = 1 - P(A) = 1 - 0.65 = 0.35.$$
 **Answer:** 0.65
 
 **Solution:**
-**Step:** Use the addition rule to find $P(B)$: $0.6 = 0.35 + P(B) - 0.1$, so $P(B) = 0.6 + 0.1 - 0.35 = 0.35$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Use the addition rule to find $P(B)$: $0.6 = 0.35 + P(B) - 0.1$, so $P(B) = 0.6 + 0.1 - 0.35 = 0.35$.
 **Step:** Apply the complement rule: $P(B') = 1 - 0.35 = 0.65$.
 
 ---
@@ -683,13 +683,13 @@ $$P(A') = 1 - P(A) = 1 - 0.65 = 0.35.$$
 **Answer:** \frac{3}{5}
 
 **Solution:**
-**Step:** Use the addition rule over a common denominator of $10$: $\dfrac{7}{10} = P(A) + \dfrac{5}{10} - \dfrac{2}{10}$, so $P(A) = \dfrac{7}{10} + \dfrac{2}{10} - \dfrac{5}{10} = \dfrac{4}{10}$.
+**Step:** Recall the addition rule $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Use the addition rule over a common denominator of $10$: $\dfrac{7}{10} = P(A) + \dfrac{5}{10} - \dfrac{2}{10}$, so $P(A) = \dfrac{7}{10} + \dfrac{2}{10} - \dfrac{5}{10} = \dfrac{4}{10}$.
 **Step:** Apply the complement rule: $P(A') = 1 - \dfrac{4}{10} = \dfrac{6}{10} = \dfrac35$.
 
 ---
 
 ## Adding a third event
-:: role=tutorial
+:: role=tutorial kp=addition-rule-three-events
 
 Now let a unit be tested three ways, with events $A$, $B$ and $C$. To find $P(A \cup B \cup C)$, follow the same "add, then fix the double counts" idea:
 
@@ -730,7 +730,7 @@ $$|A \cup B| = 30 + 20 - 10 = 40.$$
 **Answer:** 40
 
 **Solution:**
-**Step:** The multiples of $6$ number $\lfloor 200/6 \rfloor = 33$ and the multiples of $15$ number $\lfloor 200/15 \rfloor = 13$. The least common multiple of $6$ and $15$ is $30$, so the overlap is $\lfloor 200/30 \rfloor = 6$.
+**Step:** Recall $|A \cup B| = |A| + |B| - |A \cap B|$, with multiples of $k$ up to $N$ numbering $\lfloor N/k \rfloor$ and common multiples counted using the least common multiple. The multiples of $6$ number $\lfloor 200/6 \rfloor = 33$ and the multiples of $15$ number $\lfloor 200/15 \rfloor = 13$. The least common multiple of $6$ and $15$ is $30$, so the overlap is $\lfloor 200/30 \rfloor = 6$.
 **Step:** Apply inclusion-exclusion: $33 + 13 - 6 = 40$.
 
 ---
@@ -741,7 +741,7 @@ $$|A \cup B| = 30 + 20 - 10 = 40.$$
 **Answer:** 30
 
 **Solution:**
-**Step:** The multiples of $4$ number $\lfloor 90/4 \rfloor = 22$ and the multiples of $9$ number $\lfloor 90/9 \rfloor = 10$. The numbers $4$ and $9$ share no factor, so the least common multiple is $36$ and the overlap is $\lfloor 90/36 \rfloor = 2$.
+**Step:** Recall $|A \cup B| = |A| + |B| - |A \cap B|$, with multiples of $k$ up to $N$ numbering $\lfloor N/k \rfloor$ and common multiples counted using the least common multiple. The multiples of $4$ number $\lfloor 90/4 \rfloor = 22$ and the multiples of $9$ number $\lfloor 90/9 \rfloor = 10$. The numbers $4$ and $9$ share no factor, so the least common multiple is $36$ and the overlap is $\lfloor 90/36 \rfloor = 2$.
 **Step:** Apply inclusion-exclusion: $22 + 10 - 2 = 30$.
 
 ---
@@ -777,7 +777,7 @@ $$|A \cup B| = 48 + 48 - 12 = 84.$$
 **Answer:** 432
 
 **Solution:**
-**Step:** Let $A$ be "the $1$ is first or last" and $B$ be "the $2$ is first or last". The $1$ has $2$ possible places and the other five digits fill the rest in $5! = 120$ ways, so $|A| = 240$, and likewise $|B| = 240$.
+**Step:** Recall $|A \cup B| = |A| + |B| - |A \cap B|$. Let $A$ be "the $1$ is first or last" and $B$ be "the $2$ is first or last". The $1$ has $2$ possible places and the other five digits fill the rest in $5! = 120$ ways, so $|A| = 240$, and likewise $|B| = 240$.
 **Step:** For $A \cap B$, the digits $1$ and $2$ take the two end places in $2$ orders, and the other four digits fill the middle in $4! = 24$ ways, so $|A \cap B| = 48$. Then $|A \cup B| = 240 + 240 - 48 = 432$.
 
 ---
@@ -788,7 +788,7 @@ $$|A \cup B| = 48 + 48 - 12 = 84.$$
 **Answer:** 20
 
 **Solution:**
-**Step:** Let $X$ be "the A is in position $1$ or $2$" and $Y$ be "the T is in position $1$ or $2$". The A has $2$ places and the other three letters fill the rest in $3! = 6$ ways, so $|X| = 12$, and likewise $|Y| = 12$.
+**Step:** Recall $|X \cup Y| = |X| + |Y| - |X \cap Y|$. Let $X$ be "the A is in position $1$ or $2$" and $Y$ be "the T is in position $1$ or $2$". The A has $2$ places and the other three letters fill the rest in $3! = 6$ ways, so $|X| = 12$, and likewise $|Y| = 12$.
 **Step:** For $X \cap Y$, the letters A and T fill the first two places in $2$ orders and M and H fill the last two in $2! = 2$ ways, so $|X \cap Y| = 4$. Then $|X \cup Y| = 12 + 12 - 4 = 20$.
 
 ---
@@ -826,7 +826,7 @@ $$P(A \cup B \cup C) = 0.75 - 0.19 + 0.02 = 0.58.$$
 **Answer:** 0.8
 
 **Solution:**
-**Step:** The singles add to $0.5 + 0.4 + 0.3 = 1.2$, and the pairs add to $0.2 + 0.15 + 0.1 = 0.45$.
+**Step:** Recall the addition rule for three events: $P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)$. The singles add to $0.5 + 0.4 + 0.3 = 1.2$, and the pairs add to $0.2 + 0.15 + 0.1 = 0.45$.
 **Step:** Apply the three-event rule: $1.2 - 0.45 + 0.05 = 0.8$.
 
 ---
@@ -837,7 +837,7 @@ $$P(A \cup B \cup C) = 0.75 - 0.19 + 0.02 = 0.58.$$
 **Answer:** 0.08
 
 **Solution:**
-**Step:** Write the rule with the triple overlap unknown: $0.9 = (0.5 + 0.45 + 0.4) - (0.2 + 0.18 + 0.15) + P(A \cap B \cap C)$, which is $0.9 = 1.35 - 0.53 + P(A \cap B \cap C)$.
+**Step:** Recall the addition rule for three events: $P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C)$. Write the rule with the triple overlap unknown: $0.9 = (0.5 + 0.45 + 0.4) - (0.2 + 0.18 + 0.15) + P(A \cap B \cap C)$, which is $0.9 = 1.35 - 0.53 + P(A \cap B \cap C)$.
 **Step:** The first two parts give $0.82$, so $P(A \cap B \cap C) = 0.9 - 0.82 = 0.08$.
 
 ---
@@ -869,7 +869,7 @@ $$|A \cup B \cup C| = 62 - 20 + 2 = 44.$$
 **Answer:** 30
 
 **Solution:**
-**Step:** The singles are $\lfloor 42/2 \rfloor = 21$, $\lfloor 42/3 \rfloor = 14$ and $\lfloor 42/7 \rfloor = 6$, which add to $41$. The pairs are $\lfloor 42/6 \rfloor = 7$, $\lfloor 42/14 \rfloor = 3$ and $\lfloor 42/21 \rfloor = 2$, which add to $12$.
+**Step:** Recall the three-set counting rule $|A \cup B \cup C| = \sum |\text{singles}| - \sum |\text{pairs}| + |\text{triple}|$, with multiples of $k$ up to $N$ numbering $\lfloor N/k \rfloor$. The singles are $\lfloor 42/2 \rfloor = 21$, $\lfloor 42/3 \rfloor = 14$ and $\lfloor 42/7 \rfloor = 6$, which add to $41$. The pairs are $\lfloor 42/6 \rfloor = 7$, $\lfloor 42/14 \rfloor = 3$ and $\lfloor 42/21 \rfloor = 2$, which add to $12$.
 **Step:** The triple is $\lfloor 42/42 \rfloor = 1$. Combine: $41 - 12 + 1 = 30$.
 
 ---
@@ -880,7 +880,7 @@ $$|A \cup B \cup C| = 62 - 20 + 2 = 44.$$
 **Answer:** 66
 
 **Solution:**
-**Step:** The singles are $\lfloor 100/2 \rfloor = 50$, $\lfloor 100/5 \rfloor = 20$ and $\lfloor 100/7 \rfloor = 14$, which add to $84$. The pairs are $\lfloor 100/10 \rfloor = 10$, $\lfloor 100/14 \rfloor = 7$ and $\lfloor 100/35 \rfloor = 2$, which add to $19$.
+**Step:** Recall the three-set counting rule $|A \cup B \cup C| = \sum |\text{singles}| - \sum |\text{pairs}| + |\text{triple}|$, with multiples of $k$ up to $N$ numbering $\lfloor N/k \rfloor$. The singles are $\lfloor 100/2 \rfloor = 50$, $\lfloor 100/5 \rfloor = 20$ and $\lfloor 100/7 \rfloor = 14$, which add to $84$. The pairs are $\lfloor 100/10 \rfloor = 10$, $\lfloor 100/14 \rfloor = 7$ and $\lfloor 100/35 \rfloor = 2$, which add to $19$.
 **Step:** The triple is $\lfloor 100/70 \rfloor = 1$. Combine: $84 - 19 + 1 = 66$.
 
 ---
@@ -889,7 +889,7 @@ $$|A \cup B \cup C| = 62 - 20 + 2 = 44.$$
 :: id=addition-rules-recap minutes=10 title="Addition rules: recap"
 
 ## The four rules
-:: role=tutorial
+:: role=tutorial kp=addition-rule-two-events
 
 **Two events.** To find "$A$ or $B$", add the two probabilities and subtract the overlap, because the overlap was counted twice: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. It is one equation in four quantities, so any three give the fourth. With equally likely outcomes it works on counts too.
 

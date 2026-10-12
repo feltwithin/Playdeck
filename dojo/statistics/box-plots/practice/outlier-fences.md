@@ -8,6 +8,9 @@ What is the outlier?
 **Answer:** 95
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is a value much larger or much smaller than the rest.
 **Step:** An outlier is a value much larger or much smaller than the rest. Sort first so the extremes are easy to see: $7, 8, 9, 10, 11, 12, 95$.
 **Step:** Six of the values lie within $5$ of each other, between $7$ and $12$, and $95$ is far above all of them.
 **Step:** Confirm with the fences: $Q_1 = 8$, $Q_3 = 12$, $\text{IQR} = 4$, so the upper fence is $12 + 6 = 18$. The value $95$ is far above $18$, and nothing else is outside the fences, so the outlier is $95$.
@@ -24,6 +27,9 @@ What is the outlier?
 **Answer:** 2
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sorting gives $2, 28, 29, 30, 31, 32, 33$. The values from $28$ to $33$ are tightly grouped, and $2$ is separated from them by a large gap.
 **Step:** An outlier can be unusually small as well as unusually large, so check both ends. The upper end, $33$, is close to its neighbours.
 **Step:** The fences agree: $Q_1 = 28$, $Q_3 = 32$, $\text{IQR} = 4$, and the lower fence is $28 - 6 = 22$. Only $2$ is below it, so the outlier is $2$.
@@ -40,6 +46,9 @@ What is the outlier?
 **Answer:** 61
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sort the calls: $5, 5, 6, 6, 6, 7, 7, 61$. Seven calls last between $5$ and $7$ minutes, and one lasts $61$.
 **Step:** To confirm it, find the fences. With $n = 8$ the halves are $5, 5, 6, 6$ and $6, 7, 7, 61$, so $Q_1 = \dfrac{5 + 6}{2} = 5.5$ and $Q_3 = \dfrac{7 + 7}{2} = 7$.
 **Step:** $\text{IQR} = 7 - 5.5 = 1.5$, so $1.5 \times \text{IQR} = 2.25$ and the fences are $5.5 - 2.25 = 3.25$ and $7 + 2.25 = 9.25$.
@@ -57,6 +66,9 @@ What is the outlier?
 **Answer:** 15
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sort: $15, 47, 48, 49, 49, 50, 51, 52$. Seven values lie between $47$ and $52$, and $15$ is much smaller than any of them.
 **Step:** The halves are $15, 47, 48, 49$ and $49, 50, 51, 52$. So $Q_1 = \dfrac{47 + 48}{2} = 47.5$ and $Q_3 = \dfrac{50 + 51}{2} = 50.5$.
 **Step:** $\text{IQR} = 3$ and $1.5 \times 3 = 4.5$, so the fences are $47.5 - 4.5 = 43$ and $50.5 + 4.5 = 55$.
@@ -80,6 +92,9 @@ What are the outliers?
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sort the data: $10, 12, 13, 14, 15, 16, 17, 18, 330, 520$. Eight values lie between $10$ and $18$, and two are enormous.
 **Step:** Confirm with the fences. The halves are $10, 12, 13, 14, 15$ and $16, 17, 18, 330, 520$, so $Q_1 = 13$ and $Q_3 = 18$. Then $\text{IQR} = 5$, and the fences are $13 - 7.5 = 5.5$ and $18 + 7.5 = 25.5$.
 **Step:** The values $330$ and $520$ are above $25.5$, so both are outliers. The smallest value, $10$, is above $5.5$, so it is not. The answer is option 4.
@@ -102,6 +117,9 @@ What are the outliers?
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sort: $3, 55, 56, 57, 58, 58, 59, 60, 60, 61, 62, 120$. Most readings are between $55$ and $62$. One reading is far below that group, at $3$, and one is far above it, at $120$.
 **Step:** The halves are $3, 55, 56, 57, 58, 58$ and $59, 60, 60, 61, 62, 120$. So $Q_1 = \dfrac{56 + 57}{2} = 56.5$ and $Q_3 = \dfrac{60 + 61}{2} = 60.5$.
 **Step:** $\text{IQR} = 4$ and $1.5 \times 4 = 6$, so the fences are $56.5 - 6 = 50.5$ and $60.5 + 6 = 66.5$. Both $3$ and $120$ are outside, and $55$ is inside. The answer is option 3.
@@ -124,6 +142,9 @@ What are the outliers?
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier. Here we judge by eye first: an outlier is separated from the rest by a large gap.
 **Step:** Sort: $10, 12, 77, 78, 79, 80, 80, 81, 82, 83$. Eight values are between $77$ and $83$, and two values are far below them.
 **Step:** The halves are $10, 12, 77, 78, 79$ and $80, 80, 81, 82, 83$, so $Q_1 = 77$ and $Q_3 = 81$. $\text{IQR} = 4$, and the fences are $77 - 6 = 71$ and $81 + 6 = 87$.
 **Step:** Both $10$ and $12$ are below $71$, so both are outliers. Choosing only one of them would miss that the two small values belong to the same stray group. The answer is option 4.
@@ -140,6 +161,9 @@ How many outliers does the data set have?
 **Answer:** 0
 
 **Solution:**
+**Step:** Recall the outlier rule. With $\text{IQR} = Q_3 - Q_1$, the fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR},$$
+and a value beyond either fence is an outlier.
 **Step:** The values are spread widely, from $20$ to $40$, but wide is not the same as an outlier. An outlier has to be separated from the rest, so we test with the fences.
 **Step:** The halves are $20, 22, 25, 27$ and $30, 33, 35, 40$, so $Q_1 = \dfrac{22 + 25}{2} = 23.5$ and $Q_3 = \dfrac{33 + 35}{2} = 34$, and $\text{IQR} = 10.5$.
 **Step:** $1.5 \times 10.5 = 15.75$, so the fences are $23.5 - 15.75 = 7.75$ and $34 + 15.75 = 49.75$.
@@ -156,7 +180,10 @@ How many outliers does the data set have?
 **Answer:** 70
 
 **Solution:**
-**Step:** The fences are placed $1.5$ interquartile ranges outside the box: $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. First find the IQR.
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges outside the box:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
+**Step:** First find the IQR, because both fences are measured outward from the quartiles in units of it.
 **Step:** $\text{IQR} = 52 - 40 = 12$, and $1.5 \times 12 = 18$.
 **Step:** The lower fence is $40 - 18 = 22$ and the upper fence is $52 + 18 = 70$. Any value below $22$ or above $70$ would be an outlier.
 
@@ -171,7 +198,10 @@ How many outliers does the data set have?
 **Answer:** 6.7
 
 **Solution:**
-**Step:** The fences are $1.5$ times the interquartile range beyond each quartile. We start with the IQR.
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
+**Step:** We start with the IQR, because both fences are measured outward from the quartiles in units of it.
 **Step:** $\text{IQR} = 4.6 - 3.2 = 1.4$, and $1.5 \times 1.4 = 2.1$.
 **Step:** The lower fence is $3.2 - 2.1 = 1.1$ and the upper fence is $4.6 + 2.1 = 6.7$.
 
@@ -190,6 +220,9 @@ Find the lower and upper fences.
 **Answer:** 24.5
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
 **Step:** The fences need the quartiles, so sort the data: $13, 14, 15, 15, 16, 17, 18, 19, 40$.
 **Step:** With $n = 9$ the median is the fifth value, $16$, and it is left out of the halves. The lower half is $13, 14, 15, 15$, so $Q_1 = \dfrac{14 + 15}{2} = 14.5$. The upper half is $17, 18, 19, 40$, so $Q_3 = \dfrac{18 + 19}{2} = 18.5$.
 **Step:** $\text{IQR} = 18.5 - 14.5 = 4$ and $1.5 \times 4 = 6$.
@@ -209,6 +242,9 @@ Find the lower and upper fences.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
 **Step:** Work out the fences. $\text{IQR} = 78 - 62 = 16$, and $1.5 \times 16 = 24$.
 **Step:** The upper fence is $78 + 24 = 102$ and the lower fence is $62 - 24 = 38$.
 **Step:** An outlier lies above the upper fence or below the lower one. The value $108$ is above $102$, so it is an outlier, and option 1 is the one that gives the correct fence.
@@ -226,6 +262,9 @@ How many of these seven values are outliers?
 **Answer:** 2
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
 **Step:** Find the fences first. $\text{IQR} = 30 - 20 = 10$ and $1.5 \times 10 = 15$, so the lower fence is $20 - 15 = 5$ and the upper fence is $30 + 15 = 45$.
 **Step:** A value is an outlier only if it is strictly outside the fences, below $5$ or above $45$. A value exactly on a fence is not an outlier.
 **Step:** Check each value: $4$ is below $5$, so it is an outlier. $5$ is on the lower fence, so it is not. $45$ is on the upper fence, so it is not. $46$ is above $45$, so it is an outlier. The values $22$, $30$ and $12$ are inside.
@@ -245,6 +284,9 @@ How many of these seven values are outliers?
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier. Some questions also use a stricter, extreme fence at $3\,\text{IQR}$ beyond the quartiles.
 **Step:** $\text{IQR} = 40 - 30 = 10$. The ordinary fences are $1.5 \times 10 = 15$ beyond the quartiles: $30 - 15 = 15$ and $40 + 15 = 55$.
 **Step:** The extreme fences are $3 \times 10 = 30$ beyond the quartiles: $30 - 30 = 0$ and $40 + 30 = 70$.
 **Step:** The value $62$ is above $55$, so it is an outlier, but it is not above $70$, so it is not extreme. The value $80$ is above $70$, so it is an extreme outlier.
@@ -263,6 +305,9 @@ Build the box plot with the fences and any outliers marked. The whiskers stop at
 **Answer:** low=31 q1=33 median=36 q3=40 high=42 lowfence=22.5 highfence=50.5 outliers=8
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier. The quartiles are the medians of the lower and upper halves of the sorted data.
 **Step:** The data are already sorted. The median is the sixth value, $36$. Leaving it out, the lower half is $8, 31, 33, 34, 35$ with median $Q_1 = 33$, and the upper half is $37, 38, 40, 41, 42$ with median $Q_3 = 40$.
 **Step:** $\text{IQR} = 40 - 33 = 7$ and $1.5 \times 7 = 10.5$. The fences are $33 - 10.5 = 22.5$ and $40 + 10.5 = 50.5$.
 **Step:** The value $8$ is below $22.5$, so it is an outlier and is drawn as a separate dot. Nothing is above $50.5$.
@@ -277,6 +322,8 @@ Build the box plot with the fences and any outliers marked. The whiskers stop at
 **Answer:** 52
 
 **Solution:**
+**Step:** Recall the upper outlier fence and the interquartile range:
+$$\text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
 **Step:** The upper fence is built as $Q_3 + 1.5 \times \text{IQR}$. We know the fence and the IQR, so we can work backwards to $Q_3$.
 **Step:** $1.5 \times 12 = 18$, so the equation is $Q_3 + 18 = 70$.
 **Step:** Subtract: $Q_3 = 70 - 18 = 52$.
@@ -297,6 +344,9 @@ Find how many outliers there are. Then remove them and find the interquartile ra
 **Answer:** 4.5
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
 **Step:** With $n = 10$ the halves are $4, 21, 23, 24, 25$ and $26, 27, 29, 30, 62$. So $Q_1 = 23$ and $Q_3 = 29$, and $\text{IQR} = 6$.
 **Step:** $1.5 \times 6 = 9$, so the fences are $23 - 9 = 14$ and $29 + 9 = 38$.
 **Step:** The value $4$ is below $14$ and $62$ is above $38$, so there are $2$ outliers. Every other value is inside.
@@ -319,6 +369,9 @@ Find the value at the end of the upper whisker and the largest value in the data
 **Answer:** 65
 
 **Solution:**
+**Step:** Recall how a box plot marks outliers. The fences are
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1,$$
+and any value beyond a fence is drawn as a separate dot.
 **Step:** In a box plot that marks outliers, the whiskers stop at the most extreme values that are not outliers, and every outlier is drawn as its own dot beyond them.
 **Step:** The upper whisker is the line leaving the right end of the box. It ends at the bar at $40$.
 **Step:** The open dots at $55$ and $65$ are outliers, drawn apart from the whisker. The largest value in the data set is the farthest one to the right, which is $65$, not the end of the whisker.
@@ -337,6 +390,9 @@ Build the box plot with the fences and any outliers marked.
 **Answer:** low=14 q1=17 median=20 q3=23 high=25 lowfence=8 highfence=32 outliers=48
 
 **Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value beyond either fence is an outlier.
 **Step:** The data are sorted. The median is the sixth value, $20$. The lower half is $14, 16, 17, 18, 19$, so $Q_1 = 17$, and the upper half is $21, 22, 23, 25, 48$, so $Q_3 = 23$.
 **Step:** $\text{IQR} = 23 - 17 = 6$ and $1.5 \times 6 = 9$, so the fences are $17 - 9 = 8$ and $23 + 9 = 32$.
 **Step:** Only $48$ is outside the fences, so it is the one outlier. It is drawn as a separate dot and is not joined to the plot by a whisker.

@@ -231,4 +231,17 @@ describe("lessonSlice", () => {
     expect(lessonSlice(blocks, "a", true).map((b) => b.n)).toEqual([2, 4])
     expect(lessonSlice(blocks, "b", true).map((b) => b.n)).toEqual([3])
   })
+
+  test("a KP-tagged tutorial is served in its own KP's slice, whenever it is opened", () => {
+    const tagged = [
+      { role: "tutorial", n: 1 },
+      { role: "tutorial", kpId: "a", n: 2 },
+      { role: "example", kpId: "a", n: 3 },
+      { role: "tutorial", kpId: "b", n: 4 },
+      { role: "check", kpId: "b", n: 5 },
+    ]
+    expect(lessonSlice(tagged, "a", false).map((b) => b.n)).toEqual([1, 2, 3])
+    expect(lessonSlice(tagged, "b", false).map((b) => b.n)).toEqual([1, 4, 5])
+    expect(lessonSlice(tagged, "b", true).map((b) => b.n)).toEqual([4, 5])
+  })
 })

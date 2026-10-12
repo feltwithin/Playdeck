@@ -33,6 +33,7 @@ import { localDay, localDayEndMs } from "./day"
 import { ReadinessGauge } from "./readiness-gauge"
 import { SketchLoader } from "./sketch-loader"
 import { examForQuest, examHref, TodayPanel } from "./today-panel"
+import { TotalXp } from "./total-xp"
 import { useDojoClock } from "./use-dojo-clock"
 import { useStableQuery } from "./use-stable-query"
 
@@ -80,9 +81,12 @@ export function DojoCatalog() {
 
   return (
     <StudentTakeawayShell className="space-y-8">
-      <h1 className="font-display text-[2.5rem] leading-[1.05] font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_18px_rgb(60_80_140/0.35)] sm:text-5xl">
-        Dojo
-      </h1>
+      <div className="flex items-end justify-between gap-4">
+        <h1 className="font-display text-[2.5rem] leading-[1.05] font-medium tracking-[-0.02em] text-white [text-shadow:0_1px_18px_rgb(60_80_140/0.35)] sm:text-5xl">
+          Dojo
+        </h1>
+        {daily && daily.totalXp > 0 ? <TotalXp xp={daily.totalXp} /> : null}
+      </div>
 
       {catalog === undefined ? (
         <section className="space-y-4">

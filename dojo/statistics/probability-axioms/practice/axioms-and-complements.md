@@ -10,6 +10,8 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** The sample space is $\{HH, HT, TH, TT\}$ and $A = \{HT, TH\}$, so $P(A) = \dfrac24 = 0.5$.
 **Step:** $A'$ is every other outcome, $\{HH, TT\}$. In words, both coins land the same way (two heads or two tails).
 **Step:** By the complement rule, $P(A') = 1 - 0.5 = 0.5$. Option 3 matches. Option 5 describes the same event as $A$ ("exactly one tail" means exactly one head), so it cannot be the opposite.
@@ -28,6 +30,8 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the complement: $A'$ is the event that $A$ does *not* happen, so it contains exactly the outcomes of the sample space $S$ that are not in $A$, and
+$$P(A') = 1 - P(A).$$
 **Step:** $A = \{3, 6\}$. The complement $A'$ is every face that is *not* in $A$: $\{1, 2, 4, 5\}$. In words, "the result is not a multiple of $3$".
 **Step:** Four of the six faces are in $A'$, which is $\dfrac46 = \dfrac23$. The complement rule gives the same: $1 - \dfrac13 = \dfrac23$.
 **Step:** That is option 3. Option 5 lists only $1$ and $2$, and leaves out $4$ and $5$.
@@ -40,6 +44,8 @@
 **Answer:** 0.59
 
 **Solution:**
+**Step:** Recall the complement: $A'$ is the event that $A$ does *not* happen, and
+$$P(A') = 1 - P(A).$$
 **Step:** The opposite of "none of the three is a heart" is "at least one is a heart", so the event we want is the complement $A'$.
 **Step:** An outcome is either in $A$ or in $A'$ and never both, so the complement rule says $P(A') = 1 - P(A)$.
 **Step:** Substitute the given value: $P(A') = 1 - 0.41 = 0.59$.
@@ -52,6 +58,8 @@
 **Answer:** 0.63
 
 **Solution:**
+**Step:** Recall the complement: $A'$ is the event that $A$ does *not* happen, and
+$$P(A') = 1 - P(A).$$
 **Step:** Let $A$ be "every unit passes". The opposite of that is "at least one unit fails", which is $A'$.
 **Step:** The two events together cover every possibility and never overlap, so $P(A) + P(A') = 1$.
 **Step:** Rearrange and substitute the given value: $P(A') = 1 - 0.37 = 0.63$.
@@ -76,6 +84,8 @@ III. $P(A') = 0.75$
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** Each draw is red with probability $\dfrac48 = \dfrac12$, and the ball is replaced, so both red has $\dfrac12 \cdot \dfrac12 = 0.25$ of the equally likely outcomes. So I is false.
 **Step:** The opposite of "both red" is "not both red", which means at least one ball is blue. So II is true.
 **Step:** By the complement rule, $P(A') = 1 - 0.25 = 0.75$, so III is true. Only II and III hold, option 2.
@@ -100,6 +110,8 @@ III. $P(A') = 0.75$
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** There are $13$ spades among $52$ cards, so $P(A) = \dfrac{13}{52} = 0.25$. So I is true.
 **Step:** The complement of "a spade" is every card that is not a spade. That includes the clubs as well as the red cards, so "the card is red" misses $13$ cards. II is false.
 **Step:** $P(A') = 1 - 0.25 = 0.75$, which agrees with $39$ cards out of $52$. III is true. I and III only, option 1.
@@ -112,6 +124,9 @@ III. $P(A') = 0.75$
 **Answer:** 0.1
 
 **Solution:**
+**Step:** Recall the second axiom: the whole sample space $S$ is certain, so
+$$P(S) = 1,$$
+and when the outcomes are mutually exclusive and make up $S$, their probabilities add to $1$.
 **Step:** The four modes make up the whole sample space, so their probabilities add to $1$ (the second axiom).
 **Step:** The three known probabilities add to $0.45 + 0.30 + 0.15 = 0.90$, so the missing mode takes whatever is left.
 **Step:** The remainder is $P(\text{error}) = 1 - 0.90 = 0.10$.
@@ -124,6 +139,8 @@ III. $P(A') = 0.75$
 **Answer:** \frac{5}{8}
 
 **Solution:**
+**Step:** Recall the complement: $A'$ is the event that $A$ does *not* happen, and
+$$P(A') = 1 - P(A).$$
 **Step:** "No fault occurs" is exactly the opposite of "a fault occurs", so it is the complement $A'$.
 **Step:** The complement rule is $P(A') = 1 - P(A)$, because $A$ and $A'$ together fill the sample space.
 **Step:** Write $1 = \dfrac88$ so the fractions share a denominator: $P(A') = \dfrac88 - \dfrac38 = \dfrac58$.
@@ -137,6 +154,8 @@ III. $P(A') = 0.75$
 **Answer:** (A \cup B)'
 
 **Solution:**
+**Step:** Recall the set language of events. $A \cup B$ means at least one of $A$, $B$ happens, $A \cap B$ means both happen, and $A'$ means $A$ does not happen. "Neither" is the complement of "at least one":
+$$(A \cup B)' = A' \cap B', \qquad P\big((A \cup B)'\big) = 1 - P(A \cup B).$$
 **Step:** Passing both tests means failing neither. The unit is not in $A$ and not in $B$.
 **Step:** "Fails at least one test" is $A \cup B$, so its opposite, "fails neither", is the complement $(A \cup B)'$. This is the complement rule used on a Venn diagram: everything outside the union.
 **Step:** The shaded region is the part of the rectangle outside both circles. Neither circle is shaded, and neither is the overlap.
@@ -155,6 +174,8 @@ III. $P(A') = 0.75$
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the first axiom: for any event $A$,
+$$0 \le P(A) \le 1.$$
 **Step:** The first axiom says every probability lies between $0$ and $1$ inclusive. Zero means the event is impossible and one means it is certain.
 **Step:** Check each option. $0.04$, $\dfrac{5}{100} = 0.05$, $0$ and $1$ are all in the interval $[0, 1]$.
 **Step:** $\dfrac43 \approx 1.33$ is larger than $1$. No event can happen more than certainly, so option 3 is not a probability.
@@ -173,6 +194,8 @@ III. $P(A') = 0.75$
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the axioms. For outcomes that make up a sample space $S$, a valid assignment satisfies
+$$0 \le P(\text{outcome}) \le 1 \quad\text{for each outcome}, \qquad P(S) = 1.$$
 **Step:** A valid assignment needs two things: every value between $0$ and $1$, and a total of exactly $1$.
 **Step:** Option 3 adds to $1$, but $-0.2$ is not a probability. Options 1 and 5 add to $1.2$, which is too much. Option 4 adds to $0.9$, which leaves $0.1$ unassigned.
 **Step:** Option 2: $0.5 + 0.2 + 0.2 + 0.1 = 1.0$ and each value is in $[0, 1]$. It is the valid one.
@@ -185,6 +208,8 @@ III. $P(A') = 0.75$
 **Answer:** \frac{41}{55}
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** "At least one defective" would need several cases (one, two or three defective). Its complement is a single case, "none defective", so we count that and subtract from $1$.
 **Step:** The whole sample space is every group of $4$ from $12$ relays: $N = \dbinom{12}{4} = 495$.
 **Step:** None defective means all four come from the $9$ good relays: $n = \dbinom{9}{4} = 126$. So $P(A') = \dfrac{126}{495} = \dfrac{14}{55}$.
@@ -199,6 +224,8 @@ III. $P(A') = 0.75$
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** Let $A$ be "at least two share a birthday". Its complement $A'$ is "all three birthdays differ", which is a single permutation count.
 **Step:** With repeats allowed, each of the three people has $30$ options, so $N = 30^3 = 27\,000$.
 **Step:** With all different dates, $n = P(30, 3) = 30 \cdot 29 \cdot 28 = 24\,360$, so $P(A') = \dfrac{24\,360}{27\,000} \approx 0.902$.
@@ -213,6 +240,8 @@ III. $P(A') = 0.75$
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** Let $A$ be "at least two share a day". It is easier to count the complement $A'$, "all five are on different days".
 **Step:** Each baby independently has $7$ options, so $N = 7^5 = 16\,807$.
 **Step:** For all different days, the order matters, so $n = P(7, 5) = 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3 = 2520$ and $P(A') = \dfrac{2520}{16\,807} \approx 0.150$.
@@ -227,6 +256,7 @@ III. $P(A') = 0.75$
 **Answer:** (A \cap B \cap C)'
 
 **Solution:**
+**Step:** Recall the set language of events. $A \cup B$ means at least one of $A$, $B$ happens, and $A \cap B$ means both happen. For three events, $A \cap B \cap C$ means all three happen, and $A'$ means $A$ does not happen.
 **Step:** "Fails all three tests" means failing heat **and** vibration **and** humidity, which is the intersection $A \cap B \cap C$, the small region in the middle where all three circles overlap.
 **Step:** "Does not fail all three" is the opposite of that, so it is the complement $(A \cap B \cap C)'$.
 **Step:** Every region of the diagram is shaded **except** the centre. A unit that fails only one or two tests, or none, is still in this event.
@@ -241,6 +271,8 @@ III. $P(A') = 0.75$
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** Let $A$ be "at least one digit is a $7$". Counting one $7$, two $7$s, and so on is long, so we use the complement $A'$, "no digit is a $7$".
 **Step:** The total number of codes is $N = 10^4 = 10\,000$. In a code with no $7$, each slot has $9$ options, so $n = 9^4 = 6561$.
 **Step:** Then $P(A') = \dfrac{6561}{10\,000} = 0.6561$.
@@ -255,6 +287,8 @@ III. $P(A') = 0.75$
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** The event "at least one faulty" has the simple complement "none faulty", so we find that probability first.
 **Step:** The sample space is every group of $6$ from $20$: $N = \dbinom{20}{6} = 38\,760$.
 **Step:** None faulty means all six come from the $15$ good chips: $n = \dbinom{15}{6} = 5005$, so
@@ -271,6 +305,8 @@ $$P(A') = \frac{5005}{38\,760} \approx 0.129.$$
 **Tolerance:** 0.00005
 
 **Solution:**
+**Step:** Recall the complement rule: $A'$ is the event that $A$ does *not* happen, and
+$$P(A) = 1 - P(A').$$
 **Step:** Let $A$ be "at least two share a birthday". The complement $A'$ is "all five birthdays are different", so we count that.
 **Step:** The whole sample space has $N = 365^5$ equally likely assignments, since each person can have any of $365$ days.
 **Step:** For all different birthdays, the first person has $365$ options, the second $364$, and so on down to $361$ for the fifth. That is a permutation: $n = 365 \cdot 364 \cdot 363 \cdot 362 \cdot 361$.

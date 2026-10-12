@@ -546,10 +546,9 @@ function parseLessonChunk(
   }
   const kp = meta?.values.get("kp")
   const checkId = meta?.values.get("id")
-  if (role === "tutorial" && kp) {
-    errors.push({ line, message: "A tutorial block has no `kp`." })
-  }
-  if (role !== "tutorial") {
+  // A tutorial's `kp` is optional: tagged, it is served in that KP's slice;
+  // untagged, it is general and shows once, on the lesson's first slice.
+  if (role !== "tutorial" || kp) {
     if (!kp) {
       errors.push({ line, message: `A ${role} block needs \`kp=…\`.` })
       return
@@ -586,7 +585,7 @@ function parseLessonChunk(
   }
   lesson.blocks.push({
     role,
-    ...(role !== "tutorial" && kp ? { kp } : {}),
+    ...(kp ? { kp } : {}),
     ...(checkId != null ? { checkId } : {}),
     block,
     ...(cut ? { solutionSteps: cut.steps } : {}),

@@ -11,6 +11,7 @@ Four points are already on the grid. Add the two missing points, for $7$ min and
 **Answer:** (7,16) (9,20)
 
 **Solution:**
+**Step:** Recall how a scatter diagram is drawn: one dot at $(x, y)$ for each pair of measurements, with the explanatory variable $x$ (the one that is chosen or may explain) on the horizontal axis and the response $y$ on the vertical axis.
 **Step:** A scatter diagram has one dot per coupon. The heating time is the variable the lab chose, so it goes on the horizontal axis, and the temperature rise is the response on the vertical axis.
 **Step:** For the $7$ min coupon, the pair is $(7, 16)$: go right to $7$ on the horizontal axis and up to $16$ on the vertical axis.
 **Step:** For the $9$ min coupon, the pair is $(9, 20)$.
@@ -31,6 +32,7 @@ Four points are already on the grid. Add the two missing points, for $7$ min and
 **Answer:** (7,30) (9,10)
 
 **Solution:**
+**Step:** Recall how a scatter diagram is drawn: one dot at $(x, y)$ for each pair of measurements, with the explanatory variable $x$ on the horizontal axis and the response $y$ on the vertical axis.
 **Step:** Each column of the table is one point: the cooling time is the horizontal coordinate and the part's temperature is the vertical one. The horizontal axis starts at $2$ rather than $0$, because all the times are between $4$ and $9$.
 **Step:** For $7$ min the temperature is $30$, so go right to $7$ and up to $30$: the point is $(7, 30)$. Take care that $7$ is the third mark after $4$, and not the seventh mark from the left edge.
 **Step:** For $9$ min the temperature is $10$, so the point is $(9, 10)$.
@@ -51,6 +53,7 @@ Four points are already on the grid. Add the two missing points, for $2$ years a
 **Answer:** (2,5) (5,15)
 
 **Solution:**
+**Step:** Recall how a scatter diagram is drawn: one dot at $(x, y)$ for each pair of measurements, with the explanatory variable $x$ (the one that may explain the other) on the horizontal axis and the response $y$ on the vertical axis.
 **Step:** The age is the variable that may explain the drift, so it goes on the horizontal axis, and the drift goes on the vertical axis.
 **Step:** The sensor that is $2$ years old has a drift of $5$, giving the point $(2, 5)$. Notice that it sits at the same height as the point for the $1$-year-old sensor, which is fine: two different sensors may share a value.
 **Step:** The $5$-year-old sensor has a drift of $15$, giving $(5, 15)$. On this vertical scale the marks are $5$ apart, so $15$ is the third mark above $0$.
@@ -71,6 +74,7 @@ Four points are already on the grid. Add the two missing points, for $120\,^\cir
 **Answer:** (120,30) (150,55)
 
 **Solution:**
+**Step:** Recall how a scatter diagram is drawn: one dot at $(x, y)$ for each pair of measurements, on axes with evenly spaced scales. An axis need not start at zero, as long as its tick marks are labelled.
 **Step:** Both scales start away from zero: the horizontal axis starts at $100$ and the vertical axis at $20$. This is allowed when all the values sit far from zero, and it spreads the dots across the page. Every point is read from the marks, not from the corner of the page.
 **Step:** For the $120\,^\circ$C joint the strength is $30$ N. Go right to the mark $120$ and up to the mark $30$: the point is $(120, 30)$. It sits at the same height as the $110\,^\circ$C point.
 **Step:** For the $150\,^\circ$C joint the strength is $55$ N, so the point is $(150, 55)$, at the far right and the highest mark used.
@@ -91,6 +95,7 @@ Three points are already on the grid. Add the three missing points: the second b
 **Answer:** (20,10) (40,20) (50,25)
 
 **Solution:**
+**Step:** Recall how a scatter diagram is drawn: one dot at $(x, y)$ for each pair of measurements, so two pairs with the same values share a position and a dot can stand for more than one observation.
 **Step:** Each batch is one dot at (batch size, number scrapped). Two batches can have the same size, so two dots can sit in the same column, one above the other.
 **Step:** The batch of size $20$ that is already drawn has $5$ scrapped. The second batch of size $20$ had $10$ scrapped, so add $(20, 10)$ directly above it.
 **Step:** The batch of size $40$ had $20$ scrapped, giving $(40, 20)$, and the batch of size $50$ had $25$ scrapped, giving $(50, 25)$.
@@ -108,6 +113,7 @@ What was the hardness of the specimen annealed for $40$ minutes?
 **Answer:** 70
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so to answer a question about one variable we find its value on its axis and read the other coordinate of the dot there.
 **Step:** The horizontal axis is the anneal time, so start there. Find $40$ on the horizontal axis and look straight up to the dot above it.
 **Step:** From that dot, go straight across to the vertical axis. It is level with the mark at $70$.
 **Step:** So the specimen annealed for $40$ minutes had a hardness of $70$ HV. As a check, the dots rise from left to right, and $70$ sits between the neighbouring values $60$ (at $30$ min) and $80$ (at $50$ min).
@@ -124,6 +130,7 @@ What was the strength of the specimen cured for $8$ hours, in MPa?
 **Answer:** 50
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so to answer a question about one variable we find its value on its axis and read the other coordinate of the dot there.
 **Step:** The cure time is on the horizontal axis, so find $8$ there. The marks are two hours apart, so $8$ is the fourth mark to the right of $0$.
 **Step:** Go straight up from $8$ to the dot, then straight across to the vertical axis.
 **Step:** The dot is level with the mark $50$, so the specimen cured for $8$ hours had a strength of $50$ MPa.
@@ -141,6 +148,7 @@ At what line speed (units per minute) was the board with $8$ defects produced?
 **Answer:** 25
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so to answer a question about one variable we find its value on its axis and read the other coordinate of the dot there.
 **Step:** This time the number we know is on the vertical axis, so start there. Find $8$ on the vertical axis and go straight across to the dot on that level.
 **Step:** There is exactly one dot at the level $8$, so there is no ambiguity about which board is meant.
 **Step:** From that dot go straight down to the horizontal axis. It lands on the mark $25$, so the board with $8$ defects was produced at $25$ units per minute.
@@ -158,6 +166,7 @@ At what voltage was the current $20$ mA? Give your answer in volts.
 **Answer:** 5
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so to answer a question about one variable we find its value on its axis and read the other coordinate of the dot there.
 **Step:** The current is on the vertical axis, so find $20$ there and go straight across to the dot on that level. Only one dot is at $20$ mA (the other levels, $10$ and $30$, have two dots each, but that is not what we are asked).
 **Step:** From the dot go straight down to the horizontal axis. Remember that this axis starts at $2$, so the first mark is $2$, not $0$. The dot lines up with the mark $5$.
 **Step:** So the current was $20$ mA at $5$ V.
@@ -186,6 +195,7 @@ III. No machine cost less than $\$200$ to repair.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so a statement about one variable is checked by finding its value on its axis and reading the other coordinate of each dot there, paying attention to the scale of each axis.
 **Step:** Check each statement against the dots, one at a time. Costs are in hundreds, so $\$800$ is the level $8$ and $\$200$ is the level $2$.
 **Step:** Statement I: count the dots above age $2$. There are two, at costs $4$ and $6$. True.
 **Step:** Statement II: count the dots at the level $8$. There are two, at ages $4$ and $5$, so two machines cost $\$800$, not one. False.
@@ -216,6 +226,7 @@ III. No batch had more than $16$ scrapped units.
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so a statement about one variable is checked by finding its value on its axis and counting or comparing the dots there.
 **Step:** Go through the statements one by one. Each one is about counting dots in a column (a batch size) or on a level (a scrap count).
 **Step:** Statement I: look at the level $12$. There are two dots on it, at sizes $20$ and $50$. So two batches had $12$ scrapped units, not exactly one. False.
 **Step:** Statement II: look at the column above size $20$. There are two dots, at $8$ and $12$. True.
@@ -246,6 +257,7 @@ III. The run that lasted $8$ minutes scored $16$.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall how to read a scatter diagram: each dot is a pair $(x, y)$, so a statement about one variable is checked by finding its value on its axis and reading the other coordinate of each dot there, paying attention to the scale of each axis.
 **Step:** Check each statement against the dots. Take care with the scales: the horizontal axis goes up in steps of $2$ minutes and the vertical axis in steps of $4$ points.
 **Step:** Statement I: the column above $12$ minutes has two dots, at scores $20$ and $24$. So two runs lasted $12$ minutes. False.
 **Step:** Statement II: count the dots strictly above the level $20$. There are two, at $(12, 24)$ and $(14, 22)$. The dot at $(12, 20)$ is on the level, not above it. So two runs, not three. False.
@@ -293,6 +305,8 @@ with $\bar{x} = 21$, $\bar{y} = 25$, $\sigma_x \approx 5.874$ and $\sigma_y \app
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient, built from the covariance and the two standard deviations:
+$$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{Cov}(x, y) = \text{the average of } (x_i - \bar{x})(y_i - \bar{y}).$$
 **Step:** We have the standard deviations, but not the covariance, so find that first. The covariance is the average product of the deviations from the means, $\operatorname{Cov}(x, y) = \dfrac{1}{n}\sum (x - \bar{x})(y - \bar{y})$, with $n = 4$.
 **Step:** The deviations of $x$ are $-8, -3, 4, 7$ and the deviations of $y$ are $-5, -12, -10, 27$. The products are $40, 36, -40, 189$.
 **Step:** Their sum is $40 + 36 - 40 + 189 = 225$, so $\operatorname{Cov}(x, y) = \dfrac{225}{4} = 56.25$.
@@ -314,6 +328,8 @@ with $\bar{x} = 19$, $\bar{y} = 45$, $\sigma_x \approx 3.899$ and $\sigma_y \app
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient, built from the covariance and the two standard deviations:
+$$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{Cov}(x, y) = \text{the average of } (x_i - \bar{x})(y_i - \bar{y}).$$
 **Step:** The standard deviations are given, so what is missing is the covariance. It is the mean of the products of the deviations, $\operatorname{Cov}(x, y) = \dfrac{1}{n}\sum (x - \bar{x})(y - \bar{y})$ with $n = 5$.
 **Step:** The deviations of $x$ are $-7, -1, 1, 3, 4$ and of $y$ are $-6, 1, 7, 0, -2$. The products are $42, -1, 7, 0, -8$.
 **Step:** The sum is $42 - 1 + 7 + 0 - 8 = 40$, so $\operatorname{Cov}(x, y) = \dfrac{40}{5} = 8$.
@@ -335,6 +351,8 @@ with $\bar{x} = 15$, $\bar{y} = 30$, $\sigma_x \approx 3.847$ and $\sigma_y \app
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient, built from the covariance and the two standard deviations:
+$$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{Cov}(x, y) = \text{the average of } (x_i - \bar{x})(y_i - \bar{y}).$$
 **Step:** The covariance is the average product of deviations from the means. With $n = 5$, first write the deviations: $x - 15 = -5, -3, 0, 2, 6$ and $y - 30 = 10, 4, 3, -5, -12$.
 **Step:** The products are $-50, -12, 0, -10, -72$, and their sum is $-144$. So $\operatorname{Cov}(x, y) = \dfrac{-144}{5} = -28.8$.
 **Step:** Divide by the standard deviations: $r = \dfrac{-28.8}{3.847 \cdot 7.668} = \dfrac{-28.8}{29.50} \approx -0.98$.
@@ -418,6 +436,8 @@ with $\bar{x} = 20$ and $\bar{y} = 28$. Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient in terms of the sums of squares and products of deviations:
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y}), \quad S_{xx} = \sum (x_i - \bar{x})^2, \quad S_{yy} = \sum (y_i - \bar{y})^2.$$
 **Step:** Start with the deviations from the means. For $x$ they are $-9, -1, 2, 3, 5$, and for $y$ they are $-15, 18, -8, -4, 9$.
 **Step:** The cross-products are $135, -18, -16, -12, 45$, and their sum is $S_{xy} = 134$.
 **Step:** The squares of the $x$ deviations are $81, 1, 4, 9, 25$, so $S_{xx} = 120$. The squares of the $y$ deviations are $225, 324, 64, 16, 81$, so $S_{yy} = 710$.
@@ -439,6 +459,8 @@ with $\bar{x} = 7$ and $\bar{y} = 27$. Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient in terms of the sums of squares and products of deviations:
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xy} = \sum (x_i - \bar{x})(y_i - \bar{y}), \quad S_{xx} = \sum (x_i - \bar{x})^2, \quad S_{yy} = \sum (y_i - \bar{y})^2.$$
 **Step:** There are six pairs, so take care to keep the pairs together as you work down the table. The deviations of $x$ are $2, 3, -5, -2, -4, 6$ and the deviations of $y$ are $0, -9, 3, 9, 5, -8$.
 **Step:** The cross-products are $0, -27, -15, -18, -20, -48$, so $S_{xy} = -128$. Notice that the first pair contributes $0$ because its $y$ equals the mean.
 **Step:** The sums of squares are $S_{xx} = 4 + 9 + 25 + 4 + 16 + 36 = 94$ and $S_{yy} = 0 + 81 + 9 + 81 + 25 + 64 = 260$.
@@ -458,6 +480,8 @@ Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient and the shortcut forms of its sums:
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xx} = \sum x^2 - \frac{(\sum x)^2}{n}, \quad S_{yy} = \sum y^2 - \frac{(\sum y)^2}{n}, \quad S_{xy} = \sum xy - \frac{(\sum x)(\sum y)}{n}.$$
 **Step:** Only the raw sums are given, so use the shortcut forms $S_{xx} = \sum x^2 - \dfrac{(\sum x)^2}{n}$, $S_{yy} = \sum y^2 - \dfrac{(\sum y)^2}{n}$ and $S_{xy} = \sum xy - \dfrac{\sum x \sum y}{n}$.
 **Step:** $S_{xx} = 655 - \dfrac{55^2}{5} = 655 - 605 = 50$ and $S_{yy} = 1189 - \dfrac{75^2}{5} = 1189 - 1125 = 64$.
 **Step:** $S_{xy} = 853 - \dfrac{55 \cdot 75}{5} = 853 - 825 = 28$.
@@ -477,6 +501,8 @@ Find $r$ to $2$ decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient and the shortcut forms of its sums:
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xx} = \sum x^2 - \frac{(\sum x)^2}{n}, \quad S_{yy} = \sum y^2 - \frac{(\sum y)^2}{n}, \quad S_{xy} = \sum xy - \frac{(\sum x)(\sum y)}{n}.$$
 **Step:** The data are summarised by raw sums, so use the shortcut forms. Keep full precision until the end, because $\dfrac{28^2}{6}$ is not a whole number.
 **Step:** $S_{xx} = 176 - \dfrac{28^2}{6} = 176 - \dfrac{784}{6} \approx 176 - 130.667 = 45.333$.
 **Step:** $S_{yy} = 1496 - \dfrac{90^2}{6} = 1496 - 1350 = 146$.
@@ -542,6 +568,9 @@ III. There is a weak positive correlation between $x$ and $y$.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the sample correlation coefficient, and how to read its value:
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad -1 \le r \le 1,$$
+where $r$ near $1$ is a strong positive linear trend, near $-1$ a strong negative one, and near $0$ no linear trend.
 **Step:** To judge any of the statements we need $r$. Write the deviations: $x - 12 = -6, -2, 2, 6$ and $y - 31 = -1, -20, 6, 15$.
 **Step:** The cross-products are $6, 40, 12, 90$, so $S_{xy} = 148$. The sums of squares are $S_{xx} = 36 + 4 + 4 + 36 = 80$ and $S_{yy} = 1 + 400 + 36 + 225 = 662$.
 **Step:** Then $r = \dfrac{148}{\sqrt{80 \cdot 662}} = \dfrac{148}{\sqrt{52\,960}} \approx \dfrac{148}{230.1} \approx 0.64$.

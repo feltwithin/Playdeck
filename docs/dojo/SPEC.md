@@ -84,7 +84,7 @@ Never accept a uid as an argument for authorization (Convex guidelines).
 - **KP (knowledge point)**: one method a student can have or lack, e.g.
   "Using the complement". Has prerequisite KPs (any topic in the same course).
 - **Lesson**: a sequence of TakeAway blocks for a topic. Each block is either
-  general (tutorial) or tagged to one KP (example, check). Kinds: `full`,
+  general (an untagged tutorial) or tagged to one KP (tutorial, example, check). Kinds: `full`,
   `recap`, `alternative`. Dojo serves a **KP slice** of a lesson (see engine.md §6).
 - **Item**: a gradable practice question tagged to one KP, with difficulty
   1–5. Formats: `input` (typed math, preferred) or `mcq` (5 options).

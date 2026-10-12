@@ -28,6 +28,7 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. A **mechanistic** model has a form derived from a known physical law; an **empirical** model has a form chosen to fit observed data.
 **Step:** Ask where the model's form comes from. No physical law says energy use is a straight-line function of floor area and occupants.
 **Step:** The straight-line form was chosen because it is simple and fits the data, and its coefficients were estimated from the 80 buildings. That makes it an empirical model.
 **Step:** The number of factors and the error term don't decide the type; both kinds can have several factors and an $\epsilon$.
@@ -64,6 +65,7 @@
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. A **mechanistic** model has a form derived from a known physical law; an **empirical** model has a form chosen to fit observed data.
 **Step:** Ask where the straight-line form came from. Here it came from looking at a plot of 50 batches and seeing a roughly straight trend.
 **Step:** A form suggested by the data, with coefficients estimated from it, is an empirical model.
 **Step:** Option 3 is tempting: there is real physics behind paper strength, but this model doesn't come from that physics. It is fitted to the data, so it is empirical.
@@ -88,6 +90,7 @@ III. The coefficients of an empirical model are estimated from data.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. A **mechanistic** model has a form derived from a known physical law; an **empirical** model has a form chosen to fit observed data.
 **Step:** Check each statement against the definitions of the two kinds of model.
 **Step:** Statement I: this is the definition of a mechanistic model, a model whose form comes from known laws (such as Ohm's law). I is true.
 **Step:** Statement II: an empirical model *does* have an error term, $Y = \beta_0 + \beta_1 x + \epsilon$, because data never sit exactly on a fitted line. II is false.
@@ -126,6 +129,7 @@ III. Both mechanistic and empirical models can be written with an error term, be
 **Answer:** 90
 
 **Solution:**
+**Step:** Recall how a fitted model predicts. For a fitted model $\hat{y} = f(x_1, x_2)$, the predicted response for given factor values is found by substituting them, and the gap between an observed and a predicted value is the residual $e = y - \hat{y}$.
 **Step:** The fitted model gives a predicted force $\hat{y}$ for any values of the two factors. To predict, substitute the factor values into the model.
 **Step:** Put $x_1 = 5$ and $x_2 = 10$ in:
 $$\hat{y} = 50 + 4(5) + 2(10).$$
@@ -140,6 +144,7 @@ $$\hat{y} = 50 + 4(5) + 2(10).$$
 **Tolerance:** 0.0001
 
 **Solution:**
+**Step:** Recall how a fitted model predicts. For a fitted model $\hat{y} = f(x_1, x_2)$, the predicted response for given factor values is found by substituting them, and the gap between an observed and a predicted value is the residual $e = y - \hat{y}$.
 **Step:** To predict with a fitted model, substitute the factor values: here $x_1 = 5$ mm and $x_2 = 200$ µm.
 **Step:** Substituting gives
 $$\hat{y} = 2.4 + 2.8(5) + 0.015(200).$$
@@ -154,6 +159,7 @@ $$\hat{y} = 2.4 + 2.8(5) + 0.015(200).$$
 **Answer:** 9
 
 **Solution:**
+**Step:** Recall how a fitted model predicts. For a fitted model $\hat{y} = f(x_1, x_2)$, the predicted response for given factor values is found by substituting them, and the gap between an observed and a predicted value is the residual $e = y - \hat{y}$.
 **Step:** Substitute the factor values $x_1 = 60$ and $x_2 = 10$ into the fitted model.
 **Step:** That gives
 $$\hat{y} = 14 - 0.05(60) - 0.2(10).$$
@@ -171,6 +177,7 @@ $$\hat{y} = 14 - 0.05(60) - 0.2(10).$$
 **Answer:** 0
 
 **Solution:**
+**Step:** Recall how a fitted model predicts. For a fitted model $\hat{y} = f(x_1, x_2)$, the predicted response for given factor values is found by substituting them, and the gap between an observed and a predicted value is the residual $e = y - \hat{y}$.
 **Step:** First predict. Substitute $x_1 = 150$ and $x_2 = 4$ into the model:
 $$\hat{y} = 20 + 0.3(150) + 1.5(4).$$
 **Step:** Work out the terms: $0.3 \times 150 = 45$ and $1.5 \times 4 = 6$, so $\hat{y} = 20 + 45 + 6 = 71\%$.
@@ -187,6 +194,7 @@ $$\epsilon = 71 - 71 = 0.$$
 **Tolerance:** 0.0001
 
 **Solution:**
+**Step:** Recall the definitions. A **mechanistic** model has a form derived from a known physical law, here Ohm's law $I = E/R$; an **empirical** model has a form chosen to fit observed data.
 **Step:** Ohm's law is a mechanistic model: it gives the current from the voltage and the resistance.
 **Step:** Substitute $E = 9$ and $R = 30$:
 $$I = \frac{9}{30}.$$
@@ -201,6 +209,8 @@ $$I = \frac{9}{30}.$$
 **Tolerance:** 0.0000001
 
 **Solution:**
+**Step:** Recall that a mechanistic model with random error is written as the law's prediction plus an error term:
+$$I = \frac{E}{R} + \epsilon.$$
 **Step:** The model splits each measured current into two parts: what Ohm's law predicts, $\dfrac{E}{R}$, and the error $\epsilon$ that the law leaves out.
 **Step:** Find the law's prediction:
 $$\frac{E}{R} = \frac{5}{25} = 0.2 \text{ A}.$$
@@ -220,6 +230,8 @@ $$\frac{E}{R} = \frac{5}{25} = 0.2 \text{ A}.$$
 **Answer:** 0.002
 
 **Solution:**
+**Step:** Recall that a mechanistic model with random error is written as the law's prediction plus an error term:
+$$I = \frac{E}{R} + \epsilon.$$
 **Step:** The mechanistic part of the model is Ohm's law, and it predicts the same current every time, because $E$ and $R$ don't change:
 $$\frac{E}{R} = \frac{10}{40} = 0.25 \text{ A}.$$
 **Step:** Each error is that measurement minus the prediction, $\epsilon = I - 0.25$.
@@ -234,6 +246,7 @@ $$\frac{E}{R} = \frac{10}{40} = 0.25 \text{ A}.$$
 **Answer:** 2000
 
 **Solution:**
+**Step:** Recall how a fitted model predicts. For a fitted model $\hat{y} = f(x_1, x_2)$, substituting known values gives an equation we can solve for an unknown factor.
 **Step:** This time the prediction is given and a factor is unknown. Substitute what we know, $\hat{y} = 40$ and $x_2 = 5$, and solve for $x_1$.
 **Step:** Substituting gives
 $$40 = 8 + 0.02x_1 - 1.6(5) = 8 + 0.02x_1 - 8.$$
@@ -261,6 +274,7 @@ At $x = 20$ A the measured drop is $2.41$ V. Find each model's prediction, and t
 **Answer:** 0.01
 
 **Solution:**
+**Step:** Recall the definitions. A **mechanistic** model has a form derived from a known physical law; an **empirical** model has a form chosen to fit observed data.
 **Step:** Model A takes its form from Ohm's law with a known resistance, so it is mechanistic. Model B has a form chosen to fit the 30 measurements, so it is empirical. Both are used to predict the same way: substitute $x = 20$.
 **Step:** Model A:
 $$\hat{y} = 0.12(20) = 2.4 \text{ V}.$$

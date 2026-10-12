@@ -16,6 +16,9 @@
 **Answer:** 0.75
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** The property we are counting is "passes", so $x = 45$ and $n = 60$.
 **Step:** $\hat{p} = \dfrac{45}{60}$, which simplifies by dividing top and bottom by $15$ to $\dfrac{3}{4}$.
 **Step:** As a decimal, $\hat{p} = 0.75$, or $75\%$ of the sample passed.
@@ -44,6 +47,9 @@ Find the sample proportion of offsets greater than $5.5$ mV.
 **Answer:** 0.3
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** The data aren't already classified, so we classify them: an offset has the property if it is greater than $5.5$.
 **Step:** Going through the list, the offsets above $5.5$ are $6.2$, $6.5$ and $5.8$. All the others are at most $5.3$. So $x = 3$.
 **Step:** There are $n = 10$ offsets, so $\hat{p} = \dfrac{3}{10} = 0.3$.
@@ -68,6 +74,9 @@ Find the sample proportion of offsets greater than $5.5$ mV.
 **Answer:** 0.06
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** Be careful which group is being asked about. We are given the count that meet the specification, but the question asks for the ones that don't.
 **Step:** The number that fail is $200 - 188 = 12$. So $x = 12$ and $n = 200$.
 **Step:** $\hat{p} = \dfrac{12}{200} = 0.06$. Equivalently, $1 - \dfrac{188}{200} = 1 - 0.94 = 0.06$.
@@ -85,6 +94,9 @@ Find the sample proportion of tests with at most $16$ dropped packets, to two de
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** "At most $16$" means $16$ or fewer, so the value $16$ itself counts.
 **Step:** The tests with $16$ or fewer dropped packets are those with $14, 9, 11, 16$ and $13$. Check the rest are above $16$: $22, 17, 25, 19, 30, 21, 18$ are. That gives $x = 5$ qualifying tests and $7$ others, for $12$ in total.
 **Step:** $\hat{p} = \dfrac{5}{12} = 0.4167\ldots$
@@ -111,6 +123,8 @@ Find the sample proportion of tests with at most $16$ dropped packets, to two de
 **Answer:** 0.024
 
 **Solution:**
+**Step:** Recall the sample proportion, and that a combined sample pools counts and sizes:
+$$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{all}} = \frac{x_1 + x_2}{n_1 + n_2}.$$
 **Step:** Don't average the percentages, because the samples have different sizes. Convert each proportion back to a count first.
 **Step:** The first sample has $0.03 \times 400 = 12$ defective units, and the second has $0.02 \times 600 = 12$.
 **Step:** The combined sample has $12 + 12 = 24$ defective units out of $400 + 600 = 1000$.
@@ -124,6 +138,9 @@ Find the sample proportion of tests with at most $16$ dropped packets, to two de
 **Answer:** 0.01
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** Compute each shift's proportion separately, since the sample sizes differ. For shift A, $\hat{p}_A = \dfrac{5}{125} = 0.04$.
 **Step:** For shift B, $\hat{p}_B = \dfrac{9}{180} = 0.05$.
 **Step:** Subtract: $\hat{p}_B - \hat{p}_A = 0.05 - 0.04 = 0.01$.
@@ -141,6 +158,9 @@ A wafer is within specification if its thickness is between $4.8$ and $5.2$ incl
 **Answer:** 0.65
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** "Between $4.8$ and $5.2$ inclusive" includes both ends, so $4.8$ and $5.2$ themselves are in specification. Mark each value as you go through the list.
 **Step:** The values outside the range are $4.7$, $5.3$, $5.4$, $4.6$, $5.5$, $5.3$ and $4.5$, which is $7$ wafers.
 **Step:** Counting the complement is easier here: $20 - 7 = 13$ wafers are within specification.
@@ -161,6 +181,9 @@ Find the sample proportion of packets with at least one bit error.
 **Answer:** 0.58
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** "At least one error" means $1$ or more, so it covers every column except the first. The property is "has at least one bit error".
 **Step:** Add those frequencies: $12 + 8 + 5 + 4 = 29$ packets. Equivalently, take the total away from the error-free packets: $50 - 21 = 29$.
 **Step:** The sample size is $n = 50$, so $\hat{p} = \dfrac{29}{50}$.
@@ -174,6 +197,8 @@ Find the sample proportion of packets with at least one bit error.
 **Answer:** 0.032
 
 **Solution:**
+**Step:** Recall the sample proportion, and rearrange it for the count:
+$$\hat{p} = \frac{x}{n} \quad\Longleftrightarrow\quad x = \hat{p}\, n.$$
 **Step:** Convert the proportion into a count. The number defective before rework is $x = \hat{p}\, n = 0.08 \times 250 = 20$.
 **Step:** The rework fixes $12$ of them, so $20 - 12 = 8$ remain defective. The sample size doesn't change: it is still $250$ units.
 **Step:** The new proportion is $\hat{p} = \dfrac{8}{250}$.
@@ -187,6 +212,8 @@ Find the sample proportion of packets with at least one bit error.
 **Answer:** 0.05
 
 **Solution:**
+**Step:** Recall the sample proportion, and that a combined sample pools counts and sizes:
+$$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{all}} = \frac{x_1 + x_2}{n_1 + n_2}.$$
 **Step:** Treat the two samples as one larger sample, because proportions of samples of different sizes can't be averaged directly.
 **Step:** The combined number of defective units is $6 + 4 = 10$.
 **Step:** The combined sample size is $80 + 120 = 200$.
@@ -201,6 +228,8 @@ Find the sample proportion of packets with at least one bit error.
 **Answer:** 21
 
 **Solution:**
+**Step:** Recall the sample proportion, and that the proportions of a property and its opposite add to $1$:
+$$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{fail}} = 1 - \hat{p}_{\text{pass}}.$$
 **Step:** The proportion given is for units that **pass**, but the question asks for the number that **fail**. Plan to find the number that pass and subtract, or the proportion that fail first.
 **Step:** The proportion that fail is $1 - 0.94 = 0.06$.
 **Step:** Use $x = \hat{p}\, n$ with the failing proportion: $x = 0.06 \times 350$.
@@ -215,6 +244,9 @@ Find the sample proportion of packets with at least one bit error.
 **Answer:** 0.25
 
 **Solution:**
+**Step:** Recall the sample proportion:
+$$\hat{p} = \frac{x}{n},$$
+where $x$ is the number of observations with the property and $n$ is the sample size.
 **Step:** The count with the property (a bent pin) is $x = 12$, and the sample size is $n = 48$.
 **Step:** $\hat{p} = \dfrac{12}{48}$, which reduces to $\dfrac14$ since $12 \times 4 = 48$.
 **Step:** As a decimal, $\hat{p} = 0.25$, so a quarter of the sample have a bent pin.

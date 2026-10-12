@@ -17,7 +17,7 @@ kps:
 :: id=stem-leaf-and-histograms-lesson minutes=80 title="Stem-and-leaf diagrams and histograms"
 
 ## Seeing a data set
-:: role=tutorial
+:: role=tutorial kp=stem-and-leaf
 
 A table of fifty numbers is accurate and almost useless. You cannot see where the values pile up, where they thin out, or whether one reading sits far from the rest. This lesson is about three pictures that fix that: the **stem-and-leaf diagram**, the **histogram** and the **frequency polygon**.
 
@@ -28,7 +28,7 @@ Once the picture is drawn, we read it: where the centre is, how wide the spread 
 ---
 
 ## Stem-and-leaf diagrams
-:: role=tutorial
+:: role=tutorial kp=stem-and-leaf
 
 A stem-and-leaf diagram splits every number into two pieces: the **leaf** is the last digit, and the **stem** is everything in front of it. The number $47$ has stem $4$ and leaf $7$. The number $118$ has stem $11$ and leaf $8$.
 
@@ -78,7 +78,7 @@ Use tens as stems. Write the leaves of stem $5$ in increasing order as one numbe
 **Answer:** 589
 
 **Solution:**
-**Step:** The values with tens digit $5$ are $55$, $58$ and $59$, so their leaves are $5$, $8$ and $9$. In increasing order the row for stem $5$ reads $5\ 8\ 9$, which is written $589$.
+**Step:** Recall that a stem-and-leaf diagram splits each value into a stem (its leading digits) and a leaf (its last digit), with the leaves of each row in increasing order. The values with tens digit $5$ are $55$, $58$ and $59$, so their leaves are $5$, $8$ and $9$. In increasing order the row for stem $5$ reads $5\ 8\ 9$, which is written $589$.
 
 ---
 
@@ -92,12 +92,12 @@ Use all digits except the last as the stem, so the stems are $10, 11, 12, 13$. W
 **Answer:** 257
 
 **Solution:**
-**Step:** The stem is everything except the last digit, so the values on stem $12$ are $125$, $122$ and $127$. Their leaves are $5$, $2$ and $7$, and in increasing order they are $2, 5, 7$, written $257$. Stems are allowed to have two digits.
+**Step:** Recall that a stem-and-leaf diagram splits each value into a stem (its leading digits) and a leaf (its last digit). The stem is everything except the last digit, so the values on stem $12$ are $125$, $122$ and $127$. Their leaves are $5$, $2$ and $7$, and in increasing order they are $2, 5, 7$, written $257$. Stems are allowed to have two digits.
 
 ---
 
 ## Reading medians and quartiles from the diagram
-:: role=tutorial
+:: role=tutorial kp=stem-and-leaf
 
 Because the leaves in each row are sorted, a stem-and-leaf diagram *is* the sorted data list, written compactly. Reading it from top to bottom and left to right gives the values from smallest to largest.
 
@@ -146,7 +146,7 @@ Find the median.
 **Answer:** 75
 
 **Solution:**
-**Step:** Count the leaves: $3 + 5 + 3 = 11$, so $n = 11$ is odd and the median is in position $\dfrac{11+1}{2} = 6$. Stem $6$ covers positions $1$ to $3$, and the third leaf on stem $7$ is position $6$: it is $75$.
+**Step:** Recall that every leaf is one observation, so $n$ equals the number of leaves, and the median of $n$ ordered values is the middle value ($n$ odd) or the mean of the two middle values ($n$ even). Count the leaves: $3 + 5 + 3 = 11$, so $n = 11$ is odd and the median is in position $\dfrac{11+1}{2} = 6$. Stem $6$ covers positions $1$ to $3$, and the third leaf on stem $7$ is position $6$: it is $75$.
 
 ---
 
@@ -160,13 +160,13 @@ Find the interquartile range.
 **Answer:** 12.5
 
 **Solution:**
-**Step:** There are $3 + 5 + 4 = 12$ values. The median is the mean of positions $6$ and $7$, which are $24$ and $26$, giving $25$. The lower half is $13, 15, 19, 21, 22, 24$, and its median is $\dfrac{19 + 21}{2} = 20 = Q_1$.
+**Step:** Recall that every leaf is one observation, so $n$ equals the number of leaves, and the median of $n$ ordered values is the middle value ($n$ odd) or the mean of the two middle values ($n$ even). There are $3 + 5 + 4 = 12$ values. The median is the mean of positions $6$ and $7$, which are $24$ and $26$, giving $25$. The lower half is $13, 15, 19, 21, 22, 24$, and its median is $\dfrac{19 + 21}{2} = 20 = Q_1$.
 **Step:** The upper half is $26, 28, 30, 35, 37, 37$, and its median is $\dfrac{30 + 35}{2} = 32.5 = Q_3$. So $\text{IQR} = 32.5 - 20 = 12.5$.
 
 ---
 
 ## Split stems and decimals
-:: role=tutorial
+:: role=tutorial kp=stem-and-leaf
 
 Sometimes a stem collects too many leaves and the diagram is a few long rows that hide the shape. The fix is to **split each stem into two rows**: the first holds leaves $0$ to $4$ and the second holds leaves $5$ to $9$. Both rows carry the same stem.
 
@@ -209,7 +209,7 @@ Find the median.
 **Answer:** 4.1
 
 **Solution:**
-**Step:** The rows hold $3 + 2 + 4 + 3 + 1 = 13$ leaves, so the median is position $7$. Counting through the rows: $3.1, 3.2, 3.4, 3.6, 3.8, 4.0$ are positions $1$ to $6$, so position $7$ is the next leaf, $4.1$ mm.
+**Step:** Recall that in a split-stem diagram each stem appears twice, the lower row with leaves $0$ to $4$ and the upper row with leaves $5$ to $9$, and every leaf is one observation. The rows hold $3 + 2 + 4 + 3 + 1 = 13$ leaves, so the median is position $7$. Counting through the rows: $3.1, 3.2, 3.4, 3.6, 3.8, 4.0$ are positions $1$ to $6$, so position $7$ is the next leaf, $4.1$ mm.
 
 ---
 
@@ -223,12 +223,12 @@ How many readings are at least $2.5$ kΩ?
 **Answer:** 4
 
 **Solution:**
-**Step:** A reading is at least $2.5$ if it is in the upper row of stem $2$ or beyond. The row $2\,(5\text{–}9)$ holds $2.5, 2.5, 2.7$, and the row $3\,(0\text{–}4)$ holds $3.2$. That is $3 + 1 = 4$ readings. Note that the leaf $5$ counts, because the question says "at least".
+**Step:** Recall that in a split-stem diagram each stem appears twice, the lower row with leaves $0$ to $4$ and the upper row with leaves $5$ to $9$. A reading is at least $2.5$ if it is in the upper row of stem $2$ or beyond. The row $2\,(5\text{–}9)$ holds $2.5, 2.5, 2.7$, and the row $3\,(0\text{–}4)$ holds $3.2$. That is $3 + 1 = 4$ readings. Note that the leaf $5$ counts, because the question says "at least".
 
 ---
 
 ## Frequency tables for continuous data
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 A stem-and-leaf diagram handles a few dozen values. For hundreds, we group the data into **class intervals** and record how many observations fall in each. The result is a **frequency table**.
 
@@ -267,7 +267,7 @@ The first class starts below $7.6$, and the last class ends above $31.9$. The up
 **Answer:** 5
 
 **Solution:**
-**Step:** The classes are $20 \le x < 25$, $25 \le x < 30$, $30 \le x < 35$, $35 \le x < 40$ and $40 \le x < 45$. The last one is needed because $41.3$ lies in it, and it ends above the maximum. That is $5$ classes.
+**Step:** Recall what valid classes need: equal width, no overlap, the first class starting at or below the minimum and the last ending above the maximum, so each value falls in exactly one class $a \le x < b$. The classes are $20 \le x < 25$, $25 \le x < 30$, $30 \le x < 35$, $35 \le x < 40$ and $40 \le x < 45$. The last one is needed because $41.3$ lies in it, and it ends above the maximum. That is $5$ classes.
 
 ---
 
@@ -277,12 +277,12 @@ The first class starts below $7.6$, and the last class ends above $31.9$. The up
 **Answer:** 6
 
 **Solution:**
-**Step:** The classes are $10$–$15$, $15$–$20$, $20$–$25$, $25$–$30$, $30$–$35$ and $35$–$40$. The maximum $38$ is in the last one, which ends at $40$, so $6$ classes cover the data.
+**Step:** Recall what valid classes need: equal width, no overlap, the first class starting at or below the minimum and the last ending above the maximum, so each value falls in exactly one class $a \le x < b$. The classes are $10$–$15$, $15$–$20$, $20$–$25$, $25$–$30$, $30$–$35$ and $35$–$40$. The maximum $38$ is in the last one, which ends at $40$, so $6$ classes cover the data.
 
 ---
 
 ## Tallying into classes
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 Once the classes are set, go through the data once and place each value in exactly one class. Tally marks help, or cross each value off as it is counted.
 
@@ -319,7 +319,7 @@ Using the classes $0 \le x < 10$, $10 \le x < 20$, $20 \le x < 30$ and $30 \le x
 **Answer:** 4
 
 **Solution:**
-**Step:** Values from $10$ up to but not including $20$ are $10, 19, 12, 18$. The $10$ sits on the lower boundary and is included; the $20$ sits on the upper boundary and belongs to the next class. So the frequency is $4$.
+**Step:** Recall the class convention: each class $a \le x < b$ includes its lower boundary and excludes its upper boundary. Values from $10$ up to but not including $20$ are $10, 19, 12, 18$. The $10$ sits on the lower boundary and is included; the $20$ sits on the upper boundary and belongs to the next class. So the frequency is $4$.
 
 ---
 
@@ -333,12 +333,12 @@ Using the classes $60 \le x < 70$, $70 \le x < 80$ and $80 \le x < 90$, find the
 **Answer:** 5
 
 **Solution:**
-**Step:** Values from $70$ up to but not including $80$ are $75, 70, 74, 70, 79$. Both $70$s are boundary values and count here. The $80$ belongs to the next class. So the frequency is $5$.
+**Step:** Recall the class convention: each class $a \le x < b$ includes its lower boundary and excludes its upper boundary. Values from $70$ up to but not including $80$ are $75, 70, 74, 70, 79$. Both $70$s are boundary values and count here. The $80$ belongs to the next class. So the frequency is $5$.
 
 ---
 
 ## Checking and completing a frequency table
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 A finished frequency table must account for every observation exactly once, so the frequencies add to $n$. That gives two uses:
 
@@ -382,7 +382,7 @@ $$\text{missing} = 40 - 34 = 6.$$
 **Answer:** 8
 
 **Solution:**
-**Step:** The known frequencies add to $3 + 8 + 9 + 2 = 22$, and all five must add to $30$, so the missing one is $30 - 22 = 8$.
+**Step:** Recall that the frequencies of a frequency table add to the number of observations, $\sum f_i = n$. The known frequencies add to $3 + 8 + 9 + 2 = 22$, and all five must add to $30$, so the missing one is $30 - 22 = 8$.
 
 ---
 
@@ -392,7 +392,7 @@ $$\text{missing} = 40 - 34 = 6.$$
 **Answer:** 11
 
 **Solution:**
-**Step:** The known frequencies add to $12 + 7 + 5 = 24$. The total is $35$, so the missing frequency is $35 - 24 = 11$.
+**Step:** Recall that the frequencies of a frequency table add to the number of observations, $\sum f_i = n$. The known frequencies add to $12 + 7 + 5 = 24$. The total is $35$, so the missing frequency is $35 - 24 = 11$.
 
 ---
 
@@ -427,7 +427,7 @@ They add to $0.15 + 0.25 + 0.35 + 0.175 + 0.075 = 1$, as they must.
 **Answer:** 0.36
 
 **Solution:**
-**Step:** The third class has frequency $18$ out of $n = 50$, so its relative frequency is $\dfrac{18}{50} = 0.36$.
+**Step:** Recall the relative frequency of a class, $\dfrac{f_i}{n}$, with $n = \sum f_i$. The third class has frequency $18$ out of $n = 50$, so its relative frequency is $\dfrac{18}{50} = 0.36$.
 
 ---
 
@@ -437,12 +437,12 @@ They add to $0.15 + 0.25 + 0.35 + 0.175 + 0.075 = 1$, as they must.
 **Answer:** 25
 
 **Solution:**
-**Step:** The cumulative frequency is the running total up to and including the third class: $3 + 8 + 14 = 25$. That means $25$ of the $30$ readings are at or below the upper end of that class.
+**Step:** Recall that the cumulative frequency up to a class is the running total of the class frequencies, and the frequencies add to $n$. The cumulative frequency is the running total up to and including the third class: $3 + 8 + 14 = 25$. That means $25$ of the $30$ readings are at or below the upper end of that class.
 
 ---
 
 ## Histograms
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 A **histogram** draws a frequency table. Put the measurement scale on the horizontal axis. Over each class interval, draw a bar whose **height is that class's frequency**.
 
@@ -489,7 +489,7 @@ How many holes were measured in total?
 **Answer:** 29
 
 **Solution:**
-**Step:** Each bar's height is its class frequency, and every observation is in exactly one class, so the total is the sum of the heights: $3 + 7 + 10 + 6 + 3 = 29$ holes.
+**Step:** Recall how a histogram is read: one bar per class over its interval, with each bar's height equal to the class frequency $f_i$. Each bar's height is its class frequency, and every observation is in exactly one class, so the total is the sum of the heights: $3 + 7 + 10 + 6 + 3 = 29$ holes.
 
 ---
 
@@ -503,12 +503,12 @@ How many readings are at least $120$ V?
 **Answer:** 23
 
 **Solution:**
-**Step:** The bar that starts at $120$ is the third one, and a reading of exactly $120$ belongs to it. Add the heights of that bar and every bar to its right: $12 + 8 + 2 + 1 = 23$ readings.
+**Step:** Recall how a histogram is read: one bar per class over its interval, with each bar's height equal to the class frequency $f_i$. The bar that starts at $120$ is the third one, and a reading of exactly $120$ belongs to it. Add the heights of that bar and every bar to its right: $12 + 8 + 2 + 1 = 23$ readings.
 
 ---
 
 ## Frequency polygons
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 A **frequency polygon** is a line version of a histogram. For each class, plot one point:
 
@@ -549,7 +549,7 @@ $$\frac{120 + 130}{2} = \frac{250}{2} = 125.$$
 **Answer:** 6
 
 **Solution:**
-**Step:** The $x$-coordinate is the class midpoint, $\dfrac{15 + 20}{2} = 17.5$, and the $y$-coordinate is the frequency, $6$. The point is $(17.5, 6)$.
+**Step:** Recall that a frequency polygon plots one point per class at (midpoint, frequency), with $\text{midpoint} = \dfrac{\text{lower boundary} + \text{upper boundary}}{2}$. The $x$-coordinate is the class midpoint, $\dfrac{15 + 20}{2} = 17.5$, and the $y$-coordinate is the frequency, $6$. The point is $(17.5, 6)$.
 
 ---
 
@@ -562,12 +562,12 @@ $$\frac{120 + 130}{2} = \frac{250}{2} = 125.$$
 **Answer:** 11
 
 **Solution:**
-**Step:** The midpoint is $\dfrac{0.4 + 0.8}{2} = 0.6$ and the frequency is $11$, so the point is $(0.6, 11)$. The class width does not have to be a whole number.
+**Step:** Recall that a frequency polygon plots one point per class at (midpoint, frequency), with $\text{midpoint} = \dfrac{\text{lower boundary} + \text{upper boundary}}{2}$. The midpoint is $\dfrac{0.4 + 0.8}{2} = 0.6$ and the frequency is $11$, so the point is $(0.6, 11)$. The class width does not have to be a whole number.
 
 ---
 
 ## Reading a frequency polygon
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 Read a polygon by looking at three features:
 
@@ -604,7 +604,7 @@ At what midpoint is the peak?
 **Answer:** 35
 
 **Solution:**
-**Step:** The highest point on the polygon has frequency $12$, and it lies over the midpoint $35$ min. It is the only peak, so the distribution is unimodal with modal class centred at $35$.
+**Step:** Recall that the peaks of a frequency polygon show where values are most common: one peak is unimodal, two peaks are bimodal. The highest point on the polygon has frequency $12$, and it lies over the midpoint $35$ min. It is the only peak, so the distribution is unimodal with modal class centred at $35$.
 
 ---
 
@@ -618,12 +618,12 @@ There are two peaks. At what midpoint is the taller one?
 **Answer:** 55
 
 **Solution:**
-**Step:** The two peaks are at $15$ (frequency $7$) and $55$ (frequency $10$). The higher is the one with frequency $10$, so the taller peak is at $55$.
+**Step:** Recall that the peaks of a frequency polygon show where values are most common: one peak is unimodal, two peaks are bimodal. The two peaks are at $15$ (frequency $7$) and $55$ (frequency $10$). The higher is the one with frequency $10$, so the taller peak is at $55$.
 
 ---
 
 ## Describing a distribution
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 A graph is useful only when you can say in words what it shows. Scan it with four questions.
 
@@ -637,7 +637,7 @@ Then say what it means in context: "most settling times are between $60$ and $80
 ---
 
 ## Clusters, gaps and outliers
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 A **cluster** is a region where the values are tightly concentrated. It shows up as a run of tall bars. A **gap** is a region where there are no values, which is a run of empty classes. An **outlier** is a value that sits unusually far from the main body of the data.
 
@@ -674,7 +674,7 @@ A single observation forms a potential outlier. Give the lower boundary of its c
 **Answer:** 90
 
 **Solution:**
-**Step:** The main group occupies $20$ to $60$, then the classes from $60$ to $90$ are empty, and one short bar sits alone over $90$ to $100$. That separated bar is the potential outlier, and its class starts at $90$.
+**Step:** Recall that an outlier is a value separated from the main body of the data by a gap. The main group occupies $20$ to $60$, then the classes from $60$ to $90$ are empty, and one short bar sits alone over $90$ to $100$. That separated bar is the potential outlier, and its class starts at $90$.
 
 ---
 
@@ -688,12 +688,12 @@ How many empty classes make up the gap?
 **Answer:** 3
 
 **Solution:**
-**Step:** The short bar is over $0$ to $10$ and the main group starts at $40$. The classes $10$ to $20$, $20$ to $30$ and $30$ to $40$ have no bars, so the gap is $3$ classes wide.
+**Step:** Recall that an outlier is a value separated from the main body of the data by a gap. The short bar is over $0$ to $10$ and the main group starts at $40$. The classes $10$ to $20$, $20$ to $30$ and $30$ to $40$ have no bars, so the gap is $3$ classes wide.
 
 ---
 
 ## Shape: symmetric, skewed, unimodal
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 The overall shape is named by what the tails do.
 
@@ -742,7 +742,7 @@ A histogram of the offset voltage, in mV, of $60$ VS-100 sensors is roughly symm
 **Correct:** 2
 
 **Solution:**
-**Step:** The skew is named by the longer tail, and this tail is on the right, so the distribution is right-skewed. The hump is on the left, which means most repair times are short, and the long right tail is the few machines that took much longer. One peak makes it unimodal, which rules out options 4 and 5.
+**Step:** Recall that skew is named by the side of the long tail: a long right tail is right-skewed, a long left tail is left-skewed. The skew is named by the longer tail, and this tail is on the right, so the distribution is right-skewed. The hump is on the left, which means most repair times are short, and the long right tail is the few machines that took much longer. One peak makes it unimodal, which rules out options 4 and 5.
 
 ---
 
@@ -758,12 +758,12 @@ A histogram of the offset voltage, in mV, of $60$ VS-100 sensors is roughly symm
 **Correct:** 3
 
 **Solution:**
-**Step:** The tail points left, so the distribution is left-skewed. The tall bars are therefore on the right, which means most lifetimes are long, and the left tail is the few batteries that failed early. A single peak makes it unimodal.
+**Step:** Recall that skew is named by the side of the long tail: a long right tail is right-skewed, a long left tail is left-skewed. The tail points left, so the distribution is left-skewed. The tall bars are therefore on the right, which means most lifetimes are long, and the left tail is the few batteries that failed early. A single peak makes it unimodal.
 
 ---
 
 ## Outliers on a dot plot
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 A **dot plot** puts one dot for each observation above a number line, stacking dots when values repeat. It suits small data sets because every value stays visible.
 
@@ -798,7 +798,7 @@ How many outliers does it have?
 **Answer:** 2
 
 **Solution:**
-**Step:** The main group runs from $8$ to $14$. Two dots, at $31$ and $33$, are far to the right of it with an empty stretch between. Both are separated from the group, so there are $2$ outliers.
+**Step:** Recall that an outlier is a value separated from the main body of the data by a gap. The main group runs from $8$ to $14$. Two dots, at $31$ and $33$, are far to the right of it with an empty stretch between. Both are separated from the group, so there are $2$ outliers.
 
 ---
 
@@ -812,12 +812,12 @@ What is the value of the outlier?
 **Answer:** 2
 
 **Solution:**
-**Step:** The main group runs from $19$ to $24$. The only dot separated from it is the one far to the left, at $2$, so the outlier is $2$ mV.
+**Step:** Recall that an outlier is a value separated from the main body of the data by a gap. The main group runs from $19$ to $24$. The only dot separated from it is the one far to the left, at $2$, so the outlier is $2$ mV.
 
 ---
 
 ## Skew on a dot plot
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 The same tail rule works on a dot plot. A **tail** is the part that stretches away from the main cluster.
 
@@ -860,7 +860,7 @@ What is the shape of the distribution?
 **Correct:** 2
 
 **Solution:**
-**Step:** Most dots are at $1$ and $2$, and the dots thin out toward $6$ on the right. The longer tail is on the right, so the distribution is right-skewed. There is one clear peak, which rules out bimodal.
+**Step:** Recall that the shape of a distribution is symmetric, left-skewed (long left tail) or right-skewed (long right tail). Most dots are at $1$ and $2$, and the dots thin out toward $6$ on the right. The longer tail is on the right, so the distribution is right-skewed. There is one clear peak, which rules out bimodal.
 
 ---
 
@@ -880,12 +880,12 @@ What is the shape of the distribution?
 **Correct:** 3
 
 **Solution:**
-**Step:** The tallest stack is at $5$, and the dots on the left, $4$, $3$ and $2$, mirror those on the right, $6$, $7$ and $8$. The two tails are the same length, so the distribution is symmetric and unimodal.
+**Step:** Recall that the shape of a distribution is symmetric, left-skewed (long left tail) or right-skewed (long right tail). The tallest stack is at $5$, and the dots on the left, $4$, $3$ and $2$, mirror those on the right, $6$, $7$ and $8$. The two tails are the same length, so the distribution is symmetric and unimodal.
 
 ---
 
 ## The mean and median of a symmetric distribution
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 For a **symmetric** distribution, the mean and the median are equal, and both lie at the **midpoint** of the distribution, the number halfway between the smallest and largest values:
 
@@ -929,7 +929,7 @@ Find the mean and the median.
 **Answer:** 28
 
 **Solution:**
-**Step:** For a symmetric distribution both lie at the midpoint of the smallest and largest values: $\dfrac{20 + 36}{2} = 28$. So the mean and the median are both $28$.
+**Step:** Recall that for a symmetric distribution $\text{mean} = \text{median} = \dfrac{\min + \max}{2}$. For a symmetric distribution both lie at the midpoint of the smallest and largest values: $\dfrac{20 + 36}{2} = 28$. So the mean and the median are both $28$.
 
 ---
 
@@ -946,12 +946,12 @@ Find the mean and the median.
 **Answer:** 22.5
 
 **Solution:**
-**Step:** The smallest value is $10$ and the largest is $35$, so the midpoint is $\dfrac{10 + 35}{2} = 22.5$. The distribution is symmetric, so the mean and the median are both $22.5$. The midpoint does not have to be a data value.
+**Step:** Recall that for a symmetric distribution $\text{mean} = \text{median} = \dfrac{\min + \max}{2}$. The smallest value is $10$ and the largest is $35$, so the midpoint is $\dfrac{10 + 35}{2} = 22.5$. The distribution is symmetric, so the mean and the median are both $22.5$. The midpoint does not have to be a data value.
 
 ---
 
 ## How skew moves the mean
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 When the distribution is skewed, the long tail stretches the range, so the midpoint $\dfrac{\min + \max}{2}$ is pulled out toward the tail, while most of the data is bunched on the other side. The mean follows the bulk of the data, so it ends up on the bulk's side of the midpoint.
 
@@ -1005,7 +1005,7 @@ The smallest value is $1$ and the largest is $6$, so the midpoint is $3.5$. Wher
 **Correct:** 2
 
 **Solution:**
-**Step:** The plot has a long tail to the right, so it is right-skewed. The long tail stretches the range and pulls the midpoint $3.5$ out to the right, but most of the data lies to the left of it, so the mean is below $3.5$. A calculation gives $\dfrac{44}{18} \approx 2.4$.
+**Step:** Recall that a long right tail pulls the mean above the median ($\text{mean} > \text{median}$), and a long left tail pulls it below ($\text{mean} < \text{median}$). The plot has a long tail to the right, so it is right-skewed. The long tail stretches the range and pulls the midpoint $3.5$ out to the right, but most of the data lies to the left of it, so the mean is below $3.5$. A calculation gives $\dfrac{44}{18} \approx 2.4$.
 
 ---
 
@@ -1025,7 +1025,7 @@ The smallest value is $10$ and the largest is $60$, so the midpoint is $35$. Whe
 **Correct:** 3
 
 **Solution:**
-**Step:** The long tail is on the left, so the plot is left-skewed. Most of the data is to the right of the midpoint $35$, and so the mean is above $35$. A calculation gives $\dfrac{850}{19} \approx 44.7$.
+**Step:** Recall that a long right tail pulls the mean above the median ($\text{mean} > \text{median}$), and a long left tail pulls it below ($\text{mean} < \text{median}$). The long tail is on the left, so the plot is left-skewed. Most of the data is to the right of the midpoint $35$, and so the mean is above $35$. A calculation gives $\dfrac{850}{19} \approx 44.7$.
 
 ---
 
@@ -1033,7 +1033,7 @@ The smallest value is $10$ and the largest is $60$, so the midpoint is $35$. Whe
 :: id=stem-leaf-and-histograms-recap minutes=7 title="Stem-and-leaf diagrams and histograms: recap"
 
 ## Stem-and-leaf diagrams
-:: role=tutorial
+:: role=tutorial kp=stem-and-leaf
 
 Split each value into a stem (all but the last digit) and a leaf (the last digit), list every stem in order including empty ones, write the leaves in order, and add a key. The diagram is the sorted data, so count leaves for $n$, the median and the quartiles. Split each stem into two rows (leaves $0$ to $4$ and $5$ to $9$) when rows get too long.
 
@@ -1049,7 +1049,7 @@ Key: $3 \mid 1$ means $31$. There are $3 + 5 + 2 = 10$ leaves, so the median is 
 ---
 
 ## Frequency tables, histograms and polygons
-:: role=tutorial
+:: role=tutorial kp=frequency-histograms
 
 Choose equal-width classes of the form $a \le x < b$ that start at or below the minimum, end at or above the maximum, leave no gaps, and number about $4$ to $10$ ($\sqrt{n}$ is a guide). A value on a boundary goes in the class that starts there. The frequencies add to $n$, so a missing one is $n$ minus the others. Relative frequency is $f / n$, and cumulative frequency is the running total.
 
@@ -1065,7 +1065,7 @@ Fifty readings are tallied into the classes $0 \le x < 4$, $4 \le x < 8$, $8 \le
 ---
 
 ## Shape, skew and outliers
-:: role=tutorial
+:: role=tutorial kp=distribution-shape
 
 Read a graph for centre, spread, clusters, gaps and unusual values. A cluster is a run of tall bars, a gap is a run of empty classes, and a potential outlier is a value separated from the main group by a gap. Name the skew by the longer tail: right tail means right-skewed. A symmetric distribution has mean equal to median, both at the midpoint $\dfrac{\min + \max}{2}$. Skew pulls the mean away from the midpoint toward the bulk of the data: right skew puts the mean below the midpoint, left skew puts it above. Compared with the median, the mean is pulled toward the tail: mean above median for right skew, below for left skew.
 

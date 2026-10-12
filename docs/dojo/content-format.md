@@ -137,7 +137,8 @@ parent's namespace. See [forks.md §2](forks.md).
 - Lesson meta: `id` (required), `minutes` (required integer, the estimate), and
   optional `title="…"` (defaults to the topic title).
 - Block meta inside a lesson:
-  - `role=tutorial`: general explanation, no `kp`.
+  - `role=tutorial`: explanation. `kp=<kp>` is optional: tagged, it is served in
+    that KP's slice; untagged, it is general and shows on the lesson's first slice only.
   - `role=example kp=<kp>`: worked example for one KP.
   - `role=check kp=<kp>`: a self-check (mcq, input or reveal). Graded **in the
     browser only**. It never produces an attempt.

@@ -16,6 +16,7 @@ III. A random selection of 15 of this year's engine blocks that passed pressure 
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. The **population** is every unit we want to learn about; a **sample** is a subset of it, so every member of a sample must belong to the population.
 **Step:** A sample is a subset of the population. So for each group, check whether every member is an engine block cast at this foundry this year.
 **Step:** Group I: blocks cast last Tuesday are this year's blocks, so I is a sample. Group III: blocks that passed pressure testing are still this year's blocks, so III is a sample too. Both are narrow slices, but a narrow slice is still a subset.
 **Step:** Group II: the scrap pile holds rejected castings of every product, not only engine blocks, so some of its members lie outside the population. II is not a sample. The answer is "I and III only".
@@ -40,6 +41,7 @@ III. The civil engineering students in one lab section.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. The **population** is every unit we want to learn about; a **sample** is a subset of it, so every member of a sample must belong to the population.
 **Step:** Every member of a sample has to belong to the population, which here is the civil engineering students. Check each group against that.
 **Step:** Group II contains only civil engineering students (the third-years), and group III contains only civil engineering students (one lab section), so both are samples.
 **Step:** People in the engineering library include students of other programs, staff and visitors, so group I is not a sample of this population. The answer is "II and III only".
@@ -64,6 +66,7 @@ III. A random selection of 6 drones seen flying over the city on Saturday.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. The **population** is every unit we want to learn about; a **sample** is a subset of it, so every member of a sample must belong to the population.
 **Step:** A sample is a subset of the population, so each group must contain only drones operated by this company.
 **Step:** Group I is restricted to the company's own drones (those with many flight hours), and group II to the company's own drones at one depot. Both are subsets, so both are samples, even if they may turn out to be biased ones.
 **Step:** Drones seen over the city on Saturday could belong to other companies or to hobbyists, so group III can include members outside the population and is not a sample of it. The answer is "I and II only".
@@ -88,6 +91,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definitions. The **population** is every unit we want to learn about; a **sample** is a subset of it, so every member of a sample must belong to the population.
 **Step:** The population is narrower than "VS-100 sensors": it is the sensors that were **shipped to customers this year**. A group is a sample only if every member meets that whole description.
 **Step:** Group I: sensors still in the store waiting to ship have not been shipped, so they are outside the population. I is not a sample, even though every member is a VS-100.
 **Step:** Group II: the returned sensors were shipped to customers this year before being sent back, so they are members of the population. II is a sample (a badly biased one, since returns are mostly faulty, but bias is a separate question).
@@ -108,6 +112,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the definitions. A **census** collects data from every member of the population; a **sample survey** collects data from a subset. A census is complete but slow and costly, and impossible when the measurement destroys the unit.
 **Step:** Measuring a bulb's lifetime means running it until it fails, so the test destroys the bulb. That is the key feature of this study.
 **Step:** A census would test, and so destroy, all 5,000 bulbs and leave nothing to sell. A sample survey uses up only the sampled bulbs, which is its advantage here.
 **Step:** The other options are wrong: giving every bulb's lifetime and testing every bulb describe a census, and a sample can be biased and always has sampling variation.
@@ -168,6 +173,7 @@ III. All the sampling units are technicians at the chain.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the test for a source of bias. A feature shared by every unit in the sample is a **source of bias** when the population as a whole does not share it.
 **Step:** A feature is a source of bias when every unit in the sample has it but the population as a whole doesn't. Check each shared feature against all of the chain's technicians.
 **Step:** The chain has other garages, and most technicians don't specialise in electric vehicles. Both features narrow the sample to an unusual group, so I and II are sources of bias.
 **Step:** Being a technician at the chain is exactly what defines the population, so it can't make the sample unrepresentative: III is not a source of bias. The answer is "I and II only".
@@ -192,6 +198,7 @@ III. All the sampling units are teachers with a school group.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the test for a source of bias. A feature shared by every unit in the sample is a **source of bias** when the population as a whole does not share it.
 **Step:** Compare each shared feature with the population of all museum visitors. A feature is a source of bias if every sampled unit has it but many visitors don't.
 **Step:** Weekday mornings attract school trips more than weekends do, and most visitors are not teachers with school groups. So I and III both make the sample unrepresentative.
 **Step:** Every member of the population is a museum visitor, so II is not a source of bias. The answer is "I and III only".
@@ -216,6 +223,7 @@ III. All the sampling units flew the Hanoi–Da Nang route.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the test for a source of bias. A feature shared by every unit in the sample is a **source of bias** when the population as a whole does not share it.
 **Step:** Check each feature the 14 flights share against the airline's whole month of flights.
 **Step:** Early-morning flights may run more on time (no knock-on delays yet), and one route may differ from others in length and weather. Not every flight shares these features, so I and III are sources of bias.
 **Step:** Every flight in the population was operated by the airline last month, so II is not a source of bias. The answer is "I and III only".
@@ -266,6 +274,7 @@ III. All the sampling units are orders placed with the store this year.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the test for a source of bias. A feature shared by every unit in the sample is a **source of bias** when the population as a whole does not share it.
 **Step:** Test each feature the 40 orders share: is it shared by every order in the population, or only by some?
 **Step:** Statement I: orders from one week, and a holiday week at that, can differ from the rest of the year (gift orders, closed businesses). Orders from other weeks are left out, so I is a source of bias.
 **Step:** Statement II: the store also takes bank transfers and cash on delivery, so paying by card is not shared by all orders. Card payers might be a different kind of customer, so II is a source of bias.
@@ -292,6 +301,7 @@ III. 12 laptops issued to the sales team.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** A sample is biased when the way it was chosen makes some laptops more likely to be picked than others, so that it doesn't represent all laptops.
 **Step:** The asset register lists every issued laptop, so a random pick from it gives each laptop the same chance: sample I is representative.
 **Step:** Faulty laptops at the help desk (II) over-represent problems, and the sales team's laptops (III) may be used very differently from others (more travel, for instance). Both are biased, so the answer is "II and III only".
@@ -316,6 +326,7 @@ III. 8 houses owned by members of the town council.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** A representative sample is one with no bias: every house in the town must have had the same chance of being chosen.
 **Step:** The property register lists every house, so a random pick from it is a simple random sample. Sample I is representative.
 **Step:** Houses on the main road (II) share traffic noise and are often older or more commercial, and council members' houses (III) are a special group. Both are biased, so the answer is "I only".
@@ -340,6 +351,7 @@ III. 7 pours made on the coldest days of the month.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** Ask, for each sample, whether every pour had the same chance of being chosen.
 **Step:** The pour log lists every pour this month, so a random pick from it (I) is representative.
 **Step:** Pours flagged as unusual (II) are chosen *because* they look different, and pours on the coldest days (III) cured in unusual conditions. Both are biased, so the answer is "II and III only".
@@ -364,6 +376,7 @@ III. 25 components that the receiving clerk thought looked typical.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** A representative sample comes from a random pick over a full sampling frame, so every component has the same chance of being chosen.
 **Step:** Sample I picks at random from a log of every delivery, so it is a simple random sample and is representative.
 **Step:** Sample II takes whatever pallets were nearest the door. That is convenient, not random: recent deliveries or one supplier's pallets may sit there. It is biased.
@@ -389,6 +402,7 @@ III. Every 50th patient on this year's admission records, starting from a random
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** A sample is representative when every patient treated this year had the same chance of being chosen. Two things can break that: a sampling frame that leaves patients out, or a choosing method that favours some patients.
 **Step:** Sample I picks at random, but from the wrong frame. Only patients who chose to answer the feedback form are on the list, and they are often the very satisfied or the very unhappy. Randomness inside a biased list doesn't fix it, so I is biased.
 **Step:** Sample II picks at random from the admission records, a full frame of everyone treated this year. It is a simple random sample and is representative.
@@ -417,6 +431,7 @@ Which of these samples would be biased?
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the definition. A sample is **representative** when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame); otherwise it is **biased**.
 **Step:** A sample is biased if some bridges in the population had a smaller (or zero) chance of being chosen than others. We test both the list each sample comes from and the way the bridges are picked from it.
 **Step:** Sample I: the pick is random, but the register is five years out of date. The four newest bridges are not on it, so they have no chance of being chosen. The sample misses the newest bridges, which are probably in the best condition, so it is biased.
 **Step:** Sample II: the register lists every bridge maintained today, so it is a full sampling frame. A random pick gives every bridge the same chance, so II is representative.

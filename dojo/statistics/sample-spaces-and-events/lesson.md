@@ -15,7 +15,7 @@ kps:
 :: id=sample-spaces-and-events-lesson minutes=75 title="Sample spaces and events"
 
 ## Experiments whose result we cannot predict
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 Probability starts with a simple idea: some processes have a result we cannot know in advance. Pick a VS-100 sensor off the production line and test it. Before the test you do not know whether it will pass or fail. You could repeat the test with another sensor, and the result might be different.
 
@@ -71,7 +71,7 @@ III. Tossing a fair coin 3 times and counting the heads.
 **Correct:** 3
 
 **Solution:**
-**Step:** For each process ask whether repeating it could change the result. Noise on an idle line wanders from one instant to the next, so I can change: it is an experiment. The sum $120 + 80 = 200$ is the same every time, so II is not. Three tosses can give $0$, $1$, $2$ or $3$ heads, so III is an experiment. The answer is I and III.
+**Step:** Recall that a probability experiment is a process that can be repeated under the same conditions and whose result cannot be predicted in advance. For each process ask whether repeating it could change the result. Noise on an idle line wanders from one instant to the next, so I can change: it is an experiment. The sum $120 + 80 = 200$ is the same every time, so II is not. Three tosses can give $0$, $1$, $2$ or $3$ heads, so III is an experiment. The answer is I and III.
 
 ---
 
@@ -93,12 +93,12 @@ III. Counting the days in a leap year.
 **Correct:** 2
 
 **Solution:**
-**Step:** Dividing $100$ by $8$ always gives $12.5$ and a leap year always has $366$ days, so I and III are settled in advance. Whether a packet arrives with an error is not known beforehand and can change from packet to packet, so only II is a probability experiment.
+**Step:** Recall that a probability experiment is a process that can be repeated under the same conditions and whose result cannot be predicted in advance. Dividing $100$ by $8$ always gives $12.5$ and a leap year always has $366$ days, so I and III are settled in advance. Whether a packet arrives with an error is not known beforehand and can change from packet to packet, so only II is a probability experiment.
 
 ---
 
 ## Sample spaces: listing what could be recorded
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 Once we have an experiment, we must say what we *record*. The **sample space**, written $S$, is the list of **every** possible result that could be recorded. We write it between curly braces, and each possible result is an **outcome**.
 
@@ -158,7 +158,7 @@ Enter one outcome per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** The recorded value is the number of failures among 4 chips. The fewest is $0$ (all pass) and the most is $4$ (all fail), and every whole number between can happen. So $S = \{0, 1, 2, 3, 4\}$.
+**Step:** Recall that the sample space $S$ is the set of all possible outcomes of what we record. The recorded value is the number of failures among 4 chips. The fewest is $0$ (all pass) and the most is $4$ (all fail), and every whole number between can happen. So $S = \{0, 1, 2, 3, 4\}$.
 
 ---
 
@@ -176,12 +176,12 @@ Enter one outcome per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** The larger of two levels is itself one of the levels, so it can only be $1$, $2$ or $3$. It is $1$ when both sensors report $1$ and $3$ when at least one reports $3$, and $2$ is possible too. So $S = \{1, 2, 3\}$. A level of $4$ is not possible, since no sensor reports it.
+**Step:** Recall that the sample space $S$ is the set of all possible outcomes of what we record. The larger of two levels is itself one of the levels, so it can only be $1$, $2$ or $3$. It is $1$ when both sensors report $1$ and $3$ when at least one reports $3$, and $2$ is possible too. So $S = \{1, 2, 3\}$. A level of $4$ is not possible, since no sensor reports it.
 
 ---
 
 ## Events: the outcomes we care about
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 We rarely care about one particular outcome. We care about a *group* of outcomes: "the total is odd", "at least two sensors fail". An **event** is a group of outcomes taken from the sample space, written in braces as well.
 
@@ -227,7 +227,7 @@ Enter one outcome per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Go through $S$ and keep the multiples of $3$. The numbers from $2$ to $12$ that are multiples of $3$ are $3, 6, 9$ and $12$, so the event is $\{3, 6, 9, 12\}$. Note that $0$ is not in $S$, so it is not listed even though it is a multiple of $3$.
+**Step:** Recall that an event is a subset of the sample space, $A = \{\text{outcomes of } S \text{ that match the description}\}$. Go through $S$ and keep the multiples of $3$. The numbers from $2$ to $12$ that are multiples of $3$ are $3, 6, 9$ and $12$, so the event is $\{3, 6, 9, 12\}$. Note that $0$ is not in $S$, so it is not listed even though it is a multiple of $3$.
 
 ---
 
@@ -245,12 +245,12 @@ Enter one outcome per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** "Greater than $5$" means $6$ or more, so $5$ itself is not included. From $S$ the outcomes that are at least $6$ are $6$, $7$ and $8$, so the event is $\{6, 7, 8\}$.
+**Step:** Recall that an event is a subset of the sample space, $A = \{\text{outcomes of } S \text{ that match the description}\}$. "Greater than $5$" means $6$ or more, so $5$ itself is not included. From $S$ the outcomes that are at least $6$ are $6$, $7$ and $8$, so the event is $\{6, 7, 8\}$.
 
 ---
 
 ## Experiments in stages: tree diagrams
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 Some experiments happen in stages: test a chip at station 1, then (maybe) at station 2. A **tree diagram** lists every outcome without missing any. The tree starts at the left. Each stage adds branches, one for each thing that can happen next, and each complete path from the start to the end of a branch is one outcome.
 
@@ -298,7 +298,7 @@ $$S = \{\text{F},\ (\text{P},\text{P}),\ (\text{P},\text{F})\}.$$
   - \blank{B} => (B, \blank{B})
 
 **Solution:**
-**Step:** Both inspections can give G or B, so every first-stage branch splits into G and B again, and nothing is scrapped. The branches under G are G and B, giving the pairs (G, G) and (G, B). The branches under B are G and B, giving (B, G) and (B, B). The tree has four ends, so there are four outcomes.
+**Step:** Recall that each full path through a tree diagram is one outcome, and with $m_1, m_2, \dots$ branches per stage there are $m_1 \times m_2 \times \cdots$ outcomes. Both inspections can give G or B, so every first-stage branch splits into G and B again, and nothing is scrapped. The branches under G are G and B, giving the pairs (G, G) and (G, B). The branches under B are G and B, giving (B, G) and (B, B). The tree has four ends, so there are four outcomes.
 
 ---
 
@@ -312,12 +312,12 @@ $$S = \{\text{F},\ (\text{P},\text{P}),\ (\text{P},\text{F})\}.$$
 - F => \blank{F}
 
 **Solution:**
-**Step:** After P the chip goes to station 2, which has two possible results, P and F, giving the pairs (P, P) and (P, F). After F the chip is scrapped, so the branch stops and its single outcome is F. Three outcomes in all, not four.
+**Step:** Recall that each full path through a tree diagram is one outcome, and a stopping rule ends a path early. After P the chip goes to station 2, which has two possible results, P and F, giving the pairs (P, P) and (P, F). After F the chip is scrapped, so the branch stops and its single outcome is F. Three outcomes in all, not four.
 
 ---
 
 ## Sample spaces that are intervals
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 So far every sample space was a list we could write out. Some experiments record a **measurement** that can take any value in a range, such as the time until a sensor fails or a voltage. Then the outcomes fill an interval and cannot be listed, so we describe the sample space with a condition:
 
@@ -356,7 +356,7 @@ $$\{t \mid t > 5000\}.$$
 **Correct:** 3
 
 **Solution:**
-**Step:** Options 1, 2 and 4 are counts, which are whole numbers we can list, and option 5 has only two outcomes. A voltage is a measurement that can take any value in a range, such as $1.523$ V, so its outcomes cannot be listed one by one. That is a continuous sample space.
+**Step:** Recall that a discrete sample space has outcomes that can be listed, while a continuous one is an interval of values, such as $0 \le x \le 10$. Options 1, 2 and 4 are counts, which are whole numbers we can list, and option 5 has only two outcomes. A voltage is a measurement that can take any value in a range, such as $1.523$ V, so its outcomes cannot be listed one by one. That is a continuous sample space.
 
 ---
 
@@ -372,12 +372,12 @@ $$\{t \mid t > 5000\}.$$
 **Correct:** 4
 
 **Solution:**
-**Step:** Time, length, temperature and thickness are measurements that can take any value in a range, so they are continuous. The number of bit errors in a block is a whole number from $0$ to $1000$, which can be listed, so its sample space is discrete.
+**Step:** Recall that a discrete sample space has outcomes that can be listed, while a continuous one is an interval of values. Time, length, temperature and thickness are measurements that can take any value in a range, so they are continuous. The number of bit errors in a block is a whole number from $0$ to $1000$, which can be listed, so its sample space is discrete.
 
 ---
 
 ## Sets, and the union of two events
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 An event is a **set**: a collection of outcomes, written in braces. Two facts about sets matter:
 
@@ -427,7 +427,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** The union holds everything in $X$ or in $Y$ or in both. Take $4, 9, 15$ from $X$, then add the one element of $Y$ that is new, $22$. Units $9$ and $15$ are in both sets but are listed once, so $X \cup Y = \{4, 9, 15, 22\}$.
+**Step:** Recall the union $X \cup Y = \{x : x \in X \text{ or } x \in Y \text{ (or both)}\}$. The union holds everything in $X$ or in $Y$ or in both. Take $4, 9, 15$ from $X$, then add the one element of $Y$ that is new, $22$. Units $9$ and $15$ are in both sets but are listed once, so $X \cup Y = \{4, 9, 15, 22\}$.
 
 ---
 
@@ -449,12 +449,12 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** With nothing in common, the union is simply every element of $S$ together with every element of $T$: $6, 10$ and $3, 8, 14$. In increasing order, $S \cup T = \{3, 6, 8, 10, 14\}$, five elements.
+**Step:** Recall the union $S \cup T = \{x : x \in S \text{ or } x \in T \text{ (or both)}\}$. With nothing in common, the union is simply every element of $S$ together with every element of $T$: $6, 10$ and $3, 8, 14$. In increasing order, $S \cup T = \{3, 6, 8, 10, 14\}$, five elements.
 
 ---
 
 ## The union without a picture
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 You do not need to draw a Venn diagram each time. To find $A \cup B$ from two lists:
 
@@ -504,7 +504,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Start with $1, 3, 5, 7$ from $A$. Going through $B$, $3$ and $5$ are already in the list and $9$ is new, so we add only $9$. The union is $\{1, 3, 5, 7, 9\}$.
+**Step:** Recall the union $A \cup B = \{x : x \in A \text{ or } x \in B \text{ (or both)}\}$. Start with $1, 3, 5, 7$ from $A$. Going through $B$, $3$ and $5$ are already in the list and $9$ is new, so we add only $9$. The union is $\{1, 3, 5, 7, 9\}$.
 
 ---
 
@@ -526,7 +526,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Start with $a, b, c, d$. Going through $B$, $c$ and $d$ are already there and $f$ is new, so the union is $\{a, b, c, d, f\}$.
+**Step:** Recall the union $A \cup B = \{x : x \in A \text{ or } x \in B \text{ (or both)}\}$. Start with $a, b, c, d$. Going through $B$, $c$ and $d$ are already there and $f$ is new, so the union is $\{a, b, c, d, f\}$.
 
 ---
 
@@ -565,7 +565,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Write the sets out: $A = \{4, 8, 12\}$ and $B = \{6, 12\}$. They share $12$, so it is listed once. The union is $\{4, 6, 8, 12\}$.
+**Step:** Recall the two operations $A \cup B = \{x : x \in A \text{ or } x \in B\}$ and $A \cap B = \{x : x \in A \text{ and } x \in B\}$. Write the sets out: $A = \{4, 8, 12\}$ and $B = \{6, 12\}$. They share $12$, so it is listed once. The union is $\{4, 6, 8, 12\}$.
 
 ---
 
@@ -575,12 +575,12 @@ Enter one element per box, in any order.
 **Template:** $A \cup B = \{\blank{3}, \blank{5}, \blank{6}, \blank{9}, \blank{10}, \blank{12}, \blank{15}\}$
 
 **Solution:**
-**Step:** Write the sets out: $A = \{3, 6, 9, 12, 15\}$ and $B = \{5, 10, 15\}$. They share $15$. Merging in increasing order gives $3, 5, 6, 9, 10, 12, 15$, with $15$ written once.
+**Step:** Recall the two operations $A \cup B = \{x : x \in A \text{ or } x \in B\}$ and $A \cap B = \{x : x \in A \text{ and } x \in B\}$. Write the sets out: $A = \{3, 6, 9, 12, 15\}$ and $B = \{5, 10, 15\}$. They share $15$. Merging in increasing order gives $3, 5, 6, 9, 10, 12, 15$, with $15$ written once.
 
 ---
 
 ## The intersection of two events
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 The **intersection** of $A$ and $B$, written $A \cap B$, is the event that **both $A$ and $B$ occur**. As a set it holds the elements that are in $A$ **and** in $B$. On a Venn diagram it is the overlap of the two circles.
 
@@ -624,7 +624,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** The intersection holds the units flagged by both benches. Check each element of $X$: $4$ is not in $Y$, $9$ is in $Y$ and $15$ is in $Y$. So $X \cap Y = \{9, 15\}$.
+**Step:** Recall the intersection $X \cap Y = \{x : x \in X \text{ and } x \in Y\}$. The intersection holds the units flagged by both benches. Check each element of $X$: $4$ is not in $Y$, $9$ is in $Y$ and $15$ is in $Y$. So $X \cap Y = \{9, 15\}$.
 
 ---
 
@@ -642,12 +642,12 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Check each element of $S$ against $T$: $6$ is not in $T$, while $10$, $13$ and $21$ are. The units $3$ and $17$ are only in $T$, so they are not shared. Hence $S \cap T = \{10, 13, 21\}$.
+**Step:** Recall the intersection $S \cap T = \{x : x \in S \text{ and } x \in T\}$. Check each element of $S$ against $T$: $6$ is not in $T$, while $10$, $13$ and $21$ are. The units $3$ and $17$ are only in $T$, so they are not shared. Hence $S \cap T = \{10, 13, 21\}$.
 
 ---
 
 ## The intersection without a picture
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 To find $A \cap B$ from two lists, go through the elements of $A$ one at a time and ask: *is this one also in $B$?* Keep it if yes and drop it if not.
 
@@ -688,7 +688,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Go through $A$ and keep what is also in $B$: $a$ is not in $B$, $b$ is, $d$ is, and $f$ is not. So $A \cap B = \{b, d\}$.
+**Step:** Recall the intersection $A \cap B = \{x : x \in A \text{ and } x \in B\}$. Go through $A$ and keep what is also in $B$: $a$ is not in $B$, $b$ is, $d$ is, and $f$ is not. So $A \cap B = \{b, d\}$.
 
 ---
 
@@ -704,7 +704,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Test each element of $P$ against $Q$: $7$ is not in $Q$, $14$ is, $21$ is not and $28$ is. The shared elements are $14$ and $28$, so $P \cap Q = \{14, 28\}$.
+**Step:** Recall the intersection $P \cap Q = \{x : x \in P \text{ and } x \in Q\}$. Test each element of $P$ against $Q$: $7$ is not in $Q$, $14$ is, $21$ is not and $28$ is. The shared elements are $14$ and $28$, so $P \cap Q = \{14, 28\}$.
 
 ---
 
@@ -737,7 +737,7 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** A number in both sets is a multiple of $3$ and of $5$, so a multiple of $15$. The multiples of $15$ up to $30$ are $15$ and $30$, so $A \cap B = \{15, 30\}$.
+**Step:** Recall the intersection $A \cap B = \{x : x \in A \text{ and } x \in B\}$. A number in both sets is a multiple of $3$ and of $5$, so a multiple of $15$. The multiples of $15$ up to $30$ are $15$ and $30$, so $A \cap B = \{15, 30\}$.
 
 ---
 
@@ -753,12 +753,12 @@ Enter one element per box, in any order.
 **Order:** any
 
 **Solution:**
-**Step:** Write them out: $A = \{4, 8, 12, 16, 20, 24, 28, 32, 36, 40\}$ and $B = \{10, 20, 30, 40\}$. Testing each element of $B$ against $A$, $10$ and $30$ are not in $A$, while $20$ and $40$ are. So $A \cap B = \{20, 40\}$.
+**Step:** Recall the intersection $A \cap B = \{x : x \in A \text{ and } x \in B\}$. Write them out: $A = \{4, 8, 12, 16, 20, 24, 28, 32, 36, 40\}$ and $B = \{10, 20, 30, 40\}$. Testing each element of $B$ against $A$, $10$ and $30$ are not in $A$, while $20$ and $40$ are. So $A \cap B = \{20, 40\}$.
 
 ---
 
 ## The complement, and building events with Venn diagrams
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 Two more ideas complete the toolkit:
 
@@ -800,7 +800,7 @@ $$A \cap B'.$$
 **Answer:** (A \cap B') \cup (A' \cap B)
 
 **Solution:**
-**Step:** Failing exactly one test means failing heat but not vibration, which is $A \cap B'$, or failing vibration but not heat, which is $A' \cap B$. Joining the two cases with "or" gives the two crescents. The overlap, where both fail, and the outside, where neither fails, stay unshaded.
+**Step:** Recall the dictionary between words and symbols: "$A$ or $B$" is $A \cup B$, "$A$ and $B$" is $A \cap B$, and "not $A$" is $A'$. Failing exactly one test means failing heat but not vibration, which is $A \cap B'$, or failing vibration but not heat, which is $A' \cap B$. Joining the two cases with "or" gives the two crescents. The overlap, where both fail, and the outside, where neither fails, stay unshaded.
 
 ---
 
@@ -811,7 +811,7 @@ $$A \cap B'.$$
 **Answer:** (A \cup B)'
 
 **Solution:**
-**Step:** Passing both tests means failing neither, so the unit is outside circle $A$ and outside circle $B$. That is the region outside both circles, which is the complement of the union, $(A \cup B)'$. It is also $A' \cap B'$, the same region.
+**Step:** Recall the dictionary between words and symbols: "$A$ or $B$" is $A \cup B$, "$A$ and $B$" is $A \cap B$, and "not $A$" is $A'$. Passing both tests means failing neither, so the unit is outside circle $A$ and outside circle $B$. That is the region outside both circles, which is the complement of the union, $(A \cup B)'$. It is also $A' \cap B'$, the same region.
 
 ---
 
@@ -844,7 +844,7 @@ A sensor reports a reading from $1$ to $10$, so $S = \{1, 2, \dots, 10\}$. Let $
 **Correct:** 1
 
 **Solution:**
-**Step:** Compute the intersections. $A \cap B = \emptyset$ because even and odd numbers never coincide, so they are mutually exclusive. $A \cap C = \{4, 6\}$ and $B \cap C = \{5\}$ are not empty, so those pairs are not. Only $A$ and $B$ are mutually exclusive.
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $A \cap B = \emptyset$. Compute the intersections. $A \cap B = \emptyset$ because even and odd numbers never coincide, so they are mutually exclusive. $A \cap C = \{4, 6\}$ and $B \cap C = \{5\}$ are not empty, so those pairs are not. Only $A$ and $B$ are mutually exclusive.
 
 ---
 
@@ -860,7 +860,7 @@ A sensor reports a reading from $1$ to $10$, so $S = \{1, 2, \dots, 10\}$. Let $
 **Correct:** 4
 
 **Solution:**
-**Step:** $A \cap B = \emptyset$ and $A \cap C = \emptyset$, since $A$ has only $1$ and $2$. But $B \cap C = \{5\}$, so $B$ and $C$ can occur together. The mutually exclusive pairs are $A$ and $B$, and $A$ and $C$.
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $A \cap B = \emptyset$. Here $A \cap B = \emptyset$ and $A \cap C = \emptyset$, since $A$ has only $1$ and $2$. But $B \cap C = \{5\}$, so $B$ and $C$ can occur together. The mutually exclusive pairs are $A$ and $B$, and $A$ and $C$.
 
 ---
 
@@ -868,7 +868,7 @@ A sensor reports a reading from $1$ to $10$, so $S = \{1, 2, \dots, 10\}$. Let $
 :: id=sample-spaces-and-events-recap minutes=7 title="Sample spaces and events: recap"
 
 ## Experiments, sample spaces and events
-:: role=tutorial
+:: role=tutorial kp=sample-spaces
 
 A probability experiment is repeatable with an unpredictable result. The sample space $S$ lists every possible recorded outcome once, and it depends on what you record. An event is a set of outcomes, found by going through $S$ and keeping those that match. A tree diagram lists staged outcomes (count the ends of the branches, and stop a branch where the experiment stops). A measurement gives a continuous sample space, described by a condition such as $\{t \mid t \ge 0\}$.
 
@@ -882,7 +882,7 @@ A relay is switched on $3$ times and we record the number of times it sticks. Th
 ---
 
 ## Union, intersection, complement
-:: role=tutorial
+:: role=tutorial kp=event-operations
 
 $A \cup B$ is "$A$ or $B$ or both": start with $A$ and add what is new from $B$, listing each element once. $A \cap B$ is "both": keep the elements of $A$ that are also in $B$. $A'$ is everything in $S$ not in $A$. Events are mutually exclusive when $A \cap B = \emptyset$. On a Venn diagram, two circles make four regions, and every event is a choice of regions.
 

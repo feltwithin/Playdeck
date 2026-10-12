@@ -32,6 +32,8 @@ $$\frac{7!}{2!\,5!} = \frac{7 \cdot 6}{2 \cdot 1}.$$
 **Answer:** 1
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** $\dbinom{6}{6}$ means "$6$ choose $6$", the same as ${}_6C_6$, with $n = 6$ and $r = 6$.
 **Step:** Substitute into the formula: $\dfrac{6!}{(6-6)!\,6!} = \dfrac{6!}{0!\,6!}$.
 **Step:** Since $0! = 1$, the fraction is $\dfrac{6!}{6!} = 1$. This matches the picture: there is exactly one way to choose all $6$ objects, namely take all of them.
@@ -44,6 +46,8 @@ $$\frac{7!}{2!\,5!} = \frac{7 \cdot 6}{2 \cdot 1}.$$
 **Answer:** 126
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** This notation means ${}_9C_5$, with $n = 9$ and $r = 5$. By the formula, $\dbinom{9}{5} = \dfrac{9!}{4!\,5!}$.
 **Step:** Cancel the $5!$ and write the remaining factors:
 
@@ -58,6 +62,8 @@ $$\frac{9 \cdot 8 \cdot 7 \cdot 6}{4 \cdot 3 \cdot 2 \cdot 1} = \frac{3024}{24}.
 **Answer:** 15
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** A pair of probes is a group, and picking probe A then B is the same pair as B then A. Order does not matter, so this is a combination with $n = 6$ and $r = 2$.
 **Step:** Apply the formula:
 
@@ -72,6 +78,8 @@ $$\binom{6}{2} = \frac{6!}{4!\,2!} = \frac{6 \cdot 5}{2 \cdot 1}.$$
 **Answer:** 165
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** The group has no internal order, since attending in the same role means swapping two members gives the same group. So we use a combination with $n = 11$ and $r = 3$.
 **Step:** Write $r = 3$ factors on top, counting down from $11$, and $3!$ below:
 
@@ -86,6 +94,8 @@ $$\binom{11}{3} = \frac{11 \cdot 10 \cdot 9}{3 \cdot 2 \cdot 1}.$$
 **Answer:** 462
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** A starting group is a set of players, so order does not matter: a combination with $n = 11$ and $r = 6$.
 **Step:** It is easier to use symmetry. Choosing $6$ starters is the same as choosing the $5$ players to leave out, so $\dbinom{11}{6} = \dbinom{11}{5}$.
 **Step:** Compute with five factors:
@@ -101,6 +111,8 @@ $$\binom{11}{5} = \frac{11 \cdot 10 \cdot 9 \cdot 8 \cdot 7}{5 \cdot 4 \cdot 3 \
 **Answer:** 210
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** Everyone attends the same workshop, so there are no roles and no order. We want a combination with $n = 10$ and $r = 4$.
 **Step:** Four factors counting down from $10$, divided by $4!$:
 
@@ -129,6 +141,8 @@ $$\frac{14 \cdot 13 \cdot 12}{3 \cdot 2 \cdot 1}.$$
 **Answer:** 495
 
 **Solution:**
+**Step:** Recall the number of combinations and its symmetry:
+$$\binom{n}{r} = \frac{n!}{(n-r)!\,r!} = \binom{n}{n-r}.$$
 **Step:** Here $n = 12$ and $r = 8$. Since $n - r = 4$ is smaller than $r$, symmetry will shorten the work: $\dbinom{12}{8} = \dbinom{12}{4}$.
 **Step:** Four factors counting down from $12$, divided by $4!$:
 
@@ -143,6 +157,8 @@ $$\binom{12}{4} = \frac{12 \cdot 11 \cdot 10 \cdot 9}{4 \cdot 3 \cdot 2 \cdot 1}
 **Answer:** 1001
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** A delegation is a group, so we do not care in which order its members were selected: a combination with $n = 14$ and $r = 4$.
 **Step:** Four factors counting down from $14$, over $4!$:
 
@@ -172,6 +188,8 @@ $$\frac{13 \cdot 12 \cdot 11 \cdot 10 \cdot 9}{5 \cdot 4 \cdot 3 \cdot 2 \cdot 1
 **Answer:** 5005
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** The units form a set, so order of selection does not matter. This is a combination with $n = 15$ and $r = 6$.
 **Step:** Write six factors on top and $6!$ below. Do not expand $15!$:
 
@@ -187,7 +205,10 @@ $$\binom{15}{6} = \frac{15 \cdot 14 \cdot 13 \cdot 12 \cdot 11 \cdot 10}{6 \cdot
 **Template:** $\dbinom{\blank{16}}{\blank{4}}$
 
 **Solution:**
-**Step:** A safety group is a set with no roles, so order does not matter. We use a combination, written $\dbinom{n}{r}$, where $n$ is the pool size and $r$ is the group size.
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!},$$
+where $n$ is the pool size and $r$ is the group size.
+**Step:** A safety group is a set with no roles, so order does not matter. We use a combination, written $\dbinom{n}{r}$.
 **Step:** The pool is all $16$ people, so $n = 16$. The group has $4$ members, so $r = 4$.
 **Step:** Evaluate with four factors on top:
 
@@ -202,6 +223,8 @@ $$\binom{16}{4} = \frac{16 \cdot 15 \cdot 14 \cdot 13}{4 \cdot 3 \cdot 2 \cdot 1
 **Answer:** 1140
 
 **Solution:**
+**Step:** Recall the number of combinations and its symmetry:
+$$\binom{n}{r} = \frac{n!}{(n-r)!\,r!} = \binom{n}{n-r}.$$
 **Step:** With $n = 20$ and $r = 17$, expanding $17$ factors would be painful. Use symmetry instead: choosing $17$ to take is the same as choosing $3$ to leave out.
 **Step:** So $\dbinom{20}{17} = \dbinom{20}{3}$, because $20 - 17 = 3$.
 **Step:** Compute with three factors:
@@ -217,6 +240,8 @@ $$\binom{20}{3} = \frac{20 \cdot 19 \cdot 18}{3 \cdot 2 \cdot 1} = \frac{6840}{6
 **Answer:** 593775
 
 **Solution:**
+**Step:** Recall the number of combinations (unordered selections) of $r$ objects from $n$ different ones:
+$$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 **Step:** The group is a set, so order does not matter. It is a combination with $n = 30$ and $r = 6$, and expanding $30!$ is out of the question.
 **Step:** Write six factors counting down from $30$ over $6!$:
 
@@ -235,6 +260,8 @@ $$29 \cdot 7 \cdot 9 \cdot 13 \cdot 25.$$
 **Answer:** 1764
 
 **Solution:**
+**Step:** Recall the number of combinations, and the rule of product for choices made together:
+$$\binom{n}{r} = \frac{n!}{(n-r)!\,r!}, \qquad \text{total} = m_1 \times m_2.$$
 **Step:** The kit needs a set of resistors *and* a set of capacitors. We count each choice separately, then combine them with the rule of product.
 **Step:** The resistors: $\dbinom{9}{3} = \dfrac{9 \cdot 8 \cdot 7}{3 \cdot 2 \cdot 1} = \dfrac{504}{6} = 84$ sets.
 **Step:** The capacitors: $\dbinom{7}{2} = \dfrac{7 \cdot 6}{2 \cdot 1} = 21$ sets.
@@ -251,6 +278,8 @@ $$84 \times 21 = 1764.$$
 **Answer:** 112
 
 **Solution:**
+**Step:** Recall the number of combinations, and the rule of product for choices made together:
+$$\binom{n}{r} = \frac{n!}{(n-r)!\,r!}, \qquad \text{total} = m_1 \times m_2.$$
 **Step:** The inspector picks a set of $3$ sensors, so order does not matter. We need the sets with exactly one defective sensor, which means one defective *and* two good ones.
 **Step:** Choose the defective sensor from the $4$ defective ones: $\dbinom{4}{1} = 4$ ways.
 **Step:** Choose the two good sensors from the $8$ good ones: $\dbinom{8}{2} = \dfrac{8 \cdot 7}{2} = 28$ ways.

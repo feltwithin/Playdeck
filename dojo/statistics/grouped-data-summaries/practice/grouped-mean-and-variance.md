@@ -10,6 +10,9 @@ Assuming the times within each class are spread evenly, estimate the mean respon
 **Answer:** 19.5
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** The individual times are lost, so we estimate by treating every observation in a class as if it sat at the class midpoint. The midpoints are $5, 15, 25, 35$.
 **Step:** Multiply each midpoint by its frequency: $5 \cdot 4 = 20$, $15 \cdot 7 = 105$, $25 \cdot 5 = 125$, $35 \cdot 4 = 140$. These add to $390$.
 **Step:** The frequencies add to $n = 20$, so $\bar{x} \approx \dfrac{390}{20} = 19.5$ ms.
@@ -29,6 +32,9 @@ Assuming the waits within each class are spread evenly, estimate the mean wait, 
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** The classes have different widths, so find each midpoint from its own endpoints: $\tfrac{0+5}{2} = 2.5$, $\tfrac{5+10}{2} = 7.5$ and $\tfrac{10+20}{2} = 15$.
 **Step:** The products $f_i m_i$ are $5 \cdot 2.5 = 12.5$, $10 \cdot 7.5 = 75$ and $5 \cdot 15 = 75$, which add to $162.5$.
 **Step:** With $n = 20$, $\bar{x} \approx \dfrac{162.5}{20} = 8.125 \approx 8.1$ min.
@@ -48,6 +54,9 @@ Estimate the mean strength, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** The midpoints are $110, 130, 150, 170$. Using them as the values, the estimate is a weighted mean with the frequencies as weights.
 **Step:** The products are $3 \cdot 110 = 330$, $11 \cdot 130 = 1430$, $14 \cdot 150 = 2100$ and $7 \cdot 170 = 1190$, adding to $5050$.
 **Step:** The frequencies add to $n = 35$, so $\bar{x} \approx \dfrac{5050}{35} = 144.29 \approx 144.3$ MPa.
@@ -67,6 +76,9 @@ Estimate the mean completion time, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** Six classes of width $10$ have midpoints $5, 15, 25, 35, 45, 55$. First confirm the count: $2 + 7 + 15 + 12 + 6 + 3 = 45$ jobs.
 **Step:** The products $f_i m_i$ are $10, 105, 375, 420, 270, 165$.
 **Step:** Their sum is $10 + 105 + 375 + 420 + 270 + 165 = 1345$.
@@ -87,6 +99,9 @@ Assuming the readings within each class are spread evenly, estimate the mean tem
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** A histogram's bar heights are the frequencies, so this is a grouped frequency table. The midpoints are $-7.5, -2.5, 2.5, 7.5$. Keep the signs: the first two are negative.
 **Step:** The products are $2 \cdot (-7.5) = -15$, $4 \cdot (-2.5) = -10$, $6 \cdot 2.5 = 15$ and $3 \cdot 7.5 = 22.5$. Their sum is $-15 - 10 + 15 + 22.5 = 12.5$.
 **Step:** With $n = 15$, $\bar{x} \approx \dfrac{12.5}{15} = 0.83 \approx 0.8$ $^\circ$C. The positive and negative classes nearly cancel, so a mean close to zero fits.
@@ -105,6 +120,9 @@ Estimate the mean lifetime.
 **Answer:** 32
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** Read each bar as a class with its frequency. The midpoints are $10, 30, 50$.
 **Step:** The products are $7 \cdot 10 = 70$, $13 \cdot 30 = 390$ and $10 \cdot 50 = 500$, adding to $960$.
 **Step:** The frequencies add to $n = 30$, so $\bar{x} \approx \dfrac{960}{30} = 32$ hundred hours.
@@ -124,6 +142,9 @@ Estimate the mean delivery time, to two decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall how to estimate the mean from a grouped table. With class midpoints $m_i$ and class frequencies $f_i$,
+$$\bar{x} \approx \frac{\sum f_i m_i}{\sum f_i},$$
+where $\sum f_i = n$ is the total count.
 **Step:** Read the frequencies off the bars and check they add to $3 + 8 + 13 + 10 + 6 = 40$ deliveries.
 **Step:** The midpoints are $25, 35, 45, 55$ and, for the wide last class, $\tfrac{60 + 80}{2} = 70$.
 **Step:** The products are $75, 280, 585, 550, 420$, adding to $1910$.
@@ -143,7 +164,9 @@ Assuming the values within each class are spread evenly, the estimated mean is $
 **Answer:** 40
 
 **Solution:**
-**Step:** The variance formula for grouped data is $s^2 \approx \dfrac{\sum f_i (m_i - \bar{x})^2}{n - 1}$. The midpoints are $5, 15, 25$, so the deviations from $\bar{x} = 15$ are $-10, 0, 10$.
+**Step:** Recall the variance formula for grouped data, with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
+**Step:** The midpoints are $5, 15, 25$, so the deviations from $\bar{x} = 15$ are $-10, 0, 10$.
 **Step:** Square each deviation and weight it by the class frequency: $3 \cdot 100 = 300$, $10 \cdot 0 = 0$ and $3 \cdot 100 = 300$. The sum is $600$.
 **Step:** Here $n = 3 + 10 + 3 = 16$, and we divide by $n - 1 = 15$: $s^2 \approx \dfrac{600}{15} = 40$ mm$^2$.
 
@@ -161,6 +184,8 @@ The estimated mean is $30$. Estimate the sample variance.
 **Answer:** 200
 
 **Solution:**
+**Step:** Recall the variance formula for grouped data, with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $10, 30, 50$, and the deviations from the mean of $30$ are $-20, 0, 20$.
 **Step:** The weighted squared deviations are $5 \cdot 400 = 2000$, $11 \cdot 0 = 0$ and $5 \cdot 400 = 2000$, adding to $4000$.
 **Step:** The frequencies add to $n = 21$, so divide by $n - 1 = 20$: $s^2 \approx \dfrac{4000}{20} = 200$ cm$^2$.
@@ -179,6 +204,8 @@ The estimated mean is $7$ minutes. Estimate the sample variance.
 **Answer:** 9.6
 
 **Solution:**
+**Step:** Recall the variance formula for grouped data, with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints of the three classes are $2, 6, 10$. Subtract the mean of $7$ to get the deviations: $-5, -1, 3$.
 **Step:** Square them to get $25, 1, 9$, and weight by the frequencies $3, 6, 7$: $75$, $6$ and $63$. The sum is $144$.
 **Step:** With $n = 16$, divide by $n - 1 = 15$: $s^2 \approx \dfrac{144}{15} = 9.6$ min$^2$.
@@ -197,6 +224,8 @@ The estimated mean is $30$ hours. Estimate the sample variance.
 **Answer:** 120
 
 **Solution:**
+**Step:** Recall the variance formula for grouped data, with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $7.5, 22.5, 37.5$ and the deviations from $30$ are $-22.5, -7.5, 7.5$.
 **Step:** The squared deviations are $506.25$, $56.25$ and $56.25$. Multiply by the frequencies: $2 \cdot 506.25 = 1012.5$, $4 \cdot 56.25 = 225$ and $10 \cdot 56.25 = 562.5$.
 **Step:** The sum is $1012.5 + 225 + 562.5 = 1800$.
@@ -216,6 +245,8 @@ The estimated mean is $25$. Estimate the sample variance.
 **Answer:** 90
 
 **Solution:**
+**Step:** Recall the variance formula for grouped data, with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $5, 15, 25, 35$, so the deviations from $25$ are $-20, -10, 0, 10$.
 **Step:** The squared deviations are $400, 100, 0, 100$.
 **Step:** Weight by the frequencies: $2 \cdot 400 = 800$, $3 \cdot 100 = 300$, $9 \cdot 0 = 0$ and $7 \cdot 100 = 700$. The sum is $1800$.
@@ -236,6 +267,8 @@ Estimate the sample variance, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the grouped-data estimates, with class midpoints $m_i$, frequencies $f_i$ and $n = \sum f_i$:
+$$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** No mean is given, so estimate it first. The midpoints are $5, 15, 25$, the products are $20, 150, 150$, which add to $320$, and $n = 20$. So $\bar{x} \approx \dfrac{320}{20} = 16$.
 **Step:** Now the deviations of the midpoints from $16$ are $-11, -1, 9$, with squares $121, 1, 81$.
 **Step:** Weight by the frequencies: $4 \cdot 121 = 484$, $10 \cdot 1 = 10$ and $6 \cdot 81 = 486$, adding to $980$.
@@ -256,6 +289,8 @@ Assuming the delays within each class are spread evenly, the estimated mean is $
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, and the grouped-data variance with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The standard deviation is the square root of the variance, so find the variance first. The midpoints $5, 15, 25$ deviate from $15$ by $-10, 0, 10$.
 **Step:** The weighted squared deviations are $6 \cdot 100 = 600$, $0$ and $6 \cdot 100 = 600$, which add to $1200$.
 **Step:** With $n = 16$, $s^2 \approx \dfrac{1200}{15} = 80$.
@@ -276,6 +311,8 @@ The estimated mean is $6$ A. Estimate the standard deviation, to one decimal pla
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, and the grouped-data variance with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $2, 6, 10$, with deviations $-4, 0, 4$ from the mean of $6$.
 **Step:** The weighted squared deviations are $6 \cdot 16 = 96$, $9 \cdot 0 = 0$ and $6 \cdot 16 = 96$, adding to $192$.
 **Step:** The variance is $s^2 \approx \dfrac{192}{20} = 9.6$ A$^2$.
@@ -296,6 +333,8 @@ The estimated mean is $30$. Estimate the standard deviation, to one decimal plac
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, and the grouped-data variance with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints $10, 30, 50$ deviate from $30$ by $-20, 0, 20$.
 **Step:** The squared deviations are $400, 0, 400$, and each is multiplied by $7$ sensors, giving $2800, 0, 2800$. The sum is $5600$.
 **Step:** With $n = 21$, $s^2 \approx \dfrac{5600}{20} = 280$.
@@ -315,6 +354,8 @@ The estimated mean is $25$. Estimate the standard deviation.
 **Answer:** 10
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, and the grouped-data variance with class midpoints $m_i$, frequencies $f_i$, estimated mean $\bar{x}$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $5, 15, 25, 35$ and the deviations from $25$ are $-20, -10, 0, 10$.
 **Step:** Square and weight: $2 \cdot 400 = 800$, $4 \cdot 100 = 400$, $7 \cdot 0 = 0$ and $8 \cdot 100 = 800$. The sum is $2000$.
 **Step:** The frequencies add to $n = 21$, so $s^2 \approx \dfrac{2000}{20} = 100$.
@@ -335,7 +376,9 @@ Estimate the standard deviation, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** The mean is not given and it isn't a round number, so use the shortcut form $s^2 \approx \dfrac{\sum f_i m_i^2 - (\sum f_i m_i)^2/n}{n - 1}$, which avoids ugly deviations. The midpoints are $110, 130, 150, 170$.
+**Step:** Recall the shortcut form of the grouped-data variance, with class midpoints $m_i$, frequencies $f_i$ and $n = \sum f_i$:
+$$s^2 \approx \frac{\sum f_i m_i^2 - \frac{(\sum f_i m_i)^2}{n}}{n - 1}.$$
+**Step:** The mean is not given and it isn't a round number, so use the shortcut form, which avoids ugly deviations. The midpoints are $110, 130, 150, 170$.
 **Step:** The products $f_i m_i$ add to $330 + 1430 + 2100 + 1190 = 5050$, and $n = 35$.
 **Step:** The sum of $f_i m_i^2$ is $3 \cdot 12100 + 11 \cdot 16900 + 14 \cdot 22500 + 7 \cdot 28900 = 36300 + 185900 + 315000 + 202300 = 739500$.
 **Step:** The correction term is $\dfrac{5050^2}{35} = 728642.9$, so the numerator is $739500 - 728642.9 = 10857.1$.
@@ -356,6 +399,8 @@ Estimate the standard deviation, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the grouped-data estimates, with class midpoints $m_i$, frequencies $f_i$ and $n = \sum f_i$:
+$$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $3, 5, 7, 9, 12$; the last class is wider, with midpoint $\tfrac{10+14}{2} = 12$. Check $n = 5 + 12 + 16 + 9 + 3 = 45$.
 **Step:** The products $f_i m_i$ add to $15 + 60 + 112 + 81 + 36 = 304$, so the mean is about $6.76$.
 **Step:** Use the shortcut form. The sum of $f_i m_i^2$ is $5 \cdot 9 + 12 \cdot 25 + 16 \cdot 49 + 9 \cdot 81 + 3 \cdot 144 = 45 + 300 + 784 + 729 + 432 = 2290$.
@@ -377,6 +422,8 @@ Estimate the standard deviation, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the grouped-data estimates, with class midpoints $m_i$, frequencies $f_i$ and $n = \sum f_i$:
+$$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** Read the frequencies off the bars ($n = 40$) and find the midpoints: $25, 35, 45, 55$ and $70$ for the wide last class.
 **Step:** The products $f_i m_i$ are $75, 280, 585, 550, 420$, which add to $1910$ and give a mean of $47.75$.
 **Step:** For the spread, the sum of $f_i m_i^2$ is $3 \cdot 625 + 8 \cdot 1225 + 13 \cdot 2025 + 10 \cdot 3025 + 6 \cdot 4900 = 1875 + 9800 + 26325 + 30250 + 29400 = 97650$.
@@ -399,6 +446,8 @@ Estimate the standard deviation, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the grouped-data estimates, with class midpoints $m_i$, frequencies $f_i$ and $n = \sum f_i$:
+$$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The midpoints are $2, 6, 10, 14, 20$ (the last class is eight seconds wide, so its midpoint is $20$).
 **Step:** The products $f_i m_i$ are $6, 54, 140, 112, 120$, which add to $432$. With $n = 40$ the estimated mean is $10.8$ s.
 **Step:** The sum of $f_i m_i^2$ is $3 \cdot 4 + 9 \cdot 36 + 14 \cdot 100 + 8 \cdot 196 + 6 \cdot 400 = 12 + 324 + 1400 + 1568 + 2400 = 5704$.

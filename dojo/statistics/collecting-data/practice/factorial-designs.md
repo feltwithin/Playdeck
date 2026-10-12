@@ -10,6 +10,7 @@
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the vocabulary of an experiment. A **factor** (the changed variable) is a condition the experimenter deliberately sets at chosen levels; the **response** (the outcome) is what is measured.
 **Step:** The variable that is changed is the condition the experimenter deliberately sets. Here the experimenter chooses the spindle speed for each part.
 **Step:** The outcome is what is recorded to see the effect of that change. Here it is the surface roughness of each part.
 **Step:** So the spindle speed is changed and the roughness is measured, option 2. Option 1 swaps the two, which is the most common slip: roughness is what we see, not what we set.
@@ -28,6 +29,7 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the vocabulary of an experiment. A **factor** (the changed variable) is a condition the experimenter deliberately sets at chosen levels; the **response** (the outcome) is what is measured.
 **Step:** Find what the experimenter controls: the amount of plasticiser added to each batch. That is the changed variable.
 **Step:** Find what is recorded to see the effect: the flexibility of each strip. That is the measured outcome.
 **Step:** The one-week wait is the same for every strip, so it is a controlled condition, not a variable that changes. The answer is option 3.
@@ -52,6 +54,7 @@ III. The data recorded for the outcome would be the download speed of the test f
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall the vocabulary of an experiment. A **factor** (the changed variable) is a condition the experimenter deliberately sets at chosen levels; the **response** (the outcome) is what is measured.
 **Step:** The study deliberately changes the channel setting, so that is the changed variable: I is true.
 **Step:** It records the download speed to see the effect of the channel, so that is the outcome: II is true.
 **Step:** What actually gets written down for each trial is the download speed of the test file (say in megabits per second), so III is true too. All three are true.
@@ -76,6 +79,7 @@ III. Both variables give quantitative data.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the vocabulary of an experiment. A **factor** (the changed variable) is a condition the experimenter deliberately sets at chosen levels; the **response** (the outcome) is what is measured.
 **Step:** The experimenter mixes each batch with a chosen water-to-cement ratio, so the ratio is the variable that is changed. II is true.
 **Step:** The compressive strength is measured after 28 days to see the effect of the ratio, so it is the outcome, not the changed variable. I is false.
 **Step:** A ratio is a number, and strength is measured in megapascals, a number on a scale. Both are numerical measurements, so both give quantitative data. III is true.
@@ -95,6 +99,7 @@ III. Both variables give quantitative data.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** A fair comparison keeps every important condition the same, so that the brand is the only difference between the tests.
 **Step:** Option 3 does this: same rig, air flow, dust load and test time.
 **Step:** Options 1, 2 and 4 each add a second difference (air flow, filter age, season) that could explain a difference by itself. Option 5 depends on a judgement ("looks dirty") that may differ between tests. The answer is option 3.
@@ -113,6 +118,7 @@ III. Both variables give quantitative data.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** Stopping distance depends on many things besides the tyre: the car's mass, the driver, the speed, the road surface and how wet it is.
 **Step:** To credit a difference to the compound, all of those must be the same for both tests. Option 1 holds every one of them fixed.
 **Step:** Each other option lets one of those factors change along with the compound, so a difference in stopping distance couldn't be pinned on the tyres. The answer is option 1.
@@ -137,6 +143,7 @@ III. Using the same server model in both groups.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** A step keeps conditions consistent if it makes the two groups the same in everything except the fan.
 **Step:** The same workload (I) and the same server model (III) remove two other reasons the temperatures could differ, so both help.
 **Step:** A colder room for the new-fan servers (II) adds a second difference: lower temperatures there could come from the room, not the fan. II spoils the comparison. The answer is "I and III only".
@@ -161,6 +168,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** The changed variable is the release agent (used or not), and the outcome is the number of rejected castings. Every other factor that could affect rejects should be the same for both groups.
 **Step:** Step I fixes the mould, metal and temperature, which all affect casting quality. It helps.
 **Step:** Step II makes the measurement the same: one inspector, one set of criteria. Otherwise a stricter inspector could create a difference. It helps.
@@ -180,6 +188,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** Match each design feature with its purpose. Repetition (replication) averages out random variation; consistent measurement and fixed conditions make the intended change the only explanation for a difference.
 **Step:** Option 2 states exactly those two purposes, so it is the best explanation.
 **Step:** The others overclaim: repetition never makes results identical (variability is always there) or turns a sample into the population, and consistent measurement alone proves nothing about cause.
@@ -198,6 +207,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** There are three design features here, and each has a purpose. List them before choosing.
 **Step:** Random assignment spreads differences between plates that we didn't control (small flaws, slight thickness changes) evenly over both procedures. That gives a fair comparison.
 **Step:** One tensile machine means every weld is measured the same way, which gives consistent measurement. Fixed steel and thickness are control: they leave the procedure as the only planned difference.
@@ -223,6 +233,7 @@ III. Measuring one solvent's boards by eye and the other's with an instrument.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** A reliable design measures every unit the same way and keeps everything but the changed variable fixed.
 **Step:** Feature I gives consistent measurement and feature II gives controlled conditions, so both help.
 **Step:** Feature III measures the two groups differently, so a difference in residue might come from the measuring method rather than the solvent. It adds ambiguity. The answer is "I and II only".
@@ -247,6 +258,7 @@ III. Assigning firmware by phone age, instead of at random, makes it hard to cre
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the design principles. **Replication** repeats runs so random variation averages out; **consistent measurement** measures every unit the same way; **control** (a fair comparison) keeps every important condition the same except the changed variable.
 **Step:** Check each part of the plan against its purpose: consistent measurement, fair comparison and control.
 **Step:** Statement I: the same workload and the same logging app mean every phone is tested and measured the same way. I is true.
 **Step:** Statement II: equal group sizes don't make a comparison fair. What matters is whether the groups differ in anything besides the firmware. Here they do (age), so II is false.
@@ -326,6 +338,8 @@ Find the effect on voids of switching from slow to fast conveyor speed, at each 
 **Answer:** 1
 
 **Solution:**
+**Step:** Recall the effect of a factor: the change in the mean response when that factor goes from one level to the other, with the other factors held fixed:
+$$\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}.$$
 **Step:** The effect of conveyor speed at a fixed temperature is the change in the mean when we go from slow to fast with the temperature held fixed. So we read along each row, from the slow column to the fast column.
 **Step:** At low temperature, the mean goes from 6 to 9:
 $$9 - 6 = 3 \text{ voids}.$$
@@ -351,6 +365,8 @@ Find the effect on the score of switching from a short to a long mixing time, at
 **Answer:** 8
 
 **Solution:**
+**Step:** Recall the effect of a factor: the change in the mean response when that factor goes from one level to the other, with the other factors held fixed:
+$$\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}.$$
 **Step:** The effect of mixing time at a fixed speed is the change in the mean score from short to long, reading along that speed's row.
 **Step:** At low speed:
 $$70 - 62 = 8.$$
@@ -376,6 +392,8 @@ Find the effect on hardness of switching from oil to water, at each tempering te
 **Answer:** -1
 
 **Solution:**
+**Step:** Recall the effect of a factor: the change in the mean response when that factor goes from one level to the other, with the other factors held fixed:
+$$\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}.$$
 **Step:** Here the factor whose effect we want is the quench medium, so we read along each row from the oil column to the water column, with the tempering temperature held fixed.
 **Step:** At low tempering:
 $$55 - 48 = 7 \text{ HRC}.$$
@@ -402,6 +420,8 @@ Find the effect on yield of switching from low to high temperature, for each cat
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall the effect of a factor: the change in the mean response when that factor goes from one level to the other, with the other factors held fixed:
+$$\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}.$$
 **Step:** Here the rows are the catalysts and the columns are the temperatures. The effect of temperature for a given catalyst is the change from the low column to the high column, along that catalyst's row.
 **Step:** For catalyst A:
 $$79 - 71 = 8 \text{ percentage points}.$$

@@ -6,6 +6,8 @@ import { internal } from "../../_generated/api"
 import type { Doc, Id } from "../../_generated/dataModel"
 import {
   action,
+  env,
+  internalAction,
   internalMutation,
   internalQuery,
   mutation,
@@ -610,6 +612,49 @@ export const commit = action({
     }
     const openDrafts: number = await ctx.runQuery(internal.dojo.studio.drafts.loadOpenCount, {})
     return { ...committed, version, openDrafts }
+  },
+})
+
+/**
+ * Studio's "Accept and publish" for the playdeck-dojo skill's CLI, which has no
+ * admin session. Same checks as `commit`, acting as the first admin in
+ * `DOJO_ADMIN_UIDS`. It never confirms a re-grade: a draft that changes an
+ * attempted item's answer key is refused and must be accepted in Studio.
+ */
+export const acceptFromSkill = internalAction({
+  args: { draftId: v.id("dojoDrafts") },
+  handler: async (
+    ctx,
+    args
+  ): Promise<{ slug: string; topicKey: string; version: number }> => {
+    const adminUid = (env.DOJO_ADMIN_UIDS ?? "")
+      .split(",")
+      .map((s) => s.trim())
+      .find(Boolean)
+    if (!adminUid) fail("DOJO_ADMIN_UIDS is empty, so there is no admin to accept as.")
+    const draft: Doc<"dojoDrafts"> | null = await ctx.runQuery(
+      internal.dojo.studio.drafts.loadForCommit,
+      { draftId: args.draftId }
+    )
+    if (!draft) fail("Draft not found.")
+    if (draft.status !== "draft") fail("This draft was already committed or discarded.")
+    if (!draft.courseId) fail("This draft has no course. Set one in Studio.")
+    const courseId = draft.courseId
+    const result = await checkDraft(ctx, draft, courseId)
+    if (result.errors.length > 0) {
+      fail(`Draft has ${result.errors.length} error(s); fix them before accepting.`)
+    }
+    if (result.answerKeyChanges.length > 0) {
+      fail("This draft changes answer keys of attempted items. Accept it in Studio to confirm the re-grade.")
+    }
+    const committed = await ctx.runMutation(internal.dojo.studio.drafts.applyCommit, {
+      draftId: args.draftId,
+      courseId,
+      expectedHash: hashSource(draft.markdown),
+      adminUid,
+    })
+    const { version } = await runPublish(ctx, courseId, adminUid, result.sourceHashes, [])
+    return { ...committed, version }
   },
 })
 

@@ -14,7 +14,7 @@ kps:
 :: id=mean-and-variance-lesson minutes=35 title="Sample mean, variance and standard deviation"
 
 ## The sample mean
-:: role=tutorial
+:: role=tutorial kp=sample-mean
 
 A list of measurements is hard to take in at a glance, so we summarise it. The first summary is a single number for the **centre** of the data: the **sample mean**.
 
@@ -68,7 +68,7 @@ $$\bar{x} = \frac{360}{15} = 24 \ \Omega.$$
 **Tolerance:** 0.0001
 
 **Solution:**
-**Step:** Divide the sum by the number of observations: $\bar{x} = \dfrac{148}{8} = 18.5$. Check: $8 \times 18.5 = 148$.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. Divide the sum by the number of observations: $\bar{x} = \dfrac{148}{8} = 18.5$. Check: $8 \times 18.5 = 148$.
 
 ---
 
@@ -79,7 +79,7 @@ $$\bar{x} = \frac{360}{15} = 24 \ \Omega.$$
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** Divide the sum by $n$: $\bar{x} = \dfrac{103}{12} = 8.583\ldots$, which rounds to $8.6$ because the second decimal digit, 8, is 5 or more.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. Divide the sum by $n$: $\bar{x} = \dfrac{103}{12} = 8.583\ldots$, which rounds to $8.6$ because the second decimal digit, 8, is 5 or more.
 
 ---
 
@@ -116,7 +116,7 @@ Find the sample mean.
 **Answer:** 23
 
 **Solution:**
-**Step:** There are $n = 5$ values, and they add up to $23 + 19 + 25 + 21 + 27 = 115$, so $\bar{x} = \dfrac{115}{5} = 23$ N.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. There are $n = 5$ values, and they add up to $23 + 19 + 25 + 21 + 27 = 115$, so $\bar{x} = \dfrac{115}{5} = 23$ N.
 
 ---
 
@@ -129,7 +129,7 @@ $$4.2, \quad 3.8, \quad 4.5, \quad 4.1$$
 **Tolerance:** 0.0001
 
 **Solution:**
-**Step:** There are $n = 4$ values with sum $4.2 + 3.8 + 4.5 + 4.1 = 16.6$, so $\bar{x} = \dfrac{16.6}{4} = 4.15$.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. There are $n = 4$ values with sum $4.2 + 3.8 + 4.5 + 4.1 = 16.6$, so $\bar{x} = \dfrac{16.6}{4} = 4.15$.
 
 ---
 
@@ -168,7 +168,7 @@ $$4, \quad a, \quad 9, \quad a, \quad 6$$
 **Answer:** 8
 
 **Solution:**
-**Step:** There are $5$ values with sum $19 + 2a$, so $\dfrac{19 + 2a}{5} = 7$. Multiply by $5$: $19 + 2a = 35$, so $2a = 16$ and $a = 8$.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. There are $5$ values with sum $19 + 2a$, so $\dfrac{19 + 2a}{5} = 7$. Multiply by $5$: $19 + 2a = 35$, so $2a = 16$ and $a = 8$.
 
 ---
 
@@ -180,12 +180,12 @@ $$2, \quad a, \quad a, \quad a, \quad a, \quad 6, \quad 3, \quad 1$$
 **Answer:** 7
 
 **Solution:**
-**Step:** There are $8$ values with sum $12 + 4a$, so $\dfrac{12 + 4a}{8} = 5$. Multiply by $8$: $12 + 4a = 40$, so $4a = 28$ and $a = 7$.
+**Step:** Recall the sample mean $\bar{x} = \dfrac{1}{n}\sum x_i$, the sum divided by the count. There are $8$ values with sum $12 + 4a$, so $\dfrac{12 + 4a}{8} = 5$. Multiply by $8$: $12 + 4a = 40$, so $4a = 28$ and $a = 7$.
 
 ---
 
 ## Measuring spread: the sample variance
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 Two production lines can have the same mean and still behave very differently: one makes parts that are all close to the mean, the other makes parts all over the place. To describe that, we need a measure of **spread**.
 
@@ -207,8 +207,19 @@ $$s^2 = \frac{26}{4 - 1} = \frac{26}{3}.$$
 
 ---
 
+:: role=check kp=sample-variance id=sample-variance-lesson-check-0
+? Three settling times are recorded: $1$, $2$ and $6$ ms. Find the sample variance $s^2$.
+
+**Answer:** 7
+
+**Solution:**
+**Step:** Recall $s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n - 1}$. Start with the mean: $\bar{x} = \dfrac{1 + 2 + 6}{3} = 3$. The deviations are $1 - 3 = -2$, $2 - 3 = -1$ and $6 - 3 = 3$, and their squares are $4$, $1$ and $9$, which add to $14$.
+**Step:** Divide by $n - 1 = 2$, not by $n$: $s^2 = \dfrac{14}{2} = 7$.
+
+---
+
 ## Why divide by n − 1?
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 The deviations are measured from $\bar{x}$, the sample's own mean, not from the true population mean $\mu$, which we don't know. The sample mean sits in the middle of the sample by construction, so the observations are, on average, a little **closer to $\bar{x}$ than to $\mu$**. Dividing by $n$ would therefore make the variance too small on average.
 
@@ -259,7 +270,7 @@ $$4, \quad 10, \quad 7, \quad 3$$
 **Answer:** 10
 
 **Solution:**
-**Step:** The mean is $\bar{x} = \dfrac{24}{4} = 6$. The deviations are $-2, 4, 1, -3$, whose squares add up to $4 + 16 + 1 + 9 = 30$. Divide by $n - 1 = 3$: $s^2 = \dfrac{30}{3} = 10$.
+**Step:** Recall $s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n - 1}$. The mean is $\bar{x} = \dfrac{24}{4} = 6$. The deviations are $-2, 4, 1, -3$, whose squares add up to $4 + 16 + 1 + 9 = 30$. Divide by $n - 1 = 3$: $s^2 = \dfrac{30}{3} = 10$.
 
 ---
 
@@ -271,12 +282,12 @@ $$-3, \quad 2, \quad 0, \quad 5$$
 **Answer:** \frac{34}{3}
 
 **Solution:**
-**Step:** The mean is $\bar{x} = \dfrac{4}{4} = 1$. The deviations are $-4, 1, -1, 4$, whose squares add up to $16 + 1 + 1 + 16 = 34$. Divide by $n - 1 = 3$: $s^2 = \dfrac{34}{3}$.
+**Step:** Recall $s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n - 1}$. The mean is $\bar{x} = \dfrac{4}{4} = 1$. The deviations are $-4, 1, -1, 4$, whose squares add up to $16 + 1 + 1 + 16 = 34$. Divide by $n - 1 = 3$: $s^2 = \dfrac{34}{3}$.
 
 ---
 
 ## A faster formula for the variance
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 Expanding the squares in the definition gives an equivalent **shortcut formula** that needs only the sum of the data and the sum of their squares:
 
@@ -327,7 +338,7 @@ $$s^2 = \frac{90}{9} = 10.$$
 **Answer:** 12
 
 **Solution:**
-**Step:** The correction term is $\dfrac{30^2}{6} = 150$, so the sum of squared deviations is $210 - 150 = 60$. Divide by $n - 1 = 5$: $s^2 = \dfrac{60}{5} = 12$.
+**Step:** Recall the shortcut formula $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$, where $(\sum x_i)^2/n$ is the correction term. The correction term is $\dfrac{30^2}{6} = 150$, so the sum of squared deviations is $210 - 150 = 60$. Divide by $n - 1 = 5$: $s^2 = \dfrac{60}{5} = 12$.
 
 ---
 
@@ -337,7 +348,7 @@ $$s^2 = \frac{90}{9} = 10.$$
 **Answer:** 16
 
 **Solution:**
-**Step:** Squaring removes the minus sign: $\dfrac{(-24)^2}{8} = \dfrac{576}{8} = 72$. So the sum of squared deviations is $184 - 72 = 112$, and $s^2 = \dfrac{112}{7} = 16$.
+**Step:** Recall the shortcut formula $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$, where $(\sum x_i)^2/n$ is the correction term. Squaring removes the minus sign: $\dfrac{(-24)^2}{8} = \dfrac{576}{8} = 72$. So the sum of squared deviations is $184 - 72 = 112$, and $s^2 = \dfrac{112}{7} = 16$.
 
 ---
 
@@ -376,7 +387,7 @@ $$6, \quad 9, \quad 3, \quad 7, \quad 12$$
 **Answer:** \frac{113}{10}
 
 **Solution:**
-**Step:** Here $\sum x_i = 37$ (a mean of $7.4$, so the shortcut avoids decimals) and $\sum x_i^2 = 36 + 81 + 9 + 49 + 144 = 319$. Then $s^2 = \dfrac{319 - \frac{37^2}{5}}{4} = \dfrac{319 - 273.8}{4} = \dfrac{45.2}{4} = \dfrac{113}{10}$.
+**Step:** Recall the shortcut formula $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$. Here $\sum x_i = 37$ (a mean of $7.4$, so the shortcut avoids decimals) and $\sum x_i^2 = 36 + 81 + 9 + 49 + 144 = 319$. Then $s^2 = \dfrac{319 - \frac{37^2}{5}}{4} = \dfrac{319 - 273.8}{4} = \dfrac{45.2}{4} = \dfrac{113}{10}$.
 
 ---
 
@@ -388,12 +399,12 @@ $$-1, \quad 4, \quad 2, \quad -3, \quad 3$$
 **Answer:** \frac{17}{2}
 
 **Solution:**
-**Step:** Here $\sum x_i = 5$ and $\sum x_i^2 = 1 + 16 + 4 + 9 + 9 = 39$, since squares of negatives are positive. Then $s^2 = \dfrac{39 - \frac{5^2}{5}}{4} = \dfrac{39 - 5}{4} = \dfrac{34}{4} = \dfrac{17}{2}$.
+**Step:** Recall the shortcut formula $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$. Here $\sum x_i = 5$ and $\sum x_i^2 = 1 + 16 + 4 + 9 + 9 = 39$, since squares of negatives are positive. Then $s^2 = \dfrac{39 - \frac{5^2}{5}}{4} = \dfrac{39 - 5}{4} = \dfrac{34}{4} = \dfrac{17}{2}$.
 
 ---
 
 ## Standard deviation
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 The variance is in **squared** units ($\text{mm}^2$ for lengths in mm), which is awkward to interpret. Taking the square root brings the spread back to the units of the data. That is the **sample standard deviation**:
 
@@ -438,7 +449,7 @@ $$3, \quad 7, \quad 5, \quad 9$$
 **Answer:** \sqrt{\frac{20}{3}}
 
 **Solution:**
-**Step:** Here $\sum x_i = 24$ and $\sum x_i^2 = 164$, so $s^2 = \dfrac{164 - \frac{24^2}{4}}{3} = \dfrac{164 - 144}{3} = \dfrac{20}{3}$. Take the square root: $s = \sqrt{\dfrac{20}{3}}$.
+**Step:** Recall $s = \sqrt{s^2}$ and the shortcut formula $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$. Here $\sum x_i = 24$ and $\sum x_i^2 = 164$, so $s^2 = \dfrac{164 - \frac{24^2}{4}}{3} = \dfrac{164 - 144}{3} = \dfrac{20}{3}$. Take the square root: $s = \sqrt{\dfrac{20}{3}}$.
 
 ---
 
@@ -450,12 +461,12 @@ $$10, \quad 14, \quad 12, \quad 16, \quad 8$$
 **Answer:** \sqrt{10}
 
 **Solution:**
-**Step:** The mean is $12$, the deviations are $-2, 2, 0, 4, -4$, and their squares add up to $40$. So $s^2 = \dfrac{40}{4} = 10$ and $s = \sqrt{10}$.
+**Step:** Recall $s = \sqrt{s^2}$ and $s^2 = \dfrac{\sum (x_i - \bar{x})^2}{n - 1}$. The mean is $12$, the deviations are $-2, 2, 0, 4, -4$, and their squares add up to $40$. So $s^2 = \dfrac{40}{4} = 10$ and $s = \sqrt{10}$.
 
 ---
 
 ## Why square the deviations?
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 Why not just average the deviations $x_i - \bar{x}$ themselves? Because the positive and negative ones always **cancel exactly**.
 
@@ -470,7 +481,7 @@ because $\sum x_i = n\bar{x}$ by the definition of the mean. So the raw deviatio
 ---
 
 ## The range
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 The simplest measure of spread is the **sample range**, the distance between the largest and smallest observations:
 
@@ -507,7 +518,7 @@ $$112, \quad 98, \quad 105, \quad 120, \quad 101$$
 **Answer:** 22
 
 **Solution:**
-**Step:** The largest value is $120$ and the smallest is $98$, so the range is $r = 120 - 98 = 22$ seconds.
+**Step:** Recall the range $r = \max - \min$. The largest value is $120$ and the smallest is $98$, so the range is $r = 120 - 98 = 22$ seconds.
 
 ---
 
@@ -519,7 +530,7 @@ $$-3, \quad 4, \quad 0, \quad -7, \quad 2$$
 **Answer:** 11
 
 **Solution:**
-**Step:** The largest value is $4$ and the smallest is $-7$, so $r = 4 - (-7) = 11$. Subtracting a negative adds its size.
+**Step:** Recall the range $r = \max - \min$. The largest value is $4$ and the smallest is $-7$, so $r = 4 - (-7) = 11$. Subtracting a negative adds its size.
 
 ---
 
@@ -527,7 +538,7 @@ $$-3, \quad 4, \quad 0, \quad -7, \quad 2$$
 :: id=mean-and-variance-recap minutes=6 title="Mean, variance and standard deviation: recap"
 
 ## The sample mean
-:: role=tutorial
+:: role=tutorial kp=sample-mean
 
 $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
 
@@ -543,7 +554,7 @@ The mean of $6, a, a, 12$ is $8$. The sum is $18 + 2a$, so $\dfrac{18 + 2a}{4} =
 ---
 
 ## Variance, standard deviation and range
-:: role=tutorial
+:: role=tutorial kp=sample-variance
 
 $$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1} = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1}, \qquad s = \sqrt{s^2}, \qquad r = \max - \min.$$
 

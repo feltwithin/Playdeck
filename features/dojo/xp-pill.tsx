@@ -13,7 +13,10 @@ const SPARKS = [
   { x: 4, y: -22, d: 0.03 },
 ]
 
-function CountUp({ to }: { to: number }) {
+/** The XP bolt, in a 24×24 viewBox. */
+export const BOLT_PATH = "M13.2 2.5 5 13.2h5.6l-1 8.3L19 10.4h-5.7l-.1-7.9Z"
+
+export function CountUp({ to }: { to: number }) {
   const [n, setN] = useState(0)
   // A later `to` (the server's number replacing the prediction) continues
   // from where the count is instead of restarting.
@@ -29,7 +32,7 @@ function CountUp({ to }: { to: number }) {
     })
     return () => controls.stop()
   }, [to])
-  return <>{n}</>
+  return <>{n.toLocaleString()}</>
 }
 
 /**
@@ -91,7 +94,7 @@ export function XpPill({ id, xp }: { id: string; xp: number }) {
                   animate={{ rotate: 0, scale: [0.4, 1.25, 1] }}
                   transition={{ duration: 0.45, delay: 0.1 }}
                 >
-                  <path d="M13.2 2.5 5 13.2h5.6l-1 8.3L19 10.4h-5.7l-.1-7.9Z" />
+                  <path d={BOLT_PATH} />
                 </motion.svg>
                 <span className="text-base leading-none font-bold text-[#2c55a0] tabular-nums">
                   +<CountUp to={xp} /> XP

@@ -4,6 +4,7 @@
 **Answer:** 5
 
 **Solution:**
+**Step:** Recall what "arranged in order" means: the $n$ values are written as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, so $x_{(k)}$ is the $k$th smallest value, and a repeated value takes one position for every time it occurs.
 **Step:** Arrange the data in order, keeping every repeat: $1, 3, 3, 5, 6, 8, 8$. Both $3$'s and both $8$'s stay, so the list still has $7$ values.
 **Step:** Count along from the left: first $1$, second $3$, third $3$, fourth $5$.
 **Step:** The value in the fourth position is $5$.
@@ -16,6 +17,7 @@
 **Answer:** 22
 
 **Solution:**
+**Step:** Recall what "arranged in order" means: the $n$ values are written as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, so $x_{(k)}$ is the $k$th smallest value, and a repeated value takes one position for every time it occurs.
 **Step:** Arrange in order, keeping repeats: $9, 9, 15, 18, 22, 22$. There are $6$ values, as in the original.
 **Step:** Count along: first $9$, second $9$, third $15$, fourth $18$, fifth $22$.
 **Step:** The fifth value is $22$. The sixth is also $22$, because repeated values take up separate places.
@@ -31,6 +33,7 @@
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall what "arranged in order" means: the $n$ values are written as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, so $x_{(k)}$ is the $k$th smallest value, and a repeated value takes one position for every time it occurs.
 **Step:** Arrange the diameters in order. Repeats stay in as many times as they occur: $8, 13, 13, 17, 17, 20, 20$. The list has $7$ values, so nothing was lost.
 **Step:** Counting from the left, the first value is $8$, the second is $13$ and the third is $13$ (the second copy of $13$).
 **Step:** Continuing, the fourth and fifth are $17, 17$, the sixth is $20$ and the seventh is $20$. So the third value is $13$ and the sixth value is $20$.
@@ -61,6 +64,9 @@ Find the range of these temperatures.
 **Answer:** 9
 
 **Solution:**
+**Step:** Recall the range:
+$$\text{range} = \max - \min,$$
+the largest value minus the smallest.
 **Step:** The range measures the total span of the data, so we need the two extremes: the hottest and the coldest day.
 **Step:** The largest value is $35$ and the smallest is $26$.
 **Step:** $\text{range} = 35 - 26 = 9$ $^\circ$C. Every day's maximum falls within a $9$-degree band.
@@ -91,6 +97,7 @@ $$2, \quad 6, \quad 9, \quad 14, \quad 18, \quad 23, \quad 27.$$
 **Answer:** 23
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** There are $n = 7$ values, an odd number, so the median is the single middle value, the fourth: $14$. For an odd count we leave the median out of both halves.
 **Step:** The upper half is what lies above the median: $18, 23, 27$.
 **Step:** $Q_3$ is the median of the upper half. It has three values, so the middle one is $23$. Thus $Q_3 = 23$.
@@ -108,6 +115,7 @@ $$4, \quad 6, \quad 9, \quad 13, \quad 15, \quad 20, \quad 22, \quad 29.$$
 **Answer:** 21
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** With $n = 8$ the median falls between the fourth and fifth values, so the data split exactly in half and nothing is left out. The lower half is $4, 6, 9, 13$ and the upper half is $15, 20, 22, 29$.
 **Step:** $Q_1$ is the median of the lower half. It has four values, so average the middle two: $Q_1 = \dfrac{6 + 9}{2} = 7.5$.
 **Step:** $Q_3$ is the median of the upper half. Average its middle two: $Q_3 = \dfrac{20 + 22}{2} = 21$.
@@ -125,6 +133,7 @@ $$3, \quad 5, \quad 8, \quad 11, \quad 14, \quad 16, \quad 19, \quad 23, \quad 2
 **Answer:** 21
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** There are $n = 9$ values, so the median is the fifth, $14$. Because $n$ is odd it belongs to neither half, and each half has $4$ values: $3, 5, 8, 11$ and $16, 19, 23, 27$.
 **Step:** $Q_1$ is the median of the lower half, so we average its middle pair: $Q_1 = \dfrac{5 + 8}{2} = 6.5$.
 **Step:** $Q_3$ is the median of the upper half: $Q_3 = \dfrac{19 + 23}{2} = 21$.
@@ -144,6 +153,7 @@ Find the first and third quartiles.
 **Answer:** 30
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** Quartiles need a sorted list, and these values are not sorted: $9, 13, 17, 19, 22, 25, 29, 31, 35$.
 **Step:** With $n = 9$ the median is the fifth value, $22$. It is left out of both halves, so the halves are $9, 13, 17, 19$ and $25, 29, 31, 35$.
 **Step:** $Q_1$ is the median of the lower half, the mean of its middle pair: $Q_1 = \dfrac{13 + 17}{2} = 15$.
@@ -164,6 +174,7 @@ Find the first and third quartiles.
 **Answer:** 58
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** Sort first: $44, 47, 49, 50, 52, 53, 57, 58, 61, 66$.
 **Step:** With $n = 10$ the split falls between the fifth and sixth values ($52$ and $53$), so the median is $52.5$, but we do not need it beyond locating the split. The halves have five values each: $44, 47, 49, 50, 52$ and $53, 57, 58, 61, 66$.
 **Step:** Five is odd, so each half's median is its middle (third) value. The lower half gives $Q_1 = 49$.
@@ -179,6 +190,7 @@ $$4, \quad 6, \quad 9, \quad 12, \quad 15, \quad 19, \quad 24.$$
 **Answer:** 6
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** There are $n = 7$ values, so the median is the fourth value, $12$. Since $n$ is odd, leave it out.
 **Step:** The lower half is the three values below the median: $4, 6, 9$.
 **Step:** $Q_1$ is the median of the lower half. With three values, that is the middle one, so $Q_1 = 6$.
@@ -198,6 +210,7 @@ Find the first quartile $Q_1$ and the third quartile $Q_3$.
 **Answer:** 14.5
 
 **Solution:**
+**Step:** Recall how the quartiles are found. The median $Q_2$ splits the ordered data into a lower half and an upper half. Then $Q_1$ is the median of the lower half and $Q_3$ is the median of the upper half. If $n$ is odd, the median itself belongs to neither half.
 **Step:** There are $n = 8$ values, so the data divide evenly into a lower half $1, 3, 6, 8$ and an upper half $11, 13, 16, 20$.
 **Step:** $Q_1$ is the median of the lower half. Its middle pair is $3$ and $6$, so $Q_1 = \dfrac{3 + 6}{2} = 4.5$.
 **Step:** $Q_3$ is the median of the upper half. Its middle pair is $13$ and $16$, so $Q_3 = \dfrac{13 + 16}{2} = 14.5$.
@@ -243,6 +256,8 @@ Find the interquartile range.
 **Tolerance:** 0.0001
 
 **Solution:**
+**Step:** Recall the interquartile range, built from the quartiles ($Q_1$ is the median of the lower half, $Q_3$ the median of the upper half):
+$$\text{IQR} = Q_3 - Q_1.$$
 **Step:** The data are unsorted, so sort them first, comparing decimals digit by digit: $3.7, 3.8, 3.9, 4.1, 4.2, 4.4, 4.5, 4.6, 4.8, 5.0, 5.1, 5.3$.
 **Step:** With $n = 12$ the data split evenly: the lower half is $3.7, 3.8, 3.9, 4.1, 4.2, 4.4$ and the upper half is $4.5, 4.6, 4.8, 5.0, 5.1, 5.3$.
 **Step:** Each half has six values, so its median is the mean of its third and fourth values. For the lower half, $Q_1 = \dfrac{3.9 + 4.1}{2} = 4.0$.
@@ -261,6 +276,8 @@ Find the interquartile range.
 **Answer:** 8
 
 **Solution:**
+**Step:** Recall the interquartile range, built from the quartiles ($Q_1$ is the median of the lower half, $Q_3$ the median of the upper half):
+$$\text{IQR} = Q_3 - Q_1.$$
 **Step:** Sort the fifteen values: $64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 77, 80, 95$. Count them to confirm there are $15$.
 **Step:** With $n = 15$ the median is the eighth value, $71$. It is left out of both halves, leaving seven values in each: the lower half $64, 65, 66, 67, 68, 69, 70$ and the upper half $72, 73, 74, 75, 77, 80, 95$.
 **Step:** Seven is odd, so each half's median is its fourth value. The lower half gives $Q_1 = 67$.
@@ -282,6 +299,7 @@ Find the interquartile range.
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall what the quartiles mean. $Q_1$, $Q_2$ and $Q_3$ cut the ordered data into four parts, each holding about a quarter of the values: below $Q_1$, between $Q_1$ and $Q_2$, between $Q_2$ and $Q_3$, and above $Q_3$.
 **Step:** To place a value, find the quartiles first. With $n = 8$ the data split into the halves $6, 9, 12, 15$ and $18, 22, 27, 35$.
 **Step:** The median is $Q_2 = \dfrac{15 + 18}{2} = 16.5$. The lower half gives $Q_1 = \dfrac{9 + 12}{2} = 10.5$, and the upper half gives $Q_3 = \dfrac{22 + 27}{2} = 24.5$.
 **Step:** Compare the value with the cuts in order: $8 < 10.5 = Q_1$, so $8$ lies below the first quartile, in the lowest quarter of the distribution.
@@ -307,6 +325,7 @@ III. The value lies above the third quartile.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall what the quartiles mean. $Q_1$, $Q_2$ and $Q_3$ cut the ordered data into four parts, each holding about a quarter of the values: below $Q_1$, between $Q_1$ and $Q_2$, between $Q_2$ and $Q_3$, and above $Q_3$.
 **Step:** Compare $41$ with the cuts: $35 < 41 < 48$, so it lies between $Q_1$ and the median $Q_2$.
 **Step:** Statement I is true: $41 < 48 = Q_2$, so the value is below the median.
 **Step:** Statement II is true: at least a quarter of the data is at or below $Q_1 = 35$, and $41$ is bigger than $Q_1$, so $41$ is greater than at least a quarter of the data.
@@ -324,6 +343,9 @@ Find the percentile rank of the value $11$, as a whole-number percentage.
 **Answer:** 60
 
 **Solution:**
+**Step:** Recall the percentile rank of a value:
+$$\text{percentile rank} = \frac{\text{number of observations at or below the value}}{n} \times 100\%,$$
+where $n$ is the number of observations.
 **Step:** The percentile rank is the percentage of observations at or below the value: the count at or below, divided by $n$.
 **Step:** The values at or below $11$ are $2, 4, 4, 7, 9, 11$, which is $6$ values. The data set has $n = 10$ values.
 **Step:** $\dfrac{6}{10} = 0.60 = 60\%$.
@@ -336,6 +358,9 @@ Find the percentile rank of the value $11$, as a whole-number percentage.
 **Answer:** 75
 
 **Solution:**
+**Step:** Recall the percentile rank of a value:
+$$\text{percentile rank} = \frac{\text{number of observations at or below the value}}{n} \times 100\%,$$
+where $n$ is the number of observations.
 **Step:** Percentile rank is the share of the group at or below the value. The sensor is at or above $24$ sensors, itself included, so the count at or below is $24$.
 **Step:** The lot has $n = 32$ sensors, so the proportion is $\dfrac{24}{32} = \dfrac34$.
 **Step:** As a percentage, that is $75\%$. The sensor is at the $75$th percentile of its lot.
@@ -352,6 +377,9 @@ Find the percentile rank of the value $9$, as a whole-number percentage.
 **Answer:** 75
 
 **Solution:**
+**Step:** Recall the percentile rank of a value:
+$$\text{percentile rank} = \frac{\text{number of observations at or below the value}}{n} \times 100\%,$$
+where $n$ is the number of observations.
 **Step:** Percentile rank counts every observation at or below the value, repeats included. Sorting makes the count easy: $3, 5, 5, 5, 6, 8, 8, 8, 9, 10, 12, 14$.
 **Step:** Counting up to and including $9$: $3, 5, 5, 5, 6, 8, 8, 8, 9$ is $9$ values. The three $5$'s and three $8$'s each count separately.
 **Step:** There are $n = 12$ values, so the percentile rank is $\dfrac{9}{12} = 0.75 = 75\%$.
@@ -371,6 +399,7 @@ Find the percentile rank of the value $9$, as a whole-number percentage.
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the meaning of a percentile: the $p$th percentile is the value with about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. It describes position within a group, not a quantity.
 **Step:** The $p$th percentile is the value with about $p\%$ of the data at or below it. For $p = 90$, about $90\%$ of the batch is no stronger than this cable.
 **Step:** Option 4 says exactly that.
 **Step:** The others fail for different reasons. Options 1 and 2 treat the percentile as a score rather than a position. Option 3 reverses the direction, and option 5 is the wrong share, $100\% - 90\%$ being the share *above* the cable, not at or below it.
@@ -395,6 +424,7 @@ III. This cell's capacity is $60\%$ of the rated capacity.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the meaning of a percentile: the $p$th percentile is the value with about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. It describes position within a group, not a quantity.
 **Step:** The definition of the $60$th percentile: about $60\%$ of the data is at or below the value, and the remaining $100\% - 60\% = 40\%$ is above it.
 **Step:** Statement I is the definition, so it is true. Statement II follows from it: the other $40\%$ of the batch has greater capacity, so it is true.
 **Step:** Statement III confuses position with a score. A percentile says how the cell ranks within the batch; it says nothing about how much of the rated capacity the cell delivers. It is false.
@@ -414,6 +444,7 @@ III. This cell's capacity is $60\%$ of the rated capacity.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the meaning of a percentile: the $p$th percentile is the value with about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. It describes position within a group, not a quantity.
 **Step:** A percentile is measured against a line's own group. Line A is at or above about $55\%$ of its plant's lines, and line B is at or above about $80\%$ of its plant's lines.
 **Step:** Since $80\% > 55\%$, line B beat a larger share of its group, so it stands higher relative to its plant. That is option 2.
 **Step:** Option 3 treats the percentile as an actual yield, which it is not. Option 5 misses the point of percentiles: they make groups comparable by looking at position within each group. Option 1 has the direction backwards.
@@ -438,6 +469,7 @@ III. The comparison is based on position within each batch.
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the meaning of a percentile: the $p$th percentile is the value with about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. It describes position within a group, not a quantity.
 **Step:** Statement I: Y is at or above about $65\%$ of its batch and X about $40\%$ of theirs. $65 > 40$, so Y stands higher within its batch. True.
 **Step:** Statement II: the batches are different, so a higher position says nothing about which raw capacity is bigger. Batch X could be a higher-capacity product altogether. False.
 **Step:** Statement III: this is exactly what a percentile compares, the rank within a group rather than the raw value. True.
@@ -455,6 +487,9 @@ Find the percentile rank of the value $31$, as a whole-number percentage.
 **Answer:** 70
 
 **Solution:**
+**Step:** Recall the percentile rank of a value:
+$$\text{percentile rank} = \frac{\text{number of observations at or below the value}}{n} \times 100\%,$$
+where $n$ is the number of observations.
 **Step:** The percentile rank is the share of runs at or below $31$, so we need to count those, including every run that equals $31$. Sorting helps: $19, 22, 24, 25, 26, 27, 28, 29, 30, 31, 31, 31, 31, 31, 33, 34, 35, 36, 38, 40$.
 **Step:** Check the sorted list has $20$ values: it does.
 **Step:** The values at or below $31$ are $19, 22, 24, 25, 26, 27, 28, 29, 30$ (that is $9$ values) plus the five runs equal to $31$. So $9 + 5 = 14$ values are at or below $31$.

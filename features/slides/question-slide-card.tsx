@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  useMemo,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react"
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { Check, Lock, X } from "@react-zero-ui/icon-sprite"
 
 import {
@@ -23,9 +18,15 @@ import {
   BoxplotView,
   boxplotForView,
 } from "@/features/math-input/components/boxplot-answer-input"
-import { PlotView, plotForView } from "@/features/math-input/components/plot-answer-input"
+import {
+  PlotView,
+  plotForView,
+} from "@/features/math-input/components/plot-answer-input"
 import { TreeView } from "@/features/math-input/components/tree-answer-input"
-import { VennView, vennForView } from "@/features/math-input/components/venn-answer-input"
+import {
+  VennView,
+  vennForView,
+} from "@/features/math-input/components/venn-answer-input"
 import { LatexMath } from "@/features/math-input/components/latex-math"
 import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import { Button, cn } from "@/design-system"
@@ -317,39 +318,98 @@ function TypedOwnResult({
   variant,
   myAnswer,
   myAnswerLatex,
+  myAnswerRaw,
   myResultNote,
 }: {
   input: NonNullable<QuestionBlock["input"]>
   variant: QuestionSlideVariant
   myAnswer: number | null
   myAnswerLatex: string | null
+  myAnswerRaw?: readonly MathAnswer[] | null
   myResultNote?: string | null
 }) {
   const expected = expectedAnswerLatex(input)
   const expectedAnswer = input.fields[0]?.answers[0]
-  const expectedPlot =
-    input.boxplot && expectedAnswer?.kind === "expression"
-      ? boxplotForView(expectedAnswer.latex)
-      : null
-  const expectedPoints =
-    input.plot && expectedAnswer?.kind === "expression" ? plotForView(expectedAnswer.latex) : null
-  const expectedShading =
-    input.venn && expectedAnswer?.kind === "expression" ? vennForView(expectedAnswer.latex) : null
   const audience = variant === "audience"
   const answered = audience && myAnswer != null
   const correct = answered && myAnswer === INPUT_CORRECT_INDEX
 
+  // The drawing of an answer (box plot, grid points, Venn shading) for either side.
+  const drawAnswer = (
+    answers: readonly (MathAnswer | undefined)[] | null,
+    tone: "brand" | "correct",
+    who: string
+  ) => {
+    if (!answers) return null
+    if (input.tree) {
+      return (
+        <TreeView
+          spec={input.tree}
+          values={input.fields.map((_, i) =>
+            answers[i] ? answerToLatex(answers[i]) : ""
+          )}
+          label={`The tree with ${who} values filled in`}
+        />
+      )
+    }
+    const first = answers[0]
+    const latex = first?.kind === "expression" ? first.latex : null
+    if (!latex) return null
+    const boxplot = input.boxplot ? boxplotForView(latex) : null
+    if (boxplot && input.boxplot) {
+      return (
+        <BoxplotView
+          spec={input.boxplot}
+          values={boxplot.values}
+          outliers={boxplot.outliers}
+          label={`${who} box plot`}
+        />
+      )
+    }
+    const points = input.plot ? plotForView(latex) : null
+    if (points && input.plot) {
+      return (
+        <PlotView
+          spec={input.plot}
+          added={points}
+          tone={tone}
+          label={`The grid with ${who} points added`}
+        />
+      )
+    }
+    const shading = input.venn ? vennForView(latex) : null
+    if (shading && input.venn) {
+      return (
+        <VennView
+          spec={input.venn}
+          shaded={shading}
+          tone={tone}
+          label={`The Venn diagram with ${who} regions shaded`}
+        />
+      )
+    }
+    return null
+  }
+
+  // Stacked, not side by side: graphs and long math need the full width.
   const both = answered && Boolean(myAnswerLatex) && !correct
 
   return (
-    <div className={cn("w-full", both && "grid gap-3 sm:grid-cols-2")}>
+    <div className={cn("w-full", both && "space-y-3")}>
       {answered && myAnswerLatex ? (
         <TypedAnswerTile
           label="Your answer"
-          ariaLabel={correct ? "Your answer — correct" : "Your answer — incorrect"}
-          latex={myAnswerLatex}
+          ariaLabel={
+            correct ? "Your answer — correct" : "Your answer — incorrect"
+          }
+          latex={input.tree && myAnswerRaw ? "" : myAnswerLatex}
           tone={correct ? "correct" : "incorrect"}
           pointsNote={correct ? myResultNote : null}
+          plot={drawAnswer(
+            myAnswerRaw ?? null,
+            correct ? "correct" : "brand",
+            "your"
+          )}
         />
       ) : null}
       {correct && myAnswerLatex ? null : (
@@ -360,36 +420,11 @@ function TypedOwnResult({
           latex={input.tree ? "" : expected}
           tone="correct"
           pointsNote={correct ? myResultNote : null}
-          plot={
-            expectedPlot && input.boxplot ? (
-              <BoxplotView
-                spec={input.boxplot}
-                values={expectedPlot.values}
-                outliers={expectedPlot.outliers}
-                label="The correct box plot"
-              />
-            ) : expectedPoints && input.plot ? (
-              <PlotView
-                spec={input.plot}
-                added={expectedPoints}
-                tone="correct"
-                label="The grid with the correct points added"
-              />
-            ) : expectedShading && input.venn ? (
-              <VennView
-                spec={input.venn}
-                shaded={expectedShading}
-                tone="correct"
-                label="The Venn diagram with the correct regions shaded"
-              />
-            ) : input.tree ? (
-              <TreeView
-                spec={input.tree}
-                values={input.fields.map((f) => (f.answers[0] ? answerToLatex(f.answers[0]) : ""))}
-                label="The tree with the correct values filled in"
-              />
-            ) : null
-          }
+          plot={drawAnswer(
+            input.fields.map((f) => f.answers[0]),
+            "correct",
+            "the correct"
+          )}
         />
       )}
       {audience && myAnswer == null ? (
@@ -416,6 +451,7 @@ function TypedAnswerBody({
   totalAnswers,
   myAnswer,
   myAnswerLatex,
+  myAnswerRaw,
   myResultNote,
   submittedAnswers,
   submitDisabled,
@@ -436,6 +472,7 @@ function TypedAnswerBody({
   totalAnswers: number
   myAnswer: number | null
   myAnswerLatex: string | null
+  myAnswerRaw?: readonly MathAnswer[] | null
   myResultNote?: string | null
   submittedAnswers?: readonly SubmittedTypedAnswer[]
   submitDisabled: boolean
@@ -458,6 +495,7 @@ function TypedAnswerBody({
           variant={variant}
           myAnswer={myAnswer}
           myAnswerLatex={myAnswerLatex}
+          myAnswerRaw={myAnswerRaw}
           myResultNote={myResultNote}
         />
         <ul aria-label="Question results" className="space-y-3">
@@ -501,7 +539,7 @@ function TypedAnswerBody({
                   )}
                   <LatexMath
                     latex={row.latex}
-                    className="min-w-0 flex-1 math-scroll-x"
+                    className="math-scroll-x min-w-0 flex-1"
                   />
                   <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                     ×{row.count}
@@ -528,6 +566,7 @@ function TypedAnswerBody({
           variant={variant}
           myAnswer={myAnswer}
           myAnswerLatex={myAnswerLatex}
+          myAnswerRaw={myAnswerRaw}
         />
       </div>
     )
@@ -597,16 +636,16 @@ function TypedAnswerBody({
       {input.boxplot
         ? "Students build the box plot on their device."
         : input.plot
-        ? "Students add the missing points to the grid on their device."
-        : input.venn
-        ? "Students shade the regions of the Venn diagram on their device."
-        : input.template || input.tree
-        ? `Students fill in ${input.fields.length} blanks on their device.`
-        : !isSingleInput(input)
-        ? `Students type ${input.fields.length} answers on their device.`
-        : kind === "matrix"
-          ? "Students type a matrix on their device (they choose its size)."
-          : "Students type their answer on their device."}
+          ? "Students add the missing points to the grid on their device."
+          : input.venn
+            ? "Students shade the regions of the Venn diagram on their device."
+            : input.template || input.tree
+              ? `Students fill in ${input.fields.length} blanks on their device.`
+              : !isSingleInput(input)
+                ? `Students type ${input.fields.length} answers on their device.`
+                : kind === "matrix"
+                  ? "Students type a matrix on their device (they choose its size)."
+                  : "Students type their answer on their device."}
     </p>
   )
 }
@@ -629,6 +668,8 @@ type QuestionSlideCardProps = {
   onSubmitInput?: (responses: MathAnswer[]) => void
   /** Typed-answer questions: the viewer's submitted LaTeX. */
   myAnswerLatex?: string | null
+  /** The viewer's raw responses (plot, box plot, Venn, tree), for the review picture. */
+  myAnswerRaw?: readonly MathAnswer[] | null
   /** Audience: short note in the result banner, e.g. points earned. */
   myResultNote?: string | null
   /** Typed-answer questions, presenter results: every submitted answer. */
@@ -664,6 +705,7 @@ export function QuestionSlideCard({
   onSubmit,
   onSubmitInput,
   myAnswerLatex,
+  myAnswerRaw,
   myResultNote,
   submittedAnswers,
   submitPending,
@@ -867,6 +909,7 @@ export function QuestionSlideCard({
               totalAnswers={totalAnswers}
               myAnswer={myAnswer}
               myAnswerLatex={myAnswerLatex ?? null}
+              myAnswerRaw={myAnswerRaw ?? null}
               myResultNote={myResultNote}
               submittedAnswers={submittedAnswers}
               submitDisabled={
@@ -888,10 +931,7 @@ export function QuestionSlideCard({
                   const isMyPick =
                     variant === "audience" && myAnswer === row.canonicalIndex
                   return (
-                    <li
-                      key={row.canonicalIndex}
-                      className="relative"
-                    >
+                    <li key={row.canonicalIndex} className="relative">
                       <QuestionResultsRow
                         indexLabel={displayIndex + 1}
                         row={row}
@@ -1008,49 +1048,49 @@ export function QuestionSlideCard({
                 overlay ? "mb-6" : "mb-4"
               )}
             >
-            <ul aria-label="Your answer is locked in" className="space-y-3">
-              {displayRows.map((row, displayIndex) => {
-                const isMyPick = myAnswer === row.canonicalIndex
-                return (
-                  <li key={row.canonicalIndex}>
-                    <div
-                      aria-current={isMyPick ? "true" : undefined}
-                      aria-label={`Option ${displayIndex + 1}${isMyPick ? " — your choice" : ""}`}
-                      data-question-locked-option={
-                        isMyPick ? "active" : "inactive"
-                      }
-                      data-tone={isMyPick ? "selected" : "muted"}
-                      className={cn("answer-tile", isMyPick && "animate-pop")}
-                    >
-                      <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
-                        <span className="answer-key">
-                          {isMyPick ? (
-                            <Lock className="size-3.5" aria-hidden />
-                          ) : (
-                            displayIndex + 1
-                          )}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className={cn(
-                              "text-base leading-snug font-medium text-foreground",
-                              isMyPick && "font-bold"
+              <ul aria-label="Your answer is locked in" className="space-y-3">
+                {displayRows.map((row, displayIndex) => {
+                  const isMyPick = myAnswer === row.canonicalIndex
+                  return (
+                    <li key={row.canonicalIndex}>
+                      <div
+                        aria-current={isMyPick ? "true" : undefined}
+                        aria-label={`Option ${displayIndex + 1}${isMyPick ? " — your choice" : ""}`}
+                        data-question-locked-option={
+                          isMyPick ? "active" : "inactive"
+                        }
+                        data-tone={isMyPick ? "selected" : "muted"}
+                        className={cn("answer-tile", isMyPick && "animate-pop")}
+                      >
+                        <div className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+                          <span className="answer-key">
+                            {isMyPick ? (
+                              <Lock className="size-3.5" aria-hidden />
+                            ) : (
+                              displayIndex + 1
                             )}
-                            data-question-option-text
-                          >
-                            <InlineMd
-                              markdown={row.text}
-                              className="[&_p]:mb-0 [&_p]:inline"
-                            />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div
+                              className={cn(
+                                "text-base leading-snug font-medium text-foreground",
+                                isMyPick && "font-bold"
+                              )}
+                              data-question-option-text
+                            >
+                              <InlineMd
+                                markdown={row.text}
+                                className="[&_p]:mb-0 [&_p]:inline"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-            <LockedInChip />
+                    </li>
+                  )
+                })}
+              </ul>
+              <LockedInChip />
             </div>
           ) : showPresenterIdle ? null : (
             <ul

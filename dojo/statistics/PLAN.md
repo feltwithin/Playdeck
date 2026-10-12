@@ -119,13 +119,16 @@ and 1154 to `addition-rules`.
 **120 `addition-rules`**: Addition Rules
 | KP | MA | Prerequisites |
 |---|---|---|
-| `addition-rule-two-events` | 136: 740, 4315 · 111: 794 | → axioms-and-complements |
-| `addition-rule-three-events` | 137: 1344 | addition-rule-two-events |
+| `addition-rule-two-events` | 136: 740 · 111: 709 (overlapping "or") | → axioms-and-complements |
+| `mutually-exclusive-events` | 136: 1154 | addition-rule-two-events |
+| `venn-probabilities` (regions, complements) | 111: 794 · 136: 4315 | addition-rule-two-events |
+| `addition-rule-three-events` | 137: 1344 (ex1, ex3 only; ex2 is stars and bars, not taught) · ours (three-event rule) | addition-rule-two-events, → counting/permutations |
 
 **130 `conditional-probability`**: Conditional Probability
 | KP | MA | Prerequisites |
 |---|---|---|
-| `conditional-probability` (from 2 × 2 tables and Venn) | 136: 324 · 188: 12566 | → addition-rule-two-events |
+| `conditional-probability` (Venn, counts, formula, two-way tables) | 136: 324 · ours (formula, two-way tables) | → venn-probabilities |
+| `shrunken-sample-space` (dice tables, listing outcomes) | 188: 12566 | conditional-probability, → sample-spaces |
 
 **140 `multiplication-and-total-probability`**: Multiplication and Total Probability Rules
 | KP | MA | Prerequisites |
@@ -206,8 +209,8 @@ Built and ready (see `/studio/dojo/preview`): fill-in template, box plot, tap-th
   probability) and 160 (Bayes).
 - PMF/CDF tables and 2 × 2 contingency tables: try `\blank{}` inside a LaTeX `array` in a template
   first. If it doesn't render, write a table widget.
-- **Still to decide before topic 170:** a CDF step-function widget (set the height of each step).
-  Discuss with the user when we reach lecture 4. PMF bar charts can use the plot widget.
+- **CDF step function** (built for topic 170): the plot widget with a bare `steps` piece, where each
+  tapped point is the left end of a flat step (`format.md`, "Build a CDF"). PMF bar charts are static figures.
 
 ## MA prerequisites left out on purpose
 

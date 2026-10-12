@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import binomialMd from "../../features/dojo/content/fixtures/binomial.md?raw"
 import combinationsMd from "../../features/dojo/content/fixtures/combinations.md?raw"
-import { api } from "../_generated/api"
+import { api, internal } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import schema from "../schema"
 
@@ -1265,6 +1265,7 @@ describe("daily goal", () => {
     expect(daily!.courseXp[s.courseId]).toBe(daily!.xp)
     expect(daily!.goalXp).toBe(10)
     expect(daily!.goalLocked).toBe(false)
+    expect(daily!.totalXp).toBe(daily!.xp)
   })
 
   test("the goal locks once a day, within bounds", async () => {
@@ -1299,6 +1300,29 @@ describe("daily goal", () => {
     expect(daily!.quests).toMatchObject({ freshReviews: 1, exam: { target: 5 }, paid: ["exam"] })
     expect(daily!.xp).toBe(attemptXp + QUEST_XP)
     expect(daily!.courseXp[s.courseId]).toBe(attemptXp)
+    expect(daily!.totalXp).toBe(daily!.xp)
+  })
+
+  test("all-time XP counts a bonus paid on lock, and the backfill agrees", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await practiseToPass(s, "student", await kpId(s, "binom-point"))
+    // Practice came first, so the exam quest pays when /dojo locks the day.
+    const quests = { dueToday: 0, exam: { courseId: s.courseId, minutesPerDay: 5 } }
+    await as.mutation(api.dojo.student.today.lockGoal, { day: DAY_KEY, goalXp: 10, quests })
+
+    const daily = await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })
+    expect(daily!.quests).toMatchObject({ paid: ["exam"] })
+    expect(daily!.totalXp).toBe(daily!.xp)
+
+    await s.t.run(async (ctx) => {
+      const row = (await ctx.db.query("dojoStudentSettings").take(1))[0]
+      await ctx.db.patch("dojoStudentSettings", row._id, { totalXp: undefined })
+    })
+    await s.t.mutation(internal.migrations.totalXp, {})
+    const after = await as.query(api.dojo.student.today.getDaily, { day: DAY_KEY })
+    expect(after!.totalXp).toBe(daily!.xp)
   })
 
   test("a goal the student sets holds every day until they pick Auto", async () => {

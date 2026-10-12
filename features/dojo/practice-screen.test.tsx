@@ -37,6 +37,7 @@ vi.mock("convex-helpers/react/cache/hooks", async () => {
       if (args === "skip") return undefined
       const name = getFunctionName(ref)
       if (name.endsWith(":getCourse")) return h.map
+      if (name.endsWith(":courseIdForSlug")) return null
       if (name.endsWith(":getCurrent")) return current
       if (name.endsWith(":getDaily")) return h.daily
       throw new Error(`Unexpected query ${name}`)

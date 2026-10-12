@@ -19,7 +19,7 @@ kps:
 :: id=collecting-data-lesson minutes=45 title="Collecting engineering data"
 
 ## Why engineers need data
-:: role=tutorial
+:: role=tutorial kp=populations-and-samples
 
 Engineers solve problems with a repeated cycle: describe the problem, find the factors that matter, propose a model, **collect data** to test it, refine the model, and then confirm the fix works. Statistics is the part of that cycle that deals with data.
 
@@ -31,8 +31,24 @@ Collecting information on **every** member of the population is called a **censu
 
 ---
 
+:: role=check kp=populations-and-samples id=populations-and-samples-lesson-check-0
+? A team wants to learn how long the lithium cells made on **Line 3 this week** last before failing. Which is the **population**?
+
+1. The 25 cells they test in the lab.
+2. The average lifetime of the 25 cells they test.
+3. Every cell made on Line 3 this week.
+4. Every cell the company has ever made.
+5. The lab's list of lifetime measurements.
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall that the population is every unit we want to learn about, and a sample is a subset of it. The population is the whole collection we want to learn about, here every cell made on Line 3 this week. The 25 tested cells are only a subset of it, and a lifetime average or a list of measurements describes cells rather than being the cells. Cells from other lines or other years are outside the question.
+
+---
+
 ## Census or sample survey?
-:: role=tutorial
+:: role=tutorial kp=populations-and-samples
 
 A census sounds ideal, and it has real strengths:
 
@@ -95,7 +111,7 @@ III. A random selection of 8 Fab 2 wafers from this month that had a surface def
 **Correct:** 2
 
 **Solution:**
-**Step:** A sample has to be a subset of the population, so check whether every member of each group is a Fab 2 wafer from this month.
+**Step:** Recall that the population is every unit we want to learn about, and a sample is a subset of it. A sample has to be a subset of the population, so check whether every member of each group is a Fab 2 wafer from this month.
 **Step:** I and III are both made of Fab 2 wafers from this month, so both are samples, even though each is a narrow slice. II can include wafers from other fabs, so it is not a sample of this population. The answer is "I and III only".
 
 ---
@@ -118,7 +134,7 @@ III. A random selection of 6 agency inspectors with more than 10 years of servic
 **Correct:** 4
 
 **Solution:**
-**Step:** Every member of a sample must belong to the population, so ask whether each group contains only agency bridge inspectors.
+**Step:** Recall that the population is every unit we want to learn about, and a sample is a subset of it. Every member of a sample must belong to the population, so ask whether each group contains only agency bridge inspectors.
 **Step:** II and III contain only agency inspectors, so both are samples. People at an open day include visitors and other staff, so I is not. The answer is "II and III only".
 
 ---
@@ -150,7 +166,7 @@ A quality team wants to learn about the **48 pressure valves** installed in one 
 **Correct:** 2
 
 **Solution:**
-**Step:** A tensile strength test pulls a bolt until it breaks. A census would destroy all 20,000 bolts, so a sample is the only practical choice: it uses up only the bolts in the sample. The other options describe a census (complete, every bolt) or are false (a sample can be biased and does vary).
+**Step:** Recall that a census measures every member of the population, a sample survey measures a subset, and a census is impossible when the measurement destroys the unit. A tensile strength test pulls a bolt until it breaks. A census would destroy all 20,000 bolts, so a sample is the only practical choice: it uses up only the bolts in the sample. The other options describe a census (complete, every bolt) or are false (a sample can be biased and does vary).
 
 ---
 
@@ -166,12 +182,12 @@ A quality team wants to learn about the **48 pressure valves** installed in one 
 **Correct:** 3
 
 **Solution:**
-**Step:** A census checks all 30 arms, so the result is complete and exact: we know every arm's version. It is not cheaper or quicker than checking a few, and checking firmware doesn't destroy an arm, so the advantage is completeness.
+**Step:** Recall that a census measures every member of the population, a sample survey measures a subset. A census checks all 30 arms, so the result is complete and exact: we know every arm's version. It is not cheaper or quicker than checking a few, and checking firmware doesn't destroy an arm, so the advantage is completeness.
 
 ---
 
 ## Sampling units, frames and bias
-:: role=tutorial
+:: role=tutorial kp=populations-and-samples
 
 A few words name the parts of a sample.
 
@@ -227,7 +243,7 @@ III. All the sampling units are welds made in the shipyard this quarter.
 **Correct:** 2
 
 **Solution:**
-**Step:** A feature is a source of bias when every unit in the sample has it but the population doesn't. The shipyard has many welders and several shifts, so I and II are sources of bias. Every weld in the population was made in the shipyard this quarter, so III is not. The answer is "I and II only".
+**Step:** Recall the test for a source of bias: a feature shared by every sampled unit is a source of bias when the population as a whole does not share it. A feature is a source of bias when every unit in the sample has it but the population doesn't. The shipyard has many welders and several shifts, so I and II are sources of bias. Every weld in the population was made in the shipyard this quarter, so III is not. The answer is "I and II only".
 
 ---
 
@@ -249,7 +265,7 @@ III. All the sampling units were stored near the loading door.
 **Correct:** 3
 
 **Solution:**
-**Step:** Compare each shared feature with the population. Not every cell comes from that supplier, and not every cell sits near the door (where temperature swings could age them faster), so II and III are sources of bias. Every cell in the population is a lithium cell in the warehouse, so I is not. The answer is "II and III only".
+**Step:** Recall the test for a source of bias: a feature shared by every sampled unit is a source of bias when the population as a whole does not share it. Compare each shared feature with the population. Not every cell comes from that supplier, and not every cell sits near the door (where temperature swings could age them faster), so II and III are sources of bias. Every cell in the population is a lithium cell in the warehouse, so I is not. The answer is "II and III only".
 
 ---
 
@@ -294,7 +310,7 @@ III. 14 employees who belong to the firm's cycling club.
 **Correct:** 3
 
 **Solution:**
-**Step:** The payroll list is a full sampling frame, so a random pick from it gives every employee the same chance: I is representative. People working late on a Friday, and members of a cycling club, are special groups that don't represent all employees, so II and III are biased. The answer is "II and III only".
+**Step:** Recall that a sample is representative when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame). The payroll list is a full sampling frame, so a random pick from it gives every employee the same chance: I is representative. People working late on a Friday, and members of a cycling club, are special groups that don't represent all employees, so II and III are biased. The answer is "II and III only".
 
 ---
 
@@ -316,12 +332,12 @@ III. 20 meters on the street next to the utility's office.
 **Correct:** 1
 
 **Solution:**
-**Step:** Only I gives every meter the same chance, because it picks at random from a register of every installed meter. Reported meters (II) over-represent faults, and meters on one street (III) share that street's age and water pressure, so both are biased. The answer is "I only".
+**Step:** Recall that a sample is representative when every unit in the population had the same chance of being chosen (a random pick from a full sampling frame). Only I gives every meter the same chance, because it picks at random from a register of every installed meter. Reported meters (II) over-represent faults, and meters on one street (III) share that street's age and water pressure, so both are biased. The answer is "I only".
 
 ---
 
 ## Three ways to collect engineering data
-:: role=tutorial
+:: role=tutorial kp=study-types
 
 Once we know the population, we choose how the data will be produced. Engineers use three kinds of study.
 
@@ -335,8 +351,24 @@ The key question is always: **did the researcher impose a change, or only record
 
 ---
 
+:: role=check kp=study-types id=study-types-lesson-check-0
+? A team analyses the process logs a plant recorded over the last two years, collected for other purposes, to see how humidity relates to scrap rate. Which kind of study is this?
+
+1. A designed experiment, because humidity is a variable.
+2. An observational study, because new data are recorded as the process runs.
+3. A retrospective study, because it uses historical data that already exist.
+4. A designed experiment, because scrap rate is measured.
+5. An observational study, because nothing was changed.
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall that a retrospective study uses data already collected before the study began, while a prospective study collects new data going forward. The data were gathered in the past, for other reasons, and the team is only analysing the old records, which is the mark of a retrospective study. An observational study would record **new** data going forward, and a designed experiment would deliberately set the humidity. Option 5 gives a true fact about the study but not the best classification.
+
+---
+
 ## Experimental data and treatments
-:: role=tutorial
+:: role=tutorial kp=study-types
 
 In an experiment, look for the condition that the researcher deliberately **assigns**.
 
@@ -390,7 +422,7 @@ III. The covering method is the treatment that was assigned.
 **Correct:** 3
 
 **Solution:**
-**Step:** The lab assigned each cylinder a curing method, so a treatment was imposed and the data are experimental: I is true. The covering method is what was assigned, so III is true. Crushing strength is the outcome measured afterwards, not the treatment, so II is false. The answer is "I and III only".
+**Step:** Recall that in an experiment the researcher deliberately assigns a treatment and then measures the effect; in an observational study nothing is assigned. The lab assigned each cylinder a curing method, so a treatment was imposed and the data are experimental: I is true. The covering method is what was assigned, so III is true. Crushing strength is the outcome measured afterwards, not the treatment, so II is false. The answer is "I and III only".
 
 ---
 
@@ -406,12 +438,12 @@ III. The covering method is the treatment that was assigned.
 **Correct:** 3
 
 **Solution:**
-**Step:** Look for the study where the researcher assigns a condition. Only option 3 does: each road section gets an asphalt mix chosen by the researcher, and cracking is measured afterwards. The other studies only record conditions, records or answers that already exist.
+**Step:** Recall that in an experiment the researcher deliberately assigns a treatment and then measures the effect. Look for the study where the researcher assigns a condition. Only option 3 does: each road section gets an asphalt mix chosen by the researcher, and cracking is measured afterwards. The other studies only record conditions, records or answers that already exist.
 
 ---
 
 ## Observational data
-:: role=tutorial
+:: role=tutorial kp=study-types
 
 In an observational study, nobody assigns a treatment. The researcher measures variables as they already are.
 
@@ -465,7 +497,7 @@ III. The researcher imposed a controlled intervention on the operators.
 **Correct:** 2
 
 **Solution:**
-**Step:** Nobody was asked to change anything, so no treatment was assigned and the data are observational: I is true, and II is true because the variables were recorded as they were. III is false, since there was no intervention. The answer is "I and II only".
+**Step:** Recall that in an observational study the researcher only records variables as they are, with no assigned treatment. Nobody was asked to change anything, so no treatment was assigned and the data are observational: I is true, and II is true because the variables were recorded as they were. III is false, since there was no intervention. The answer is "I and II only".
 
 ---
 
@@ -481,12 +513,12 @@ III. The researcher imposed a controlled intervention on the operators.
 **Correct:** 3
 
 **Solution:**
-**Step:** Look for the study where nothing is assigned. In option 3 the engineer only records vibration and temperature from motors left as they are, so the data are observational. Every other option assigns a tyre, temperature, fan or course, which makes it an experiment.
+**Step:** Recall that in an observational study the researcher only records variables as they are, with no assigned treatment. Look for the study where nothing is assigned. In option 3 the engineer only records vibration and temperature from motors left as they are, so the data are observational. Every other option assigns a tyre, temperature, fan or course, which makes it an experiment.
 
 ---
 
 ## A checklist for classifying study data
-:: role=tutorial
+:: role=tutorial kp=study-types
 
 Use the same four questions every time.
 
@@ -530,7 +562,7 @@ A firm splits its technicians into two groups, gives one group a **new torque-wr
 **Correct:** 4
 
 **Solution:**
-**Step:** The study assigned the app to some vans and then measured fuel use, so a treatment was imposed and the data are experimental. The right reason is the assigned app, not the equal split (option 2) or the fact that results were recorded (option 1).
+**Step:** Recall that in an experiment the researcher deliberately assigns a treatment; in an observational study nothing is assigned. The study assigned the app to some vans and then measured fuel use, so a treatment was imposed and the data are experimental. The right reason is the assigned app, not the equal split (option 2) or the fact that results were recorded (option 1).
 
 ---
 
@@ -552,7 +584,7 @@ III. No condition was deliberately imposed on the buildings.
 **Correct:** 3
 
 **Solution:**
-**Step:** The engineer only asks about existing habits and records, so no condition was imposed (III true) and the data are observational (I true). Nothing was assigned, so II is false. The answer is "I and III only".
+**Step:** Recall that in an observational study the researcher only records variables as they are, with no assigned treatment. The engineer only asks about existing habits and records, so no condition was imposed (III true) and the data are observational (I true). Nothing was assigned, so II is false. The answer is "I and III only".
 
 ---
 
@@ -591,7 +623,7 @@ So A is retrospective, B is observational, C is a designed experiment.
 **Correct:** 3
 
 **Solution:**
-**Step:** The data were collected in the past, for other reasons, and the plant is only analysing the old records. That is a retrospective study. Nothing was changed on purpose (so not designed), and no new data are being collected (so not observational).
+**Step:** Recall that a retrospective study uses data already collected before the study began, while a prospective study collects new data going forward. The data were collected in the past, for other reasons, and the plant is only analysing the old records. That is a retrospective study. Nothing was changed on purpose (so not designed), and no new data are being collected (so not observational).
 
 ---
 
@@ -607,12 +639,12 @@ So A is retrospective, B is observational, C is a designed experiment.
 **Correct:** 3
 
 **Solution:**
-**Step:** The engineer deliberately sets the coolant flow, the variable of interest, to chosen levels and measures the outcome. Deliberate changes make it a designed experiment. A retrospective or observational study would leave the coolant flow as it happened to be.
+**Step:** Recall that in an experiment the researcher deliberately assigns a treatment and then measures the effect. The engineer deliberately sets the coolant flow, the variable of interest, to chosen levels and measures the outcome. Deliberate changes make it a designed experiment. A retrospective or observational study would leave the coolant flow as it happened to be.
 
 ---
 
 ## Planning an experiment: what changes, what is measured
-:: role=tutorial
+:: role=tutorial kp=factorial-designs
 
 An **experimental design** is a plan for changing a condition, measuring an outcome, and recording the data so that it answers the question.
 
@@ -660,7 +692,7 @@ A common slip is to swap the two: the print time is what we *see*, not what we *
 **Correct:** 1
 
 **Solution:**
-**Step:** The experimenter sets the curing temperature, so it is the changed variable, and records the shear strength to see the effect, so that is the outcome. The 24-hour wait is held fixed for every joint; it is a controlled condition, not a variable.
+**Step:** Recall that a factor (the changed variable) is a condition the experimenter deliberately sets, and the response is what is measured. The experimenter sets the curing temperature, so it is the changed variable, and records the shear strength to see the effect, so that is the outcome. The 24-hour wait is held fixed for every joint; it is a controlled condition, not a variable.
 
 ---
 
@@ -682,12 +714,12 @@ III. The data recorded for the outcome would be the signal strength at the recei
 **Correct:** 5
 
 **Solution:**
-**Step:** The orientation is set by the experimenter (I true). The signal strength is recorded to see the effect (II true), and what gets written down for each trial is that strength at the receiver (III true). All three are true.
+**Step:** Recall that a factor (the changed variable) is a condition the experimenter deliberately sets, and the response is what is measured. The orientation is set by the experimenter (I true). The signal strength is recorded to see the effect (II true), and what gets written down for each trial is that strength at the receiver (III true). All three are true.
 
 ---
 
 ## Controlled conditions and fair comparisons
-:: role=tutorial
+:: role=tutorial kp=factorial-designs
 
 Knowing what we change is only half the plan. The comparison must also be **fair**.
 
@@ -732,7 +764,7 @@ An experiment compares **two brands of thermal paste** by measuring how hot a pr
 **Correct:** 2
 
 **Solution:**
-**Step:** A fair comparison keeps everything except the brand the same. Option 2 does that. Every other option adds a second difference (bit age, plate hardness, test length, coolant) that could explain the result on its own.
+**Step:** Recall the design principles: replication averages out random variation, consistent measurement measures every unit the same way, and control keeps every condition the same except the changed variable. A fair comparison keeps everything except the brand the same. Option 2 does that. Every other option adds a second difference (bit age, plate hardness, test length, coolant) that could explain the result on its own.
 
 ---
 
@@ -754,12 +786,12 @@ III. Cleaning the coated panels before the test but not the uncoated ones.
 **Correct:** 3
 
 **Solution:**
-**Step:** I and II treat both groups identically, so they keep conditions consistent. III gives the coated panels an extra treatment (cleaning), which is a second difference between the groups, so it spoils the comparison. The answer is "I and II only".
+**Step:** Recall the design principles: replication averages out random variation, consistent measurement measures every unit the same way, and control keeps every condition the same except the changed variable. I and II treat both groups identically, so they keep conditions consistent. III gives the coated panels an extra treatment (cleaning), which is a second difference between the groups, so it spoils the comparison. The answer is "I and II only".
 
 ---
 
 ## Designing for reliable data
-:: role=tutorial
+:: role=tutorial kp=factorial-designs
 
 A good experiment collects numbers in a way that makes the results **believable** and **easy to interpret**. Three design features do most of the work.
 
@@ -802,7 +834,7 @@ An experiment compares how fast **two battery chemistries** lose capacity, assig
 **Correct:** 3
 
 **Solution:**
-**Step:** Each feature has its own purpose: repetition averages out random variation, while consistent measurement and fixed conditions make the intended change the only explanation for a difference. Repetition never makes results identical (5) or turns a sample into the population (1).
+**Step:** Recall the design principles: replication averages out random variation, consistent measurement measures every unit the same way, and control keeps every condition the same except the changed variable. Each feature has its own purpose: repetition averages out random variation, while consistent measurement and fixed conditions make the intended change the only explanation for a difference. Repetition never makes results identical (5) or turns a sample into the population (1).
 
 ---
 
@@ -824,12 +856,12 @@ III. Testing one formula's joints in a humid room and the other's in a dry room.
 **Correct:** 2
 
 **Solution:**
-**Step:** I gives consistent measurement and II keeps the other conditions controlled, so both help. III adds a second difference (humidity) between the formulas, so a difference in strength couldn't be credited to the formula. The answer is "I and II only".
+**Step:** Recall the design principles: replication averages out random variation, consistent measurement measures every unit the same way, and control keeps every condition the same except the changed variable. I gives consistent measurement and II keeps the other conditions controlled, so both help. III adds a second difference (humidity) between the formulas, so a difference in strength couldn't be credited to the formula. The answer is "I and II only".
 
 ---
 
 ## Factorial experiments
-:: role=tutorial
+:: role=tutorial kp=factorial-designs
 
 Engineering problems usually have **several** factors. A **factorial experiment** tests every combination of the factors' levels.
 
@@ -874,7 +906,7 @@ runs, exactly half of 32.
 **Answer:** 16
 
 **Solution:**
-**Step:** A full factorial with $k$ factors at two levels has $2^k$ runs. Here $k = 4$, so it needs $2^4 = 16$ runs.
+**Step:** Recall that a full factorial with $k$ two-level factors has $2^k$ runs, and a fractional factorial that drops $p$ generators has $2^{k-p}$ runs. A full factorial with $k$ factors at two levels has $2^k$ runs. Here $k = 4$, so it needs $2^4 = 16$ runs.
 
 ---
 
@@ -884,7 +916,7 @@ runs, exactly half of 32.
 **Answer:** 32
 
 **Solution:**
-**Step:** A half fraction is $p = 1$, so it runs $2^{k-p} = 2^{6-1} = 2^5 = 32$ runs, half of the full $2^6 = 64$.
+**Step:** Recall that a full factorial with $k$ two-level factors has $2^k$ runs, and a fractional factorial that drops $p$ generators has $2^{k-p}$ runs. A half fraction is $p = 1$, so it runs $2^{k-p} = 2^{6-1} = 2^5 = 32$ runs, half of the full $2^6 = 64$.
 
 ---
 
@@ -932,7 +964,7 @@ Find the effect of switching from slow to fast feed, at each coating.
 **Answer:** 0.4
 
 **Solution:**
-**Step:** Read along each row. With no coating, $4.5 - 3.0 = 1.5$ µm. With the coating, $2.4 - 2.0 = 0.4$ µm. The effects differ, so feed rate and coating interact.
+**Step:** Recall that the effect of a factor is the change in the mean response when it goes from one level to the other with the other factors held fixed: $\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}$. Read along each row. With no coating, $4.5 - 3.0 = 1.5$ µm. With the coating, $2.4 - 2.0 = 0.4$ µm. The effects differ, so feed rate and coating interact.
 
 ---
 
@@ -952,12 +984,12 @@ Find the effect of switching from a narrow to a wide gap, at each voltage.
 **Answer:** -1
 
 **Solution:**
-**Step:** Read along each row: $3 - 4 = -1$ mm at low voltage and $6 - 7 = -1$ mm at high voltage. The gap has the same effect at both voltages, so these two factors do **not** interact.
+**Step:** Recall that the effect of a factor is the change in the mean response when it goes from one level to the other with the other factors held fixed: $\text{effect} = \bar{y}_{\text{second level}} - \bar{y}_{\text{first level}}$. Read along each row: $3 - 4 = -1$ mm at low voltage and $6 - 7 = -1$ mm at high voltage. The gap has the same effect at both voltages, so these two factors do **not** interact.
 
 ---
 
 ## Mechanistic and empirical models
-:: role=tutorial
+:: role=tutorial kp=mechanistic-vs-empirical-models
 
 After collecting data, engineers describe a system with a **model**. There are two kinds.
 
@@ -1010,7 +1042,7 @@ So A is mechanistic and B is empirical.
 **Correct:** 2
 
 **Solution:**
-**Step:** No physical law gives this straight-line form: it was chosen to fit the fleet data, and the $\beta$s are estimated from those records, so it is empirical. Having an error term doesn't decide the type, since both kinds have one.
+**Step:** Recall that a mechanistic model has a form derived from a known physical law, while an empirical model has a form chosen to fit observed data. No physical law gives this straight-line form: it was chosen to fit the fleet data, and the $\beta$s are estimated from those records, so it is empirical. Having an error term doesn't decide the type, since both kinds have one.
 
 ---
 
@@ -1026,7 +1058,7 @@ So A is mechanistic and B is empirical.
 **Correct:** 3
 
 **Solution:**
-**Step:** The form $\dfrac{nRT}{V}$ comes from a physical law, the ideal gas law, so the model is mechanistic. The $\epsilon$ only covers measurement noise and the ways a real gas differs from an ideal one.
+**Step:** Recall that a mechanistic model has a form derived from a known physical law, while an empirical model has a form chosen to fit observed data. The form $\dfrac{nRT}{V}$ comes from a physical law, the ideal gas law, so the model is mechanistic. The $\epsilon$ only covers measurement noise and the ways a real gas differs from an ideal one.
 
 ---
 
@@ -1059,7 +1091,7 @@ $$\hat{y} = 3.1 + 15 + 3 = 21.1 \text{ N}.$$
 **Answer:** 38
 
 **Solution:**
-**Step:** Substitute $x_1 = 40$ and $x_2 = 20$: $\hat{y} = 12 + 0.8(40) - 0.3(20) = 12 + 32 - 6 = 38$ minutes.
+**Step:** Recall that a fitted model $\hat{y} = f(x_1, x_2)$ predicts the response by substituting the factor values. Substitute $x_1 = 40$ and $x_2 = 20$: $\hat{y} = 12 + 0.8(40) - 0.3(20) = 12 + 32 - 6 = 38$ minutes.
 
 ---
 
@@ -1070,7 +1102,7 @@ $$\hat{y} = 3.1 + 15 + 3 = 21.1 \text{ N}.$$
 **Tolerance:** 0.0000001
 
 **Solution:**
-**Step:** The law predicts $I = \dfrac{12}{50} = 0.24$ A. The error is what the law leaves out, measured minus predicted: $\epsilon = 0.236 - 0.24 = -0.004$ A.
+**Step:** Recall that a mechanistic model with random error is the law's prediction plus an error term, here $I = \dfrac{E}{R} + \epsilon$. The law predicts $I = \dfrac{12}{50} = 0.24$ A. The error is what the law leaves out, measured minus predicted: $\epsilon = 0.236 - 0.24 = -0.004$ A.
 
 ---
 
@@ -1078,7 +1110,7 @@ $$\hat{y} = 3.1 + 15 + 3 = 21.1 \text{ N}.$$
 :: id=collecting-data-recap minutes=8 title="Collecting engineering data: recap"
 
 ## Populations, samples and bias
-:: role=tutorial
+:: role=tutorial kp=populations-and-samples
 
 The **population** is everything we want to learn about. A **census** measures all of it: complete, but slow and costly. A **sample** is a subset: cheap and fast, and the only option when testing destroys the item. Every member of a sample must belong to the population.
 
@@ -1094,7 +1126,7 @@ Population: every pump a factory shipped this year. A sample of 20 pumps, all **
 ---
 
 ## Three kinds of study
-:: role=tutorial
+:: role=tutorial kp=study-types
 
 - **Retrospective:** analyses historical records already collected.
 - **Observational:** records the process as it runs, changing nothing.
@@ -1112,7 +1144,7 @@ To learn how humidity affects a printer's jam rate: last year's service logs (re
 ---
 
 ## Designing experiments
-:: role=tutorial
+:: role=tutorial kp=factorial-designs
 
 Name the **changed variable** (factor) and the **measured outcome** (response). Keep every other condition the same (**control**), assign units at random (**randomization**), measure the same way (**consistent measurement**), and repeat runs (**replication**) to average out random variation.
 
@@ -1128,7 +1160,7 @@ Seven two-level factors: $2^7 = 128$ runs in full, $2^{7-2} = 32$ in a quarter f
 ---
 
 ## Mechanistic and empirical models
-:: role=tutorial
+:: role=tutorial kp=mechanistic-vs-empirical-models
 
 A **mechanistic** model takes its form from a law ($I = E/R + \epsilon$). An **empirical** model takes its form from the data ($Y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \epsilon$, coefficients estimated). Both have an error term $\epsilon$. To predict, substitute the factor values into the fitted model.
 

@@ -15,7 +15,7 @@ kps:
 :: id=box-plots-lesson minutes=65 title="Five-number summary, box plots and outliers"
 
 ## What a box plot shows
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 A histogram needs a few dozen values before its shape means anything, and it is awkward to put two of them side by side. A **box plot** (also called a box-and-whisker plot) squeezes a data set into five numbers and one small picture, so many data sets can sit on the same axis and be compared at a glance.
 
@@ -66,7 +66,7 @@ What is the upper quartile?
 **Answer:** 30
 
 **Solution:**
-**Step:** The upper quartile $Q_3$ is the right end of the box, the end farther from the minimum. Reading straight down to the scale, it lines up with $30$, so $Q_3 = 30$.
+**Step:** Recall that a box plot is drawn from the five-number summary $\min, Q_1, \text{median}, Q_3, \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach to the minimum and maximum. The upper quartile $Q_3$ is the right end of the box, the end farther from the minimum. Reading straight down to the scale, it lines up with $30$, so $Q_3 = 30$.
 
 ---
 
@@ -80,12 +80,12 @@ What is the interquartile range?
 **Answer:** 14
 
 **Solution:**
-**Step:** The interquartile range is the length of the box, from $Q_1 = 4$ to $Q_3 = 18$. So $\text{IQR} = 18 - 4 = 14$. The whiskers are not part of it, so the minimum and maximum play no role.
+**Step:** Recall $\text{IQR} = Q_3 - Q_1$, the length of the box. The interquartile range is the length of the box, from $Q_1 = 4$ to $Q_3 = 18$. So $\text{IQR} = 18 - 4 = 14$. The whiskers are not part of it, so the minimum and maximum play no role.
 
 ---
 
 ## Centre and spread from a box plot
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 A box plot makes the two basic questions about a distribution very direct.
 
@@ -130,7 +130,7 @@ Give a typical value and the width of the middle half.
 **Answer:** 15
 
 **Solution:**
-**Step:** The median line is at $15$, so a typical rod is about $15$ mm long. The box runs from $10$ to $25$, so the middle half spans $\text{IQR} = 25 - 10 = 15$ mm.
+**Step:** Recall that a box plot is drawn from the five-number summary $\min, Q_1, \text{median}, Q_3, \max$, with a line at the median and $\text{IQR} = Q_3 - Q_1$ the length of the box. The median line is at $15$, so a typical rod is about $15$ mm long. The box runs from $10$ to $25$, so the middle half spans $\text{IQR} = 25 - 10 = 15$ mm.
 
 ---
 
@@ -147,12 +147,12 @@ Give a typical value and the width of the middle half.
 **Answer:** 20
 
 **Solution:**
-**Step:** The median is the line in the box, at $40$ s. The box runs from $Q_1 = 35$ to $Q_3 = 55$, so $\text{IQR} = 55 - 35 = 20$ s. The largest job, $80$ s, is part of the spread, not the centre.
+**Step:** Recall that a box plot is drawn from the five-number summary $\min, Q_1, \text{median}, Q_3, \max$, with a line at the median and $\text{range} = \max - \min$. The median is the line in the box, at $40$ s. The box runs from $Q_1 = 35$ to $Q_3 = 55$, so $\text{IQR} = 55 - 35 = 20$ s. The largest job, $80$ s, is part of the spread, not the centre.
 
 ---
 
 ## Drawing a box plot from a summary
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 Given the five numbers, you can draw the plot without seeing the data:
 
@@ -189,7 +189,7 @@ A data set has a minimum of $4$, a lower quartile of $8$, a median of $10$, an u
 **Answer:** low=5 q1=12 median=15 q3=24 high=30
 
 **Solution:**
-**Step:** Put the whisker ends at the minimum $5$ and the maximum $30$, the box from $Q_1 = 12$ to $Q_3 = 24$, and the median line at $15$. The box has length $12$, the left whisker is $12 - 5 = 7$ long and the right whisker is $30 - 24 = 6$ long.
+**Step:** Recall that a box plot is drawn from the five-number summary $\min, Q_1, \text{median}, Q_3, \max$: the box runs from $Q_1$ to $Q_3$ with a line at the median, and the whiskers reach to the minimum and maximum. Put the whisker ends at the minimum $5$ and the maximum $30$, the box from $Q_1 = 12$ to $Q_3 = 24$, and the median line at $15$. The box has length $12$, the left whisker is $12 - 5 = 7$ long and the right whisker is $30 - 24 = 6$ long.
 
 ---
 
@@ -200,12 +200,12 @@ A data set has a minimum of $4$, a lower quartile of $8$, a median of $10$, an u
 **Answer:** low=50 q1=60 median=65 q3=80 high=95
 
 **Solution:**
-**Step:** The box runs from $60$ to $80$, so its length is $20$. The left whisker is $60 - 50 = 10$ long and the right whisker is $95 - 80 = 15$ long, so the longer whisker has length $15$.
+**Step:** Recall that a box plot is drawn from the five-number summary $\min, Q_1, \text{median}, Q_3, \max$, and that $\text{IQR} = Q_3 - Q_1$ is the length of the box. The box runs from $60$ to $80$, so its length is $20$. The left whisker is $60 - 50 = 10$ long and the right whisker is $95 - 80 = 15$ long, so the longer whisker has length $15$.
 
 ---
 
 ## Box plots from raw data
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 From a list of data values, the five-number summary comes from the quartile method:
 
@@ -254,7 +254,7 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 **Answer:** low=3 q1=4.5 median=7 q3=9.5 high=12
 
 **Solution:**
-**Step:** Sorted: $3, 4, 5, 6, 7, 8, 9, 10, 12$. With $n = 9$ the median is the fifth value, $7$, and it is left out of the halves. The lower half is $3, 4, 5, 6$ with median $\dfrac{4 + 5}{2} = 4.5$, and the upper half is $8, 9, 10, 12$ with median $\dfrac{9 + 10}{2} = 9.5$. The summary is $3, 4.5, 7, 9.5, 12$.
+**Step:** Recall that the five-number summary is $\min, Q_1, \text{median}, Q_3, \max$, with $Q_1$ and $Q_3$ the medians of the lower and upper halves (the median is left out of both halves when $n$ is odd). Sorted: $3, 4, 5, 6, 7, 8, 9, 10, 12$. With $n = 9$ the median is the fifth value, $7$, and it is left out of the halves. The lower half is $3, 4, 5, 6$ with median $\dfrac{4 + 5}{2} = 4.5$, and the upper half is $8, 9, 10, 12$ with median $\dfrac{9 + 10}{2} = 9.5$. The summary is $3, 4.5, 7, 9.5, 12$.
 
 ---
 
@@ -269,12 +269,12 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 **Answer:** low=2 q1=4.5 median=7 q3=10 high=15
 
 **Solution:**
-**Step:** Sorted: $2, 4, 5, 6, 8, 9, 11, 15$. With $n = 8$ the median is the mean of the fourth and fifth values, $\dfrac{6 + 8}{2} = 7$. The halves are $2, 4, 5, 6$ and $8, 9, 11, 15$, with medians $Q_1 = \dfrac{4 + 5}{2} = 4.5$ and $Q_3 = \dfrac{9 + 11}{2} = 10$. The summary is $2, 4.5, 7, 10, 15$.
+**Step:** Recall that the five-number summary is $\min, Q_1, \text{median}, Q_3, \max$, with $Q_1$ and $Q_3$ the medians of the lower and upper halves. Sorted: $2, 4, 5, 6, 8, 9, 11, 15$. With $n = 8$ the median is the mean of the fourth and fifth values, $\dfrac{6 + 8}{2} = 7$. The halves are $2, 4, 5, 6$ and $8, 9, 11, 15$, with medians $Q_1 = \dfrac{4 + 5}{2} = 4.5$ and $Q_3 = \dfrac{9 + 11}{2} = 10$. The summary is $2, 4.5, 7, 10, 15$.
 
 ---
 
 ## Skew in a box plot
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 The box plot shows skew through the two halves of the box. Compare the distance from the median to each quartile:
 
@@ -320,7 +320,7 @@ Which statement describes the distribution?
 **Correct:** 2
 
 **Solution:**
-**Step:** The median is $20$. The distance down to $Q_1 = 15$ is $5$, and the distance up to $Q_3 = 35$ is $15$. The right tail is the longer one, so the distribution is right-skewed. A distribution cannot be skewed both ways, or both symmetric and skewed.
+**Step:** Recall how skew shows on a box plot: compare $\text{median} - Q_1$ with $Q_3 - \text{median}$. The longer side points toward the longer tail, and equal sides suggest symmetry. The median is $20$. The distance down to $Q_1 = 15$ is $5$, and the distance up to $Q_3 = 35$ is $15$. The right tail is the longer one, so the distribution is right-skewed. A distribution cannot be skewed both ways, or both symmetric and skewed.
 
 ---
 
@@ -340,12 +340,12 @@ Which statement describes the distribution?
 **Correct:** 3
 
 **Solution:**
-**Step:** The median is $30$, and it is exactly $10$ above $Q_1 = 20$ and $10$ below $Q_3 = 40$. The whiskers are $10$ long on each side as well. Everything is a mirror image about the median, so the distribution is symmetric.
+**Step:** Recall how symmetry shows on a box plot: $\text{median} - Q_1 = Q_3 - \text{median}$. The median is $30$, and it is exactly $10$ above $Q_1 = 20$ and $10$ below $Q_3 = 40$. The whiskers are $10$ long on each side as well. Everything is a mirror image about the median, so the distribution is symmetric.
 
 ---
 
 ## Outliers and the fences
-:: role=tutorial
+:: role=tutorial kp=outlier-fences
 
 An **outlier** is a value much larger or much smaller than the rest of the data. Spotting one by eye works when the gap is huge, as in $5, 6, 6, 7, 8, 410$. But what about $41$ in a data set whose other values are $5$ to $12$? A rule removes the guesswork.
 
@@ -394,7 +394,7 @@ What is the outlier?
 **Answer:** 6
 
 **Solution:**
-**Step:** Sorted: $6, 38, 39, 40, 41, 42, 44$. The quartiles are $Q_1 = 38$ and $Q_3 = 42$, so $\text{IQR} = 4$ and the fences are $38 - 6 = 32$ and $42 + 6 = 48$. Only $6$ is outside them, far below the lower fence, so the outlier is $6$.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$; a value beyond a fence is an outlier. Sorted: $6, 38, 39, 40, 41, 42, 44$. The quartiles are $Q_1 = 38$ and $Q_3 = 42$, so $\text{IQR} = 4$ and the fences are $38 - 6 = 32$ and $42 + 6 = 48$. Only $6$ is outside them, far below the lower fence, so the outlier is $6$.
 
 ---
 
@@ -408,7 +408,7 @@ What is the outlier?
 **Answer:** 210
 
 **Solution:**
-**Step:** Sorted: $52, 54, 55, 56, 57, 58, 210$. So $Q_1 = 54$ and $Q_3 = 58$, giving $\text{IQR} = 4$ and an upper fence of $58 + 6 = 64$. The value $210$ is far above $64$, and nothing else is outside the fences, so the outlier is $210$.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$; a value beyond a fence is an outlier. Sorted: $52, 54, 55, 56, 57, 58, 210$. So $Q_1 = 54$ and $Q_3 = 58$, giving $\text{IQR} = 4$ and an upper fence of $58 + 6 = 64$. The value $210$ is far above $64$, and nothing else is outside the fences, so the outlier is $210$.
 
 ---
 
@@ -445,7 +445,7 @@ How many outliers are there?
 **Answer:** 2
 
 **Solution:**
-**Step:** Sorted: $7, 29, 30, 31, 32, 33, 34, 95$. The halves are $7, 29, 30, 31$ and $32, 33, 34, 95$, so $Q_1 = \dfrac{29 + 30}{2} = 29.5$ and $Q_3 = \dfrac{33 + 34}{2} = 33.5$, and $\text{IQR} = 4$. The fences are $23.5$ and $39.5$. Both $7$ and $95$ are outside them, so there are $2$ outliers.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$; a value beyond a fence is an outlier. Sorted: $7, 29, 30, 31, 32, 33, 34, 95$. The halves are $7, 29, 30, 31$ and $32, 33, 34, 95$, so $Q_1 = \dfrac{29 + 30}{2} = 29.5$ and $Q_3 = \dfrac{33 + 34}{2} = 33.5$, and $\text{IQR} = 4$. The fences are $23.5$ and $39.5$. Both $7$ and $95$ are outside them, so there are $2$ outliers.
 
 ---
 
@@ -459,7 +459,7 @@ The data have two outliers, both large. What is the smaller of the two?
 **Answer:** 66
 
 **Solution:**
-**Step:** The lower half is $18, 19, 20, 20, 21, 21$, so $Q_1 = 20$, and the upper half is $22, 22, 23, 24, 66, 70$, so $Q_3 = \dfrac{23 + 24}{2} = 23.5$. Then $\text{IQR} = 3.5$ and the upper fence is $23.5 + 5.25 = 28.75$. Both $66$ and $70$ are above it, and the smaller is $66$.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$; a value beyond a fence is an outlier. The lower half is $18, 19, 20, 20, 21, 21$, so $Q_1 = 20$, and the upper half is $22, 22, 23, 24, 66, 70$, so $Q_3 = \dfrac{23 + 24}{2} = 23.5$. Then $\text{IQR} = 3.5$ and the upper fence is $23.5 + 5.25 = 28.75$. Both $66$ and $70$ are above it, and the smaller is $66$.
 
 ---
 
@@ -493,7 +493,7 @@ $$\text{lower fence} = 34 - 18 = 16, \qquad \text{upper fence} = 46 + 18 = 64.$$
 **Answer:** 35
 
 **Solution:**
-**Step:** The IQR is $26 - 20 = 6$, and $1.5 \times 6 = 9$. So the lower fence is $20 - 9 = 11$ and the upper fence is $26 + 9 = 35$.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$. The IQR is $26 - 20 = 6$, and $1.5 \times 6 = 9$. So the lower fence is $20 - 9 = 11$ and the upper fence is $26 + 9 = 35$.
 
 ---
 
@@ -506,12 +506,12 @@ $$\text{lower fence} = 34 - 18 = 16, \qquad \text{upper fence} = 46 + 18 = 64.$$
 **Answer:** 5.4
 
 **Solution:**
-**Step:** The IQR is $3.6 - 2.4 = 1.2$, and $1.5 \times 1.2 = 1.8$. So the lower fence is $2.4 - 1.8 = 0.6$ and the upper fence is $3.6 + 1.8 = 5.4$.
+**Step:** Recall the outlier fences: $\text{lower fence} = Q_1 - 1.5\,\text{IQR}$ and $\text{upper fence} = Q_3 + 1.5\,\text{IQR}$, with $\text{IQR} = Q_3 - Q_1$. The IQR is $3.6 - 2.4 = 1.2$, and $1.5 \times 1.2 = 1.8$. So the lower fence is $2.4 - 1.8 = 0.6$ and the upper fence is $3.6 + 1.8 = 5.4$.
 
 ---
 
 ## Box plots with outliers
-:: role=tutorial
+:: role=tutorial kp=outlier-fences
 
 In a box plot that flags outliers, the whiskers do not go to the minimum and maximum. They stop at the most extreme values that are **still inside the fences**, and every outlier is drawn as its own dot beyond the whisker.
 
@@ -558,7 +558,7 @@ How many outliers does the data set have?
 **Answer:** 2
 
 **Solution:**
-**Step:** Each open dot beyond a whisker is one outlier. There is one at $30$, on the left, and one at $90$, on the right. So there are $2$ outliers.
+**Step:** Recall how a box plot marks outliers: a value beyond a fence ($Q_1 - 1.5\,\text{IQR}$ or $Q_3 + 1.5\,\text{IQR}$) is drawn as its own open dot, and the whiskers stop at the most extreme values inside the fences. Each open dot beyond a whisker is one outlier. There is one at $30$, on the left, and one at $90$, on the right. So there are $2$ outliers.
 
 ---
 
@@ -572,7 +572,7 @@ What value does the upper whisker end at?
 **Answer:** 50
 
 **Solution:**
-**Step:** The upper whisker is the line from the right end of the box to the bar at $50$. The dot at $80$ is an outlier and is not joined to the box. So the upper whisker ends at $50$, the largest value that is not an outlier.
+**Step:** Recall how a box plot marks outliers: a value beyond a fence ($Q_1 - 1.5\,\text{IQR}$ or $Q_3 + 1.5\,\text{IQR}$) is drawn as its own open dot, and the whiskers stop at the most extreme values inside the fences. The upper whisker is the line from the right end of the box to the bar at $50$. The dot at $80$ is an outlier and is not joined to the box. So the upper whisker ends at $50$, the largest value that is not an outlier.
 
 ---
 
@@ -580,7 +580,7 @@ What value does the upper whisker end at?
 :: id=box-plots-recap minutes=6 title="Box plots and outliers: recap"
 
 ## Five-number summary and box plots
-:: role=tutorial
+:: role=tutorial kp=five-number-summary
 
 The summary is minimum, $Q_1$, median, $Q_3$, maximum. Draw a box from $Q_1$ to $Q_3$, a line at the median, and whiskers to the minimum and maximum. The box length is $\text{IQR} = Q_3 - Q_1$ and the median is the centre. Compare the distance from median to $Q_1$ with the distance from median to $Q_3$: the longer side is the skew.
 
@@ -594,7 +594,7 @@ Data: $9, 4, 15, 6, 12, 8, 20$. Sorted: $4, 6, 8, 9, 12, 15, 20$. The median is 
 ---
 
 ## Outliers and fences
-:: role=tutorial
+:: role=tutorial kp=outlier-fences
 
 With $\text{IQR} = Q_3 - Q_1$, the fences are $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. A value strictly outside them is an outlier, and a value more than $3\,\text{IQR}$ beyond a quartile is extreme. In a box plot the whiskers stop at the last values inside the fences, and each outlier is a separate dot.
 

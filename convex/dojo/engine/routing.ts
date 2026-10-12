@@ -148,8 +148,9 @@ function lessonOffer(
 }
 
 /**
- * The blocks of a lesson served for one KP, in source order: tutorials only
- * on the first slice of this lesson, then the KP's examples and checks.
+ * The blocks of a lesson served for one KP, in source order: the KP's own
+ * tutorials, examples and checks, plus the untagged (general) tutorials on the
+ * first slice of this lesson only.
  */
 export function lessonSlice<B extends { role: string; kpId?: string }>(
   blocks: readonly B[],
@@ -157,6 +158,8 @@ export function lessonSlice<B extends { role: string; kpId?: string }>(
   hasCompletedAnySlice: boolean
 ): B[] {
   return blocks.filter((b) =>
-    b.role === "tutorial" ? !hasCompletedAnySlice : b.kpId === kpId
+    b.role === "tutorial" && b.kpId === undefined
+      ? !hasCompletedAnySlice
+      : b.kpId === kpId
   )
 }

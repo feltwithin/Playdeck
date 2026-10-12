@@ -24,9 +24,10 @@ linear lessons.
    Propose prerequisite edges (within the course; ask for the keys of earlier
    topics if needed). Show the plan as a small table plus a graph, and get the user's
    confirmation before writing.
-2. **Write the full lesson**: tutorials, then for each KP one `example` (or two, the second a
-   variant case) and 2–4 `check` blocks. Follow the "Math Academy" style already
-   used in `playdeck-takeaway` (worked example first, then same-form practice).
+2. **Write the full lesson**, one KP at a time, alternating text and practice: the KP's
+   `tutorial kp=…`, then one `example` (or two, the second a variant case), then 2–4 `check`
+   blocks. Never leave a long run of text without a check. Follow the "Math Academy" style
+   already used in `playdeck-takeaway` (worked example first, then same-form practice).
 3. **Write a recap lesson**: per KP, a short method summary plus one example.
    Optionally an alternative lesson using a different approach.
 4. **Write the practice pool** for every KP:

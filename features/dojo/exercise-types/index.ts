@@ -133,6 +133,27 @@ Four points are already on the grid. Add the two missing points, for $7$ hours a
 **Step:** The points climb from left to right, so hours and score rise together.`,
   },
   {
+    id: "cdf",
+    label: "Build a CDF (tap the step heights)",
+    syntax:
+      "A `**Plot:**` line with a bare `steps` piece draws the points as a step function: each point is the closed left end of a flat step that runs to the next point (open dot). Use x for the values of $X$ and y for $F(x)$; give the first step as `given` if you like. `**Answer:**` lists the points to add, one per remaining value of $x$, e.g. `(1,0.3) (2,0.7) (3,1)`. The prompt must say how many points to add.",
+    sample: `:: id=sample-cdf kp=sample d=3
+? The number of failed solder joints $X$ on a board has this PMF:
+
+| $x$ | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| $P(X = x)$ | 0.1 | 0.3 | 0.4 | 0.2 |
+
+The step at $x = 0$ is drawn. Add the points for $x = 1, 2, 3$ to build the CDF $F(x)$.
+
+**Plot:** x 0 to 4 step 1 "x"; y 0 to 1 step 0.1 "F(x)"; steps; given (0,0.1)
+**Answer:** (1,0.4) (2,0.8) (3,1)
+
+**Solution:**
+**Step:** $F(x)$ is the running total of the PMF: $F(0) = 0.1$, $F(1) = 0.1 + 0.3 = 0.4$, $F(2) = 0.4 + 0.4 = 0.8$, $F(3) = 0.8 + 0.2 = 1$.
+**Step:** Place a point at each $x$ at that height. $F$ stays flat between the values and jumps at each one, by exactly that value's probability.`,
+  },
+  {
     id: "venn",
     label: "Shade a Venn diagram (tap regions)",
     syntax:

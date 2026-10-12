@@ -211,6 +211,26 @@ No meta here.
     expect(blocks[1].block).toMatchObject({ type: "content", title: "Titled", markdown: "Second example." })
   })
 
+  it("accepts an optional kp on a tutorial", () => {
+    const r = parse(`
+---
+
+:: role=tutorial kp=a
+Explains a.
+
+---
+
+General intro.
+`)
+    expect(r.errors).toEqual([])
+    const blocks = r.topic!.lessons[0].blocks
+    expect(blocks.map((b) => [b.role, b.kp])).toEqual([
+      ["example", "a"],
+      ["tutorial", "a"],
+      ["tutorial", undefined],
+    ])
+  })
+
   it("validates lesson headings and meta", () => {
     const src = `${HEADER}
 # Lesson: full
@@ -277,7 +297,7 @@ Z.
 
 ---
 
-:: role=tutorial kp=a
+:: role=tutorial kp=qqq
 T.
 
 ---
@@ -302,7 +322,7 @@ Not gradable.
     expect(msgs).toContain('Block role must be tutorial, example or check (got "intro").')
     expect(msgs).toContain("A example block needs `kp=…`.")
     expect(msgs).toContain('Unknown KP "zzz" (not in this topic\'s `kps`).')
-    expect(msgs).toContain("A tutorial block has no `kp`.")
+    expect(msgs).toContain('Unknown KP "qqq" (not in this topic\'s `kps`).')
     expect(msgs).toContain("Only check blocks take an `id`.")
     expect(msgs).toContain("A check block must be an MCQ, input or reveal block.")
     expect(msgs.some((m) => m.startsWith('Duplicate id "L1"'))).toBe(true)

@@ -1,0 +1,62 @@
+[
+ {
+  "name": "t150-l-series",
+  "alt": "Components A and B in series: the signal passes through A then B"
+ },
+ {
+  "name": "t150-l-parallel",
+  "alt": "Components A and B in parallel: two separate paths from left to right"
+ },
+ {
+  "name": "t150-l-mixed",
+  "alt": "Component A in series with a parallel pair B and C"
+ },
+ {
+  "name": "t150-l-mixed2",
+  "alt": "A parallel pair A and B in series with component C"
+ },
+ {
+  "name": "t150-p-s3",
+  "alt": "Three components A, B and C in series"
+ },
+ {
+  "name": "t150-p-p3",
+  "alt": "Three components A, B and C in parallel"
+ },
+ {
+  "name": "t150-p-s4",
+  "alt": "Four components A, B, C and D in series"
+ },
+ {
+  "name": "t150-p-m1",
+  "alt": "Component A in series with a parallel pair B and C"
+ },
+ {
+  "name": "t150-p-m2",
+  "alt": "A parallel pair A and B in series with a parallel pair C and D"
+ },
+ {
+  "name": "t150-p-m3",
+  "alt": "A series pair A and B in parallel with component C"
+ },
+ {
+  "name": "t150-p-m4",
+  "alt": "Two series pairs, A with B and C with D, in parallel"
+ },
+ {
+  "name": "t150-p-m5",
+  "alt": "Component A, then a parallel triple B, C and D"
+ },
+ {
+  "name": "t150-p-m6",
+  "alt": "A parallel pair A and B, then component C, then component D"
+ },
+ {
+  "name": "t150-p-m7",
+  "alt": "Component A in series with a parallel pair, where one branch is B alone and the other is C then D"
+ },
+ {
+  "name": "t150-p-m8",
+  "alt": "Parallel pair A and B, then a parallel pair C and D, then component E"
+ }
+]

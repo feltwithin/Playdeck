@@ -13,6 +13,11 @@
  * Points snap to the grid (multiples of each `step` from the axis start).
  * Axis labels (in quotes) are optional.
  *
+ * Add a bare `steps` piece (`...; steps; given (0,0)`) for a CDF: every point,
+ * given or added, is drawn as the left end of a flat step that runs to the
+ * next point (open dot there), so the student builds the step function by
+ * placing F(x) at each value of x.
+ *
  * Like the box plot, the answer travels through the typed-answer pipeline
  * as one expression whose text is the canonical encoding below.
  */
@@ -27,6 +32,8 @@ export type PlotSpec = {
   y: PlotAxis
   /** Points already on the grid. */
   given: PlotPoint[]
+  /** Draw the points as a step function (a CDF): each point starts a flat step. */
+  steps?: boolean
 }
 
 export const PLOT_PREFIX = "plot:"
@@ -114,7 +121,12 @@ export function parsePlotSpec(
   const pieces = raw.split(";").map((p) => p.trim()).filter(Boolean)
   const axes: Partial<Record<"x" | "y", PlotAxis>> = {}
   let given: PlotPoint[] = []
+  let steps = false
   for (const piece of pieces) {
+    if (/^steps$/i.test(piece)) {
+      steps = true
+      continue
+    }
     if (/^given\b/i.test(piece)) {
       const parsed = parsePoints(piece.replace(/^given\b/i, ""))
       if (!parsed) return { ok: false, reason: "**Plot:** `given` takes points like (1,12) (2,18)." }
@@ -134,7 +146,7 @@ export function parsePlotSpec(
     axes[which] = axis
   }
   if (!axes.x || !axes.y) return { ok: false, reason: usage }
-  const spec: PlotSpec = { x: axes.x, y: axes.y, given }
+  const spec: PlotSpec = { x: axes.x, y: axes.y, given, ...(steps ? { steps } : {}) }
   for (const p of given) {
     const bad = inside(spec, p)
     if (bad) return { ok: false, reason: `**Plot:** given ${bad}` }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useMutation } from "convex/react"
+import type { MathAnswer } from "@/features/math-input/answer"
 import { useQuery } from "convex-helpers/react/cache/hooks"
 import { AnimatePresence, motion } from "framer-motion"
 import Link from "next/link"
@@ -41,6 +42,7 @@ import {
   type DojoResponse,
   gradeServedItem,
   responseLatex,
+  responseRaw,
   savedGrade,
   servedItemToQuestionBlock,
   typedResultIndex,
@@ -150,7 +152,12 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   })
   const nextReviewMs = map?.reviews.nextReviewMs ?? null
   if (map && nextReviewMs !== wakeAtMs) setWakeAtMs(nextReviewMs)
-  const courseId = map?.course.id
+  // Resolved on its own (and cached), so `getCurrent` and the serve mutation
+  // start with `getCourse` instead of waiting behind the whole course model.
+  const slugCourseId = useQuery(api.dojo.student.course.courseIdForSlug, {
+    slug,
+  })
+  const courseId = map?.course.id ?? slugCourseId ?? undefined
 
   // The item on screen is the server's served row, and only the student's own
   // actions (Continue, Skip, a focus change) replace it. A query reloading,
@@ -558,6 +565,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   // The card shows an own-result state once the student has answered or given up.
   let myAnswer: number | null = null
   let myAnswerLatex: string | null = null
+  let myAnswerRaw: MathAnswer[] | null = null
   if (item && round) {
     if (round.phase === "answered" && round.response && round.grade) {
       myAnswer = typed
@@ -566,6 +574,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
           ? round.response.index
           : null
       myAnswerLatex = responseLatex(item, round.response)
+      myAnswerRaw = responseRaw(round.response)
     } else if (round.phase === "gave_up") {
       // Gave up: show the key. -1 matches no tile, so only the answer is marked.
       myAnswer = typed ? typedResultIndex(false) : -1
@@ -661,6 +670,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             answeredCount={0}
                             myAnswer={myAnswer}
                             myAnswerLatex={myAnswerLatex}
+                            myAnswerRaw={myAnswerRaw}
                             audienceAccountId={user?.uid}
                             accountReady
                             onSubmit={(index) =>

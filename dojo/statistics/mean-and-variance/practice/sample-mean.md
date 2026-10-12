@@ -60,7 +60,10 @@ $$14, \quad 9, \quad 12, \quad 17, \quad 8$$
 **Answer:** 12
 
 **Solution:**
-**Step:** The mean is the sum of the observations divided by how many there are. Count first: there are $n = 5$ observations.
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
+**Step:** Count first: there are $n = 5$ observations.
 **Step:** Add them:
 $$14 + 9 + 12 + 17 + 8 = 60.$$
 **Step:** Divide by $n$: $\bar{x} = \dfrac{60}{5} = 12$. It lies between the smallest value, $8$, and the largest, $17$, as a mean must.
@@ -77,6 +80,9 @@ Find the sample mean.
 **Answer:** 2
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** There are $n = 6$ offsets. The zero counts as an observation too, so it stays in the count.
 **Step:** Add them, keeping track of the signs. The positives give $4 + 7 + 5 = 16$ and the negatives give $-3 - 1 = -4$, so
 $$\sum x_i = 16 - 4 = 12.$$
@@ -95,6 +101,9 @@ Find the sample mean.
 **Tolerance:** 0.0001
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** There are $n = 6$ masses. Add them, grouping pairs that make easy totals: $5.2 + 4.8 = 10.0$ and $5.5 + 4.9 = 10.4$.
 **Step:** The remaining two give $6.1 + 5.3 = 11.4$, so the total is
 $$10.0 + 10.4 + 11.4 = 31.8 \text{ kg}.$$
@@ -112,6 +121,9 @@ What is the mean score?
 **Answer:** 87
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** The mean score is the total of the scores divided by the number of panels. There are $n = 7$ panels.
 **Step:** Add the scores:
 $$88 + 92 + 79 + 85 + 91 + 90 + 84 = 609.$$
@@ -129,6 +141,9 @@ What is the mean number of parts per shift?
 **Answer:** 30
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** The mean is the total number of parts divided by the number of shifts, $n = 8$.
 **Step:** Add the counts:
 $$31 + 28 + 35 + 30 + 26 + 33 + 27 + 30 = 240.$$
@@ -147,6 +162,9 @@ What is the mean response time? Give the exact value.
 **Tolerance:** 0.00001
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** The mean is the total of the response times divided by the number of relays. There are $n = 8$ relays; $0.8$ appears twice and both count.
 **Step:** Add them in pairs that make easy totals: $1.2 + 0.8 = 2.0$, $1.5 + 0.9 = 2.4$, $1.1 + 1.3 = 2.4$ and $1.4 + 0.8 = 2.2$.
 **Step:** So the total is $2.0 + 2.4 + 2.4 + 2.2 = 9.0$ ms, and
@@ -163,6 +181,9 @@ $$12, \quad a, \quad 4, \quad a$$
 **Answer:** 10
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** We know the mean but not every value, so write the mean in terms of $a$. There are $n = 4$ values, with sum $12 + 4 + a + a = 16 + 2a$.
 **Step:** Set the mean equal to $9$:
 $$\frac{16 + 2a}{4} = 9.$$
@@ -179,6 +200,9 @@ $$3, \quad a, \quad a, \quad a, \quad 12$$
 **Answer:** 5
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** There are $n = 5$ values. Add the known ones and collect the $a$'s: the sum is $3 + 12 + 3a = 15 + 3a$.
 **Step:** The mean is $6$, so
 $$\frac{15 + 3a}{5} = 6.$$
@@ -194,6 +218,9 @@ $$-2, \quad a, \quad 7, \quad a, \quad a, \quad 1$$
 **Answer:** 6
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** Count the values carefully: there are $n = 6$ of them, three of which are $a$.
 **Step:** Add the known values, minding the sign: $-2 + 7 + 1 = 6$. So the sum is $6 + 3a$.
 **Step:** Set the mean equal to $4$ and multiply both sides by $6$:
@@ -210,6 +237,9 @@ $$a, \quad 2a, \quad 7, \quad 13, \quad a + 4$$
 **Answer:** \frac{13}{2}
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** This time the unknown appears in different forms: $a$, $2a$ and $a + 4$. Each is still one observation, so there are $n = 5$ values.
 **Step:** Add them and collect like terms. The $a$ terms give $a + 2a + a = 4a$, and the numbers give $7 + 13 + 4 = 24$, so the sum is $4a + 24$.
 **Step:** Set the mean equal to $10$ and multiply by $5$:
@@ -228,6 +258,9 @@ $$2, \quad a, \quad a, \quad 5, \quad a, \quad 1, \quad a, \quad 6$$
 **Tolerance:** 0.0001
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** There are $n = 8$ values, four of which are $a$.
 **Step:** The known values add up to $2 + 5 + 1 + 6 = 14$, so the sum is $14 + 4a$.
 **Step:** Set the mean equal to $3.5$ and multiply by $8$:
@@ -243,6 +276,9 @@ $$\frac{14 + 4a}{8} = 3.5 \quad\Longrightarrow\quad 14 + 4a = 28.$$
 **Answer:** 14
 
 **Solution:**
+**Step:** Recall the sample mean formula:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i,$$
+the sum of the $n$ observations divided by how many there are.
 **Step:** There are $n = 6$ readings: three written in terms of $a$ and three known.
 **Step:** Add the $a$ readings: $a + (a + 2) + (a + 4) = 3a + 6$. Add the known ones: $20 + 12 + 10 = 42$. So the sum is $3a + 48$.
 **Step:** Set the mean equal to $15$ and multiply by $6$:

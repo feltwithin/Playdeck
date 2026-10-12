@@ -20,7 +20,7 @@ kps:
 :: id=grouped-data-summaries-lesson minutes=55 title="Weighted, grouped and categorical summaries"
 
 ## Data in a frequency table
-:: role=tutorial
+:: role=tutorial kp=weighted-mean
 
 Real measurements often come already tallied. A test engineer doesn't hand over fifty separate numbers. They hand over a table: *this value occurred this many times.*
 
@@ -78,7 +78,7 @@ Find the mean number of bent pins per connector.
 **Answer:** 2.25
 
 **Solution:**
-**Step:** The frequencies add to $5 + 8 + 4 + 3 = 20$ connectors. The products $f_i x_i$ are $5, 16, 12, 12$, which add to $45$ bent pins. So $\bar{x} = \dfrac{45}{20} = 2.25$.
+**Step:** Recall the mean of a frequency table, $\bar{x} = \dfrac{\sum f_i x_i}{\sum f_i}$, with $f_i$ the frequency of value $x_i$. The frequencies add to $5 + 8 + 4 + 3 = 20$ connectors. The products $f_i x_i$ are $5, 16, 12, 12$, which add to $45$ bent pins. So $\bar{x} = \dfrac{45}{20} = 2.25$.
 
 ---
 
@@ -94,7 +94,7 @@ Find the mean hold time.
 **Answer:** 27
 
 **Solution:**
-**Step:** The products $f_i x_i$ are $30, 100, 240, 120, 50$, which add to $540$. There are $3 + 5 + 8 + 3 + 1 = 20$ relays, so $\bar{x} = \dfrac{540}{20} = 27$ ms.
+**Step:** Recall the mean of a frequency table, $\bar{x} = \dfrac{\sum f_i x_i}{\sum f_i}$. The products $f_i x_i$ are $30, 100, 240, 120, 50$, which add to $540$. There are $3 + 5 + 8 + 3 + 1 = 20$ relays, so $\bar{x} = \dfrac{540}{20} = 27$ ms.
 
 ---
 
@@ -121,7 +121,7 @@ $$\bar{x} = \frac{240 + 190}{30 + 20} = \frac{430}{50} = 8.6.$$
 **Answer:** 4.8
 
 **Solution:**
-**Step:** The lot totals are $50 \times 4.2 = 210$ and $150 \times 5.0 = 750$. The combined mean is $\dfrac{210 + 750}{50 + 150} = \dfrac{960}{200} = 4.8$. It sits nearer $5.0$ because the second lot is three times larger.
+**Step:** Recall that for groups of sizes $n_i$ with means $\bar{x}_i$, the combined mean is $\bar{x} = \dfrac{\sum n_i \bar{x}_i}{\sum n_i}$. The lot totals are $50 \times 4.2 = 210$ and $150 \times 5.0 = 750$. The combined mean is $\dfrac{210 + 750}{50 + 150} = \dfrac{960}{200} = 4.8$. It sits nearer $5.0$ because the second lot is three times larger.
 
 ---
 
@@ -131,7 +131,7 @@ $$\bar{x} = \frac{240 + 190}{30 + 20} = \frac{430}{50} = 8.6.$$
 **Answer:** 15.5
 
 **Solution:**
-**Step:** The group totals are $10 \times 12 = 120$, $30 \times 15 = 450$ and $20 \times 18 = 360$, which add to $930$. There are $10 + 30 + 20 = 60$ observations, so the combined mean is $\dfrac{930}{60} = 15.5$. The plain average of the three means would be $15$, which is off because the groups have different sizes.
+**Step:** Recall that for groups of sizes $n_i$ with means $\bar{x}_i$, the combined mean is $\bar{x} = \dfrac{\sum n_i \bar{x}_i}{\sum n_i}$. The group totals are $10 \times 12 = 120$, $30 \times 15 = 450$ and $20 \times 18 = 360$, which add to $930$. There are $10 + 30 + 20 = 60$ observations, so the combined mean is $\dfrac{930}{60} = 15.5$. The plain average of the three means would be $15$, which is off because the groups have different sizes.
 
 ---
 
@@ -168,7 +168,7 @@ Collect the $k$ terms: $2 = 0.4k$, so $k = 5$.
 **Answer:** 10
 
 **Solution:**
-**Step:** The count is $10 + k$ and the total is $40 + 20k + 180 = 220 + 20k$. Setting $\dfrac{220 + 20k}{10 + k} = 21$ gives $220 + 20k = 210 + 21k$, so $k = 10$. Check: $n = 20$, total $= 420$, and $\dfrac{420}{20} = 21$.
+**Step:** Recall the mean of a frequency table, $\bar{x} = \dfrac{\sum f_i x_i}{\sum f_i}$. The count is $10 + k$ and the total is $40 + 20k + 180 = 220 + 20k$. Setting $\dfrac{220 + 20k}{10 + k} = 21$ gives $220 + 20k = 210 + 21k$, so $k = 10$. Check: $n = 20$, total $= 420$, and $\dfrac{420}{20} = 21$.
 
 ---
 
@@ -182,12 +182,12 @@ Collect the $k$ terms: $2 = 0.4k$, so $k = 5$.
 **Answer:** 12
 
 **Solution:**
-**Step:** The count is $18 + k$ and the total is $30 + 90 + 15k + 60 = 180 + 15k$. Setting $\dfrac{180 + 15k}{18 + k} = 12$ gives $180 + 15k = 216 + 12k$, so $3k = 36$ and $k = 12$. Check: $n = 30$, total $= 360$, mean $12$. ✓
+**Step:** Recall the mean of a frequency table, $\bar{x} = \dfrac{\sum f_i x_i}{\sum f_i}$. The count is $18 + k$ and the total is $30 + 90 + 15k + 60 = 180 + 15k$. Setting $\dfrac{180 + 15k}{18 + k} = 12$ gives $180 + 15k = 216 + 12k$, so $3k = 36$ and $k = 12$. Check: $n = 30$, total $= 360$, mean $12$. ✓
 
 ---
 
 ## Grouped data: estimating from classes
-:: role=tutorial
+:: role=tutorial kp=grouped-mean-and-variance
 
 Sometimes you don't get the individual measurements at all, only how many fell into each **class** (an interval). A frequency table of VS-100 warm-up times might look like this:
 
@@ -250,7 +250,7 @@ Estimate the mean, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** The midpoints are $55, 65, 75, 85$, and the products $f_i m_i$ are $220, 650, 900, 340$, which add to $2110$. With $n = 30$, $\bar{x} \approx \dfrac{2110}{30} = 70.33 \approx 70.3$ ms.
+**Step:** Recall the grouped-data mean, with class midpoints $m_i$ and frequencies $f_i$: $\bar{x} \approx \dfrac{\sum f_i m_i}{\sum f_i}$. The midpoints are $55, 65, 75, 85$, and the products $f_i m_i$ are $220, 650, 900, 340$, which add to $2110$. With $n = 30$, $\bar{x} \approx \dfrac{2110}{30} = 70.33 \approx 70.3$ ms.
 
 ---
 
@@ -266,7 +266,7 @@ Estimate the mean number of defects.
 **Answer:** 4.2
 
 **Solution:**
-**Step:** Midpoints: $1, 3, 5, 8$. Note the last class is wider, so its midpoint is $\tfrac{6+10}{2} = 8$. The products are $10, 45, 75, 80$, adding to $210$, and $\bar{x} \approx \dfrac{210}{50} = 4.2$.
+**Step:** Recall the grouped-data mean, with class midpoints $m_i$ and frequencies $f_i$: $\bar{x} \approx \dfrac{\sum f_i m_i}{\sum f_i}$. Midpoints: $1, 3, 5, 8$. Note the last class is wider, so its midpoint is $\tfrac{6+10}{2} = 8$. The products are $10, 45, 75, 80$, adding to $210$, and $\bar{x} \approx \dfrac{210}{50} = 4.2$.
 
 ---
 
@@ -305,7 +305,7 @@ Estimate the mean diameter.
 **Answer:** 3.6
 
 **Solution:**
-**Step:** Midpoints: $2, 4, 6$. Products: $14, 40, 18$, adding to $72$. With $n = 20$, $\bar{x} \approx \dfrac{72}{20} = 3.6$ mm.
+**Step:** Recall the grouped-data mean, with class midpoints $m_i$ and frequencies $f_i$: $\bar{x} \approx \dfrac{\sum f_i m_i}{\sum f_i}$. Midpoints: $2, 4, 6$. Products: $14, 40, 18$, adding to $72$. With $n = 20$, $\bar{x} \approx \dfrac{72}{20} = 3.6$ mm.
 
 ---
 
@@ -322,7 +322,7 @@ Estimate the mean, to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** Midpoints: $3, 5, 7, 9, 12$ (the last class is four wide, so its midpoint is $12$). Products: $15, 60, 112, 81, 36$, adding to $304$. With $n = 45$, $\bar{x} \approx \dfrac{304}{45} = 6.76 \approx 6.8$.
+**Step:** Recall the grouped-data mean, with class midpoints $m_i$ and frequencies $f_i$: $\bar{x} \approx \dfrac{\sum f_i m_i}{\sum f_i}$. Midpoints: $3, 5, 7, 9, 12$ (the last class is four wide, so its midpoint is $12$). Products: $15, 60, 112, 81, 36$, adding to $304$. With $n = 45$, $\bar{x} \approx \dfrac{304}{45} = 6.76 \approx 6.8$.
 
 ---
 
@@ -369,7 +369,7 @@ The estimated mean is $15$. Estimate the sample variance.
 **Answer:** 60
 
 **Solution:**
-**Step:** The midpoints $5, 15, 25$ are $-10, 0, 10$ away from the mean. The weighted squared deviations are $6 \times 100 = 600$, $9 \times 0 = 0$ and $6 \times 100 = 600$, adding to $1200$. With $n = 21$, $s^2 \approx \dfrac{1200}{20} = 60$.
+**Step:** Recall the grouped-data variance, with class midpoints $m_i$, frequencies $f_i$ and estimated mean $\bar{x}$: $s^2 \approx \dfrac{\sum f_i (m_i - \bar{x})^2}{n - 1}$. The midpoints $5, 15, 25$ are $-10, 0, 10$ away from the mean. The weighted squared deviations are $6 \times 100 = 600$, $9 \times 0 = 0$ and $6 \times 100 = 600$, adding to $1200$. With $n = 21$, $s^2 \approx \dfrac{1200}{20} = 60$.
 
 ---
 
@@ -385,7 +385,7 @@ The estimated mean is $6$. Estimate the sample variance.
 **Answer:** 8
 
 **Solution:**
-**Step:** The midpoints are $2, 6, 10$, which are $-4, 0, 4$ from the mean. The weighted squared deviations are $5 \times 16 = 80$, $0$ and $5 \times 16 = 80$, adding to $160$. With $n = 21$, $s^2 \approx \dfrac{160}{20} = 8$.
+**Step:** Recall the grouped-data variance, with class midpoints $m_i$, frequencies $f_i$ and estimated mean $\bar{x}$: $s^2 \approx \dfrac{\sum f_i (m_i - \bar{x})^2}{n - 1}$. The midpoints are $2, 6, 10$, which are $-4, 0, 4$ from the mean. The weighted squared deviations are $5 \times 16 = 80$, $0$ and $5 \times 16 = 80$, adding to $160$. With $n = 21$, $s^2 \approx \dfrac{160}{20} = 8$.
 
 ---
 
@@ -436,7 +436,7 @@ The estimated mean is $15$. Estimate the standard deviation, to one decimal plac
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** The midpoints $5, 15, 25$ deviate by $-10, 0, 10$. The weighted squared deviations are $600, 0, 600$, adding to $1200$. With $n = 16$, $s^2 \approx \dfrac{1200}{15} = 80$, and $s = \sqrt{80} \approx 8.9$.
+**Step:** Recall $s = \sqrt{s^2}$ and the grouped-data variance $s^2 \approx \dfrac{\sum f_i (m_i - \bar{x})^2}{n - 1}$. The midpoints $5, 15, 25$ deviate by $-10, 0, 10$. The weighted squared deviations are $600, 0, 600$, adding to $1200$. With $n = 16$, $s^2 \approx \dfrac{1200}{15} = 80$, and $s = \sqrt{80} \approx 8.9$.
 
 ---
 
@@ -453,12 +453,12 @@ The estimated mean is $30$. Estimate the standard deviation, to one decimal plac
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** The midpoints $10, 30, 50$ deviate by $-20, 0, 20$. The weighted squared deviations are $9 \times 400 = 3600$, $0$ and $3600$, adding to $7200$. With $n = 30$, $s^2 \approx \dfrac{7200}{29} = 248.3$, and $s = \sqrt{248.3} \approx 15.8$.
+**Step:** Recall $s = \sqrt{s^2}$ and the grouped-data variance $s^2 \approx \dfrac{\sum f_i (m_i - \bar{x})^2}{n - 1}$. The midpoints $10, 30, 50$ deviate by $-20, 0, 20$. The weighted squared deviations are $9 \times 400 = 3600$, $0$ and $3600$, adding to $7200$. With $n = 30$, $s^2 \approx \dfrac{7200}{29} = 248.3$, and $s = \sqrt{248.3} \approx 15.8$.
 
 ---
 
 ## The sample proportion
-:: role=tutorial
+:: role=tutorial kp=sample-proportion
 
 Not every measurement is a number. Often each item is simply classified: a joint is defective or not, a unit passes or fails, a reading is inside the specification or outside it. For this kind of data the useful summary is the **sample proportion**: the fraction of the sample that has the property.
 
@@ -493,7 +493,7 @@ $$\hat{p} = \frac{7}{80} = 0.0875.$$
 **Answer:** 0.25
 
 **Solution:**
-**Step:** The count with the property is $x = 15$ and the sample size is $n = 60$, so $\hat{p} = \dfrac{15}{60} = 0.25$, or $25\%$.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$, with $x$ the count with the property and $n$ the sample size. The count with the property is $x = 15$ and the sample size is $n = 60$, so $\hat{p} = \dfrac{15}{60} = 0.25$, or $25\%$.
 
 ---
 
@@ -503,7 +503,7 @@ $$\hat{p} = \frac{7}{80} = 0.0875.$$
 **Answer:** 0.08
 
 **Solution:**
-**Step:** The count with the property is $x = 12$ and $n = 150$, so $\hat{p} = \dfrac{12}{150} = 0.08$, which is $8\%$.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$, with $x$ the count with the property and $n$ the sample size. The count with the property is $x = 12$ and $n = 150$, so $\hat{p} = \dfrac{12}{150} = 0.08$, which is $8\%$.
 
 ---
 
@@ -535,7 +535,7 @@ $$\hat{p} = \frac{3}{10} = 0.3.$$
 **Tolerance:** 0.005
 
 **Solution:**
-**Step:** The readings above $5.0$ are $5.2$, $5.3$ and $5.1$. The reading $5.0$ itself is not greater than $5.0$. So $x = 3$ and $n = 7$, giving $\hat{p} = \dfrac{3}{7} \approx 0.43$.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$, with $x$ the count with the property and $n$ the sample size. The readings above $5.0$ are $5.2$, $5.3$ and $5.1$. The reading $5.0$ itself is not greater than $5.0$. So $x = 3$ and $n = 7$, giving $\hat{p} = \dfrac{3}{7} \approx 0.43$.
 
 ---
 
@@ -545,7 +545,7 @@ $$\hat{p} = \frac{3}{10} = 0.3.$$
 **Answer:** 0.5
 
 **Solution:**
-**Step:** "At least $120$" includes $120$ itself. The qualifying loads are $120$, $140$, $160$ and $130$, so $x = 4$ out of $n = 8$, and $\hat{p} = \dfrac{4}{8} = 0.5$.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$, with $x$ the count with the property and $n$ the sample size. "At least $120$" includes $120$ itself. The qualifying loads are $120$, $140$, $160$ and $130$, so $x = 4$ out of $n = 8$, and $\hat{p} = \dfrac{4}{8} = 0.5$.
 
 ---
 
@@ -570,7 +570,7 @@ $$x = 0.04 \times 250 = 10.$$
 **Answer:** 12
 
 **Solution:**
-**Step:** Since $\hat{p} = x/n$, we have $x = \hat{p}\, n = 0.15 \times 80 = 12$ defective connectors.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$. Since $\hat{p} = x/n$, we have $x = \hat{p}\, n = 0.15 \times 80 = 12$ defective connectors.
 
 ---
 
@@ -580,12 +580,12 @@ $$x = 0.04 \times 250 = 10.$$
 **Answer:** 300
 
 **Solution:**
-**Step:** Since $\hat{p} = x/n$, we have $n = x/\hat{p} = \dfrac{18}{0.06} = 300$ items. Check: $\dfrac{18}{300} = 0.06$.
+**Step:** Recall the sample proportion $\hat{p} = \dfrac{x}{n}$. Since $\hat{p} = x/n$, we have $n = x/\hat{p} = \dfrac{18}{0.06} = 300$ items. Check: $\dfrac{18}{300} = 0.06$.
 
 ---
 
 ## The coefficient of variation
-:: role=tutorial
+:: role=tutorial kp=coefficient-of-variation
 
 A standard deviation of $2$ mV is large for a signal whose mean is $20$ mV and tiny for one whose mean is $2000$ mV. The standard deviation alone doesn't tell you whether the spread is large; you have to compare it with the size of the measurements.
 
@@ -620,7 +620,7 @@ $$\text{CV} = \frac{3.6}{48} \times 100\% = 0.075 \times 100\% = 7.5\%.$$
 **Answer:** 8
 
 **Solution:**
-**Step:** $\text{CV} = \dfrac{20}{250} \times 100\% = 0.08 \times 100\% = 8\%$.
+**Step:** Recall the coefficient of variation $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$. Here $\text{CV} = \dfrac{20}{250} \times 100\% = 0.08 \times 100\% = 8\%$.
 
 ---
 
@@ -630,7 +630,7 @@ $$\text{CV} = \frac{3.6}{48} \times 100\% = 0.075 \times 100\% = 7.5\%.$$
 **Answer:** 7.5
 
 **Solution:**
-**Step:** $\text{CV} = \dfrac{0.06}{0.8} \times 100\% = 0.075 \times 100\% = 7.5\%$. The amperes cancel.
+**Step:** Recall the coefficient of variation $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$. Here $\text{CV} = \dfrac{0.06}{0.8} \times 100\% = 0.075 \times 100\% = 7.5\%$. The amperes cancel.
 
 ---
 
@@ -659,7 +659,7 @@ $$\text{CV}_A = \frac{2}{20} \times 100\% = 10\%, \qquad \text{CV}_B = \frac{10}
 **Tolerance:** 0.05
 
 **Solution:**
-**Step:** $\text{CV}_A = \dfrac{6}{60} \times 100\% = 10\%$ and $\text{CV}_B = \dfrac{2}{15} \times 100\% = 13.3\%$. Line A has the smaller CV, so it is the more consistent relative to its size, even though its standard deviation is bigger.
+**Step:** Recall the coefficient of variation $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$, which compares spread with size. Here $\text{CV}_A = \dfrac{6}{60} \times 100\% = 10\%$ and $\text{CV}_B = \dfrac{2}{15} \times 100\% = 13.3\%$. Line A has the smaller CV, so it is the more consistent relative to its size, even though its standard deviation is bigger.
 
 ---
 
@@ -672,7 +672,7 @@ $$\text{CV}_A = \frac{2}{20} \times 100\% = 10\%, \qquad \text{CV}_B = \frac{10}
 **Answer:** 15
 
 **Solution:**
-**Step:** The CV uses the standard deviation, not the variance, so take square roots first: $s_A = \sqrt{25} = 5$ and $s_B = \sqrt{9} = 3$. Then $\text{CV}_A = \dfrac{5}{50} \times 100\% = 10\%$ and $\text{CV}_B = \dfrac{3}{20} \times 100\% = 15\%$.
+**Step:** Recall the coefficient of variation $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$, built from the standard deviation $s = \sqrt{s^2}$. The CV uses the standard deviation, not the variance, so take square roots first: $s_A = \sqrt{25} = 5$ and $s_B = \sqrt{9} = 3$. Then $\text{CV}_A = \dfrac{5}{50} \times 100\% = 10\%$ and $\text{CV}_B = \dfrac{3}{20} \times 100\% = 15\%$.
 
 ---
 
@@ -697,7 +697,7 @@ $$s = 0.06 \times 85 = 5.1.$$
 **Answer:** 4.2
 
 **Solution:**
-**Step:** $s = \dfrac{\text{CV}}{100}\,\bar{x} = 0.03 \times 140 = 4.2$.
+**Step:** Recall $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$, rearranged for the standard deviation. So $s = \dfrac{\text{CV}}{100}\,\bar{x} = 0.03 \times 140 = 4.2$.
 
 ---
 
@@ -707,7 +707,7 @@ $$s = 0.06 \times 85 = 5.1.$$
 **Answer:** 30
 
 **Solution:**
-**Step:** Rearranging $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$ for the mean gives $\bar{x} = \dfrac{s}{\text{CV}/100} = \dfrac{1.2}{0.04} = 30$. Check: $\dfrac{1.2}{30} = 0.04 = 4\%$.
+**Step:** Recall the coefficient of variation $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$. Rearranging $\text{CV} = \dfrac{s}{\bar{x}} \times 100\%$ for the mean gives $\bar{x} = \dfrac{s}{\text{CV}/100} = \dfrac{1.2}{0.04} = 30$. Check: $\dfrac{1.2}{30} = 0.04 = 4\%$.
 
 ---
 
@@ -715,7 +715,7 @@ $$s = 0.06 \times 85 = 5.1.$$
 :: id=grouped-data-summaries-recap minutes=7 title="Weighted, grouped and categorical summaries: recap"
 
 ## Weighted mean and frequency data
-:: role=tutorial
+:: role=tutorial kp=weighted-mean
 
 $$\bar{x} = \frac{\sum f_i x_i}{\sum f_i}, \qquad \bar{x} = \frac{\sum w_i x_i}{\sum w_i}.$$
 
@@ -731,7 +731,7 @@ Groups of $20$ and $30$ parts have means $10$ and $15$. The combined mean is $\d
 ---
 
 ## Mean and variance from grouped data
-:: role=tutorial
+:: role=tutorial kp=grouped-mean-and-variance
 
 $$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
@@ -747,7 +747,7 @@ Classes $0$–$10$, $10$–$20$, $20$–$30$ with frequencies $4, 9, 4$ ($n = 17
 ---
 
 ## Sample proportion and coefficient of variation
-:: role=tutorial
+:: role=tutorial kp=sample-proportion
 
 $$\hat{p} = \frac{x}{n}, \qquad \text{CV} = \frac{s}{\bar{x}} \times 100\%.$$
 

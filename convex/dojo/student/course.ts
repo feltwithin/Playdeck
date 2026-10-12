@@ -43,6 +43,23 @@ export type ContinueTarget =
     }
 
 /**
+ * Just the course id for a slug, so the practice screen can start `getCurrent`
+ * and `serveNext` without waiting for the whole `getCourse` model. Access is
+ * still enforced by the queries and mutations that take the id.
+ */
+export const courseIdForSlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args): Promise<Id<"dojoCourses"> | null> => {
+    await requireDojoStudent(ctx)
+    const course = await ctx.db
+      .query("dojoCourses")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique()
+    return course?._id ?? null
+  },
+})
+
+/**
  * The course map and Continue for the practice screen's "Change focus"
  * sheet (student-experience.md §2). `nowMs` comes from the client (queries
  * can't read the clock); it is only used to rank reviews and rest windows.

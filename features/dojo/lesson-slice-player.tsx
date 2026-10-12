@@ -8,11 +8,10 @@ import { useEffect, useRef, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { Alert, AlertDescription, Button } from "@/design-system"
+import { Alert, AlertDescription, Button, toast } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import { useSound } from "@/features/feedback/sound"
 import { GlassPanel } from "@/features/live/join-shell"
-import { FrostProgress } from "@/features/slides/frost-stage"
 import { localDay } from "./day"
 import { ReportSheet } from "./report-sheet"
 import { DojoPageLoader } from "./sketch-loader"
@@ -22,6 +21,66 @@ import {
   useLessonBlockState,
 } from "@/features/takeaway/components/lesson-block-runner"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
+
+/**
+ * Shown before any card. The lesson opens on the one part that helps with the
+ * student's question; the whole lesson is a second choice, never the default.
+ * When the part is the whole lesson there is nothing to choose between.
+ */
+function ScopeChooser({
+  kpTitle,
+  lessonTitle,
+  partSize,
+  fullSize,
+  onChoose,
+}: {
+  kpTitle: string
+  lessonTitle: string
+  partSize: number
+  fullSize: number
+  onChoose: (scope: "part" | "full") => void
+}) {
+  const hasMore = fullSize > partSize
+  return (
+    <GlassPanel className="space-y-5 p-6 text-[#1c2740]">
+      <div className="space-y-2">
+        <h2 className="font-display text-2xl font-medium">
+          Here&apos;s the part that helps
+        </h2>
+        <p className="text-[#1c2740]/75">
+          Dojo found the piece of this lesson that goes with your question:{" "}
+          <span className="font-semibold">{kpTitle}</span>. You&apos;ll get a
+          short explanation, worked examples and a few quick checks, then you&apos;re
+          straight back to practice.
+        </p>
+        <p className="text-sm text-[#1c2740]/60">
+          {partSize} {partSize === 1 ? "card" : "cards"}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" size="lg" onClick={() => onChoose("part")}>
+          {hasMore ? "Continue with this part" : "Start the lesson"}
+        </Button>
+        {hasMore ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => onChoose("full")}
+          >
+            View full lesson
+          </Button>
+        ) : null}
+      </div>
+      {hasMore ? (
+        <p className="text-sm text-[#1c2740]/60">
+          The full lesson walks through everything in {lessonTitle}, from the
+          first idea on, {fullSize} cards in all.
+        </p>
+      ) : null}
+    </GlassPanel>
+  )
+}
 
 function errorMessage(e: unknown): string {
   const data = (e as { data?: unknown } | null)?.data
@@ -44,9 +103,16 @@ export function DojoLessonSlicePlayer({
   const kpId = useSearchParams().get("kp") as Id<"dojoKps"> | null
   const sound = useSound("player")
 
+  // The student first picks how much to take in: the part that helps with
+  // this KP (the default, and what the offer panel warms), or the whole lesson.
+  const [scope, setScope] = useState<"part" | "full">("part")
+  const [chosen, setChosen] = useState(false)
+
   const slice = useQuery(
     api.dojo.student.lessons.getLessonSlice,
-    kpId ? { slug, lessonKey, kpId } : "skip"
+    kpId
+      ? { slug, lessonKey, kpId, ...(scope === "full" ? { scope } : {}) }
+      : "skip"
   )
   const startLesson = useMutation(api.dojo.student.lessons.startLesson)
   const completeLesson = useMutation(api.dojo.student.lessons.completeLesson)
@@ -117,7 +183,10 @@ export function DojoLessonSlicePlayer({
   const atEnd = step >= total
   const lessonRef = `${slice.lessonId}`
 
-  async function finish(kind: "complete" | "abandon") {
+  // Navigate immediately and let the save land behind us. The Convex client
+  // sends mutations in order, so the destination's queries and mutations are
+  // sequenced after this one; a failure surfaces as a toast on the new page.
+  function finish(kind: "complete" | "abandon") {
     if (!slice) return
     setPending(kind)
     setError(null)
@@ -126,18 +195,15 @@ export function DojoLessonSlicePlayer({
       lessonId: slice.lessonId,
       kpId: slice.kpId,
     }
-    try {
-      if (kind === "complete") {
-        await completeLesson({ ...args, day: localDay(Date.now()) })
-        // Start on the lesson's KP without locking to it; Continue interleaves after.
-        router.replace(`/dojo/${slug}?start=${slice.kpId}`)
-      } else {
-        await abandonLesson(args)
-        router.replace(`/dojo/${slug}`)
-      }
-    } catch (e) {
-      setError(errorMessage(e))
-      setPending(null)
+    if (kind === "complete") {
+      completeLesson({ ...args, day: localDay(Date.now()) }).catch((e) =>
+        toast.error(errorMessage(e))
+      )
+      // Start on the lesson's KP without locking to it; Continue interleaves after.
+      router.replace(`/dojo/${slug}?start=${slice.kpId}`)
+    } else {
+      abandonLesson(args).catch((e) => toast.error(errorMessage(e)))
+      router.replace(`/dojo/${slug}`)
     }
   }
 
@@ -145,29 +211,36 @@ export function DojoLessonSlicePlayer({
     <div className="live-frost relative flex h-svh min-h-[32rem] flex-col">
       <ClearSkyBackground />
       <header className="relative z-20 shrink-0 px-3 pt-3 pb-2 sm:px-6 sm:pt-4">
-        <div className="glass-panel flex items-center gap-3 rounded-3xl p-3 sm:px-5">
-          <div className="min-w-0 flex-1">
+        <div className="glass-panel relative flex items-center gap-3 overflow-hidden rounded-3xl p-3 sm:px-5">
+          {total > 0 ? (
+            <div
+              role="progressbar"
+              aria-label={`${Math.min(step, total)} of ${total} done`}
+              aria-valuemin={0}
+              aria-valuemax={total}
+              aria-valuenow={Math.min(step, total)}
+              className="pointer-events-none absolute inset-y-0 left-0 bg-linear-to-r from-[#8db4ee]/10 to-[#4a7fd4]/25 transition-[width] duration-700 ease-(--ease-out) motion-reduce:transition-none"
+              style={{ width: `${(Math.min(step, total) / total) * 100}%` }}
+            >
+              <span
+                aria-hidden
+                className="absolute inset-y-0 right-0 w-px bg-[#4a7fd4]/40"
+              />
+            </div>
+          ) : null}
+          <div className="relative min-w-0 flex-1">
             <h1 className="truncate text-base font-bold text-[#1c2740]">
               {slice.lessonTitle}
             </h1>
             <p className="truncate text-xs text-[#1c2740]/65">
-              {slice.kpTitle}
+              {chosen && scope === "full" ? "Full lesson" : slice.kpTitle}
             </p>
           </div>
-          {total > 0 ? (
-            <div className="hidden w-40 sm:block">
-              <FrostProgress
-                value={Math.min(step, total)}
-                max={total}
-                label={`${Math.min(step, total)} of ${total} done`}
-              />
-            </div>
-          ) : null}
           <button
             type="button"
             disabled={pending !== null}
-            onClick={() => void finish("abandon")}
-            className="text-sm font-semibold text-[#1c2740]/70 underline-offset-2 hover:underline disabled:opacity-50"
+            onClick={() => finish("abandon")}
+            className="relative text-sm font-semibold text-[#1c2740]/70 underline-offset-2 hover:underline disabled:opacity-50"
           >
             Exit
           </button>
@@ -175,15 +248,29 @@ export function DojoLessonSlicePlayer({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
-        <div className="glass-panel frost-stage relative min-h-0 flex-1 overflow-auto">
-          <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-5 pt-8 pb-20 md:px-10">
+        <div className="relative min-h-0 flex-1 overflow-auto">
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-1 pt-4 pb-20 sm:px-3">
             {error ? (
               <Alert variant="error">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             ) : null}
 
-            {blocks.slice(0, Math.min(step + 1, total)).map((block, i) => (
+            {!chosen ? (
+              <ScopeChooser
+                kpTitle={slice.kpTitle}
+                lessonTitle={slice.lessonTitle}
+                partSize={slice.partSize}
+                fullSize={slice.fullSize}
+                onChoose={(next) => {
+                  setStep(0)
+                  setScope(next)
+                  setChosen(true)
+                }}
+              />
+            ) : null}
+
+            {(chosen ? blocks.slice(0, Math.min(step + 1, total)) : []).map((block, i) => (
               <section
                 key={`${block.type}-${i}`}
                 ref={(el) => {
@@ -203,7 +290,8 @@ export function DojoLessonSlicePlayer({
                       : undefined
                   }
                 />
-                {slice.blockIndexes[i] !== undefined ? (
+                {i === Math.min(step, total - 1) &&
+                slice.blockIndexes[i] !== undefined ? (
                   <button
                     type="button"
                     className="self-end text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
@@ -218,24 +306,24 @@ export function DojoLessonSlicePlayer({
               </section>
             ))}
 
-            {atEnd ? (
+            {chosen && atEnd ? (
               <div
                 ref={endRef}
                 className="scroll-mt-6 space-y-4 text-left text-[#1c2740]"
               >
                 <h2 className="font-display text-2xl font-medium">
-                  That&apos;s the lesson
+                  {scope === "full" ? "That's the whole lesson" : "That's the part"}
                 </h2>
                 <p className="text-[#1c2740]/70">
-                  Ready to practise {slice.kpTitle}? Dojo will start with easier
-                  questions.
+                  Back to practice on {slice.kpTitle}. Dojo will start with
+                  easier questions and build up from there.
                 </p>
                 <Button
                   type="button"
                   size="lg"
                   pending={pending === "complete"}
                   disabled={pending !== null}
-                  onClick={() => void finish("complete")}
+                  onClick={() => finish("complete")}
                 >
                   Continue
                 </Button>

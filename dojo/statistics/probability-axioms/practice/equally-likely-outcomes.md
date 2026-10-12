@@ -16,6 +16,8 @@
 **Answer:** \frac{7}{20}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** Each visitor is equally likely to be chosen, so the probability is the number of favourable visitors over the number of visitors.
 **Step:** The total is given as $N = 40$, and it matches the groups: $18 + 14 + 8 = 40$. The students number $n = 14$.
 **Step:** $P(\text{student}) = \dfrac{14}{40} = \dfrac{7}{20}$, which is $0.35$.
@@ -28,6 +30,9 @@
 **Answer:** \frac{1}{4}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
+The rule of product gives $N$ for a pair of independent choices: $N = N_1 \times N_2$.
 **Step:** Each spinner has $4$ equally likely results, so the pair has $N = 4 \cdot 4 = 16$ equally likely outcomes, from $(1,1)$ to $(4,4)$.
 **Step:** The pairs with the same number are $(1,1), (2,2), (3,3), (4,4)$, so $n = 4$.
 **Step:** $P = \dfrac{4}{16} = \dfrac{1}{4}$.
@@ -40,6 +45,8 @@
 **Answer:** \frac{7}{8}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** The sample space is $\{1, 2, \dots, 8\}$ and each face is equally likely, so $N = 8$.
 **Step:** "Not a $3$" means every face except the $3$. That leaves $n = 8 - 1 = 7$ faces: $1, 2, 4, 5, 6, 7, 8$.
 **Step:** Divide the favourable count by the total, which gives $P = \dfrac{7}{8}$. Equivalently, $1 - \dfrac18$: all of the probability except the one face.
@@ -52,6 +59,8 @@
 **Answer:** \frac{7}{10}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** Each pen is equally likely to be picked, so we need the number of pens in the event over the number of pens in the drawer.
 **Step:** The total is $N = 12 + 9 + 4 + 5 = 30$ pens.
 **Step:** A pen has one colour, so the black and blue groups share no pen and we can add them: $n = 12 + 9 = 21$.
@@ -65,6 +74,9 @@
 **Answer:** \frac{7}{24}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N},$$
+and for a union of two events, count each outcome once: $n(A \cup B) = n(A) + n(B) - n(A \cap B)$.
 **Step:** There are $N = 24$ equally likely faces. We list the faces in each condition and check whether any face appears in both lists.
 **Step:** Divisible by $5$: $\{5, 10, 15, 20\}$, which is $4$ faces. Divisible by $8$: $\{8, 16, 24\}$, which is $3$ faces. No face is in both lists.
 **Step:** The lists do not overlap, so $n = 4 + 3 = 7$, and $P = \dfrac{7}{24}$.
@@ -89,6 +101,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** Results are equally likely when no one of them is favoured over another, so the formula $P(A) = n/N$ may be used.
 **Step:** I: a fair die gives each of the faces $1$ to $6$ the same chance. Equally likely.
 **Step:** II: the results $0, 1, 2$ are not equally likely. One head can happen as $HT$ or $TH$ but zero heads only as $TT$, so $P(1) = \tfrac12$ while $P(0) = \tfrac14$. Not equally likely.
@@ -102,6 +116,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Answer:** 0.504
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with $N$ counted by the rule of product (one factor per slot):
+$$P(A) = \frac{n}{N}, \qquad N = m_1 \times m_2 \times \cdots.$$
 **Step:** The code is ordered and each of the $4$ slots takes any of $10$ digits, so the whole sample space has $N = 10^4 = 10\,000$ codes.
 **Step:** With no repeated digit, the first slot has $10$ choices, the second $9$, the third $8$ and the fourth $7$. That is a permutation: $n = P(10, 4) = 10 \cdot 9 \cdot 8 \cdot 7 = 5040$.
 **Step:** $P = \dfrac{5040}{10\,000} = 0.504$.
@@ -114,6 +130,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Answer:** \frac{1}{720}
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** There is exactly one correct PIN, so the number of favourable outcomes is $n = 1$.
 **Step:** The number of possible PINs is the number of ordered, no-repeat choices of $3$ digits from $10$: $N = 10 \cdot 9 \cdot 8 = 720$.
 **Step:** Every PIN is equally likely to be guessed, so $P = \dfrac{1}{720}$.
@@ -126,6 +144,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Answer:** \frac{2}{87}
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The two cards form a group and the order does not matter, so both counts use combinations.
 **Step:** The whole sample space is every pair from $30$ cards: $N = \dbinom{30}{2} = \dfrac{30 \cdot 29}{2} = 435$.
 **Step:** Both jokers means a pair chosen from the $5$ jokers: $n = \dbinom{5}{2} = 10$.
@@ -139,6 +159,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Template:** $P=\dfrac{\dbinom{\blank{4}}{\blank{3}}}{\dbinom{\blank{15}}{\blank{3}}}$
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The order of the three components does not matter, so each count is a combination, and $P = n/N$ is the ratio of the two.
 **Step:** The denominator counts all the samples: choose $3$ components from all $15$, so $N = \dbinom{15}{3}$.
 **Step:** The numerator counts the samples with all three faulty: choose $3$ from the $4$ faulty ones, so $n = \dbinom{4}{3}$.
@@ -153,6 +175,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The order of drawing does not matter, so we count groups of marbles. The whole sample space is every group of $4$ from the $12$ marbles: $N = \dbinom{12}{4} = 495$.
 **Step:** For the favourable groups we choose the whites and the blacks separately. Choose $2$ of the $7$ whites: $\dbinom{7}{2} = 21$. Choose $2$ of the $5$ blacks: $\dbinom{5}{2} = 10$.
 **Step:** Both choices happen together, so multiply: $n = 21 \cdot 10 = 210$.
@@ -167,6 +191,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The bolts are taken as a group, so use combinations. The sample space is every group of $3$ from $9$ bolts: $N = \dbinom{9}{3} = 84$.
 **Step:** For the favourable groups, choose $1$ of the $5$ steel bolts, $\dbinom{5}{1} = 5$ ways, and $2$ of the $4$ brass bolts, $\dbinom{4}{2} = 6$ ways.
 **Step:** The two choices go together, so $n = 5 \cdot 6 = 30$.
@@ -181,6 +207,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Answer:** (5,3) (6,2)
 
 **Solution:**
+**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
+$$P(A) = \frac{n}{N}.$$
 **Step:** The event is "the sum is $8$". A point $(x, y)$ is in it when $x + y = 8$, so we need every pair of faces adding to $8$.
 **Step:** Go through the first die. If $x = 2$ then $y = 6$. If $x = 3$ then $y = 5$. If $x = 4$ then $y = 4$. If $x = 5$ then $y = 3$. If $x = 6$ then $y = 2$. The first three are already marked.
 **Step:** Add $(5, 3)$ and $(6, 2)$. The finished event has $5$ points in a diagonal, so $P(\text{sum is } 8) = \dfrac{5}{36}$.
@@ -194,6 +222,8 @@ III. A part is tested and recorded as pass or fail, when $95\%$ of the parts pas
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The five chips are a group, so we count groups with combinations. The sample space is every group of $5$ chips from $20$: $N = \dbinom{20}{5} = 15\,504$.
 **Step:** None defective means all five come from the $20 - 4 = 16$ good chips, so the number of favourable groups is $n = \dbinom{16}{5} = 4368$.
 **Step:** Divide:
@@ -215,6 +245,8 @@ $$P = \frac{4368}{15\,504} = \frac{91}{323}.$$
 **Correct:** 1
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The two socks are a group, so the whole sample space is every pair from the $12$ socks. This gives the denominator $\dbinom{12}{2}$. Option 4 puts it upside down, and option 5 divides by $12^2$, which counts ordered pairs with repeats.
 **Step:** "The same colour" means both white **or** both black. These are two separate ways with no overlap, so the counts add.
 **Step:** Both white: $\dbinom{7}{2} = 21$ pairs. Both black: $\dbinom{5}{2} = 10$ pairs. Together $21 + 10 = 31$. Option 2 multiplies, which would count one white pair *and* one black pair, a different event.
@@ -228,6 +260,8 @@ $$P = \frac{4368}{15\,504} = \frac{91}{323}.$$
 **Answer:** \frac{11}{221}
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
+$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 **Step:** The two cards form a group, so use combinations. The sample space is every pair of the $52$ cards: $N = \dbinom{52}{2} = \dfrac{52 \cdot 51}{2} = 1326$.
 **Step:** A deck has $3$ face cards in each of $4$ suits, so $12$ face cards. A favourable pair is chosen from these: $n = \dbinom{12}{2} = \dfrac{12 \cdot 11}{2} = 66$.
 **Step:** Divide:
@@ -243,6 +277,8 @@ $$P = \frac{66}{1326}.$$
 **Answer:** \frac{1}{3}
 
 **Solution:**
+**Step:** Recall the equally-likely rule, with $N$ counted by arrangements of objects that are partly identical:
+$$P(A) = \frac{n}{N}, \qquad \frac{N_{\text{objects}}!}{m_1!\,m_2!\cdots}.$$
 **Step:** The word has the letter S twice and four other different letters, so the number of distinct arrangements is the permutations of similar objects: $N = \dfrac{6!}{2!} = \dfrac{720}{2} = 360$.
 **Step:** For the favourable arrangements, glue the two S's into one block, SS. Now we arrange $5$ items, the block and the letters E, N, O and R, which are all different.
 **Step:** Five different items can be arranged in $n = 5! = 120$ ways. The two S's inside the block are identical, so the block has no extra internal order to count.

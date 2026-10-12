@@ -14,7 +14,7 @@ kps:
 :: id=median-and-quartiles-lesson minutes=50 title="Median, mode, percentiles and quartiles"
 
 ## The median
-:: role=tutorial
+:: role=tutorial kp=median-and-mode
 
 The mean uses the size of every observation, which is its strength and its weakness. One wild reading can drag it a long way.
 
@@ -61,7 +61,7 @@ Find the median.
 **Answer:** 41
 
 **Solution:**
-**Step:** Sort first: $38, 39, 41, 45, 52$. With $n = 5$ the middle is position $3$, and the third value is $41$ ms. Two values lie below it and two above, as they should.
+**Step:** Recall the median: the middle value of the sorted data if $n$ is odd, and the mean of the two middle values if $n$ is even. Sort first: $38, 39, 41, 45, 52$. With $n = 5$ the middle is position $3$, and the third value is $41$ ms. Two values lie below it and two above, as they should.
 
 ---
 
@@ -75,7 +75,7 @@ Find the median.
 **Answer:** 5.0
 
 **Solution:**
-**Step:** Sort the readings: $4.7, 4.8, 4.9, 5.0, 5.1, 5.3, 5.4$. With $n = 7$ the middle is position $4$, which holds $5.0$ V. Three readings sit on each side of it.
+**Step:** Recall the median: the middle value of the sorted data if $n$ is odd, and the mean of the two middle values if $n$ is even. Sort the readings: $4.7, 4.8, 4.9, 5.0, 5.1, 5.3, 5.4$. With $n = 7$ the middle is position $4$, which holds $5.0$ V. Three readings sit on each side of it.
 
 ---
 
@@ -112,7 +112,7 @@ Find the median.
 **Answer:** 15.5
 
 **Solution:**
-**Step:** Sort: $9, 14, 17, 21$. With $n = 4$ the middle two are $14$ and $17$, and their mean is $\dfrac{14 + 17}{2} = 15.5$ $\mu$F.
+**Step:** Recall the median: the middle value of the sorted data if $n$ is odd, and the mean of the two middle values if $n$ is even. Sort: $9, 14, 17, 21$. With $n = 4$ the middle two are $14$ and $17$, and their mean is $\dfrac{14 + 17}{2} = 15.5$ $\mu$F.
 
 ---
 
@@ -126,12 +126,12 @@ Find the median.
 **Answer:** 6.5
 
 **Solution:**
-**Step:** Sort: $3, 3, 5, 6, 7, 8, 9, 10$. With $n = 8$ the middle two values are in positions $4$ and $5$: they are $6$ and $7$. Their mean is $\dfrac{6 + 7}{2} = 6.5$.
+**Step:** Recall the median: the middle value of the sorted data if $n$ is odd, and the mean of the two middle values if $n$ is even. Sort: $3, 3, 5, 6, 7, 8, 9, 10$. With $n = 8$ the middle two values are in positions $4$ and $5$: they are $6$ and $7$. Their mean is $\dfrac{6 + 7}{2} = 6.5$.
 
 ---
 
 ## The mode
-:: role=tutorial
+:: role=tutorial kp=median-and-mode
 
 The median is the middle of the list. The **mode** is the value that occurs **most often**. You find it by counting, not by sorting, though a sorted list makes the counting easier.
 
@@ -175,7 +175,7 @@ $$7, \quad 9, \quad 7, \quad 3, \quad 9, \quad 7, \quad 5, \quad 3.$$
 **Answer:** 7
 
 **Solution:**
-**Step:** Tally: $3$ appears twice, $5$ once, $7$ three times, $9$ twice. The largest tally is $3$, belonging to the value $7$, so the mode is $7$.
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$ with $f(x)$ the number of times $x$ occurs. Tally: $3$ appears twice, $5$ once, $7$ three times, $9$ twice. The largest tally is $3$, belonging to the value $7$, so the mode is $7$.
 
 ---
 
@@ -189,7 +189,7 @@ Find the mode.
 **Answer:** 47
 
 **Solution:**
-**Step:** Tally: $47$ appears four times, $49$ twice, $50$ once, $51$ twice. The value $47$ has the largest tally, so the mode is $47\ \Omega$ (not $4$, which is only how often it occurs).
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$ with $f(x)$ the number of times $x$ occurs. Tally: $47$ appears four times, $49$ twice, $50$ once, $51$ twice. The value $47$ has the largest tally, so the mode is $47\ \Omega$ (not $4$, which is only how often it occurs).
 
 ---
 
@@ -220,7 +220,7 @@ $$4, \quad 7, \quad 4, \quad 1, \quad 7, \quad 3, \quad 5.$$
 **Order:** any
 
 **Solution:**
-**Step:** Tally: $1$, $3$ and $5$ appear once each, while $4$ and $7$ appear twice each. Two values tie for the top tally, so the modes are $4$ and $7$.
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$; a tie for the top tally gives more than one mode. Tally: $1$, $3$ and $5$ appear once each, while $4$ and $7$ appear twice each. Two values tie for the top tally, so the modes are $4$ and $7$.
 
 ---
 
@@ -236,7 +236,7 @@ $$10, \quad 12, \quad 12, \quad 10, \quad 15, \quad 11, \quad 12, \quad 10, \qua
 **Order:** any
 
 **Solution:**
-**Step:** Tally: $9$, $11$ and $15$ appear once; $10$ appears three times; $12$ appears three times. The top tally of $3$ is shared by $10$ and $12$, so those are the two modes.
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$; a tie for the top tally gives more than one mode. Tally: $9$, $11$ and $15$ appear once; $10$ appears three times; $12$ appears three times. The top tally of $3$ is shared by $10$ and $12$, so those are the two modes.
 
 ---
 
@@ -267,7 +267,7 @@ Find the mode.
 **Answer:** 1
 
 **Solution:**
-**Step:** The question asks for the failure count that occurs in the most months. Tally: $0$ occurs twice, $1$ four times, $2$ twice, $3$ once. The largest tally belongs to $1$, so the mode is $1$ failure per month.
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$. The question asks for the failure count that occurs in the most months. Tally: $0$ occurs twice, $1$ four times, $2$ twice, $3$ once. The largest tally belongs to $1$, so the mode is $1$ failure per month.
 
 ---
 
@@ -285,12 +285,12 @@ The data set has exactly two modes. Find them.
 **Order:** any
 
 **Solution:**
-**Step:** Tally: $5.0$ occurs twice and $5.2$ occurs twice. The others ($5.1$, $5.3$, $5.4$, $5.5$) occur once each. The top tally is shared, so the modes are $5.0$ g and $5.2$ g.
+**Step:** Recall the mode: the value that occurs most often, $\text{mode} = \arg\max_x f(x)$; a tie for the top tally gives more than one mode. Tally: $5.0$ occurs twice and $5.2$ occurs twice. The others ($5.1$, $5.3$, $5.4$, $5.5$) occur once each. The top tally is shared, so the modes are $5.0$ g and $5.2$ g.
 
 ---
 
 ## Ordering data and the range
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 Everything in this lesson starts from the same step: put the data in order. Quartiles and percentiles are defined by position in the sorted list, so a slip in the sorting spoils everything after it.
 
@@ -325,7 +325,7 @@ $$7, \quad 7, \quad 12, \quad 15, \quad 18, \quad 20.$$
 **Answer:** 9
 
 **Solution:**
-**Step:** Sorted, keeping repeats: $2, 4, 6, 6, 9, 9, 11$. Counting five places along gives $9$. The two $6$'s fill positions three and four, and the first $9$ is fifth.
+**Step:** Recall that in sorted data $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, the value in position $k$ is $x_{(k)}$, and repeats keep their own positions. Sorted, keeping repeats: $2, 4, 6, 6, 9, 9, 11$. Counting five places along gives $9$. The two $6$'s fill positions three and four, and the first $9$ is fifth.
 
 ---
 
@@ -335,7 +335,7 @@ $$7, \quad 7, \quad 12, \quad 15, \quad 18, \quad 20.$$
 **Answer:** 25
 
 **Solution:**
-**Step:** Sorted: $25, 25, 28, 31, 31, 40$. The two $25$'s take the first two places, so the second value is $25$, not $28$.
+**Step:** Recall that in sorted data $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, the value in position $k$ is $x_{(k)}$, and repeats keep their own positions. Sorted: $25, 25, 28, 31, 31, 40$. The two $25$'s take the first two places, so the second value is $25$, not $28$.
 
 ---
 
@@ -362,7 +362,7 @@ $$14, \quad 6, \quad 21, \quad 9, \quad 17, \quad 11.$$
 **Answer:** 15
 
 **Solution:**
-**Step:** The largest value is $21$ and the smallest is $6$, so the range is $21 - 6 = 15$.
+**Step:** Recall the range $\text{range} = \max - \min$. The largest value is $21$ and the smallest is $6$, so the range is $21 - 6 = 15$.
 
 ---
 
@@ -376,12 +376,12 @@ Find the range.
 **Answer:** 14
 
 **Solution:**
-**Step:** The largest value is $6$ and the smallest is $-8$. Subtracting a negative adds, so the range is $6 - (-8) = 14$ degrees Celsius.
+**Step:** Recall the range $\text{range} = \max - \min$. The largest value is $6$ and the smallest is $-8$. Subtracting a negative adds, so the range is $6 - (-8) = 14$ degrees Celsius.
 
 ---
 
 ## Quartiles
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 The median cuts the sorted data into a lower half and an upper half. Cutting each half at its own median gives the **quartiles**, which divide the data into four parts with roughly a quarter of the observations in each:
 
@@ -434,7 +434,7 @@ $$2, \quad 5, \quad 8, \quad 10, \quad 13, \quad 16, \quad 20.$$
 **Answer:** 16
 
 **Solution:**
-**Step:** With $n = 7$ the median is the fourth value, $10$. It is left out, so the upper half is $13, 16, 20$. Its median is the middle value, so $Q_3 = 16$.
+**Step:** Recall that $Q_1$ is the median of the lower half and $Q_3$ the median of the upper half, with the overall median left out of both halves when $n$ is odd. With $n = 7$ the median is the fourth value, $10$. It is left out, so the upper half is $13, 16, 20$. Its median is the middle value, so $Q_3 = 16$.
 
 ---
 
@@ -449,7 +449,7 @@ $$4, \quad 7, \quad 9, \quad 12, \quad 15, \quad 18, \quad 21, \quad 26, \quad 3
 **Answer:** 30
 
 **Solution:**
-**Step:** There are $n = 11$ values, so the median is the sixth, $18$, and it is left out. The lower half is $4, 7, 9, 12, 15$ and the upper half is $21, 26, 30, 33, 41$. Each half has five values, so each median is the middle (third) one: $Q_1 = 9$ and $Q_3 = 30$.
+**Step:** Recall that $Q_1$ is the median of the lower half and $Q_3$ the median of the upper half, with the overall median left out of both halves when $n$ is odd. There are $n = 11$ values, so the median is the sixth, $18$, and it is left out. The lower half is $4, 7, 9, 12, 15$ and the upper half is $21, 26, 30, 33, 41$. Each half has five values, so each median is the middle (third) one: $Q_1 = 9$ and $Q_3 = 30$.
 
 ---
 
@@ -487,7 +487,7 @@ $$3, \quad 7, \quad 8, \quad 12, \quad 15, \quad 19, \quad 24, \quad 30.$$
 **Answer:** 21.5
 
 **Solution:**
-**Step:** With $n = 8$ the data split into two halves of four, $3, 7, 8, 12$ and $15, 19, 24, 30$. Each half has an even count, so its median is the mean of its middle pair: $Q_1 = \dfrac{7 + 8}{2} = 7.5$ and $Q_3 = \dfrac{19 + 24}{2} = 21.5$.
+**Step:** Recall that $Q_1$ is the median of the lower half and $Q_3$ the median of the upper half, with the overall median left out of both halves when $n$ is odd. With $n = 8$ the data split into two halves of four, $3, 7, 8, 12$ and $15, 19, 24, 30$. Each half has an even count, so its median is the mean of its middle pair: $Q_1 = \dfrac{7 + 8}{2} = 7.5$ and $Q_3 = \dfrac{19 + 24}{2} = 21.5$.
 
 ---
 
@@ -504,12 +504,12 @@ Find $Q_1$ and $Q_3$.
 **Answer:** 27
 
 **Solution:**
-**Step:** The data aren't sorted, so sort first: $9, 12, 15, 22, 27, 31$. With $n = 6$ the halves are $9, 12, 15$ and $22, 27, 31$, each with three values. The middle value of each half gives $Q_1 = 12$ and $Q_3 = 27$.
+**Step:** Recall that $Q_1$ is the median of the lower half and $Q_3$ the median of the upper half of the sorted data. The data aren't sorted, so sort first: $9, 12, 15, 22, 27, 31$. With $n = 6$ the halves are $9, 12, 15$ and $22, 27, 31$, each with three values. The middle value of each half gives $Q_1 = 12$ and $Q_3 = 27$.
 
 ---
 
 ## The interquartile range
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 The range depends on the two most extreme observations, so it is as fragile as the mean. The **interquartile range** keeps only the middle half of the data:
 
@@ -546,7 +546,7 @@ $$\text{IQR} = 26 - 11.5 = 14.5.$$
 **Answer:** 23
 
 **Solution:**
-**Step:** The IQR is the third quartile minus the first: $41 - 18 = 23$. The middle half of the data spans $23$ units.
+**Step:** Recall $\text{IQR} = Q_3 - Q_1$. The IQR is the third quartile minus the first: $41 - 18 = 23$. The middle half of the data spans $23$ units.
 
 ---
 
@@ -558,12 +558,12 @@ $$33, \quad 12, \quad 25, \quad 40, \quad 18, \quad 29, \quad 21.$$
 **Answer:** 15
 
 **Solution:**
-**Step:** Sort: $12, 18, 21, 25, 29, 33, 40$. With $n = 7$ the median is $25$, left out of both halves. The lower half is $12, 18, 21$ so $Q_1 = 18$; the upper half is $29, 33, 40$ so $Q_3 = 33$. Then $\text{IQR} = 33 - 18 = 15$.
+**Step:** Recall $\text{IQR} = Q_3 - Q_1$, with $Q_1$ and $Q_3$ the medians of the lower and upper halves. Sort: $12, 18, 21, 25, 29, 33, 40$. With $n = 7$ the median is $25$, left out of both halves. The lower half is $12, 18, 21$ so $Q_1 = 18$; the upper half is $29, 33, 40$ so $Q_3 = 33$. Then $\text{IQR} = 33 - 18 = 15$.
 
 ---
 
 ## Locating a value with the quartiles
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 Once you have $Q_1$, $Q_2$ and $Q_3$, you can say where any observation sits. The three quartiles cut the number line into four zones:
 
@@ -619,7 +619,7 @@ III. The value lies below $Q_1$.
 **Correct:** 3
 
 **Solution:**
-**Step:** Compare with the cuts: $20 < 23 < 28$, so $23$ lies between $Q_2$ and $Q_3$.
+**Step:** Recall that $Q_1$, $Q_2$ and $Q_3$ cut the ordered data into four parts of about a quarter each. Compare with the cuts: $20 < 23 < 28$, so $23$ lies between $Q_2$ and $Q_3$.
 **Step:** Statement I is true, as just shown. Statement II is true: $23$ is above the median, and at least half the data are at or below the median, so $23$ beats at least half. Statement III is false, since $23$ is well above $Q_1 = 12$.
 **Step:** Only I and II are true, so the answer is "I and II only".
 
@@ -637,13 +637,13 @@ III. The value lies below $Q_1$.
 **Correct:** 3
 
 **Solution:**
-**Step:** Find the quartiles. With $n = 8$ the halves are $5, 8, 10, 14$ and $17, 21, 26, 33$, giving $Q_1 = \dfrac{8 + 10}{2} = 9$ and $Q_3 = \dfrac{21 + 26}{2} = 23.5$. The median is $\dfrac{14 + 17}{2} = 15.5$.
+**Step:** Recall that $Q_1$, $Q_2$ and $Q_3$ cut the ordered data into four parts of about a quarter each, with $Q_1$ and $Q_3$ the medians of the lower and upper halves. Find the quartiles. With $n = 8$ the halves are $5, 8, 10, 14$ and $17, 21, 26, 33$, giving $Q_1 = \dfrac{8 + 10}{2} = 9$ and $Q_3 = \dfrac{21 + 26}{2} = 23.5$. The median is $\dfrac{14 + 17}{2} = 15.5$.
 **Step:** Compare: $15.5 < 18 < 23.5$, so $18$ lies between the median and $Q_3$.
 
 ---
 
 ## Percentiles and percentile rank
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 Quartiles mark the $25\%$, $50\%$ and $75\%$ points of the data. A **percentile** is the same idea for any percentage. The $p$th percentile is a value with about $p\%$ of the data at or below it and the other $(100 - p)\%$ above it. The quartiles are roughly the $25$th, $50$th and $75$th percentiles.
 
@@ -684,7 +684,7 @@ Find the percentile rank of the value $15$, as a whole-number percentage.
 **Answer:** 80
 
 **Solution:**
-**Step:** Count the values at or below $15$. Everything up to and including $15$ counts, and repeated values count every time: $3, 5, 5, 8, 10, 12, 12, 15$ is $8$ values.
+**Step:** Recall $\text{percentile rank} = \dfrac{\text{number at or below the value}}{n} \times 100\%$. Count the values at or below $15$. Everything up to and including $15$ counts, and repeated values count every time: $3, 5, 5, 8, 10, 12, 12, 15$ is $8$ values.
 **Step:** The data set has $n = 10$ values, so the percentile rank is $\dfrac{8}{10} = 80\%$.
 
 ---
@@ -695,7 +695,7 @@ Find the percentile rank of the value $15$, as a whole-number percentage.
 **Answer:** 65
 
 **Solution:**
-**Step:** The count at or below the sensor is $26$ out of $n = 40$. Then $\dfrac{26}{40} = 0.65$, so the percentile rank is $65\%$.
+**Step:** Recall $\text{percentile rank} = \dfrac{\text{number at or below the value}}{n} \times 100\%$. The count at or below the sensor is $26$ out of $n = 40$. Then $\dfrac{26}{40} = 0.65$, so the percentile rank is $65\%$.
 
 ---
 
@@ -734,7 +734,7 @@ III. This unit is quieter than the average unit in the batch.
 **Correct:** 2
 
 **Solution:**
-**Step:** The $p$th percentile means about $p\%$ of the data is at or below the value. Here $p = 30$, so about $30\%$ of the lot has a yield no higher than this wafer's. Option 2 says that. Options 1 and 5 confuse the percentile with a score, option 3 reverses the direction, and option 4 uses the wrong percentage.
+**Step:** Recall that the $p$th percentile has about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. The $p$th percentile means about $p\%$ of the data is at or below the value. Here $p = 30$, so about $30\%$ of the lot has a yield no higher than this wafer's. Option 2 says that. Options 1 and 5 confuse the percentile with a score, option 3 reverses the direction, and option 4 uses the wrong percentage.
 
 ---
 
@@ -756,7 +756,7 @@ III. This sensor responded more slowly than most of the lot.
 **Correct:** 2
 
 **Solution:**
-**Step:** Statement I is the definition of the $10$th percentile: about $10\%$ of the data is at or below this value. Shorter response times are faster, so those are the same or faster.
+**Step:** Recall that the $p$th percentile has about $p\%$ of the data at or below it and about $(100 - p)\%$ above it. Statement I is the definition of the $10$th percentile: about $10\%$ of the data is at or below this value. Shorter response times are faster, so those are the same or faster.
 **Step:** Statement II follows: if $10\%$ are at or below, the other $100\% - 10\% = 90\%$ are above, so they responded more slowly.
 **Step:** Statement III is false. Nine in ten sensors were slower than this one, so it is among the fastest. The correct choice is "I and II only".
 
@@ -787,7 +787,7 @@ Dana's solder-joint strength is at the $72$nd percentile of her batch. Raj's, on
 **Correct:** 2
 
 **Solution:**
-**Step:** Percentiles are measured within each wafer's own lot, so they are directly comparable. B is at the $60$th percentile, so about $60\%$ of its lot is at or below it, against only about $35\%$ for A. B stands higher.
+**Step:** Recall that the $p$th percentile has about $p\%$ of the data at or below it, measured within a group. Percentiles are measured within each wafer's own lot, so they are directly comparable. B is at the $60$th percentile, so about $60\%$ of its lot is at or below it, against only about $35\%$ for A. B stands higher.
 **Step:** Option 3 treats a percentile as a raw score, which it is not. Option 5 is wrong because comparing position within the group is exactly what percentiles are for.
 
 ---
@@ -810,7 +810,7 @@ III. The comparison is based on position within each group.
 **Correct:** 2
 
 **Solution:**
-**Step:** Statement I: P's percentile ($45$) is higher than Q's ($25$), so P scored at or above a larger share of their own cohort than Q did. In position terms P is higher in their group. True.
+**Step:** Recall that the $p$th percentile has about $p\%$ of the data at or below it, measured within a group. Statement I: P's percentile ($45$) is higher than Q's ($25$), so P scored at or above a larger share of their own cohort than Q did. In position terms P is higher in their group. True.
 **Step:** Statement II is false: the cohorts are different, so percentiles say nothing about which raw score is bigger. Q's raw score could even be the higher one.
 **Step:** Statement III is true: that is what a percentile compares. The answer is "I and III only".
 
@@ -820,7 +820,7 @@ III. The comparison is based on position within each group.
 :: id=median-and-quartiles-recap minutes=7 title="Median, mode, percentiles and quartiles: recap"
 
 ## Median and mode
-:: role=tutorial
+:: role=tutorial kp=median-and-mode
 
 Sort the data. The median is the middle value if $n$ is odd (position $\tfrac{n+1}{2}$), or the mean of the two middle values if $n$ is even. It is resistant to extreme values. The mode is the most frequent value. There can be several modes when the top tally is shared, and the mode is a data value, not the count.
 
@@ -834,7 +834,7 @@ Data: $5, 9, 5, 2, 9, 7$. Sorted: $2, 5, 5, 7, 9, 9$. The median is $\tfrac{5 + 
 ---
 
 ## Range, quartiles, IQR and percentiles
-:: role=tutorial
+:: role=tutorial kp=quartiles-and-iqr
 
 $$\text{range} = \max - \min, \qquad \text{IQR} = Q_3 - Q_1.$$
 

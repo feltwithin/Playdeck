@@ -22,6 +22,9 @@ $$12, \quad 7, \quad 10, \quad 15$$
 **Answer:** \frac{34}{3}
 
 **Solution:**
+**Step:** Recall the definition of the sample variance. For $n$ values $x_1, \dots, x_n$ with mean $\bar{x}$,
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+the sum of the squared deviations from the mean, divided by $n - 1$.
 **Step:** Start with the mean. There are $n = 4$ values with sum $44$, so $\bar{x} = \dfrac{44}{4} = 11$.
 **Step:** The deviations from $11$ are $1, -4, -1, 4$. Squaring each gives $1, 16, 1, 16$.
 **Step:** The sum of squared deviations is $1 + 16 + 1 + 16 = 34$.
@@ -37,6 +40,9 @@ $$-2, \quad 3, \quad 1, \quad -4, \quad 7$$
 **Answer:** \frac{37}{2}
 
 **Solution:**
+**Step:** Recall the definition of the sample variance. For $n$ values $x_1, \dots, x_n$ with mean $\bar{x}$,
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+the sum of the squared deviations from the mean, divided by $n - 1$.
 **Step:** Find the mean, minding the signs. The sum is $-2 + 3 + 1 - 4 + 7 = 5$, and $n = 5$, so $\bar{x} = 1$.
 **Step:** Subtract $1$ from each value: the deviations are $-3, 2, 0, -5, 6$.
 **Step:** Square and add. Squares are never negative:
@@ -55,6 +61,9 @@ Find the sample variance $s^2$.
 **Answer:** 14
 
 **Solution:**
+**Step:** Recall the definition of the sample variance. For $n$ values $x_1, \dots, x_n$ with mean $\bar{x}$,
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+the sum of the squared deviations from the mean, divided by $n - 1$.
 **Step:** The definition needs the mean first. The depths add up to $125$ and $n = 5$, so $\bar{x} = 25$ mm.
 **Step:** The deviations from $25$ are $-5, 1, -2, 5, 1$.
 **Step:** Square and add: $25 + 1 + 4 + 25 + 1 = 56$.
@@ -106,7 +115,10 @@ $$\sum_{i=1}^{9} x_i = 72, \qquad \sum_{i=1}^{9} x_i^2 = 640$$
 **Answer:** 8
 
 **Solution:**
-**Step:** Use the shortcut formula with $n = 9$, $\sum x_i = 72$ and $\sum x_i^2 = 640$.
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** Here $n = 9$, $\sum x_i = 72$ and $\sum x_i^2 = 640$.
 **Step:** The correction term is $\dfrac{72^2}{9} = \dfrac{5184}{9} = 576$.
 **Step:** The sum of squared deviations is $640 - 576 = 64$. Dividing by $n - 1 = 8$ gives $s^2 = \dfrac{64}{8} = 8$ $\text{kN}^2$.
 
@@ -137,7 +149,10 @@ $$3, \quad 8, \quad 4, \quad 10, \quad 5, \quad 6$$
 **Answer:** \frac{34}{5}
 
 **Solution:**
-**Step:** Use the shortcut formula, which needs $n$, $\sum x_i$ and $\sum x_i^2$. Here $n = 6$ and $\sum x_i = 36$.
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** The formula needs $n$, $\sum x_i$ and $\sum x_i^2$. Here $n = 6$ and $\sum x_i = 36$.
 **Step:** Square each value and add: $\sum x_i^2 = 9 + 64 + 16 + 100 + 25 + 36 = 250$.
 **Step:** The correction term is $\dfrac{36^2}{6} = 216$, so
 $$s^2 = \frac{250 - 216}{5} = \frac{34}{5}.$$
@@ -154,7 +169,10 @@ Find the sample variance $s^2$. Do not round.
 **Answer:** \frac{17}{3}
 
 **Solution:**
-**Step:** Collect the sums for the shortcut formula: $n = 7$ and $\sum x_i = 84$.
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** Collect the sums it needs: $n = 7$ and $\sum x_i = 84$.
 **Step:** Square and add: $\sum x_i^2 = 121 + 196 + 81 + 256 + 144 + 100 + 144 = 1042$.
 **Step:** The correction term is $\dfrac{84^2}{7} = \dfrac{7056}{7} = 1008$, so the sum of squared deviations is $1042 - 1008 = 34$.
 **Step:** Divide by $n - 1 = 6$: $s^2 = \dfrac{34}{6} = \dfrac{17}{3}$.
@@ -169,7 +187,10 @@ $$-5, \quad -1, \quad 2, \quad 4, \quad -3, \quad 3$$
 **Answer:** \frac{64}{5}
 
 **Solution:**
-**Step:** For the shortcut formula we need $n = 6$, the sum and the sum of squares. The sum is $-5 - 1 + 2 + 4 - 3 + 3 = 0$.
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** We need $n = 6$, the sum and the sum of squares. The sum is $-5 - 1 + 2 + 4 - 3 + 3 = 0$.
 **Step:** Square each value (every square is positive): $\sum x_i^2 = 25 + 1 + 4 + 16 + 9 + 9 = 64$.
 **Step:** The correction term is $\dfrac{0^2}{6} = 0$. When the mean is $0$, the sum of squares *is* the sum of squared deviations.
 **Step:** So $s^2 = \dfrac{64 - 0}{5} = \dfrac{64}{5}$.
@@ -186,7 +207,10 @@ Find the sample variance $s^2$. Do not round.
 **Answer:** \frac{46}{5}
 
 **Solution:**
-**Step:** Use the shortcut formula with $n = 6$. The sum is $\sum x_i = 300$.
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** Here $n = 6$. The sum is $\sum x_i = 300$.
 **Step:** The sum of squares is $\sum x_i^2 = 2304 + 2704 + 2209 + 3025 + 2500 + 2304 = 15046$.
 **Step:** The correction term is $\dfrac{300^2}{6} = \dfrac{90000}{6} = 15000$, so the sum of squared deviations is $15046 - 15000 = 46$.
 **Step:** Divide by $n - 1 = 5$: $s^2 = \dfrac{46}{5}$.
@@ -202,7 +226,10 @@ $$2, \quad 9, \quad 4, \quad 7, \quad 8$$
 **Answer:** \sqrt{\frac{17}{2}}
 
 **Solution:**
-**Step:** The standard deviation is the square root of the variance, so find $s^2$ first. The mean is $\bar{x} = \dfrac{30}{5} = 6$.
+**Step:** Recall the two definitions. The sample standard deviation is the square root of the sample variance,
+$$s = \sqrt{s^2}, \qquad s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+where $n$ is the number of values and $\bar{x}$ their mean.
+**Step:** Find $s^2$ first. The mean is $\bar{x} = \dfrac{30}{5} = 6$.
 **Step:** The deviations are $-4, 3, -2, 1, 2$, and their squares add up to $16 + 9 + 4 + 1 + 4 = 34$. So $s^2 = \dfrac{34}{4} = \dfrac{17}{2}$.
 **Step:** Take the square root: $s = \sqrt{\dfrac{17}{2}} \approx 2.92$.
 
@@ -218,7 +245,10 @@ Find the sample standard deviation $s$. Do not round.
 **Answer:** \sqrt{\frac{34}{5}}
 
 **Solution:**
-**Step:** Find the variance first, with the shortcut formula: $n = 6$, $\sum x_i = 24$ and $\sum x_i^2 = 1 + 36 + 9 + 64 + 4 + 16 = 130$.
+**Step:** Recall that $s = \sqrt{s^2}$, and the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
+**Step:** Find the variance first: $n = 6$, $\sum x_i = 24$ and $\sum x_i^2 = 1 + 36 + 9 + 64 + 4 + 16 = 130$.
 **Step:** The correction term is $\dfrac{24^2}{6} = 96$, so $s^2 = \dfrac{130 - 96}{5} = \dfrac{34}{5}$.
 **Step:** Take the square root: $s = \sqrt{\dfrac{34}{5}} \approx 2.61$ mm, back in the units of the data.
 
@@ -235,6 +265,9 @@ Find the sample standard deviation $s$.
 **Tolerance:** 0.000001
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, where the sample variance is
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+the sum of squared deviations from the mean $\bar{x}$, divided by $n - 1$ for $n$ values.
 **Step:** Find the mean first. The values add up to $3.0$ and $n = 5$, so $\bar{x} = 0.6$ µm. It's a tidy number, so the definition is easy to use.
 **Step:** The deviations from $0.6$ are $-0.2, 0.1, -0.1, 0.3, -0.1$.
 **Step:** Square and add, taking care with the decimals ($0.2^2 = 0.04$, not $0.4$):
@@ -251,6 +284,9 @@ $$-6, \quad 2, \quad -1, \quad 5, \quad 0$$
 **Answer:** \sqrt{\frac{33}{2}}
 
 **Solution:**
+**Step:** Recall that $s = \sqrt{s^2}$, where the sample variance is
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1},$$
+the sum of squared deviations from the mean $\bar{x}$, divided by $n - 1$ for $n$ values.
 **Step:** Find the variance first. The sum is $-6 + 2 - 1 + 5 + 0 = 0$, so the mean is $\bar{x} = 0$.
 **Step:** With a mean of $0$, each deviation is just the value itself, so the squared deviations are $36, 4, 1, 25, 0$.
 **Step:** They add up to $66$. Divide by $n - 1 = 4$: $s^2 = \dfrac{66}{4} = \dfrac{33}{2}$.
@@ -268,7 +304,9 @@ Find the sample standard deviation $s$.
 **Answer:** 3
 
 **Solution:**
-**Step:** This asks for $s$ from summary sums, so there are two stages: the shortcut formula for $s^2$, then a square root.
+**Step:** This asks for $s$ from summary sums, so there are two stages: the shortcut formula for $s^2$, then a square root. Recall
+$$s = \sqrt{s^2}, \qquad s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
 **Step:** The correction term is $\dfrac{40^2}{8} = \dfrac{1600}{8} = 200$.
 **Step:** The sum of squared deviations is $263 - 200 = 63$, so
 $$s^2 = \frac{63}{7} = 9.$$
@@ -290,6 +328,9 @@ Find the sample variance and the sample standard deviation. Do not round.
 **Answer:** \sqrt{\frac{25}{2}}
 
 **Solution:**
+**Step:** Recall the definitions. The sample variance and standard deviation are
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}, \qquad s = \sqrt{s^2},$$
+where $n$ is the number of values and $\bar{x}$ their mean.
 **Step:** Start with the mean: $\sum x_i = 80$ and $n = 5$, so $\bar{x} = 16$ mm.
 **Step:** The deviations from $16$ are $-1, 2, -4, 5, -2$. Check that they add up to $0$: $-1 + 2 - 4 + 5 - 2 = 0$. ✓
 **Step:** Square and add: $1 + 4 + 16 + 25 + 4 = 50$. Divide by $n - 1 = 4$:
@@ -311,6 +352,9 @@ Find the sample range and the sample standard deviation. Do not round.
 **Answer:** \sqrt{5}
 
 **Solution:**
+**Step:** Recall the two measures. The range is $r = \max(x_i) - \min(x_i)$, and the sample standard deviation is
+$$s = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n - 1}},$$
+where $n$ is the number of values and $\bar{x}$ their mean.
 **Step:** The range only needs the extremes. The largest time is $13$ and the smallest is $7$, so $r = 13 - 7 = 6$ minutes.
 **Step:** For the standard deviation, find the mean: $\sum x_i = 50$ and $n = 5$, so $\bar{x} = 10$.
 **Step:** The deviations are $-1, 3, 1, -3, 0$, and their squares add up to $1 + 9 + 1 + 9 + 0 = 20$. So $s^2 = \dfrac{20}{4} = 5$.
@@ -329,6 +373,9 @@ Find the sample variance $s^2$. Do not round.
 **Answer:** \frac{24}{5}
 
 **Solution:**
+**Step:** Recall the shortcut formula for the sample variance:
+$$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1},$$
+where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is the sum of their squares.
 **Step:** Squaring numbers like $1007$ is slow and error-prone. Notice that variance measures spread around the mean, so it doesn't change if we subtract the same number from every value: every value and the mean shift together, and the deviations stay the same.
 **Step:** Subtract $1000$ from each reading. The data become
 $$2, \quad 5, \quad 1, \quad 7, \quad 4, \quad 5,$$

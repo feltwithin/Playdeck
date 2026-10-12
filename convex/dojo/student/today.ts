@@ -3,7 +3,7 @@ import { v } from "convex/values"
 import type { MutationCtx } from "../../_generated/server"
 import { mutation, query } from "../../_generated/server"
 import { requireDojoStudent } from "../lib/access"
-import { dailyRow, loadDaily, questBonus, savedGoal, settingsRow } from "../lib/daily"
+import { addTotalXp, dailyRow, loadDaily, questBonus, savedGoal, settingsRow } from "../lib/daily"
 import {
   clampCustomGoal,
   clampSuggestedGoal,
@@ -98,6 +98,7 @@ export const lockGoal = mutation({
       quests: bonus.quests ?? quests,
       xp: row.xp + bonus.xp,
     })
+    await addTotalXp(ctx, user.uid, bonus.xp)
     return null
   },
 })

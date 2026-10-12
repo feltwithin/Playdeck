@@ -11,6 +11,7 @@ Four points are already on the grid. Add the two missing points, for minutes $5$
 **Answer:** (5,33) (6,35)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), joined in order, with the order the readings were taken in on the horizontal axis and the reading on the vertical axis.
 **Step:** A time-sequence plot has one dot per reading: the order the reading was taken in goes on the horizontal axis and the measured value goes on the vertical axis. So each column of the table is one point $(\text{minute}, \text{output})$.
 **Step:** The grid already shows minutes $1$ to $4$. Minute $5$ had an output of $33$ mV, so go right to $5$ and up to $33$: the point is $(5, 33)$.
 **Step:** Minute $6$ had $35$ mV, so the last point is $(6, 35)$. Joined in order, the dots wobble but end higher than they began.
@@ -30,6 +31,7 @@ Four points are already on the grid. Add the two missing points, for days $5$ an
 **Answer:** (5,10) (6,8)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), joined in order, with the order the readings were taken in on the horizontal axis and the reading on the vertical axis.
 **Step:** The plot uses the day, which is the order of the data, as the horizontal coordinate and the count as the vertical coordinate. The first four days are already drawn.
 **Step:** Day $5$ had $10$ scrapped units, so the point is $(5, 10)$: go right to day $5$ and up to the level $10$.
 **Step:** Day $6$ had $8$ units, so the point is $(6, 8)$. The finished plot goes down and up from day to day around a level near $8$, which is what a steady process looks like.
@@ -49,6 +51,7 @@ Five points are already on the grid. Add the two missing points, for hours $6$ a
 **Answer:** (6,108) (7,107)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), joined in order, on axes with evenly spaced scales. An axis need not start at zero, as long as its tick marks are labelled.
 **Step:** Each reading becomes a dot at (hour, temperature). Notice that the vertical scale starts at $98$, not at $0$: all the readings are near $100$, so starting the axis near them spreads the dots out and makes the pattern visible.
 **Step:** For hour $6$ the temperature is $108$, so go right to $6$ and up to $108$: the point is $(6, 108)$. Be careful to count up from $98$, not from the bottom of the page.
 **Step:** For hour $7$ the temperature is $107$, so the point is $(7, 107)$.
@@ -69,6 +72,7 @@ Five points are already on the grid. Add the three missing points, for weeks $6$
 **Answer:** (6,232) (7,230) (8,236)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), joined in order, with the order the readings were taken in on the horizontal axis and the reading on the vertical axis.
 **Step:** Read each remaining column as a pair (week, offset): $(6, 232)$, $(7, 230)$ and $(8, 236)$. The week is the order of the readings and goes on the horizontal axis.
 **Step:** The vertical scale starts at $216$ and steps up by $2$. So $232$ is the mark eight steps above $216$, $230$ is one step lower, and $236$ is two steps above $232$. Counting steps from the labelled marks is safer than guessing where a value sits.
 **Step:** Place the three dots one at a time: week $6$ at $232$, week $7$ just below it at $230$, and week $8$ at the highest level $236$.
@@ -89,6 +93,7 @@ Seven points are already on the grid. Add the three missing points, for readings
 **Answer:** (8,21) (9,24) (10,22)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), joined in order, with the order the readings were taken in on the horizontal axis and the reading on the vertical axis.
 **Step:** Each column of the table is one point: the reading number goes along the bottom and the voltage goes up the side. The first seven are drawn already, including the jump from $16$ to $22$ at reading $6$.
 **Step:** Reading $8$ is $21$ V, reading $9$ is $24$ V and reading $10$ is $22$ V, so add $(8, 21)$, $(9, 24)$ and $(10, 22)$. Each is found by going right to the reading number and up to the voltage.
 **Step:** Look at the finished plot: the first five dots sit near $14$ and the last five near $22$, with one jump in between and no gradual climb. That is a **shift**, not a trend.
@@ -112,6 +117,7 @@ Which pattern does the plot show?
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the patterns a time-sequence plot can show: a **trend** (a steady rise or fall over time), a **shift** (a jump to a new level that then stays), a **cycle** (a repeating up-and-down pattern), or no pattern, just random scatter around a level.
 **Step:** Start by looking at the two ends of the plot. The first readings are around $75$ to $78$ and the last readings are in the same range, so there is no steady climb or fall. That rules out an upward trend and a downward trend.
 **Step:** Next look for a jump. The dots do not move to a new level and stay there, so it is not a shift. And the ups and downs are irregular, with no wave that repeats at equal gaps, so it is not a cycle.
 **Step:** What remains is random wobbling around one level, between about $74$ and $79$. That is a **stable** pattern: the process is behaving the same way throughout.
@@ -134,6 +140,7 @@ Which pattern does the plot show?
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall the patterns a time-sequence plot can show: a **trend** (a steady rise or fall over time), a **shift** (a jump to a new level that then stays), a **cycle** (a repeating up-and-down pattern), or no pattern, just random scatter around a level.
 **Step:** The first six dots sit near $41$ and the last six sit near $51$. Between day $6$ and day $7$ the line jumps up by about $10$.
 **Step:** After that jump the dots stay around the new level. They do not keep climbing, which is what an upward trend would do, and they do not come back down in a wave, which is what a cycle would do.
 **Step:** One jump to a level that then holds is a **shift**. It is worth asking what changed between days $6$ and $7$.
@@ -156,6 +163,7 @@ Which description fits the plot best?
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the patterns a time-sequence plot can show: a **trend** (a steady rise or fall over time), a **shift** (a jump to a new level that then stays), a **cycle** (a repeating up-and-down pattern), or no pattern, just random scatter around a level.
 **Step:** The line does not climb overall, it does not jump once and stay, and it clearly is not flat. It rises and falls in a wave that comes back to the same shape, so the pattern is a **cycle**. That rules out options 3, 4 and 5.
 **Step:** To find the length of one cycle, measure from peak to peak. The peaks are at readings $3$ and $11$.
 **Step:** The gap is $11 - 3 = 8$ readings, so one cycle is about $8$ readings long (option 2).
@@ -179,6 +187,7 @@ Which pattern does the plot show?
 **Correct:** 4
 
 **Solution:**
+**Step:** Recall the patterns a time-sequence plot can show: a **trend** (a steady rise or fall over time), a **shift** (a jump to a new level that then stays), a **cycle** (a repeating up-and-down pattern), or no pattern, just random scatter around a level.
 **Step:** The line wobbles, so it is easy to be distracted by the small ups and downs. Ignore them and compare the two ends instead: the first readings are about $20$ to $25$ and the last readings are about $31$ to $35$.
 **Step:** The climb is spread across the whole record. It is not one jump, because there is no point where the line leaps and then stays level, so it is not a shift. And the ups and downs do not repeat at equal gaps, so it is not a cycle.
 **Step:** A steady drift in one direction, with wobbles on top, is a **trend**, and since the readings rise it is an **upward trend** (option 4).
@@ -196,6 +205,7 @@ What was the response time in week $7$?
 **Answer:** 27
 
 **Solution:**
+**Step:** Recall how to read a time-sequence plot: each dot is a pair (order or time, value), so to find a reading we locate its time on the horizontal axis and read the dot's height on the vertical axis.
 **Step:** The horizontal axis is the week, so find the dot above $7$. The plot has one dot for each week, and its vertical position is the reading.
 **Step:** Follow that dot straight across to the vertical axis. It sits level with the mark at $27$.
 **Step:** So the response time in week $7$ was $27$ ms. A check against the neighbours: week $6$ is $22$ and week $8$ is $25$, so $27$ fits the upward drift with its usual wobble.
@@ -212,6 +222,7 @@ At which hour did the temperature first go **above** the limit?
 **Answer:** 8
 
 **Solution:**
+**Step:** Recall how to read a time-sequence plot: each dot is a pair (order or time, value), so a reading is above a limit exactly when its dot is higher than the limit's line.
 **Step:** "Above the limit" means a dot higher than the dashed line at $40$. Go along the plot from the left and check each dot against that line.
 **Step:** Hours $1$ to $7$ are all below the line. The dot at hour $8$ is the first one above it, at $41$.
 **Step:** Be careful with hour $9$ in particular: its dot lies exactly on the dashed line at $40$, which is not above it. So the answer is hour $8$, and the reading at hour $9$ would still count as within the limit.
@@ -228,6 +239,7 @@ How many readings were above the limit?
 **Answer:** 6
 
 **Solution:**
+**Step:** Recall how to read a time-sequence plot: each dot is a pair (order or time, value), so a reading is strictly above a limit exactly when its dot is higher than the limit's line (a dot on the line is not above it).
 **Step:** We need to count the dots that are strictly higher than the dashed line at $60$. Go through the samples in order and note each dot's value.
 **Step:** The dots above $60$ are at samples $4$ ($61$), $6$ ($63$), $8$ ($64$), $9$ ($62$), $11$ ($66$) and $13$ ($65$). That is six dots.
 **Step:** The dot at sample $12$ sits exactly on the line at $60$, so it is not above it and is not counted. The answer is $6$.
@@ -247,6 +259,8 @@ By how much did the level shift?
 **Answer:** 7
 
 **Solution:**
+**Step:** Recall the size of a shift in a time-sequence plot:
+$$\text{shift} = (\text{typical level after the jump}) - (\text{typical level before the jump}).$$
 **Step:** A shift is measured as the difference between the typical level after the jump and the typical level before it. The jump is between readings $4$ and $5$, so compare readings $1$ to $4$ with readings $5$ to $8$.
 **Step:** The average before is $\dfrac{14 + 16 + 15 + 13}{4} = \dfrac{58}{4} = 14.5$.
 **Step:** The average after is $\dfrac{21 + 22 + 20 + 23}{4} = \dfrac{86}{4} = 21.5$.
@@ -266,6 +280,8 @@ By how much did the level shift?
 **Answer:** 10.5
 
 **Solution:**
+**Step:** Recall the size of a shift in a time-sequence plot, with typical levels found as means of the readings in each stretch:
+$$\text{shift} = \bar{x}_{\text{after}} - \bar{x}_{\text{before}}, \qquad \bar{x} = \frac{1}{n}\sum x_i.$$
 **Step:** The jump is between readings $4$ and $5$, so the "before" stretch has $4$ readings and the "after" stretch has $6$. The two stretches do not have to be the same length: we take an average of each.
 **Step:** Before: $\dfrac{60 + 62 + 61 + 59}{4} = \dfrac{242}{4} = 60.5$.
 **Step:** After: $\dfrac{70 + 72 + 69 + 71 + 74 + 70}{6} = \dfrac{426}{6} = 71$.
@@ -282,6 +298,8 @@ On average, by how much did the reading rise per week between week $2$ and week 
 **Answer:** 3
 
 **Solution:**
+**Step:** Recall the rate of a trend in a time-sequence plot:
+$$\text{rate} = \frac{\text{change in value}}{\text{change in time}} = \frac{y_{\text{final}} - y_{\text{initial}}}{t_{\text{final}} - t_{\text{initial}}}.$$
 **Step:** The rate of a trend is how much the value changes, divided by the time it took. Here the change is the final reading minus the first one we are using, and the time is the number of weeks between them.
 **Step:** The reading rose by $42 - 18 = 24$.
 **Step:** The time between week $2$ and week $10$ is $10 - 2 = 8$ weeks, not $9$ and not $10$: the number of weeks between two readings is the difference of their week numbers.
@@ -305,6 +323,9 @@ The plot rises and falls in a repeating wave. How many hours long is one cycle?
 **Answer:** 5
 
 **Solution:**
+**Step:** Recall the length of a cycle in a time-sequence plot:
+$$\text{cycle length} = t_{\text{next peak}} - t_{\text{this peak}},$$
+the gap between one peak and the next (the pattern repeats once per cycle).
 **Step:** The length of one cycle is the gap between one peak and the next. So first find the peaks: readings that are higher than the ones on both sides of them.
 **Step:** Hour $2$ ($17$) is higher than its neighbours $11$ and $12$. Hour $7$ ($18$) is higher than $13$ and $12$. Hour $12$ ($19$) is higher than $14$ and $13$. Those are the three peaks. (Hour $6$, at $13$, is not a peak: its neighbour at hour $7$ is higher.)
 **Step:** The gaps are $7 - 2 = 5$ and $12 - 7 = 5$, so the period is $5$ hours.
@@ -320,6 +341,8 @@ By how much did the level shift?
 **Answer:** 12
 
 **Solution:**
+**Step:** Recall the sample mean and the size of a shift:
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad \text{shift} = \bar{x}_{\text{after}} - \bar{x}_{\text{before}}.$$
 **Step:** We need the average of the last six readings, because the shift is the new level minus the old level. The overall average is the average of the two halves' averages, since the two halves have the same number of readings.
 **Step:** Let $m$ be the average of the last six. Then
 $$\frac{44 + m}{2} = 50.$$
@@ -343,6 +366,7 @@ Which question can be answered from a time-sequence plot of them, but **not** fr
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the difference between the two plots. A **time-sequence plot** keeps the order of the readings, so it shows trends, shifts and cycles; a **histogram** counts readings per class and forgets the order, so it shows only the distribution of values.
 **Step:** A histogram groups the readings by value and forgets which reading came first. So anything that only needs the *set* of values can be read from it.
 **Step:** The average, the largest reading, the standard deviation and the range all depend only on the set of values, so a histogram (or a table of the values) answers them. That rules out options 1, 2, 4 and 5.
 **Step:** Whether the readings drifted upward over the day depends on the *order* in which they were taken. Only a plot that puts time on the horizontal axis shows this. The answer is option 3.
@@ -363,6 +387,7 @@ Which conclusion is best supported?
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the difference between the two plots. A **time-sequence plot** keeps the order of the readings, so it shows trends, shifts and cycles; a **histogram** counts readings per class and forgets the order, so it shows only the distribution of values.
 **Step:** Both plots are drawn from the same thirty numbers, so neither is wrong. They answer different questions: the histogram shows how the readings are spread, and the time plot shows how they change over time. That rules out option 3.
 **Step:** The time plot goes from about $40$ to about $60$ in one steady climb. Spread evenly over the record, those readings pile up to a symmetric, hump-shaped histogram around $50$, which is why the histogram looks fine even though the process moved.
 **Step:** A steady climb with no repeat is a trend, not a cycle, so option 4 is out. And a mean of $50$ is perfectly consistent with readings that run from $40$ to $60$, so option 5 is out too.
@@ -383,6 +408,7 @@ Six points are already on the grid. Add the four missing points, for hours $7$, 
 **Answer:** (7,7.8) (8,7.9) (9,7.7) (10,8)
 
 **Solution:**
+**Step:** Recall how a time-sequence plot is drawn: one dot per reading at (order or time, value), on axes with evenly spaced scales, so each reading sits on the grid mark nearest its value.
 **Step:** The grid has a vertical step of $0.1$ starting at $6.5$, so every pH value is a mark on the grid. Count the marks from a labelled value rather than estimating the position by eye.
 **Step:** Hour $7$ has pH $7.8$. Starting from the labelled mark $7.5$, that is three marks higher, so go right to hour $7$ and up to $7.8$. Do the same for hour $8$ ($7.9$), hour $9$ ($7.7$) and hour $10$ ($8.0$).
 **Step:** Add the four points $(7, 7.8)$, $(8, 7.9)$, $(9, 7.7)$ and $(10, 8)$. Note that $8.0$ is the same grid mark as $8$.

@@ -64,6 +64,9 @@
 **Answer:** 0.25
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $J$ be "jacket flaw" and $C$ be "contact flaw". Then $P(J) = 0.62$, $P(C) = 0.48$ and "at least one flaw" is $P(J \cup C) = 0.85$. We want $P(J \cap C)$.
 **Step:** Rearrange the addition rule to solve for the overlap: $P(J \cap C) = P(J) + P(C) - P(J \cup C)$.
 **Step:** Substitute: $0.62 + 0.48 - 0.85 = 1.10 - 0.85 = 0.25$.
@@ -88,6 +91,9 @@
 **Answer:** 0.5
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $S$ be "scratched" and $V$ be "has a void". "Scratched, or has a void, or both" is the union, so $P(S \cup V) = 0.8$, with $P(V) = 0.4$ and $P(S \cap V) = 0.1$.
 **Step:** Write the addition rule with $P(S)$ unknown: $0.8 = P(S) + 0.4 - 0.1$.
 **Step:** Solve for the unknown: $P(S) = 0.8 + 0.1 - 0.4 = 0.5$. Half of the wafers are scratched.
@@ -100,6 +106,9 @@
 **Answer:** \frac{5}{8}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $R$ be "prime" and $D$ be "odd". All $8$ faces are equally likely, so each probability is a count over $8$. The primes are $2, 3, 5, 7$, so $P(R) = \dfrac48$. The odd faces are $1, 3, 5, 7$, so $P(D) = \dfrac48$.
 **Step:** The faces that are both prime and odd are $3, 5, 7$, so $P(R \cap D) = \dfrac38$. The faces $3, 5, 7$ are the double-counted ones.
 **Step:** Apply the addition rule: $\dfrac48 + \dfrac48 - \dfrac38 = \dfrac58$. Listing the favourable faces, $1, 2, 3, 5, 7$, gives $5$ faces out of $8$ as well.
@@ -112,6 +121,9 @@
 **Answer:** \frac{4}{5}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** There are $14 + 6 = 20$ people, all equally likely to be chosen. Let $E$ be "engineer" and $C$ be "certified". Then $P(E) = \dfrac{14}{20}$, and $P(C) = \dfrac{5 + 2}{20} = \dfrac{7}{20}$.
 **Step:** The people who are both an engineer and certified are the $5$ certified engineers, so $P(E \cap C) = \dfrac{5}{20}$.
 **Step:** Apply the addition rule: $\dfrac{14}{20} + \dfrac{7}{20} - \dfrac{5}{20} = \dfrac{16}{20} = \dfrac45$.
@@ -124,6 +136,9 @@
 **Answer:** \frac{7}{12}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $F$ be "multiple of $5$" and $E$ be "even". The multiples of $5$ are $5, 10, 15, 20$, which is $4$ faces. The even numbers are $12$ faces.
 **Step:** The numbers that are both a multiple of $5$ and even are $10$ and $20$, which is $2$ faces. These faces appear in both lists, so they are the overlap.
 **Step:** Apply the addition rule to the counts over $24$: $\dfrac{4}{24} + \dfrac{12}{24} - \dfrac{2}{24} = \dfrac{14}{24} = \dfrac{7}{12}$.
@@ -142,6 +157,9 @@
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** An outcome in $A \cup B$ is in $A$, in $B$, or in both. Adding $P(A)$ and $P(B)$ counts the outcomes in both **twice**.
 **Step:** To count each such outcome once, take the overlap away one time: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. That is option 2.
 **Step:** Option 1 is right only when the overlap is empty. Option 4 would count the overlap three times, and options 3 and 5 are not unions at all.
@@ -154,6 +172,9 @@
 **Template:** $P(A \cup B) = \blank{0.4} + \blank{0.35} - \blank{0.15} = \blank{0.6}$
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The addition rule starts with the two single probabilities added together: $P(A) = 0.4$ and $P(B) = 0.35$.
 **Step:** Then the probability of the overlap is subtracted once, because the overlap was counted in both single probabilities: $P(A \cap B) = 0.15$.
 **Step:** Evaluate: $0.4 + 0.35 - 0.15 = 0.75 - 0.15 = 0.6$.
@@ -166,6 +187,9 @@
 **Answer:** \frac{8}{13}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** There are $26$ red cards, so $P(\text{red}) = \dfrac{26}{52}$. Each suit has $3$ face cards and there are $4$ suits, so there are $12$ face cards and $P(\text{face}) = \dfrac{12}{52}$.
 **Step:** The cards that are both red and face cards are the jack, queen and king of hearts and of diamonds, which is $6$ cards. So $P(\text{red} \cap \text{face}) = \dfrac{6}{52}$.
 **Step:** Apply the addition rule: $\dfrac{26}{52} + \dfrac{12}{52} - \dfrac{6}{52} = \dfrac{32}{52} = \dfrac{8}{13}$.
@@ -180,6 +204,9 @@
 **Answer:** \frac{10}{13}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The numbers $3, 4, 5, 6, 7, 8, 9$ are $7$ values, and each value appears in $4$ suits, so there are $28$ numbered cards in the range. $P(\text{numbered}) = \dfrac{28}{52}$.
 **Step:** Half of the deck is black, so $P(\text{black}) = \dfrac{26}{52}$.
 **Step:** The cards that are both are the numbers $3$ to $9$ in spades and in clubs, which is $7 \times 2 = 14$ cards, so $P(\text{both}) = \dfrac{14}{52}$.
@@ -193,6 +220,9 @@
 **Answer:** \frac{25}{52}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The odd-numbered cards are the values $3, 5, 7, 9$ in $4$ suits, which is $16$ cards. The hearts are $13$ cards. So the single probabilities are $\dfrac{16}{52}$ and $\dfrac{13}{52}$.
 **Step:** The overlap is the odd-numbered hearts, the $3, 5, 7, 9$ of hearts, which is $4$ cards.
 **Step:** Add the two events: $16 + 13 = 29$ cards, but the $4$ odd hearts were counted twice. The union has $29 - 4 = 25$ cards.
@@ -206,6 +236,9 @@
 **Answer:** 0.6
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** List the outcomes of each event. The vowels are $\text{A}, \text{E}, \text{I}$, which is $3$ sections. The letters before $\text{F}$ are $\text{A}, \text{B}, \text{C}, \text{D}, \text{E}$, which is $5$ sections.
 **Step:** The letters $\text{A}$ and $\text{E}$ are on both lists, so they must be counted only once. Start with the $5$ letters before $\text{F}$ and add only the vowel that is new, which is $\text{I}$.
 **Step:** That gives $5 + 1 = 6$ favourable sections out of $10$, so $P = \dfrac{6}{10} = 0.6$. The addition rule gives the same: $3 + 5 - 2 = 6$.
@@ -218,6 +251,9 @@
 **Answer:** \frac{1}{2}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The multiples of $4$ are $4, 8, 12, 16, 20$, which is $5$ cards. The numbers less than $7$ are $1, 2, 3, 4, 5, 6$, which is $6$ cards.
 **Step:** The card $4$ is on both lists, so it is the only overlap. Count it once: $5 + 6 - 1 = 10$ favourable cards.
 **Step:** All $20$ cards are equally likely, so $P = \dfrac{10}{20} = \dfrac12$.
@@ -230,6 +266,9 @@
 **Answer:** 0.15
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $A$ be "drift in the first test" and $B$ be "drift in the second test". Then $P(A) = 0.4$, $P(B) = 0.3$ and "at least one" is the union, so $P(A \cup B) = 0.55$.
 **Step:** The two single probabilities add to $0.4 + 0.3 = 0.7$. That is more than the union $0.55$, so some units were counted twice.
 **Step:** The excess is the overlap, which the addition rule gives directly: $P(A \cap B) = P(A) + P(B) - P(A \cup B)$.
@@ -269,6 +308,9 @@
 **Answer:** \frac{23}{50}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The $50$ boards are equally likely, so each probability is a count over $50$. Let $S$ be "solder fault" and $F$ be "firmware fault": $P(S) = \dfrac{18}{50}$, $P(F) = \dfrac{14}{50}$ and $P(S \cap F) = \dfrac{9}{50}$.
 **Step:** The $9$ boards with both faults sit inside the $18$ and also inside the $14$, so they would be counted twice by a plain sum.
 **Step:** Apply the addition rule: $\dfrac{18}{50} + \dfrac{14}{50} - \dfrac{9}{50} = \dfrac{23}{50}$.
@@ -281,6 +323,9 @@
 **Answer:** \frac{1}{3}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The multiples of $4$ up to $30$ are $4, 8, \dots, 28$, which is $7$ faces. The multiples of $6$ are $6, 12, 18, 24, 30$, which is $5$ faces.
 **Step:** A number divisible by both $4$ and $6$ is divisible by their least common multiple, $12$. The faces $12$ and $24$ qualify, so the overlap is $2$ faces. The least common multiple is $12$ and not $24$, because $4$ and $6$ share a factor $2$.
 **Step:** Apply the addition rule to the counts: $7 + 5 - 2 = 10$ favourable faces out of $30$.
@@ -294,6 +339,9 @@
 **Answer:** \frac{17}{26}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** There are $26$ black cards. The prime numbers $2, 3, 5, 7$ each appear in $4$ suits, so there are $16$ prime-numbered cards.
 **Step:** The cards that are both are the primes in spades and clubs: $4$ values times $2$ black suits is $8$ cards.
 **Step:** Apply the addition rule to the counts: $26 + 16 - 8 = 34$ favourable cards out of $52$.
@@ -307,6 +355,9 @@
 **Answer:** \frac{31}{40}
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** The group has $15 + 25 = 40$ people. Let $W$ be "woman" and $L$ be "left-handed". Then $P(W) = \dfrac{25}{40}$, and the left-handed people number $6 + 10 = 16$, so $P(L) = \dfrac{16}{40}$.
 **Step:** The people who are both a woman and left-handed are the $10$ left-handed women, so $P(W \cap L) = \dfrac{10}{40}$.
 **Step:** Apply the addition rule: $\dfrac{25}{40} + \dfrac{16}{40} - \dfrac{10}{40} = \dfrac{31}{40}$.
@@ -320,6 +371,8 @@
 **Answer:** 0.51
 
 **Solution:**
+**Step:** Recall the addition rule for two events, and the complement rule for "neither":
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{neither}) = 1 - P(A \cup B).$$
 **Step:** Let $D$ be "drift fault" and $N$ be "noise fault". We are given $P(D) = 0.34$, $P(N) = 0.27$ and $P(D \cap N) = 0.12$. "Neither" is the opposite of "at least one", so we first need $P(D \cup N)$.
 **Step:** Apply the addition rule: $P(D \cup N) = 0.34 + 0.27 - 0.12 = 0.49$.
 **Step:** "Neither fault" is the complement of the union, so the complement rule applies: $P((D \cup N)') = 1 - P(D \cup N)$.
@@ -333,6 +386,9 @@
 **Answer:** 0.19
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $S$ be "the first digit is $7$" and $T$ be "the last digit is $7$". There are $10^3 = 1000$ codes, all equally likely.
 **Step:** Fix the first digit as $7$ and choose the other two freely: $10 \times 10 = 100$ codes, so $P(S) = \dfrac{100}{1000} = 0.1$. By the same count, $P(T) = 0.1$.
 **Step:** The codes that start **and** end with $7$ have only the middle digit free, so there are $10$ of them and $P(S \cap T) = \dfrac{10}{1000} = 0.01$.
@@ -346,6 +402,9 @@
 **Answer:** 0.24
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $A$ be "divisible by $6$" and $B$ be "divisible by $8$". The multiples of $6$ up to $100$ number $\lfloor 100/6 \rfloor = 16$, and the multiples of $8$ number $\lfloor 100/8 \rfloor = 12$.
 **Step:** A number divisible by both $6$ and $8$ is divisible by their least common multiple. Since $6 = 2 \cdot 3$ and $8 = 2^3$, the least common multiple is $2^3 \cdot 3 = 24$, not $48$.
 **Step:** The multiples of $24$ up to $100$ number $\lfloor 100/24 \rfloor = 4$, which are $24, 48, 72, 96$. That is the overlap.
@@ -359,6 +418,9 @@
 **Answer:** 0.7
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $x = P(B)$. Then $P(A) = 2x$, and we know the overlap $0.15$ and the union $0.9$.
 **Step:** Write the addition rule with these quantities: $0.9 = 2x + x - 0.15$.
 **Step:** Collect the terms: $3x = 0.9 + 0.15 = 1.05$, so $x = 0.35$. This is $P(B)$.
@@ -372,6 +434,9 @@
 **Answer:** 0.1
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Every probability is written in terms of the overlap $x$, so the addition rule becomes an equation in $x$ alone.
 **Step:** Write the rule: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, which becomes $0.7 = 3x + 5x - x$.
 **Step:** Combine the like terms on the right: $3x + 5x - x = 7x$, so $0.7 = 7x$.
@@ -392,6 +457,8 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the addition rule for two events, and the axiom that bounds every probability:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad 0 \le P(\cdot) \le 1.$$
 **Step:** A valid set must satisfy two conditions. The overlap cannot exceed either single probability, and the union $P(A) + P(B) - P(A \cap B)$ must not exceed $1$.
 **Step:** Test each option. Option 1 gives a union of $0.5 + 0.4 - 0.2 = 0.7$. Option 2 gives $0.3 + 0.6 - 0.3 = 0.6$, where $A$ sits inside $B$. Option 4 gives $0.2 + 0.9 - 0.15 = 0.95$. Option 5 gives $0.6$, where the two events are the same event. All four are fine.
 **Step:** Option 3 gives a union of $0.7 + 0.5 - 0.1 = 1.1$, which is greater than $1$ and so is impossible. A union is a probability and must be at most $1$.
@@ -405,6 +472,8 @@
 **Answer:** 0.5
 
 **Solution:**
+**Step:** Recall the addition rule for two events, and the probability that exactly one of them happens:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{exactly one}) = P(A) + P(B) - 2P(A \cap B).$$
 **Step:** "Exactly one" means $A$ happens without $B$, or $B$ happens without $A$. It does not include the outcomes where both happen.
 **Step:** First find the overlap with the addition rule: $P(A \cap B) = 0.5 + 0.4 - 0.7 = 0.2$.
 **Step:** The outcomes where at least one event happens have probability $0.7$, and the outcomes where both happen have probability $0.2$, so "exactly one" is the difference.
@@ -443,6 +512,9 @@ III. $P(A \cap B) \ge P(A) + P(B) - 1$
 **Correct:** 5
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+together with the fact that the overlap $A \cap B$ lies inside both $A$ and $B$, so $P(A \cap B) \le \min\{P(A), P(B)\}$.
 **Step:** Statement I: $A$ is inside $A \cup B$, so the union has at least as much probability as $A$. True.
 **Step:** Statement II: by the addition rule, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, and the overlap $P(A \cap B)$ is never negative. So the union is at most $P(A) + P(B)$. True.
 **Step:** Statement III: the union is at most $1$, so $P(A) + P(B) - P(A \cap B) \le 1$. Rearranging gives $P(A \cap B) \ge P(A) + P(B) - 1$. True.
@@ -456,6 +528,9 @@ III. $P(A \cap B) \ge P(A) + P(B) - 1$
 **Answer:** 0.39
 
 **Solution:**
+**Step:** Recall the addition rule for two events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B),$$
+where the subtraction removes the overlap that was counted twice.
 **Step:** Let $x = P(B)$. The parity check fails $0.12$ more often than the checksum, so $P(A) = x + 0.12$.
 **Step:** Write the addition rule with these quantities: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$, so $0.8 = (x + 0.12) + x - 0.1$.
 **Step:** Simplify the right-hand side: $2x + 0.02 = 0.8$.

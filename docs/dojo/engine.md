@@ -287,9 +287,13 @@ placement.
 ### The lesson slice for a KP
 
 Serve, in source order:
-- every `tutorial` block, **only if** the student has never completed any slice of
-  this lesson;
-- every `example` and `check` block tagged with the target KP.
+- every **untagged** (general) `tutorial` block, **only if** the student has never
+  completed any slice of this lesson;
+- every `tutorial`, `example` and `check` block tagged with the target KP.
+
+A tutorial tagged with a KP is that KP's explanation, so it is served in that KP's slice
+(every time, not only the first), right before the KP's example and checks. Tag
+every explanation, and keep untagged tutorials for a short general intro.
 
 Disabled lessons (overlay) are skipped. If the full lesson is disabled, fall back
 to an alternative lesson. If there is none, go straight to the "lesson didn't help" path.

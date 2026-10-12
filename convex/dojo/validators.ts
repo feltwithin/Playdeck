@@ -37,6 +37,7 @@ export const mathAnswerSpecValidator = v.object({
       x: plotAxisValidator,
       y: plotAxisValidator,
       given: v.array(v.array(v.number())),
+      steps: v.optional(v.boolean()),
     })
   ),
   venn: v.optional(v.object({ sets: v.array(v.string()) })),

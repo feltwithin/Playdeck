@@ -226,14 +226,30 @@ one clause naming where the dependent method uses it) and **wait for the user's 
   originality check in step 6 enforces this.
 - Write it to **`dojo/<course>/<topic-key>/lesson.md`**: the front matter, then `# Lesson: full`
   and `# Lesson: recap`. Practice items go in their own files (step 4).
-- `# Lesson: full`: tutorial blocks, then for each KP at least one `role=example kp=…` block
-  (worked example first) and 1–3 `role=check kp=… id=…` blocks (same form as the example). A
-  check ends with a `**Solution:**` of one or more `**Step:**` lines, like a practice item, and no
-  Explain.
+- `# Lesson: full`: **teach and practise in alternation, one KP at a time**, as Math Academy does.
+  A student only absorbs what they have tried, so text never runs on without a question. For each
+  KP, in order:
+  1. its explanation as `role=tutorial kp=…` (tag **every** tutorial with the KP it teaches; the
+     student sees a KP's tutorials only in that KP's slice, so an untagged tutorial is shown once,
+     on the first slice, in front of every KP, and must be a short general intro of a few lines);
+  2. at least one `role=example kp=…` block (worked example first);
+  3. then the example's checks, as below.
+  - **Every worked example is followed by 1–3 `role=check kp=… id=…` blocks** (two is the norm),
+    in the same form as the example, typed answers or MCQs. A check ends with a `**Solution:**` of
+    one or more `**Step:**` lines, like a practice item, and no Explain.
+  - **Never two text blocks in a row without a check between them** once they add up to more than
+    about 300 words: tutorial then tutorial, example then example, or example then tutorial. Split a
+    long explanation into two tutorials and put a one-question check between them that tests the
+    first half (a number to compute or a choice to make, not recall of a definition).
+  - **Do not end a KP, or the lesson, on a text block.** The last block of every KP is a check.
+  - A short intro tutorial that teaches nothing testable (a "why we count" paragraph) may sit
+    directly in front of the KP's first real tutorial or example, and needs no check of its own.
 - **Be instructional, not concise.** Worked examples and every solution are narrated like a
   tutor at a whiteboard: say what is being asked, name the method and the cue that calls for
   it, show each move and say *why*, then interpret and check. Read `references/instruction.md`.
-- `# Lesson: recap`: per KP, a short method summary plus one fresh example.
+- `# Lesson: recap`: per KP, a short method summary plus one fresh example. Tag each summary with
+  `kp=…` like the full lesson's tutorials. A recap is deliberately short, so it needs no checks of
+  its own; the practice that follows it is the retrieval.
 - Use the user's sample exercises as **lesson checks only if** they fit; practice items are separate.
 
 #### Figures
@@ -293,8 +309,9 @@ on to the next.
    **no `**Explain:**`**. Model it on MA's worked solution for that kind of problem and make it
    fuller (`instruction.md`). The student sees it after every answer, so it must teach the
    student who got it wrong and still read well for the one who got it right. A solution
-   teaches: read the problem, set up, work in small moves with the reason for each, interpret,
-   and check. Put key equations as `$$…$$` on their own lines. A bare derivation is wrong even
+   teaches: read the problem and **restate the theory first** (the formula in general form as
+   display math with each symbol named, or a test's conditions and conclusions, or the rule),
+   set up, work in small moves with the reason for each, interpret, and check. Put key equations as `$$…$$` on their own lines. A bare derivation is wrong even
    when the answer is right; the validator rejects it.
 6. Avoid near-duplicates: two items differing only in one number are fine; ten are not.
 
@@ -388,6 +405,8 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Topic written as `lesson.md` + one `practice/<kp>.md` per KP
 - [ ] Every item (all d) and every lesson check has a Solution that walks the student through, and
       no Explain; examples narrated too
+- [ ] Every Solution, example and check opens by restating its formula, test conditions or rule
+      in general form before substituting any number
 - [ ] Statements and givens on their own lines; key equations as display math
 - [ ] 30–40 items per KP (~15 at d1–2, ~15 at d3, ~10 at d4–5; floor ≥ 15, ≥ 3 easy, ≥ 3 hard);
       typed + MCQ ≈ 85–90%, templates a few, widgets only where clearly best; no mistake tags

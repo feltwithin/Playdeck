@@ -40,6 +40,9 @@
 **Answer:** 7.5
 
 **Solution:**
+**Step:** Recall the coefficient of variation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%,$$
+where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 **Step:** The CV is defined with the standard deviation, not the variance, so convert first: $s = \sqrt{36} = 6$.
 **Step:** $\text{CV} = \dfrac{s}{\bar{x}} \times 100\% = \dfrac{6}{80} \times 100\%$.
 **Step:** $\dfrac{6}{80} = 0.075$, so $\text{CV} = 7.5\%$. Using the variance directly would have given the wrong answer, $\tfrac{36}{80} = 45\%$.
@@ -84,6 +87,8 @@ Find the coefficient of variation, as a percentage to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the coefficient of variation and the sample standard deviation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad s = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n - 1}}.$$
 **Step:** The CV needs the mean and the sample standard deviation, so compute those first. The mean is $\bar{x} = \dfrac{120}{5} = 24$.
 **Step:** The deviations from $24$ are $-4, -2, 0, 2, 4$, with squares $16, 4, 0, 4, 16$, which add to $40$.
 **Step:** Divide by $n - 1 = 4$: $s^2 = 10$, so $s = \sqrt{10} = 3.162$.
@@ -129,6 +134,9 @@ Find the coefficient of variation, as a percentage to one decimal place.
 **Answer:** 20
 
 **Solution:**
+**Step:** Recall the coefficient of variation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%,$$
+where $s$ is the standard deviation and $\bar{x}$ the mean. A smaller CV means less spread relative to the size of the data.
 **Step:** The CV uses the standard deviation, so take square roots of the variances: $s_A = \sqrt{9} = 3$ and $s_B = \sqrt{4} = 2$.
 **Step:** $\text{CV}_A = \dfrac{3}{30} \times 100\% = 10\%$.
 **Step:** $\text{CV}_B = \dfrac{2}{10} \times 100\% = 20\%$.
@@ -143,6 +151,9 @@ Find the coefficient of variation, as a percentage to one decimal place.
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the coefficient of variation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%,$$
+where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 **Step:** We only have the summary sums, so compute the mean directly and the variance with the shortcut formula. The mean is $\bar{x} = \dfrac{250}{10} = 25$.
 **Step:** The shortcut formula is $s^2 = \dfrac{\sum x_i^2 - (\sum x_i)^2/n}{n - 1}$. The correction term is $\dfrac{250^2}{10} = 6250$.
 **Step:** The numerator is $6400 - 6250 = 150$, and dividing by $n - 1 = 9$ gives $s^2 = 16.67$, so $s = 4.082$.
@@ -163,6 +174,8 @@ Using the class midpoints, estimate the coefficient of variation, as a percentag
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the coefficient of variation, and the grouped-data estimates of the mean and variance, using class midpoints $m_i$ and frequencies $f_i$:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad \bar{x} = \frac{\sum f_i m_i}{n}, \qquad s^2 = \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 **Step:** The CV needs $\bar{x}$ and $s$, and both can be estimated from the grouped table using class midpoints $10, 30, 50$.
 **Step:** The estimated mean is $\dfrac{5 \cdot 10 + 11 \cdot 30 + 5 \cdot 50}{21} = \dfrac{630}{21} = 30$.
 **Step:** The deviations from $30$ are $-20, 0, 20$, so $\sum f_i (m_i - \bar{x})^2 = 5 \cdot 400 + 0 + 5 \cdot 400 = 4000$. Then $s^2 \approx \dfrac{4000}{20} = 200$ and $s \approx 14.14$.
@@ -179,6 +192,9 @@ Using the class midpoints, estimate the coefficient of variation, as a percentag
 **Answer:** 6
 
 **Solution:**
+**Step:** Recall the coefficient of variation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%,$$
+where $s$ is the standard deviation and $\bar{x}$ the mean.
 **Step:** Each gauge's CV is its standard deviation divided by its own mean, times $100\%$.
 **Step:** For gauge A: $\text{CV}_A = \dfrac{20}{500} \times 100\% = 4\%$.
 **Step:** For gauge B: $\text{CV}_B = \dfrac{0.3}{5} \times 100\% = 6\%$.
@@ -193,6 +209,8 @@ Using the class midpoints, estimate the coefficient of variation, as a percentag
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the coefficient of variation, and how a linear change $y = ax + b$ acts on the mean and standard deviation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad \bar{y} = a\bar{x} + b, \qquad s_y = |a|\, s_x.$$
 **Step:** Find the original standard deviation: $s_x = 0.15 \times 40 = 6$.
 **Step:** The mean transforms like the values: $\bar{y} = 2.5 \cdot 40 + 10 = 110$.
 **Step:** The standard deviation is stretched by the factor $2.5$ but not changed by adding $10$, because shifting every value leaves the distances between them alone. So $s_y = 2.5 \cdot 6 = 15$.
@@ -207,6 +225,9 @@ Using the class midpoints, estimate the coefficient of variation, as a percentag
 **Answer:** 1
 
 **Solution:**
+**Step:** Recall the coefficient of variation:
+$$\text{CV} = \frac{s}{\bar{x}} \times 100\%,$$
+where $s$ is the standard deviation and $\bar{x}$ the mean.
 **Step:** Matching the CV means $\dfrac{s_2}{20} = \dfrac{s_1}{80} = 0.05$. We don't actually need $s_1$.
 **Step:** Write process 2's condition: $\text{CV}_2 = \dfrac{s_2}{20} \times 100\% = 5\%$, so $\dfrac{s_2}{20} = 0.05$.
 **Step:** Multiply both sides by the mean of $20$: $s_2 = 0.05 \times 20 = 1$.
@@ -221,6 +242,8 @@ Using the class midpoints, estimate the coefficient of variation, as a percentag
 **Tolerance:** 0.05
 
 **Solution:**
+**Step:** Recall the sample variance and the coefficient of variation:
+$$s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1}, \qquad \text{CV} = \frac{s}{\bar{x}} \times 100\%.$$
 **Step:** The sum of squared deviations is the numerator of the sample variance, so we can go straight to $s^2$ without needing the individual values.
 **Step:** Divide by $n - 1 = 11$: $s^2 = \dfrac{1320}{11} = 120$. Using $n = 12$ instead would be a mistake: this is a sample.
 **Step:** $s = \sqrt{120} = 10.954$.

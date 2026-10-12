@@ -5,6 +5,11 @@ import type { SubmitOffer } from "@/convex/dojo/student/practice"
 
 import { OfferPanel } from "./offer-panel"
 
+// The panel only warms a lesson slice; there is no provider to read it from.
+vi.mock("convex-helpers/react/cache/hooks", () => ({
+  useQuery: () => undefined,
+}))
+
 function renderOffer(offer: Exclude<SubmitOffer, { kind: "probe" }>) {
   const onKeepPracticing = vi.fn()
   const onReviewFirst = vi.fn()
@@ -31,7 +36,7 @@ describe("OfferPanel", () => {
     expect(screen.getByText("Dojo suggests a lesson")).toBeTruthy()
     expect(screen.queryByText(/builds on/)).toBeNull()
     expect(
-      screen.getByRole("link", { name: "Start lesson" }).getAttribute("href")
+      screen.getByRole("link", { name: "See what helps" }).getAttribute("href")
     ).toBe("/dojo/statistics/lesson/binom-L1?kp=upper")
     fireEvent.click(screen.getByRole("button", { name: "Keep practicing" }))
     expect(onKeepPracticing).toHaveBeenCalled()

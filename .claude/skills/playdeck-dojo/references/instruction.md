@@ -27,15 +27,41 @@ For a "which of I, II, III" item, write **one step per statement**: its method, 
 its verdict. Then write a final step that combines the verdicts into the answer, so the
 student sees exactly which statement they got wrong.
 
+## Always restate the theory first
+
+Every Solution (and every worked example and lesson check) **opens by reminding the student of
+the theory it uses**, before any number from the problem appears. The student who got it wrong
+often forgot the formula or the rule, and can't follow work built on something they can't see.
+
+- **A formula:** write it in general form as display math, and say in words what each symbol
+  means. E.g. the sample variance shortcut
+  $$s^2 = \dfrac{\sum x_i^2 - \dfrac{(\sum x_i)^2}{n}}{n-1}$$
+  "where $n$ is the number of values, $\sum x_i$ their sum and $\sum x_i^2$ the sum of their
+  squares."
+- **A test or theorem:** state its hypotheses (every condition that must hold) and its
+  conclusions (what each outcome tells us), by name. E.g. "The divergence test: if
+  $\lim a_n \ne 0$ (or the limit does not exist), then $\sum a_n$ diverges. If the limit is $0$,
+  the test tells us nothing." For the alternating series test, list both conditions ($b_n$
+  decreasing, $b_n \to 0$) before checking either one. Then check each condition in its own step
+  and say which one you are checking.
+- **A definition or rule** (a probability axiom, the addition rule, a counting principle, a
+  derivative rule): state it in general form the same way.
+- **Several pieces of theory:** restate each one where it is first used, not all at the top.
+
+Only then substitute. The work that follows should refer back to the formula ("the numerator
+of the formula is…"), so the student sees how each number fits. Do this at every difficulty,
+even when the lesson just stated the formula: the Solution must stand on its own.
+
 ## What every `**Solution:**` contains
 
 Write the steps in this order (merge or split to fit, but cover all of it):
 
-1. **Read the problem.** Say what is being asked and what is given, in words. Name the method and
-   *the cue in the problem that calls for it* ("the terms have $n!$ in them, so the ratio test is
-   the natural tool").
-2. **Set up.** Write the formula or template in general form, then say what each symbol is in
-   this problem. Nothing is substituted before it has been named.
+1. **Read the problem and restate the theory.** Say what is being asked and what is given, in
+   words. Name the method and *the cue in the problem that calls for it* ("the terms have $n!$
+   in them, so the ratio test is the natural tool"). Then state the formula, test conditions or
+   rule in general form (see above).
+2. **Set up.** Say what each symbol of the formula or test is in this problem. Nothing is
+   substituted before it has been named.
 3. **Do the work in small moves.** One idea per step. Show the substitution, then the
    simplification, then the arithmetic as separate steps. Before a non-obvious algebra move, say
    what it is and why it is allowed ("divide the top and bottom by $n^2$, the highest power, so
@@ -98,7 +124,10 @@ These are floors for a *bad* solution, not targets. Real solutions are usually w
 **Solution:**
 **Step:** We need to decide whether $\sum \dfrac{n^2}{3^n}$ converges. Each term has an exponential
 $3^n$ in it, and exponentials simplify well when we divide one term by the previous one, so we use
-the **ratio test**: compute $L = \lim_{n\to\infty} \left|\dfrac{a_{n+1}}{a_n}\right|$.
+the **ratio test**. Recall the test: compute
+$$L = \lim_{n\to\infty} \left|\dfrac{a_{n+1}}{a_n}\right|.$$
+If $L < 1$ the series converges, if $L > 1$ (or $L = \infty$) it diverges, and if $L = 1$ the
+test is inconclusive.
 **Step:** Identify the terms. Here $a_n = \dfrac{n^2}{3^n}$, so replacing $n$ by $n+1$ everywhere
 gives $a_{n+1} = \dfrac{(n+1)^2}{3^{n+1}}$.
 **Step:** Form the ratio and flip the bottom fraction to multiply:

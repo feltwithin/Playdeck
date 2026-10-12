@@ -676,6 +676,8 @@ export default defineSchema({
     uid: v.string(),
     /** The daily goal they set; unset means Auto (sized each day). */
     dailyGoalXp: v.optional(v.number()),
+    /** All XP ever earned: daily XP plus quest bonuses. */
+    totalXp: v.optional(v.number()),
   }).index("by_uid", ["uid"]),
 
   /** Lesson-check / lesson-viewed exposure. Never holds correctness. */

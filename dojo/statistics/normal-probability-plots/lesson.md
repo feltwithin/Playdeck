@@ -12,7 +12,7 @@ kps:
 :: id=normal-probability-plots-lesson minutes=45 title="Normal probability plots"
 
 ## Is it bell-shaped? A plot that turns the question into a line
-:: role=tutorial
+:: role=tutorial kp=normal-probability-plots
 
 Many of the methods you will meet later assume that the data come from a **normal** (bell-shaped) distribution. Before trusting such a method, we want to check that the assumption is believable. A histogram can show a bell shape, but with only ten or fifteen measurements a histogram is too coarse: its shape changes a lot with the class width you choose.
 
@@ -22,8 +22,24 @@ The plot pairs each observation with the value a perfectly bell-shaped sample wo
 
 ---
 
+:: role=check kp=normal-probability-plots id=normal-probability-plots-lesson-check-0
+? On a normal probability plot, which pattern supports the idea that the data come from a bell-shaped distribution?
+
+1. The points scatter with no pattern at all.
+2. The points lie close to a straight line.
+3. The points trace out a bell shape.
+4. The points sit in a horizontal band.
+5. The points pile up in one corner.
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that a normal probability plot places the $j$th smallest value at $(x_{(j)}, z_j)$ with $p_j = \dfrac{j - 0.5}{n}$ and $z_j = \Phi^{-1}(p_j)$; data are approximately normal when the points follow a straight line. The whole point of the plot is to turn "is it bell-shaped?" into "is it a line?". A normal sample gives points close to a straight line, so option 2. The points never draw a bell (option 3): the bell shape has been straightened out by the z-quantile axis.
+
+---
+
 ## Ranks and plotting positions
-:: role=tutorial
+:: role=tutorial kp=normal-probability-plots
 
 Sort the $n$ observations from smallest to largest and write them $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. The number $j$ is the **rank** of $x_{(j)}$: the $j$-th smallest.
 
@@ -35,8 +51,18 @@ For $n = 5$ the plotting positions are $0.1, 0.3, 0.5, 0.7, 0.9$: five evenly sp
 
 ---
 
+:: role=check kp=normal-probability-plots id=normal-probability-plots-lesson-check-0b
+? A sample has $n = 4$ observations. Find the plotting position $p_j$ of the **third smallest** value.
+
+**Answer:** 0.625
+
+**Solution:**
+**Step:** Recall the plotting position of the $j$th smallest of $n$ observations, $p_j = \dfrac{j - 0.5}{n}$. The plotting position of the $j$-th smallest value is $p_j = \dfrac{j - 0.5}{n}$. Here $j = 3$ and $n = 4$, so $p_3 = \dfrac{3 - 0.5}{4} = \dfrac{2.5}{4} = 0.625$. The four positions are $0.125, 0.375, 0.625, 0.875$, evenly spaced, and $0.625$ is the third.
+
+---
+
 ## From a fraction to a z-quantile
-:: role=tutorial
+:: role=tutorial kp=normal-probability-plots
 
 The **z-quantile** of a fraction $p$ is the number $z$ that has the fraction $p$ of a standard bell curve (centre $0$, spread $1$) below it. You do not have to compute it: it comes from a table. A few things about it are worth knowing:
 
@@ -95,13 +121,13 @@ Four points of the normal probability plot are already on the grid. Add the two 
 **Answer:** (31,-0.2) (32,0.2)
 
 **Solution:**
-**Step:** Sort the strengths: $27, 29, 31, 32, 34, 36$. The ranks $1, 2, 5, 6$ are drawn already. The missing points are for ranks $3$ and $4$, which are the strengths $31$ and $32$.
+**Step:** Recall that the $j$th smallest of $n$ observations has plotting position $p_j = \dfrac{j - 0.5}{n}$ and z-quantile $z_j = \Phi^{-1}(p_j)$, and the point $(x_{(j)}, z_j)$ is plotted. Sort the strengths: $27, 29, 31, 32, 34, 36$. The ranks $1, 2, 5, 6$ are drawn already. The missing points are for ranks $3$ and $4$, which are the strengths $31$ and $32$.
 **Step:** The table gives rank $3$ the z-quantile $-0.21$ and rank $4$ the z-quantile $0.21$. The nearest marks are $-0.2$ and $0.2$, so add $(31, -0.2)$ and $(32, 0.2)$. The two middle points sit just below and just above $z = 0$.
 
 ---
 
 ## Reading the plot: a line, or something else?
-:: role=tutorial
+:: role=tutorial kp=normal-probability-plots
 
 Judge the plot by the overall pattern, not by single points. Imagine laying a pencil along the middle of the points: do they stay close to it?
 
@@ -154,7 +180,7 @@ Which description fits the plot best?
 **Correct:** 4
 
 **Solution:**
-**Step:** Most of the points lie along a straight line, so there is no overall curve. That rules out both skewed options (2 and 3).
+**Step:** Recall that data are approximately normal when the points $(x_{(j)}, z_j)$ follow a straight line, and points far from the line suggest outliers. Most of the points lie along a straight line, so there is no overall curve. That rules out both skewed options (2 and 3).
 **Step:** But the last point sits well above and to the right of the line, away from the others. A single isolated point is a likely outlier, so the description is "mostly normal, with one outlier" (option 4), and option 1 is not right, because one point does not fit.
 
 ---
@@ -189,7 +215,7 @@ Estimate the mean and the standard deviation from the line.
 **Answer:** 10
 
 **Solution:**
-**Step:** The mean is where the line crosses $z = 0$, which is above $115$ on the horizontal axis. The line reaches $z = 1$ above $125$, so the standard deviation is $125 - 115 = 10$.
+**Step:** Recall that on a normal probability plot the straight line is $x = \mu + \sigma z$, so it crosses $z = 0$ at the mean $\mu$ and rises by $\sigma$ per unit of $z$. The mean is where the line crosses $z = 0$, which is above $115$ on the horizontal axis. The line reaches $z = 1$ above $125$, so the standard deviation is $125 - 115 = 10$.
 
 ---
 
@@ -197,7 +223,7 @@ Estimate the mean and the standard deviation from the line.
 :: id=normal-probability-plots-recap minutes=5 title="Normal probability plots: recap"
 
 ## Building the plot
-:: role=tutorial
+:: role=tutorial kp=normal-probability-plots
 
 Sort the data $x_{(1)} \le \dots \le x_{(n)}$. For each rank $j$ compute the plotting position $p_j = \dfrac{j - 0.5}{n}$, look up its z-quantile $z_j$, and plot the points $(x_{(j)}, z_j)$. If the data are normal, the points follow a straight line, which crosses $z = 0$ at the mean, and the distance in $x$ from $z = 0$ to $z = 1$ is $\sigma$. A curve means skewness and an isolated point means a likely outlier.
 

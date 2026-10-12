@@ -8,7 +8,7 @@ import { ClearSkyBackground } from "@/design-system/components/clear-sky-backgro
 /**
  * Dojo's one loading state (replaces skeletons). Between questions: a pencil scribbling up and down while it travels
  * left to right, dead centre of the stage. Every pass is a freshly randomised,
- * smoothly curved stroke. The draw/erase motion lives in globals.css
+ * smoothly curved stroke (zigzag, loops or wave, never the same kind twice running). The draw/erase motion lives in globals.css
  * (`dojo-sketch`) and stops under prefers-reduced-motion.
  */
 
@@ -33,22 +33,83 @@ function smooth(pts: [number, number][]): string {
   return d
 }
 
-function randomScribble(): string {
-  const strokes = Math.round(rand(7, 11))
-  const left = rand(4, 14)
-  const right = W - rand(4, 14)
-  const mid = H / 2 + rand(-4, 4)
-  const tilt = rand(-5, 5) // whole scribble leans a little
+type Frame = { left: number; right: number; mid: number; tilt: number }
+
+/** Sharp up-and-down strokes, uneven in height and spacing. */
+function zigzag({ left, right, mid, tilt }: Frame): [number, number][] {
+  const strokes = Math.round(rand(5, 13))
+  const flip = Math.random() < 0.5 ? 1 : -1
   const pts: [number, number][] = []
   for (let i = 0; i <= strokes; i++) {
     const t = i / strokes
-    const up = i % 2 === 0
-    const reach = rand(12, H / 2 - 4) * (0.75 + 0.25 * Math.sin(Math.PI * t))
-    const x = left + (right - left) * t + rand(-3, 3)
-    const y = mid + (up ? -reach : reach) + (t - 0.5) * tilt * 2
+    const reach = rand(6, H / 2 - 2) * (0.6 + 0.4 * Math.sin(Math.PI * t))
+    const x = left + (right - left) * t + rand(-5, 5)
+    const y = mid + (i % 2 === 0 ? -flip : flip) * reach + (t - 0.5) * tilt
     pts.push([x, y])
   }
-  return smooth(pts)
+  return pts
+}
+
+/** Cursive loops rolling along, like a row of l's or e's. */
+function loops({ left, right, mid, tilt }: Frame): [number, number][] {
+  const n = Math.round(rand(3, 7))
+  const ry = rand(10, H / 2 - 4)
+  const step = (right - left) / (2 * Math.PI * n)
+  const rx = step * rand(1.4, 2.6) // > step, so the stroke crosses back on itself
+  const flip = Math.random() < 0.5 ? 1 : -1
+  const pts: [number, number][] = []
+  const samples = n * 8
+  for (let i = 0; i <= samples; i++) {
+    const a = (i / samples) * 2 * Math.PI * n
+    const t = i / samples
+    const x = left + step * a - rx * Math.sin(a)
+    const y = mid + flip * ry * Math.cos(a) * rand(0.85, 1) + (t - 0.5) * tilt
+    pts.push([x, y])
+  }
+  return pts
+}
+
+/** A loose wave whose height and pitch drift as it goes. */
+function wave({ left, right, mid, tilt }: Frame): [number, number][] {
+  const cycles = rand(2, 5)
+  const phase = rand(0, 2 * Math.PI)
+  const amp = rand(8, H / 2 - 4)
+  const swellRate = rand(0.6, 1.4)
+  const pts: [number, number][] = []
+  const samples = Math.round(cycles * 6)
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples
+    const swell = 0.4 + 0.6 * Math.abs(Math.sin(Math.PI * t * swellRate + 0.3))
+    const x = left + (right - left) * t
+    const y =
+      mid +
+      amp * swell * Math.sin(2 * Math.PI * cycles * t + phase) +
+      (t - 0.5) * tilt
+    pts.push([x, y])
+  }
+  return pts
+}
+
+const STYLES = [zigzag, loops, wave]
+let lastStyle = -1
+
+function randomScribble(): string {
+  // Never the same kind of scribble twice in a row, so consecutive loads
+  // (and consecutive passes) visibly differ.
+  let pick: number
+  if (lastStyle < 0) pick = Math.floor(Math.random() * STYLES.length)
+  else {
+    pick = Math.floor(Math.random() * (STYLES.length - 1))
+    if (pick >= lastStyle) pick++
+  }
+  lastStyle = pick
+  const frame: Frame = {
+    left: rand(2, 18),
+    right: W - rand(2, 18),
+    mid: H / 2 + rand(-5, 5),
+    tilt: rand(-14, 14), // whole scribble leans a little
+  }
+  return smooth(STYLES[pick](frame))
 }
 
 export function SketchLoader({
@@ -96,7 +157,10 @@ export function SketchLoader({
             y1="0"
             y2="0"
           >
-            <stop offset="0" stopColor={tone === "light" ? "#ffffff" : "#8db4ee"} />
+            <stop
+              offset="0"
+              stopColor={tone === "light" ? "#ffffff" : "#8db4ee"}
+            />
             <stop
               offset="1"
               stopColor={tone === "light" ? "#d6e4fa" : "#4a7fd4"}

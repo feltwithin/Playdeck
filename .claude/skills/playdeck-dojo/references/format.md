@@ -50,7 +50,7 @@ kps:
 :: id=binom-L1 minutes=12
 
 ## What is a binomial random variable?
-:: role=tutorial
+:: role=tutorial kp=binom-point
 …TakeAway content block…
 
 ---
@@ -149,7 +149,9 @@ parent's namespace. See [forks.md §2](forks.md).
 - Lesson meta: `id` (required), `minutes` (required integer, the estimate), and
   optional `title="…"` (defaults to the topic title).
 - Block meta inside a lesson:
-  - `role=tutorial`: general explanation, no `kp`.
+  - `role=tutorial kp=<kp>`: the explanation for one KP. Served in that KP's slice, right
+    before its example. **Tag every tutorial.** An untagged `role=tutorial` is general and
+    shows once, on the lesson's first slice, so use it only for a short intro (a few lines).
   - `role=example kp=<kp>`: worked example for one KP.
   - `role=check kp=<kp>`: a self-check (mcq, input or reveal). Graded **in the
     browser only**. It never produces an attempt.
@@ -206,6 +208,13 @@ Allowed formats:
     answer) must sit on a step from the axis start, so choose the y step so the data lands on it
     (a z-quantile plot can use `step 0.1`, with the quantiles rounded to $0.1$ in the data). Use it
     for scatter diagrams and normal probability plots. Axis labels in quotes are optional.
+  - **Build a CDF** (the same widget with a step function): add a bare `steps` piece, e.g.
+    `**Plot:** x 0 to 4 step 1 "x"; y 0 to 1 step 0.1 "F(x)"; steps; given (0,0.1)`, then
+    `**Answer:** (1,0.4) (2,0.8) (3,1)`. Every point (given or added) is the closed left end of a flat
+    step that runs to the next point, with an open dot at the jump, so the student sets `F(x)` at
+    each value of `x`. Give the first step (and the leading flat part before it is drawn for free);
+    leave 2–4 for the student, and choose the y step so every `F` lands on it. Use it for "build /
+    draw the CDF from the PMF", 0–3 per CDF KP.
   - **Shade a Venn diagram** (tap regions): `**Venn:** A, B` (or `A, B, C`), then one
     `**Answer:** A \cap B'`, a set expression over those sets. Use `\cap`, `\cup`, `\setminus`, a
     trailing `'` for the complement and parentheses (`&`, `|`, `-`, `~` also work); complement binds

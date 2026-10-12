@@ -21,11 +21,15 @@ import type {
 export function useClasses(_uid?: string | null) {
   const rows = useQuery(api.takeaway.listOwnedClasses)
   const map = useCallback(
-    (docs: NonNullable<typeof rows>) =>
+    (docs: NonNullable<typeof rows>): ClassDoc[] =>
       docs.map((row) => mapClassDoc(row._id, row)),
     []
   )
-  return useMappedQuery(rows, map, EMPTY_ARRAY as ClassDoc[])
+  return useMappedQuery<NonNullable<typeof rows>, ClassDoc[]>(
+    rows,
+    map,
+    EMPTY_ARRAY as ClassDoc[]
+  )
 }
 
 /** Every class the student has joined, newest first, loaded as one list. */

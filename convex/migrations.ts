@@ -11,7 +11,53 @@ const BATCH = 50
  *   npx convex run migrations:lessonBodies --prod
  *   npx convex run migrations:sessionDecks --prod
  *   npx convex run migrations:takeawayBodies --prod
+ *   npx convex run migrations:totalXp --prod
  */
+
+/**
+ * Sets each student's all-time XP from their daily rows. Pages on
+ * by_uid_and_day so a uid's rows come together, and sets (not adds) the
+ * total, so it's safe to rerun and to run while students are answering.
+ */
+export const totalXp = internalMutation({
+  args: {
+    cursor: v.optional(v.union(v.string(), v.null())),
+    lastUid: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const page = await ctx.db
+      .query("dojoDailyActivity")
+      .withIndex("by_uid_and_day")
+      .paginate({ numItems: BATCH, cursor: args.cursor ?? null })
+    let lastUid = args.lastUid
+    for (const day of page.page) {
+      if (day.uid === lastUid) continue
+      lastUid = day.uid
+      let total = 0
+      for await (const row of ctx.db
+        .query("dojoDailyActivity")
+        .withIndex("by_uid_and_day", (q) => q.eq("uid", day.uid))) {
+        total += row.xp
+      }
+      const settings = await ctx.db
+        .query("dojoStudentSettings")
+        .withIndex("by_uid", (q) => q.eq("uid", day.uid))
+        .unique()
+      if (settings) {
+        await ctx.db.patch("dojoStudentSettings", settings._id, { totalXp: total })
+      } else {
+        await ctx.db.insert("dojoStudentSettings", { uid: day.uid, totalXp: total })
+      }
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.totalXp, {
+        cursor: page.continueCursor,
+        lastUid,
+      })
+    }
+    return null
+  },
+})
 export const takeawayBodies = internalMutation({
   args: { cursor: v.optional(v.union(v.string(), v.null())) },
   handler: async (ctx, args) => {

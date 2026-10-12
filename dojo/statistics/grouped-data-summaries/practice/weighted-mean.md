@@ -10,6 +10,9 @@ Find the mean number of defects per board.
 **Answer:** 1.05
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** The table says how often each value occurs, so the total number of defects is $\sum f_i x_i$, not $\sum x_i$. Multiply each value by its frequency: $0 \cdot 6 = 0$, $1 \cdot 9 = 9$, $2 \cdot 3 = 6$, $3 \cdot 2 = 6$.
 **Step:** The products add to $0 + 9 + 6 + 6 = 21$ defects. The frequencies add to $6 + 9 + 3 + 2 = 20$ boards.
 **Step:** Divide the total by the count: $\bar{x} = \dfrac{21}{20} = 1.05$ defects per board.
@@ -28,6 +31,9 @@ Find the mean length.
 **Answer:** 21
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** Weight each length by how many cables have it: $10 \cdot 2 = 20$, $20 \cdot 5 = 100$, $30 \cdot 3 = 90$.
 **Step:** The total length is $20 + 100 + 90 = 210$ cm, and the number of cables is $2 + 5 + 3 = 10$.
 **Step:** $\bar{x} = \dfrac{210}{10} = 21$ cm. This lies between $10$ and $30$ and slightly above the middle value of $20$, as expected from the frequencies.
@@ -47,6 +53,9 @@ Find the mean number of bit errors per packet, to two decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** Multiply each value by its frequency: $0 \cdot 14 = 0$, $1 \cdot 9 = 9$, $2 \cdot 5 = 10$, $3 \cdot 2 = 6$.
 **Step:** The total number of bit errors is $0 + 9 + 10 + 6 = 25$ across $14 + 9 + 5 + 2 = 30$ packets.
 **Step:** $\bar{x} = \dfrac{25}{30} = 0.8333\ldots \approx 0.83$. Most packets have $0$ or $1$ errors, so a mean below $1$ is reasonable.
@@ -66,6 +75,9 @@ Find the mean number of voids per joint, to two decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** The values in the table are not equally spaced ($4$ is missing), but that doesn't matter: each value is simply weighted by its frequency. The products are $1 \cdot 8 = 8$, $2 \cdot 12 = 24$, $3 \cdot 6 = 18$, $5 \cdot 4 = 20$.
 **Step:** They add to $70$ voids. The frequencies add to $8 + 12 + 6 + 4 = 30$ joints.
 **Step:** $\bar{x} = \dfrac{70}{30} = 2.333\ldots \approx 2.33$ voids per joint.
@@ -90,6 +102,8 @@ Find the mean number of voids per joint, to two decimal places.
 **Answer:** 11.6
 
 **Solution:**
+**Step:** Recall that a mean is a total divided by a count, so total $=$ mean $\times$ count. For groups of sizes $n_1, n_2, \dots$ with means $\bar{x}_1, \bar{x}_2, \dots$, the combined mean is
+$$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \cdots}{n_1 + n_2 + \cdots}.$$
 **Step:** A mean times its count gives that lot's total. The first lot's total is $40 \times 12.5 = 500$ and the second's is $60 \times 11.0 = 660$.
 **Step:** Add the totals and divide by the combined count: $\dfrac{500 + 660}{40 + 60} = \dfrac{1160}{100} = 11.6$.
 **Step:** The combined mean is closer to $11.0$ than to $12.5$ because the second lot is larger. The unweighted average of the two means, $11.75$, would be wrong.
@@ -103,6 +117,9 @@ Find the mean number of voids per joint, to two decimal places.
 **Tolerance:** 0.0005
 
 **Solution:**
+**Step:** Recall the weighted mean:
+$$\bar{x} = \frac{\sum w_i x_i}{\sum w_i},$$
+where $x_i$ are the values and $w_i$ is the weight of each (how much it counts).
 **Step:** The mean price per unit is the total cost divided by the number of units, so weight each price by the quantity bought at that price.
 **Step:** The costs are $120 \times 4.50 = 540$, $200 \times 5.25 = 1050$ and $80 \times 6.00 = 480$ dollars, which add to $2070$.
 **Step:** The number of units is $120 + 200 + 80 = 400$.
@@ -123,6 +140,9 @@ Find the mean number of failures per month, to two decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** Check the count first: $12 + 18 + 15 + 9 + 4 + 2 = 60$ months, which matches the statement.
 **Step:** Multiply each value by its frequency: $0$, $18$, $30$, $27$, $16$ and $10$.
 **Step:** The products add to $101$ failures.
@@ -136,6 +156,8 @@ Find the mean number of failures per month, to two decimal places.
 **Answer:** 7.96
 
 **Solution:**
+**Step:** Recall that a mean is a total divided by a count, so total $=$ mean $\times$ count. For groups of sizes $n_1, n_2, \dots$ with means $\bar{x}_1, \bar{x}_2, \dots$, the combined mean is
+$$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \cdots}{n_1 + n_2 + \cdots}.$$
 **Step:** To combine groups with different sizes, turn each mean back into a total. The totals are $15 \times 8.2 = 123$, $25 \times 7.4 = 185$ and $10 \times 9.0 = 90$ grams.
 **Step:** The grand total is $123 + 185 + 90 = 398$ g, over $15 + 25 + 10 = 50$ parts.
 **Step:** $\bar{x} = \dfrac{398}{50} = 7.96$ g.
@@ -166,6 +188,9 @@ Find the mean number of failures per month, to two decimal places.
 **Answer:** 3
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** Write the mean in terms of $k$. The count is $n = 4 + k + 6 + 2 = 12 + k$, and the total is $2 \cdot 4 + 4k + 6 \cdot 6 + 8 \cdot 2 = 8 + 4k + 36 + 16 = 60 + 4k$.
 **Step:** So $\bar{x} = \dfrac{60 + 4k}{12 + k}$, and we set this equal to $4.8$.
 **Step:** Multiply both sides by the denominator: $60 + 4k = 4.8(12 + k) = 57.6 + 4.8k$.
@@ -187,6 +212,9 @@ Find the mean error, to two decimal places.
 **Tolerance:** 0.005
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the total count.
 **Step:** Confirm the frequencies add to $4 + 7 + 10 + 6 + 2 + 1 = 30$ wafers.
 **Step:** Multiply each value by its frequency: $0.5 \cdot 4 = 2.0$, $0.8 \cdot 7 = 5.6$, $1.0 \cdot 10 = 10.0$, $1.2 \cdot 6 = 7.2$, $1.5 \cdot 2 = 3.0$, $2.0 \cdot 1 = 2.0$.
 **Step:** The products add to $2.0 + 5.6 + 10.0 + 7.2 + 3.0 + 2.0 = 29.8$.
@@ -200,6 +228,8 @@ Find the mean error, to two decimal places.
 **Answer:** 60
 
 **Solution:**
+**Step:** Recall that a mean is a total divided by a count, so total $=$ mean $\times$ count. For groups of sizes $n_1, n_2$ with means $\bar{x}_1, \bar{x}_2$, the combined mean is
+$$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2}{n_1 + n_2}.$$
 **Step:** Express the combined mean using totals. The first lot's total is $30 \times 20 = 600$ and the second's is $26n$. The combined count is $30 + n$.
 **Step:** So $\dfrac{600 + 26n}{30 + n} = 24$.
 **Step:** Multiply by the denominator: $600 + 26n = 24(30 + n) = 720 + 24n$.
@@ -214,6 +244,9 @@ Find the mean error, to two decimal places.
 **Answer:** 0.6
 
 **Solution:**
+**Step:** Recall the weighted mean:
+$$\bar{x} = \frac{\sum w_i x_i}{\sum w_i},$$
+where $x_i$ are the values and $w_i$ is the weight of each (how much it counts).
 **Step:** The weights $w$ and $1 - w$ add to $1$, so the weighted mean is just $70w + 90(1 - w)$, with no denominator needed.
 **Step:** Set it equal to the final score: $70w + 90(1 - w) = 78$.
 **Step:** Expand: $70w + 90 - 90w = 78$, which simplifies to $90 - 20w = 78$.
@@ -234,6 +267,9 @@ Find the mean rating.
 **Answer:** 2.1
 
 **Solution:**
+**Step:** Recall the mean of a frequency table:
+$$\bar{x} = \frac{\sum f_i x_i}{\sum f_i},$$
+where $x_i$ are the values and $f_i$ their frequencies. Dividing each $f_i$ by $n$ gives the relative frequencies.
 **Step:** Relative frequencies are frequencies divided by $n$, so they act as weights that already add to $1$: $0.2 + 0.5 + 0.3 = 1$. That means the denominator is $1$ and the mean is just $\sum f_i x_i$.
 **Step:** Compute the products: $0.2 \cdot 1 = 0.2$, $0.5 \cdot 2 = 1.0$, $0.3 \cdot 3 = 0.9$.
 **Step:** Add them: $\bar{x} = 0.2 + 1.0 + 0.9 = 2.1$.
@@ -246,6 +282,9 @@ Find the mean rating.
 **Answer:** 85
 
 **Solution:**
+**Step:** Recall the weighted mean:
+$$\bar{x} = \frac{\sum w_i x_i}{\sum w_i},$$
+where $x_i$ are the values and $w_i$ is the weight of each (how much it counts).
 **Step:** Weight each score by its weight and divide by the total weight: $\bar{x} = \dfrac{1 \cdot 70 + 3 \cdot 90}{1 + 3}$.
 **Step:** The numerator is $70 + 270 = 340$ and the denominator is $4$.
 **Step:** $\bar{x} = \dfrac{340}{4} = 85$. The result is closer to $90$ than to $70$ because the exam counts three times as much.

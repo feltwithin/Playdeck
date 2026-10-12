@@ -15,7 +15,7 @@ kps:
 :: id=conditional-probability-lesson minutes=60 title="Conditional probability"
 
 ## Probability once you know something
-:: role=tutorial
+:: role=tutorial kp=conditional-probability
 
 A technician tests a VS-100 sensor and sees that it **drifts**. Does that change the chance that it is also **noisy**? Often it does, because drift and noise tend to come together. Information about what has already happened changes the probabilities of the other events.
 
@@ -66,7 +66,7 @@ $$P(B \mid A) = \frac{0.16}{0.4} = 0.4.$$
 **Answer:** 0.375
 
 **Solution:**
-**Step:** We are given $B$, so the new sample space is circle $B$, which has probability $P(B) = 0.15 + 0.25 = 0.4$ (the overlap plus "only $B$").
+**Step:** Recall the definition $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$: given $B$, the new sample space is $B$. We are given $B$, so the new sample space is circle $B$, which has probability $P(B) = 0.15 + 0.25 = 0.4$ (the overlap plus "only $B$").
 **Step:** The part of it that is also in $A$ is the overlap, $0.15$. So $P(A \mid B) = \dfrac{0.15}{0.4} = 0.375$.
 
 ---
@@ -79,7 +79,7 @@ $$P(B \mid A) = \frac{0.16}{0.4} = 0.4.$$
 **Answer:** 0.5
 
 **Solution:**
-**Step:** We are given $A$, so the new sample space is circle $A$, which has probability $P(A) = 0.3 + 0.3 = 0.6$ (the "only $A$" region plus the overlap).
+**Step:** Recall the definition $P(B \mid A) = \dfrac{P(A \cap B)}{P(A)}$: given $A$, the new sample space is $A$. We are given $A$, so the new sample space is circle $A$, which has probability $P(A) = 0.3 + 0.3 = 0.6$ (the "only $A$" region plus the overlap).
 **Step:** The part of it that is also in $B$ is the overlap, $0.3$. So $P(B \mid A) = \dfrac{0.3}{0.6} = 0.5$.
 
 ---
@@ -113,7 +113,7 @@ $$P(D \mid N) = \frac{12}{32} = \frac{3}{8}.$$
 **Answer:** \frac{1}{3}
 
 **Solution:**
-**Step:** We want $P(A \mid B)$. The boards that fail $B$ are the overlap and "only $B$", which is $6 + 12 = 18$ boards.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$. We want $P(A \mid B)$. The boards that fail $B$ are the overlap and "only $B$", which is $6 + 12 = 18$ boards.
 **Step:** Of these $18$ boards, the $6$ in the overlap also fail $A$, so $P(A \mid B) = \dfrac{6}{18} = \dfrac{1}{3}$.
 
 ---
@@ -126,7 +126,7 @@ $$P(D \mid N) = \frac{12}{32} = \frac{3}{8}.$$
 **Answer:** \frac{2}{5}
 
 **Solution:**
-**Step:** We want $P(B \mid A)$. The chips that fail $A$ are "only $A$" plus the overlap, which is $30 + 20 = 50$ chips.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(B \mid A) = \dfrac{n(A \cap B)}{n(A)}$. We want $P(B \mid A)$. The chips that fail $A$ are "only $A$" plus the overlap, which is $30 + 20 = 50$ chips.
 **Step:** Of these $50$ chips, the $20$ in the overlap also fail $B$, so $P(B \mid A) = \dfrac{20}{50} = \dfrac{2}{5}$.
 
 ---
@@ -160,7 +160,7 @@ $$P(S \mid K') = \frac{45}{75} = \frac{3}{5}.$$
 **Answer:** \frac{3}{5}
 
 **Solution:**
-**Step:** We want $P(A \mid B')$. The units that pass $B$ are outside circle $B$: "only $A$" and "neither", which is $30 + 20 = 50$ units.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(A \mid B') = \dfrac{n(A \cap B')}{n(B')}$, where $B'$ means "not $B$". We want $P(A \mid B')$. The units that pass $B$ are outside circle $B$: "only $A$" and "neither", which is $30 + 20 = 50$ units.
 **Step:** Of these $50$ units, the ones that fail $A$ are the "only $A$" region, which is $30$. So $P(A \mid B') = \dfrac{30}{50} = \dfrac{3}{5}$.
 
 ---
@@ -173,7 +173,7 @@ $$P(S \mid K') = \frac{45}{75} = \frac{3}{5}.$$
 **Answer:** \frac{1}{4}
 
 **Solution:**
-**Step:** We want $P(B \mid A')$. The units that pass $A$ are outside circle $A$: "only $B$" and "neither", which is $10 + 30 = 40$ units.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(B \mid A') = \dfrac{n(A' \cap B)}{n(A')}$, where $A'$ means "not $A$". We want $P(B \mid A')$. The units that pass $A$ are outside circle $A$: "only $B$" and "neither", which is $10 + 30 = 40$ units.
 **Step:** Of these $40$ units, the ones that fail $B$ are the "only $B$" region, which is $10$. So $P(B \mid A') = \dfrac{10}{40} = \dfrac{1}{4}$.
 
 ---
@@ -201,7 +201,7 @@ $$P(B \mid A) = \frac{0.12}{0.4} = 0.3.$$
 **Answer:** 0.4
 
 **Solution:**
-**Step:** The condition is $B$, so the denominator is $P(B) = 0.5$, and the numerator is the overlap $P(A \cap B) = 0.2$.
+**Step:** Recall the definition $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$. The condition is $B$, so the denominator is $P(B) = 0.5$, and the numerator is the overlap $P(A \cap B) = 0.2$.
 **Step:** Divide: $P(A \mid B) = \dfrac{0.2}{0.5} = 0.4$.
 
 ---
@@ -212,7 +212,7 @@ $$P(B \mid A) = \frac{0.12}{0.4} = 0.3.$$
 **Answer:** 0.5
 
 **Solution:**
-**Step:** The formula needs the overlap, which the addition rule gives: $P(A \cap B) = 0.6 + 0.5 - 0.8 = 0.3$.
+**Step:** Recall $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$ and the addition rule solved for the overlap, $P(A \cap B) = P(A) + P(B) - P(A \cup B)$. The formula needs the overlap, which the addition rule gives: $P(A \cap B) = 0.6 + 0.5 - 0.8 = 0.3$.
 **Step:** The condition is $A$, so $P(B \mid A) = \dfrac{P(A \cap B)}{P(A)} = \dfrac{0.3}{0.6} = 0.5$.
 
 ---
@@ -254,7 +254,7 @@ $$P(\text{line } 2 \mid \text{defective}) = \frac{21}{33} = \frac{7}{11}.$$
 **Answer:** 0.1
 
 **Solution:**
-**Step:** The condition is "supplier $\text{Y}$", so the new sample space is the supplier $\text{Y}$ row, which holds $200$ boards.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$. The condition is "supplier $\text{Y}$", so the new sample space is the supplier $\text{Y}$ row, which holds $200$ boards.
 **Step:** Of those, $20$ failed, so $P(\text{failed} \mid \text{Y}) = \dfrac{20}{200} = 0.1$.
 
 ---
@@ -271,13 +271,13 @@ $$P(\text{line } 2 \mid \text{defective}) = \frac{21}{33} = \frac{7}{11}.$$
 **Answer:** 0.6
 
 **Solution:**
-**Step:** The condition is "failed", so the new sample space is the failed column, which holds $50$ boards.
+**Step:** Recall conditional probability for counts of equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$. The condition is "failed", so the new sample space is the failed column, which holds $50$ boards.
 **Step:** Of those, $30$ came from supplier $\text{X}$, so $P(\text{X} \mid \text{failed}) = \dfrac{30}{50} = 0.6$. This is not the same as $P(\text{failed} \mid \text{X}) = \dfrac{30}{300}$.
 
 ---
 
 ## Listing the outcomes you are given
-:: role=tutorial
+:: role=tutorial kp=shrunken-sample-space
 
 When the outcomes are equally likely, you can find a conditional probability **without any formula**, by listing. This is the **shrunken sample space** method:
 
@@ -335,7 +335,7 @@ $$P(T \mid F) = \frac{3}{8}.$$
 **Answer:** \frac{2}{7}
 
 **Solution:**
-**Step:** The condition "the larger face is $4$" picks out the cells showing $4$: $(4,1), (4,2), (4,3), (4,4), (1,4), (2,4), (3,4)$. That is $7$ outcomes.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The condition "the larger face is $4$" picks out the cells showing $4$: $(4,1), (4,2), (4,3), (4,4), (1,4), (2,4), (3,4)$. That is $7$ outcomes.
 **Step:** Among these, the sum is $5$ for $(4,1)$ and $(1,4)$, which is $2$ outcomes. So the probability is $\dfrac{2}{7}$.
 
 ---
@@ -353,7 +353,7 @@ $$P(T \mid F) = \frac{3}{8}.$$
 **Answer:** \frac{5}{6}
 
 **Solution:**
-**Step:** The condition "the sum is at most $4$" picks out the outcomes $(1,1), (1,2), (1,3), (2,1), (2,2), (3,1)$. That is $6$ outcomes.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The condition "the sum is at most $4$" picks out the outcomes $(1,1), (1,2), (1,3), (2,1), (2,2), (3,1)$. That is $6$ outcomes.
 **Step:** Among these, every outcome except $(2,2)$ has a $1$, which is $5$ outcomes. So the probability is $\dfrac{5}{6}$.
 
 ---
@@ -387,7 +387,7 @@ $$P(S \mid L) = \frac{3}{7}.$$
 **Answer:** \frac{2}{5}
 
 **Solution:**
-**Step:** The larger number is $3$ for the outcomes $(3,1), (3,2), (3,3), (1,3), (2,3)$. That is $5$ outcomes, the new sample space.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The larger number is $3$ for the outcomes $(3,1), (3,2), (3,3), (1,3), (2,3)$. That is $5$ outcomes, the new sample space.
 **Step:** Among these, the sum is $5$ for $(3,2)$ and $(2,3)$, which is $2$ outcomes. So the probability is $\dfrac{2}{5}$.
 
 ---
@@ -398,7 +398,7 @@ $$P(S \mid L) = \frac{3}{7}.$$
 **Answer:** \frac{1}{4}
 
 **Solution:**
-**Step:** The products at most $4$ come from $(1,1), (1,2), (2,1), (1,3), (3,1), (1,4), (4,1), (2,2)$. That is $8$ outcomes, the new sample space.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The products at most $4$ come from $(1,1), (1,2), (2,1), (1,3), (3,1), (1,4), (4,1), (2,2)$. That is $8$ outcomes, the new sample space.
 **Step:** Among these, the sum is $5$ for $(1,4)$ and $(4,1)$, which is $2$ outcomes. So the probability is $\dfrac{2}{8} = \dfrac{1}{4}$.
 
 ---
@@ -426,7 +426,7 @@ $$P(\text{face} \mid \text{heart}) = \frac{3}{13}.$$
 **Answer:** \frac{9}{13}
 
 **Solution:**
-**Step:** The new sample space is the spades, which is $13$ cards.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The new sample space is the spades, which is $13$ cards.
 **Step:** The spades numbered $2$ to $10$ are $9$ cards, so the probability is $\dfrac{9}{13}$.
 
 ---
@@ -437,7 +437,7 @@ $$P(\text{face} \mid \text{heart}) = \frac{3}{13}.$$
 **Answer:** \frac{1}{13}
 
 **Solution:**
-**Step:** The new sample space is the black cards, which is $26$ cards.
+**Step:** Recall conditional probability for equally likely outcomes, $P(A \mid B) = \dfrac{n(A \cap B)}{n(B)}$, where the condition $B$ is the new sample space. The new sample space is the black cards, which is $26$ cards.
 **Step:** The black aces are the ace of spades and the ace of clubs, which is $2$ cards, so the probability is $\dfrac{2}{26} = \dfrac{1}{13}$.
 
 ---
@@ -446,7 +446,7 @@ $$P(\text{face} \mid \text{heart}) = \frac{3}{13}.$$
 :: id=conditional-probability-recap minutes=8 title="Conditional probability: recap"
 
 ## The two ways to find it
-:: role=tutorial
+:: role=tutorial kp=conditional-probability
 
 **The formula.** $P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}$: the share of $B$ that is also in $A$. The condition decides the denominator, so $P(A \mid B)$ and $P(B \mid A)$ are usually different. On a Venn diagram or a two-way table, divide the count in "both" by the count in the condition. For "given $B'$", the condition is everything outside $B$.
 

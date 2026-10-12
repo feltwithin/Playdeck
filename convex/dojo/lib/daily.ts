@@ -13,6 +13,17 @@ export async function settingsRow(
     .unique()
 }
 
+/** Adds to the student's all-time XP. */
+export async function addTotalXp(ctx: MutationCtx, uid: string, xp: number): Promise<void> {
+  if (xp <= 0) return
+  const row = await settingsRow(ctx, uid)
+  if (row) {
+    await ctx.db.patch("dojoStudentSettings", row._id, { totalXp: (row.totalXp ?? 0) + xp })
+  } else {
+    await ctx.db.insert("dojoStudentSettings", { uid, totalXp: xp })
+  }
+}
+
 /** The daily goal the student set, or null for Auto. */
 export async function savedGoal(ctx: AppCtx, uid: string): Promise<number | null> {
   return (await settingsRow(ctx, uid))?.dailyGoalXp ?? null
@@ -60,6 +71,7 @@ export async function addDaily(
       xp: row.xp + input.xp + bonus.xp,
       ...(bonus.quests ? { quests: bonus.quests } : {}),
     })
+    await addTotalXp(ctx, input.uid, input.xp + bonus.xp)
   } else {
     // A goal the student set holds from the day's first answer.
     const saved = await savedGoal(ctx, input.uid)
@@ -73,6 +85,7 @@ export async function addDaily(
       reviews,
       passes,
     })
+    await addTotalXp(ctx, input.uid, input.xp)
   }
 }
 
@@ -109,11 +122,13 @@ export function questBonus(day: DailyProgress): {
     : { xp: 0, quests: null }
 }
 
-/** Today's XP against the goal, and whether the goal is Auto. */
+/** Today's XP against the goal, whether the goal is Auto, and all-time XP. */
 export async function loadDaily(ctx: AppCtx, uid: string, today: string) {
   const todayRow = await dailyRow(ctx, uid, today)
-  const saved = await savedGoal(ctx, uid)
+  const settings = await settingsRow(ctx, uid)
+  const saved = settings?.dailyGoalXp ?? null
   return {
+    totalXp: settings?.totalXp ?? 0,
     day: today,
     xp: todayRow?.xp ?? 0,
     goalXp: todayRow?.goalXp ?? saved ?? MIN_GOAL_XP,

@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react"
 
+import type { ClassDoc } from "@/features/takeaway/types"
 import { useClasses } from "@/features/takeaway/use-takeaway"
 import {
   Alert,
@@ -216,7 +217,7 @@ function ClassCodes() {
           <p className="text-sm text-muted-foreground">No classes.</p>
         ) : (
           <ul className="flex flex-col gap-1.5 text-sm">
-            {classes.map((c) => (
+            {classes.map((c: ClassDoc) => (
               <li key={c.id} className="flex justify-between gap-4">
                 <span>{c.name}</span>
                 <code className="font-mono">{c.joinCode}</code>

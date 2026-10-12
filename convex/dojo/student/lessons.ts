@@ -96,12 +96,19 @@ async function hasCompletedAnySlice(
 }
 
 /**
- * The KP slice of a lesson (engine.md §7). Checks grade in the browser exactly
- * as TakeAway does; `checkKeys` is parallel to `blocks` so the page needn't
+ * The KP slice of a lesson (engine.md §7): the part that helps with one KP.
+ * With `scope: "full"` it is the whole lesson in source order instead, for a
+ * student who wants every idea. Checks grade in the browser exactly as
+ * TakeAway does; `checkKeys` is parallel to `blocks` so the page needn't
  * know the roles.
  */
 export const getLessonSlice = query({
-  args: { slug: v.string(), lessonKey: v.string(), kpId: v.id("dojoKps") },
+  args: {
+    slug: v.string(),
+    lessonKey: v.string(),
+    kpId: v.id("dojoKps"),
+    scope: v.optional(v.union(v.literal("part"), v.literal("full"))),
+  },
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
     const course = await ctx.db
@@ -134,16 +141,18 @@ export const getLessonSlice = query({
     }
     const { lesson, kp } = access
     const completedAny = await hasCompletedAnySlice(ctx, user.uid, lesson._id)
-    const slice = lessonSlice(
-      (await lessonBlocks(ctx, lesson)).map((b, index) => ({
-        ...b,
-        index,
-        kpId: b.kpId as string | undefined,
-      })),
-      kp._id,
-      completedAny
-    )
+    const all = (await lessonBlocks(ctx, lesson)).map((b, index) => ({
+      ...b,
+      index,
+      kpId: b.kpId as string | undefined,
+    }))
+    const part = lessonSlice(all, kp._id, completedAny)
+    const slice = args.scope === "full" ? all : part
     return {
+      scope: args.scope === "full" ? ("full" as const) : ("part" as const),
+      /** How many cards each scope holds, so the chooser can say how long each is. */
+      partSize: part.length,
+      fullSize: all.length,
       courseId: course._id,
       courseTitle: course.title,
       lessonId: lesson._id,

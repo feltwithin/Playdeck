@@ -1,7 +1,10 @@
 "use client"
 
+import { useQuery } from "convex-helpers/react/cache/hooks"
 import Link from "next/link"
 
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import type { SubmitOffer } from "@/convex/dojo/student/practice"
 import { Button, buttonVariants, cn } from "@/design-system"
 
@@ -62,6 +65,25 @@ export function OfferPanel({
   const lessonHref = (key: string, kpId: string) =>
     `/dojo/${slug}/lesson/${encodeURIComponent(key)}?kp=${kpId}`
 
+  // Warm the slice the player will ask for. The cached hook keeps the
+  // subscription alive after this panel unmounts, so opening is instant.
+  const warmLessonKey =
+    offer.kind === "lesson"
+      ? offer.lessonKey
+      : offer.kind === "didnt_help"
+        ? offer.alternativeLessonKey
+        : undefined
+  useQuery(
+    api.dojo.student.lessons.getLessonSlice,
+    warmLessonKey
+      ? {
+          slug,
+          lessonKey: warmLessonKey,
+          kpId: offer.kpId as Id<"dojoKps">,
+        }
+      : "skip"
+  )
+
   let copy: Copy
   let primary: React.ReactNode = null
   let note: string | null = null
@@ -69,8 +91,12 @@ export function OfferPanel({
   if (offer.kind === "lesson") {
     copy = lessonCopy(offer.reason)
     primary = (
-      <Link href={lessonHref(offer.lessonKey, offer.kpId)} className={LINK_PRIMARY}>
-        Start lesson
+      <Link
+        href={lessonHref(offer.lessonKey, offer.kpId)}
+        prefetch
+        className={LINK_PRIMARY}
+      >
+        See what helps
       </Link>
     )
   } else if (offer.kind === "review_first") {
@@ -103,6 +129,7 @@ export function OfferPanel({
       primary = (
         <Link
           href={lessonHref(offer.alternativeLessonKey, offer.kpId)}
+          prefetch
           className={LINK_PRIMARY}
         >
           Try another lesson

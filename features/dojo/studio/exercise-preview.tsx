@@ -15,6 +15,7 @@ import {
 import {
   gradeServedItem,
   responseLatex,
+  responseRaw,
   servedItemToQuestionBlock,
   typedResultIndex,
   type DojoGrade,
@@ -192,6 +193,7 @@ function PreviewPlayer({ item }: { item: ParsedItem }) {
           answeredCount={0}
           myAnswer={myAnswer}
           myAnswerLatex={answered ? responseLatex(served, answered.response) : null}
+          myAnswerRaw={answered ? responseRaw(answered.response) : null}
           audienceAccountId="preview"
           accountReady
           onSubmit={(index) => void answer({ kind: "option", index })}

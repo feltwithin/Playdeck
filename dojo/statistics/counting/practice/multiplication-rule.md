@@ -4,6 +4,10 @@
 **Answer:** 14
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** The technician takes one kit, and it is a resistor kit *or* a capacitor kit *or* an inductor kit *or* a diode kit. The word "or" tells us to use the **rule of sum**.
 **Step:** The kits sit in separate groups, so no kit is counted twice. We add the four group sizes:
 
@@ -18,6 +22,10 @@ $$5 + 3 + 4 + 2 = 14.$$
 **Answer:** 13
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** Only one file is opened, and it is a calibration file *or* a log file *or* a firmware image. A choice between separate groups calls for the **rule of sum**.
 **Step:** Each file belongs to just one group, so we can add the group sizes without double counting:
 
@@ -32,6 +40,10 @@ $$6 + 4 + 3 = 13.$$
 **Answer:** 243
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** A panel setting fixes knob 1 *and* knob 2 *and* so on up to knob 5. We make a choice for every knob, so we use the **rule of product**.
 **Step:** Each knob has $3$ positions, and the choice for one knob does not limit the others. Multiply five factors of $3$:
 
@@ -46,6 +58,10 @@ $$3 \times 3 \times 3 \times 3 \times 3 = 3^5.$$
 **Answer:** 60
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** A kit contains a housing *and* a cable *and* a bracket, so we make three choices and use the **rule of product**.
 **Step:** The numbers of options are $5$ housings, $3$ cables and $4$ brackets. Each combination of choices gives a different kit, so we multiply:
 
@@ -60,6 +76,10 @@ $$5 \times 3 \times 4 = 60.$$
 **Answer:** 30
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** Exactly one script is run, and it comes from the voltage *or* timing *or* stress *or* thermal group, so we use the **rule of sum**.
 **Step:** A script belongs to a single group, so the groups do not overlap. Adding the four sizes:
 
@@ -74,6 +94,10 @@ $$7 + 6 + 9 + 8 = 30.$$
 **Answer:** 4096
 
 **Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** A setting says which symbol each of the $6$ wheels shows. We choose for wheel 1 *and* wheel 2 *and* so on, so this is a **rule of product** problem with six slots.
 **Step:** Each slot has $4$ options and the slots are independent, so
 
@@ -90,6 +114,8 @@ Fill in the number of options for each slot.
 **Template:** $\blank{26} \times \blank{26} \times \blank{26} \times \blank{10} \times \blank{10}$
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** Draw one slot for each character of the tag: three letter slots, then two digit slots. We write in each slot how many options it has.
 **Step:** A letter slot allows any capital letter A–Z, so it has $26$ options. A digit slot allows $0$ through $9$, so it has $10$ options.
 **Step:** Because the slots are filled independently, the rule of product multiplies them:
@@ -104,6 +130,8 @@ $$26 \times 26 \times 26 \times 10 \times 10 = 17\,576 \times 100 = 1\,757\,600 
 **Answer:** 96
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** The customer chooses a colour *and* a size *and* a firmware version. Choices that are all made, one after another, are counted with the **rule of product**.
 **Step:** The counts are $8$, $2$ and $6$. Each colour can pair with every size and every firmware version, so we multiply:
 
@@ -118,6 +146,8 @@ $$8 \times 2 \times 6 = 96.$$
 **Answer:** 240
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** A setup picks a gain *and* a filter *and* a sample rate *and* a trigger level *and* an output format: five choices, so the **rule of product** applies.
 **Step:** The numbers of options are $2$, $3$, $5$, $4$ and $2$. Multiply them in a convenient order, first $2 \times 3 = 6$, then $6 \times 5 = 30$:
 
@@ -132,6 +162,9 @@ $$2 \times 3 \times 5 \times 4 \times 2 = 30 \times 4 \times 2.$$
 **Answer:** 65536
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
+When a slot allows "this *or* that", its option count comes from the rule of sum, $m = m_a + m_b$.
 **Step:** There are four slots, so the answer is a product with one factor per slot. First we need the number of options in a single slot.
 **Step:** A slot holds a letter *or* a digit. There are $6$ letters (A–F) and $10$ digits, and the groups do not overlap, so the **rule of sum** gives $6 + 10 = 16$ options per slot.
 **Step:** The slots are filled independently, so the **rule of product** gives
@@ -149,6 +182,8 @@ Fill in the number of options for each slot.
 **Template:** $\blank{8} \times \blank{8} \times \blank{10} \times \blank{10} \times \blank{10} \times \blank{10}$
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** The serial number has six slots in a fixed order, so we write the number of options for each slot and multiply (rule of product).
 **Step:** A letter slot uses A–H, which is $8$ letters. So each of the first two slots has $8$ options.
 **Step:** A digit slot uses $0$–$9$, which is $10$ digits. So each of the last four slots has $10$ options.
@@ -164,6 +199,8 @@ $$8 \times 8 \times 10 \times 10 \times 10 \times 10 = 64 \times 10\,000 = 640\,
 **Answer:** 60466176
 
 **Solution:**
+**Step:** Recall the rule of product, and the rule of sum for a slot that allows "this *or* that":
+$$\text{total} = m_1 \times m_2 \times \cdots, \qquad m_{\text{slot}} = m_a + m_b.$$
 **Step:** There are five slots, so we need a product of five factors. Each slot allows a letter *or* a digit.
 **Step:** Use the rule of sum inside a slot: $26$ lowercase letters and $10$ digits give $26 + 10 = 36$ options per slot.
 **Step:** The five slots are independent, so by the rule of product
@@ -179,6 +216,8 @@ $$36^5 = 36 \times 36 \times 36 \times 36 \times 36.$$
 **Answer:** 70
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** The configuration includes a power source *and* a case *and* a strap, so the overall rule is the rule of product with three factors.
 **Step:** The power-source factor is itself an "or": a battery *or* a mains adapter. By the rule of sum it has $4 + 3 = 7$ options.
 **Step:** The other two factors are $5$ cases and $2$ straps. Multiplying the three factors:
@@ -194,6 +233,8 @@ $$7 \times 5 \times 2 = 70.$$
 **Answer:** 34560
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** A panel setting fixes every control, so we multiply the number of options of each control: the rule of product with eight controls.
 **Step:** The three dials contribute $6^3 = 216$. The four toggle switches contribute $2^4 = 16$. The selector contributes $10$.
 **Step:** Multiply the three parts:
@@ -211,6 +252,8 @@ Fill in the number of options for each slot.
 **Template:** $\blank{26} \times \blank{26} \times \blank{16} \times \blank{16} \times \blank{16} \times \blank{16}$
 
 **Solution:**
+**Step:** Recall the rule of product, and the rule of sum for a slot that allows "this *or* that":
+$$\text{total} = m_1 \times m_2 \times \cdots, \qquad m_{\text{slot}} = m_a + m_b.$$
 **Step:** The key has six slots in order, so we find the options per slot and multiply. The first two slots are plain letter slots, and the last four are mixed slots.
 **Step:** A first-type slot allows any of the $26$ capital letters, so it has $26$ options.
 **Step:** A mixed slot allows a letter A–F *or* a digit $0$–$9$. By the rule of sum that is $6 + 10 = 16$ options.
@@ -227,6 +270,8 @@ $$26 \times 26 \times 16 \times 16 \times 16 \times 16 = 676 \times 65\,536 = 44
 **Answer:** 490
 
 **Solution:**
+**Step:** Recall the rule of product, and the rule of sum for a part that allows "this *or* that":
+$$\text{total} = m_1 \times m_2 \times \cdots, \qquad m_{\text{part}} = m_a + m_b.$$
 **Step:** There are four parts, each needing a choice, so the final step is the rule of product. First we count the options for the parts that contain an "or".
 **Step:** Housing: standard *or* rugged, so $3 + 4 = 7$ options.
 **Step:** Cable: shielded *or* unshielded, so $4 + 3 = 7$ options.
@@ -243,6 +288,8 @@ $$7 \times 7 \times 5 \times 2 = 49 \times 10 = 490.$$
 **Answer:** 43670016
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** There are five slots, but they are not all alike, so we count the options in the first slot separately from the other four.
 **Step:** The first slot must be a capital letter: $26$ options.
 **Step:** Each of the other four slots is a letter *or* a digit, which by the rule of sum is $26 + 10 = 36$ options per slot.
@@ -261,6 +308,8 @@ Fill in the number of options for each slot.
 **Template:** $\blank{26} \times \blank{26} \times \blank{10} \times \blank{10} \times \blank{36} \times \blank{36} \times \blank{36}$
 
 **Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
 **Step:** The code has three kinds of slot. We find the number of options for each kind, then multiply across all seven slots.
 **Step:** The first two slots are letters only: $26$ options each.
 **Step:** The next two slots are digits only: $10$ options each.

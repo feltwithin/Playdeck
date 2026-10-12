@@ -10,6 +10,8 @@
 **Correct:** 3
 
 **Solution:**
+**Step:** Recall the addition rule, and the test for mutually exclusive events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff P(A \cap B) = 0.$$
 **Step:** Events are mutually exclusive exactly when their overlap has probability $0$. We are not given the overlap, so we find it from the addition rule: $P(A \cap B) = P(A) + P(B) - P(A \cup B)$.
 **Step:** Put everything over the common denominator $20$: $\dfrac{4}{20} + \dfrac{5}{20} - \dfrac{9}{20} = \dfrac{0}{20} = 0$.
 **Step:** The overlap is $0$, which is option 3. The other reasons are about the sizes of the probabilities, and those do not decide whether two events can occur together.
@@ -124,6 +126,8 @@
 **Answer:** \frac{2}{5}
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $P(A \cap B) = 0$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** A light has exactly one colour, so "red" and "green" can never both happen. The two events are mutually exclusive and the overlap term is $0$.
 **Step:** The tray holds $3 + 5 + 4 + 8 = 20$ lights, so $P(\text{red}) = \dfrac{3}{20}$ and $P(\text{green}) = \dfrac{5}{20}$.
 **Step:** Add the two probabilities: $\dfrac{3}{20} + \dfrac{5}{20} = \dfrac{8}{20} = \dfrac25$.
@@ -136,6 +140,8 @@
 **Answer:** \frac{12}{25}
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $P(A \cap B) = 0$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** A resistor has one rating, so the two ratings cannot both happen. The events are mutually exclusive and the overlap is $0$.
 **Step:** The bin holds $12 + 18 + 6 + 14 = 50$ resistors, so $P(22\ \Omega) = \dfrac{18}{50}$ and $P(47\ \Omega) = \dfrac{6}{50}$.
 **Step:** Add them: $\dfrac{18}{50} + \dfrac{6}{50} = \dfrac{24}{50} = \dfrac{12}{25}$.
@@ -148,6 +154,8 @@
 **Answer:** \frac{1}{13}
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $P(A \cap B) = 0$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** The first character is one letter, so it cannot be both $\text{M}$ and $\text{N}$. The events are mutually exclusive and the addition rule is a plain sum.
 **Step:** There are $26$ equally likely letters, so $P(\text{M}) = \dfrac{1}{26}$ and $P(\text{N}) = \dfrac{1}{26}$.
 **Step:** Add them: $\dfrac{1}{26} + \dfrac{1}{26} = \dfrac{2}{26} = \dfrac{1}{13}$.
@@ -160,6 +168,8 @@
 **Answer:** \frac{3}{5}
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $P(A \cap B) = 0$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** Check for an overlap first. The primes up to $10$ are $2, 3, 5, 7$ and the multiples of $4$ are $4, 8$. No number is on both lists, so the events are mutually exclusive.
 **Step:** The two lists have $4$ and $2$ sections, so $P(\text{prime}) = \dfrac{4}{10}$ and $P(\text{multiple of } 4) = \dfrac{2}{10}$.
 **Step:** Add them, with no overlap to subtract: $\dfrac{4}{10} + \dfrac{2}{10} = \dfrac{6}{10} = \dfrac35$.
@@ -178,6 +188,8 @@
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $A \cap B = \emptyset$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** Two events are mutually exclusive when no outcome belongs to both. For each pair, list the faces of each event and look for a face on both lists.
 **Step:** Option 1 shares the face $2$. Option 3 shares $3$ and $5$. Option 4 shares $6$. Option 5 shares $3$ and $4$. Each of these pairs overlaps.
 **Step:** Option 2 uses the faces $\{5, 6\}$ and $\{1, 2\}$, which have nothing in common. No roll can be both greater than $4$ and less than $3$, so option 2 is correct.
@@ -190,6 +202,8 @@
 **Answer:** \frac{5}{18}
 
 **Solution:**
+**Step:** Recall that events are mutually exclusive when they cannot both happen, $P(A \cap B) = 0$, and then the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** There are $26 + 10 = 36$ equally likely characters. A character is either a letter or a digit, never both, so "vowel" and "odd digit" cannot occur together. The events are mutually exclusive.
 **Step:** There are $5$ vowels, so $P(\text{vowel}) = \dfrac{5}{36}$. The odd digits are $1, 3, 5, 7, 9$, which is $5$ characters, so $P(\text{odd digit}) = \dfrac{5}{36}$.
 **Step:** Because the overlap is $0$, add the two probabilities: $\dfrac{5}{36} + \dfrac{5}{36} = \dfrac{10}{36}$.
@@ -205,6 +219,8 @@
 **Answer:** \frac{7}{25}
 
 **Solution:**
+**Step:** Recall the addition rule, and the test for mutually exclusive events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff P(A \cap B) = 0.$$
 **Step:** In a full deck, the king of clubs is the one card that is both a king and a club. It has been removed, so no card left in the deck is in both events. The two events are now mutually exclusive.
 **Step:** Count what remains. There are $4 - 1 = 3$ kings, so $P(\text{king}) = \dfrac{3}{50}$. There are $13 - 2 = 11$ clubs, because two clubs were removed, so $P(\text{club}) = \dfrac{11}{50}$.
 **Step:** The overlap is $0$, so add the probabilities: $\dfrac{3}{50} + \dfrac{11}{50} = \dfrac{14}{50}$.
@@ -218,6 +234,8 @@
 **Answer:** \frac{5}{8}
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events every overlap is $0$, so the probability of a union is a plain sum:
+$$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 **Step:** A bolt is made of exactly one material, so the three events "steel", "brass" and "nylon" are mutually exclusive. With no overlaps at all, the probability of "one of them" is the sum of the three probabilities.
 **Step:** The bin holds $8 + 12 + 5 + 15 = 40$ bolts. The three materials together account for $8 + 12 + 5 = 25$ bolts.
 **Step:** Add the probabilities: $\dfrac{8}{40} + \dfrac{12}{40} + \dfrac{5}{40} = \dfrac{25}{40}$.
@@ -231,6 +249,8 @@
 **Answer:** 0.15
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** Let $x = P(A)$. Then $P(B) = 2x$. The events are mutually exclusive, so the union is the plain sum, $P(A \cup B) = P(A) + P(B)$.
 **Step:** Write the equation with $x$ in both places: $x + 2x = 0.45$, which combines to $3x = 0.45$.
 **Step:** Divide both sides by $3$: $x = 0.15$. So $P(A) = 0.15$ and $P(B) = 0.3$.
@@ -244,6 +264,8 @@
 **Answer:** \frac{3}{10}
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** Let $y = P(B)$. Then $P(A) = 3y$. The events cannot overlap, so $P(A \cup B) = P(A) + P(B)$.
 **Step:** Write the equation: $3y + y = \dfrac25$, so $4y = \dfrac25$.
 **Step:** Divide by $4$: $y = \dfrac{2}{20} = \dfrac{1}{10}$. This is $P(B)$.
@@ -307,6 +329,8 @@
 **Answer:** \frac{5}{36}
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** One sum cannot equal both $3$ and $10$, so the two events are mutually exclusive and we can add their probabilities. There are $6 \times 6 = 36$ equally likely outcomes.
 **Step:** A sum of $3$ comes from $(1, 2)$ and $(2, 1)$, which is $2$ outcomes. A sum of $10$ comes from $(4, 6)$, $(5, 5)$ and $(6, 4)$, which is $3$ outcomes.
 **Step:** Add the probabilities: $\dfrac{2}{36} + \dfrac{3}{36} = \dfrac{5}{36}$.
@@ -320,6 +344,8 @@
 **Answer:** \frac{2}{15}
 
 **Solution:**
+**Step:** Recall the addition rule, and the test for mutually exclusive events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff P(A \cap B) = 0.$$
 **Step:** There are $90$ two-digit numbers. The multiples of $11$ are $11, 22, 33, \dots, 99$, which is $9$ numbers. The numbers whose digits add to $3$ are $12$, $21$ and $30$, which is $3$ numbers.
 **Step:** Check for an overlap. The multiples of $11$ have two equal digits, so their digit sums are $2, 4, 6, \dots, 18$ and none equals $3$. The two lists share no number, so the events are mutually exclusive.
 **Step:** Add the counts: $9 + 3 = 12$ favourable numbers out of $90$.
@@ -333,6 +359,8 @@
 **Answer:** 0.35
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events every overlap is $0$, so the probability of a union is a plain sum:
+$$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 **Step:** No two of the events can occur together, so every overlap is $0$ and the union of all three is the plain sum: $P(A \cup B \cup C) = P(A) + P(B) + P(C)$.
 **Step:** Substitute the known values: $0.9 = 0.2 + 0.35 + P(C)$.
 **Step:** The two known probabilities add to $0.55$, so $P(C) = 0.9 - 0.55 = 0.35$.
@@ -371,6 +399,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.3
 
 **Solution:**
+**Step:** Recall the complement rule, and the addition rule for mutually exclusive events:
+$$P\big((A \cup B)'\big) = 1 - P(A \cup B), \qquad P(A \cup B) = P(A) + P(B).$$
 **Step:** The event $(A \cup B)'$ is "neither $A$ nor $B$". By the complement rule, $P(A \cup B) = 1 - 0.15 = 0.85$.
 **Step:** The events are mutually exclusive, so $P(A \cup B) = P(A) + P(B)$ and $0.85 = 0.55 + P(B)$.
 **Step:** Subtract: $P(B) = 0.85 - 0.55 = 0.3$.
@@ -384,6 +414,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.5
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** The events are mutually exclusive, so $P(A) + P(B) = P(A \cup B) = 0.8$. We also know $P(A) - P(B) = 0.2$. That is two equations in two unknowns.
 **Step:** Add the two equations. The $P(B)$ terms cancel, leaving $2P(A) = 0.8 + 0.2 = 1.0$.
 **Step:** Divide by $2$: $P(A) = 0.5$.
@@ -397,6 +429,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.1
 
 **Solution:**
+**Step:** Recall the complement rule, and the addition rule for mutually exclusive events:
+$$P\big((A \cup B)'\big) = 1 - P(A \cup B), \qquad P(A \cup B) = P(A) + P(B).$$
 **Step:** The event $(A \cup B)'$ is "neither $A$ nor $B$". By the complement rule, $P(A \cup B) = 1 - 0.2 = 0.8$.
 **Step:** Use the addition rule to solve for the overlap: $P(A \cap B) = P(A) + P(B) - P(A \cup B)$.
 **Step:** Substitute: $0.5 + 0.4 - 0.8 = 0.1$.
@@ -410,6 +444,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.45
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events every overlap is $0$, so the probability of a union is a plain sum:
+$$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 **Step:** Let $x = P(A)$. Then $P(B) = 2x$ and $P(C) = 3x$. The three events are mutually exclusive, so the union is the plain sum of the three probabilities.
 **Step:** Write the equation: $x + 2x + 3x = 0.9$, which gives $6x = 0.9$.
 **Step:** Divide by $6$: $x = 0.15$. This is $P(A)$.
@@ -430,6 +466,9 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Correct:** 2
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so
+$$P(A \cup B) = P(A) + P(B),$$
+and every probability, including a union, must stay at most $1$.
 **Step:** If the events were mutually exclusive, the union would be the plain sum: $P(A \cup B) = P(A) + P(B) = 0.6 + 0.5 = 1.1$.
 **Step:** A union is a probability, so it can never exceed $1$. That is a contradiction, so the events cannot be mutually exclusive. This is option 2.
 **Step:** Options 4 and 5 are wrong for the same reason: the first uses a union that is not the sum, and the second claims an overlap for events that would have none.
@@ -443,6 +482,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.25
 
 **Solution:**
+**Step:** Recall the complement rule, and the addition rule for mutually exclusive events:
+$$P(A) = 1 - P(A'), \qquad P(A \cup B) = P(A) + P(B).$$
 **Step:** We are given the complement of $A$, so first use the complement rule to get $P(A)$: $P(A) = 1 - P(A') = 1 - 0.7 = 0.3$.
 **Step:** The events are mutually exclusive, so the union is a plain sum, $P(A \cup B) = P(A) + P(B)$, and $0.55 = 0.3 + P(B)$.
 **Step:** Subtract to isolate the unknown: $P(B) = 0.55 - 0.3 = 0.25$.
@@ -456,6 +497,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.45
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events $P(A \cap B) = 0$, so the addition rule reduces to
+$$P(A \cup B) = P(A) + P(B).$$
 **Step:** The events are mutually exclusive, so $P(A \cup B) = P(A) + P(B)$. Put in the expressions: $0.7 = x + (2x - 0.05)$.
 **Step:** Simplify the right-hand side: $3x - 0.05 = 0.7$.
 **Step:** Add $0.05$ to both sides: $3x = 0.75$, so $x = 0.25$. That is $P(A)$.
@@ -469,6 +512,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** 0.35
 
 **Solution:**
+**Step:** Recall that for mutually exclusive events every overlap is $0$, so the probability of a union is a plain sum:
+$$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 **Step:** Let $c = P(C)$. Then $P(A) = 2c$ and $P(B) = c + 0.1$.
 **Step:** The events are mutually exclusive, so the union is the sum of all three: $0.8 = 2c + (c + 0.1) + c$.
 **Step:** Combine like terms: $0.8 = 4c + 0.1$, so $4c = 0.7$.
@@ -483,6 +528,8 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 **Answer:** \frac{1}{3}
 
 **Solution:**
+**Step:** Recall the addition rule, and the test for mutually exclusive events:
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff P(A \cap B) = 0.$$
 **Step:** There are $36$ equally likely outcomes. First check for an overlap. A sum of $7$ is odd, but two equal numbers always give an even sum, so no roll is in both events. They are mutually exclusive.
 **Step:** A sum of $7$ comes from $(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)$, which is $6$ outcomes. Matching dice are $(1, 1), \dots, (6, 6)$, which is $6$ outcomes.
 **Step:** Add the probabilities: $\dfrac{6}{36} + \dfrac{6}{36} = \dfrac{12}{36}$.

@@ -502,8 +502,8 @@ function LessonsPanel({
   const [kp, setKp] = useState("")
   const lesson = topic.lessons.find((l) => l.id === lessonId) ?? topic.lessons[0]
   if (!lesson) return <p className="text-sm text-muted-foreground">No lessons yet.</p>
-  // With a KP chosen: tutorials plus that KP's examples and checks.
-  const blocks = lesson.blocks.filter((b) => !kp || b.role === "tutorial" || b.kp === kp)
+  // With a KP chosen: general tutorials plus that KP's tutorials, examples and checks.
+  const blocks = lesson.blocks.filter((b) => !kp || !b.kp || b.kp === kp)
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">

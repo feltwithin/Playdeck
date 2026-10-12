@@ -72,3 +72,11 @@ describe("plot spec and answer", () => {
     expect(parseAnswerSection([`**Plot:** ${line}`, "**Answer:** (7,51)"]).ok).toBe(false)
   })
 })
+
+describe("steps flag", () => {
+  it("parses a bare steps piece", () => {
+    const r = parsePlotSpec("x 0 to 4 step 1; y 0 to 1 step 0.1; steps; given (0,0.1)")
+    expect(r.ok && r.spec.steps).toBe(true)
+    expect(parsePlotSpec("x 0 to 4 step 1; y 0 to 1 step 0.1").ok && true).toBe(true)
+  })
+})

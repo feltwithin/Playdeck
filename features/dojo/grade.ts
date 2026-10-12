@@ -6,7 +6,10 @@ import {
   type QuestionBlock,
 } from "@/features/decks/parse-slide-question"
 import { fieldsToLatex } from "@/features/math-input/answer"
-import { gradeInput, type InputResponse } from "@/features/math-input/math-equivalence"
+import {
+  gradeInput,
+  type InputResponse,
+} from "@/features/math-input/math-equivalence"
 
 /**
  * The client grader for Dojo practice (SPEC decision 6): the browser grades
@@ -15,8 +18,7 @@ import { gradeInput, type InputResponse } from "@/features/math-input/math-equiv
  */
 
 export type DojoResponse =
-  | { kind: "option"; index: number }
-  | { kind: "math"; value: InputResponse[] }
+  { kind: "option"; index: number } | { kind: "math"; value: InputResponse[] }
 
 export type DojoGrade = {
   correct: boolean
@@ -26,7 +28,10 @@ export type DojoGrade = {
 }
 
 export async function gradeServedItem(
-  item: Pick<ServedItemPayload, "format" | "correctIndex" | "options" | "answerSpec">,
+  item: Pick<
+    ServedItemPayload,
+    "format" | "correctIndex" | "options" | "answerSpec"
+  >,
   response: DojoResponse
 ): Promise<DojoGrade> {
   if (response.kind === "option") {
@@ -55,7 +60,11 @@ export function savedGrade(
     response.kind === "option" ? item.options?.[response.index] : undefined
   return correct || !option?.mistake
     ? { correct }
-    : { correct, mistake: option.mistake, mistakeMessage: option.mistakeMessage }
+    : {
+        correct,
+        mistake: option.mistake,
+        mistakeMessage: option.mistakeMessage,
+      }
 }
 
 /** The student's typed answer as one LaTeX string (for their result tile). */
@@ -67,12 +76,19 @@ export function responseLatex(
   return fieldsToLatex(item.answerSpec, response.value)
 }
 
+/** The student's encoded drawing answer (plot, box plot, Venn), for the result picture. */
+export function responseRaw(response: DojoResponse): InputResponse[] | null {
+  return response.kind === "math" ? response.value : null
+}
+
 /**
  * Shapes a served item as the live-deck `QuestionBlock`, so Dojo renders
  * through the same `QuestionSlideCard` (tiles, KaTeX, typed input, result).
  * The key includes `servedAtMs`, so each serve reshuffles the options.
  */
-export function servedItemToQuestionBlock(item: ServedItemPayload): QuestionBlock {
+export function servedItemToQuestionBlock(
+  item: ServedItemPayload
+): QuestionBlock {
   const typed = item.format === "input" && item.answerSpec
   return {
     type: "question",
