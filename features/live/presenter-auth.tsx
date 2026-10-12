@@ -10,6 +10,7 @@ import {
 } from "@clerk/nextjs"
 
 import { buttonVariants, GlassLoader } from "@/design-system"
+import { signInUrlReturningHere } from "@/features/auth/redirect"
 import { getRoleFromClerkUser } from "@/features/auth/roles"
 import { useAuthUser } from "@/features/live/auth-provider"
 
@@ -55,7 +56,7 @@ export function PresenterAuthGuard({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!mounted || !clerkLoaded) return
     if (isSignedIn) return
-    router.replace("/presenter/sign-in")
+    router.replace(signInUrlReturningHere("/presenter/sign-in"))
   }, [isSignedIn, mounted, clerkLoaded, router])
 
   if (loading) return <AuthLoading />

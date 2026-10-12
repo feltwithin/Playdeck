@@ -111,7 +111,7 @@ export function GlassSignUpForm({
       .sso({
         strategy,
         redirectUrl: destination,
-        redirectCallbackUrl: SSO_CALLBACK_URL,
+        redirectCallbackUrl: `${SSO_CALLBACK_URL}?to=${encodeURIComponent(destination)}`,
         unsafeMetadata: { role: audience },
       })
       .then(({ error }) => {

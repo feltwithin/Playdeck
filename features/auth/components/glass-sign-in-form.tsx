@@ -150,7 +150,7 @@ export function GlassSignInForm({
       .sso({
         strategy,
         redirectUrl: destination,
-        redirectCallbackUrl: SSO_CALLBACK_URL,
+        redirectCallbackUrl: `${SSO_CALLBACK_URL}?to=${encodeURIComponent(destination)}`,
       })
       .then(({ error }) => {
         if (error) setOauth(null)

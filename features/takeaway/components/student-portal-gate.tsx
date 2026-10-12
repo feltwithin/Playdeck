@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useAuth as useClerkAuth } from "@clerk/nextjs"
 
 import { GlassLoader } from "@/design-system"
+import { signInUrlReturningHere } from "@/features/auth/redirect"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { SlideErrorBoundary } from "@/features/slides/slide-error-boundary"
 
@@ -16,7 +17,7 @@ function JoinAuthBootstrap({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!clerkLoaded) return
     if (isSignedIn) return
-    router.replace("/student/sign-in")
+    router.replace(signInUrlReturningHere("/student/sign-in"))
   }, [clerkLoaded, isSignedIn, router])
 
   if (!clerkLoaded || !isSignedIn) return <GlassLoader />
