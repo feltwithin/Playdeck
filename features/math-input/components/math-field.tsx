@@ -8,7 +8,7 @@ import { cn, Skeleton } from "@/design-system"
 let mathLivePromise: Promise<typeof import("mathlive")> | null = null
 
 /** Load MathLive once, client-side only (custom elements can't SSR). */
-function loadMathLive(): Promise<typeof import("mathlive")> {
+export function loadMathLive(): Promise<typeof import("mathlive")> {
   mathLivePromise ??= import("mathlive").then((mod) => {
     // KaTeX fonts are already loaded app-wide (app/layout.tsx); no sounds.
     mod.MathfieldElement.fontsDirectory = null

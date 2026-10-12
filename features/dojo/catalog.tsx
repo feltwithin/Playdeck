@@ -8,11 +8,24 @@ import { useEffect, useRef, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import { Ellipsis, LogOut } from "@react-zero-ui/icon-sprite"
+
 import {
   Alert,
   AlertDescription,
   Button,
   CourseBanner,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  toast,
 } from "@/design-system"
 import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 
@@ -238,55 +251,13 @@ function CourseSections({
           <div className={GRID}>
             {mine.map((course) => {
               const exam = nextExam(course.slug)
-              const share = course.total > 0 ? course.passed / course.total : 0
-              const meta = [
-                course.basedOn ? `Based on ${course.basedOn}` : null,
-                ...course.classNames,
-              ].filter(Boolean)
               return (
-                <Link
+                <MyCourseCard
                   key={course.id}
+                  course={course}
                   href={exam ? examHref(exam) : `/dojo/${course.slug}`}
-                  className={`${CARD} transition-transform duration-150 ease-(--ease-out) outline-none focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.99]`}
-                >
-                  <CourseBanner seed={course.id} title={course.title} className="aspect-[5/2] w-full" />
-                  <div className="flex flex-col gap-3 p-4">
-                    <div className="space-y-0.5">
-                      <h3 className="line-clamp-2 text-lg leading-snug font-bold tracking-[-0.01em]">
-                        {course.title}
-                      </h3>
-                      {meta.length > 0 ? (
-                        <p className="truncate text-sm text-[#1c2740]/60">{meta.join(" · ")}</p>
-                      ) : null}
-                    </div>
-                    <div className="space-y-2">
-                      <div
-                        className="h-1.5 overflow-hidden rounded-full bg-[#1c2740]/10"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={course.total}
-                        aria-valuenow={course.passed}
-                        aria-label="Topics passed"
-                      >
-                        <div
-                          className="h-full rounded-full bg-linear-to-r from-[#8db4ee] to-[#4a7fd4]"
-                          style={{ width: `${Math.round(share * 100)}%` }}
-                        />
-                      </div>
-                      <p className="flex justify-between gap-2 text-sm text-[#1c2740]/65 tabular-nums">
-                        <span>
-                          <span className="font-semibold text-[#1c2740]">
-                            {Math.round(share * 100)}%
-                          </span>{" "}
-                          complete
-                        </span>
-                        <span>
-                          {course.passed} / {course.total} topics
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </Link>
+                  onError={setError}
+                />
               )
             })}
           </div>
@@ -309,6 +280,9 @@ function CourseSections({
                       <p className="line-clamp-2 text-sm text-[#1c2740]/65">{course.description}</p>
                     ) : null}
                   </div>
+                  {course.passed > 0 ? (
+                    <CourseProgress passed={course.passed} total={course.total} />
+                  ) : null}
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm text-[#1c2740]/65 tabular-nums">
                       {course.total} topics
@@ -321,7 +295,7 @@ function CourseSections({
                       disabled={starting !== null}
                       onClick={() => start(course.id)}
                     >
-                      Start
+                      {course.passed > 0 ? "Rejoin" : "Start"}
                     </Button>
                   </div>
                 </div>
@@ -331,5 +305,150 @@ function CourseSections({
         </section>
       ) : null}
     </>
+  )
+}
+
+function CourseProgress({ passed, total }: { passed: number; total: number }) {
+  const percent = Math.round((total > 0 ? passed / total : 0) * 100)
+  return (
+    <div className="space-y-2">
+      <div
+        className="h-1.5 overflow-hidden rounded-full bg-[#1c2740]/10"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={passed}
+        aria-label="Topics passed"
+      >
+        <div
+          className="h-full rounded-full bg-linear-to-r from-[#8db4ee] to-[#4a7fd4]"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="flex justify-between gap-2 text-sm text-[#1c2740]/65 tabular-nums">
+        <span>
+          <span className="font-semibold text-[#1c2740]">{percent}%</span> complete
+        </span>
+        <span>
+          {passed} / {total} topics
+        </span>
+      </p>
+    </div>
+  )
+}
+
+/**
+ * A course under "Your courses". One joined from Available courses gets a
+ * menu, shown on hover, to leave it; progress is kept for rejoining.
+ */
+function MyCourseCard({
+  course,
+  href,
+  onError,
+}: {
+  course: Catalog["mine"][number]
+  href: string
+  onError: (message: string | null) => void
+}) {
+  const leave = useMutation(api.dojo.student.catalog.leave)
+  const enroll = useMutation(api.dojo.student.catalog.enroll)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const meta = [
+    course.basedOn ? `Based on ${course.basedOn}` : null,
+    ...course.classNames,
+  ].filter(Boolean)
+
+  async function onLeave() {
+    onError(null)
+    setLeaving(true)
+    try {
+      await leave({ courseId: course.id })
+      setConfirmOpen(false)
+      toast.success(`Left ${course.title}`, {
+        description: "Your progress is saved.",
+        action: {
+          label: "Undo",
+          onClick: () => void enroll({ courseId: course.id }),
+        },
+      })
+    } catch {
+      onError("Could not leave the course. Try again.")
+      setLeaving(false)
+    }
+  }
+
+  return (
+    <article
+      className={`${CARD} group relative transition-transform duration-150 ease-(--ease-out) has-[>a:active]:scale-[0.99] has-[>a:focus-visible]:ring-4 has-[>a:focus-visible]:ring-white/60`}
+    >
+      <Link href={href} className="flex flex-col outline-none">
+        <CourseBanner seed={course.id} title={course.title} className="aspect-[5/2] w-full" />
+        <div className="flex flex-col gap-3 p-4">
+          <div className="space-y-0.5">
+            <h3 className="line-clamp-2 text-lg leading-snug font-bold tracking-[-0.01em]">
+              {course.title}
+            </h3>
+            {meta.length > 0 ? (
+              <p className="truncate text-sm text-[#1c2740]/60">{meta.join(" · ")}</p>
+            ) : null}
+          </div>
+          <CourseProgress passed={course.passed} total={course.total} />
+        </div>
+      </Link>
+
+      {course.canLeave ? (
+        <>
+          <Menu open={menuOpen} onOpenChange={setMenuOpen}>
+            <MenuTrigger
+              aria-label={`Options for ${course.title}`}
+              className={`absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-white/75 text-[#1c2740] shadow-[0_2px_10px_rgb(28_39_64/0.15)] ring-1 ring-white/70 backdrop-blur-md transition-[opacity,background-color,scale] duration-150 ease-(--ease-out) outline-none hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/70 active:scale-95 md:group-focus-within:opacity-100 md:group-hover:opacity-100 ${
+                menuOpen ? "bg-white/90" : "md:opacity-0"
+              }`}
+            >
+              <Ellipsis className="size-4.5" />
+            </MenuTrigger>
+            <MenuContent className="min-w-48">
+              <MenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+                <LogOut className="size-4" />
+                Leave course
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+
+          <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Leave {course.title}?</DialogTitle>
+                <DialogDescription>
+                  Your progress is saved. The course moves back to Available
+                  courses, and you can rejoin anytime to pick up where you left
+                  off.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={leaving}
+                  onClick={() => setConfirmOpen(false)}
+                >
+                  Stay
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  pending={leaving}
+                  onClick={() => void onLeave()}
+                >
+                  Leave course
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
+      ) : null}
+    </article>
   )
 }

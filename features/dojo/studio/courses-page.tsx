@@ -10,6 +10,7 @@ import {
   Alert,
   AlertDescription,
   Button,
+  buttonVariants,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,6 +34,9 @@ export function DojoCoursesPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
       <StudioHeader title="Dojo Studio" subtitle="Courses, content and publishing." actions={
           <>
+            <Link href="/studio/dojo/preview" className={buttonVariants({ variant: "outline" })}>
+              Exercise types
+            </Link>
             <DraftsLink />
             <NewCourseDialog />
           </>

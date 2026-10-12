@@ -33,10 +33,8 @@ export const listCourses = query({
       return { kpIds, topics: tree.topics.length }
     }
 
-    const mineOut = []
-    for (const { course, basedOn, classNames } of mine) {
-      const { kpIds, topics } = await summarise(course)
-      const passed = (
+    async function passedCount(course: Doc<"dojoCourses">, kpIds: Set<string>) {
+      return (
         await ctx.db
           .query("dojoKpStates")
           .withIndex("by_uid_and_courseId_and_status", (q) =>
@@ -47,6 +45,12 @@ export const listCourses = query({
           )
           .take(MAX_KPS)
       ).filter((row) => kpIds.has(row.kpId)).length
+    }
+
+    const mineOut = []
+    for (const { course, basedOn, classNames } of mine) {
+      const { kpIds, topics } = await summarise(course)
+      const passed = await passedCount(course, kpIds)
       mineOut.push({
         id: course._id,
         slug: course.slug,
@@ -57,6 +61,8 @@ export const listCourses = query({
         total: kpIds.size,
         passed,
         classNames,
+        // Listed only through an enrolment, so leaving takes it off the list.
+        canLeave: course.isPublic && classNames.length === 0,
       })
     }
 
@@ -71,6 +77,8 @@ export const listCourses = query({
         basedOn,
         topics,
         total: kpIds.size,
+        // Progress kept from a course the student left.
+        passed: await passedCount(course, kpIds),
       })
     }
 
@@ -99,6 +107,25 @@ export const enroll = mutation({
       lastActiveMs: Date.now(),
     })
     return view.course.slug
+  },
+})
+
+/**
+ * "Leave course" on a public course under "Your courses". Only the enrolment
+ * goes; progress stays, so `enroll` later picks up where they left off.
+ */
+export const leave = mutation({
+  args: { courseId: v.id("dojoCourses") },
+  handler: async (ctx, args) => {
+    const user = await requireDojoStudent(ctx)
+    const existing = await ctx.db
+      .query("dojoEnrollments")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", args.courseId)
+      )
+      .first()
+    if (existing) await ctx.db.delete("dojoEnrollments", existing._id)
+    return null
   },
 })
 

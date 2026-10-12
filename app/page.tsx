@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { useUser as useClerkUser } from "@clerk/nextjs"
 import { DESTINATION } from "@/features/auth/auth-flow"
@@ -25,12 +26,17 @@ const MORPH = { type: "spring", duration: 0.5, bounce: 0.12 } as const
 
 export default function Page() {
   const { isSignedIn } = useClerkUser()
+  const router = useRouter()
   const [view, setView] = useState<View>({ kind: "roles" })
   const reduceMotion = useReducedMotion()
   const { ref: contentRef, height } = useMeasuredHeight()
 
-  const openAuth = (audience: Audience) =>
-    setView({ kind: "auth", audience, mode: "sign-in" })
+  // Already signed in (Clerk finished loading after the cards rendered):
+  // skip the form and go straight to that role's home.
+  const openAuth = (audience: Audience) => {
+    if (isSignedIn) router.push(DESTINATION[audience])
+    else setView({ kind: "auth", audience, mode: "sign-in" })
+  }
   const back = () => setView(backToRoles)
 
   useEffect(() => {

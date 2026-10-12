@@ -196,6 +196,52 @@ describe("student access", () => {
     expect(after.mine.map((c) => c.slug)).toEqual(["statistics"])
   })
 
+  test("leaving a public course keeps progress; rejoining restores it", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "666666", ["student"])
+    await s.asAdmin.mutation(api.dojo.studio.courses.setPublic, {
+      courseId: s.courseId,
+      isPublic: true,
+    })
+    // A class-linked course can't be left.
+    const asStudent = s.t.withIdentity({ tokenIdentifier: "student" })
+    const linked = await asStudent.query(api.dojo.student.catalog.listCourses, {})
+    expect(linked.mine[0].canLeave).toBe(false)
+
+    const asOutsider = s.t.withIdentity({ tokenIdentifier: "outsider" })
+    await asOutsider.mutation(api.dojo.student.catalog.enroll, { courseId: s.courseId })
+    const complement = await kpId(s, "binom-complement")
+    await s.t.run(async (ctx) => {
+      await ctx.db.insert("dojoKpStates", {
+        uid: "outsider",
+        courseId: s.courseId,
+        kpId: complement,
+        status: "passed",
+        posterior: Array<number>(GRID_SIZE).fill(1 / GRID_SIZE),
+        nAttempts: 5,
+        consecutiveDontKnow: 0,
+        easyRemaining: 0,
+        consecutiveReviewIncorrect: 0,
+        lastAttemptMs: T0,
+        passedAtMs: T0,
+        replayVersion: 0,
+      })
+    })
+    const enrolled = await asOutsider.query(api.dojo.student.catalog.listCourses, {})
+    expect(enrolled.mine.map((c) => [c.slug, c.canLeave, c.passed])).toEqual([
+      ["statistics", true, 1],
+    ])
+
+    await asOutsider.mutation(api.dojo.student.catalog.leave, { courseId: s.courseId })
+    const left = await asOutsider.query(api.dojo.student.catalog.listCourses, {})
+    expect(left.mine).toEqual([])
+    expect(left.explore.map((c) => [c.slug, c.passed])).toEqual([["statistics", 1]])
+
+    await asOutsider.mutation(api.dojo.student.catalog.enroll, { courseId: s.courseId })
+    const back = await asOutsider.query(api.dojo.student.catalog.listCourses, {})
+    expect(back.mine.map((c) => [c.slug, c.passed])).toEqual([["statistics", 1]])
+  })
+
   test("Dojo stays hidden from students until it is enabled", async () => {
     const s = await setup()
     await classWith(s, "Period 3", "333333", ["student"])

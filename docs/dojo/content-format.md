@@ -172,6 +172,16 @@ Allowed formats:
 
 - **input** (TakeAway input block): preferred. No guessing floor. Supports
   `**Tolerance:**`, multiple inputs and matrices, exactly as TakeAway does.
+  - **Fill in the formula**: a `**Template:**` line in place of the `**Answer:**`/`**Input:**`
+    lines. It's LaTeX with each blank written `\blank{key}` (alternates `\blank{a|b}`), e.g.
+    `**Template:** $P(X=2)=\dfrac{\binom{\blank{5}}{\blank{2}}\binom{\blank{15}}{\blank{1}}}{\binom{\blank{20}}{\blank{3}}}$`.
+    At most 12 blanks, no matrices, no `**Order:**`. Each blank is graded in place.
+  - **Shade a Venn diagram**: `**Venn:** A, B` (or `A, B, C`) and one `**Answer:**` set expression
+    such as `A \cap B'`. The student taps regions; graded on exactly the shaded set.
+  - **Fill in a tree**: a `**Tree:**` block of `- branch label => node label` lines, indented two
+    spaces per level, with `\blank{answer}` in the labels. Graded in place like a template.
+    Label the root after the marker (`**Tree:** \text{Unit}`); without one the root is a dot.
+    Try every type at `/studio/dojo/preview`.
 - **mcq** (TakeAway MCQ block, exactly 5 options). Options may end with
   `{mistake=<tag>}`, where the tag must exist in the front-matter `mistakes:` map.
   Choosing that option logs the tag on the attempt and shows its message.

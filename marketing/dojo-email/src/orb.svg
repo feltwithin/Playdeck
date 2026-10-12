@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Finder-style ice blue: pale aqua top, clear azure bottom -->
+    <linearGradient id="ice" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#8fe0ff"/>
+      <stop offset="0.35" stop-color="#5fcbff"/>
+      <stop offset="0.75" stop-color="#2a9bff"/>
+      <stop offset="1" stop-color="#1877f2"/>
+    </linearGradient>
+    <filter id="haze" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="streak" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <!-- soft frosty mottling -->
+    <filter id="mottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="4" seed="11"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1.6 0 -0.55"/>
+      <feGaussianBlur stdDeviation="2"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <!-- fine ice crystals -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.16 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <clipPath id="orb"><circle cx="256" cy="256" r="244"/></clipPath>
+  </defs>
+
+  <circle cx="256" cy="256" r="244" fill="url(#ice)"/>
+  <g clip-path="url(#orb)">
+    <!-- layered glows -->
+    <g filter="url(#haze)">
+      <ellipse cx="180" cy="140" rx="140" ry="90" fill="#eafcff" opacity="0.6"/>
+      <ellipse cx="70" cy="300" rx="110" ry="140" fill="#7ff3ff" opacity="0.7"/>
+      <ellipse cx="420" cy="200" rx="110" ry="120" fill="#9ccbff" opacity="0.6"/>
+      <ellipse cx="380" cy="430" rx="160" ry="110" fill="#0f62e6" opacity="0.7"/>
+      <ellipse cx="210" cy="300" rx="90" ry="70" fill="#c9f6ff" opacity="0.45"/>
+      <ellipse cx="140" cy="470" rx="140" ry="60" fill="#58e0ff" opacity="0.6"/>
+    </g>
+    <!-- light streaks, like light through ice -->
+    <g filter="url(#streak)" fill="none" stroke="#ffffff" stroke-linecap="round">
+      <path d="M40 250 C140 180 280 170 470 120" stroke-width="16" opacity="0.4"/>
+      <path d="M60 360 C190 300 330 320 480 260" stroke-width="10" opacity="0.3"/>
+      <path d="M120 470 C230 420 360 430 470 380" stroke-width="8" opacity="0.25"/>
+    </g>
+    <rect width="512" height="512" filter="url(#mottle)" opacity="0.5"/>
+    <rect width="512" height="512" filter="url(#grain)"/>
+  </g>
+</svg>

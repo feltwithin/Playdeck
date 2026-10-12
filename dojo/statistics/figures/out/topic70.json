@@ -1,0 +1,114 @@
+[
+ {
+  "name": "t70-l-ts-patterns",
+  "alt": "Four small time-sequence plots: a stable plot wobbling around a flat level, a steady upward trend, a sudden jump to a higher level that stays there, and a repeating up-and-down cycle"
+ },
+ {
+  "name": "t70-l-ts-ex1",
+  "alt": "Time-sequence plot of eight hourly output readings joined in order, wobbling between 49 and 53 around 51"
+ },
+ {
+  "name": "t70-l-ts-ex2",
+  "alt": "Time-sequence plot of ten weekly drift readings climbing from 12 at week 1 to 27 at week 10"
+ },
+ {
+  "name": "t70-l-ts-c2",
+  "alt": "Time-sequence plot of ten weekly readings falling from 48 at week 1 to 33 at week 10"
+ },
+ {
+  "name": "t70-l-ts-ex3",
+  "alt": "Time-sequence plot of twelve thicknesses: six readings near 100, then a jump to about 108 that stays for the last six"
+ },
+ {
+  "name": "t70-l-ts-c3",
+  "alt": "Time-sequence plot of ten readings: five near 21, then five near 28"
+ },
+ {
+  "name": "t70-l-ts-ex4",
+  "alt": "Time-sequence plot of eighteen oven temperatures rising and falling in a repeating wave, with peaks at hours 3, 9 and 15"
+ },
+ {
+  "name": "t70-l-ts-c4",
+  "alt": "Time-sequence plot of sixteen readings with peaks at 18, 19, 18 and 19, each peak four readings after the last"
+ },
+ {
+  "name": "t70-p-ts-stable",
+  "alt": "Twelve readings wobbling between 74 and 79 around a flat level"
+ },
+ {
+  "name": "t70-p-ts-shift",
+  "alt": "Twelve readings: six near 41, then a jump to about 51 for the last six"
+ },
+ {
+  "name": "t70-p-ts-cycle",
+  "alt": "Sixteen readings rising and falling in a repeating wave with peaks at readings 3 and 11"
+ },
+ {
+  "name": "t70-p-ts-trend",
+  "alt": "Twelve readings that wobble but climb steadily from about 20 to about 35"
+ },
+ {
+  "name": "t70-p-ts-read1",
+  "alt": "Ten weekly readings: 15, 18, 16, 21, 24, 22, 27, 25, 30, 33"
+ },
+ {
+  "name": "t70-p-ts-read2",
+  "alt": "Twelve hourly readings rising slowly, with a dashed limit line at 40"
+ },
+ {
+  "name": "t70-p-ts-read3",
+  "alt": "Fourteen readings between 52 and 66, with a dashed limit line at 60"
+ },
+ {
+  "name": "t70-l-sc-ex1",
+  "alt": "Scatter diagram of five points sloping downward from (1, 12) to (7, 4)"
+ },
+ {
+  "name": "t70-l-sc-ex2",
+  "alt": "Scatter diagram of nine points drifting downward as the temperature rises from 20 to 60, with response times from 70 down to 25"
+ },
+ {
+  "name": "t70-l-sc-ex3",
+  "alt": "Scatter diagram of nine boards: two at 20 units per minute (4 and 8 defects), two at 30 (9 and 12), and one at 40 with 14 defects"
+ },
+ {
+  "name": "t70-l-sc-c2",
+  "alt": "Scatter diagram of six points rising from (2, 10) to (12, 80)"
+ },
+ {
+  "name": "t70-l-sc-c3",
+  "alt": "Scatter diagram of eight machines: two aged 2 years (costs 6 and 10), two aged 5 years (costs 12 and 14)"
+ },
+ {
+  "name": "t70-l-sc-strength",
+  "alt": "Four small scatter diagrams: points hugging a rising line, points hugging a falling line, points loosely following a rising line, and points with no pattern"
+ },
+ {
+  "name": "t70-p-sc-read1",
+  "alt": "Scatter diagram of six anneal times and hardness values: 10 min 30, 20 min 40, 30 min 60, 40 min 70, 50 min 80, 60 min 90"
+ },
+ {
+  "name": "t70-p-sc-read2",
+  "alt": "Scatter diagram of seven boards: line speeds 5 to 35 units per minute with 2, 4, 3, 6, 8, 7 and 10 defects"
+ },
+ {
+  "name": "t70-p-sc-read3",
+  "alt": "Scatter diagram of five cure times with strengths 10, 20, 40, 50 and 60 MPa at 2, 4, 6, 8 and 10 hours"
+ },
+ {
+  "name": "t70-p-sc-read4",
+  "alt": "Scatter diagram of seven readings: current 10, 10, 20, 30, 30, 40 and 50 mA at voltages 3 to 9"
+ },
+ {
+  "name": "t70-p-sc-int1",
+  "alt": "Scatter diagram of eight machines: ages 1 to 7 years with repair costs 2, 4, 6, 6, 8, 8, 10 and 12 hundred dollars"
+ },
+ {
+  "name": "t70-p-sc-int2",
+  "alt": "Scatter diagram of eight batches: sizes 10 to 70 with scrap counts 6, 8, 12, 10, 14, 12, 16 and 18"
+ },
+ {
+  "name": "t70-p-sc-int3",
+  "alt": "Scatter diagram of eight runs: run times 2 to 14 minutes with scores 10, 14, 12, 18, 16, 20, 24 and 22"
+ }
+]

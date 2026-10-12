@@ -323,11 +323,17 @@ function parseInputQuestion(args: {
 }): ParseQuestionResult {
   const parsed = parseAnswerSection(args.lines)
   if (!parsed.ok) return invalidQuestion(parsed.reason)
-  const { fields, tolerance, anyOrder, explanation } = parsed.section
+  const { fields, tolerance, anyOrder, template, boxplot, plot, venn, tree, explanation } =
+    parsed.section
   const input: MathAnswerSpec = {
     fields,
     ...(tolerance != null ? { tolerance } : {}),
     ...(anyOrder ? { anyOrder } : {}),
+    ...(template != null ? { template } : {}),
+    ...(boxplot != null ? { boxplot } : {}),
+    ...(plot != null ? { plot } : {}),
+    ...(venn != null ? { venn } : {}),
+    ...(tree != null ? { tree } : {}),
   }
   const title = args.slideTitle?.trim() || undefined
   // Single-input keys are unchanged from before inputs existed.
@@ -335,6 +341,11 @@ function parseInputQuestion(args: {
     ? fields[0].answers.map(answerToLatex)
     : [
         anyOrder ? "\u0000any" : "\u0000ordered",
+        ...(template != null ? [`\u0000template${template}`] : []),
+        ...(boxplot != null ? [`\u0000boxplot${JSON.stringify(boxplot)}`] : []),
+        ...(plot != null ? [`\u0000plot${JSON.stringify(plot)}`] : []),
+        ...(venn != null ? [`\u0000venn${JSON.stringify(venn)}`] : []),
+        ...(tree != null ? [`\u0000tree${JSON.stringify(tree)}`] : []),
         ...fields.map(
           (field) =>
             `${field.label ?? ""}\u001d${field.answers.map(answerToLatex).join("\u001d")}`

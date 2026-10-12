@@ -14,10 +14,18 @@ import {
 } from "@/features/decks/parse-slide-question"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import {
+  answerToLatex,
   expectedAnswerLatex,
   isSingleInput,
   type MathAnswer,
 } from "@/features/math-input/answer"
+import {
+  BoxplotView,
+  boxplotForView,
+} from "@/features/math-input/components/boxplot-answer-input"
+import { PlotView, plotForView } from "@/features/math-input/components/plot-answer-input"
+import { TreeView } from "@/features/math-input/components/tree-answer-input"
+import { VennView, vennForView } from "@/features/math-input/components/venn-answer-input"
 import { LatexMath } from "@/features/math-input/components/latex-math"
 import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import { Button, cn } from "@/design-system"
@@ -261,12 +269,15 @@ function TypedAnswerTile({
   tone,
   ariaLabel,
   pointsNote,
+  plot,
 }: {
   label: string
   latex: string
   tone: "correct" | "incorrect"
   ariaLabel: string
   pointsNote?: string | null
+  /** A drawing of the answer (the box-plot exercise), shown under the text. */
+  plot?: React.ReactNode
 }) {
   return (
     <div className="relative">
@@ -284,9 +295,12 @@ function TypedAnswerTile({
           <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
             {label}
           </p>
-          <div className="math-scroll-x mt-0.5 text-lg text-foreground">
-            <LatexMath latex={latex} />
-          </div>
+          {latex ? (
+            <div className="math-scroll-x mt-0.5 text-lg text-foreground">
+              <LatexMath latex={latex} />
+            </div>
+          ) : null}
+          {plot ? <div className="mt-2">{plot}</div> : null}
         </div>
       </section>
       {pointsNote ? <PointsFloat note={pointsNote} /> : null}
@@ -312,6 +326,15 @@ function TypedOwnResult({
   myResultNote?: string | null
 }) {
   const expected = expectedAnswerLatex(input)
+  const expectedAnswer = input.fields[0]?.answers[0]
+  const expectedPlot =
+    input.boxplot && expectedAnswer?.kind === "expression"
+      ? boxplotForView(expectedAnswer.latex)
+      : null
+  const expectedPoints =
+    input.plot && expectedAnswer?.kind === "expression" ? plotForView(expectedAnswer.latex) : null
+  const expectedShading =
+    input.venn && expectedAnswer?.kind === "expression" ? vennForView(expectedAnswer.latex) : null
   const audience = variant === "audience"
   const answered = audience && myAnswer != null
   const correct = answered && myAnswer === INPUT_CORRECT_INDEX
@@ -333,9 +356,40 @@ function TypedOwnResult({
         <TypedAnswerTile
           label="Answer"
           ariaLabel="Correct answer"
-          latex={expected}
+          // A drawn tree already shows every value; its text outline would repeat it.
+          latex={input.tree ? "" : expected}
           tone="correct"
           pointsNote={correct ? myResultNote : null}
+          plot={
+            expectedPlot && input.boxplot ? (
+              <BoxplotView
+                spec={input.boxplot}
+                values={expectedPlot.values}
+                outliers={expectedPlot.outliers}
+                label="The correct box plot"
+              />
+            ) : expectedPoints && input.plot ? (
+              <PlotView
+                spec={input.plot}
+                added={expectedPoints}
+                tone="correct"
+                label="The grid with the correct points added"
+              />
+            ) : expectedShading && input.venn ? (
+              <VennView
+                spec={input.venn}
+                shaded={expectedShading}
+                tone="correct"
+                label="The Venn diagram with the correct regions shaded"
+              />
+            ) : input.tree ? (
+              <TreeView
+                spec={input.tree}
+                values={input.fields.map((f) => (f.answers[0] ? answerToLatex(f.answers[0]) : ""))}
+                label="The tree with the correct values filled in"
+              />
+            ) : null
+          }
         />
       )}
       {audience && myAnswer == null ? (
@@ -540,7 +594,15 @@ function TypedAnswerBody({
         spacing
       )}
     >
-      {!isSingleInput(input)
+      {input.boxplot
+        ? "Students build the box plot on their device."
+        : input.plot
+        ? "Students add the missing points to the grid on their device."
+        : input.venn
+        ? "Students shade the regions of the Venn diagram on their device."
+        : input.template || input.tree
+        ? `Students fill in ${input.fields.length} blanks on their device.`
+        : !isSingleInput(input)
         ? `Students type ${input.fields.length} answers on their device.`
         : kind === "matrix"
           ? "Students type a matrix on their device (they choose its size)."

@@ -1,0 +1,74 @@
+[
+ {
+  "name": "t130-l-prob",
+  "alt": "Venn diagram of A and B: 0.24 only in the first circle, 0.16 in the overlap, 0.3 only in the second circle, 0.3 outside both"
+ },
+ {
+  "name": "t130-l-counts",
+  "alt": "Venn diagram of D and N: 36 only in the first circle, 12 in the overlap, 20 only in the second circle, 32 outside both"
+ },
+ {
+  "name": "t130-l-compl",
+  "alt": "Venn diagram of S and K: 45 only in the first circle, 15 in the overlap, 10 only in the second circle, 30 outside both"
+ },
+ {
+  "name": "t130-c-prob-a",
+  "alt": "Venn diagram of A and B: 0.2 only in the first circle, 0.15 in the overlap, 0.25 only in the second circle, 0.4 outside both"
+ },
+ {
+  "name": "t130-c-prob-b",
+  "alt": "Venn diagram of A and B: 0.3 only in the first circle, 0.3 in the overlap, 0.1 only in the second circle, 0.3 outside both"
+ },
+ {
+  "name": "t130-c-cnt-a",
+  "alt": "Venn diagram of A and B: 18 only in the first circle, 6 in the overlap, 12 only in the second circle, 64 outside both"
+ },
+ {
+  "name": "t130-c-cnt-b",
+  "alt": "Venn diagram of A and B: 30 only in the first circle, 20 in the overlap, 25 only in the second circle, 25 outside both"
+ },
+ {
+  "name": "t130-c-cmp-a",
+  "alt": "Venn diagram of A and B: 30 only in the first circle, 20 in the overlap, 10 only in the second circle, 20 outside both"
+ },
+ {
+  "name": "t130-c-cmp-b",
+  "alt": "Venn diagram of A and B: 15 only in the first circle, 25 in the overlap, 10 only in the second circle, 30 outside both"
+ },
+ {
+  "name": "t130-p-1",
+  "alt": "Venn diagram of A and B: 0.25 only in the first circle, 0.15 in the overlap, 0.1 only in the second circle, 0.5 outside both"
+ },
+ {
+  "name": "t130-p-2",
+  "alt": "Venn diagram of A and B: 0.3 only in the first circle, 0.2 in the overlap, 0.15 only in the second circle, 0.35 outside both"
+ },
+ {
+  "name": "t130-p-3",
+  "alt": "Venn diagram of A and B: 36 only in the first circle, 9 in the overlap, 15 only in the second circle, 40 outside both"
+ },
+ {
+  "name": "t130-p-4",
+  "alt": "Venn diagram of A and B: 28 only in the first circle, 12 in the overlap, 20 only in the second circle, 40 outside both"
+ },
+ {
+  "name": "t130-p-5",
+  "alt": "Venn diagram of A and B: 50 only in the first circle, 20 in the overlap, 30 only in the second circle, 100 outside both"
+ },
+ {
+  "name": "t130-p-6",
+  "alt": "Venn diagram of A and B: 36 only in the first circle, 10 in the overlap, 30 only in the second circle, 24 outside both"
+ },
+ {
+  "name": "t130-p-7",
+  "alt": "Venn diagram of A and B: 20 only in the first circle, 10 in the overlap, 30 only in the second circle, 40 outside both"
+ },
+ {
+  "name": "t130-p-8",
+  "alt": "Venn diagram of A and B: 35 only in the first circle, 25 in the overlap, 30 only in the second circle, 10 outside both"
+ },
+ {
+  "name": "t130-p-9",
+  "alt": "Venn diagram of A and B: 0.2 only in the first circle, 0.15 in the overlap, 0.25 only in the second circle, 0.4 outside both"
+ }
+]

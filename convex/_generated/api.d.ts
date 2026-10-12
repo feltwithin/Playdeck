@@ -88,6 +88,7 @@ import type * as studentNames from "../studentNames.js";
 import type * as studentProfiles from "../studentProfiles.js";
 import type * as takeaway from "../takeaway.js";
 import type * as users from "../users.js";
+import type * as wipeDojoStudents from "../wipeDojoStudents.js";
 
 import type {
   ApiFromModules,
@@ -176,6 +177,7 @@ declare const fullApi: ApiFromModules<{
   studentProfiles: typeof studentProfiles;
   takeaway: typeof takeaway;
   users: typeof users;
+  wipeDojoStudents: typeof wipeDojoStudents;
 }>;
 
 /**

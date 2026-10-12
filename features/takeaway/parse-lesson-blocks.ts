@@ -212,7 +212,8 @@ function parseInputSegment(
 
   const parsed = parseAnswerSection(lines.slice(i))
   if (!parsed.ok) return parsed
-  const { fields, tolerance, anyOrder, explanation } = parsed.section
+  const { fields, tolerance, anyOrder, template, boxplot, plot, venn, tree, explanation } =
+    parsed.section
   if (explanation == null) {
     return { ok: false, reason: "Expected **Explain:** … after **Answer:**." }
   }
@@ -224,6 +225,11 @@ function parseInputSegment(
     fields,
     ...(tolerance != null ? { tolerance } : {}),
     ...(anyOrder ? { anyOrder } : {}),
+    ...(template != null ? { template } : {}),
+    ...(boxplot != null ? { boxplot } : {}),
+    ...(plot != null ? { plot } : {}),
+    ...(venn != null ? { venn } : {}),
+    ...(tree != null ? { tree } : {}),
     explanation,
   }
   return { ok: true, block }

@@ -20,6 +20,7 @@ import { api } from "@/convex/_generated/api"
 import { FullNameGate } from "@/features/live/full-name-gate"
 import { GlassPanel, JoinShell } from "@/features/live/join-shell"
 import { PinInput } from "@/features/live/pin-input"
+import { SignOutDoor } from "@/features/live/sign-out-door"
 import { unlockAudio } from "@/features/feedback/sound"
 import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
@@ -515,6 +516,7 @@ export default function JoinPage() {
 
   return (
     <JoinShell className="max-w-3xl">
+      <SignOutDoor />
       <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
         <GlassPanel className="flex flex-col justify-center gap-5 p-6 sm:p-7">
           <header className="flex flex-col gap-1.5">

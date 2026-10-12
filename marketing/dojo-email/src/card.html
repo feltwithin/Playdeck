@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+.o{width:2548px;height:1083px;box-sizing:border-box;background:#fff;border:3px solid #ebebeb;border-radius:134px;padding:24px}
+.i{position:relative;overflow:hidden;width:100%;height:100%;box-sizing:border-box;background:#fcfcfb;border:3px solid #ebebeb;border-radius:107px}
+svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;
+  -webkit-mask-image:linear-gradient(to left,#000 0%,rgba(0,0,0,.6) 25%,transparent 55%);
+          mask-image:linear-gradient(to left,#000 0%,rgba(0,0,0,.6) 25%,transparent 55%)}
+</style><div class="o"><div class="i"><svg id="s"></svg></div></div>
+<script>
+// inner content box is 2488 x 1023; 34 x 14 cells => 73.18 x 73.07, so lines land exactly on the edges
+const W=2488,H=1023,C=34,R=14;let d='';
+for(let c=0;c<=C;c++){const x=c*W/C;d+=`M${x} 0V${H}`}
+for(let r=0;r<=R;r++){const y=r*H/R;d+=`M0 ${y}H${W}`}
+const s=document.getElementById('s');s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+s.innerHTML=`<path d="${d}" stroke="#ececea" stroke-width="2" fill="none"/>`;
+</script>

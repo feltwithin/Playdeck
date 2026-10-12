@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* node centers: root (280,66) L (140,200) R (420,200) bottom (280,336) */
+  .n { transform: translate(-44px, -44px); }
+  .pill { transform: translateX(-50%); }
+</style>
+</head>
+<body>
+  <!-- connectors -->
+  <svg class="abs" style="left:0;top:0" width="560" height="460" viewBox="0 0 560 460" fill="none" stroke-linecap="round">
+    <defs>
+      <linearGradient id="path" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5fcbff"/><stop offset="1" stop-color="#9fb6d6"/>
+      </linearGradient>
+    </defs>
+    <path d="M280 66 C280 140 140 120 140 200" stroke="#5fcbff" stroke-width="4"/>
+    <path d="M280 66 C280 140 420 120 420 200" stroke="#5fcbff" stroke-width="4"/>
+    <path d="M140 200 C140 280 280 260 280 336" stroke="url(#path)" stroke-width="4"/>
+    <path d="M420 200 C420 280 280 260 280 336" stroke="url(#path)" stroke-width="4"/>
+    <path d="M280 336 C280 380 70 360 70 410" stroke="#c9cdd4" stroke-width="3" stroke-dasharray="2 9"/>
+    <path d="M280 336 C280 380 490 360 490 410" stroke="#c9cdd4" stroke-width="3" stroke-dasharray="2 9"/>
+  </svg>
+
+  <!-- locked, frosted out -->
+  <div class="frost" style="left:70px;top:410px;width:64px;height:64px;transform:translate(-32px,-32px);opacity:.55;filter:blur(.6px)"><span class="glyph muted" style="font-size:22px">?</span></div>
+  <div class="frost" style="left:490px;top:410px;width:64px;height:64px;transform:translate(-32px,-32px);opacity:.55;filter:blur(.6px)"><span class="glyph muted" style="font-size:22px">?</span></div>
+
+  <!-- root: mastered, ice -->
+  <div class="frost ice n" style="left:280px;top:66px">
+    <span class="glyph" style="color:#fff;font-size:24px">d/dx</span>
+  </div>
+  <div class="pill" style="left:280px;top:122px">Đạo hàm</div>
+
+  <!-- left: fading (amber) -->
+  <div class="frost n" style="left:140px;top:200px">
+    <svg class="ring" viewBox="0 0 106 106" fill="none"><circle cx="53" cy="53" r="49" stroke="rgb(40 30 10 / .08)" stroke-width="5"/><circle cx="53" cy="53" r="49" stroke="#e0892f" stroke-width="5" stroke-linecap="round" stroke-dasharray="150 308" transform="rotate(-90 53 53)"/></svg>
+    <span class="glyph" style="color:#b8691b;font-size:22px">f(g)</span>
+  </div>
+  <div class="pill" style="left:140px;top:256px">Đạo hàm hàm hợp</div>
+  <div class="badge" style="left:158px;top:134px;background:#e0892f">sắp quên</div>
+
+  <!-- right: tonight (blue) -->
+  <div class="frost n" style="left:420px;top:200px">
+    <svg class="ring" viewBox="0 0 106 106" fill="none"><circle cx="53" cy="53" r="49" stroke="rgb(40 30 10 / .08)" stroke-width="5"/><circle cx="53" cy="53" r="49" stroke="#3a7bd5" stroke-width="5" stroke-linecap="round" stroke-dasharray="215 308" transform="rotate(-90 53 53)"/></svg>
+    <span class="glyph" style="color:#2f62b8;font-size:24px">lim</span>
+  </div>
+  <div class="pill" style="left:420px;top:256px">Giới hạn tại vô cực</div>
+  <div class="badge" style="left:438px;top:134px;background:#3a7bd5">tối nay</div>
+
+  <!-- bottom: solid (green) -->
+  <div class="frost n" style="left:280px;top:336px">
+    <svg class="ring" viewBox="0 0 106 106" fill="none"><circle cx="53" cy="53" r="49" stroke="rgb(40 30 10 / .08)" stroke-width="5"/><circle cx="53" cy="53" r="49" stroke="#22a86a" stroke-width="5" stroke-linecap="round" stroke-dasharray="290 308" transform="rotate(-90 53 53)"/></svg>
+    <span class="glyph" style="color:#178a53;font-size:36px">∫</span>
+  </div>
+  <div class="pill" style="left:280px;top:392px">Tích phân từng phần</div>
+  <div class="badge" style="left:298px;top:268px;background:#22a86a">vững</div>
+</body>
+</html>

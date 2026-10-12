@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent}svg{display:block}</style>
+<svg width="2000" height="590" viewBox="0 0 2000 590" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="base" d="M330 352 Q995 262 1660 352"/>
+    <filter id="chalk" x="-2%" y="-20%" width="104%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3"/>
+    </filter>
+  </defs>
+  <text font-family="Lora,Georgia,serif" font-weight="700" font-size="150" letter-spacing="-3" fill="#111">
+    <textPath href="#base" startOffset="50%" text-anchor="middle">→ Bước vào Dojo</textPath>
+  </text>
+  <path d="M26 538 Q995 210 1963 538" fill="none" stroke="#111" stroke-width="3" filter="url(#chalk)"/>
+</svg>

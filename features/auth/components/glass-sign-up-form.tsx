@@ -42,7 +42,7 @@ export function GlassSignUpForm({
   const { signUp, errors, fetchStatus } = useSignUp()
   const destination = DESTINATION[audience]
   const navigate = useFinishNavigate(destination)
-  useRedirectIfSignedIn(errors.global, destination)
+  const redirecting = useRedirectIfSignedIn(errors.global, destination)
 
   const [step, setStep] = useState<Step>("credentials")
   const [email, setEmail] = useState("")
@@ -50,7 +50,7 @@ export function GlassSignUpForm({
   const [oauth, setOauth] = useState<OAuthProvider | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
 
-  const pending = busy || fetchStatus === "fetching"
+  const pending = busy || redirecting || fetchStatus === "fetching"
   const globalError =
     localError ??
     errors.fields.captcha?.message ??

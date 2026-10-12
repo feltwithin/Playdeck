@@ -10,6 +10,13 @@ const mathAnswerValidator = v.union(
   v.object({ kind: v.literal("matrix"), rows: v.array(v.array(v.string())) })
 )
 
+const plotAxisValidator = v.object({
+  min: v.number(),
+  max: v.number(),
+  step: v.number(),
+  label: v.optional(v.string()),
+})
+
 /** Mirrors `MathAnswerSpec` (features/math-input/answer.ts). */
 export const mathAnswerSpecValidator = v.object({
   fields: v.array(
@@ -17,6 +24,28 @@ export const mathAnswerSpecValidator = v.object({
   ),
   tolerance: v.optional(v.number()),
   anyOrder: v.optional(v.boolean()),
+  template: v.optional(v.string()),
+  boxplot: v.optional(
+    v.object({
+      axis: v.object({ min: v.number(), max: v.number(), step: v.number() }),
+      fences: v.boolean(),
+      outliers: v.boolean(),
+    })
+  ),
+  plot: v.optional(
+    v.object({
+      x: plotAxisValidator,
+      y: plotAxisValidator,
+      given: v.array(v.array(v.number())),
+    })
+  ),
+  venn: v.optional(v.object({ sets: v.array(v.string()) })),
+  tree: v.optional(
+    v.object({
+      root: v.optional(v.string()),
+      nodes: v.array(v.object({ parent: v.number(), edge: v.string(), node: v.string() })),
+    })
+  ),
 })
 
 /** Mirrors `LessonBlock` (features/takeaway/parse-lesson-blocks.ts). */

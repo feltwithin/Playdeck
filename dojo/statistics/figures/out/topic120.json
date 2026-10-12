@@ -1,0 +1,66 @@
+[
+ {
+  "name": "t120-l-venn-build",
+  "alt": "Venn diagram of heat failures A and vibration failures B: 17 only in the first circle, 7 in the overlap, 11 only in the second circle, 25 outside both"
+ },
+ {
+  "name": "t120-l-venn-union",
+  "alt": "Venn diagram of A and B: 18 only in the first circle, 12 in the overlap, 25 only in the second circle, 45 outside both"
+ },
+ {
+  "name": "t120-l-venn-union-shaded",
+  "alt": "Venn diagram of A and B with both circles shaded: 18 only in the first circle, 12 in the overlap, 25 only in the second circle, 45 outside both"
+ },
+ {
+  "name": "t120-l-venn-langs",
+  "alt": "Venn diagram of Python users P and C users C: 40 only in the first circle, 30 in the overlap, 25 only in the second circle, 25 outside both"
+ },
+ {
+  "name": "t120-c-venn-a",
+  "alt": "Venn diagram of A and B: 14 only in the first circle, 6 in the overlap, 20 only in the second circle, 60 outside both"
+ },
+ {
+  "name": "t120-c-venn-b",
+  "alt": "Venn diagram of A and B: 9 only in the first circle, 16 in the overlap, 5 only in the second circle, 70 outside both"
+ },
+ {
+  "name": "t120-l-prob-inter",
+  "alt": "Venn diagram with region probabilities: 0.4 only in A, 0.2 in the overlap, 0.15 only in B, 0.25 outside"
+ },
+ {
+  "name": "t120-l-prob-union",
+  "alt": "Venn diagram with region probabilities: 0.1 only in A, 0.2 in the overlap, 0.35 only in B, 0.35 outside"
+ },
+ {
+  "name": "t120-l-prob-compl",
+  "alt": "Venn diagram with region probabilities: 0.35 only in A, 0.3 in the overlap, 0.2 only in B, 0.15 outside"
+ },
+ {
+  "name": "t120-p-venn-1",
+  "alt": "Venn diagram of A and B: 14 only in the first circle, 8 in the overlap, 22 only in the second circle, 56 outside both"
+ },
+ {
+  "name": "t120-p-venn-2",
+  "alt": "Venn diagram of A and B: 11 only in the first circle, 6 in the overlap, 19 only in the second circle, 64 outside both"
+ },
+ {
+  "name": "t120-p-venn-3",
+  "alt": "Venn diagram of A and B: 12 only in the first circle, 5 in the overlap, 23 only in the second circle, 60 outside both"
+ },
+ {
+  "name": "t120-p-venn-4",
+  "alt": "Venn diagram of A and B: 15 only in the first circle, 10 in the overlap, 25 only in the second circle, 30 outside both"
+ },
+ {
+  "name": "t120-p-venn-5",
+  "alt": "Venn diagram of A and B: 18 only in the first circle, 12 in the overlap, 6 only in the second circle, 24 outside both"
+ },
+ {
+  "name": "t120-p-venn-6",
+  "alt": "Venn diagram of A and B: 20 only in the first circle, 9 in the overlap, 16 only in the second circle, 35 outside both"
+ },
+ {
+  "name": "t120-p-venn-7",
+  "alt": "Venn diagram with region probabilities: 0.22 only in A, 0.18 in the overlap, 0.31 only in B, 0.29 outside"
+ }
+]

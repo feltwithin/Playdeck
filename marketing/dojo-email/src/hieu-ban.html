@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .rail { position: relative; height: 12px; border-radius: 999px; background: #ece9df; margin: 14px 0 10px; }
+  .zone { position: absolute; left: 34%; width: 34%; top: -3px; height: 18px; border-radius: 999px; background: linear-gradient(to right, #8fe0ff, #3a7bd5); box-shadow: 0 0 22px rgb(95 203 255 / 0.8); }
+  .you { position: absolute; left: 51%; top: -34px; transform: translateX(-50%); background: #111; color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 11px; }
+  .lbl { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--muted); }
+</style>
+</head>
+<body>
+  <!-- orb peeks out behind the first card, like the folder in the reference -->
+  <img class="orb" src="orb.svg" alt="" style="width:110px;height:110px;left:12px;top:0">
+
+  <div class="card" style="left:56px;top:52px;width:340px">
+    Tính đạo hàm của<br>sin(3x²) nhé?
+  </div>
+
+  <div class="card" style="left:150px;top:170px;width:390px;padding-top:34px">
+    <div style="font-size:15px;font-weight:700;color:var(--muted)">Vùng tiến bộ</div>
+    <div class="rail"><div class="zone"></div><div class="you">Bạn ở đây</div></div>
+    <div class="lbl"><span>Dễ</span><span>Khó</span></div>
+  </div>
+
+  <div class="card" style="left:30px;top:340px;width:400px;display:flex;align-items:center;gap:16px">
+    <span style="flex:1">Sẵn sàng rồi.<br>Sang <b style="font-weight:800">Đạo hàm hàm ẩn</b></span>
+    <span class="btn">Học thôi</span>
+  </div>
+</body>
+</html>

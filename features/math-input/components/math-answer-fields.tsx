@@ -9,8 +9,14 @@ import {
   type MathAnswer,
   type MathAnswerSpec,
 } from "@/features/math-input/answer"
+import { BoxplotAnswerInput } from "@/features/math-input/components/boxplot-answer-input"
+import { PlotAnswerInput } from "@/features/math-input/components/plot-answer-input"
+import { decodePlot } from "@/features/math-input/plot"
 import { LatexMath } from "@/features/math-input/components/latex-math"
 import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
+import { TemplateAnswerInput } from "@/features/math-input/components/template-answer-input"
+import { TreeAnswerInput } from "@/features/math-input/components/tree-answer-input"
+import { VennAnswerInput } from "@/features/math-input/components/venn-answer-input"
 
 type Props = {
   spec: MathAnswerSpec
@@ -21,8 +27,9 @@ type Props = {
 }
 
 /**
- * Every input of a typed question: a single `MathAnswerInput` for an
- * old-style question, else one labelled input per field.
+ * Every input of a typed question: the formula with blanks for a template,
+ * a single `MathAnswerInput` for an old-style question, else one labelled
+ * input per field.
  */
 export function MathAnswerFields({
   spec,
@@ -53,6 +60,69 @@ export function MathAnswerFields({
       return next
     })
   }, [])
+
+  if (spec.boxplot) {
+    return (
+      <BoxplotAnswerInput
+        spec={spec.boxplot}
+        onChange={(latex) => setAt(0, latex ? { kind: "expression", latex } : null)}
+        disabled={disabled}
+        className={className}
+      />
+    )
+  }
+
+  if (spec.plot) {
+    const want = spec.fields[0]?.answers[0]
+    return (
+      <PlotAnswerInput
+        spec={spec.plot}
+        needed={want?.kind === "expression" ? (decodePlot(want.latex)?.length ?? 1) : 1}
+        onChange={(latex) => setAt(0, latex ? { kind: "expression", latex } : null)}
+        disabled={disabled}
+        className={className}
+      />
+    )
+  }
+
+  if (spec.venn) {
+    return (
+      <VennAnswerInput
+        spec={spec.venn}
+        onChange={(latex) => setAt(0, latex ? { kind: "expression", latex } : null)}
+        disabled={disabled}
+        className={className}
+      />
+    )
+  }
+
+  if (spec.tree) {
+    return (
+      <TreeAnswerInput
+        spec={spec.tree}
+        blankCount={count}
+        onChange={(values) =>
+          setResponses(values.map((latex) => (latex ? { kind: "expression", latex } : null)))
+        }
+        disabled={disabled}
+        className={className}
+      />
+    )
+  }
+
+  if (spec.template) {
+    return (
+      <TemplateAnswerInput
+        template={spec.template}
+        blankCount={count}
+        onChange={(values) =>
+          setResponses(values.map((latex) => (latex ? { kind: "expression", latex } : null)))
+        }
+        disabled={disabled}
+        className={cn("w-full text-lg", className)}
+      />
+    )
+  }
 
   if (isSingleInput(spec)) {
     return (

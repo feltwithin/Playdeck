@@ -5,6 +5,9 @@ import type {
   MathAnswerSpec,
   MathInputField,
 } from "@/features/math-input/answer"
+import { gradeBoxplot, isBoxplotLatex } from "@/features/math-input/boxplot"
+import { gradePlot, isPlotLatex } from "@/features/math-input/plot"
+import { gradeVenn, isVennLatex } from "@/features/math-input/venn"
 
 /**
  * Equivalence grading for typed lesson answers. Expressions are parsed by
@@ -207,6 +210,33 @@ export async function gradeInput(
   responses: readonly InputResponse[]
 ): Promise<GradeResult> {
   if (responses.length !== spec.fields.length) return "incorrect"
+  if (spec.boxplot) {
+    const want = spec.fields[0].answers[0]
+    const got = responses[0]
+    return want?.kind === "expression" &&
+      got.kind === "expression" &&
+      gradeBoxplot(spec.boxplot, want.latex, got.latex, spec.tolerance)
+      ? "correct"
+      : "incorrect"
+  }
+  if (spec.plot) {
+    const want = spec.fields[0].answers[0]
+    const got = responses[0]
+    return want?.kind === "expression" &&
+      got.kind === "expression" &&
+      gradePlot(want.latex, got.latex, spec.tolerance)
+      ? "correct"
+      : "incorrect"
+  }
+  if (spec.venn) {
+    const want = spec.fields[0].answers[0]
+    const got = responses[0]
+    return want?.kind === "expression" &&
+      got.kind === "expression" &&
+      gradeVenn(want.latex, got.latex)
+      ? "correct"
+      : "incorrect"
+  }
   const ce = await loadComputeEngine()
   const ok = spec.anyOrder
     ? matchAnyOrder(ce, spec.fields, responses, spec.tolerance)
@@ -218,6 +248,10 @@ export async function gradeInput(
 
 /** Authoring check: does an expected answer parse cleanly? */
 export async function answerParses(answer: MathAnswer): Promise<boolean> {
+  // A box-plot answer is checked when it is authored (`parseBoxplotAnswer`), not by the CAS.
+  if (answer.kind === "expression" && isBoxplotLatex(answer.latex)) return true
+  if (answer.kind === "expression" && isPlotLatex(answer.latex)) return true
+  if (answer.kind === "expression" && isVennLatex(answer.latex)) return true
   const ce = await loadComputeEngine()
   const cells =
     answer.kind === "expression" ? [answer.latex] : answer.rows.flat()

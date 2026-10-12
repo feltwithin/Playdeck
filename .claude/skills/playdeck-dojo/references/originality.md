@@ -34,9 +34,12 @@ repo, in a topic file, a draft, notes or a commit. MA topic ids in `--notes` are
 
 ## 3. Designing the skill tree (ours, and better)
 
-Do not map the source's topic list or prerequisite links onto our course. Derive the tree from how
-students actually learn the skill in *our* course. (A topic's *lesson* follows its MA lessons,
-`ma-fidelity.md` §2; its place in the tree is ours.)
+Do not copy the source's topic list or prerequisite links into our course. Derive the tree from how
+students actually learn the skill in *our* course. Then **check it against MA's decisions**
+(`ma.py prereqs`, `ma.py coverage`). MA's graph often holds a dependency you missed. For each MA
+prerequisite your tree lacks, either add the edge (or a KP to fill it), or say in one clause why
+our tree doesn't need it. (A topic's *lesson* follows its MA lessons, `ma-fidelity.md` §2; its
+place in the tree is ours.)
 
 **KP granularity.** One KP = one method with one failure profile. Split when:
 - two methods fail in different ways, or
@@ -63,4 +66,6 @@ sequence.
 - [ ] No two KPs share a name with different meaning, or a meaning with different names.
 - [ ] Every KP has an example and room for ≥ 15 distinct items.
 - [ ] Every prerequisite has a one-clause reason.
+- [ ] Every MA prerequisite that `coverage` / `prereqs` lists is either in the tree or has a
+      one-clause reason it isn't.
 - [ ] No cycles, no transitive edges, no edge copied just because the source had it.

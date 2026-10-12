@@ -1,0 +1,102 @@
+[
+ {
+  "name": "t60-l-box-ex1",
+  "alt": "Box plot of settling times: whiskers at 6 and 40, box from 12 to 26, median line at 18"
+ },
+ {
+  "name": "t60-l-box-c1",
+  "alt": "Box plot: whiskers at 10 and 45, box from 15 to 30, median at 20"
+ },
+ {
+  "name": "t60-l-box-c1b",
+  "alt": "Box plot: whiskers at 0 and 22, box from 4 to 18, median at 10"
+ },
+ {
+  "name": "t60-l-box-ex2",
+  "alt": "Box plot: whiskers at 10 and 70, box from 20 to 50, median at 30"
+ },
+ {
+  "name": "t60-l-box-c2",
+  "alt": "Box plot: whiskers at 0 and 40, box from 10 to 25, median at 15"
+ },
+ {
+  "name": "t60-l-box-c2b",
+  "alt": "Box plot: whiskers at 20 and 80, box from 35 to 55, median at 40"
+ },
+ {
+  "name": "t60-l-box-ex3",
+  "alt": "Box plot drawn from the summary 4, 8, 10, 16, 20: box from 8 to 16 with median at 10"
+ },
+ {
+  "name": "t60-l-box-ex4",
+  "alt": "Box plot of the seven values: whiskers at 12 and 31, box from 15 to 30, median at 23"
+ },
+ {
+  "name": "t60-l-box-ex5",
+  "alt": "Box plot with the median at 45 close to the upper quartile 50 and far from the lower quartile 25"
+ },
+ {
+  "name": "t60-l-box-c5",
+  "alt": "Box plot with the median at 20 close to the lower quartile 15 and far from the upper quartile 35"
+ },
+ {
+  "name": "t60-l-box-c5b",
+  "alt": "Box plot with the median at 30, exactly midway between the quartiles 20 and 40"
+ },
+ {
+  "name": "t60-l-box-out-ex",
+  "alt": "Box plot with whiskers at 22 and 33, box from 25 to 31, median at 28, and a separate open dot at 60"
+ },
+ {
+  "name": "t60-l-box-out-c1",
+  "alt": "Box plot with whiskers at 45 and 75, box from 55 to 65, and open dots at 30 and 90"
+ },
+ {
+  "name": "t60-l-box-out-c1b",
+  "alt": "Box plot with whiskers at 20 and 50, box from 30 to 40, and one open dot at 80"
+ },
+ {
+  "name": "t60-p-box-a",
+  "alt": "Box plot of ages: whiskers at 6 and 26, box from 10 to 20, median at 14"
+ },
+ {
+  "name": "t60-p-box-b",
+  "alt": "Box plot: whiskers at 28 and 60, box from 36 to 52, median at 44"
+ },
+ {
+  "name": "t60-p-box-c",
+  "alt": "Box plot: whiskers at 10 and 70, box from 20 to 45, median at 35"
+ },
+ {
+  "name": "t60-p-box-d",
+  "alt": "Box plot: whiskers at 2 and 16, box from 6 to 14, median at 8"
+ },
+ {
+  "name": "t60-p-box-e",
+  "alt": "Box plot with a short left half of the box and a long right half; whiskers at 4 and 24"
+ },
+ {
+  "name": "t60-p-box-f",
+  "alt": "Box plot with the median near the upper quartile; whiskers at 12 and 48"
+ },
+ {
+  "name": "t60-p-box-g",
+  "alt": "Symmetric box plot: whiskers at 20 and 60, box from 30 to 50, median at 40"
+ },
+ {
+  "name": "t60-p-box-h",
+  "alt": "Box plot: whiskers at 15 and 85, box from 30 to 60, median at 40"
+ },
+ {
+  "name": "t60-p-box-i",
+  "alt": "Box plot: whiskers at 0 and 44, box from 12 to 32, median at 20"
+ },
+ {
+  "name": "t60-p-box-j",
+  "alt": "Box plot: whiskers at 6 and 42, box from 12 to 30, median at 18"
+ },
+ {
+  "name": "t60-p-box-out",
+  "alt": "Box plot with whiskers at 10 and 40, box from 20 to 30, median at 25, and open dots at 55 and 65"
+ }
+]

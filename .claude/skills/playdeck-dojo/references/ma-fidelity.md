@@ -34,6 +34,8 @@ means "same sentence".
   `examples` lists, in order, the MA worked example behind each `role=example` block of
   `# Lesson: full`. `items` maps every practice item to the MA sample whose ask it repeats.
   `exN` / `qN` count worked examples and sample questions in the brief, from 1, in file order.
+  Content the course plan marks **ours** (no MA lesson; written from the course's slides or
+  textbook) links to `"ours"`, in `examples` and in `items`. Its asks follow the course source.
   When one MA lesson is split across two topics, each topic's links file says which parts it
   takes with `"only": { "860": ["ex4", "q7", "q8"] }`. The other topic lists the rest, and every
   part must belong to exactly one of the two.
@@ -56,8 +58,10 @@ means "same sentence".
 
 **Every item repeats the ask of one MA sample question** (recorded in `links.json`). Change the
 numbers, the functions and the wording; keep what is given, what must be found and the method.
-Cover **every** MA sample. The ≥ 15 items per KP come from more variants of those asks, never
-from new kinds of question.
+Cover **every** MA sample. The 30–40 items per KP (~15 at d1–2, ~15 at d3, ~10 at d4–5) come from
+more variants of those asks, never from new kinds of question. Typed answers and MCQs make up
+~85–90% of the pool, as in MA; fill-in templates and widgets are the exception (SKILL.md, "Pool
+size and question types").
 
 **Banned:** asks with no MA counterpart. This includes the contortions that come from forcing a
 typed answer:
@@ -88,7 +92,8 @@ and series are ours. `fidelity.mjs` fails an
 MCQ whose MA sample had only numeric or expression choices. The typed share follows from MA's
 asks: computation topics (sums, limits, sigma notation) should be mostly typed (≥ 70%), while
 convergence-test topics, whose asks are verdicts, are mostly MCQ. Never invent a value ask just
-to raise the share.
+to raise the share. Where the "typed" count falls short because the pool has MCQ verdicts, that is
+fine; what to avoid is filling the gap with widgets or templates that MA's asks don't call for.
 
 ## 4. Solutions
 

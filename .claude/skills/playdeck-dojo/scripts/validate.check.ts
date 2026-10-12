@@ -40,6 +40,14 @@ const file = process.env.DOJO_VALIDATE_FILE ?? ""
 const outlinePath = process.env.DOJO_VALIDATE_OUTLINE ?? ""
 const out = process.env.DOJO_VALIDATE_OUT ?? ""
 
+/** Every string in a parsed block, so math is rendered as written (JSON.stringify doubles every backslash). */
+function blockStrings(v: unknown): string[] {
+  if (typeof v === "string") return [v]
+  if (Array.isArray(v)) return v.flatMap(blockStrings)
+  if (v && typeof v === "object") return Object.values(v).flatMap(blockStrings)
+  return []
+}
+
 function checkMath(where: string, markdown: string, r: Report) {
   if (!markdown.trim()) return
   const html = slideMarkdownToSafeHtml(markdown)
@@ -186,7 +194,7 @@ it("validates the topic", async () => {
     for (const lesson of topic.lessons) {
       for (const b of lesson.blocks) {
         const where = `lesson ${lesson.id} check (line ${b.line})`
-        checkMath(where, JSON.stringify(b.block), r)
+        checkMath(where, blockStrings(b.block).join("\n\n"), r)
         if (b.role === "check" && (b.block.type === "mcq" || b.block.type === "input")) {
           checkSteps(where, b.solutionSteps ?? [], 1, 50, r)
         }

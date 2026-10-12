@@ -44,7 +44,7 @@ export function GlassSignInForm({
   const { signIn, errors, fetchStatus } = useSignIn()
   const destination = DESTINATION[audience]
   const navigate = useFinishNavigate(destination)
-  useRedirectIfSignedIn(errors.global, destination)
+  const redirecting = useRedirectIfSignedIn(errors.global, destination)
 
   const [step, setStep] = useState<Step>("credentials")
   const [email, setEmail] = useState("")
@@ -53,7 +53,7 @@ export function GlassSignInForm({
   const [oauth, setOauth] = useState<OAuthProvider | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
 
-  const pending = busy || fetchStatus === "fetching"
+  const pending = busy || redirecting || fetchStatus === "fetching"
   const globalError = localError ?? globalErrorMessage(errors.global)
 
   /** Moves on from wherever the sign-in now stands. */

@@ -78,6 +78,9 @@ const errors = [];
 const warnings = [];
 // `only: { "<id>": ["ex4", "q7", …] }` when one MA lesson is split across topics: this topic
 // links to, and must cover, just those parts of that brief.
+// "ours" links an example or item to no MA part: content the course has with no MA lesson
+// (marked "ours" in the course plan), written from the course's own slides or textbook.
+const OURS = "ours";
 const owned = (id, part) => !links.only?.[id] || links.only[id].includes(part);
 const resolve = (ref, kind) => {
   const m = String(ref).match(/^(\d+)\/(ex|q)(\d+)$/);
@@ -94,6 +97,7 @@ if (exLinks.length !== lessonExamples) {
 }
 const coveredEx = new Set();
 for (const ref of exLinks) {
+  if (ref === OURS) continue;
   const r = resolve(ref, "ex");
   if (!r) errors.push(`examples: "${ref}" is not a worked example in the briefs (use <id>/exN).`);
   else coveredEx.add(r.key);
@@ -106,10 +110,15 @@ for (const [id, b] of briefs) {
 
 // Items ↔ MA samples.
 const coveredQ = new Map();
+let ours = 0;
 for (const item of items) {
   const ref = links.items?.[item.id];
   if (!ref) {
     errors.push(`${item.id}: not linked to an MA sample (links.items).`);
+    continue;
+  }
+  if (ref === OURS) {
+    ours++;
     continue;
   }
   const r = resolve(ref, "q");
@@ -142,7 +151,7 @@ if (share < 0.7) {
   );
 }
 
-console.log(`MA ${[...briefs.keys()].join(", ")} · ${lessonExamples} lesson examples · ${items.length} items (${typed} typed)`);
+console.log(`MA ${[...briefs.keys()].join(", ")} · ${lessonExamples} lesson examples · ${items.length} items (${typed} typed${ours ? `, ${ours} ours` : ""})`);
 for (const [id, b] of briefs) {
   const line = b.samples
     .map((_, i) => (owned(id, `q${i + 1}`) ? `q${i + 1}×${coveredQ.get(`${id}/q${i + 1}`) ?? 0}` : null))

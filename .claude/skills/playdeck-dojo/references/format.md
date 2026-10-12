@@ -184,6 +184,43 @@ Allowed formats:
 
 - **input** (TakeAway input block): preferred. No guessing floor. Supports
   `**Tolerance:**`, multiple inputs and matrices, exactly as TakeAway does.
+  - **Fill in the formula**: a `**Template:**` line in place of the `**Answer:**`/`**Input:**`
+    lines. It's LaTeX with each blank written `\blank{key}` (alternates `\blank{a|b}`), e.g.
+    `**Template:** $P(X=2)=\dfrac{\binom{\blank{5}}{\blank{2}}\binom{\blank{15}}{\blank{1}}}{\binom{\blank{20}}{\blank{3}}}$`.
+    At most 12 blanks, no matrices, no `**Order:**`. Each blank is graded in place, so only
+    use it where the order of the blanks is fixed by the formula. Use it where the source asks
+    the student to set up a formula (e.g. hypergeometric, binomial, Bayes).
+  - **Build a box plot** (drag and drop): `**Boxplot:** 10 to 60 step 1 fences outliers`, then one
+    `**Answer:** low=22 q1=25 median=28 q3=31 high=33 lowfence=16 highfence=40 outliers=60`. The
+    student drags the whisker ends, quartiles, median (and fences, outlier dots when enabled) onto a
+    number line and is graded on every part. **Set the scale per question** from its numbers: the first
+    two values are the axis ends (they must include the fences and outliers) and `step` is the snap
+    size, so every answer value must be a multiple of `step` from the start (decimals and negatives
+    are fine, e.g. `-1 to 2 step 0.25`). Pick a step that makes the tick marks readable (≤ ~60
+    ticks). `outliers=none` means no outlier dots. Use it for "draw/build the box plot" asks.
+  - **Add points to a plot** (tap the grid): `**Plot:** x 0 to 10 step 1 "Hours"; y 0 to 80 step 10 "Score"; given (1,10) (2,20)`,
+    then `**Answer:** (7,50) (9,60)`. The `given` points are already drawn; the `**Answer:**` lists
+    **only the points the student must add**. **Fill in most of the points and leave a few for the
+    student** (typically 2–4), and say in the prompt which ones to add ("add the two missing points,
+    for $7$ and $9$ hours"); the widget also counts "Add N more points". Every coordinate (given and
+    answer) must sit on a step from the axis start, so choose the y step so the data lands on it
+    (a z-quantile plot can use `step 0.1`, with the quantiles rounded to $0.1$ in the data). Use it
+    for scatter diagrams and normal probability plots. Axis labels in quotes are optional.
+  - **Shade a Venn diagram** (tap regions): `**Venn:** A, B` (or `A, B, C`), then one
+    `**Answer:** A \cap B'`, a set expression over those sets. Use `\cap`, `\cup`, `\setminus`, a
+    trailing `'` for the complement and parentheses (`&`, `|`, `-`, `~` also work); complement binds
+    tighter than `\cap`, which binds tighter than `\cup`. The student taps regions and is graded on
+    exactly the shaded set. Set names are single capitals; define them in the prompt ("let $A$ be
+    the chips that fail the heat test"). Use it for event operations, De Morgan, and addition-rule
+    setups, not for reading counts off a diagram (use a figure and a typed answer for that).
+  - **Fill in a tree**: a `**Tree:**` block, one `- branch label => node label` per line, indented
+    two spaces per level. Always label the root after the marker with what the tree starts from
+    (`**Tree:** \text{Unit}`, `**Tree:** \text{Chip}`); without one it draws a bare dot. Write
+    word labels as `\text{defect}` so they don't render as italic variables. Labels are LaTeX; write each blank as
+    `\blank{answer}` (alternates `\blank{a|b}`), up to 12 blanks, graded in place, no `**Answer:**`
+    lines. The node label may be empty (`- 0.5 =>`). Use it for probability trees: branch
+    probabilities, the complement branch, and the path products that feed the total-probability and
+    Bayes rules. Leave some labels given so the student fills only the informative ones.
 - **mcq** (TakeAway MCQ block, exactly 5 options). No `{mistake=…}` tags and no
   `mistakes:` front matter: a wrong pick is simply wrong, and the Solution teaches.
 - **reveal** blocks are **not allowed** in `# Practice`, because they can't be graded.

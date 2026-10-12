@@ -711,6 +711,11 @@ function parseItemChunk(
       fields: block.fields,
       ...(block.tolerance != null ? { tolerance: block.tolerance } : {}),
       ...(block.anyOrder ? { anyOrder: block.anyOrder } : {}),
+      ...(block.template != null ? { template: block.template } : {}),
+      ...(block.boxplot != null ? { boxplot: block.boxplot } : {}),
+      ...(block.plot != null ? { plot: block.plot } : {}),
+      ...(block.venn != null ? { venn: block.venn } : {}),
+      ...(block.tree != null ? { tree: block.tree } : {}),
     }
     return { ...base, format: "input", answerSpec }
   }

@@ -6,8 +6,8 @@ description: Turn a lesson and a few sample exercises into PlayDeck Dojo content
 # PlayDeck Dojo topics
 
 The user (the Dojo admin) gives you **lesson content** and **sample exercises**. You produce **one
-topic**: a reworded lesson with the same flow, a recap, and **≥ 15 derivative practice items
-per knowledge point (KP)**, fitted into an existing course's skill tree. You upload it as a
+topic**: a reworded lesson with the same flow, a recap, and **30–40 derivative practice items
+per knowledge point (KP)** (see "Pool size and question types" below), fitted into an existing course's skill tree. You upload it as a
 **draft on prod**. Nothing goes live until the admin accepts the draft in Studio, which publishes it.
 
 A topic is a **directory of small files**, so you never read or write one huge file:
@@ -51,6 +51,52 @@ should be cheap.
   every answer, right or wrong. The validator rejects an Explain.
 - No mistake tags and no `mistakes:` map. A wrong answer is simply wrong, and the Solution teaches.
 
+## Writing style: consult the explain skill
+
+Before writing any lesson text, worked example or Solution, **consult the `explain` skill** (when
+one is installed) and let it set the writing style: plain words, one idea per sentence, the
+reason for each move, nothing the student has to decode. Clear and readable beats compact.
+`references/instruction.md` still sets the structure of a Solution; the explain skill sets how
+each sentence reads.
+
+## Pool size and question types
+
+**Pool per KP: 30–40 active items**, in roughly this spread: **~15 at d1–2, ~15 at d3, ~10 at d4–5**
+(scale it down proportionally at 30, never below). The validator's hard floor is still ≥ 15, ≥ 3
+easy, ≥ 3 hard, but that is a minimum, not the target. Extra items are new variants of MA's asks
+(new numbers, contexts, forms), never new kinds of question.
+
+**Question types, in order of priority** (the bulk of every pool should look like Math Academy's):
+
+1. **Typed answers and MCQs are the core.** Together they should be about **85–90% of every pool**.
+   Use a typed input when the answer is a value, and a 5-option MCQ for verdicts, "which statements
+   are true" and "which description fits", as MA does. Keep the MCQ share close to MA's own mix for
+   that lesson, but never turn a value ask into an MCQ (`ma-fidelity.md`: fidelity fails it).
+2. **Fill in the blanks** (`**Template:**`) are next: use them to set up a formula where seeing the
+   structure is the skill (a ratio of binomials, a Bayes numerator). A handful per KP, not a section.
+3. **Widgets** (box plot, plot grid, Venn, tree) are rare: use one **only when it is clearly the best
+   way to learn that skill**, i.e. when acting on the object teaches more than a number or a choice
+   would. Typically 0–3 per KP, and none if typing or an MCQ does the job. "It's fun" is not a reason.
+
+## Widgets: brainstorm first, then use them where they teach best
+
+The ready-made exercise types are in `features/dojo/exercise-types/index.ts` (previewed at
+`/studio/dojo/preview`). They include interactive widgets, such as **Build a box plot** (drag the
+whiskers, quartiles, median, fences and outliers onto a number line; the author sets the scale per
+question, see `format.md`), **Shade a Venn diagram** (tap the regions of a set expression) and
+**Fill in a tree** (blanks in the branch and node labels of a probability tree).
+
+- **Brainstorm with the user before writing any other content.** If the topic suggests a widget
+  that doesn't exist yet (ordering steps, sorting cases, reading or placing values on a graph,
+  dragging parts of a diagram), describe the idea in the KP plan (step 2) and **stop for the user's
+  input**. Don't write lessons or items until they've answered. Build a new widget only once they
+  agree, and never write items in a type that doesn't exist yet.
+- **Where a widget exists, use it only where it is the BEST way to learn** (see "Pool size and
+  question types"): choose the asks where acting on the object teaches more than typing a number
+  (for the box plot: building the plot from data or from a summary, placing fences and outliers).
+  Typed answers and MCQs stay the core of the pool.
+- Lesson checks may use a widget too, in the same spots where a practice item would.
+
 ## Generator mode (Freebuff and other non-Claude agents)
 
 Topics are usually written by a cheaper generator agent and reviewed by Claude. If you are that
@@ -93,7 +139,23 @@ MA="$HOME/Projects/math academy"
 (cd "$MA" && python3 ma.py brief "The Ratio Test" --course 106 --out "$PWD/dojo/<course>/.sources/")
 # browse names when you don't know the exact one
 (cd "$MA" && python3 ma.py find "ratio" --course 106)
+# a course's topics, one `id  name` line each, filtered to a unit or module
+(cd "$MA" && python3 ma.py course 106 --module "convergence tests")
+# MA's prerequisites (and, with --reverse, what builds on a topic), one line per topic
+(cd "$MA" && python3 ma.py prereqs "The Ratio Test" --course 106 --depth 2)
+# what our course leaves out: MA prerequisites and same-module topics we don't cover
+(cd "$MA" && python3 ma.py coverage "$PWD/dojo/<course>/.sources/")
 ```
+
+**Save tokens when reading a brief.** A brief is 5–16k chars. Don't read the whole file just to
+pick what you need:
+- `brief <id> --toc` prints titles, the question mix and section sizes (~300 chars).
+- `--only examples,questions` (any of `tutorials`, `examples`, `questions`) prints just those.
+- `--no-figures` drops the TikZ sources unless you are redrawing a figure.
+
+Read the full saved file only when you are writing the lesson from it. `--out <dir>/` skips a
+brief that's already saved and prints `(cached)`. Catalog, course, graph and lesson reads are cached
+in `~/.ma-cache`, so repeat commands are instant. Add `--refresh` to re-fetch.
 
 - **Fetch by name.** A name matches exactly (any case), or as the only topic containing it. If
   several topics match, `brief` lists them (id, name, course) and stops. Pick one and re-run.
@@ -109,8 +171,9 @@ MA="$HOME/Projects/math academy"
 - Several lessons: pass several names or ids (`brief "The Ratio Test" "The Root Test" --out <dir>/`).
 - If a command prints `Not logged in` or a session-expired error, ask the user to run
   `! cd ~/Projects/math\ academy && python3 ma.py login` (interactive), then retry.
-- The brief omits Math Academy's own prerequisites and placement **on purpose**. Don't go looking
-  for them (`course`, `data/course-*-graph.json`); the tree is designed by us (step 2).
+- The brief leaves out MA's prerequisites; `prereqs` and `coverage` show them. We design the
+  tree ourselves (step 2), **then check it against MA's**. MA's graph catches dependencies we'd
+  miss. It's a checklist, not a tree to copy.
 - The user's pasted samples still work exactly as before. A brief just replaces the pasting.
 
 ## Workflow
@@ -141,11 +204,13 @@ title and prerequisite, the unpublished sources and the drafts still in review. 
 - Ids (lesson ids, check ids, item ids) share **one namespace per course** and are permanent.
   Prefix them with the topic key (e.g. `perms-L1`, `perms-001`).
 
-**Design the tree from our course, not from the source.** Read our outline first, then the brief
-(`references/originality.md` §3 has the criteria). The source's topic boundaries, order and
-prerequisite links are not an input. Where our tree can be better, make it better: split a KP
-that hides two methods, merge two that always travel together, link to a prerequisite in another
-topic that the source never mentions, drop an edge that is only transitive.
+**Design the tree from our course, then check it against MA's.** Read our outline first, then the
+brief (`references/originality.md` §3 has the criteria). Don't copy the source's topic boundaries,
+order or prerequisite links. Where our tree can be better, make it better: split a KP that hides
+two methods, merge two that always travel together, link to a prerequisite in another topic that
+the source never mentions, drop an edge that is only transitive. Then run `ma.py prereqs` on the
+lessons that feed the topic, and `ma.py coverage` on the course's `.sources/`. Add each MA
+prerequisite the tree is missing, or put one clause in the plan saying why we don't need it.
 
 Show the plan as a small table (KP key · title · prerequisites · **why each prerequisite**,
 one clause naming where the dependent method uses it) and **wait for the user's OK**.
@@ -206,13 +271,24 @@ on to the next.
    thing to find and the same method, in our own words with new numbers. Cover every sample;
    link each item to its sample in `links.json`. Never invent a kind of question the source
    doesn't ask ("smallest integer $p$ such that…", "how many integers $k$…").
-3. Write **variants** of each ask (new numbers, functions and settings) until there are **≥ 15
-   active items per KP** (aim for 18–24), with **≥ 3 at d ≤ 2** and **≥ 3 at d ≥ 4**.
+3. Write **variants** of each ask (new numbers, functions and settings) until there are **30–40
+   active items per KP**, about 15 at d ≤ 2, 15 at d3 and 10 at d ≥ 4 (hard floor: ≥ 15 items,
+   ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4).
 4. **Type, don't choose.** When the sample's answer is a value (a sum, a limit, a term, a
    boundary), write an `input` item even though MA used MC: options prime the student. Keep a
-   5-option MCQ only for verdicts, "which of I/II/III" and "which statements are true", with MA's
-   option structure and our own statements. Aim for ≥ 70% typed. Each statement and each
+   5-option MCQ for verdicts, "which of I/II/III" and "which statements are true", with MA's
+   option structure and our own statements. Typed + MCQ should be about 85–90% of the pool, with
+   fill-in-the-blank templates next and widgets only where clearly best. Each statement and each
    given goes on its own line (`format.md` §5).
+   **Pick the question type.** The ready-made types (MCQ, typed answer, several labelled
+   inputs, matrix, fill in the formula) are listed with a sample each in
+   `features/dojo/exercise-types/index.ts` and previewed at `/studio/dojo/preview`. Always use
+   one of them when it fits. If none tests the content well (e.g. reading a value off a plot,
+   ordering steps, sorting cases into classes), you may **propose** a new type, even an
+   interactive widget, in the KP plan. Propose it only when it is intuitive for the student,
+   is plainly the most direct way to test that skill, and is not overengineered (a small parser
+   case, renderer and grader). Don't build it until the user agrees, and never write items in
+   a type that doesn't exist yet.
 5. Every item ends with a full `**Solution:**` of `**Step:**` lines, at every difficulty, and
    **no `**Explain:**`**. Model it on MA's worked solution for that kind of problem and make it
    fuller (`instruction.md`). The student sees it after every answer, so it must teach the
@@ -313,7 +389,8 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Every item (all d) and every lesson check has a Solution that walks the student through, and
       no Explain; examples narrated too
 - [ ] Statements and givens on their own lines; key equations as display math
-- [ ] ≥ 15 items per KP, ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4; no mistake tags
+- [ ] 30–40 items per KP (~15 at d1–2, ~15 at d3, ~10 at d4–5; floor ≥ 15, ≥ 3 easy, ≥ 3 hard);
+      typed + MCQ ≈ 85–90%, templates a few, widgets only where clearly best; no mistake tags
 - [ ] Every numeric key from `check-answers.mjs`
 - [ ] `dojo.mjs check --course` prints OK for every check
 - [ ] From a Math Academy brief: briefs in `.sources/`, manifest updated, `links.json` written;

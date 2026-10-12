@@ -1,0 +1,54 @@
+[
+ {
+  "name": "t80-l-npp-ex1",
+  "alt": "Normal probability plot of five response times: points at (47, -1.3), (49, -0.5), (50, 0), (52, 0.5) and (55, 1.3), close to a straight line"
+ },
+ {
+  "name": "t80-l-npp-straight",
+  "alt": "Normal probability plot of twelve values whose points lie close to a straight line"
+ },
+ {
+  "name": "t80-l-npp-right",
+  "alt": "Normal probability plot of twelve values whose points curve upward to the right, bending away from a straight line"
+ },
+ {
+  "name": "t80-l-npp-outlier",
+  "alt": "Normal probability plot of ten values: nine points near a straight line and one point far to the right of it"
+ },
+ {
+  "name": "t80-l-npp-read",
+  "alt": "Normal probability plot of ten values with a straight line that crosses z = 0 at x = 50 and z = 1 at x = 58"
+ },
+ {
+  "name": "t80-l-npp-c3",
+  "alt": "Normal probability plot of ten values: nine points along a straight line and one point far above it at the right"
+ },
+ {
+  "name": "t80-l-npp-c4",
+  "alt": "Normal probability plot of ten values with a straight line that crosses z = 0 at x = 115 and z = 1 at x = 125"
+ },
+ {
+  "name": "t80-p-npp-straight",
+  "alt": "Normal probability plot of ten values whose points lie close to a straight line"
+ },
+ {
+  "name": "t80-p-npp-right",
+  "alt": "Normal probability plot of ten values whose points start flat and then curve steeply upward to the right"
+ },
+ {
+  "name": "t80-p-npp-outlier",
+  "alt": "Normal probability plot of ten values: nine points near a straight line and one point far to the right"
+ },
+ {
+  "name": "t80-p-npp-left",
+  "alt": "Normal probability plot of ten values whose points rise steeply at first and then flatten, curving away from a straight line"
+ },
+ {
+  "name": "t80-p-npp-read1",
+  "alt": "Normal probability plot of ten values with a straight line that crosses z = 0 at x = 125 and z = 1 at x = 140"
+ },
+ {
+  "name": "t80-p-npp-read2",
+  "alt": "Normal probability plot of ten values with a straight line through the points (44, -1) and (60, 1)"
+ }
+]

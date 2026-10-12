@@ -1,0 +1,234 @@
+[
+ {
+  "name": "t50-l-hist-ex",
+  "alt": "Histogram of settling times: touching bars over 40 to 100 ms with heights 2, 5, 9, 7, 4, 1"
+ },
+ {
+  "name": "t50-l-hist-cum",
+  "alt": "A wrong histogram that plots cumulative frequencies 2, 7, 16, 23, 27, 28 instead of the class frequencies"
+ },
+ {
+  "name": "t50-l-hist-c1",
+  "alt": "Histogram of lengths: bars over 20 to 45 mm with heights 3, 7, 10, 6, 3"
+ },
+ {
+  "name": "t50-l-hist-c1b",
+  "alt": "Histogram of voltages: bars over 100 to 160 V with heights 4, 9, 12, 8, 2, 1"
+ },
+ {
+  "name": "t50-l-poly-ex",
+  "alt": "Frequency polygon of start-up times with peaks at 15 s (frequency 9) and 55 s (frequency 8)"
+ },
+ {
+  "name": "t50-l-poly-c1",
+  "alt": "Frequency polygon with a single peak at 35 min, frequency 12"
+ },
+ {
+  "name": "t50-l-poly-c1b",
+  "alt": "Frequency polygon with peaks at 15 (frequency 7) and 55 (frequency 10)"
+ },
+ {
+  "name": "t50-l-hist-cluster",
+  "alt": "Histogram with tall bars over 0 to 30, no bars from 30 to 70, and one short bar over 70 to 80"
+ },
+ {
+  "name": "t50-l-hist-cluster-c1",
+  "alt": "Histogram with bars over 20 to 60 and one lone short bar over 90 to 100"
+ },
+ {
+  "name": "t50-l-hist-cluster-c1b",
+  "alt": "Histogram with one short bar over 0 to 10, empty classes from 10 to 40, then bars over 40 to 80"
+ },
+ {
+  "name": "t50-shape-sym",
+  "alt": "Symmetric histogram with a single central peak"
+ },
+ {
+  "name": "t50-shape-right",
+  "alt": "Right-skewed histogram: tallest bar near the left, long tail to the right"
+ },
+ {
+  "name": "t50-shape-left",
+  "alt": "Left-skewed histogram: tallest bar near the right, long tail to the left"
+ },
+ {
+  "name": "t50-shape-bi",
+  "alt": "Bimodal histogram with peaks over 10 to 20 and 50 to 60"
+ },
+ {
+  "name": "t50-shape-uni",
+  "alt": "Roughly flat histogram: all bars have similar heights"
+ },
+ {
+  "name": "t50-shape-right-b",
+  "alt": "Right-skewed histogram of wait times in minutes"
+ },
+ {
+  "name": "t50-shape-left-b",
+  "alt": "Left-skewed histogram with a long tail toward low values"
+ },
+ {
+  "name": "t50-shape-sym-b",
+  "alt": "Symmetric single-peak histogram over 10 to 45"
+ },
+ {
+  "name": "t50-l-dot-out-ex",
+  "alt": "Dot plot with a main group from 26 to 32 and one dot far to the right at 62"
+ },
+ {
+  "name": "t50-l-dot-out-c1",
+  "alt": "Dot plot with a main group from 8 to 14 and two dots at 31 and 33"
+ },
+ {
+  "name": "t50-l-dot-out-c1b",
+  "alt": "Dot plot with a main group from 19 to 24 and one dot far to the left at 2"
+ },
+ {
+  "name": "t50-l-dot-left-ex",
+  "alt": "Dot plot with most dots at 8 to 10 and a tail stretching left toward 3"
+ },
+ {
+  "name": "t50-l-dot-right-c2",
+  "alt": "Dot plot with most dots at 1 and 2 and a tail stretching right toward 6"
+ },
+ {
+  "name": "t50-l-dot-sym-c2b",
+  "alt": "Dot plot with a tallest stack at 5 and matching tails on both sides"
+ },
+ {
+  "name": "t50-l-dot-mm-ex",
+  "alt": "Symmetric dot plot from 6 to 18 with its tallest stack at 12"
+ },
+ {
+  "name": "t50-l-dot-mm-c3",
+  "alt": "Symmetric dot plot from 20 to 36 with its tallest stack at 28"
+ },
+ {
+  "name": "t50-l-dot-mm-c3b",
+  "alt": "Symmetric dot plot from 10 to 35 with dots at 10, 15, 20, 25, 30, 35"
+ },
+ {
+  "name": "t50-l-dot-loc-ex",
+  "alt": "Dot plot from 5 to 35 with most dots at 25 to 35 and a tail to the left"
+ },
+ {
+  "name": "t50-l-dot-loc-c4",
+  "alt": "Dot plot from 1 to 6 with most dots at 1 and 2 and a tail to the right"
+ },
+ {
+  "name": "t50-l-dot-loc-c4b",
+  "alt": "Dot plot from 10 to 60 with most dots at 40 to 60 and a tail to the left"
+ },
+ {
+  "name": "t50-p-poly-sym",
+  "alt": "Frequency polygon, symmetric with a single peak at 35"
+ },
+ {
+  "name": "t50-p-poly-right",
+  "alt": "Frequency polygon with its peak at 15 and a tail stretching right"
+ },
+ {
+  "name": "t50-p-poly-bi",
+  "alt": "Frequency polygon with peaks at 15 and 55"
+ },
+ {
+  "name": "t50-p-poly-flat",
+  "alt": "Frequency polygon with all points at nearly the same height"
+ },
+ {
+  "name": "t50-p-poly-left",
+  "alt": "Frequency polygon with its peak at 45 and a tail stretching left"
+ },
+ {
+  "name": "t50-p-hist-c1",
+  "alt": "Histogram over 0 to 70 with the tallest bars over 30 to 50"
+ },
+ {
+  "name": "t50-p-hist-c2",
+  "alt": "Histogram over 20 to 50 with the tallest bar over 35 to 40"
+ },
+ {
+  "name": "t50-p-hist-g1",
+  "alt": "Histogram with one short bar over 10 to 20, empty classes from 20 to 60, then tall bars over 60 to 100"
+ },
+ {
+  "name": "t50-p-hist-g2",
+  "alt": "Histogram with bars over 0 to 30, empty classes from 30 to 70, and one short bar over 70 to 80"
+ },
+ {
+  "name": "t50-p-hist-g3",
+  "alt": "Histogram with two groups of bars, over 0 to 30 and over 50 to 80, and empty classes between"
+ },
+ {
+  "name": "t50-p-hist-g4",
+  "alt": "Histogram with bars over 0 to 60, empty classes from 60 to 100, and one short bar over 100 to 110"
+ },
+ {
+  "name": "t50-p-dot-out-1",
+  "alt": "Dot plot with a main group from 12 to 18 and one dot at 41"
+ },
+ {
+  "name": "t50-p-dot-out-2",
+  "alt": "Dot plot with a main group from 24 to 28, one dot at 3 and one dot at 52"
+ },
+ {
+  "name": "t50-p-dot-out-3",
+  "alt": "Dot plot with a main group from 50 to 56 and separate dots at 20, 85 and 90"
+ },
+ {
+  "name": "t50-p-dot-out-4",
+  "alt": "Dot plot with dots spread continuously from 4 to 12 and no separated dots"
+ },
+ {
+  "name": "t50-p-dot-left-1",
+  "alt": "Dot plot with most dots at 6 to 8 and a tail to the left toward 1"
+ },
+ {
+  "name": "t50-p-dot-right-1",
+  "alt": "Dot plot with most dots at 1 to 3 and a tail to the right toward 8"
+ },
+ {
+  "name": "t50-p-dot-sym-1",
+  "alt": "Dot plot with tallest stack at 5 and mirror-image tails from 2 to 8"
+ },
+ {
+  "name": "t50-p-dot-sym-2",
+  "alt": "Dot plot with dots at 10, 15, 20, 25 and 30, mirror-image about 20"
+ },
+ {
+  "name": "t50-p-dot-left-2",
+  "alt": "Dot plot with most dots at 6 and 7 and a tail to the left toward 2"
+ },
+ {
+  "name": "t50-p-dot-right-2",
+  "alt": "Dot plot with most dots at 1 and 2 and a tail to the right toward 6"
+ },
+ {
+  "name": "t50-p-dot-mm-1",
+  "alt": "Symmetric dot plot from 12 to 24 with its tallest stack at 18"
+ },
+ {
+  "name": "t50-p-dot-mm-2",
+  "alt": "Symmetric dot plot with dots at 10, 20, 30, 45, 55 and 65"
+ },
+ {
+  "name": "t50-p-dot-mm-3",
+  "alt": "Symmetric dot plot from 5 to 9 with its tallest stack at 7"
+ },
+ {
+  "name": "t50-p-dot-mm-4",
+  "alt": "Symmetric dot plot from 64 to 76 with its tallest stack at 70"
+ },
+ {
+  "name": "t50-p-dot-out-5",
+  "alt": "Dot plot with a main group from 40 to 46 and one dot far to the left at 18"
+ },
+ {
+  "name": "t50-p-dot-right-3",
+  "alt": "Dot plot from 20 to 45 with most dots at 20 and 25 and a tail to the right"
+ },
+ {
+  "name": "t50-p-dot-mm-5",
+  "alt": "Symmetric dot plot from 25 to 55 with dots stacked 1, 2, 3, 3, 3, 2, 1 at 25, 30, 35, 40, 45, 50, 55"
+ }
+]
