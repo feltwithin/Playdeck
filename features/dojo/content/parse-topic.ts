@@ -35,6 +35,8 @@ export type ParsedLessonBlock = {
   kp?: string
   /** Check id, for exposure tracking. */
   checkId?: string
+  /** Worked-example id: names its lesson section, which items point at with `section=`. */
+  exampleId?: string
   block: LessonBlock
   /** A check's `**Solution:**` steps; also rendered into `block.explanation`. */
   solutionSteps?: string[]
@@ -63,6 +65,8 @@ export type ParsedItem = {
   kp: string
   difficulty: number
   status: "active" | "paused"
+  /** The full lesson's section (worked example id) this item practises (`section=`). */
+  section?: string
   format: "input" | "mcq"
   title?: string
   prompt: string
@@ -240,6 +244,28 @@ export function parseTopic(markdown: string): ParseTopicResult {
   for (const lesson of topic.lessons) {
     if (lesson.blocks.length === 0) {
       errors.push({ line: lesson.line, message: `Lesson "${lesson.id}" has no blocks.` })
+    }
+  }
+  // `section=` names a worked example of the same KP in the full lesson. An
+  // extension's examples live in the parent; an unknown one just opens the KP.
+  if (full && !topic.extends) {
+    const exampleKp = new Map(
+      full.blocks.flatMap((b) => (b.exampleId ? [[b.exampleId, b.kp] as const] : []))
+    )
+    for (const item of topic.items) {
+      if (item.section == null) continue
+      const kp = exampleKp.get(item.section)
+      if (kp === undefined) {
+        errors.push({
+          line: item.line,
+          message: `\`section=${item.section}\` isn't a worked example's id in the full lesson.`,
+        })
+      } else if (kp !== item.kp) {
+        errors.push({
+          line: item.line,
+          message: `\`section=${item.section}\` is a section of KP "${kp}", not "${item.kp}".`,
+        })
+      }
     }
   }
   for (const kp of topic.kps) {
@@ -545,7 +571,7 @@ function parseLessonChunk(
     return
   }
   const kp = meta?.values.get("kp")
-  const checkId = meta?.values.get("id")
+  const blockId = meta?.values.get("id")
   // A tutorial's `kp` is optional: tagged, it is served in that KP's slice;
   // untagged, it is general and shows once, on the lesson's first slice.
   if (role !== "tutorial" || kp) {
@@ -558,16 +584,16 @@ function parseLessonChunk(
       return
     }
   }
-  if (checkId != null) {
-    if (role !== "check") {
-      errors.push({ line, message: "Only check blocks take an `id`." })
+  if (blockId != null) {
+    if (role === "tutorial") {
+      errors.push({ line, message: "Only check and example blocks take an `id`." })
       return
     }
-    if (!ID_RE.test(checkId)) {
-      errors.push({ line, message: `Bad check id "${checkId}".` })
+    if (!ID_RE.test(blockId)) {
+      errors.push({ line, message: `Bad ${role} id "${blockId}".` })
       return
     }
-    if (!claimId(checkId, line)) return
+    if (!claimId(blockId, line)) return
   }
   // Older sources tag lesson-check options too; drop the tags so they never render.
   let lines = body.map((l) => MISTAKE_OPTION_RE.exec(l)?.[1] ?? l)
@@ -586,7 +612,7 @@ function parseLessonChunk(
   lesson.blocks.push({
     role,
     ...(kp ? { kp } : {}),
-    ...(checkId != null ? { checkId } : {}),
+    ...(blockId != null ? (role === "check" ? { checkId: blockId } : { exampleId: blockId }) : {}),
     block,
     ...(cut ? { solutionSteps: cut.steps } : {}),
     line,
@@ -608,11 +634,12 @@ function parseItemChunk(
     return null
   }
   const line = meta.line
-  if (!checkMetaKeys(meta, ["id", "kp", "d", "status"], errors)) return null
+  if (!checkMetaKeys(meta, ["id", "kp", "d", "status", "section"], errors)) return null
   const id = meta.values.get("id")
   const kp = meta.values.get("kp")
   const dText = meta.values.get("d")
   const statusText = meta.values.get("status")
+  const section = meta.values.get("section")
   let ok = true
   if (!id || !ID_RE.test(id)) {
     errors.push({ line, message: "Item `id` is required ([A-Za-z0-9_.-])." })
@@ -632,6 +659,10 @@ function parseItemChunk(
   }
   if (statusText != null && statusText !== "paused") {
     errors.push({ line, message: "Item `status` may only be `paused`." })
+    ok = false
+  }
+  if (section != null && !ID_RE.test(section)) {
+    errors.push({ line, message: `Bad section id "${section}" in \`section=\`.` })
     ok = false
   }
 
@@ -695,6 +726,7 @@ function parseItemChunk(
     kp: kp!,
     difficulty,
     status: statusText === "paused" ? ("paused" as const) : ("active" as const),
+    ...(section != null ? { section } : {}),
     ...(block.title != null ? { title: block.title } : {}),
     prompt: block.prompt,
     explanation: hadExplain ? block.explanation : "",

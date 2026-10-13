@@ -302,7 +302,7 @@ T.
 
 ---
 
-:: role=example kp=a id=c1
+:: role=tutorial kp=a id=c1
 E.
 
 ---
@@ -323,7 +323,7 @@ Not gradable.
     expect(msgs).toContain("A example block needs `kp=…`.")
     expect(msgs).toContain('Unknown KP "zzz" (not in this topic\'s `kps`).')
     expect(msgs).toContain('Unknown KP "qqq" (not in this topic\'s `kps`).')
-    expect(msgs).toContain("Only check blocks take an `id`.")
+    expect(msgs).toContain("Only check and example blocks take an `id`.")
     expect(msgs).toContain("A check block must be an MCQ, input or reveal block.")
     expect(msgs.some((m) => m.startsWith('Duplicate id "L1"'))).toBe(true)
   })
@@ -438,9 +438,40 @@ describe("parseTopic: practice items", () => {
     expect(msgs(":: id=i1 kp=a d=1.5")).toContain("Item `d` must be an integer 1–5.")
     expect(msgs(":: id=i1 kp=a d=1 status=retired")).toContain("Item `status` may only be `paused`.")
     expect(msgs(":: id=i1 kp=a d=1 role=check")).toContain(
-      'Unknown meta key "role" here (allowed: id, kp, d, status).'
+      'Unknown meta key "role" here (allowed: id, kp, d, status, section).'
     )
     expect(msgs(":: id=L1 kp=a d=1").some((m) => m.startsWith('Duplicate id "L1"'))).toBe(true)
+  })
+
+  it("links an item to its lesson section with `section=`", () => {
+    const header = HEADER.replace(
+      "    title: KP A\n",
+      "    title: KP A\n  - key: b\n    title: KP B\n"
+    )
+    const lesson = `
+---
+
+:: role=example kp=a id=ex-a
+Example for a.
+
+---
+
+:: role=example kp=b id=ex-b
+Example for b.
+`
+    const ok = parse(lesson + item(":: id=i1 kp=a d=1 section=ex-a"), header)
+    expect(ok.errors).toEqual([])
+    expect(ok.topic!.items[0].section).toBe("ex-a")
+    expect(ok.topic!.lessons[0].blocks.map((b) => b.exampleId)).toEqual([undefined, "ex-a", "ex-b"])
+
+    const msgs = (meta: string) => parse(lesson + item(meta), header).errors.map((e) => e.message)
+    expect(msgs(":: id=i1 kp=a d=1 section=nope")).toContain(
+      "`section=nope` isn't a worked example's id in the full lesson."
+    )
+    expect(msgs(":: id=i1 kp=a d=1 section=ex-b")).toContain(
+      '`section=ex-b` is a section of KP "b", not "a".'
+    )
+    expect(msgs(":: id=ex-a kp=a d=1").some((m) => m.startsWith('Duplicate id "ex-a"'))).toBe(true)
   })
 
   it("rejects content and reveal blocks in practice", () => {

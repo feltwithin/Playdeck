@@ -77,6 +77,7 @@ async function applyOverride(
     ...modelToFields(next.model),
     pendingLessonId: undefined,
     pendingTriggerReason: undefined,
+    pendingSectionKey: undefined,
   }
   if (stateRow) {
     await ctx.db.patch("dojoKpStates", stateRow._id, fields)

@@ -8,6 +8,8 @@ import type { Id } from "@/convex/_generated/dataModel"
 import type { SubmitOffer } from "@/convex/dojo/student/practice"
 import { Button, buttonVariants, cn } from "@/design-system"
 
+import { sliceArgs } from "./lesson-slice-player"
+
 // Same variant/size as the sibling <Button>s so the row shares weight and size.
 const ACTION_TEXT = "text-sm"
 const LINK_PRIMARY = cn(buttonVariants({ size: "lg" }), ACTION_TEXT)
@@ -62,25 +64,24 @@ export function OfferPanel({
   /** Serves an early review of the prerequisite (no due date is changed). */
   onReviewFirst: (kpId: SubmitOffer["kpId"]) => void
 }) {
-  const lessonHref = (key: string, kpId: string) =>
-    `/dojo/${slug}/lesson/${encodeURIComponent(key)}?kp=${kpId}`
+  const lessonHref = (key: string, kpId: string, section?: string) =>
+    `/dojo/${slug}/lesson/${encodeURIComponent(key)}?kp=${kpId}` +
+    (section ? `&ex=${encodeURIComponent(section)}` : "")
 
-  // Warm the slice the player will ask for. The cached hook keeps the
-  // subscription alive after this panel unmounts, so opening is instant.
+  // Warm the slice the player will ask for (the same args, see
+  // `sliceArgs`). The cached hook keeps the subscription alive after this
+  // panel unmounts, so opening is instant.
   const warmLessonKey =
     offer.kind === "lesson"
       ? offer.lessonKey
       : offer.kind === "didnt_help"
         ? offer.alternativeLessonKey
         : undefined
+  const section = offer.kind === "lesson" ? offer.sectionKey : undefined
   useQuery(
     api.dojo.student.lessons.getLessonSlice,
     warmLessonKey
-      ? {
-          slug,
-          lessonKey: warmLessonKey,
-          kpId: offer.kpId as Id<"dojoKps">,
-        }
+      ? sliceArgs(slug, warmLessonKey, offer.kpId as Id<"dojoKps">, section)
       : "skip"
   )
 
@@ -92,7 +93,7 @@ export function OfferPanel({
     copy = lessonCopy(offer.reason)
     primary = (
       <Link
-        href={lessonHref(offer.lessonKey, offer.kpId)}
+        href={lessonHref(offer.lessonKey, offer.kpId, offer.sectionKey)}
         prefetch
         className={LINK_PRIMARY}
       >

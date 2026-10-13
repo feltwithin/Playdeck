@@ -139,7 +139,9 @@ parent's namespace. See [forks.md §2](forks.md).
 - Block meta inside a lesson:
   - `role=tutorial`: explanation. `kp=<kp>` is optional: tagged, it is served in
     that KP's slice; untagged, it is general and shows on the lesson's first slice only.
-  - `role=example kp=<kp>`: worked example for one KP.
+  - `role=example kp=<kp>`: worked example for one KP. In the `full` lesson give
+    each one an `id=` (same id namespace as everything else), so practice items
+    can point at its section with `section=` (§4).
   - `role=check kp=<kp>`: a self-check (mcq, input or reveal). Graded **in the
     browser only**. It never produces an attempt.
 - Validation: every KP in the topic must have at least one `example` block in the
@@ -167,7 +169,14 @@ show a graph with a Markdown image:
 
 ## 4. Practice items
 
-Meta: `id`, `kp`, `d` (difficulty 1–5), and optional `status=paused`.
+Meta: `id`, `kp`, `d` (difficulty 1–5), and optional `status=paused` and `section=<example id>`.
+
+`section=` names the worked example in the topic's `full` lesson that this item practises
+(it must be an example of the same KP). When a miss on the item leads to a lesson,
+the lesson opens on that example's **section**: all the KP's teaching since the previous
+example's checks (tutorials, and any check between them), the example and its own checks.
+The student can take the whole lesson from there. Without `section=`, or when the section
+is gone, the lesson opens on the KP's slice as before (engine.md §7).
 
 Allowed formats:
 

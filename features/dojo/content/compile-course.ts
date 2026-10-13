@@ -57,6 +57,8 @@ export type CompiledLessonBlock = {
   role: BlockRole
   kpKey?: string
   checkKey?: string
+  /** A worked example's id: its section, which items name with `section=`. */
+  exampleKey?: string
   block: LessonBlock
 }
 
@@ -74,6 +76,8 @@ export type CompiledItem = {
   key: string
   topicKey: string
   kpKey: string
+  /** The worked example (lesson section) this item practises. */
+  sectionKey?: string
   difficulty: number
   b: number
   format: "input" | "mcq"
@@ -174,7 +178,10 @@ export function compileCourse(
     const ids: [string, number][] = [
       ...topic.lessons.map((l): [string, number] => [l.id, l.line]),
       ...topic.lessons.flatMap((l) =>
-        l.blocks.filter((b) => b.checkId).map((b): [string, number] => [b.checkId!, b.line])
+        l.blocks.flatMap((b): [string, number][] => {
+          const id = b.checkId ?? b.exampleId
+          return id ? [[id, b.line]] : []
+        })
       ),
       ...topic.items.map((i): [string, number] => [i.id, i.line]),
     ]
@@ -246,6 +253,7 @@ export function compileCourse(
     const items = topic.items.map((it): CompiledItem => {
       const content = {
         kpKey: it.kp,
+        ...(it.section ? { sectionKey: it.section } : {}),
         difficulty: it.difficulty,
         format: it.format,
         title: it.title,
@@ -294,6 +302,7 @@ export function compileCourse(
             role: b.role,
             ...(b.kp ? { kpKey: b.kp } : {}),
             ...(b.checkId ? { checkKey: b.checkId } : {}),
+            ...(b.exampleId ? { exampleKey: b.exampleId } : {}),
             block: b.block,
           })
         ),

@@ -497,6 +497,8 @@ export type SubmitOffer =
       lessonKey: string
       kpId: Id<"dojoKps">
       reason: TriggerReason
+      /** The missed item's worked example: the lesson opens on that section. */
+      sectionKey?: string
     }
   | { kind: "review_first"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
   /** The next item is already served: one question on `kpId`, which `thenKpId` builds on. */
@@ -646,17 +648,35 @@ export const submitAttempt = mutation({
             targetKpId: served.probe.targetKpId,
             reason: served.probe.reason,
             results: [...served.probe.results, { kpId: kp._id, correct }],
+            sectionKey: served.probe.sectionKey,
           }
         : result.trigger
-          ? { targetKpId: kp._id, reason: result.trigger.reason, results: [] }
+          ? {
+              targetKpId: kp._id,
+              reason: result.trigger.reason,
+              results: [],
+              sectionKey: item.sectionKey,
+            }
           : null
+    // The section a lesson offer opens on: this item's worked example for a
+    // lesson on its own KP (a missed foundation question included), the
+    // triggering item's for one on the KP the questions were asked for.
+    const sectionFor = (offerKpId: string) =>
+      offerKpId === kp._id
+        ? item.sectionKey
+        : offerKpId === routing?.targetKpId
+          ? routing.sectionKey
+          : undefined
     let offer: Offer | null = null
     let next: Doc<"dojoServed">["next"]
-    let pending: Pick<Doc<"dojoKpStates">, "pendingLessonId" | "pendingTriggerReason"> =
-      {
-        pendingLessonId: stateRow?.pendingLessonId,
-        pendingTriggerReason: stateRow?.pendingTriggerReason,
-      }
+    let pending: Pick<
+      Doc<"dojoKpStates">,
+      "pendingLessonId" | "pendingTriggerReason" | "pendingSectionKey"
+    > = {
+      pendingLessonId: stateRow?.pendingLessonId,
+      pendingTriggerReason: stateRow?.pendingTriggerReason,
+      pendingSectionKey: stateRow?.pendingSectionKey,
+    }
     if (routing) {
       const routed = await routeAndOffer(ctx, {
         uid: user.uid,
@@ -680,6 +700,7 @@ export const submitAttempt = mutation({
         pending = {
           pendingLessonId: lesson.lessonId as Id<"dojoLessons">,
           pendingTriggerReason: lesson.reason,
+          pendingSectionKey: sectionFor(offer.kpId),
         }
       } else if (lesson) {
         // The lesson is for another KP (a prerequisite, or the KP a
@@ -691,6 +712,7 @@ export const submitAttempt = mutation({
           row: states.get(offer.kpId as Id<"dojoKps">) ?? null,
           lessonId: lesson.lessonId as Id<"dojoLessons">,
           reason: lesson.reason,
+          sectionKey: sectionFor(offer.kpId),
         })
       }
     }
@@ -701,6 +723,7 @@ export const submitAttempt = mutation({
       pendingTriggerReason: result.passedNow
         ? undefined
         : pending.pendingTriggerReason,
+      pendingSectionKey: result.passedNow ? undefined : pending.pendingSectionKey,
     }
     if (stateRow) {
       await ctx.db.patch("dojoKpStates", stateRow._id, fields)
@@ -753,7 +776,9 @@ export const submitAttempt = mutation({
       pPass: pPass(result.model, kp),
       nAttempts: result.model.nAttempts,
       passedNow: result.passedNow,
-      offer: offer ? await toSubmitOffer(ctx, offer, view) : null,
+      offer: offer
+        ? await toSubmitOffer(ctx, offer, view, sectionFor(offer.kpId))
+        : null,
       xp,
     }
     // The item stays on screen, answered, until the student moves on (`advance`).
@@ -782,7 +807,8 @@ async function lessonKeyOf(
 async function toSubmitOffer(
   ctx: MutationCtx,
   offer: Offer,
-  view: CourseView
+  view: CourseView,
+  sectionKey: string | undefined
 ): Promise<SubmitOffer> {
   switch (offer.kind) {
     case "lesson":
@@ -792,6 +818,7 @@ async function toSubmitOffer(
         lessonKey: await lessonKeyOf(ctx, offer.lessonId),
         kpId: offer.kpId as Id<"dojoKps">,
         reason: offer.reason,
+        ...(sectionKey ? { sectionKey } : {}),
       }
     case "review_first":
     case "probe":
@@ -902,6 +929,8 @@ async function routeAndOffer(
     reason: TriggerReason
     /** Foundation questions already answered for this trigger. */
     results: { kpId: Id<"dojoKps">; correct: boolean }[]
+    /** The triggering item's worked example (a section of `targetKpId`). */
+    sectionKey?: string
     /** The KP just answered, with its status after the attempt. */
     answered: { kpId: Id<"dojoKps">; status: KpModel["status"] }
     nowMs: number
@@ -975,6 +1004,7 @@ async function routeAndOffer(
           targetKpId,
           reason: input.reason,
           results: input.results,
+          ...(input.sectionKey ? { sectionKey: input.sectionKey } : {}),
         },
       },
     }
@@ -1040,6 +1070,7 @@ async function setPendingLesson(
     row: Doc<"dojoKpStates"> | null
     lessonId: Id<"dojoLessons">
     reason: TriggerReason
+    sectionKey: string | undefined
   }
 ) {
   const model = rowToModel(input.row)
@@ -1050,6 +1081,7 @@ async function setPendingLesson(
     }),
     pendingLessonId: input.lessonId,
     pendingTriggerReason: input.reason,
+    pendingSectionKey: input.sectionKey,
   }
   if (input.row) {
     await ctx.db.patch("dojoKpStates", input.row._id, fields)

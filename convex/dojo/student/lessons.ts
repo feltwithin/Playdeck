@@ -14,7 +14,7 @@ import { contentCourseIdsOf, effectiveCourseView, requireDojoStudent } from "../
 import type { CourseView } from "../lib/access"
 import { lessonBlocks, modelToFields, rowToCard, rowToModel } from "../lib/courseModel"
 import { addDaily } from "../lib/daily"
-import { lessonSlice } from "../engine/routing"
+import { lessonSection, lessonSlice } from "../engine/routing"
 import { stepLessonCompleted } from "../engine/step"
 import { lessonXp, trustedDay } from "../engine/xp"
 
@@ -97,17 +97,22 @@ async function hasCompletedAnySlice(
 
 /**
  * The KP slice of a lesson (engine.md §7): the part that helps with one KP.
- * With `scope: "full"` it is the whole lesson in source order instead, for a
- * student who wants every idea. Checks grade in the browser exactly as
- * TakeAway does; `checkKeys` is parallel to `blocks` so the page needn't
- * know the roles.
+ * With `scope: "section"` it is narrower, the one worked example (`section`)
+ * a missed item practises; with `scope: "full"` it is the whole lesson in
+ * source order, for a student who wants every idea. Checks grade in the
+ * browser exactly as TakeAway does; `checkKeys` is parallel to `blocks` so
+ * the page needn't know the roles.
  */
 export const getLessonSlice = query({
   args: {
     slug: v.string(),
     lessonKey: v.string(),
     kpId: v.id("dojoKps"),
-    scope: v.optional(v.union(v.literal("part"), v.literal("full"))),
+    scope: v.optional(
+      v.union(v.literal("section"), v.literal("part"), v.literal("full"))
+    ),
+    /** A worked example's key: the section this offer opens on. */
+    section: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
@@ -147,12 +152,24 @@ export const getLessonSlice = query({
       kpId: b.kpId as string | undefined,
     }))
     const part = lessonSlice(all, kp._id, completedAny)
-    const slice = args.scope === "full" ? all : part
+    const section = args.section ? lessonSection(part, args.section) : []
+    // A section the lesson no longer has (edited, or a recap) opens the part.
+    const scope =
+      args.scope === "full"
+        ? ("full" as const)
+        : args.scope === "section" && section.length > 0
+          ? ("section" as const)
+          : ("part" as const)
+    const slice = scope === "full" ? all : scope === "section" ? section : part
+    const example = section.find((b) => b.role === "example")
     return {
-      scope: args.scope === "full" ? ("full" as const) : ("part" as const),
+      scope,
       /** How many cards each scope holds, so the chooser can say how long each is. */
+      sectionSize: section.length,
       partSize: part.length,
       fullSize: all.length,
+      /** The worked example's heading, naming the section. */
+      sectionTitle: example?.block.title ?? null,
       courseId: course._id,
       courseTitle: course.title,
       lessonId: lesson._id,
@@ -226,6 +243,8 @@ export const completeLesson = mutation({
     ...lessonArgs,
     /** Student-local "YYYY-MM-DD", for the daily goal. */
     day: v.optional(v.string()),
+    /** Set when the student took only one worked example's section. */
+    section: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
@@ -296,6 +315,7 @@ export const completeLesson = mutation({
       ...modelToFields(snapshot.model),
       pendingLessonId: undefined,
       pendingTriggerReason: undefined,
+      pendingSectionKey: undefined,
     }
     if (stateRow) {
       await ctx.db.patch("dojoKpStates", stateRow._id, fields)
@@ -309,7 +329,7 @@ export const completeLesson = mutation({
       })
     }
 
-    const slice = lessonSlice(
+    const part = lessonSlice(
       (await lessonBlocks(ctx, lesson)).map((b, index) => ({
         ...b,
         index,
@@ -318,7 +338,9 @@ export const completeLesson = mutation({
       kp._id,
       completedBefore
     )
-    for (const block of slice) {
+    const section = args.section ? lessonSection(part, args.section) : []
+    // Only the checks the student saw count as exposures.
+    for (const block of section.length > 0 ? section : part) {
       if (!block.checkKey) continue
       await ctx.db.insert("dojoExposures", {
         uid: user.uid,

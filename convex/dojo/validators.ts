@@ -143,6 +143,7 @@ export const submitOfferValidator = v.union(
     lessonKey: v.string(),
     kpId: v.id("dojoKps"),
     reason: triggerReasonValidator,
+    sectionKey: v.optional(v.string()),
   }),
   v.object({
     kind: v.literal("review_first"),
@@ -185,6 +186,8 @@ export const servedProbeValidator = v.object({
   targetKpId: v.id("dojoKps"),
   reason: triggerReasonValidator,
   results: v.array(v.object({ kpId: v.id("dojoKps"), correct: v.boolean() })),
+  /** The triggering item's worked example, for a lesson on `targetKpId`. */
+  sectionKey: v.optional(v.string()),
 })
 
 // ── Reports (docs/dojo/data-model.md §4) ──

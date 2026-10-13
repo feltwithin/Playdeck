@@ -22,6 +22,86 @@ import {
 } from "@/features/takeaway/components/lesson-block-runner"
 import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
 
+type Scope = "section" | "part" | "full"
+
+/**
+ * The slice query's args for one scope. The offer panel warms the same
+ * args the player asks for first, so the two must agree.
+ */
+export function sliceArgs(
+  slug: string,
+  lessonKey: string,
+  kpId: Id<"dojoKps">,
+  section: string | undefined,
+  scope: Scope = section ? "section" : "part"
+) {
+  return {
+    slug,
+    lessonKey,
+    kpId,
+    ...(scope === "full"
+      ? { scope }
+      : scope === "section" && section
+        ? { scope, section }
+        : {}),
+  }
+}
+
+/**
+ * Shown before any card when the offer points at one worked example: the
+ * section that goes with the missed question, with the whole lesson as the
+ * second choice.
+ */
+function SectionChooser({
+  sectionTitle,
+  lessonTitle,
+  sectionSize,
+  fullSize,
+  onChoose,
+}: {
+  sectionTitle: string
+  lessonTitle: string
+  sectionSize: number
+  fullSize: number
+  onChoose: (scope: Scope) => void
+}) {
+  return (
+    <GlassPanel className="space-y-5 p-6 text-[#1c2740]">
+      <div className="space-y-2">
+        <h2 className="font-display text-2xl font-medium">
+          Here&apos;s the part that helps
+        </h2>
+        <p className="text-[#1c2740]/75">
+          Dojo found the worked example that goes with your question:{" "}
+          <span className="font-semibold">{sectionTitle}</span>. Watch how
+          it&apos;s done, try a quick check or two, then you&apos;re straight
+          back to practice.
+        </p>
+        <p className="text-sm text-[#1c2740]/60">
+          {sectionSize} {sectionSize === 1 ? "card" : "cards"}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" size="lg" onClick={() => onChoose("section")}>
+          Start with this example
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={() => onChoose("full")}
+        >
+          Learn the whole lesson
+        </Button>
+      </div>
+      <p className="text-sm text-[#1c2740]/60">
+        The whole lesson walks through everything in {lessonTitle}, {fullSize}{" "}
+        cards in all.
+      </p>
+    </GlassPanel>
+  )
+}
+
 /**
  * Shown before any card. The lesson opens on the one part that helps with the
  * student's question; the whole lesson is a second choice, never the default.
@@ -38,7 +118,7 @@ function ScopeChooser({
   lessonTitle: string
   partSize: number
   fullSize: number
-  onChoose: (scope: "part" | "full") => void
+  onChoose: (scope: Scope) => void
 }) {
   const hasMore = fullSize > partSize
   return (
@@ -100,19 +180,21 @@ export function DojoLessonSlicePlayer({
   lessonKey: string
 }) {
   const router = useRouter()
-  const kpId = useSearchParams().get("kp") as Id<"dojoKps"> | null
+  const params = useSearchParams()
+  const kpId = params.get("kp") as Id<"dojoKps"> | null
+  const section = params.get("ex") ?? undefined
   const sound = useSound("player")
 
-  // The student first picks how much to take in: the part that helps with
-  // this KP (the default, and what the offer panel warms), or the whole lesson.
-  const [scope, setScope] = useState<"part" | "full">("part")
+  // The student first picks how much to take in: the worked example that goes
+  // with the missed question (when the offer names one), else the part that
+  // helps with this KP, or the whole lesson. The default is what the offer
+  // panel warms.
+  const [scope, setScope] = useState<Scope>(section ? "section" : "part")
   const [chosen, setChosen] = useState(false)
 
   const slice = useQuery(
     api.dojo.student.lessons.getLessonSlice,
-    kpId
-      ? { slug, lessonKey, kpId, ...(scope === "full" ? { scope } : {}) }
-      : "skip"
+    kpId ? sliceArgs(slug, lessonKey, kpId, section, scope) : "skip"
   )
   const startLesson = useMutation(api.dojo.student.lessons.startLesson)
   const completeLesson = useMutation(api.dojo.student.lessons.completeLesson)
@@ -182,6 +264,15 @@ export function DojoLessonSlicePlayer({
   const total = blocks.length
   const atEnd = step >= total
   const lessonRef = `${slice.lessonId}`
+  // Check state is keyed by the block's place in the full lesson, so checks
+  // answered in a section stay answered when the student takes the whole lesson.
+  const stateKey = (i: number) => slice.blockIndexes[i] ?? i
+
+  function choose(next: Scope) {
+    setStep(0)
+    setScope(next)
+    setChosen(true)
+  }
 
   // Navigate immediately and let the save land behind us. The Convex client
   // sends mutations in order, so the destination's queries and mutations are
@@ -196,7 +287,11 @@ export function DojoLessonSlicePlayer({
       kpId: slice.kpId,
     }
     if (kind === "complete") {
-      completeLesson({ ...args, day: localDay(Date.now()) }).catch((e) =>
+      completeLesson({
+        ...args,
+        day: localDay(Date.now()),
+        ...(slice.scope === "section" && section ? { section } : {}),
+      }).catch((e) =>
         toast.error(errorMessage(e))
       )
       // Start on the lesson's KP without locking to it; Continue interleaves after.
@@ -233,7 +328,11 @@ export function DojoLessonSlicePlayer({
               {slice.lessonTitle}
             </h1>
             <p className="truncate text-xs text-[#1c2740]/65">
-              {chosen && scope === "full" ? "Full lesson" : slice.kpTitle}
+              {chosen && slice.scope === "full"
+                ? "Full lesson"
+                : chosen && slice.scope === "section" && slice.sectionTitle
+                  ? slice.sectionTitle
+                  : slice.kpTitle}
             </p>
           </div>
           <button
@@ -256,17 +355,21 @@ export function DojoLessonSlicePlayer({
               </Alert>
             ) : null}
 
-            {!chosen ? (
+            {!chosen && slice.scope === "section" ? (
+              <SectionChooser
+                sectionTitle={slice.sectionTitle ?? slice.kpTitle}
+                lessonTitle={slice.lessonTitle}
+                sectionSize={slice.sectionSize}
+                fullSize={slice.fullSize}
+                onChoose={choose}
+              />
+            ) : !chosen ? (
               <ScopeChooser
                 kpTitle={slice.kpTitle}
                 lessonTitle={slice.lessonTitle}
                 partSize={slice.partSize}
                 fullSize={slice.fullSize}
-                onChoose={(next) => {
-                  setStep(0)
-                  setScope(next)
-                  setChosen(true)
-                }}
+                onChoose={choose}
               />
             ) : null}
 
@@ -280,12 +383,13 @@ export function DojoLessonSlicePlayer({
               >
                 <LessonBlockCard
                   block={block}
-                  index={i}
+                  index={stateKey(i)}
                   lessonId={lessonRef}
                   state={state}
                   onContinue={
                     i === step &&
-                    (isBlockDone(block, i, state) || block.type === "content")
+                    (isBlockDone(block, stateKey(i), state) ||
+                      block.type === "content")
                       ? () => setStep((s) => s + 1)
                       : undefined
                   }
@@ -312,21 +416,38 @@ export function DojoLessonSlicePlayer({
                 className="scroll-mt-6 space-y-4 text-left text-[#1c2740]"
               >
                 <h2 className="font-display text-2xl font-medium">
-                  {scope === "full" ? "That's the whole lesson" : "That's the part"}
+                  {slice.scope === "full"
+                    ? "That's the whole lesson"
+                    : slice.scope === "section"
+                      ? "That's the example"
+                      : "That's the part"}
                 </h2>
                 <p className="text-[#1c2740]/70">
                   Back to practice on {slice.kpTitle}. Dojo will start with
                   easier questions and build up from there.
                 </p>
-                <Button
-                  type="button"
-                  size="lg"
-                  pending={pending === "complete"}
-                  disabled={pending !== null}
-                  onClick={() => finish("complete")}
-                >
-                  Continue
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    size="lg"
+                    pending={pending === "complete"}
+                    disabled={pending !== null}
+                    onClick={() => finish("complete")}
+                  >
+                    Continue
+                  </Button>
+                  {slice.scope === "section" ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      disabled={pending !== null}
+                      onClick={() => choose("full")}
+                    >
+                      Learn the whole lesson
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             ) : null}
           </div>

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest"
 import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings"
 
 import { initCard } from "./fsrs"
-import { lessonSlice, routeLesson, type RoutingInput } from "./routing"
+import { lessonSection, lessonSlice, routeLesson, type RoutingInput } from "./routing"
 import type { EngineKp, EngineLesson, KpStatus, StoredCard } from "./types"
 
 const NOW = Date.UTC(2026, 9, 10, 9)
@@ -243,5 +243,35 @@ describe("lessonSlice", () => {
     expect(lessonSlice(tagged, "a", false).map((b) => b.n)).toEqual([1, 2, 3])
     expect(lessonSlice(tagged, "b", false).map((b) => b.n)).toEqual([1, 4, 5])
     expect(lessonSlice(tagged, "b", true).map((b) => b.n)).toEqual([4, 5])
+  })
+})
+
+describe("lessonSection", () => {
+  const slice = [
+    { role: "tutorial", n: 1 },
+    { role: "tutorial", kpId: "a", n: 2 },
+    { role: "example", kpId: "a", exampleKey: "ex1", n: 3 },
+    { role: "check", kpId: "a", n: 4 },
+    { role: "check", kpId: "a", n: 5 },
+    { role: "tutorial", kpId: "a", n: 6 },
+    { role: "check", kpId: "a", n: 7 },
+    { role: "tutorial", kpId: "a", n: 8 },
+    { role: "example", kpId: "a", exampleKey: "ex2", n: 9 },
+    { role: "check", kpId: "a", n: 10 },
+    { role: "example", kpId: "a", exampleKey: "ex3", n: 11 },
+    { role: "check", kpId: "a", n: 12 },
+  ]
+
+  test("all the teaching since the previous example's checks, the example and its checks", () => {
+    // The first section starts at the KP's first block, without the general intro.
+    expect(lessonSection(slice, "ex1").map((b) => b.n)).toEqual([2, 3, 4, 5])
+    // A check between two tutorials stays in: it belongs to this section's teaching.
+    expect(lessonSection(slice, "ex2").map((b) => b.n)).toEqual([6, 7, 8, 9, 10])
+    // An example right after another example's checks has no teaching of its own.
+    expect(lessonSection(slice, "ex3").map((b) => b.n)).toEqual([11, 12])
+  })
+
+  test("empty when the slice has no such example", () => {
+    expect(lessonSection(slice, "nope")).toEqual([])
   })
 })

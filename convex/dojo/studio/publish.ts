@@ -75,7 +75,10 @@ async function lessonIds(ctx: QueryCtx, lessons: Doc<"dojoLessons">[]): Promise<
   const ids: string[] = []
   for (const l of lessons) {
     ids.push(l.key)
-    for (const b of await lessonBlocks(ctx, l)) if (b.checkKey) ids.push(b.checkKey)
+    for (const b of await lessonBlocks(ctx, l)) {
+      if (b.checkKey) ids.push(b.checkKey)
+      if (b.exampleKey) ids.push(b.exampleKey)
+    }
   }
   return ids
 }
@@ -301,7 +304,10 @@ async function checkForks(
   const parentKeys = new Set([
     ...course.topics.map((t) => t.key),
     ...course.kps.map((k) => k.key),
-    ...course.lessons.flatMap((l) => [l.key, ...l.blocks.flatMap((b) => (b.checkKey ? [b.checkKey] : []))]),
+    ...course.lessons.flatMap((l) => [
+      l.key,
+      ...l.blocks.flatMap((b) => [b.checkKey, b.exampleKey].filter((k): k is string => k != null)),
+    ]),
     ...course.items.map((i) => i.key),
   ])
   const retiredTopics = new Set<string>(
@@ -728,6 +734,7 @@ const compiledLessonValidator = v.object({
       role: v.union(v.literal("tutorial"), v.literal("example"), v.literal("check")),
       kpKey: v.optional(v.string()),
       checkKey: v.optional(v.string()),
+      exampleKey: v.optional(v.string()),
       block: lessonBlockValidator,
     })
   ),
@@ -788,6 +795,7 @@ export const writeLessons = internalMutation({
 const compiledItemValidator = v.object({
   key: v.string(),
   kpKey: v.string(),
+  sectionKey: v.optional(v.string()),
   difficulty: v.number(),
   b: v.number(),
   format: v.union(v.literal("input"), v.literal("mcq")),

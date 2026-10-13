@@ -163,3 +163,30 @@ export function lessonSlice<B extends { role: string; kpId?: string }>(
       : b.kpId === kpId
   )
 }
+
+/**
+ * The section of a KP slice that teaches one worked example: everything the
+ * KP teaches since the previous example's checks (tutorials, and any check
+ * between them), the example, and the checks after it. The first section
+ * starts at the KP's first block, so a general intro is left out. Empty when
+ * the slice has no example with that key (a recap, an old item).
+ */
+export function lessonSection<
+  B extends { role: string; kpId?: string; exampleKey?: string },
+>(slice: readonly B[], exampleKey: string): B[] {
+  const at = slice.findIndex(
+    (b) => b.role === "example" && b.exampleKey === exampleKey
+  )
+  if (at < 0) return []
+  const kpId = slice[at].kpId
+  let start = at
+  while (start > 0 && slice[start - 1].role !== "example") start--
+  if (start > 0) {
+    // Past the previous example's own checks: those belong to its section.
+    while (start < at && slice[start].role === "check") start++
+  }
+  while (start < at && slice[start].kpId !== kpId) start++
+  let end = at + 1
+  while (end < slice.length && slice[end].role === "check") end++
+  return slice.slice(start, end)
+}

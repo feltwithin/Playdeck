@@ -102,7 +102,11 @@ export async function replayKpRow(
   const fields = {
     ...modelToFields(replayed.model),
     ...(clearPending
-      ? { pendingLessonId: undefined, pendingTriggerReason: undefined }
+      ? {
+          pendingLessonId: undefined,
+          pendingTriggerReason: undefined,
+          pendingSectionKey: undefined,
+        }
       : {}),
   }
   if (row) {

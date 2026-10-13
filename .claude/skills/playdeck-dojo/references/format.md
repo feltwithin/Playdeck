@@ -152,7 +152,10 @@ parent's namespace. See [forks.md §2](forks.md).
   - `role=tutorial kp=<kp>`: the explanation for one KP. Served in that KP's slice, right
     before its example. **Tag every tutorial.** An untagged `role=tutorial` is general and
     shows once, on the lesson's first slice, so use it only for a short intro (a few lines).
-  - `role=example kp=<kp>`: worked example for one KP.
+  - `role=example kp=<kp> id=<kp>-sec<n>`: worked example for one KP. The `id` (one namespace
+    with every other id) names the example's **section**: all the KP's teaching since the
+    previous example's checks, the example, and its own checks. Practice items point at it
+    with `section=`.
   - `role=check kp=<kp>`: a self-check (mcq, input or reveal). Graded **in the
     browser only**. It never produces an attempt.
 - Validation: every KP in the topic must have at least one `example` block in the
@@ -180,7 +183,9 @@ show a graph with a Markdown image:
 
 ## 4. Practice items
 
-Meta: `id`, `kp`, `d` (difficulty 1–5), and optional `status=paused`.
+Meta: `id`, `kp`, `d` (difficulty 1–5), `section=<example id>` (the full lesson's section this
+item practises, same KP; a miss opens that section), and optional `status=paused`.
+Example: `:: id=pdf-07 kp=pdf d=2 section=pdf-sec2`.
 
 Allowed formats:
 

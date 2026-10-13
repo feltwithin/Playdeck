@@ -58,7 +58,7 @@ means "same sentence".
 
 **Every item repeats the ask of one MA sample question** (recorded in `links.json`). Change the
 numbers, the functions and the wording; keep what is given, what must be found and the method.
-Cover **every** MA sample. The 30–40 items per KP (~15 at d1–2, ~15 at d3, ~10 at d4–5) come from
+Cover **every** MA sample. The 20–25 items per KP (~9 at d1–2, ~9 at d3, ~6 at d4–5) come from
 more variants of those asks, never from new kinds of question. Typed answers and MCQs make up
 ~85–90% of the pool, as in MA; fill-in templates and widgets are the exception (SKILL.md, "Pool
 size and question types").

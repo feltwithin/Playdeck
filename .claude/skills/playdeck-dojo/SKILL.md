@@ -6,7 +6,7 @@ description: Turn a lesson and a few sample exercises into PlayDeck Dojo content
 # PlayDeck Dojo topics
 
 The user (the Dojo admin) gives you **lesson content** and **sample exercises**. You produce **one
-topic**: a reworded lesson with the same flow, a recap, and **30–40 derivative practice items
+topic**: a reworded lesson with the same flow, a recap, and **20–25 derivative practice items
 per knowledge point (KP)** (see "Pool size and question types" below), fitted into an existing course's skill tree. You upload it as a
 **draft on prod**. Nothing goes live until the admin accepts the draft in Studio, which publishes it.
 
@@ -59,12 +59,27 @@ reason for each move, nothing the student has to decode. Clear and readable beat
 `references/instruction.md` still sets the structure of a Solution; the explain skill sets how
 each sentence reads.
 
+## Size: one topic = one Math Academy lesson
+
+**A topic is one MA lesson**: its 3–4 worked examples, about 15–20 minutes, usually **one KP**
+(two only when the MA lesson teaches two separate methods). Never bundle several MA lessons into
+one topic or one KP: a student who misses a question is sent to a lesson, and it must be short.
+Five MA lessons make five topics, linked by prerequisites. Set `minutes` honestly: about 4 per
+worked example with its checks.
+
+**Every practice item names its section.** Give each worked example of the full lesson an
+`id=<kp>-sec<n>`, and each item `section=<that id>`: the example whose ask it repeats. MA
+sample questions sit under a worked example in the brief, so `brief/qN` tells you which
+(`links.json` records it). A wrong answer then opens that section (all the teaching since the
+previous example's checks, the example and its checks), with the whole lesson one tap away.
+So put the teaching an example needs **after** the previous example's checks, never before them.
+
 ## Pool size and question types
 
-**Pool per KP: 30–40 active items**, in roughly this spread: **~15 at d1–2, ~15 at d3, ~10 at d4–5**
-(scale it down proportionally at 30, never below). The validator's hard floor is still ≥ 15, ≥ 3
-easy, ≥ 3 hard, but that is a minimum, not the target. Extra items are new variants of MA's asks
-(new numbers, contexts, forms), never new kinds of question.
+**Pool per KP: 20–25 active items**, in roughly this spread: **~9 at d1–2, ~9 at d3, ~6 at d4–5**.
+The validator's hard floor is still ≥ 15, ≥ 3 easy, ≥ 3 hard, but that is a minimum, not the
+target. Extra items are new variants of MA's asks (new numbers, contexts, forms), never new kinds
+of question.
 
 **Question types, in order of priority** (the bulk of every pool should look like Math Academy's):
 
@@ -232,7 +247,8 @@ one clause naming where the dependent method uses it) and **wait for the user's 
   1. its explanation as `role=tutorial kp=…` (tag **every** tutorial with the KP it teaches; the
      student sees a KP's tutorials only in that KP's slice, so an untagged tutorial is shown once,
      on the first slice, in front of every KP, and must be a short general intro of a few lines);
-  2. at least one `role=example kp=…` block (worked example first);
+  2. at least one `role=example kp=… id=<kp>-sec<n>` block (worked example first; the id is what
+     items name with `section=`);
   3. then the example's checks, as below.
   - **Every worked example is followed by 1–3 `role=check kp=… id=…` blocks** (two is the norm),
     in the same form as the example, typed answers or MCQs. A check ends with a `**Solution:**` of
@@ -285,10 +301,11 @@ on to the next.
 1. Classify each sample by difficulty (`references/difficulty.md`).
 2. **Every item repeats the ask of one sample** (`ma-fidelity.md` §3): the same givens, the same
    thing to find and the same method, in our own words with new numbers. Cover every sample;
-   link each item to its sample in `links.json`. Never invent a kind of question the source
+   link each item to its sample in `links.json`, and give it `section=` naming the worked example that
+   sample sits under. Never invent a kind of question the source
    doesn't ask ("smallest integer $p$ such that…", "how many integers $k$…").
-3. Write **variants** of each ask (new numbers, functions and settings) until there are **30–40
-   active items per KP**, about 15 at d ≤ 2, 15 at d3 and 10 at d ≥ 4 (hard floor: ≥ 15 items,
+3. Write **variants** of each ask (new numbers, functions and settings) until there are **20–25
+   active items per KP**, about 9 at d ≤ 2, 9 at d3 and 6 at d ≥ 4 (hard floor: ≥ 15 items,
    ≥ 3 at d ≤ 2, ≥ 3 at d ≥ 4).
 4. **Type, don't choose.** When the sample's answer is a value (a sum, a limit, a term, a
    boundary), write an `input` item even though MA used MC: options prime the student. Keep a
@@ -408,7 +425,9 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] Every Solution, example and check opens by restating its formula, test conditions or rule
       in general form before substituting any number
 - [ ] Statements and givens on their own lines; key equations as display math
-- [ ] 30–40 items per KP (~15 at d1–2, ~15 at d3, ~10 at d4–5; floor ≥ 15, ≥ 3 easy, ≥ 3 hard);
+- [ ] One topic = one MA lesson (3–4 examples, ~15–20 min, honest `minutes`); every example has
+      an `id=`, every item a `section=`
+- [ ] 20–25 items per KP (~9 at d1–2, ~9 at d3, ~6 at d4–5; floor ≥ 15, ≥ 3 easy, ≥ 3 hard);
       typed + MCQ ≈ 85–90%, templates a few, widgets only where clearly best; no mistake tags
 - [ ] Every numeric key from `check-answers.mjs`
 - [ ] `dojo.mjs check --course` prints OK for every check

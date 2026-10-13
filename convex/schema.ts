@@ -22,6 +22,8 @@ const lessonBlocksValidator = v.array(
     role: v.union(v.literal("tutorial"), v.literal("example"), v.literal("check")),
     kpId: v.optional(v.id("dojoKps")),
     checkKey: v.optional(v.string()),
+    /** A worked example's id: the section an item's `sectionKey` names. */
+    exampleKey: v.optional(v.string()),
     block: lessonBlockValidator,
   })
 )
@@ -426,6 +428,8 @@ export default defineSchema({
     courseId: v.id("dojoCourses"),
     kpId: v.id("dojoKps"),
     key: v.string(),
+    /** The full lesson's worked example this item practises (`ex=`). */
+    sectionKey: v.optional(v.string()),
     /** 1..5, author-set. */
     difficulty: v.number(),
     /** Derived from difficulty. */
@@ -540,6 +544,8 @@ export default defineSchema({
     inferred: v.optional(v.boolean()),
     pendingLessonId: v.optional(v.id("dojoLessons")),
     pendingTriggerReason: v.optional(triggerReasonValidator),
+    /** The section of the pending lesson to open: the missed item's example. */
+    pendingSectionKey: v.optional(v.string()),
     lastAttemptMs: v.optional(v.number()),
     passedAtMs: v.optional(v.number()),
     /** Bumped by each replay. */

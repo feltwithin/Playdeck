@@ -295,6 +295,20 @@ A tutorial tagged with a KP is that KP's explanation, so it is served in that KP
 (every time, not only the first), right before the KP's example and checks. Tag
 every explanation, and keep untagged tutorials for a short general intro.
 
+**The section for a missed item.** When the item behind the offer names a worked
+example (`section=`, content-format §4), the offer carries it as `sectionKey` and the
+player opens on that **section** of the slice: everything the KP teaches since the
+previous example's checks, the example, and the checks after it (`lessonSection`). Which
+item counts:
+- a lesson on the KP just answered (a missed foundation question included): that item;
+- a lesson on the KP a foundation question was asked for: the item that fired the trigger
+  (carried on the served probe);
+- anything else (a deeper prerequisite): no section, the whole slice.
+
+The student can still take the whole lesson, before starting or at the section's end.
+Completing a section completes the lesson for the KP (§8), with exposures for the
+section's checks only. A section the lesson no longer has falls back to the slice.
+
 Disabled lessons (overlay) are skipped. If the full lesson is disabled, fall back
 to an alternative lesson. If there is none, go straight to the "lesson didn't help" path.
 

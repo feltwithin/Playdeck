@@ -30,7 +30,17 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-async function setup() {
+/**
+ * The binomial fixture with section links: each KP's full-lesson example gets
+ * an id, and every item names its KP's example with `section=`.
+ */
+const binomialWithSections = binomialMd
+  .replace(/^:: role=example kp=(binom-[a-z]+)$/gm, (line, kp: string, offset: number) =>
+    offset < binomialMd.indexOf("# Lesson: recap") ? `${line} id=${kp}-ex` : line
+  )
+  .replace(/^(:: id=\S+ kp=(binom-[a-z]+) d=\d.*)$/gm, "$1 section=$2-ex")
+
+async function setup(binomial = binomialMd) {
   const t = convexTest(schema, modules)
   rateLimiterTest.register(t)
   const asAdmin = t.withIdentity({ tokenIdentifier: "admin" })
@@ -40,7 +50,7 @@ async function setup() {
     description: "",
   })
   for (const [topicKey, markdown] of [
-    ["binomial", binomialMd],
+    ["binomial", binomial],
     ["combinations", combinationsMd],
   ] as const) {
     await asAdmin.mutation(api.dojo.studio.content.createTopic, { courseId, topicKey, title: topicKey })
@@ -383,6 +393,97 @@ describe("lessons, routing and flags (M4)", () => {
     })
     const kp = map!.topics.flatMap((t) => t.kps).find((k) => k.id === complement)!
     expect(kp.pendingLessonKey).toBe("binom-A1")
+  })
+
+  test("a missed item's offer opens its worked example's section, the whole lesson one choice away", async () => {
+    const s = await setup(binomialWithSections)
+    await classWith(s, "Period 3", "444444", ["student", "student2"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const [formula, point, upper, complement] = await Promise.all([
+      kpId(s, "comb-formula"),
+      kpId(s, "binom-point"),
+      kpId(s, "binom-upper"),
+      kpId(s, "binom-complement"),
+    ])
+    await seedPassed(s, "student", [formula, point])
+
+    // The probe on binom-upper is missed: the lesson there opens on that
+    // foundation item's example.
+    await dontKnow(s, "student", complement)
+    const missed = await dontKnow(s, "student", complement)
+    expect(missed.offer).toMatchObject({
+      kind: "lesson",
+      kpId: upper,
+      sectionKey: "binom-upper-ex",
+    })
+    const pending = await s.t.run(async (ctx) =>
+      ctx.db
+        .query("dojoKpStates")
+        .withIndex("by_uid_and_kpId", (q) => q.eq("uid", "student").eq("kpId", upper))
+        .first()
+    )
+    expect(pending!.pendingSectionKey).toBe("binom-upper-ex")
+
+    const args = { slug: "statistics", lessonKey: "binom-L1", kpId: upper }
+    const section = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      ...args,
+      scope: "section",
+      section: "binom-upper-ex",
+    })
+    expect(section!.scope).toBe("section")
+    // The untagged intro tutorial isn't part of the section: example + its check.
+    expect(section!.blocks).toHaveLength(2)
+    expect(section!.sectionSize).toBe(2)
+    expect(section!.sectionTitle).toBe("Example: at least $k$ successes")
+    expect(section!.checkKeys).toEqual([null, "binom-L1-c2"])
+    expect(section!.fullSize).toBeGreaterThan(section!.partSize)
+    // A section the lesson doesn't have opens the KP's part instead.
+    const stale = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      ...args,
+      scope: "section",
+      section: "gone",
+    })
+    expect(stale!.scope).toBe("part")
+    expect(stale!.blocks).toHaveLength(stale!.partSize)
+
+    const lessonId = section!.lessonId
+    await as.mutation(api.dojo.student.lessons.startLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    await as.mutation(api.dojo.student.lessons.completeLesson, {
+      courseId: s.courseId,
+      lessonId,
+      kpId: upper,
+      section: "binom-upper-ex",
+    })
+    const after = await s.t.run(async (ctx) =>
+      ctx.db
+        .query("dojoKpStates")
+        .withIndex("by_uid_and_kpId", (q) => q.eq("uid", "student").eq("kpId", upper))
+        .first()
+    )
+    expect(after).toMatchObject({ status: "learning" })
+    expect(after!.pendingSectionKey).toBeUndefined()
+
+    // A foundation question answered right sends the lesson back to the KP
+    // asked about, opened on the item that started it.
+    const as2 = s.t.withIdentity({ tokenIdentifier: "student2" })
+    await seedPassed(s, "student2", [formula, point])
+    await dontKnow(s, "student2", complement)
+    const probe = await next(as2, { courseId: s.courseId, kpId: complement })
+    if (probe.kind !== "item") throw new Error(`Expected an item, got ${probe.kind}`)
+    expect(probe.item.kpId).toBe(upper)
+    const right = await as2.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: probe.item.itemId,
+      responseType: "answer",
+      response: correctResponse(probe.item),
+      correct: true,
+      answerHash: probe.item.answerHash,
+    })
+    expect(right.offer).toMatchObject({
+      kind: "lesson",
+      kpId: complement,
+      sectionKey: "binom-complement-ex",
+    })
   })
 
   test("a foundation question answered right moves on to the KP's own lesson", async () => {
