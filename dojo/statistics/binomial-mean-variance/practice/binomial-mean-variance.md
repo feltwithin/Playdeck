@@ -1,130 +1,4 @@
-:: id=binomial-mean-variance-01 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec1
-? A sensor fires an alarm on $62\%$ of cold starts. Let $X = 1$ if the next cold start fires the alarm and $X = 0$ if not. By modeling this as a Bernoulli trial, find $E[X]$.
-
-**Answer:** 0.62
-
-**Solution:**
-**Step:** Recall that for a Bernoulli variable $X \sim \text{Bernoulli}(p)$, the mean comes from the definition $E[X] = 1 \cdot p + 0 \cdot (1-p) = p$.
-**Step:** The alarm firing is coded $X = 1$ and happens with probability $0.62$, so $p = 0.62$.
-**Step:** Therefore $E[X] = p = 0.62$.
-
----
-
-:: id=binomial-mean-variance-02 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec1
-? A fair die is rolled once. Let $X = 1$ if it shows a $6$ and $X = 0$ otherwise. Find $E[X]$. Give an exact fraction.
-
-**Answer:** \frac{1}{6}
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $E[X] = 1 \cdot p + 0 \cdot (1-p) = p$.
-**Step:** One face out of six is a success, so $p = \dfrac16$ and $X \sim \text{Bernoulli}\left(\tfrac16\right)$.
-**Step:** $E[X] = p = \dfrac16$. This is the long-run fraction of rolls that show a $6$.
-
----
-
-:: id=binomial-mean-variance-03 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec1
-? One card is drawn at random from a shuffled standard deck of $52$ cards. Let $X = 1$ if it is an ace and $X = 0$ otherwise. Find $E[X]$. Give an exact fraction.
-
-**Answer:** \frac{1}{13}
-
-**Solution:**
-**Step:** Recall that for a Bernoulli variable, $E[X] = p$, the probability of the outcome coded as $1$.
-**Step:** There are $4$ aces among $52$ equally likely cards, so $p = \dfrac{4}{52} = \dfrac{1}{13}$ and $X \sim \text{Bernoulli}\left(\tfrac{1}{13}\right)$.
-**Step:** The mean of a Bernoulli variable is its success probability, so $E[X] = \dfrac{1}{13}$. This is the long-run fraction of draws that are aces.
-
----
-
-:: id=binomial-mean-variance-04 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec1
-? A bin has $30$ chips and $9$ of them are defective. One chip is drawn at random. Let $X = 1$ if it is defective and $X = 0$ if not. By modeling this as a Bernoulli trial, find $E[X]$.
-
-**Answer:** 0.3
-
-**Solution:**
-**Step:** Recall that $E[X] = p$ for $X \sim \text{Bernoulli}(p)$, so the first job is to find $p$ from the story.
-**Step:** All chips are equally likely to be drawn and $9$ of the $30$ are defective, so $p = \dfrac{9}{30} = 0.3$ and $X \sim \text{Bernoulli}(0.3)$.
-**Step:** The mean of a Bernoulli variable is its success probability, so $E[X] = 0.3$. This is the long-run fraction of draws that are defective.
-
----
-
-:: id=binomial-mean-variance-05 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
-? Let $X \sim \text{Bernoulli}(0.2)$. Find $\text{Var}[X]$.
-
-**Answer:** 0.16
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $E[X] = p$ and $E[X^2] = p$ (since $X^2 = X$ when $X$ is $0$ or $1$). Then
-$$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
-**Step:** Substitute $p = 0.2$ and $1 - p = 0.8$.
-**Step:** $\text{Var}[X] = 0.2 \times 0.8 = 0.16$.
-
----
-
-:: id=binomial-mean-variance-06 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
-? A coin lands heads on $3$ out of every $10$ tosses on average. Let $X = 1$ if a toss is heads and $X = 0$ if tails. Find $\text{Var}[X]$.
-
-**Answer:** 0.21
-
-**Solution:**
-**Step:** Recall that for a Bernoulli variable, $\text{Var}[X] = p(1-p)$, where $p$ is the probability of the outcome coded $1$.
-**Step:** Heads is coded $1$ and happens $3$ times in $10$, so $p = 0.3$ and $1 - p = 0.7$.
-**Step:** $\text{Var}[X] = 0.3 \times 0.7 = 0.21$.
-
----
-
-:: id=binomial-mean-variance-07 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
-? Let $X \sim \text{Bernoulli}(0.1)$. Find $\text{SD}[X]$.
-
-**Answer:** 0.3
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $\text{Var}[X] = p(1-p)$ and the standard deviation is its square root, $\text{SD}[X] = \sqrt{p(1-p)}$.
-**Step:** The variance is $0.1 \times 0.9 = 0.09$.
-**Step:** $\text{SD}[X] = \sqrt{0.09} = 0.3$.
-
----
-
-:: id=binomial-mean-variance-08 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec2
-? A fair die is rolled once. Let $X = 1$ if it shows a $1$ and $X = 0$ otherwise. Find $\text{SD}[X]$, to $3$ decimal places.
-
-**Answer:** 0.373
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $\text{SD}[X] = \sqrt{p(1-p)}$.
-**Step:** One face of six is a success, so $p = \dfrac16$ and $1 - p = \dfrac56$.
-**Step:** The variance is $\dfrac16 \times \dfrac56 = \dfrac{5}{36} \approx 0.13889$.
-**Step:** $\text{SD}[X] = \sqrt{\dfrac{5}{36}} = \dfrac{\sqrt5}{6} \approx 0.373$.
-**Step:** Check: the standard deviation of a Bernoulli variable cannot exceed $0.5$ (its value at $p = 0.5$), and $0.373$ is below that.
-
----
-
-:: id=binomial-mean-variance-09 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec2
-? $35\%$ of packets on a link are retransmitted. Let $X = 1$ if the next packet is retransmitted and $X = 0$ if not. Find $\text{SD}[X]$, to $3$ decimal places.
-
-**Answer:** 0.477
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $\text{SD}[X] = \sqrt{p(1-p)}$.
-**Step:** Retransmission is coded $1$, so the success probability is $p = 0.35$ and the failure probability is $1 - p = 0.65$.
-**Step:** First find the variance, because the standard deviation is its square root: $\text{Var}[X] = 0.35 \times 0.65 = 0.2275$.
-**Step:** Now take the square root: $\text{SD}[X] = \sqrt{0.2275} \approx 0.47697$, which rounds to $0.477$.
-
----
-
-:: id=binomial-mean-variance-10 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
-? Let $X \sim \text{Bernoulli}(0.85)$. Find $\text{Var}[X]$.
-
-**Answer:** 0.1275
-
-**Solution:**
-**Step:** Recall that for $X \sim \text{Bernoulli}(p)$, $\text{Var}[X] = p(1-p)$.
-**Step:** With $p = 0.85$ the failure probability is $1 - p = 0.15$.
-**Step:** $\text{Var}[X] = 0.85 \times 0.15 = 0.1275$. The variance is small because the outcome is nearly always $1$.
-
----
-
-:: id=binomial-mean-variance-11 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-11 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec1
 ? Let $X \sim B(10, 0.3)$. Find $E[X]$.
 
 **Answer:** 3
@@ -136,7 +10,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-12 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-12 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec1
 ? Each of $50$ components fails independently with probability $0.04$. What is the mean number of failed components?
 
 **Answer:** 2
@@ -148,7 +22,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-13 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-13 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec1
 ? A fair die is rolled $9$ times. What is the mean number of rolls that show a prime number?
 
 **Answer:** 4.5
@@ -161,7 +35,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-14 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-14 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec1
 ? A basketball player makes each free throw with probability $0.75$, independently. What is the mean number of throws made out of $16$?
 
 **Answer:** 12
@@ -173,7 +47,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-15 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-15 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec1
 ? A fair die is rolled $18$ times. What is the mean number of times a $6$ appears?
 
 **Answer:** 3
@@ -185,7 +59,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-16 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-16 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec1
 ? A fair die is rolled $20$ times. What is the mean number of rolls that show a number greater than $2$? Give an exact fraction.
 
 **Answer:** \frac{40}{3}
@@ -198,7 +72,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-17 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-17 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec2
 ? Let $X \sim B(16, 0.25)$. Find $\text{Var}[X]$.
 
 **Answer:** 3
@@ -210,7 +84,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-18 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-18 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec2
 ? Each of $10$ boards fails a test independently with probability $0.2$. What is the variance of the number of boards that fail?
 
 **Answer:** 1.6
@@ -222,7 +96,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-19 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-19 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
 ? A fair die is rolled $15$ times. What is the variance of the number of rolls that show a multiple of $3$? Give an exact fraction.
 
 **Answer:** \frac{10}{3}
@@ -234,7 +108,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-20 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-20 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec2
 ? An archer hits the target with probability $0.8$ on each of $25$ independent shots. What is the variance of the number of hits?
 
 **Answer:** 4
@@ -246,7 +120,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-21 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-21 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec2
 ? A fair die is rolled $24$ times. What is the variance of the number of rolls that show a number greater than $2$? Give an exact fraction.
 
 **Answer:** \frac{16}{3}
@@ -259,7 +133,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-22 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-22 kp=binomial-mean-variance d=1 section=binomial-mean-variance-sec3
 ? Let $X \sim B(16, 0.5)$. Find $\text{SD}[X]$.
 
 **Answer:** 2
@@ -271,7 +145,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-23 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-23 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
 ? $5\%$ of eggs in a store are cracked. A customer buys a carton of $20$. Find the standard deviation of the number of cracked eggs, to $3$ decimal places.
 
 **Answer:** 0.975
@@ -285,7 +159,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-24 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-24 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
 ? A fair die is rolled $14$ times. Find the standard deviation of the number of rolls that show a $1$ or a $2$, to $3$ decimal places.
 
 **Answer:** 1.764
@@ -299,7 +173,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-25 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-25 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec3
 ? Each of $30$ solder joints is faulty independently with probability $0.1$. Find the standard deviation of the number of faulty joints, to $3$ decimal places.
 
 **Answer:** 1.643
@@ -314,7 +188,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-26 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-26 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec3
 ? A machine produces a good part with probability $0.6$. In a run of $12$ independent parts, find the standard deviation of the number of **defective** parts, to $3$ decimal places.
 
 **Answer:** 1.697
@@ -328,7 +202,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-27 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-27 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec1
 ? A unit works only if both of its independent components work. The components work with probabilities $0.9$ and $0.8$. Fifty units are built independently. What is the mean number of working units?
 
 **Answer:** 36
@@ -341,7 +215,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-28 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-28 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec2
 ? Two independent sensors flag an event on any given day with probabilities $0.1$ and $0.3$. A day is "flagged" if at least one sensor flags. Over $40$ independent days, find the variance of the number of flagged days.
 
 **Answer:** 9.324
@@ -356,7 +230,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-29 kp=binomial-mean-variance d=5 section=binomial-mean-variance-sec5
+:: id=binomial-mean-variance-29 kp=binomial-mean-variance d=5 section=binomial-mean-variance-sec3
 ? A unit passes inspection if at least one of two independent tests is passed. The tests are passed with probabilities $0.6$ and $0.5$. Seventy-five units are inspected independently. Find the standard deviation of the number of units that pass inspection, to $3$ decimal places.
 
 **Answer:** 3.464
@@ -371,7 +245,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-30 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec3
+:: id=binomial-mean-variance-30 kp=binomial-mean-variance d=2 section=binomial-mean-variance-sec1
 ? Let $X \sim B(12, 0.25)$. Fill in the working for the mean.
 
 **Template:** $E[X] = np = \blank{12} \cdot \blank{0.25} = \blank{3}$
@@ -383,7 +257,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-31 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-31 kp=binomial-mean-variance d=3 section=binomial-mean-variance-sec2
 ? Let $X \sim B(24, 0.25)$. Fill in the working for the variance.
 
 **Template:** $\text{Var}[X] = np(1-p) = \blank{24} \cdot \blank{0.25} \cdot \blank{0.75} = \blank{4.5}$
@@ -396,21 +270,7 @@ $$\text{Var}[X] = E[X^2] - (E[X])^2 = p - p^2 = p(1-p).$$
 
 ---
 
-:: id=binomial-mean-variance-32 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec2
-? Let $X \sim \text{Bernoulli}(0.5)$ and $Y \sim \text{Bernoulli}(0.6)$ be independent, and let $W = 1$ if both $X = 1$ and $Y = 1$, and $W = 0$ otherwise. Find $\text{SD}[W]$, to $3$ decimal places.
-
-**Answer:** 0.458
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall that a variable that is $1$ on an event and $0$ otherwise is Bernoulli, with $p$ equal to the probability of the event, and $\text{SD}[W] = \sqrt{p(1-p)}$.
-**Step:** The event is $X = 1 \cap Y = 1$. By the multiplication rule for independent events, $p = 0.5 \times 0.6 = 0.3$, so $W \sim \text{Bernoulli}(0.3)$.
-**Step:** The variance is $0.3 \times 0.7 = 0.21$.
-**Step:** $\text{SD}[W] = \sqrt{0.21} \approx 0.458$.
-
----
-
-:: id=binomial-mean-variance-33 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec4
+:: id=binomial-mean-variance-33 kp=binomial-mean-variance d=4 section=binomial-mean-variance-sec2
 ? Each of $3$ independent sensors flags an event on a given day with probability $0.2$. A day is an "alert day" if at least one sensor flags. Over $30$ independent days, find the variance of the number of alert days, to $3$ decimal places.
 
 **Answer:** 7.496

@@ -8,7 +8,7 @@ kps:
     prerequisites: [counting/combinations, discrete-random-variables/pmf]
   - key: hypergeometric-mean-variance
     title: Mean and variance of a hypergeometric variable
-    prerequisites: [hypergeometric-pmf, binomial/binomial-mean-variance]
+    prerequisites: [hypergeometric-pmf, binomial-mean-variance/binomial-mean-variance]
 ---
 
 # Lesson: full
