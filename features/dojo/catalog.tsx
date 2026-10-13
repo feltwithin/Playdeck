@@ -54,7 +54,7 @@ export function DojoCatalog() {
     nowMs: queryNowMs,
     dayEndMs: localDayEndMs(queryNowMs),
   })
-  const daily = useQuery(api.dojo.student.today.getDaily, { day })
+  const daily = useStableQuery(api.dojo.student.today.getDaily, { day })
 
   // The first visit of the day fixes its goal, so it can't shrink as
   // fading topics get refreshed, and what finishes its quests.

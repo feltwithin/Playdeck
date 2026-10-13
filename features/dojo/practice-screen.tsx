@@ -491,6 +491,28 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     })
   }
 
+  // Enter = Continue once the answer is saved (and no offer panel is up).
+  const enterRef = useRef<(() => void) | null>(null)
+  enterRef.current =
+    round?.save.status === "saved" &&
+    !(round.save.result.offer && round.save.result.offer.kind !== "probe")
+      ? next
+      : null
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Enter" || e.repeat || e.isComposing) return
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      const el = e.target as HTMLElement | null
+      if (el?.closest("button, a, textarea, [contenteditable], [role=dialog]"))
+        return
+      if (!enterRef.current) return
+      e.preventDefault()
+      enterRef.current()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   // "Quick review": review that KP now (an early review; FSRS handles it).
   // Dropping the focus afterwards keeps the served review, then Continue
   // takes over.

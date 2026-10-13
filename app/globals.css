@@ -296,7 +296,6 @@
 .question-overlay-prompt table :is(th, td):first-child,
 .lesson-md table :is(th, td):first-child {
   border-left: 1px solid var(--border-strong);
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
   color: var(--muted-foreground);
   font-weight: 600;
   text-align: left;
@@ -307,7 +306,6 @@
 }
 .question-overlay-prompt table thead :is(th, td),
 .lesson-md table thead :is(th, td) {
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
   font-weight: 600;
 }
 .question-overlay-prompt table > :first-child > tr:first-child > :first-child,

@@ -257,7 +257,7 @@ export function TodayPanel({
       <div className="flex min-w-0 flex-col">
         <div className="flex items-baseline justify-between gap-3 px-5 py-4 sm:px-6">
           <h2 id="today-heading" className="font-display text-2xl font-medium tracking-[-0.02em]">
-            {done ? "Done for today" : "Today's Quests"}
+            Today&apos;s Quests
           </h2>
           {done ? (
             <span className="text-sm font-semibold text-[#22a86a]">Goal met</span>
