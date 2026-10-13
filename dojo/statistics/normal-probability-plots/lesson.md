@@ -5,7 +5,7 @@ order: 80
 kps:
   - key: normal-probability-plots
     title: Normal probability plots
-    prerequisites: [median-and-quartiles/quartiles-and-iqr]
+    prerequisites: [range-and-iqr/quartiles-and-iqr]
 ---
 
 # Lesson: full

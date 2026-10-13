@@ -1,0 +1,26 @@
+[
+ {
+  "name": "t72-p-sc-read5",
+  "alt": "Scatter diagram of six cutting speeds and tool wear: 20 m/min 12, 30 m/min 15, 40 m/min 21, 50 m/min 24, 60 m/min 30, 70 m/min 33 micrometres"
+ },
+ {
+  "name": "t72-p-sc-read6",
+  "alt": "Scatter diagram of six beams: loads 1 to 6 kN with deflections 3, 5, 6, 9, 10 and 12 mm"
+ },
+ {
+  "name": "t72-p-sc-read7",
+  "alt": "Scatter diagram of six pumps: pressures 50 to 75 kPa with outputs 18, 22, 26, 28, 32 and 36 litres per minute; the horizontal axis starts at 45"
+ },
+ {
+  "name": "t72-p-sc-int4",
+  "alt": "Scatter diagram of eight students: hours studied 1 to 8 with test scores 40, 45, 45, 60, 65, 65, 80 and 85"
+ },
+ {
+  "name": "t72-p-sc-int5",
+  "alt": "Scatter diagram of eight batches: sizes 10, 20, 20, 30, 40, 50, 60 and 60 with scrap counts 5, 9, 7, 12, 11, 16, 15 and 19"
+ },
+ {
+  "name": "t72-p-sc-int6",
+  "alt": "Scatter diagram of seven machines: speeds 50 to 80 rpm in steps of 5 with energy costs 4, 5, 5, 7, 8, 8 and 10 thousand dollars; the horizontal axis starts at 45"
+ }
+]

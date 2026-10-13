@@ -5,7 +5,7 @@ order: 60
 kps:
   - key: five-number-summary
     title: Five-number summary and box plots
-    prerequisites: [median-and-quartiles/quartiles-and-iqr, stem-leaf-and-histograms/distribution-shape]
+    prerequisites: [range-and-iqr/quartiles-and-iqr, stem-leaf-and-histograms/distribution-shape]
   - key: outlier-fences
     title: Outliers and the 1.5 IQR fences
     prerequisites: [five-number-summary]

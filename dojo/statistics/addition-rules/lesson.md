@@ -14,7 +14,7 @@ kps:
     prerequisites: [addition-rule-two-events]
   - key: addition-rule-three-events
     title: The addition rule for three events
-    prerequisites: [addition-rule-two-events, counting/permutations]
+    prerequisites: [addition-rule-two-events, permutations/permutations]
 ---
 
 # Lesson: full

@@ -9,7 +9,7 @@ kps:
     from: [binomial-pmf]
   - key: bernoulli-mean-variance
     title: Mean, variance and standard deviation of a Bernoulli variable
-    prerequisites: [bernoulli-modeling, mean-and-variance-of-rv/variance-of-rv]
+    prerequisites: [bernoulli-modeling, variance-of-rv/variance-of-rv]
     from: [binomial-mean-variance]
 ---
 

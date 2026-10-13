@@ -5,7 +5,7 @@ order: 200
 kps:
   - key: binomial-pmf
     title: The binomial PMF at a point
-    prerequisites: [bernoulli/bernoulli-pmf, counting/combinations]
+    prerequisites: [bernoulli/bernoulli-pmf, combinations/combinations]
   - key: binomial-intervals
     title: Binomial probabilities over an interval, directly or by the complement
     prerequisites: [binomial-pmf]

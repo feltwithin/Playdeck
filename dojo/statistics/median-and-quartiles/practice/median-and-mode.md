@@ -158,206 +158,198 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-10 kp=median-and-mode d=1 section=median-and-mode-sec3
-? Find the mode of the data set:
+:: id=median-and-mode-21 kp=median-and-mode d=1 section=median-and-mode-sec1
+? Find the median of the data set:
 
-$$3, \quad 3, \quad 4, \quad 4, \quad 4, \quad 4, \quad 5, \quad 7, \quad 7$$
+$$9, \quad 4, \quad 7, \quad 12, \quad 5$$
 
-**Answer:** 4
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** The mode is the value that occurs most often, so tally each value: $3$ appears twice, $4$ appears four times, $5$ once, $7$ twice.
-**Step:** The largest tally is $4$ occurrences, belonging to the value $4$.
-**Step:** The mode is $4$ (the value), not the number of times it occurs.
-
----
-
-:: id=median-and-mode-11 kp=median-and-mode d=1 section=median-and-mode-sec3
-? Find the mode of the data set:
-
-$$9, \quad 2, \quad 5, \quad 9, \quad 7, \quad 9, \quad 2, \quad 6$$
-
-**Answer:** 9
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** The data are not sorted, so tally carefully, value by value: $2$ appears twice, $5$ once, $6$ once, $7$ once, $9$ three times.
-**Step:** Add the tallies to check nothing was missed: $2 + 1 + 1 + 1 + 3 = 8$, which is the number of values.
-**Step:** The largest tally is $3$, for the value $9$, so the mode is $9$.
-
----
-
-:: id=median-and-mode-12 kp=median-and-mode d=2 section=median-and-mode-sec3
-? Find the mode of the data set:
-
-$$11, \quad 4, \quad 11, \quad 4, \quad 11, \quad 15, \quad 4, \quad 11$$
-
-**Answer:** 11
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Tally each distinct value: $4$ appears three times, $11$ appears four times, and $15$ appears once.
-**Step:** Check the total: $3 + 4 + 1 = 8$, the number of values in the list.
-**Step:** The value with the largest tally is $11$ (four times), so the mode is $11$. It beats $4$ by a single occurrence, so a quick glance can mislead: counting is safer.
-
----
-
-:: id=median-and-mode-13 kp=median-and-mode d=1 section=median-and-mode-sec4
-? The data set below has exactly two modes. Find them.
-
-$$2, \quad 2, \quad 2, \quad 6, \quad 7, \quad 8, \quad 8, \quad 8, \quad 9$$
-
-**Input:** $\text{mode} =$
-**Answer:** 2
-**Input:** $\text{mode} =$
-**Answer:** 8
-**Order:** any
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Tally each value: $2$ appears three times, $6$ once, $7$ once, $8$ three times, $9$ once.
-**Step:** The top tally is $3$, and two different values reach it.
-**Step:** Both are modes: $2$ and $8$. When values tie for the top tally, every one of them is a mode.
-
----
-
-:: id=median-and-mode-14 kp=median-and-mode d=2 section=median-and-mode-sec4
-? The data set below has exactly two modes. Find them.
-
-$$7, \quad 3, \quad 9, \quad 3, \quad 7, \quad 2, \quad 5$$
-
-**Input:** $\text{mode} =$
-**Answer:** 3
-**Input:** $\text{mode} =$
 **Answer:** 7
-**Order:** any
 
 **Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Tally the unsorted list: $2$ appears once, $3$ twice, $5$ once, $7$ twice, $9$ once. The tallies add to $7$, matching the number of values.
-**Step:** The top tally is $2$, reached by both $3$ and $7$.
-**Step:** The two modes are $3$ and $7$. They are not next to each other in the data as given, which is one more reason to tally rather than scan.
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** The median is the middle of the sorted list, so sort first: $4, 5, 7, 9, 12$.
+**Step:** There are $n = 5$ values, an odd number, so the single middle value is in position $\dfrac{5+1}{2} = 3$.
+**Step:** The third value is $7$, so the median is $7$. Two values lie below it and two above.
 
 ---
 
-:: id=median-and-mode-15 kp=median-and-mode d=3 section=median-and-mode-sec4
-? The data set below has exactly two modes. Find them.
+:: id=median-and-mode-22 kp=median-and-mode d=2 section=median-and-mode-sec1
+? A weather station records the rainfall, in millimetres, on each of seven days:
 
-$$1.5, \quad 2.0, \quad 1.5, \quad 2.5, \quad 2.0, \quad 3.0, \quad 1.5, \quad 2.0, \quad 4.0$$
+$$3, \quad 0, \quad 5, \quad 0, \quad 2, \quad 8, \quad 0$$
 
-**Input:** $\text{mode} =$
-**Answer:** 1.5
-**Input:** $\text{mode} =$
-**Answer:** 2.0
-**Order:** any
+Find the median daily rainfall.
 
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Decimals are values like any others, so tally them. $1.5$ appears three times, $2.0$ three times, and each of $2.5$, $3.0$, $4.0$ once.
-**Step:** The tallies add to $3 + 3 + 1 + 1 + 1 = 9$, the number of values, so nothing was missed.
-**Step:** The top tally is $3$, shared by $1.5$ and $2.0$.
-**Step:** Both are modes: $1.5$ and $2.0$. Note that $2.5$ is not a mode just because it falls between them: the mode depends on counts, not on position.
-
----
-
-:: id=median-and-mode-16 kp=median-and-mode d=2 section=median-and-mode-sec5
-? A packer records the number of sensors in each of nine boxes:
-
-$$12, \quad 10, \quad 12, \quad 11, \quad 12, \quad 10, \quad 14, \quad 12, \quad 11.$$
-
-Find the mode of the number of sensors per box.
-
-**Answer:** 12
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** The question asks for the box size that occurs most often, so tally the box sizes: $10$ occurs twice, $11$ twice, $12$ four times, $14$ once.
-**Step:** The tallies add to $2 + 2 + 4 + 1 = 9$, which is the number of boxes.
-**Step:** The largest tally belongs to $12$, so the mode is $12$ sensors per box.
-
----
-
-:: id=median-and-mode-17 kp=median-and-mode d=3 section=median-and-mode-sec5
-? A line inspector counts the defects on each of twelve boards:
-
-$$0, \quad 2, \quad 1, \quad 0, \quad 0, \quad 3, \quad 1, \quad 0, \quad 2, \quad 0, \quad 1, \quad 4.$$
-
-Find the mode of the number of defects per board.
-
-**Answer:** 0
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** We want the defect count that occurs on the most boards. Tally the counts: $0$ occurs five times, $1$ three times, $2$ twice, $3$ once, $4$ once.
-**Step:** Check the total: $5 + 3 + 2 + 1 + 1 = 12$ boards.
-**Step:** The largest tally is $5$, for the count $0$.
-**Step:** The mode is $0$ defects. It is a perfectly good answer: the mode is the most common value, and here the most common board has no defects at all. Do not confuse it with "no mode".
-
----
-
-:: id=median-and-mode-18 kp=median-and-mode d=2 section=median-and-mode-sec5
-? A technician records the number of rejected units in each of seven shifts:
-
-$$3, \quad 5, \quad 4, \quad 3, \quad 6, \quad 5, \quad 2.$$
-
-The data set has exactly two modes. Find them.
-
-**Input:** $\text{mode} =$
-**Answer:** 3
-**Input:** $\text{mode} =$
-**Answer:** 5
-**Order:** any
-
-**Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Tally the rejection counts: $2$ occurs once, $3$ twice, $4$ once, $5$ twice, $6$ once.
-**Step:** The top tally is $2$ shifts, shared by two different counts.
-**Step:** Both are modes: $3$ and $5$. Each of those two rejection counts occurred on two different shifts, and no other count did.
-
----
-
-:: id=median-and-mode-19 kp=median-and-mode d=4 section=median-and-mode-sec5
-? The number of failed login attempts in each of fifteen hours is
-
-$$4, \quad 2, \quad 7, \quad 4, \quad 9, \quad 7, \quad 2, \quad 5, \quad 4, \quad 7, \quad 2, \quad 8, \quad 1, \quad 6, \quad 3.$$
-
-The data set has exactly three modes. Find them.
-
-**Input:** $\text{mode} =$
 **Answer:** 2
-**Input:** $\text{mode} =$
-**Answer:** 4
-**Input:** $\text{mode} =$
-**Answer:** 7
-**Order:** any
 
 **Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** With fifteen unsorted values, tally in order of value to avoid losing track. The counts are: $1$ once, $2$ three times, $3$ once, $4$ three times, $5$ once, $6$ once, $7$ three times, $8$ once, $9$ once.
-**Step:** Check that the tallies add up to the number of hours: $1 + 3 + 1 + 3 + 1 + 1 + 3 + 1 + 1 = 15$.
-**Step:** The top tally is $3$, and three different values reach it: $2$, $4$ and $7$.
-**Step:** All three are modes. There is no limit to how many modes a data set can have: every value tied for the highest count is one.
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort the seven readings, keeping all three dry days: $0, 0, 0, 2, 3, 5, 8$. A reading of $0$ is a real observation, so it stays in the list like any other value.
+**Step:** With $n = 7$ the middle is position $\dfrac{7+1}{2} = 4$.
+**Step:** The fourth value is $2$, so the median rainfall is $2$ mm. Three days had less rain or the same, and three had more or the same.
 
 ---
 
-:: id=median-and-mode-20 kp=median-and-mode d=5 section=median-and-mode-sec5
-? Twenty VS-100 units have output offsets, in millivolts, of
+:: id=median-and-mode-23 kp=median-and-mode d=3 section=median-and-mode-sec1
+? Eleven machined shafts are measured, and their deviations from the target length, in micrometres, are
 
-$$14, \quad 12, \quad 15, \quad 12, \quad 13, \quad 14, \quad 16, \quad 12, \quad 14, \quad 13, \quad 15, \quad 12, \quad 14, \quad 17, \quad 13, \quad 12, \quad 15, \quad 14, \quad 13, \quad 18.$$
+$$14, \quad 9, \quad 17, \quad 9, \quad 12, \quad 20, \quad 15, \quad 11, \quad 9, \quad 18, \quad 13.$$
 
-The data set has exactly two modes. Find them.
+Find the median deviation.
 
-**Input:** $\text{mode} =$
-**Answer:** 12
-**Input:** $\text{mode} =$
-**Answer:** 14
-**Order:** any
+**Answer:** 13
 
 **Solution:**
-**Step:** Recall the definition: the **mode** is the value with the highest frequency, $\text{mode} = \arg\max_x f(x)$, where $f(x)$ is the number of times $x$ occurs. A data set can have more than one mode (a tie), or none if every value occurs equally often.
-**Step:** Twenty values is too many to eyeball, so tally systematically, one distinct value at a time, scanning the whole list for each: $12$ appears five times, $13$ four times, $14$ five times, $15$ three times, and each of $16$, $17$ and $18$ once.
-**Step:** Check the tallies against the number of units: $5 + 4 + 5 + 3 + 1 + 1 + 1 = 20$.
-**Step:** The highest tally is $5$. Two values reach it, $12$ and $14$.
-**Step:** The value $13$ comes close with four occurrences, but close does not count: a value is a mode only if its tally equals the maximum.
-**Step:** The modes are $12$ mV and $14$ mV.
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort all eleven values, keeping the three $9$'s: $9, 9, 9, 11, 12, 13, 14, 15, 17, 18, 20$. Count them to be sure nothing was lost: there are still $11$.
+**Step:** With $n = 11$, an odd number, the median is in position $\dfrac{11+1}{2} = 6$.
+**Step:** Counting along, the three $9$'s fill positions $1$ to $3$, then $11$, $12$ and $13$ fill positions $4$, $5$ and $6$. The sixth value is $13$.
+**Step:** So the median deviation is $13$ µm, with five values below it and five above. Had we written $9$ only once, the sixth value would have been $15$, which is wrong.
+
+---
+
+:: id=median-and-mode-24 kp=median-and-mode d=4 section=median-and-mode-sec1
+? A pressure gauge's error, in kilopascals, is recorded on nine checks:
+
+$$-2.5, \quad 1.8, \quad -0.7, \quad 3.2, \quad 0.4, \quad -1.6, \quad 2.1, \quad -0.3, \quad 0.9.$$
+
+Find the median error.
+
+**Answer:** 0.4
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Negative values sort by where they sit on the number line, so the most negative comes first: $-2.5$ is smaller than $-1.6$, which is smaller than $-0.7$, and so on.
+**Step:** The sorted list is $-2.5, -1.6, -0.7, -0.3, 0.4, 0.9, 1.8, 2.1, 3.2$, which still has $9$ values.
+**Step:** With $n = 9$ the median is in position $\dfrac{9+1}{2} = 5$.
+**Step:** The fifth value is $0.4$, so the median error is $0.4$ kPa. Four errors are below it and four above.
+
+---
+
+:: id=median-and-mode-25 kp=median-and-mode d=3 section=median-and-mode-sec1
+? A shop records what it paid for a replacement part on seven orders, in dollars:
+
+$$15, \quad 12, \quad 15, \quad 18, \quad 15, \quad 20, \quad 13.$$
+
+Find the median price paid.
+
+**Answer:** 15
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort the seven prices, keeping all three orders at $\$15$: $12, 13, 15, 15, 15, 18, 20$.
+**Step:** With $n = 7$ the middle is position $\dfrac{7+1}{2} = 4$.
+**Step:** The fourth value is $15$, so the median price is $\$15$. It happens to be a repeated value, which is fine: the median is whatever value lands in the middle position.
+
+---
+
+:: id=median-and-mode-26 kp=median-and-mode d=1 section=median-and-mode-sec2
+? Find the median of the data set:
+
+$$3, \quad 8, \quad 5, \quad 10$$
+
+**Answer:** 6.5
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort the data: $3, 5, 8, 10$.
+**Step:** There are $n = 4$ values, an even number, so the two middle values are in positions $2$ and $3$: they are $5$ and $8$.
+**Step:** The median is their mean: $\dfrac{5 + 8}{2} = 6.5$. It is not one of the data values, which is normal when $n$ is even.
+
+---
+
+:: id=median-and-mode-27 kp=median-and-mode d=2 section=median-and-mode-sec2
+? Find the median of the data set:
+
+$$2, \quad 7, \quad 7, \quad 4, \quad 9, \quad 4$$
+
+**Answer:** 5.5
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort, keeping both $4$'s and both $7$'s: $2, 4, 4, 7, 7, 9$.
+**Step:** With $n = 6$ the two middle values are in positions $3$ and $4$: they are $4$ and $7$.
+**Step:** The median is $\dfrac{4 + 7}{2} = 5.5$. If we had dropped the repeats and used $2, 4, 7, 9$, we would still get $5.5$ here by luck, but in general repeats must stay in.
+
+---
+
+:: id=median-and-mode-28 kp=median-and-mode d=3 section=median-and-mode-sec2
+? Twelve delivery vans are timed on the same route, in minutes:
+
+$$23, \quad 19, \quad 27, \quad 19, \quad 31, \quad 25, \quad 22, \quad 28, \quad 19, \quad 24, \quad 30, \quad 26.$$
+
+Find the median time.
+
+**Answer:** 24.5
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort all twelve times, keeping the three $19$'s: $19, 19, 19, 22, 23, 24, 25, 26, 27, 28, 30, 31$. The list still has $12$ values.
+**Step:** With $n = 12$ the list splits into two halves of six, so the median is the mean of the values in positions $6$ and $7$.
+**Step:** Position $6$ holds $24$ and position $7$ holds $25$.
+**Step:** The median is $\dfrac{24 + 25}{2} = 24.5$ minutes: half the vans took less time than this, and half took more.
+
+---
+
+:: id=median-and-mode-29 kp=median-and-mode d=4 section=median-and-mode-sec2
+? Fourteen cables are tested, and the voltage drop along each, in volts, is
+
+$$2.4, \quad 3.1, \quad 2.8, \quad 2.4, \quad 3.6, \quad 2.9, \quad 3.3, \quad 2.7, \quad 3.0, \quad 2.4, \quad 3.8, \quad 2.6, \quad 3.1, \quad 2.9.$$
+
+Find the median voltage drop.
+
+**Answer:** 2.9
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort all fourteen values, keeping every repeat ($2.4$ three times, $2.9$ twice, $3.1$ twice): $2.4, 2.4, 2.4, 2.6, 2.7, 2.8, 2.9, 2.9, 3.0, 3.1, 3.1, 3.3, 3.6, 3.8$.
+**Step:** Count the sorted list: it has $14$ values, matching the data. With $n = 14$ the median is the mean of the values in positions $7$ and $8$.
+**Step:** Both of those positions hold $2.9$, the two copies of that reading.
+**Step:** So the median is $\dfrac{2.9 + 2.9}{2} = 2.9$ V. When the two middle values are equal, the median is simply that value.
+
+---
+
+:: id=median-and-mode-30 kp=median-and-mode d=5 section=median-and-mode-sec2
+? Eighteen batteries are tested, and their run times, in hours, are
+
+$$41, \quad 38, \quad 45, \quad 39, \quad 52, \quad 40, \quad 43, \quad 38, \quad 47, \quad 44, \quad 39, \quad 42, \quad 210, \quad 46, \quad 40, \quad 41, \quad 48, \quad 37.$$
+
+One battery was mislabelled and is a much larger model. Find the median run time.
+
+**Answer:** 41.5
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort all eighteen times, keeping the repeats ($38$, $39$, $40$ and $41$ each appear twice): $37, 38, 38, 39, 39, 40, 40, 41, 41, 42, 43, 44, 45, 46, 47, 48, 52, 210$.
+**Step:** Count the sorted list against the data: it has $18$ values. The mislabelled battery stays in, because it is part of the data set we were given.
+**Step:** With $n = 18$ the median is the mean of the values in positions $9$ and $10$. Position $9$ holds $41$ (the second $41$) and position $10$ holds $42$.
+**Step:** The median is $\dfrac{41 + 42}{2} = 41.5$ hours.
+**Step:** The $210$-hour battery only takes the last place in the list, so it has no effect on the middle. The mean of these times is about $52$ hours, pulled up by that one battery, while the median stays with the typical units.
+
+---
+
+:: id=median-and-mode-31 kp=median-and-mode d=2 section=median-and-mode-sec2
+? Six parcels are weighed, in kilograms:
+
+$$1.2, \quad 0.8, \quad 1.5, \quad 1.1, \quad 0.9, \quad 1.4$$
+
+Find the median weight.
+
+**Answer:** 1.15
+
+**Solution:**
+**Step:** Recall the median. Sort the $n$ values as $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$. If $n$ is odd, the median is the single middle value; if $n$ is even, it is the mean of the two middle values:
+$$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even}.\end{cases}$$
+**Step:** Sort the weights: $0.8, 0.9, 1.1, 1.2, 1.4, 1.5$.
+**Step:** With $n = 6$ the two middle values are in positions $3$ and $4$: they are $1.1$ and $1.2$.
+**Step:** The median is $\dfrac{1.1 + 1.2}{2} = \dfrac{2.3}{2} = 1.15$ kg, which lies between the two middle parcels.

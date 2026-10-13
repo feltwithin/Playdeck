@@ -751,7 +751,16 @@ export const applyCommit = internalMutation({
     // A group member added since the check would publish unreviewed.
     const open = draft.group ? await openGroup(ctx, course._id, draft) : [draft]
     if (open.length !== rows.length) fail("The draft's group changed since it was checked. Check it again.")
-    for (const row of rows) await commitOne(ctx, course, row, args.adminUid)
+    // Counted once: re-reading every topic's source per new topic overruns the read limit on big splits.
+    const topics = {
+      count: (
+        await ctx.db
+          .query("dojoTopicSources")
+          .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
+          .take(MAX_TOPICS)
+      ).length,
+    }
+    for (const row of rows) await commitOne(ctx, course, row, args.adminUid, topics)
     return { slug: course.slug, topicKey: draft.topicKey }
   },
 })
@@ -760,20 +769,16 @@ async function commitOne(
   ctx: MutationCtx,
   course: Doc<"dojoCourses">,
   draft: Doc<"dojoDrafts">,
-  adminUid: string
+  adminUid: string,
+  topics: { count: number }
 ) {
   const now = nowIso()
   const existing = await topicSource(ctx, course._id, draft.topicKey)
   if (existing) {
     await ctx.db.patch("dojoTopicSources", existing._id, { markdown: draft.markdown, updatedAt: now })
   } else {
-    const count = (
-      await ctx.db
-        .query("dojoTopicSources")
-        .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
-        .take(MAX_TOPICS)
-    ).length
-    if (count >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
+    if (topics.count >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
+    topics.count++
     await ctx.db.insert("dojoTopicSources", {
       courseId: course._id,
       topicKey: draft.topicKey,

@@ -5,7 +5,7 @@ order: 110
 kps:
   - key: equally-likely-outcomes
     title: Probability by counting equally likely outcomes
-    prerequisites: [sample-spaces-and-events/sample-spaces, counting/combinations]
+    prerequisites: [sample-spaces-and-events/sample-spaces, combinations/combinations]
   - key: axioms-and-complements
     title: The axioms and the complement rule
     prerequisites: [equally-likely-outcomes, sample-spaces-and-events/event-operations]

@@ -5,12 +5,12 @@ order: 50
 kps:
   - key: stem-and-leaf
     title: Stem-and-leaf diagrams
-    prerequisites: [median-and-quartiles/quartiles-and-iqr]
+    prerequisites: [range-and-iqr/quartiles-and-iqr]
   - key: frequency-histograms
     title: Frequency tables, histograms and frequency polygons
   - key: distribution-shape
     title: Shape, skew, clusters, gaps and outliers
-    prerequisites: [frequency-histograms, median-and-quartiles/median-and-mode, mean-and-variance/sample-mean]
+    prerequisites: [frequency-histograms, median-and-quartiles/median-and-mode, mode/mode, mean-and-variance/sample-mean]
 ---
 
 # Lesson: full

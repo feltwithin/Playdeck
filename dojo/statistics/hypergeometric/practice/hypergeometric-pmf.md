@@ -62,73 +62,6 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-06 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec5
-? A box holds $14$ beads and $9$ are red. Six beads are drawn at random and $X$ counts the red ones. Find the smallest and the largest value $X$ can take.
-
-**Input:** Smallest value:
-**Answer:** 1
-
-**Input:** Largest value:
-**Answer:** 6
-
-**Solution:**
-**Step:** The support of $X \sim \text{Hypergeometric}(N, K, n)$ is $\max\big(0,\ n - (N - K)\big) \le x \le \min(n, K)$. The lower limit comes from the failures that run out, and the upper limit from the sample size or the successes available.
-**Step:** Here $N = 14$, $K = 9$ and $n = 6$. There are $N - K = 5$ non-red beads, but $6$ places in the sample, so at least $6 - 5 = 1$ place must be red. The smallest value is $1$.
-**Step:** The sample cannot hold more than $\min(6, 9) = 6$ red beads. The largest value is $6$.
-
----
-
-:: id=hypergeometric-pmf-07 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of faulty chips among $6$ chips drawn at random from a box of $40$ chips, $7$ of them faulty.
-
-II. The number of tosses of a coin until the first head.
-
-III. The number of emails received in an hour.
-
-1. I only
-2. II only
-3. III only
-4. I and II only
-5. I and III only
-
-**Correct:** 1
-
-**Solution:**
-**Step:** A hypergeometric variable counts successes in a fixed number of draws made without replacement from a finite population that holds exactly $K$ successes.
-**Step:** Statement I fits: the box is a finite population ($N = 40$, $K = 7$) and we draw $n = 6$ chips and count the faulty ones.
-**Step:** Statement II is a waiting time: the number of tosses is not fixed, since we stop at the first head. That is geometric.
-**Step:** Statement III counts events over time. There is no fixed number of draws and no finite population, so it does not fit. Only I fits, option 1.
-
----
-
-:: id=hypergeometric-pmf-08 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec4
-? A batch has $20$ wafers and $9$ are defective. Six wafers are drawn at random without replacement and $X$ counts the defective ones. Fill in the formula for $P(X = x)$.
-
-**Template:** $P(X = x) = \dfrac{\dbinom{\blank{9}}{\blank{x}}\dbinom{\blank{11}}{\blank{6-x}}}{\dbinom{\blank{20}}{\blank{6}}}$
-
-**Solution:**
-**Step:** For $X \sim \text{Hypergeometric}(N, K, n)$,
-$$f(x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}},$$
-where $\binom{K}{x}$ picks the successes, $\binom{N-K}{n-x}$ picks the failures that fill the rest of the sample, and $\binom{N}{n}$ counts all samples.
-**Step:** The successes are the defective wafers: $K = 9$. The good ones number $N - K = 20 - 9 = 11$. The sample size is $n = 6$.
-**Step:** Keep $x$ as a letter. The top is $\binom{9}{x}\binom{11}{6-x}$ and the bottom is $\binom{20}{6}$.
-
----
-
-:: id=hypergeometric-pmf-09 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec4
-? Given $X \sim \text{Hypergeometric}(26, 10, 7)$, fill in the formula for $P(X = x)$.
-
-**Template:** $P(X = x) = \dfrac{\dbinom{\blank{10}}{\blank{x}}\dbinom{\blank{16}}{\blank{7-x}}}{\dbinom{\blank{26}}{\blank{7}}}$
-
-**Solution:**
-**Step:** The hypergeometric PMF for $X \sim \text{Hypergeometric}(N, K, n)$ is $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$.
-**Step:** Here $N = 26$, $K = 10$ and $n = 7$. The number of failures is $N - K = 26 - 10 = 16$.
-**Step:** The successes contribute $\binom{10}{x}$. The sample has $7 - x$ places left for failures, which contribute $\binom{16}{7-x}$. All samples number $\binom{26}{7}$.
-
----
-
 :: id=hypergeometric-pmf-10 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(15, 8, 6)$, fill in the working for $P(2 < X \le 4)$. List the term for the smaller value of $x$ first.
 
@@ -195,88 +128,6 @@ $$P(X < 2) = P(X = 0) + P(X = 1).$$
 
 ---
 
-:: id=hypergeometric-pmf-15 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec5
-? Given $X \sim \text{Hypergeometric}(12, 10, 7)$, find the smallest and the largest value $X$ can take.
-
-**Input:** Smallest value:
-**Answer:** 5
-
-**Input:** Largest value:
-**Answer:** 7
-
-**Solution:**
-**Step:** The support is $\max\big(0,\ n - (N - K)\big) \le x \le \min(n, K)$.
-**Step:** Here $N = 12$, $K = 10$ and $n = 7$. There are only $N - K = 2$ failures, but $7$ places in the sample. At least $7 - 2 = 5$ of the places must therefore be successes, so the smallest value is $5$.
-**Step:** The sample has $7$ places and there are $10$ successes available, so at most $\min(7, 10) = 7$ successes fit. The largest value is $7$.
-
----
-
-:: id=hypergeometric-pmf-16 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of customers who arrive at a counter in one minute.
-
-II. The number of defective bolts among $8$ bolts taken, without returning any, from a lot of $60$ bolts that has $5$ defective.
-
-III. The number of defective bolts among $8$ bolts taken one at a time from the same lot, where each bolt is returned before the next is taken.
-
-1. I only
-2. II only
-3. III only
-4. I and II only
-5. II and III only
-
-**Correct:** 2
-
-**Solution:**
-**Step:** A hypergeometric variable counts successes among a fixed number of draws made **without replacement** from a finite population with $K$ successes.
-**Step:** Statement I counts arrivals over time. There is no fixed number of draws and no finite pool, so it does not fit.
-**Step:** Statement II fits: $N = 60$, $K = 5$, $n = 8$ and nothing is returned.
-**Step:** Statement III uses replacement. The pool is restored after each draw, so the draws are independent with a constant probability $\tfrac{5}{60}$. That is binomial, not hypergeometric. Only II fits, option 2.
-
----
-
-:: id=hypergeometric-pmf-17 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of faulty sensors among $6$ tested from a shipment of $25$ sensors, $4$ of which are faulty (none tested twice).
-
-II. The number of wins in $10$ spins of a wheel, where each spin wins with probability $0.2$.
-
-III. The number of women on a committee of $5$ chosen at random from $9$ women and $11$ men.
-
-1. I only
-2. II only
-3. III only
-4. I and III only
-5. II and III only
-
-**Correct:** 4
-
-**Solution:**
-**Step:** Recall the three conditions: a finite population with $K$ successes, a fixed sample size drawn without replacement, and a count of successes.
-**Step:** Statement I fits: $N = 25$, $K = 4$ faulty, $n = 6$ tested without repeats.
-**Step:** Statement II is a count over $10$ independent spins with a constant win probability. That is binomial, not hypergeometric.
-**Step:** Statement III fits: $N = 20$ people, $K = 9$ women, a committee of $n = 5$ is a sample without replacement. So I and III only, option 4.
-
----
-
-:: id=hypergeometric-pmf-18 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec5
-? Given $X \sim \text{Hypergeometric}(20, 8, 5)$, find the smallest and the largest value $X$ can take.
-
-**Input:** Smallest value:
-**Answer:** 0
-
-**Input:** Largest value:
-**Answer:** 5
-
-**Solution:**
-**Step:** The support is $\max\big(0,\ n - (N - K)\big) \le x \le \min(n, K)$.
-**Step:** Here $N = 20$, $K = 8$, $n = 5$. There are $N - K = 12$ failures, more than the $5$ places in the sample, so the whole sample can be failures. Then $n - (N - K) = 5 - 12 < 0$ and the smallest value is $0$.
-**Step:** The sample has $5$ places and $8$ successes are available, so the largest value is $\min(5, 8) = 5$.
-
----
-
 :: id=hypergeometric-pmf-19 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(18, 7, 5)$, fill in the working for $P(X < 2)$. List the term for the smaller value of $x$ first.
 
@@ -331,132 +182,6 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-23 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec7
-? A box of tiles holds $8$ oak, $7$ pine and $5$ teak tiles. Five tiles are drawn at random, one after another, with none put back. What is the probability that exactly $2$ of them are oak? Round to $4$ decimal places.
-
-**Answer:** 0.3973
-**Tolerance:** 0.00005
-
-**Solution:**
-**Step:** We count oak tiles, so oak is the success and pine and teak both count as failures. Then $X$ is hypergeometric with $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$.
-**Step:** $N = 8 + 7 + 5 = 20$, $K = 8$, $n = 5$, and the failures number $N - K = 12$ (that is $7 + 5$).
-**Step:** $P(X = 2) = \dfrac{\binom{8}{2}\binom{12}{3}}{\binom{20}{5}} = \dfrac{28 \cdot 220}{15504} = \dfrac{6160}{15504}$.
-**Step:** $\dfrac{6160}{15504} \approx 0.3973$.
-
----
-
-:: id=hypergeometric-pmf-24 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec1
-? A company has $14$ women and $11$ men. A team of $6$ is chosen at random. What is the probability that exactly $4$ of them are women? Round to $4$ decimal places.
-
-**Answer:** 0.3109
-**Tolerance:** 0.00005
-
-**Solution:**
-**Step:** A team is a sample without replacement from a finite group, so the number of women $X$ is hypergeometric. Recall $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$.
-**Step:** $N = 14 + 11 = 25$, $K = 14$ women (the successes), $n = 6$, $x = 4$. The men are the failures: $N - K = 11$, and $6 - 4 = 2$ of them are on the team.
-**Step:** $P(X = 4) = \dfrac{\binom{14}{4}\binom{11}{2}}{\binom{25}{6}} = \dfrac{1001 \cdot 55}{177100} = \dfrac{55055}{177100}$.
-**Step:** $\dfrac{55055}{177100} \approx 0.3109$.
-
----
-
-:: id=hypergeometric-pmf-25 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec7
-? Five cards are dealt from a standard deck of $52$ cards, which has $13$ hearts. What is the probability of exactly $2$ hearts? Round to $4$ decimal places.
-
-**Answer:** 0.2743
-**Tolerance:** 0.00005
-
-**Solution:**
-**Step:** Cards dealt from a deck are not put back, so the number of hearts $X$ is hypergeometric: $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$.
-**Step:** $N = 52$, $K = 13$ hearts, $n = 5$, $x = 2$. The $52 - 13 = 39$ other cards are failures, and $5 - 2 = 3$ of them are in the hand.
-**Step:** $P(X = 2) = \dfrac{\binom{13}{2}\binom{39}{3}}{\binom{52}{5}} = \dfrac{78 \cdot 9139}{2598960} = \dfrac{712842}{2598960}$.
-**Step:** $\dfrac{712842}{2598960} \approx 0.2743$.
-
----
-
-:: id=hypergeometric-pmf-26 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec5
-? Given $X \sim \text{Hypergeometric}(25, 20, 18)$, find the smallest and the largest value $X$ can take.
-
-**Input:** Smallest value:
-**Answer:** 13
-
-**Input:** Largest value:
-**Answer:** 18
-
-**Solution:**
-**Step:** The support is $\max\big(0,\ n - (N - K)\big) \le x \le \min(n, K)$. Here $N = 25$, $K = 20$ and $n = 18$.
-**Step:** Lower limit: only $N - K = 5$ failures exist, but the sample has $18$ places. At least $18 - 5 = 13$ places must be successes, so the smallest value is $\max(0, 13) = 13$.
-**Step:** Upper limit: the sample has $18$ places and there are $20$ successes, so the largest value is $\min(18, 20) = 18$.
-**Step:** Check by counting: the sample $18 = 13 + 5$ uses all the failures with $13$ successes, and $18 + 0$ uses none with $18$ successes.
-
----
-
-:: id=hypergeometric-pmf-27 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec5
-? Given $X \sim \text{Hypergeometric}(16, 5, 12)$, find the smallest and the largest value $X$ can take.
-
-**Input:** Smallest value:
-**Answer:** 1
-
-**Input:** Largest value:
-**Answer:** 5
-
-**Solution:**
-**Step:** The support is $\max\big(0,\ n - (N - K)\big) \le x \le \min(n, K)$. Here $N = 16$, $K = 5$ and $n = 12$.
-**Step:** The number of failures is $N - K = 11$, and the sample has $12$ places. One place is left over after every failure is taken, so at least $12 - 11 = 1$ success is forced. The smallest value is $1$.
-**Step:** There are only $5$ successes, so the sample cannot hold more than $\min(12, 5) = 5$. The largest value is $5$.
-**Step:** Check: with $x = 0$ the formula would need $\binom{11}{12}$, which is $0$, so $0$ is indeed impossible.
-
----
-
-:: id=hypergeometric-pmf-28 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of cards until the first heart appears when cards are turned over from a shuffled deck.
-
-II. The number of hearts among $5$ cards dealt from a standard deck.
-
-III. The number of defective items among $10$ taken from a production line that runs all day with a steady $2\%$ defect rate.
-
-1. I only
-2. II only
-3. III only
-4. I and II only
-5. II and III only
-
-**Correct:** 2
-
-**Solution:**
-**Step:** Hypergeometric needs a finite population with $K$ successes, a fixed number of draws without replacement, and a count of successes.
-**Step:** Statement I is a waiting time: the number of cards turned over is not fixed, so it is not hypergeometric.
-**Step:** Statement II fits: $N = 52$, $K = 13$ hearts and $n = 5$ cards dealt, none returned.
-**Step:** Statement III draws from a line that keeps producing items at a steady $2\%$ rate. Each draw has the same success probability, independent of the others, so the count is binomial. Only II fits, option 2.
-
----
-
-:: id=hypergeometric-pmf-29 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of first-year students on a $4$-person panel chosen at random from a class of $30$ in which $12$ are first-years.
-
-II. The same count, if students are chosen one at a time and a chosen student goes back into the pool before the next choice.
-
-III. The number of your lottery numbers that are drawn when $6$ numbers are drawn from $49$ and you hold $6$ distinct numbers.
-
-1. I only
-2. II only
-3. III only
-4. I and II only
-5. I and III only
-
-**Correct:** 5
-
-**Solution:**
-**Step:** Hypergeometric needs a finite population with $K$ successes, a fixed sample drawn without replacement, and a count of successes.
-**Step:** Statement I fits: $N = 30$, $K = 12$ first-years and a panel of $n = 4$ without repeats.
-**Step:** Statement II returns each student to the pool. The draws become independent with constant probability $\tfrac{12}{30}$, which is binomial.
-**Step:** Statement III fits: the $N = 49$ numbers hold $K = 6$ "yours", and $n = 6$ numbers are drawn without replacement. So I and III only, option 5.
-
----
-
 :: id=hypergeometric-pmf-30 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(12, 9, 7)$, find $P(X < 6)$. Round to $4$ decimal places.
 
@@ -499,45 +224,6 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-33 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec1
-? A coil of cable holds $12$ red, $15$ green and $3$ yellow wires. Six wires are pulled at random, one after another, with none put back. What is the probability that at least $5$ of them are red? Round to $4$ decimal places.
-
-**Answer:** 0.0256
-**Tolerance:** 0.00005
-
-**Solution:**
-**Step:** Red is the success; green and yellow are failures. $N = 12 + 15 + 3 = 30$, $K = 12$, $n = 6$, so there are $18$ failures. The number of red wires is hypergeometric, $f(x) = \dfrac{\binom{12}{x}\binom{18}{6-x}}{\binom{30}{6}}$.
-**Step:** "At least $5$" in a sample of $6$ means $X \in \{5, 6\}$, so $P(X \ge 5) = f(5) + f(6)$. The denominator is $\binom{30}{6} = 593775$.
-**Step:** $f(5)$: $\binom{12}{5}\binom{18}{1} = 792 \cdot 18 = 14256$. $f(6)$: $\binom{12}{6}\binom{18}{0} = 924$.
-**Step:** $P(X \ge 5) = \dfrac{14256 + 924}{593775} = \dfrac{15180}{593775} \approx 0.0256$. It is small, as expected, because the expected number of red wires is only $6 \cdot 12/30 = 2.4$.
-
----
-
-:: id=hypergeometric-pmf-34 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec6
-? Which of the following can be modeled as a hypergeometric random variable?
-
-I. The number of hearts among the first $4$ cards turned face up from a shuffled deck.
-
-II. The number of hearts among $4$ cards, where each card is taken from a different, freshly shuffled deck.
-
-III. The number of blue pens in a random handful of $6$ grabbed from a box of $20$ pens, $8$ of them blue.
-
-1. I only
-2. II only
-3. III only
-4. I and II only
-5. I and III only
-
-**Correct:** 5
-
-**Solution:**
-**Step:** Hypergeometric means a fixed number of draws without replacement from one finite population holding $K$ successes.
-**Step:** Statement I fits: one deck ($N = 52$, $K = 13$), $n = 4$ cards turned over and not returned.
-**Step:** Statement II takes each card from a new deck, so the draws are independent with the same probability $\tfrac{13}{52}$. That is binomial.
-**Step:** Statement III fits: a handful is a sample without replacement ($N = 20$, $K = 8$, $n = 6$). So I and III only, option 5.
-
----
-
 :: id=hypergeometric-pmf-35 kp=hypergeometric-pmf d=5 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(40, 15, 10)$, find $P(X \ge 2)$. Round to $4$ decimal places.
 
@@ -568,15 +254,13 @@ III. The number of blue pens in a random handful of $6$ grabbed from a box of $2
 
 ---
 
-:: id=hypergeometric-pmf-37 kp=hypergeometric-pmf d=5 section=hypergeometric-pmf-sec7
-? A tray holds $14$ circuit boards, $6$ of them faulty. Four boards are inspected at random without replacement. What is the probability that more of the inspected boards are faulty than sound? Round to $4$ decimal places.
+:: id=hypergeometric-pmf-38 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec2
+? Given $X \sim \text{Hypergeometric}(12, 5, 4)$, compute $P(X = 2)$. Round to $4$ decimal places.
 
-**Answer:** 0.1748
+**Answer:** 0.4242
 **Tolerance:** 0.00005
 
 **Solution:**
-**Step:** Let $X$ be the number of faulty boards among the $4$ inspected. Then $X \sim \text{Hypergeometric}(14, 6, 4)$, with $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$.
-**Step:** Translate the words into values of $X$. The sound boards number $4 - X$. "More faulty than sound" means $X > 4 - X$, that is $X > 2$, so $X \in \{3, 4\}$.
-**Step:** Now $P(X \ge 3) = f(3) + f(4)$. Here $N - K = 8$ and $\binom{14}{4} = 1001$.
-**Step:** $f(3) = \dfrac{\binom{6}{3}\binom{8}{1}}{1001} = \dfrac{20 \cdot 8}{1001} = \dfrac{160}{1001}$ and $f(4) = \dfrac{\binom{6}{4}\binom{8}{0}}{1001} = \dfrac{15}{1001}$.
-**Step:** $P = \dfrac{160 + 15}{1001} = \dfrac{175}{1001} \approx 0.1748$.
+**Step:** In $\text{Hypergeometric}(N, K, n)$ the numbers are the population size, the successes and the sample size. So $N = 12$, $K = 5$, $n = 4$, and there are $N - K = 7$ failures.
+**Step:** The PMF is $f(x) = \dfrac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}$. For $x = 2$ we choose $2$ of the $5$ successes and the other $2$ places from the $7$ failures.
+**Step:** $\binom{5}{2} = 10$, $\binom{7}{2} = 21$ and $\binom{12}{4} = 495$, so $P(X = 2) = \dfrac{10 \times 21}{495} = \dfrac{210}{495} \approx 0.4242$.

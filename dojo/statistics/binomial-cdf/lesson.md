@@ -5,7 +5,7 @@ order: 204
 kps:
   - key: binomial-cdf-tables
     title: Building and reading a binomial CDF table
-    prerequisites: [binomial/binomial-intervals, discrete-random-variables/cdf]
+    prerequisites: [binomial/binomial-intervals, discrete-cdf/cdf]
     from: [binomial-cumulative]
 ---
 

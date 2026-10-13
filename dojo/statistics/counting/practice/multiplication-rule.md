@@ -318,3 +318,34 @@ $$\text{total} = m_1 \times m_2 \times \cdots.$$
 
 $$26 \times 26 \times 10 \times 10 \times 36 \times 36 \times 36 = 676 \times 100 \times 46\,656.$$
 **Step:** Since $676 \times 100 = 67\,600$, the total is $67\,600 \times 46\,656 = 3\,153\,945\,600$. Check: the answer is about $6.8 \times 10^4 \times 4.7 \times 10^4 \approx 3.2 \times 10^9$, which agrees.
+
+---
+
+:: id=multiplication-rule-19 kp=multiplication-rule d=2 section=multiplication-rule-sec1
+? A lab lends out instruments. It has $7$ multimeters, $5$ oscilloscopes and $9$ power supplies available. A student borrows exactly one instrument. How many choices does the student have?
+
+**Answer:** 21
+
+**Solution:**
+**Step:** Recall the two counting rules. The **rule of sum**: if a task can be done in one of several separate groups of ways, with $m_1, m_2, \dots$ ways in each group, then
+$$\text{total} = m_1 + m_2 + \cdots.$$
+The **rule of product**: if a task is a sequence of choices with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots.$$
+**Step:** The student takes one instrument, which is a multimeter *or* an oscilloscope *or* a power supply. A single choice from separate groups calls for the **rule of sum**.
+**Step:** No instrument is in two groups, so add the group sizes: $7 + 5 + 9 = 21$ choices.
+
+---
+
+:: id=multiplication-rule-20 kp=multiplication-rule d=4 section=multiplication-rule-sec3
+? A part number has $6$ characters. Each of the first $3$ is a capital letter from A–Z. Each of the last $3$ is a digit from $0$–$9$ or a letter from A–F. How many part numbers are possible?
+
+**Answer:** 71991296
+
+**Solution:**
+**Step:** Recall the rule of product: if a task is a sequence of choices (slots) with $m_1, m_2, \dots$ options at each stage, then
+$$\text{total} = m_1 \times m_2 \times \cdots,$$
+and the rule of sum for a slot that can be filled from one group *or* another.
+**Step:** The six slots are of two kinds, so count the options in each kind separately.
+**Step:** Each of the first three slots is a capital letter: $26$ options each.
+**Step:** Each of the last three slots is a digit *or* a letter A–F. By the rule of sum that is $10 + 6 = 16$ options per slot.
+**Step:** Multiply all six slots: $26^3 \times 16^3 = 17\,576 \times 4096 = 71\,991\,296$. Check: $17\,576$ is about $1.8 \times 10^4$ and $4096$ about $4.1 \times 10^3$, giving roughly $7.4 \times 10^7$, close to the answer.
