@@ -36,7 +36,7 @@ Two cautions. First, the order matters: $P(A \mid B)$ and $P(B \mid A)$ are usua
 ---
 
 ## Example: from a Venn diagram of probabilities
-:: role=example kp=conditional-probability
+:: role=example kp=conditional-probability id=conditional-probability-sec1
 
 The Venn diagram shows the probabilities of the four regions of two events $A$ and $B$. Find $P(B \mid A)$.
 
@@ -85,7 +85,7 @@ $$P(B \mid A) = \frac{0.16}{0.4} = 0.4.$$
 ---
 
 ## Example: from counts
-:: role=example kp=conditional-probability
+:: role=example kp=conditional-probability id=conditional-probability-sec2
 
 The diagram shows how many of $100$ sensors have a drift fault $(D)$ and a noise fault $(N)$. One of the sensors that has a noise fault is chosen at random. What is the probability that it also has a drift fault?
 
@@ -132,7 +132,7 @@ $$P(D \mid N) = \frac{12}{32} = \frac{3}{8}.$$
 ---
 
 ## Example: given the complement
-:: role=example kp=conditional-probability
+:: role=example kp=conditional-probability id=conditional-probability-sec3
 
 The diagram shows how many of $100$ boards have a solder fault $(S)$ and a connector fault $(K)$. A board **without** a connector fault is chosen at random. What is the probability that it has a solder fault?
 
@@ -179,7 +179,7 @@ $$P(S \mid K') = \frac{45}{75} = \frac{3}{5}.$$
 ---
 
 ## Example: using the formula without a diagram
-:: role=example kp=conditional-probability
+:: role=example kp=conditional-probability id=conditional-probability-sec4
 
 Events $A$ and $B$ have $P(A) = 0.4$ and $P(A \cap B) = 0.12$. Find $P(B \mid A)$.
 
@@ -218,7 +218,7 @@ $$P(B \mid A) = \frac{0.12}{0.4} = 0.3.$$
 ---
 
 ## Example: from a two-way table
-:: role=example kp=conditional-probability
+:: role=example kp=conditional-probability id=conditional-probability-sec5
 
 A factory has two lines. Each unit is classed as defective or not, and the counts are in the table. A unit is chosen at random and turns out to be defective. What is the probability that it came from line $2$?
 
@@ -293,7 +293,7 @@ Sometimes a table is given, with the sum, product or largest number of the two d
 ---
 
 ## Example: a table is given
-:: role=example kp=shrunken-sample-space
+:: role=example kp=shrunken-sample-space id=shrunken-sample-space-sec1
 
 Two fair tetrahedral dice (four faces numbered $1$ to $4$) are rolled. The table shows the sum of the two faces. Given that the sum is even, what is the probability that at least one die shows a $2$?
 
@@ -359,7 +359,7 @@ $$P(T \mid F) = \frac{3}{8}.$$
 ---
 
 ## Example: no table is given
-:: role=example kp=shrunken-sample-space
+:: role=example kp=shrunken-sample-space id=shrunken-sample-space-sec2
 
 Two fair six-sided dice are rolled. Given that the larger number shown is $4$, what is the probability that the sum is at least $7$?
 
@@ -404,7 +404,7 @@ $$P(S \mid L) = \frac{3}{7}.$$
 ---
 
 ## Example: shrinking a deck
-:: role=example kp=shrunken-sample-space
+:: role=example kp=shrunken-sample-space id=shrunken-sample-space-sec3
 
 A card is drawn at random from a standard $52$-card deck. Given that the card is a heart, what is the probability that it is a face card (jack, queen or king)?
 

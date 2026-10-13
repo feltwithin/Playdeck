@@ -12,6 +12,7 @@ import {
   internalQuery,
   mutation,
   query,
+  type MutationCtx,
   type QueryCtx,
 } from "../../_generated/server"
 import { fail } from "../../lib/identity"
@@ -65,6 +66,16 @@ async function openDraftFor(ctx: QueryCtx, courseId: Id<"dojoCourses">, topicKey
     .withIndex("by_courseId_and_status", (q) => q.eq("courseId", courseId).eq("status", "draft"))
     .take(MAX_DRAFTS)
   return open.find((d) => d.topicKey === topicKey) ?? null
+}
+
+/** The draft and the other open drafts of its group in this course, the draft first. */
+async function openGroup(ctx: QueryCtx, courseId: Id<"dojoCourses">, draft: Doc<"dojoDrafts">) {
+  if (!draft.group) return [draft]
+  const open = await ctx.db
+    .query("dojoDrafts")
+    .withIndex("by_courseId_and_status", (q) => q.eq("courseId", courseId).eq("status", "draft"))
+    .take(MAX_DRAFTS)
+  return [draft, ...open.filter((d) => d.group === draft.group && d._id !== draft._id)]
 }
 
 async function requireRoomForDraft(ctx: QueryCtx) {
@@ -183,9 +194,11 @@ export const uploadDraft = internalMutation({
     markdown: v.string(),
     sourceNotes: v.optional(v.string()),
     draftId: v.optional(v.id("dojoDrafts")),
+    group: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const info = describe(args.markdown)
+    if (args.group !== undefined && !KEY_RE.test(args.group)) fail("A group name must be [a-z0-9-].")
     if (args.sourceNotes && new TextEncoder().encode(args.sourceNotes).length > MAX_NOTES_BYTES) {
       fail("Source notes are too long.")
     }
@@ -208,6 +221,7 @@ export const uploadDraft = internalMutation({
         markdown: args.markdown,
         ...(courseId ? { courseId } : {}),
         ...(args.sourceNotes !== undefined ? { sourceNotes: args.sourceNotes } : {}),
+        group: args.group,
         status: "draft",
         committedAt: undefined,
         committedBy: undefined,
@@ -221,6 +235,7 @@ export const uploadDraft = internalMutation({
       courseId,
       markdown: args.markdown,
       sourceNotes: args.sourceNotes,
+      group: args.group,
       status: "draft",
       createdAt: now,
       updatedAt: now,
@@ -296,6 +311,7 @@ export const get = query({
     if (!draft) return null
     const course = draft.courseId ? await ctx.db.get("dojoCourses", draft.courseId) : null
     const existing = course ? await topicSource(ctx, course._id, draft.topicKey) : null
+    const group = course && draft.status === "draft" ? await openGroup(ctx, course._id, draft) : [draft]
     return {
       id: draft._id,
       title: draft.title,
@@ -306,6 +322,10 @@ export const get = query({
       course: course ? { id: course._id, slug: course.slug, title: course.title } : null,
       /** The course already has this topic: committing replaces its source. */
       replaces: existing != null,
+      /** The other drafts accepted along with this one (a topic split). */
+      acceptsWith: group
+        .filter((d) => d._id !== draft._id)
+        .map((d) => ({ id: d._id, topicKey: d.topicKey, title: d.title })),
       createdAt: draft.createdAt,
       updatedAt: draft.updatedAt,
     }
@@ -434,6 +454,14 @@ export const loadForCommit = internalQuery({
   handler: async (ctx, args) => await ctx.db.get("dojoDrafts", args.draftId),
 })
 
+export const loadGroup = internalQuery({
+  args: { draftId: v.id("dojoDrafts"), courseId: v.id("dojoCourses") },
+  handler: async (ctx, args) => {
+    const draft = await requireDraft(ctx, args.draftId)
+    return await openGroup(ctx, args.courseId, draft)
+  },
+})
+
 /** The KP keys of the course's other open drafts, to say where a missing prerequisite waits. */
 export const openDraftKps = internalQuery({
   args: { courseId: v.id("dojoCourses"), exceptDraftId: v.id("dojoDrafts") },
@@ -470,30 +498,48 @@ type DraftCheck = {
   answerKeyChanges: { key: string; attempts: number }[]
   /** Other topics with unpublished changes that publish along with the draft. */
   alsoPublishes: string[]
+  /** The other drafts of its group, accepted along with it (a topic split). */
+  acceptsWith: string[]
 }
 
-/**
- * Compile the course with this draft swapped in, exactly as publish would:
- * unknown prerequisites, cycles and id clashes are errors here too.
- */
-async function checkDraft(
+/** The draft's open group in the course (the draft first; just the draft if it has none). */
+async function groupOf(
   ctx: Parameters<typeof buildPlan>[0],
   draft: Doc<"dojoDrafts">,
   courseId: Id<"dojoCourses">
+): Promise<Doc<"dojoDrafts">[]> {
+  if (!draft.group) return [draft]
+  return await ctx.runQuery(internal.dojo.studio.drafts.loadGroup, { draftId: draft._id, courseId })
+}
+
+/**
+ * Compile the course with this draft (and the rest of its group) swapped in,
+ * exactly as publish would: unknown prerequisites, cycles and id clashes are
+ * errors here too.
+ */
+async function checkDraft(
+  ctx: Parameters<typeof buildPlan>[0],
+  group: Doc<"dojoDrafts">[],
+  courseId: Id<"dojoCourses">
 ): Promise<DraftCheck> {
-  const plan = await buildPlan(ctx, courseId, {
-    topicKey: draft.topicKey,
-    markdown: draft.markdown,
-  })
+  const draft = group[0]
+  const plan = await buildPlan(
+    ctx,
+    courseId,
+    group.map((d) => ({ topicKey: d.topicKey, markdown: d.markdown }))
+  )
   const course = plan.course
   const addedKps = new Set(plan.diff?.kps.added ?? [])
   const byKey = new Map(course?.kps.map((k) => [k.key, k]) ?? [])
-  const draftKps = course?.kps.filter((k) => k.topicKey === draft.topicKey) ?? []
+  const groupTopics = new Set(group.map((d) => d.topicKey))
+  const draftKps = course?.kps.filter((k) => groupTopics.has(k.topicKey)) ?? []
   const draftKeys = new Set(draftKps.map((k) => k.key))
-  const relevant = (topicKey: string) => topicKey === draft.topicKey || topicKey === ""
+  const relevant = (topicKey: string) => groupTopics.has(topicKey) || topicKey === ""
   // A prerequisite in another draft resolves once that draft is committed: say which.
   const openDrafts: { topicKey: string; kps: string[] }[] = plan.errors.some((e) => UNKNOWN_PREREQ.test(e.message))
-    ? await ctx.runQuery(internal.dojo.studio.drafts.openDraftKps, { courseId, exceptDraftId: draft._id })
+    ? (
+        await ctx.runQuery(internal.dojo.studio.drafts.openDraftKps, { courseId, exceptDraftId: draft._id })
+      ).filter((d) => !groupTopics.has(d.topicKey))
     : []
   const errors = plan.errors.map((e) => {
     const ref = e.message.match(UNKNOWN_PREREQ)?.[1]
@@ -541,7 +587,8 @@ async function checkDraft(
     markdownHash: hashSource(draft.markdown),
     sourceHashes: plan.sourceHashes,
     answerKeyChanges: plan.answerKeyChanges,
-    alsoPublishes: plan.unpublishedTopicKeys.filter((key) => key !== draft.topicKey),
+    alsoPublishes: plan.unpublishedTopicKeys.filter((key) => !groupTopics.has(key)),
+    acceptsWith: group.slice(1).map((d) => d.topicKey),
   }
 }
 
@@ -554,7 +601,7 @@ export const check = action({
       { draftId: args.draftId }
     )
     if (!draft) fail("Draft not found.")
-    return await checkDraft(ctx, draft, args.courseId)
+    return await checkDraft(ctx, await groupOf(ctx, draft, args.courseId), args.courseId)
   },
 })
 
@@ -580,7 +627,8 @@ export const commit = action({
     )
     if (!draft) fail("Draft not found.")
     if (draft.status !== "draft") fail("This draft was already committed or discarded.")
-    const result = await checkDraft(ctx, draft, args.courseId)
+    const group = await groupOf(ctx, draft, args.courseId)
+    const result = await checkDraft(ctx, group, args.courseId)
     if (result.errors.length > 0) {
       fail(`Fix ${result.errors.length === 1 ? "the error" : `the ${result.errors.length} errors`} before accepting.`)
     }
@@ -596,6 +644,7 @@ export const commit = action({
       draftId: args.draftId,
       courseId: args.courseId,
       expectedHash: args.expectedHash,
+      group: groupHashes(group),
       adminUid,
     })
     let version: number
@@ -640,7 +689,8 @@ export const acceptFromSkill = internalAction({
     if (draft.status !== "draft") fail("This draft was already committed or discarded.")
     if (!draft.courseId) fail("This draft has no course. Set one in Studio.")
     const courseId = draft.courseId
-    const result = await checkDraft(ctx, draft, courseId)
+    const group = await groupOf(ctx, draft, courseId)
+    const result = await checkDraft(ctx, group, courseId)
     if (result.errors.length > 0) {
       fail(`Draft has ${result.errors.length} error(s); fix them before accepting.`)
     }
@@ -651,6 +701,7 @@ export const acceptFromSkill = internalAction({
       draftId: args.draftId,
       courseId,
       expectedHash: hashSource(draft.markdown),
+      group: groupHashes(group),
       adminUid,
     })
     const { version } = await runPublish(ctx, courseId, adminUid, result.sourceHashes, [])
@@ -668,58 +719,84 @@ function sameKeys(a: readonly string[], b: readonly string[]) {
   return x.length === y.length && x.every((k, i) => k === y[i])
 }
 
+/** The group's other drafts with the hash each was checked at. */
+function groupHashes(group: Doc<"dojoDrafts">[]) {
+  return group.slice(1).map((d) => ({ draftId: d._id, hash: hashSource(d.markdown) }))
+}
+
+/** Commits the draft and the rest of its group in one transaction. */
 export const applyCommit = internalMutation({
   args: {
     draftId: v.id("dojoDrafts"),
     courseId: v.id("dojoCourses"),
     expectedHash: v.string(),
+    /** The group's other drafts, as checked. */
+    group: v.optional(v.array(v.object({ draftId: v.id("dojoDrafts"), hash: v.string() }))),
     adminUid: v.string(),
   },
   handler: async (ctx, args) => {
-    const draft = await requireDraft(ctx, args.draftId)
-    if (draft.status !== "draft") fail("This draft was already committed or discarded.")
-    if (hashSource(draft.markdown) !== args.expectedHash) {
-      fail("The draft changed since it was checked. Check it again.")
-    }
     const course = await ctx.db.get("dojoCourses", args.courseId)
     if (!course) fail("Course not found.")
-    const now = nowIso()
-    const existing = await ctx.db
-      .query("dojoTopicSources")
-      .withIndex("by_courseId_and_topicKey", (q) =>
-        q.eq("courseId", course._id).eq("topicKey", draft.topicKey)
-      )
-      .unique()
-    if (existing) {
-      await ctx.db.patch("dojoTopicSources", existing._id, { markdown: draft.markdown, updatedAt: now })
-    } else {
-      const count = (
-        await ctx.db
-          .query("dojoTopicSources")
-          .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
-          .take(MAX_TOPICS)
-      ).length
-      if (count >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
-      await ctx.db.insert("dojoTopicSources", {
-        courseId: course._id,
-        topicKey: draft.topicKey,
-        markdown: draft.markdown,
-        updatedAt: now,
-      })
+    const draft = await requireDraft(ctx, args.draftId)
+    const drafts = [{ draftId: args.draftId, hash: args.expectedHash }, ...(args.group ?? [])]
+    const rows: Doc<"dojoDrafts">[] = []
+    for (const d of drafts) {
+      const row = await requireDraft(ctx, d.draftId)
+      if (row.status !== "draft") fail("This draft was already committed or discarded.")
+      if (hashSource(row.markdown) !== d.hash) {
+        fail("The draft changed since it was checked. Check it again.")
+      }
+      rows.push(row)
     }
-    await ctx.db.patch("dojoDrafts", draft._id, {
-      courseId: course._id,
-      status: "committed",
-      committedAt: now,
-      committedBy: args.adminUid,
-      updatedAt: now,
-    })
-    await logAudit(ctx, {
-      courseId: course._id,
-      actorUid: args.adminUid,
-      action: "draft_committed",
-      details: { draftId: draft._id, topicKey: draft.topicKey, replaced: existing != null },
-    })
+    // A group member added since the check would publish unreviewed.
+    const open = draft.group ? await openGroup(ctx, course._id, draft) : [draft]
+    if (open.length !== rows.length) fail("The draft's group changed since it was checked. Check it again.")
+    for (const row of rows) await commitOne(ctx, course, row, args.adminUid)
     return { slug: course.slug, topicKey: draft.topicKey }
   },
 })
+
+async function commitOne(
+  ctx: MutationCtx,
+  course: Doc<"dojoCourses">,
+  draft: Doc<"dojoDrafts">,
+  adminUid: string
+) {
+  const now = nowIso()
+  const existing = await topicSource(ctx, course._id, draft.topicKey)
+  if (existing) {
+    await ctx.db.patch("dojoTopicSources", existing._id, { markdown: draft.markdown, updatedAt: now })
+  } else {
+    const count = (
+      await ctx.db
+        .query("dojoTopicSources")
+        .withIndex("by_courseId_and_topicKey", (q) => q.eq("courseId", course._id))
+        .take(MAX_TOPICS)
+    ).length
+    if (count >= MAX_TOPICS) fail(`A course can have at most ${MAX_TOPICS} topics.`)
+    await ctx.db.insert("dojoTopicSources", {
+      courseId: course._id,
+      topicKey: draft.topicKey,
+      markdown: draft.markdown,
+      updatedAt: now,
+    })
+  }
+  await ctx.db.patch("dojoDrafts", draft._id, {
+    courseId: course._id,
+    status: "committed",
+    committedAt: now,
+    committedBy: adminUid,
+    updatedAt: now,
+  })
+  await logAudit(ctx, {
+    courseId: course._id,
+    actorUid: adminUid,
+    action: "draft_committed",
+    details: {
+      draftId: draft._id,
+      topicKey: draft.topicKey,
+      replaced: existing != null,
+      ...(draft.group ? { group: draft.group } : {}),
+    },
+  })
+}

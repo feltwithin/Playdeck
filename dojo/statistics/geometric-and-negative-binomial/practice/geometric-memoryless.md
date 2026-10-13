@@ -1,4 +1,4 @@
-:: id=geometric-memoryless-01 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-01 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}(0.2)$, find $P(X > 3)$.
 
 **Answer:** 0.512
@@ -11,7 +11,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-02 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-02 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}(0.1)$, find $P(X > 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.5905
@@ -24,7 +24,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-03 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-03 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}(0.5)$, find $P(X \ge 4)$.
 
 **Answer:** 0.125
@@ -36,7 +36,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-04 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-04 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}\left(\dfrac13\right)$, find $P(X > 2)$. Give an exact fraction.
 
 **Answer:** \frac{4}{9}
@@ -48,7 +48,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-05 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-05 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}(p)$, which expression equals $P(X > k)$?
 
 1. $p^{k}$
@@ -66,7 +66,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-06 kp=geometric-memoryless d=1
+:: id=geometric-memoryless-06 kp=geometric-memoryless d=1 section=geometric-memoryless-sec1
 ? Each connection attempt succeeds with probability $0.6$, independently. What is the probability that more than $3$ attempts are needed?
 
 **Answer:** 0.064
@@ -78,7 +78,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-07 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-07 kp=geometric-memoryless d=2 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.3)$, find $P(X > 8 \mid X > 5)$.
 
 **Answer:** 0.343
@@ -91,7 +91,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-08 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-08 kp=geometric-memoryless d=2 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.25)$, find $P(X > 10 \mid X > 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.3164
@@ -104,7 +104,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-09 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-09 kp=geometric-memoryless d=2 section=geometric-memoryless-sec3
 ? A device connects on each try with probability $0.4$, independently. It has already failed $6$ times in a row. What is the probability that it needs more than $2$ further tries?
 
 **Answer:** 0.36
@@ -116,7 +116,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-10 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-10 kp=geometric-memoryless d=2 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.15)$, find $P(X = 6 \mid X > 5)$.
 
 **Answer:** 0.15
@@ -128,7 +128,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-11 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-11 kp=geometric-memoryless d=2 section=geometric-memoryless-sec3
 ? A sensor triggers on each reading with probability $0.08$, independently, and it has not triggered in the last $9$ readings. What is the probability that it also does not trigger in the next $5$ readings? Round to $4$ decimal places.
 
 **Answer:** 0.6591
@@ -141,7 +141,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-12 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-12 kp=geometric-memoryless d=2 section=geometric-memoryless-sec2
 ? Which statement is a consequence of the memoryless property of a geometric variable?
 
 1. After $5$ failures, the chance of success on the next trial is the same as on the first trial.
@@ -159,7 +159,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-13 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-13 kp=geometric-memoryless d=2 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.2)$, fill in the blanks to evaluate $P(X > 7 \mid X > 4)$.
 
 **Template:** $P(X > 7 \mid X > 4) = \dfrac{(0.8)^{\blank{7}}}{(0.8)^{\blank{4}}} = (0.8)^{\blank{3}}$
@@ -171,7 +171,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-14 kp=geometric-memoryless d=2
+:: id=geometric-memoryless-14 kp=geometric-memoryless d=2 section=geometric-memoryless-sec1
 ? For $X \sim \text{Geom}(0.35)$, find $P(X > 4)$. Round to $4$ decimal places.
 
 **Answer:** 0.1785
@@ -184,7 +184,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-15 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-15 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.2)$, find $P(X \le 6 \mid X > 3)$.
 
 **Answer:** 0.488
@@ -197,7 +197,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-16 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-16 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.3)$, find $P(X = 9 \mid X > 4)$. Round to $5$ decimal places.
 
 **Answer:** 0.07203
@@ -211,7 +211,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-17 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-17 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.1)$, find $P(X > 12 \mid X > 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.4783
@@ -225,7 +225,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-18 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-18 kp=geometric-memoryless d=3 section=geometric-memoryless-sec3
 ? A fair coin has just landed tails $6$ times in a row. What is the probability that heads appears within the next $3$ tosses?
 
 **Answer:** 0.875
@@ -238,7 +238,7 @@ $$P(X > k) = (1-p)^{k}.$$
 
 ---
 
-:: id=geometric-memoryless-19 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-19 kp=geometric-memoryless d=3 section=geometric-memoryless-sec3
 ? A fair coin has landed tails $7$ times in a row. Which statements are true?
 
 I. The chance of heads on the next toss is $\tfrac12$.
@@ -264,7 +264,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-20 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-20 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.25)$, find $P(X \ge 9 \mid X \ge 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.3164
@@ -278,7 +278,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-21 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-21 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.4)$, find $P(X > 7 \mid X > 4)$.
 
 **Answer:** 0.216
@@ -291,7 +291,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-22 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-22 kp=geometric-memoryless d=3 section=geometric-memoryless-sec3
 ? Each transmission attempt of a packet succeeds with probability $0.7$, independently. The first $3$ attempts have failed. What is the probability that the packet is delivered on exactly the 5th attempt?
 
 **Answer:** 0.21
@@ -304,7 +304,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-23 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-23 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.35)$, find $P(4 \le X \le 6 \mid X > 3)$. Round to $4$ decimal places.
 
 **Answer:** 0.7254
@@ -318,7 +318,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-24 kp=geometric-memoryless d=3
+:: id=geometric-memoryless-24 kp=geometric-memoryless d=3 section=geometric-memoryless-sec2
 ? For a geometric variable $X$, it is known that $P(X > 6) = 0.3$. Find $P(X > 12 \mid X > 6)$.
 
 **Answer:** 0.3
@@ -331,7 +331,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-25 kp=geometric-memoryless d=4
+:: id=geometric-memoryless-25 kp=geometric-memoryless d=4 section=geometric-memoryless-sec3
 ? A machine produces a defective part with probability $0.04$, independently. The last $50$ parts have all been good. What is the probability that a defective part appears within the next $20$ parts? Round to $4$ decimal places.
 
 **Answer:** 0.5580
@@ -346,7 +346,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-26 kp=geometric-memoryless d=4
+:: id=geometric-memoryless-26 kp=geometric-memoryless d=4 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.12)$, find $P(X > 15 \mid X > 10)$. Round to $4$ decimal places.
 
 **Answer:** 0.5277
@@ -361,7 +361,7 @@ III. The chance of at least one head in the next $2$ tosses is $\tfrac34$.
 
 ---
 
-:: id=geometric-memoryless-27 kp=geometric-memoryless d=4
+:: id=geometric-memoryless-27 kp=geometric-memoryless d=4 section=geometric-memoryless-sec2
 ? Let $X \sim \text{Geom}(0.3)$. Which statements are true?
 
 I. $P(X > 5 \mid X > 2) = P(X > 3)$.
@@ -387,7 +387,7 @@ III. $P(X = 7 \mid X > 4) = P(X = 3)$.
 
 ---
 
-:: id=geometric-memoryless-28 kp=geometric-memoryless d=4
+:: id=geometric-memoryless-28 kp=geometric-memoryless d=4 section=geometric-memoryless-sec3
 ? Each page of a printout has a smudge with probability $0.07$, independently. The first $10$ pages are clean. What is the probability that the next $10$ pages are also clean? Round to $4$ decimal places.
 
 **Answer:** 0.4840
@@ -402,7 +402,7 @@ III. $P(X = 7 \mid X > 4) = P(X = 3)$.
 
 ---
 
-:: id=geometric-memoryless-29 kp=geometric-memoryless d=5
+:: id=geometric-memoryless-29 kp=geometric-memoryless d=5 section=geometric-memoryless-sec3
 ? A packet is sent for retransmission when at least one of two independent checks fails. Check 1 passes with probability $0.9$ and check 2 with probability $0.95$, and packets are independent. The first $4$ packets needed no retransmission. What is the probability that the next $7$ packets need none either? Round to $4$ decimal places.
 
 **Answer:** 0.3340
@@ -417,7 +417,7 @@ III. $P(X = 7 \mid X > 4) = P(X = 3)$.
 
 ---
 
-:: id=geometric-memoryless-30 kp=geometric-memoryless d=5
+:: id=geometric-memoryless-30 kp=geometric-memoryless d=5 section=geometric-memoryless-sec2
 ? For $X \sim \text{Geom}(0.1)$, find $P(X \le 12 \mid X > 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.4686
@@ -432,7 +432,7 @@ III. $P(X = 7 \mid X > 4) = P(X = 3)$.
 
 ---
 
-:: id=geometric-memoryless-31 kp=geometric-memoryless d=4
+:: id=geometric-memoryless-31 kp=geometric-memoryless d=4 section=geometric-memoryless-sec3
 ? A fair $12$-sided die is rolled until it shows a $12$. The first $6$ rolls were not $12$. What is the probability that the next $8$ rolls are also not $12$? Round to $4$ decimal places.
 
 **Answer:** 0.4985
@@ -447,7 +447,7 @@ III. $P(X = 7 \mid X > 4) = P(X = 3)$.
 
 ---
 
-:: id=geometric-memoryless-32 kp=geometric-memoryless d=5
+:: id=geometric-memoryless-32 kp=geometric-memoryless d=5 section=geometric-memoryless-sec2
 ? For a geometric variable $X$, $P(X > 3) = 0.343$. Find $P(X > 10 \mid X > 5)$.
 
 **Answer:** 0.16807

@@ -48,6 +48,8 @@ export type CompiledKp = {
   /** Position within the topic. */
   order: number
   prerequisiteKeys: string[]
+  /** Published KPs it was split from; publish checks they exist. */
+  fromKeys: string[]
   entryB: number
   passB: number
   contentHash: string
@@ -290,7 +292,15 @@ export function compileCourse(
         entryB: percentile(bs, 0.25),
         passB: percentile(bs, 0.5),
       }
-      course.kps.push({ key: kp.key, topicKey, ...fields, contentHash: hashValue({ topicKey, ...fields }) })
+      // Only a KP with `from` hashes it, so adding the field changes no other KP.
+      const hashed = kp.from.length > 0 ? { ...fields, from: kp.from } : fields
+      course.kps.push({
+        key: kp.key,
+        topicKey,
+        ...fields,
+        fromKeys: kp.from,
+        contentHash: hashValue({ topicKey, ...hashed }),
+      })
     })
     for (const lesson of topic.lessons) {
       const fields = {

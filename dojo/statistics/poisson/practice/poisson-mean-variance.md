@@ -1,4 +1,4 @@
-:: id=poisson-mean-variance-01 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-01 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec1
 ? Let $X \sim \text{Po}(6)$. Find $E[X]$.
 
 **Answer:** 6
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=poisson-mean-variance-02 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-02 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec1
 ? Let $X \sim \text{Po}(12.5)$. Find $E[X]$.
 
 **Answer:** 12.5
@@ -22,7 +22,7 @@
 
 ---
 
-:: id=poisson-mean-variance-03 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-03 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec1
 ? Let $X \sim \text{Po}(0.8)$. Find $E[X]$.
 
 **Answer:** 0.8
@@ -34,7 +34,7 @@
 
 ---
 
-:: id=poisson-mean-variance-04 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-04 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(7)$. Find $\text{Var}[X]$.
 
 **Answer:** 7
@@ -47,7 +47,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-05 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-05 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(2.5)$. Find $\text{Var}[X]$.
 
 **Answer:** 2.5
@@ -59,7 +59,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-06 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-06 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(11)$. Find $\text{Var}[X]$.
 
 **Answer:** 11
@@ -71,7 +71,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-07 kp=poisson-mean-variance d=1
+:: id=poisson-mean-variance-07 kp=poisson-mean-variance d=1 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(16)$. Find $\text{SD}[X]$.
 
 **Answer:** 4
@@ -83,7 +83,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-08 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-08 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(2.25)$. Find $\text{SD}[X]$.
 
 **Answer:** 1.5
@@ -96,7 +96,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-09 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-09 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}\!\left(\dfrac{81}{25}\right)$. Find $\text{SD}[X]$. Give an exact fraction.
 
 **Answer:** \frac{9}{5}
@@ -108,7 +108,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-10 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-10 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}\!\left(\dfrac{121}{4}\right)$. Find $\text{SD}[X]$. Give an exact fraction.
 
 **Answer:** \frac{11}{2}
@@ -120,7 +120,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-11 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-11 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(10)$. Find $\text{SD}[X]$, to $4$ decimal places.
 
 **Answer:** 3.1623
@@ -134,7 +134,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-12 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-12 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}\!\left(\dfrac{5}{9}\right)$. Find $\text{SD}[X]$, to $4$ decimal places.
 
 **Answer:** 0.7454
@@ -147,7 +147,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-13 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-13 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec1
 ? The number of tourists arriving at a viewpoint each day is modelled as $\text{Po}(35)$. On average, how many tourists arrive each day?
 
 **Answer:** 35
@@ -159,7 +159,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-14 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-14 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec1
 ? A plumber receives job requests as a Poisson count with $\lambda = 14$ per week. On average, how many requests does the plumber receive in a year of $52$ weeks?
 
 **Answer:** 728
@@ -171,7 +171,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-15 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-15 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec1
 ? A call centre receives calls as a Poisson count with $\lambda = 3.5$ per hour. On average, how many calls arrive during an $8$-hour shift?
 
 **Answer:** 28
@@ -183,7 +183,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-16 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-16 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec1
 ? A cable has flaws that occur as a Poisson count with $\lambda = 0.4$ per metre. On average, how many flaws are there along a $250$ m reel?
 
 **Answer:** 100
@@ -195,7 +195,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-17 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-17 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec2
 ? The number of patients arriving at a clinic per hour is modelled as $\text{Po}(13)$. What is the variance of the number of patients arriving in one hour?
 
 **Answer:** 13
@@ -208,7 +208,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-18 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-18 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec2
 ? The number of breakdowns per shift is modelled as $\text{Po}(9)$. What is the standard deviation of the number of breakdowns in one shift?
 
 **Answer:** 3
@@ -221,7 +221,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-19 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-19 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec1
 ? Calls arrive at a switchboard as a Poisson count with $\lambda = 3$ per hour. What is the variance of the number of calls in $24$ hours?
 
 **Answer:** 72
@@ -234,7 +234,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-20 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-20 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec1
 ? Defects on a roll of fabric occur as a Poisson count with $\lambda = 2.25$ per roll. What is the standard deviation of the number of defects on $4$ rolls?
 
 **Answer:** 3
@@ -247,7 +247,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-21 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-21 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec3
 ? A Poisson count has a standard deviation of $2.5$. What is its mean?
 
 **Answer:** 6.25
@@ -260,7 +260,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-22 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-22 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec3
 ? The number of orders a shop gets per day is Poisson with variance $4.2$. On average, how many orders does the shop get in $5$ days?
 
 **Answer:** 21
@@ -273,7 +273,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-23 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-23 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec3
 ? The weekly number of breakdowns of a machine is Poisson with variance $3$. Find the probability of exactly $2$ breakdowns next week, to $4$ decimal places.
 
 **Answer:** 0.224
@@ -287,7 +287,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-24 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-24 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec3
 ? A Poisson count has standard deviation $\sqrt{2}$. Find the probability that the count is $0$, to $4$ decimal places.
 
 **Answer:** 0.1353
@@ -301,7 +301,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-25 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-25 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec3
 ? A Poisson count has variance $1.5$. Find the probability that the count is at least $1$, to $4$ decimal places.
 
 **Answer:** 0.7769
@@ -315,7 +315,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-26 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-26 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec3
 ? For a Poisson variable $X$ we know $P(X = 0) = e^{-6}$. Find $\text{SD}[X]$, to $4$ decimal places.
 
 **Answer:** 2.4495
@@ -329,7 +329,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-27 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-27 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(5)$ and $Y = 3X + 2$. Find $\text{Var}[Y]$.
 
 **Answer:** 45
@@ -342,7 +342,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-28 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-28 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec1
 ? Let $X \sim \text{Po}(4.5)$ and $Y = 2X + 3$. Find $E[Y]$.
 
 **Answer:** 12
@@ -355,7 +355,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-29 kp=poisson-mean-variance d=5
+:: id=poisson-mean-variance-29 kp=poisson-mean-variance d=5 section=poisson-mean-variance-sec3
 ? For a Poisson variable $X$ we know $E[X^2] = 20$. Find $E[X]$.
 
 **Answer:** 4
@@ -369,7 +369,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-30 kp=poisson-mean-variance d=5
+:: id=poisson-mean-variance-30 kp=poisson-mean-variance d=5 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(3)$. Find $E[X^2]$.
 
 **Answer:** 12
@@ -383,7 +383,7 @@ $$E[X] = \text{Var}[X] = \lambda.$$
 
 ---
 
-:: id=poisson-mean-variance-31 kp=poisson-mean-variance d=2
+:: id=poisson-mean-variance-31 kp=poisson-mean-variance d=2 section=poisson-mean-variance-sec2
 ? Let $X \sim \text{Po}(5)$. Which statements are true?
 
 I. $E[X] = 5$.
@@ -409,7 +409,7 @@ III. $\text{SD}[X] = \sqrt{5}$.
 
 ---
 
-:: id=poisson-mean-variance-32 kp=poisson-mean-variance d=4
+:: id=poisson-mean-variance-32 kp=poisson-mean-variance d=4 section=poisson-mean-variance-sec1
 ? The number of faults per day is $X \sim \text{Po}(9)$. Which statements are true?
 
 I. The mean and the variance of $X$ are equal.
@@ -435,7 +435,7 @@ III. The standard deviation of the number of faults over $4$ days is $12$.
 
 ---
 
-:: id=poisson-mean-variance-33 kp=poisson-mean-variance d=3
+:: id=poisson-mean-variance-33 kp=poisson-mean-variance d=3 section=poisson-mean-variance-sec1
 ? The number of emails per hour is modelled as $\text{Po}(20)$. Find the variance of the number of emails in half an hour.
 
 **Answer:** 10

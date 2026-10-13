@@ -1,4 +1,4 @@
-:: id=binomial-pmf-01 kp=binomial-pmf d=1
+:: id=binomial-pmf-01 kp=binomial-pmf d=1 section=binomial-pmf-sec1
 ? Let $X \sim \text{Bernoulli}(0.8)$. Find $P(X = 1)$.
 
 **Answer:** 0.8
@@ -11,7 +11,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-02 kp=binomial-pmf d=1
+:: id=binomial-pmf-02 kp=binomial-pmf d=1 section=binomial-pmf-sec2
 ? Let $X \sim \text{Bernoulli}(0.15)$. Find $P(X = 0)$.
 
 **Answer:** 0.85
@@ -24,7 +24,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-03 kp=binomial-pmf d=1
+:: id=binomial-pmf-03 kp=binomial-pmf d=1 section=binomial-pmf-sec2
 ? A sensor passes its self-test with probability $0.92$. Let $X = 1$ if it passes and $X = 0$ if it fails. Find $P(X = 0)$.
 
 **Answer:** 0.08
@@ -36,7 +36,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-04 kp=binomial-pmf d=1
+:: id=binomial-pmf-04 kp=binomial-pmf d=1 section=binomial-pmf-sec2
 ? Let $X \sim \text{Bernoulli}(0.46)$. Find $P(X = 0)$.
 
 **Answer:** 0.54
@@ -48,7 +48,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-05 kp=binomial-pmf d=2
+:: id=binomial-pmf-05 kp=binomial-pmf d=2 section=binomial-pmf-sec6
 ? About one bit in every $8$ is flipped by noise on a link. By modeling a single bit as a Bernoulli trial, find the probability that the bit is **not** flipped. Give a decimal.
 
 **Answer:** 0.875
@@ -60,7 +60,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-06 kp=binomial-pmf d=2
+:: id=binomial-pmf-06 kp=binomial-pmf d=2 section=binomial-pmf-sec6
 ? A bin holds $28$ chips and $7$ of them are defective. One chip is drawn at random. By modeling the draw as a Bernoulli trial, find the probability that the chip is defective.
 
 **Answer:** 0.25
@@ -72,7 +72,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-07 kp=binomial-pmf d=2
+:: id=binomial-pmf-07 kp=binomial-pmf d=2 section=binomial-pmf-sec6
 ? A card is drawn at random from a standard deck of $52$ cards and counts as a success if it is a heart. By modeling this as a Bernoulli trial, find the probability of a **failure**.
 
 **Answer:** 0.75
@@ -84,7 +84,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-08 kp=binomial-pmf d=2
+:: id=binomial-pmf-08 kp=binomial-pmf d=2 section=binomial-pmf-sec3
 ? Let $X \sim \text{Bernoulli}(0.2)$ and $Y \sim \text{Bernoulli}(0.5)$ be independent. Find $P(X = 1 \cap Y = 1)$.
 
 **Answer:** 0.1
@@ -96,7 +96,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-09 kp=binomial-pmf d=2
+:: id=binomial-pmf-09 kp=binomial-pmf d=2 section=binomial-pmf-sec3
 ? Let $X \sim \text{Bernoulli}(0.9)$ and $Y \sim \text{Bernoulli}(0.7)$ be independent. Find $P(X = 1 \cap Y = 0)$.
 
 **Answer:** 0.27
@@ -108,7 +108,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-10 kp=binomial-pmf d=2
+:: id=binomial-pmf-10 kp=binomial-pmf d=2 section=binomial-pmf-sec3
 ? Two independent relays work with probabilities $0.95$ and $0.8$. Let $X \sim \text{Bernoulli}(0.95)$ and $Y \sim \text{Bernoulli}(0.8)$ be their outcomes, with $1$ meaning "works". Find the probability that both relays work.
 
 **Answer:** 0.76
@@ -120,7 +120,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-11 kp=binomial-pmf d=3
+:: id=binomial-pmf-11 kp=binomial-pmf d=3 section=binomial-pmf-sec4
 ? Let $X \sim \text{Bernoulli}(0.25)$ and $Y \sim \text{Bernoulli}(0.4)$ be independent. Find $P(X = 1 \cup Y = 1)$.
 
 **Answer:** 0.55
@@ -134,7 +134,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-12 kp=binomial-pmf d=3
+:: id=binomial-pmf-12 kp=binomial-pmf d=3 section=binomial-pmf-sec4
 ? Let $X \sim \text{Bernoulli}(0.6)$ and $Y \sim \text{Bernoulli}(0.5)$ be independent. Find $P(X = 0 \cup Y = 1)$.
 
 **Answer:** 0.7
@@ -148,7 +148,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-13 kp=binomial-pmf d=3
+:: id=binomial-pmf-13 kp=binomial-pmf d=3 section=binomial-pmf-sec4
 ? Two independent sensors fail with probabilities $0.1$ and $0.2$. Let $X \sim \text{Bernoulli}(0.1)$ and $Y \sim \text{Bernoulli}(0.2)$, with $1$ meaning "fails". Find the probability that at least one of them fails.
 
 **Answer:** 0.28
@@ -162,7 +162,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-14 kp=binomial-pmf d=4
+:: id=binomial-pmf-14 kp=binomial-pmf d=4 section=binomial-pmf-sec3
 ? Let $X \sim \text{Bernoulli}(0.6)$, $Y \sim \text{Bernoulli}(0.5)$ and $Z \sim \text{Bernoulli}(0.2)$ be independent. Find $P(X = 1 \cap Y = 0 \cap Z = 1)$.
 
 **Answer:** 0.06
@@ -175,7 +175,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-15 kp=binomial-pmf d=4
+:: id=binomial-pmf-15 kp=binomial-pmf d=4 section=binomial-pmf-sec4
 ? Let $X \sim \text{Bernoulli}(0.3)$ and $Y \sim \text{Bernoulli}(0.6)$ be independent. Find the probability that **exactly one** of $X$ and $Y$ equals $1$.
 
 **Answer:** 0.54
@@ -189,7 +189,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-16 kp=binomial-pmf d=5
+:: id=binomial-pmf-16 kp=binomial-pmf d=5 section=binomial-pmf-sec4
 ? Let $X \sim \text{Bernoulli}(0.9)$, $Y \sim \text{Bernoulli}(0.8)$ and $Z \sim \text{Bernoulli}(0.5)$ be independent. Find the probability that **at least one** of them equals $0$.
 
 **Answer:** 0.64
@@ -203,7 +203,7 @@ $$f(1) = p, \qquad f(0) = 1 - p.$$
 
 ---
 
-:: id=binomial-pmf-17 kp=binomial-pmf d=1
+:: id=binomial-pmf-17 kp=binomial-pmf d=1 section=binomial-pmf-sec5
 ? Which of these could be modeled as a Bernoulli variable?
 
 I. Whether a single resistor drawn from a bin is out of tolerance.
@@ -229,7 +229,7 @@ III. The resistance of a drawn resistor, in ohms.
 
 ---
 
-:: id=binomial-pmf-18 kp=binomial-pmf d=1
+:: id=binomial-pmf-18 kp=binomial-pmf d=1 section=binomial-pmf-sec5
 ? Which of these could be modeled as a Bernoulli variable?
 
 I. Whether the next email received is spam.
@@ -255,7 +255,7 @@ III. Whether a single coin toss lands heads.
 
 ---
 
-:: id=binomial-pmf-19 kp=binomial-pmf d=2
+:: id=binomial-pmf-19 kp=binomial-pmf d=2 section=binomial-pmf-sec5
 ? Which of these could be modeled as a Bernoulli variable?
 
 I. Whether a die thrown once shows more than $4$.
@@ -281,7 +281,7 @@ III. Whether a student who guesses one three-option question gets it right.
 
 ---
 
-:: id=binomial-pmf-20 kp=binomial-pmf d=1
+:: id=binomial-pmf-20 kp=binomial-pmf d=1 section=binomial-pmf-sec7
 ? Let $X \sim B(5, 0.5)$. Find $P(X = 1)$. Give an exact fraction.
 
 **Answer:** \frac{5}{32}
@@ -295,7 +295,7 @@ where $n$ is the number of trials, $p$ the success probability and $\binom{n}{x}
 
 ---
 
-:: id=binomial-pmf-21 kp=binomial-pmf d=1
+:: id=binomial-pmf-21 kp=binomial-pmf d=1 section=binomial-pmf-sec7
 ? Let $X \sim B(5, 0.4)$. Find $P(X = 2)$.
 
 **Answer:** 0.3456
@@ -309,7 +309,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-22 kp=binomial-pmf d=1
+:: id=binomial-pmf-22 kp=binomial-pmf d=1 section=binomial-pmf-sec7
 ? Let $X \sim B(6, 0.3)$. Find $P(X = 0)$, to $4$ decimal places.
 
 **Answer:** 0.1176
@@ -323,7 +323,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-23 kp=binomial-pmf d=2
+:: id=binomial-pmf-23 kp=binomial-pmf d=2 section=binomial-pmf-sec9
 ? A fair coin is tossed $6$ times. Find the probability of exactly $4$ heads, to $4$ decimal places.
 
 **Answer:** 0.2344
@@ -337,7 +337,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-24 kp=binomial-pmf d=2
+:: id=binomial-pmf-24 kp=binomial-pmf d=2 section=binomial-pmf-sec9
 ? $80\%$ of boards pass a functional test. Six boards are tested. What is the probability that exactly $5$ pass? Round to $3$ decimal places.
 
 **Answer:** 0.393
@@ -351,7 +351,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-25 kp=binomial-pmf d=2
+:: id=binomial-pmf-25 kp=binomial-pmf d=2 section=binomial-pmf-sec9
 ? A fair die is rolled $6$ times. What is the probability that exactly $2$ of the rolls show a $5$ or a $6$? Round to $3$ decimal places.
 
 **Answer:** 0.329
@@ -365,7 +365,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-26 kp=binomial-pmf d=3
+:: id=binomial-pmf-26 kp=binomial-pmf d=3 section=binomial-pmf-sec9
 ? Each of $8$ packets is lost independently with probability $0.1$. What is the probability that exactly $2$ are lost? Round to $3$ decimal places.
 
 **Answer:** 0.149
@@ -380,7 +380,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-27 kp=binomial-pmf d=3
+:: id=binomial-pmf-27 kp=binomial-pmf d=3 section=binomial-pmf-sec7
 ? Let $X \sim B(10, 0.35)$. Find $P(X = 4)$, to $4$ decimal places.
 
 **Answer:** 0.2377
@@ -395,7 +395,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-28 kp=binomial-pmf d=3
+:: id=binomial-pmf-28 kp=binomial-pmf d=3 section=binomial-pmf-sec9
 ? $90\%$ of units pass a final test. Seven units are tested. What is the probability that all seven pass? Round to $4$ decimal places.
 
 **Answer:** 0.4783
@@ -410,7 +410,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-29 kp=binomial-pmf d=1
+:: id=binomial-pmf-29 kp=binomial-pmf d=1 section=binomial-pmf-sec8
 ? Which of these could be modeled as a binomial random variable?
 
 I. The number of heads in $25$ tosses of a fair coin.
@@ -436,7 +436,7 @@ III. The number of defective chips in a sample of $40$, if each chip is defectiv
 
 ---
 
-:: id=binomial-pmf-30 kp=binomial-pmf d=2
+:: id=binomial-pmf-30 kp=binomial-pmf d=2 section=binomial-pmf-sec8
 ? Which of these could be modeled as a binomial random variable?
 
 I. The number of calls an exchange receives in an hour, with no upper limit.
@@ -462,7 +462,7 @@ III. The number of rolls of a die needed to get the first $6$.
 
 ---
 
-:: id=binomial-pmf-31 kp=binomial-pmf d=2
+:: id=binomial-pmf-31 kp=binomial-pmf d=2 section=binomial-pmf-sec8
 ? Which of these could be modeled as a binomial random variable?
 
 I. The number of defective bolts in a box of $50$, if each bolt is defective independently with probability $0.04$.
@@ -488,7 +488,7 @@ III. The diameters of $50$ bolts.
 
 ---
 
-:: id=binomial-pmf-32 kp=binomial-pmf d=4
+:: id=binomial-pmf-32 kp=binomial-pmf d=4 section=binomial-pmf-sec9
 ? A card is drawn from a standard deck, noted and put back. This is done $10$ times. What is the probability that exactly $3$ of the draws are face cards (jack, queen or king)? Round to $3$ decimal places.
 
 **Answer:** 0.235
@@ -503,7 +503,7 @@ III. The diameters of $50$ bolts.
 
 ---
 
-:: id=binomial-pmf-33 kp=binomial-pmf d=4
+:: id=binomial-pmf-33 kp=binomial-pmf d=4 section=binomial-pmf-sec9
 ? A fair die is rolled $9$ times. What is the probability that exactly $4$ of the rolls show a prime number? Round to $4$ decimal places.
 
 **Answer:** 0.2461
@@ -518,7 +518,7 @@ III. The diameters of $50$ bolts.
 
 ---
 
-:: id=binomial-pmf-34 kp=binomial-pmf d=5
+:: id=binomial-pmf-34 kp=binomial-pmf d=5 section=binomial-pmf-sec9
 ? A unit is accepted only if both of its independent components work. The components work with probabilities $0.9$ and $0.8$. Seven units are built independently. What is the probability that exactly $5$ are accepted? Round to $4$ decimal places.
 
 **Answer:** 0.3186
@@ -534,7 +534,7 @@ III. The diameters of $50$ bolts.
 
 ---
 
-:: id=binomial-pmf-35 kp=binomial-pmf d=2
+:: id=binomial-pmf-35 kp=binomial-pmf d=2 section=binomial-pmf-sec7
 ? Let $X \sim B(6, 0.3)$. Fill in the working for $P(X = 2)$.
 
 **Template:** $P(X = 2) = \dbinom{\blank{6}}{\blank{2}}\,(\blank{0.3})^{\blank{2}}\,(\blank{0.7})^{\blank{4}}$
@@ -548,7 +548,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-36 kp=binomial-pmf d=3
+:: id=binomial-pmf-36 kp=binomial-pmf d=3 section=binomial-pmf-sec7
 ? A fair die is rolled $7$ times and a success is a $5$ or a $6$. Let $X$ be the number of successes. Fill in the working for $P(X = 3)$.
 
 **Template:** $P(X = 3) = \dbinom{\blank{7}}{\blank{3}}\left(\blank{\frac{1}{3}}\right)^{\blank{3}}\left(\blank{\frac{2}{3}}\right)^{\blank{4}}$
@@ -562,7 +562,7 @@ $$P(X = x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-37 kp=binomial-pmf d=2
+:: id=binomial-pmf-37 kp=binomial-pmf d=2 section=binomial-pmf-sec7
 ? The PMF of $X \sim B(3, 0.5)$ is plotted below. The points at $x = 0$ and $x = 3$ are drawn. Add the points for $x = 1$ and $x = 2$.
 
 **Plot:** x 0 to 4 step 1 "x"; y 0 to 0.5 step 0.125 "f(x)"; given (0,0.125) (3,0.125)
@@ -577,7 +577,7 @@ $$f(x) = \binom{n}{x}\, p^{x}\, (1-p)^{n-x}.$$
 
 ---
 
-:: id=binomial-pmf-38 kp=binomial-pmf d=3
+:: id=binomial-pmf-38 kp=binomial-pmf d=3 section=binomial-pmf-sec7
 ? The PMF of $X \sim B(4, 0.5)$ is plotted below. The points at $x = 0$, $x = 2$ and $x = 4$ are drawn. Add the points for $x = 1$ and $x = 3$.
 
 **Plot:** x 0 to 5 step 1 "x"; y 0 to 0.5 step 0.0625 "f(x)"; given (0,0.0625) (2,0.375) (4,0.0625)

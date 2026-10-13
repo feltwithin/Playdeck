@@ -1,4 +1,4 @@
-:: id=cdf-01 kp=cdf d=1
+:: id=cdf-01 kp=cdf d=1 section=cdf-sec1
 ? The number $X$ of failed sensors in a test has the PMF below. Let $F$ be its CDF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -18,7 +18,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-02 kp=cdf d=1
+:: id=cdf-02 kp=cdf d=1 section=cdf-sec1
 ? The number $Y$ of retries a link needs has the PMF below. Let $F$ be its CDF.
 
 | $y$ | 1 | 2 | 3 | 4 |
@@ -38,7 +38,7 @@ $$F(y) = P(Y \le y) = \sum_{t \le y} f(t).$$
 
 ---
 
-:: id=cdf-03 kp=cdf d=2
+:: id=cdf-03 kp=cdf d=2 section=cdf-sec1
 ? The random variable $Y$ has the PMF $f$ and CDF $F$ in the table below.
 
 | $y$ | 0 | 1 | 2 | 3 | 4 |
@@ -61,7 +61,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-04 kp=cdf d=2
+:: id=cdf-04 kp=cdf d=2 section=cdf-sec1
 ? The number $X$ of defective units in a pair-test has the PMF below. Let $F$ be its CDF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -81,7 +81,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-05 kp=cdf d=2
+:: id=cdf-05 kp=cdf d=2 section=cdf-sec1
 ? The time $X$ (in seconds) for a unit to reset has the PMF below. Let $F$ be its CDF.
 
 | $x$ | 2 | 4 | 6 | 8 | 10 |
@@ -101,7 +101,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-06 kp=cdf d=3
+:: id=cdf-06 kp=cdf d=3 section=cdf-sec1
 ? The number $X$ of faulty relays in a pack has the PMF below. Let $F$ be its CDF.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -122,7 +122,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-07 kp=cdf d=3
+:: id=cdf-07 kp=cdf d=3 section=cdf-sec1
 ? The number $X$ of failed units in a sample has this PMF:
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -144,7 +144,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-08 kp=cdf d=3
+:: id=cdf-08 kp=cdf d=3 section=cdf-sec1
 ? The number $X$ of retries a transmission needs has this PMF:
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -166,7 +166,7 @@ $$F(x) = P(X \le x) = \sum_{t \le x} f(t).$$
 
 ---
 
-:: id=cdf-09 kp=cdf d=4
+:: id=cdf-09 kp=cdf d=4 section=cdf-sec1
 ? In a run of $40$ boards, the numbers of faulty solder joints were: $0$ joints on $6$ boards, $1$ joint on $10$ boards, $2$ joints on $16$ boards and $3$ joints on $8$ boards. Let $X$ be the number of faulty joints on a randomly chosen board. Build the graph of its CDF $F(x)$. The step at $x = 0$ is drawn. Add the points for $x = 1, 2, 3$.
 
 **Plot:** x 0 to 4 step 1 "x"; y 0 to 1 step 0.05 "F(x)"; steps; given (0,0.15)
@@ -182,7 +182,7 @@ $$f(x) = \frac{\text{count at } x}{n}, \qquad F(x) = P(X \le x) = \sum_{t \le x}
 
 ---
 
-:: id=cdf-10 kp=cdf d=1
+:: id=cdf-10 kp=cdf d=1 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -202,7 +202,7 @@ $$P(X = x) = F(x) - F(x^-).$$
 
 ---
 
-:: id=cdf-11 kp=cdf d=1
+:: id=cdf-11 kp=cdf d=1 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 3 | 4 | 5 | 6 | 7 |
@@ -222,7 +222,7 @@ $$P(X = x) = F(x) - F(x^-).$$
 
 ---
 
-:: id=cdf-12 kp=cdf d=2
+:: id=cdf-12 kp=cdf d=2 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -242,7 +242,7 @@ $$P(X = x) = F(x) - F(x^-).$$
 
 ---
 
-:: id=cdf-13 kp=cdf d=2
+:: id=cdf-13 kp=cdf d=2 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -262,7 +262,7 @@ $$P(X = x) = F(x) - F(x^-).$$
 
 ---
 
-:: id=cdf-14 kp=cdf d=3
+:: id=cdf-14 kp=cdf d=3 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -283,7 +283,7 @@ $$P(X = x) = F(x) - F(x^-), \qquad F(x^-) = 0 \text{ at the smallest value}.$$
 
 ---
 
-:: id=cdf-15 kp=cdf d=3
+:: id=cdf-15 kp=cdf d=3 section=cdf-sec2
 ? The CDF of $X$ is given below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -304,7 +304,7 @@ $$P(X = x) = F(x) - F(x^-).$$
 
 ---
 
-:: id=cdf-16 kp=cdf d=4
+:: id=cdf-16 kp=cdf d=4 section=cdf-sec2
 ? The CDF of $Y$ is given below.
 
 | $y$ | 0 | $\frac12$ | $1$ | $\frac32$ | $2$ |
@@ -325,7 +325,7 @@ $$P(Y = y) = F(y) - F(y^-).$$
 
 ---
 
-:: id=cdf-17 kp=cdf d=3
+:: id=cdf-17 kp=cdf d=3 section=cdf-sec2
 ? A random variable takes the values $1, 2, 3, 4, 5$ and has CDF $F$. Fill in the formula for the probability of the single value $4$.
 
 **Template:** $P(X = 4) = F(\blank{4}) - F(\blank{3})$
@@ -340,7 +340,7 @@ $$F(x) = P(X \le x), \qquad P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=cdf-18 kp=cdf d=2
+:: id=cdf-18 kp=cdf d=2 section=cdf-sec3
 ? The CDF of $X$ is given below.
 
 | $x$ | 2 | 4 | 6 | 8 |
@@ -360,7 +360,7 @@ $$F(x) = P(X \le x), \qquad P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=cdf-19 kp=cdf d=2
+:: id=cdf-19 kp=cdf d=2 section=cdf-sec3
 ? The CDF of $X$ is given below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -380,7 +380,7 @@ $$F(x) = P(X \le x), \qquad P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=cdf-20 kp=cdf d=3
+:: id=cdf-20 kp=cdf d=3 section=cdf-sec3
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -402,7 +402,7 @@ The rule needs the left end excluded and the right end included.
 
 ---
 
-:: id=cdf-21 kp=cdf d=3
+:: id=cdf-21 kp=cdf d=3 section=cdf-sec3
 ? The CDF of $Y$ is given below.
 
 | $y$ | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -424,7 +424,7 @@ The rule needs the left end excluded and the right end included.
 
 ---
 
-:: id=cdf-22 kp=cdf d=3
+:: id=cdf-22 kp=cdf d=3 section=cdf-sec3
 ? The CDF of $Y$ is given below.
 
 | $y$ | 0 | $\frac12$ | $1$ | $\frac32$ | $2$ |
@@ -446,7 +446,7 @@ The rule needs the left end excluded and the right end included.
 
 ---
 
-:: id=cdf-23 kp=cdf d=3
+:: id=cdf-23 kp=cdf d=3 section=cdf-sec3
 ? The CDF of $Y$ is given below.
 
 | $y$ | 1 | 2 | 3 | 4 | 5 |
@@ -468,7 +468,7 @@ A strict inequality $Y < c$ is the same as $Y \le c^-$, where $c^-$ is the value
 
 ---
 
-:: id=cdf-24 kp=cdf d=4
+:: id=cdf-24 kp=cdf d=4 section=cdf-sec3
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 |
@@ -490,7 +490,7 @@ A strict right end $X < c$ must first be rewritten as $X \le c^-$, where $c^-$ i
 
 ---
 
-:: id=cdf-25 kp=cdf d=2
+:: id=cdf-25 kp=cdf d=2 section=cdf-sec3
 ? A random variable takes the values $1, 2, \dots, 6$ and has CDF $F$. Fill in the formula for $P(2 < X \le 5)$.
 
 **Template:** $P(2 < X \le 5) = F(\blank{5}) - F(\blank{2})$
@@ -504,7 +504,7 @@ $$F(x) = P(X \le x), \qquad P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=cdf-26 kp=cdf d=2
+:: id=cdf-26 kp=cdf d=2 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 |
@@ -524,7 +524,7 @@ $$F(x) = P(X \le x), \qquad P(X > a) = 1 - F(a).$$
 
 ---
 
-:: id=cdf-27 kp=cdf d=2
+:: id=cdf-27 kp=cdf d=2 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 2 | 4 | 6 | 8 | 10 |
@@ -544,7 +544,7 @@ $$F(x) = P(X \le x), \qquad P(X > a) = 1 - F(a).$$
 
 ---
 
-:: id=cdf-28 kp=cdf d=3
+:: id=cdf-28 kp=cdf d=3 section=cdf-sec4
 ? The CDF of the number $T$ of minutes a unit runs before a fault is given below.
 
 | $t$ | 6 | 9 | 12 | 15 | 18 |
@@ -566,7 +566,7 @@ where $c^-$ is the value just before $c$ in the support.
 
 ---
 
-:: id=cdf-29 kp=cdf d=3
+:: id=cdf-29 kp=cdf d=3 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -588,7 +588,7 @@ where $c^-$ is the value just before $c$ in the support.
 
 ---
 
-:: id=cdf-30 kp=cdf d=3
+:: id=cdf-30 kp=cdf d=3 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -610,7 +610,7 @@ where $c^-$ is the value just before $c$ in the support.
 
 ---
 
-:: id=cdf-31 kp=cdf d=4
+:: id=cdf-31 kp=cdf d=4 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -632,7 +632,7 @@ where $c^-$ is the value just before $c$ in the support.
 
 ---
 
-:: id=cdf-32 kp=cdf d=4
+:: id=cdf-32 kp=cdf d=4 section=cdf-sec4
 ? The CDF of $X$ is given below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -653,7 +653,7 @@ $$F(x) = P(X \le x), \qquad P(X > a) = 1 - F(a).$$
 
 ---
 
-:: id=cdf-33 kp=cdf d=4
+:: id=cdf-33 kp=cdf d=4 section=cdf-sec4
 ? The CDF of the number $X$ of retries a link needs is given below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |

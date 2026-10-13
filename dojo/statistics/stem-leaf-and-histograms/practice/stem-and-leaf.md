@@ -1,4 +1,4 @@
-:: id=stem-and-leaf-01 kp=stem-and-leaf d=1
+:: id=stem-and-leaf-01 kp=stem-and-leaf d=1 section=stem-and-leaf-sec1
 ? Eleven VS-100 units were timed until their output was steady. The times in seconds were
 
 $$43, \quad 38, \quad 51, \quad 47, \quad 36, \quad 41, \quad 55, \quad 42, \quad 39, \quad 46, \quad 44.$$
@@ -15,7 +15,7 @@ Use the tens digit as the stem. Write the leaves of stem $4$ in increasing order
 
 ---
 
-:: id=stem-and-leaf-02 kp=stem-and-leaf d=1
+:: id=stem-and-leaf-02 kp=stem-and-leaf d=1 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of solder defects on each of several boards, with key $1 \mid 3$ meaning $13$.
 
 $$\begin{array}{r|l} 1 & 3\ 5\ 8 \\ 2 & 0\ 1\ 4\ 4\ 6 \\ 3 & 2\ 9 \\ 4 & 1 \end{array}$$
@@ -33,7 +33,7 @@ $$n = \text{total number of leaves}.$$
 
 ---
 
-:: id=stem-and-leaf-03 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-03 kp=stem-and-leaf d=2 section=stem-and-leaf-sec1
 ? Eleven resistors have values in ohms of
 
 $$104, \quad 112, \quad 109, \quad 121, \quad 117, \quad 125, \quad 118, \quad 113, \quad 129, \quad 106, \quad 122.$$
@@ -50,7 +50,7 @@ Use everything except the last digit as the stem, so the stems are $10, 11, 12$.
 
 ---
 
-:: id=stem-and-leaf-04 kp=stem-and-leaf d=1
+:: id=stem-and-leaf-04 kp=stem-and-leaf d=1 section=stem-and-leaf-sec2
 ? The ordered diagram shows the breakdown voltages, in volts, of several diodes, with key $5 \mid 3$ meaning $53$.
 
 $$\begin{array}{r|l} 5 & 3\ 7\ 9 \\ 6 & 0\ 2\ 2\ 8 \\ 7 & 1\ 4 \\ 8 & 6 \end{array}$$
@@ -70,7 +70,7 @@ Find the smallest and the largest value.
 
 ---
 
-:: id=stem-and-leaf-05 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-05 kp=stem-and-leaf d=2 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of retries needed by nine file uploads, with key $2 \mid 4$ meaning $24$.
 
 $$\begin{array}{r|l} 2 & 4\ 7 \\ 3 & 1\ 3\ 5\ 8 \\ 4 & 0\ 2\ 6 \end{array}$$
@@ -89,7 +89,7 @@ In a stem-and-leaf diagram $n$ is the number of leaves, and the leaves are alrea
 
 ---
 
-:: id=stem-and-leaf-06 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-06 kp=stem-and-leaf d=2 section=stem-and-leaf-sec2
 ? The ordered diagram shows the lifetimes of ten bulbs in tens of hours, with key $7 \mid 2$ meaning $72$.
 
 $$\begin{array}{r|l} 7 & 2\ 5\ 8 \\ 8 & 0\ 3\ 4\ 6\ 9 \\ 9 & 1\ 4 \end{array}$$
@@ -110,7 +110,7 @@ $$\text{median} = \frac{83 + 84}{2} = 83.5.$$
 
 ---
 
-:: id=stem-and-leaf-07 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-07 kp=stem-and-leaf d=3 section=stem-and-leaf-sec2
 ? The ordered diagram shows the cycle times, in seconds, of fifteen operations, with key $1 \mid 2$ meaning $12$.
 
 $$\begin{array}{r|l} 1 & 2\ 5\ 7\ 9 \\ 2 & 0\ 1\ 3\ 4\ 6\ 8 \\ 3 & 1\ 2\ 5 \\ 4 & 0\ 4 \end{array}$$
@@ -133,7 +133,7 @@ In a stem-and-leaf diagram $n$ is the number of leaves, and the leaves are alrea
 
 ---
 
-:: id=stem-and-leaf-08 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-08 kp=stem-and-leaf d=3 section=stem-and-leaf-sec2
 ? The ordered diagram shows the thicknesses of twelve coatings in micrometres, with key $2 \mid 6$ meaning $2.6$.
 
 $$\begin{array}{r|l} 1 & 8\ 9 \\ 2 & 0\ 2\ 3\ 5\ 7 \\ 3 & 1\ 1\ 4\ 6 \\ 4 & 2 \end{array}$$
@@ -155,7 +155,7 @@ $$\text{IQR} = Q_3 - Q_1 = 3.25 - 2.1 = 1.15.$$
 
 ---
 
-:: id=stem-and-leaf-09 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-09 kp=stem-and-leaf d=2 section=stem-and-leaf-sec2
 ? The ordered diagram shows the failure loads, in kN, of eleven brackets, with key $3 \mid 4$ meaning $34$.
 
 $$\begin{array}{r|l} 3 & 4\ 8 \\ 4 & 1\ 3\ 6\ 9 \\ 5 & 0\ 2\ 2\ 7 \\ 6 & 5 \end{array}$$
@@ -172,7 +172,7 @@ How many brackets failed below $50$ kN?
 
 ---
 
-:: id=stem-and-leaf-10 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-10 kp=stem-and-leaf d=3 section=stem-and-leaf-sec3
 ? The split-stem diagram shows eleven current readings in mA, with key $4 \mid 7$ meaning $4.7$.
 
 $$\begin{array}{rl|l} 3 & (5\text{–}9) & 5\ 8 \\ 4 & (0\text{–}4) & 1\ 3\ 3 \\ 4 & (5\text{–}9) & 5\ 6\ 8\ 9 \\ 5 & (0\text{–}4) & 0\ 2 \end{array}$$
@@ -190,7 +190,7 @@ Find the median.
 
 ---
 
-:: id=stem-and-leaf-11 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-11 kp=stem-and-leaf d=3 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of packets received per second in a test, with key $5 \mid 1$ meaning $51$.
 
 $$\begin{array}{r|l} 5 & 1\ 3\ 3\ 6\ 6\ 6\ 9 \\ 6 & 0\ 2\ 4\ 4 \end{array}$$
@@ -208,7 +208,7 @@ Find the mode.
 
 ---
 
-:: id=stem-and-leaf-12 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-12 kp=stem-and-leaf d=2 section=stem-and-leaf-sec1
 ? A technician records seven pull-test results in newtons:
 
 $$23, \quad 31, \quad 27, \quad 35, \quad 31, \quad 42, \quad 29.$$
@@ -231,7 +231,7 @@ Which diagram, using tens as stems, shows the data correctly?
 
 ---
 
-:: id=stem-and-leaf-13 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-13 kp=stem-and-leaf d=3 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of requests handled in each of several minutes, with key $2 \mid 1$ meaning $21$.
 
 $$\begin{array}{r|l} 2 & 1\ 4 \\ 3 & \\ 4 & 0\ 3\ 5\ 5\ 7 \\ 5 & 2\ 6\ 8\ 9 \end{array}$$
@@ -261,7 +261,7 @@ III. The mode is $47$.
 
 ---
 
-:: id=stem-and-leaf-14 kp=stem-and-leaf d=4
+:: id=stem-and-leaf-14 kp=stem-and-leaf d=4 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of faults found in ten inspections, with key $5 \mid 2$ meaning $52$.
 
 $$\begin{array}{r|l} 5 & 2\ 6 \\ 6 & 1\ 3\ 3\ 7\ 8 \\ 7 & 0\ 4\ 5 \end{array}$$
@@ -279,7 +279,7 @@ An eleventh inspection finds $72$ faults, and this value is added to the diagram
 
 ---
 
-:: id=stem-and-leaf-15 kp=stem-and-leaf d=3
+:: id=stem-and-leaf-15 kp=stem-and-leaf d=3 section=stem-and-leaf-sec2
 ? The ordered diagram shows the lengths of eleven rods in millimetres. The stem is the first two digits and the leaf is the last digit, with key $11 \mid 6$ meaning $116$.
 
 $$\begin{array}{r|l} 10 & 3\ 8 \\ 11 & 0\ 2\ 5\ 6\ 9 \\ 12 & 1\ 4\ 4 \\ 13 & 2 \end{array}$$
@@ -299,7 +299,7 @@ The key of the diagram says how stem and leaf combine into a value.
 
 ---
 
-:: id=stem-and-leaf-16 kp=stem-and-leaf d=4
+:: id=stem-and-leaf-16 kp=stem-and-leaf d=4 section=stem-and-leaf-sec2
 ? The ordered diagram shows ten measurements, with key $5 \mid 2$ meaning $52$. One leaf, $x$, is unreadable.
 
 $$\begin{array}{r|l} 4 & 1\ 8\ 9 \\ 5 & 0\ 2\ x\ 6 \\ 6 & 1\ 4\ 7 \end{array}$$
@@ -321,7 +321,7 @@ $$\frac{52 + (50 + x)}{2} = 54.$$
 
 ---
 
-:: id=stem-and-leaf-17 kp=stem-and-leaf d=5
+:: id=stem-and-leaf-17 kp=stem-and-leaf d=5 section=stem-and-leaf-sec2
 ? The ordered diagram shows the number of dropped packets in ten tests, with key $3 \mid 2$ meaning $32$.
 
 $$\begin{array}{r|l} 3 & 2\ 5\ 8 \\ 4 & 0\ 3\ 3\ 6\ 9 \\ 5 & 1\ 4 \end{array}$$
@@ -344,7 +344,7 @@ $$\text{range} = \max - \min, \qquad \text{median} = \begin{cases} x_{((n+1)/2)}
 
 ---
 
-:: id=stem-and-leaf-18 kp=stem-and-leaf d=2
+:: id=stem-and-leaf-18 kp=stem-and-leaf d=2 section=stem-and-leaf-sec1
 ? Which statement about stem-and-leaf diagrams is correct?
 
 1. Every original data value can be recovered from the diagram.

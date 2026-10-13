@@ -39,6 +39,12 @@ type Report = {
 const file = process.env.DOJO_VALIDATE_FILE ?? ""
 const outlinePath = process.env.DOJO_VALIDATE_OUTLINE ?? ""
 const out = process.env.DOJO_VALIDATE_OUT ?? ""
+/** The split's other topics: they replace their committed sources and drafts. */
+const withSources = (JSON.parse(process.env.DOJO_VALIDATE_WITH || "[]") as string[]).flatMap((f) => {
+  const markdown = fs.readFileSync(f, "utf8")
+  const key = parseTopic(markdown).topic?.key
+  return key ? [{ topicKey: key, markdown }] : []
+})
 
 /** Every string in a parsed block, so math is rendered as written (JSON.stringify doubles every backslash). */
 function blockStrings(v: unknown): string[] {
@@ -250,9 +256,23 @@ it("validates the topic", async () => {
     if (outline) {
       // Drafts still in review count as present: a series of topics is uploaded in
       // dependency order and each one must resolve prerequisites into the others.
-      const others = outline.sources.filter((s) => s.topicKey !== topic.key)
+      const split = new Set(withSources.map((s) => s.topicKey))
+      const others = [
+        ...outline.sources.filter((s) => s.topicKey !== topic.key && !split.has(s.topicKey)),
+        ...withSources.filter((s) => s.topicKey !== topic.key),
+      ]
       const have = new Set(others.map((s) => s.topicKey))
+      // `from:` must name a published KP, or publish refuses (retired ones aren't in the outline).
+      const publishedKps = new Set(outline.published.kps.map((k) => k.key))
+      for (const kp of topic.kps) {
+        for (const from of kp.from) {
+          if (!publishedKps.has(from)) {
+            r.warnings.push(`KP ${kp.key}: \`from\` names ${from}, which isn't a live published KP (fine only if it was retired).`)
+          }
+        }
+      }
       for (const draft of outline.pendingDrafts) {
+        if (split.has(draft.topicKey)) continue
         if (draft.topicKey === topic.key || have.has(draft.topicKey)) continue
         have.add(draft.topicKey)
         others.push({ topicKey: draft.topicKey, markdown: draft.markdown })
@@ -275,7 +295,7 @@ it("validates the topic", async () => {
         ...topic.lessons.map((l) => l.id),
       ])
       for (const draft of outline.pendingDrafts) {
-        if (draft.topicKey === topic.key) continue
+        if (draft.topicKey === topic.key || split.has(draft.topicKey)) continue
         const other = parseTopic(draft.markdown).topic
         const clash = [...(other?.items ?? []), ...(other?.lessons ?? [])]
           .map((x) => x.id)

@@ -1,4 +1,4 @@
-:: id=event-operations-01 kp=event-operations d=1
+:: id=event-operations-01 kp=event-operations d=1 section=event-operations-sec2
 ? Two fault logs list the error codes $A = \{p, q, r, s\}$ and $B = \{r, s, u, v\}$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -27,7 +27,7 @@ the event that at least one of $A$, $B$ happens.
 
 ---
 
-:: id=event-operations-02 kp=event-operations d=1
+:: id=event-operations-02 kp=event-operations d=1 section=event-operations-sec2
 ? Two test benches flag the units $X = \{2, 5, 7, 9\}$ and $Y = \{5, 8, 9, 12\}$. Find $X \cup Y$.
 
 Enter one element per box, in any order.
@@ -56,7 +56,7 @@ the event that at least one of $X$, $Y$ happens.
 
 ---
 
-:: id=event-operations-03 kp=event-operations d=2
+:: id=event-operations-03 kp=event-operations d=2 section=event-operations-sec2
 ? Two groups of fault codes are $S = \{3, 6\}$ and $T = \{1, 4, 8\}$. Find $S \cup T$.
 
 Enter one element per box, in any order.
@@ -83,7 +83,7 @@ the event that at least one of $S$, $T$ happens.
 
 ---
 
-:: id=event-operations-04 kp=event-operations d=1
+:: id=event-operations-04 kp=event-operations d=1 section=event-operations-sec2
 ? Two logs list the register names $A = \{w, x, y, z\}$ and $B = \{y, z, u\}$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -110,7 +110,7 @@ the event that at least one of $A$, $B$ happens.
 
 ---
 
-:: id=event-operations-05 kp=event-operations d=2
+:: id=event-operations-05 kp=event-operations d=2 section=event-operations-sec3
 ? Let $A$ be the positive multiples of $3$ that are at most $12$, and $B$ the positive multiples of $4$ that are at most $12$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -138,7 +138,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-06 kp=event-operations d=2
+:: id=event-operations-06 kp=event-operations d=2 section=event-operations-sec3
 ? Let $A$ be the positive multiples of $2$ that are at most $12$, and $B$ the positive multiples of $6$ that are at most $12$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -166,7 +166,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-07 kp=event-operations d=1
+:: id=event-operations-07 kp=event-operations d=1 section=event-operations-sec5
 ? Two fault logs list the codes $A = \{b, c, d, f, g\}$ and $B = \{d, f, g, h, k\}$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -189,7 +189,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-08 kp=event-operations d=1
+:: id=event-operations-08 kp=event-operations d=1 section=event-operations-sec4
 ? Two test benches flag the units $S = \{3, 5, 8, 11\}$ and $T = \{2, 5, 8, 9\}$. Find $S \cap T$, the units flagged by both benches.
 
 Enter one element per box, in any order.
@@ -210,7 +210,7 @@ the event that both $S$ and $T$ happen.
 
 ---
 
-:: id=event-operations-09 kp=event-operations d=1
+:: id=event-operations-09 kp=event-operations d=1 section=event-operations-sec5
 ? Two logs list the register names $A = \{g, h, j, k, m, n\}$ and $B = \{h, m, p, q\}$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -231,7 +231,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-10 kp=event-operations d=1
+:: id=event-operations-10 kp=event-operations d=1 section=event-operations-sec5
 ? Two fault-code groups are $S = \{3, 6, 12, 18, 24, 36\}$ and $T = \{7, 12, 36, 48\}$. Find $S \cap T$.
 
 Enter one element per box, in any order.
@@ -252,7 +252,7 @@ the event that both $S$ and $T$ happen.
 
 ---
 
-:: id=event-operations-11 kp=event-operations d=2
+:: id=event-operations-11 kp=event-operations d=2 section=event-operations-sec6
 ? Let $A$ be the positive multiples of $2$ that are at most $30$, and $B$ the positive multiples of $5$ that are at most $30$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -275,7 +275,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-12 kp=event-operations d=2
+:: id=event-operations-12 kp=event-operations d=2 section=event-operations-sec6
 ? Let $A$ be the positive multiples of $5$ that are at most $40$, and $B$ the positive multiples of $10$ that are at most $40$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -299,7 +299,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-13 kp=event-operations d=3
+:: id=event-operations-13 kp=event-operations d=3 section=event-operations-sec1
 ? Event $A$ has $6$ outcomes, event $B$ has $5$ outcomes, and exactly $2$ outcomes are in both. How many outcomes are in $A \cup B$?
 
 **Answer:** 9
@@ -314,7 +314,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-14 kp=event-operations d=2
+:: id=event-operations-14 kp=event-operations d=2 section=event-operations-sec7
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit fails vibration but **passes** heat.
 
 **Venn:** A, B
@@ -328,7 +328,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-15 kp=event-operations d=2
+:: id=event-operations-15 kp=event-operations d=2 section=event-operations-sec7
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit fails **at least one** of the two tests.
 
 **Venn:** A, B
@@ -342,7 +342,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-16 kp=event-operations d=3
+:: id=event-operations-16 kp=event-operations d=3 section=event-operations-sec7
 ? A unit is tested for heat, vibration and humidity. Let $A$, $B$ and $C$ be the events that it fails heat, vibration and humidity respectively. Shade the event that the unit fails heat and vibration but **passes** humidity.
 
 **Venn:** A, B, C
@@ -357,7 +357,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-17 kp=event-operations d=4
+:: id=event-operations-17 kp=event-operations d=4 section=event-operations-sec7
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit does **not** fail both tests (it passes at least one).
 
 **Venn:** A, B
@@ -372,7 +372,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-18 kp=event-operations d=5
+:: id=event-operations-18 kp=event-operations d=5 section=event-operations-sec7
 ? A unit is tested for heat, vibration and humidity. Let $A$, $B$ and $C$ be the events that it fails heat, vibration and humidity respectively. Shade the event that the unit fails **at least two** of the three tests.
 
 **Venn:** A, B, C
@@ -388,7 +388,7 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-19 kp=event-operations d=2
+:: id=event-operations-19 kp=event-operations d=2 section=event-operations-sec8
 ? A sensor reading is recorded from $1$ to $9$. Let $A = \{1, 2, 3\}$, $B = \{4, 5, 6\}$ and $C = \{3, 6, 9\}$. Which pairs of events are mutually exclusive?
 
 1. $A$ and $B$ only
@@ -409,7 +409,7 @@ $$A \cap B = \emptyset.$$
 
 ---
 
-:: id=event-operations-20 kp=event-operations d=3
+:: id=event-operations-20 kp=event-operations d=3 section=event-operations-sec8
 ? Events $A$ and $B$ are mutually exclusive. $A$ has $7$ outcomes and $B$ has $4$ outcomes. How many outcomes are in $A \cup B$?
 
 **Answer:** 11
@@ -424,7 +424,7 @@ $$A \cap B = \emptyset, \qquad n(A \cap B) = 0.$$
 
 ---
 
-:: id=event-operations-21 kp=event-operations d=4
+:: id=event-operations-21 kp=event-operations d=4 section=event-operations-sec1
 ? A sample space has $12$ outcomes. Event $A$ has $5$ outcomes, event $B$ has $4$ outcomes, and $2$ outcomes are in both. How many outcomes are in $(A \cup B)'$?
 
 **Answer:** 5
@@ -439,7 +439,7 @@ $$n(A') = n(S) - n(A), \qquad n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-22 kp=event-operations d=3
+:: id=event-operations-22 kp=event-operations d=3 section=event-operations-sec2
 ? The sample space is $S = \{1, 2, 3, \dots, 10\}$ and the event $A = \{2, 4, 6, 8, 10\}$. List the complement $A'$.
 
 Enter one element per box, in any order.

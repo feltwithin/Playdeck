@@ -40,7 +40,7 @@ The work is counting the values that fit, and then dividing by $|S|$.
 ---
 
 ## Example: the probability at a single value
-:: role=example kp=discrete-uniform
+:: role=example kp=discrete-uniform id=discrete-uniform-sec1
 
 A calibration routine picks a test frequency step at random from the steps $12, 13, \dots, 30$. Let $X$ be the chosen step, so $X \sim U\{12, 13, \dots, 30\}$. Find $P(X = 25)$.
 
@@ -83,7 +83,7 @@ Notice that the answer would be exactly the same for any other step in $S$. If w
 ---
 
 ## Example: a probability over an unbounded interval
-:: role=example kp=discrete-uniform
+:: role=example kp=discrete-uniform id=discrete-uniform-sec2
 
 A packet generator draws a payload size class at random from $X \sim U\{4, 5, \dots, 23\}$. Find $P(X \ge 15)$.
 
@@ -124,7 +124,7 @@ A quick check: the answer is a little under one half, and $15$ to $23$ is a litt
 ---
 
 ## Example: a probability over a bounded interval
-:: role=example kp=discrete-uniform
+:: role=example kp=discrete-uniform id=discrete-uniform-sec3
 
 Let $X \sim U\{3, 4, \dots, 22\}$. Find $P(6 \le X < 14)$.
 
@@ -181,7 +181,7 @@ Fair dice, random draws from a numbered list, and a random pick of a channel or 
 ---
 
 ## Example: deciding which variables are uniform
-:: role=example kp=discrete-uniform
+:: role=example kp=discrete-uniform id=discrete-uniform-sec4
 
 Which of these can be modeled by a discrete uniform distribution?
 
@@ -250,7 +250,7 @@ III. The distance, in metres, a robot travels before it stops.
 ---
 
 ## Example: a probability in context
-:: role=example kp=discrete-uniform
+:: role=example kp=discrete-uniform id=discrete-uniform-sec5
 
 A test rig picks one of its $16$ ports at random, with no port favoured. Ports are numbered $1$ to $16$. What is the probability that the port number is at least $11$?
 
@@ -312,7 +312,7 @@ The standard deviation is $\sigma = \sqrt{\operatorname{Var}[X]}$. If a decimal 
 ---
 
 ## Example: the mean
-:: role=example kp=discrete-uniform-mean-variance
+:: role=example kp=discrete-uniform-mean-variance id=discrete-uniform-mean-variance-sec1
 
 A test fixture has $24$ slots numbered $1$ to $24$, and one is chosen at random. What is the expected slot number?
 
@@ -349,7 +349,7 @@ $$E[X] = \frac{a + b}{2} = \frac{1 + 24}{2} = 12.5.$$
 ---
 
 ## Example: the variance
-:: role=example kp=discrete-uniform-mean-variance
+:: role=example kp=discrete-uniform-mean-variance id=discrete-uniform-mean-variance-sec2
 
 A fair $10$-sided die has faces labelled $11$ through $20$. What is the variance of the number rolled?
 

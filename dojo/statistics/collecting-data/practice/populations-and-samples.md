@@ -1,4 +1,4 @@
-:: id=populations-and-samples-01 kp=populations-and-samples d=1
+:: id=populations-and-samples-01 kp=populations-and-samples d=1 section=populations-and-samples-sec1
 ? The population is **every engine block cast at a foundry this year**. Which of these are samples from that population?
 
 I. The 25 engine blocks the foundry cast last Tuesday.
@@ -23,7 +23,7 @@ III. A random selection of 15 of this year's engine blocks that passed pressure 
 
 ---
 
-:: id=populations-and-samples-02 kp=populations-and-samples d=1
+:: id=populations-and-samples-02 kp=populations-and-samples d=1 section=populations-and-samples-sec1
 ? The population is **every student enrolled in the university's civil engineering program**. Which of these are samples from that population?
 
 I. A random selection of 12 people in the engineering library at noon.
@@ -48,7 +48,7 @@ III. The civil engineering students in one lab section.
 
 ---
 
-:: id=populations-and-samples-03 kp=populations-and-samples d=2
+:: id=populations-and-samples-03 kp=populations-and-samples d=2 section=populations-and-samples-sec1
 ? The population is **every delivery drone operated by a logistics company**. Which of these are samples from that population?
 
 I. A random selection of 8 of the company's drones that flew more than 500 hours last year.
@@ -73,7 +73,7 @@ III. A random selection of 6 drones seen flying over the city on Saturday.
 
 ---
 
-:: id=populations-and-samples-04 kp=populations-and-samples d=4
+:: id=populations-and-samples-04 kp=populations-and-samples d=4 section=populations-and-samples-sec1
 ? The population is **every VS-100 sensor shipped to customers this year**. Which of these are samples from that population?
 
 I. A random selection of 20 VS-100 sensors from the plant's finished-goods store, waiting to be shipped next month.
@@ -100,7 +100,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 
 ---
 
-:: id=populations-and-samples-05 kp=populations-and-samples d=1
+:: id=populations-and-samples-05 kp=populations-and-samples d=1 section=populations-and-samples-sec2
 ? A lab wants to study the **lifetime of the LED bulbs** in a production batch of 5,000. Which is an advantage of a sample survey over a census here?
 
 1. The sample survey gives the exact lifetime of every bulb in the batch.
@@ -119,7 +119,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 
 ---
 
-:: id=populations-and-samples-06 kp=populations-and-samples d=1
+:: id=populations-and-samples-06 kp=populations-and-samples d=1 section=populations-and-samples-sec2
 ? A company wants to study the **21 cranes** at one port terminal. Which is an advantage of a census over a sample survey here?
 
 1. The census is cheaper than inspecting a few cranes.
@@ -137,7 +137,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 
 ---
 
-:: id=populations-and-samples-07 kp=populations-and-samples d=2
+:: id=populations-and-samples-07 kp=populations-and-samples d=2 section=populations-and-samples-sec2
 ? A national grid operator wants to learn about the **condition of its 180,000 utility poles**. Which is an advantage of a sample survey over a census?
 
 1. The sample survey gives the exact condition of every pole.
@@ -155,7 +155,7 @@ III. A random selection of 15 serial numbers from this year's shipping records, 
 
 ---
 
-:: id=populations-and-samples-08 kp=populations-and-samples d=1
+:: id=populations-and-samples-08 kp=populations-and-samples d=1 section=populations-and-samples-sec3
 ? We want to study **all technicians at a car-repair chain**. We interview 9 technicians, all from **the chain's largest garage** and all **specialising in electric vehicles**. Which of these are sources of bias?
 
 I. All the sampling units work at the largest garage.
@@ -180,7 +180,7 @@ III. All the sampling units are technicians at the chain.
 
 ---
 
-:: id=populations-and-samples-09 kp=populations-and-samples d=2
+:: id=populations-and-samples-09 kp=populations-and-samples d=2 section=populations-and-samples-sec3
 ? We want to study **all visitors to a science museum**. We survey 11 visitors who are **teachers** with **a school group** and who are **at the museum on a weekday morning**. Which of these are sources of bias?
 
 I. All the sampling units are at the museum on a weekday morning.
@@ -205,7 +205,7 @@ III. All the sampling units are teachers with a school group.
 
 ---
 
-:: id=populations-and-samples-10 kp=populations-and-samples d=2
+:: id=populations-and-samples-10 kp=populations-and-samples d=2 section=populations-and-samples-sec3
 ? We want to study **all flights operated by an airline last month**. We pick 14 flights, all **on the Hanoi–Da Nang route** and all **departing before 7 a.m.** Which of these are sources of bias?
 
 I. All the sampling units departed before 7 a.m.
@@ -230,7 +230,7 @@ III. All the sampling units flew the Hanoi–Da Nang route.
 
 ---
 
-:: id=populations-and-samples-11 kp=populations-and-samples d=4
+:: id=populations-and-samples-11 kp=populations-and-samples d=4 section=populations-and-samples-sec3
 ? We want to study **all smart meters installed by a utility**. The sample is 30 meters picked at random from the **utility's online customer portal**, which lists only customers who registered an account. All 30 sampled meters **report data over the cellular network**, which every installed meter does. Which of these are sources of bias?
 
 I. All the sampling units belong to customers who registered on the portal.
@@ -256,7 +256,7 @@ III. All the sampling units were chosen at random.
 
 ---
 
-:: id=populations-and-samples-12 kp=populations-and-samples d=4
+:: id=populations-and-samples-12 kp=populations-and-samples d=4 section=populations-and-samples-sec3
 ? We want to study **all orders placed with an online parts store this year**. The sample is the 40 orders that arrived **in the last week of December**, every one of which was **paid by card**. The store accepts card, bank transfer and cash on delivery. Which of these are sources of bias?
 
 I. All the sampling units were placed in the last week of December.
@@ -283,7 +283,7 @@ III. All the sampling units are orders placed with the store this year.
 
 ---
 
-:: id=populations-and-samples-13 kp=populations-and-samples d=1
+:: id=populations-and-samples-13 kp=populations-and-samples d=1 section=populations-and-samples-sec4
 ? We want to study **all laptops issued to a company's staff**. Which of these samples would be biased?
 
 I. 15 laptops picked at random from the IT department's asset register.
@@ -308,7 +308,7 @@ III. 12 laptops issued to the sales team.
 
 ---
 
-:: id=populations-and-samples-14 kp=populations-and-samples d=2
+:: id=populations-and-samples-14 kp=populations-and-samples d=2 section=populations-and-samples-sec4
 ? We want to study **all houses in a town**. Which of these samples would be representative?
 
 I. 20 houses picked at random from the town's full property register.
@@ -333,7 +333,7 @@ III. 8 houses owned by members of the town council.
 
 ---
 
-:: id=populations-and-samples-15 kp=populations-and-samples d=2
+:: id=populations-and-samples-15 kp=populations-and-samples d=2 section=populations-and-samples-sec4
 ? We want to study **all concrete pours on a construction site this month**. Which of these samples would be biased?
 
 I. 6 pours chosen at random from the site's pour log for the month.
@@ -358,7 +358,7 @@ III. 7 pours made on the coldest days of the month.
 
 ---
 
-:: id=populations-and-samples-16 kp=populations-and-samples d=3
+:: id=populations-and-samples-16 kp=populations-and-samples d=3 section=populations-and-samples-sec4
 ? We want to study **all components a warehouse received this month**. Which of these samples would be representative?
 
 I. 25 components picked at random from the receiving log, which records every delivery this month.
@@ -384,7 +384,7 @@ III. 25 components that the receiving clerk thought looked typical.
 
 ---
 
-:: id=populations-and-samples-17 kp=populations-and-samples d=4
+:: id=populations-and-samples-17 kp=populations-and-samples d=4 section=populations-and-samples-sec4
 ? We want to study **all patients treated at a hospital this year**. Which of these samples would be representative?
 
 I. 30 patients picked at random from the list of patients who answered the hospital's online feedback form.
@@ -411,7 +411,7 @@ III. Every 50th patient on this year's admission records, starting from a random
 
 ---
 
-:: id=populations-and-samples-18 kp=populations-and-samples d=5
+:: id=populations-and-samples-18 kp=populations-and-samples d=5 section=populations-and-samples-sec4
 ? A city wants to study **all bridges it maintains**. Three teams propose samples.
 
 I. 12 bridges picked at random from the city's bridge register, which was last updated five years ago; four bridges have been built since.

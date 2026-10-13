@@ -1,4 +1,4 @@
-:: id=hypergeometric-mean-variance-01 kp=hypergeometric-mean-variance d=1
+:: id=hypergeometric-mean-variance-01 kp=hypergeometric-mean-variance d=1 section=hypergeometric-mean-variance-sec1
 ? A lot has $30$ chips and $12$ are defective. Five chips are drawn without replacement and $X$ counts the defective ones. Fill in the working for $E[X]$.
 
 **Template:** $E[X] = \dfrac{\blank{5}\cdot\blank{12}}{\blank{30}}$
@@ -12,7 +12,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-02 kp=hypergeometric-mean-variance d=1
+:: id=hypergeometric-mean-variance-02 kp=hypergeometric-mean-variance d=1 section=hypergeometric-mean-variance-sec1
 ? Given $X \sim \text{Hypergeometric}(45, 18, 10)$, find $E[X]$.
 
 **Answer:** 4
@@ -24,7 +24,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-03 kp=hypergeometric-mean-variance d=1
+:: id=hypergeometric-mean-variance-03 kp=hypergeometric-mean-variance d=1 section=hypergeometric-mean-variance-sec1
 ? Given $X \sim \text{Hypergeometric}(60, 15, 8)$, find $E[X]$.
 
 **Answer:** 2
@@ -36,7 +36,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-04 kp=hypergeometric-mean-variance d=1
+:: id=hypergeometric-mean-variance-04 kp=hypergeometric-mean-variance d=1 section=hypergeometric-mean-variance-sec1
 ? Five cards are dealt from a standard deck of $52$ cards, which has $13$ hearts. What is the expected number of hearts in the hand?
 
 **Answer:** 1.25
@@ -48,7 +48,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-05 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-05 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec1
 ? A tray holds $18$ gaskets and $7$ of them are cracked. Six gaskets are drawn at random without replacement. Find the expected number of cracked gaskets drawn. Round to $1$ decimal place.
 
 **Answer:** 2.3
@@ -61,7 +61,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-06 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-06 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec1
 ? A shelf holds $22$ books, of which $9$ are manuals. Ten books are taken at random, one after another, with none put back. Find the expected number of manuals taken. Round to $1$ decimal place.
 
 **Answer:** 4.1
@@ -74,7 +74,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-07 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-07 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec1
 ? A bag holds $7$ red, $9$ blue and $8$ green marbles. Six marbles are drawn at random, one after another, with none put back. Find the expected number of blue marbles drawn. Round to $2$ decimal places.
 
 **Answer:** 2.25
@@ -87,7 +87,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-08 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-08 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec1
 ? A tray has $10$ cherry, $9$ lemon and $5$ lime sweets. Eight sweets are drawn at random, one after another, with none put back. Find the expected number of cherry sweets drawn. Round to $1$ decimal place.
 
 **Answer:** 3.3
@@ -100,7 +100,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-09 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-09 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec1
 ? A shelf holds $8$ novels, $6$ thrillers and $10$ biographies. Twelve books are drawn at random, one after another, with none put back. Find the expected number of thrillers drawn.
 
 **Answer:** 3
@@ -112,7 +112,7 @@ the sample size times the fraction $K/N$ of successes in the population.
 
 ---
 
-:: id=hypergeometric-mean-variance-10 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-10 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(25, 10, 6)$, fill in the working for $\text{Var}[X]$ in the order $n$, $K$, $N-K$, $N-n$ on top.
 
 **Template:** $\text{Var}[X] = \dfrac{\blank{6}\cdot\blank{10}\cdot\blank{15}\cdot\blank{19}}{\blank{625}\cdot\blank{24}}$
@@ -125,7 +125,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-11 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-11 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(15, 6, 4)$, find $\text{Var}[X]$. Round to $4$ decimal places.
 
 **Answer:** 0.7543
@@ -139,7 +139,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-12 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-12 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(24, 10, 6)$, find the standard deviation of $X$. Round to $4$ decimal places.
 
 **Answer:** 1.0683
@@ -152,7 +152,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-13 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-13 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(12, 4, 3)$, find $\text{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{6}{11}
@@ -164,7 +164,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-14 kp=hypergeometric-mean-variance d=2
+:: id=hypergeometric-mean-variance-14 kp=hypergeometric-mean-variance d=2 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(10, 4, 3)$, find the standard deviation of $X$. Round to $4$ decimal places.
 
 **Answer:** 0.7483
@@ -177,7 +177,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-15 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-15 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? A club has $40$ members, $14$ of them women. A committee of $8$ is chosen at random. Find the variance of the number of women on the committee. Round to $4$ decimal places.
 
 **Answer:** 1.4933
@@ -192,7 +192,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-16 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-16 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? A box holds $15$ red, $10$ blue and $5$ green cubes. Nine cubes are drawn at random, one after another, with none put back. Find the variance of the number of blue cubes drawn. Round to $4$ decimal places.
 
 **Answer:** 1.4483
@@ -206,7 +206,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-17 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-17 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? A lot has $45$ units and $20$ of them are defective. Twelve units are drawn at random without replacement. Find the standard deviation of the number of defective units drawn. Round to $4$ decimal places.
 
 **Answer:** 1.4907
@@ -220,7 +220,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-18 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-18 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? A pool has $36$ parts and $15$ of them are faulty. Nine parts are picked at random without replacement. Find the standard deviation of the number of faulty parts picked. Round to $4$ decimal places.
 
 **Answer:** 1.2990
@@ -234,7 +234,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-19 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-19 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(18, 9, 6)$, find $\text{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{18}{17}
@@ -247,7 +247,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-20 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-20 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(100, 30, 10)$, find $\text{Var}[X]$. Round to $4$ decimal places.
 
 **Answer:** 1.9091
@@ -261,7 +261,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-21 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-21 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec3
 ? A sample of $n = 12$ is drawn without replacement from a population of $N = 60$. Find the finite population correction factor $\dfrac{N-n}{N-1}$. Give an exact fraction.
 
 **Answer:** \frac{48}{59}
@@ -274,7 +274,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-22 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-22 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec3
 ? A lot has $N = 50$ units, $20$ of them defective, and $10$ are drawn without replacement, giving a hypergeometric count with variance $V_H$. If the draws were made with replacement, the count would be binomial $B(10, 0.4)$ with variance $V_B$. Find $\dfrac{V_H}{V_B}$. Give an exact fraction.
 
 **Answer:** \frac{40}{49}
@@ -287,7 +287,7 @@ $$\text{Var}[X] = \frac{nK(N-K)(N-n)}{N^2(N-1)}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-23 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-23 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec3
 ? Let $X \sim \text{Hypergeometric}(N, K, n)$ with $n > 1$, and let $p = K/N$. Which statements are true?
 
 I. $\text{Var}[X]$ is smaller than $np(1-p)$.
@@ -313,7 +313,7 @@ III. The correction factor $\dfrac{N-n}{N-1}$ is less than $1$.
 
 ---
 
-:: id=hypergeometric-mean-variance-24 kp=hypergeometric-mean-variance d=3
+:: id=hypergeometric-mean-variance-24 kp=hypergeometric-mean-variance d=3 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(20, 8, 5)$, so that $p = \dfrac{8}{20}$, fill in the working for $\text{Var}[X]$ in the form $np(1-p)\cdot\dfrac{N-n}{N-1}$.
 
 **Template:** $\text{Var}[X] = \blank{5}\cdot\blank{0.4}\cdot\blank{0.6}\cdot\dfrac{\blank{15}}{\blank{19}}$
@@ -327,7 +327,7 @@ $$\text{Var}[X] = np(1-p)\cdot\frac{N-n}{N-1}, \qquad p = \frac{K}{N}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-25 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-25 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec2
 ? A lot has $30$ units and $12$ are defective. A single unit is drawn ($n = 1$). Let $X$ be the number of defective units drawn, so $X \sim \text{Hypergeometric}(30, 12, 1)$. Find $\text{Var}[X]$.
 
 **Answer:** 0.24
@@ -340,7 +340,7 @@ $$\text{Var}[X] = np(1-p)\cdot\frac{N-n}{N-1}, \qquad p = \frac{K}{N}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-26 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-26 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec2
 ? A box has $15$ parts and $6$ are faulty. All $15$ parts are drawn, so $X \sim \text{Hypergeometric}(15, 6, 15)$. Find $\text{Var}[X]$.
 
 **Answer:** 0
@@ -353,7 +353,7 @@ $$\text{Var}[X] = np(1-p)\cdot\frac{N-n}{N-1}, \qquad p = \frac{K}{N}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-27 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-27 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec3
 ? A lot has $24$ parts and $9$ of them are defective. Six parts are drawn. By how much is the variance of the number of defective parts larger when the draws are made with replacement than when they are made without replacement? Round to $4$ decimal places.
 
 **Answer:** 0.3057
@@ -367,7 +367,7 @@ $$\text{Var}[X] = np(1-p)\cdot\frac{N-n}{N-1}, \qquad p = \frac{K}{N}.$$
 
 ---
 
-:: id=hypergeometric-mean-variance-28 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-28 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec3
 ? Let $X \sim \text{Hypergeometric}(N, K, n)$ and $p = K/N$. Which statements are true?
 
 I. If $n = 1$, then $\text{Var}[X] = p(1-p)$.
@@ -393,7 +393,7 @@ III. If the sample is exactly $10\%$ of the population ($n = 0.1N$), then $\text
 
 ---
 
-:: id=hypergeometric-mean-variance-29 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-29 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec1
 ? A lot has $20$ units and $8$ are defective. Five units are drawn without replacement. Find the expected number of **good** units in the sample.
 
 **Answer:** 3
@@ -406,7 +406,7 @@ III. If the sample is exactly $10\%$ of the population ($n = 0.1N$), then $\text
 
 ---
 
-:: id=hypergeometric-mean-variance-30 kp=hypergeometric-mean-variance d=4
+:: id=hypergeometric-mean-variance-30 kp=hypergeometric-mean-variance d=4 section=hypergeometric-mean-variance-sec2
 ? A warehouse holds $500$ units and $200$ of them are defective. Ten units are drawn without replacement. Find the standard deviation of the number of defective units drawn. Round to $4$ decimal places.
 
 **Answer:** 1.5352
@@ -420,7 +420,7 @@ III. If the sample is exactly $10\%$ of the population ($n = 0.1N$), then $\text
 
 ---
 
-:: id=hypergeometric-mean-variance-31 kp=hypergeometric-mean-variance d=5
+:: id=hypergeometric-mean-variance-31 kp=hypergeometric-mean-variance d=5 section=hypergeometric-mean-variance-sec2
 ? Given $X \sim \text{Hypergeometric}(20, 8, 5)$, find $E[X^2]$. Round to $4$ decimal places.
 
 **Answer:** 4.9474
@@ -435,7 +435,7 @@ III. If the sample is exactly $10\%$ of the population ($n = 0.1N$), then $\text
 
 ---
 
-:: id=hypergeometric-mean-variance-32 kp=hypergeometric-mean-variance d=5
+:: id=hypergeometric-mean-variance-32 kp=hypergeometric-mean-variance d=5 section=hypergeometric-mean-variance-sec2
 ? A lot has $20$ units and $8$ are defective. Five units are drawn without replacement, and $X$ is the number of defective ones. Each defective unit found costs $\$3$ to fix, and there is a flat fee of $\$2$, so the total cost is $Y = 3X + 2$. Find $\text{Var}[Y]$. Round to $4$ decimal places.
 
 **Answer:** 8.5263
@@ -450,7 +450,7 @@ III. If the sample is exactly $10\%$ of the population ($n = 0.1N$), then $\text
 
 ---
 
-:: id=hypergeometric-mean-variance-33 kp=hypergeometric-mean-variance d=5
+:: id=hypergeometric-mean-variance-33 kp=hypergeometric-mean-variance d=5 section=hypergeometric-mean-variance-sec2
 ? Eight units are drawn without replacement from a lot of $40$ units, of which some are defective. The expected number of defective units drawn is $2.4$. Find the variance of the number of defective units drawn. Round to $4$ decimal places.
 
 **Answer:** 1.3785

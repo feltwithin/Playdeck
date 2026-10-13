@@ -1,4 +1,4 @@
-:: id=mutually-exclusive-events-01 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-01 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = \dfrac15$, $P(B) = \dfrac14$ and $P(A \cup B) = \dfrac{9}{20}$. Which statement is correct?
 
 1. $A$ and $B$ are not mutually exclusive, because $P(A) \ne P(B)$
@@ -18,7 +18,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-02 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-02 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.3$, $P(B) = 0.45$ and $P(A \cup B) = 0.6$. Which statement is correct?
 
 1. $A$ and $B$ are mutually exclusive, because $P(A \cap B) = 0$
@@ -36,7 +36,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-03 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-03 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = \dfrac16$, $P(B) = \dfrac13$ and $P(A \cup B) = \dfrac12$. Which statement is correct?
 
 1. $A$ and $B$ are not mutually exclusive, because $P(A \cap B) \ne 0$
@@ -54,7 +54,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-04 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-04 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.4$, $P(B) = 0.35$ and $P(A \cup B) = 0.7$. Which statement is correct?
 
 1. $A$ and $B$ are mutually exclusive, because $P(A \cup B) > P(A)$
@@ -72,7 +72,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-05 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-05 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive. Given $P(A) = 0.35$ and $P(A \cup B) = 0.6$, find $P(B)$.
 
 **Answer:** 0.25
@@ -84,7 +84,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-06 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-06 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive. Given $P(A) = 0.18$ and $P(A \cup B) = 0.5$, find $P(B)$.
 
 **Answer:** 0.32
@@ -96,7 +96,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-07 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-07 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive. Given $P(A) = \dfrac3{10}$ and $P(A \cup B) = \dfrac45$, find $P(B)$. Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -108,7 +108,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-08 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-08 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive. Given $P(A) = \dfrac19$ and $P(A \cup B) = \dfrac5{12}$, find $P(B)$. Give a fraction.
 
 **Answer:** \frac{11}{36}
@@ -120,7 +120,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-09 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-09 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec3
 ? A tray holds $3$ red, $5$ green, $4$ blue and $8$ yellow indicator lights. One light is chosen at random. What is the probability that it is red or green? Give a fraction.
 
 **Answer:** \frac{2}{5}
@@ -134,7 +134,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-10 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-10 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec3
 ? A bin holds $12$ resistors rated $10\ \Omega$, $18$ rated $22\ \Omega$, $6$ rated $47\ \Omega$ and $14$ rated $100\ \Omega$. One resistor is drawn at random. What is the probability that it is rated $22\ \Omega$ or $47\ \Omega$? Give a fraction.
 
 **Answer:** \frac{12}{25}
@@ -148,7 +148,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-11 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-11 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec3
 ? The first character of a sensor ID is a uniformly random capital letter from $\text{A}$ to $\text{Z}$. What is the probability that it is $\text{M}$ or $\text{N}$? Give a fraction.
 
 **Answer:** \frac{1}{13}
@@ -162,7 +162,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-12 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-12 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec3
 ? A fair spinner has $10$ equal sections numbered $1$ to $10$. What is the probability that it stops on a prime number or on a multiple of $4$? Give a fraction.
 
 **Answer:** \frac{3}{5}
@@ -176,7 +176,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-13 kp=mutually-exclusive-events d=1
+:: id=mutually-exclusive-events-13 kp=mutually-exclusive-events d=1 section=mutually-exclusive-events-sec3
 ? A fair die is rolled once. Which pair of events is mutually exclusive?
 
 1. "the result is even" and "the result is prime"
@@ -196,7 +196,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-14 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-14 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? The first character of a product code is chosen at random from the $26$ capital letters and the $10$ digits $0$ to $9$, all equally likely. What is the probability that it is a vowel ($\text{A}, \text{E}, \text{I}, \text{O}, \text{U}$) or an odd digit? Give a fraction.
 
 **Answer:** \frac{5}{18}
@@ -211,7 +211,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-15 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-15 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? The king of clubs and the nine of clubs are removed from a standard deck, and one card is drawn at random from the remaining $50$ cards. What is the probability that it is a king or a club? Give a fraction.
 
 *Hint: a standard deck has $13$ clubs and $4$ kings.*
@@ -228,7 +228,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-16 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-16 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? A bin holds $8$ steel, $12$ brass, $5$ nylon and $15$ copper bolts. One bolt is chosen at random. What is the probability that it is steel, brass or nylon? Give a fraction.
 
 **Answer:** \frac{5}{8}
@@ -243,7 +243,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 
 ---
 
-:: id=mutually-exclusive-events-17 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-17 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(B) = 2P(A)$ and $P(A \cup B) = 0.45$. Find $P(A)$.
 
 **Answer:** 0.15
@@ -258,7 +258,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-18 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-18 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(A) = 3P(B)$ and $P(A \cup B) = \dfrac25$. Find $P(A)$. Give a fraction.
 
 **Answer:** \frac{3}{10}
@@ -273,7 +273,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-19 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-19 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = \dfrac38$, $P(B) = \dfrac13$ and $P(A \cup B) = \dfrac{17}{24}$. Which statement is correct?
 
 1. $A$ and $B$ are not mutually exclusive, because $P(A \cap B) \ne 0$
@@ -292,7 +292,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-20 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-20 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.36$, $P(B) = 0.28$ and $P(A \cup B) = 0.5$. Which statement is correct?
 
 1. $A$ and $B$ are mutually exclusive, because $P(A \cap B) = 0$
@@ -311,7 +311,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-21 kp=mutually-exclusive-events d=2
+:: id=mutually-exclusive-events-21 kp=mutually-exclusive-events d=2 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.25$, $P(B) = 0.4$ and $P(A \cup B) = 0.65$. What is $P(A \cap B)$?
 
 **Answer:** 0
@@ -323,7 +323,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-22 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-22 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? Two fair dice are rolled. What is the probability that the sum of the two numbers is $3$ or $10$? Give a fraction.
 
 **Answer:** \frac{5}{36}
@@ -338,7 +338,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-23 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-23 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? A two-digit number from $10$ to $99$ is chosen at random, each number being equally likely. What is the probability that it is a multiple of $11$ or has digits that add to $3$? Give a fraction.
 
 **Answer:** \frac{2}{15}
@@ -353,7 +353,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad \text{mutually exclusive} \iff
 
 ---
 
-:: id=mutually-exclusive-events-24 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-24 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec2
 ? Events $A$, $B$ and $C$ are mutually exclusive, with $P(A) = 0.2$, $P(B) = 0.35$ and $P(A \cup B \cup C) = 0.9$. Find $P(C)$.
 
 **Answer:** 0.35
@@ -368,7 +368,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 
 ---
 
-:: id=mutually-exclusive-events-25 kp=mutually-exclusive-events d=4
+:: id=mutually-exclusive-events-25 kp=mutually-exclusive-events d=4 section=mutually-exclusive-events-sec1
 ? Let $A$ and $B$ be events with $P(A) > 0$ and $P(B) > 0$. Which statements are true?
 
 I. If $A$ and $B$ are mutually exclusive, then $P(A \cup B) = P(A) + P(B)$.
@@ -393,7 +393,7 @@ III. If $A$ and $B$ are mutually exclusive, then $P(A) + P(B) \le 1$.
 
 ---
 
-:: id=mutually-exclusive-events-26 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-26 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(A) = 0.55$ and $P((A \cup B)') = 0.15$. Find $P(B)$.
 
 **Answer:** 0.3
@@ -408,7 +408,7 @@ $$P\big((A \cup B)'\big) = 1 - P(A \cup B), \qquad P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-27 kp=mutually-exclusive-events d=4
+:: id=mutually-exclusive-events-27 kp=mutually-exclusive-events d=4 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(A \cup B) = 0.8$ and $P(A) - P(B) = 0.2$. Find $P(A)$.
 
 **Answer:** 0.5
@@ -423,7 +423,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-28 kp=mutually-exclusive-events d=4
+:: id=mutually-exclusive-events-28 kp=mutually-exclusive-events d=4 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.5$, $P(B) = 0.4$ and $P((A \cup B)') = 0.2$. Find $P(A \cap B)$.
 
 **Answer:** 0.1
@@ -438,7 +438,7 @@ $$P\big((A \cup B)'\big) = 1 - P(A \cup B), \qquad P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-29 kp=mutually-exclusive-events d=5
+:: id=mutually-exclusive-events-29 kp=mutually-exclusive-events d=5 section=mutually-exclusive-events-sec2
 ? Events $A$, $B$ and $C$ are mutually exclusive, with $P(B) = 2P(A)$, $P(C) = 3P(A)$ and $P(A \cup B \cup C) = 0.9$. Find $P(C)$.
 
 **Answer:** 0.45
@@ -454,7 +454,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 
 ---
 
-:: id=mutually-exclusive-events-30 kp=mutually-exclusive-events d=4
+:: id=mutually-exclusive-events-30 kp=mutually-exclusive-events d=4 section=mutually-exclusive-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.6$ and $P(B) = 0.5$. Which statement is correct?
 
 1. $A$ and $B$ must be mutually exclusive
@@ -476,7 +476,7 @@ and every probability, including a union, must stay at most $1$.
 
 ---
 
-:: id=mutually-exclusive-events-31 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-31 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(A') = 0.7$ and $P(A \cup B) = 0.55$. Find $P(B)$.
 
 **Answer:** 0.25
@@ -491,7 +491,7 @@ $$P(A) = 1 - P(A'), \qquad P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-32 kp=mutually-exclusive-events d=4
+:: id=mutually-exclusive-events-32 kp=mutually-exclusive-events d=4 section=mutually-exclusive-events-sec2
 ? Events $A$ and $B$ are mutually exclusive, with $P(A) = x$, $P(B) = 2x - 0.05$ and $P(A \cup B) = 0.7$. Find $P(B)$.
 
 **Answer:** 0.45
@@ -506,7 +506,7 @@ $$P(A \cup B) = P(A) + P(B).$$
 
 ---
 
-:: id=mutually-exclusive-events-33 kp=mutually-exclusive-events d=5
+:: id=mutually-exclusive-events-33 kp=mutually-exclusive-events d=5 section=mutually-exclusive-events-sec2
 ? Events $A$, $B$ and $C$ are mutually exclusive. Their probabilities satisfy $P(A) = 2P(C)$ and $P(B) = P(C) + 0.1$, and $P(A \cup B \cup C) = 0.8$. Find $P(A)$. Give a decimal.
 
 **Answer:** 0.35
@@ -522,7 +522,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C).$$
 
 ---
 
-:: id=mutually-exclusive-events-34 kp=mutually-exclusive-events d=3
+:: id=mutually-exclusive-events-34 kp=mutually-exclusive-events d=3 section=mutually-exclusive-events-sec3
 ? Two fair dice are rolled. What is the probability that the sum is $7$ or that the two dice show the same number? Give a fraction.
 
 **Answer:** \frac{1}{3}

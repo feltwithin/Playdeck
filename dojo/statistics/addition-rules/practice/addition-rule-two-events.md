@@ -1,4 +1,4 @@
-:: id=addition-rule-two-events-01 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-01 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec1
 ? On a production line, let $S$ be the event that a board has a solder fault and $K$ the event that it has a connector fault. Given $P(S) = 0.32$, $P(K) = 0.41$ and $P(S \cap K) = 0.15$, find the probability that a board has a solder fault **or** a connector fault.
 
 **Answer:** 0.58
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=addition-rule-two-events-02 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-02 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.27$, $P(B) = 0.36$ and $P(A \cap B) = 0.09$. Find $P(A \cup B)$.
 
 **Answer:** 0.54
@@ -22,7 +22,7 @@
 
 ---
 
-:: id=addition-rule-two-events-03 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-03 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec1
 ? Events $A$ and $B$ have $P(A) = \dfrac25$, $P(B) = \dfrac14$ and $P(A \cap B) = \dfrac1{10}$. Find $P(A \cup B)$. Give a fraction.
 
 **Answer:** \frac{11}{20}
@@ -34,7 +34,7 @@
 
 ---
 
-:: id=addition-rule-two-events-04 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-04 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec1
 ? Events $A$ and $B$ have $P(A) = \dfrac38$, $P(B) = \dfrac12$ and $P(A \cap B) = \dfrac18$. Find $P(A \cup B)$. Give a fraction.
 
 **Answer:** \frac{3}{4}
@@ -46,7 +46,7 @@
 
 ---
 
-:: id=addition-rule-two-events-05 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-05 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = 0.55$, $P(B) = 0.35$ and $P(A \cup B) = 0.7$. Find $P(A \cap B)$.
 
 **Answer:** 0.2
@@ -58,7 +58,7 @@
 
 ---
 
-:: id=addition-rule-two-events-06 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-06 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec2
 ? In a batch of cables, $62\%$ have a jacket flaw, $48\%$ have a contact flaw, and $85\%$ have at least one of the two flaws. What is the probability that a cable chosen at random has both flaws? Give a decimal.
 
 **Answer:** 0.25
@@ -73,7 +73,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-07 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-07 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = 0.3$, $P(A \cup B) = 0.65$ and $P(A \cap B) = 0.15$. Find $P(B)$.
 
 **Answer:** 0.5
@@ -85,7 +85,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-08 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-08 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec2
 ? Of the wafers in a lot, the probability that a wafer is scratched, or has a void, or both is $0.8$. The probability that it has a void is $0.4$, and the probability that it has both a scratch and a void is $0.1$. What is the probability that a wafer is scratched?
 
 **Answer:** 0.5
@@ -100,7 +100,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-09 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-09 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec3
 ? A fair $8$-sided die is numbered $1$ to $8$. What is the probability of rolling a prime number or an odd number? Give a fraction.
 
 **Answer:** \frac{5}{8}
@@ -115,7 +115,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-10 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-10 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec5
 ? A team has $14$ engineers and $6$ technicians. Of these, $5$ engineers and $2$ technicians hold a safety certificate. One team member is chosen at random. What is the probability that they are an engineer or hold a safety certificate? Give a fraction.
 
 **Answer:** \frac{4}{5}
@@ -130,7 +130,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-11 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-11 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec3
 ? A fair $24$-sided die is numbered $1$ to $24$. What is the probability of rolling a multiple of $5$ or an even number? Give a fraction.
 
 **Answer:** \frac{7}{12}
@@ -145,7 +145,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-12 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-12 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec1
 ? Which expression gives $P(A \cup B)$ for any two events $A$ and $B$?
 
 1. $P(A) + P(B)$
@@ -166,7 +166,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-13 kp=addition-rule-two-events d=1
+:: id=addition-rule-two-events-13 kp=addition-rule-two-events d=1 section=addition-rule-two-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.4$, $P(B) = 0.35$ and $P(A \cap B) = 0.15$. Fill in the addition rule.
 
 **Template:** $P(A \cup B) = \blank{0.4} + \blank{0.35} - \blank{0.15} = \blank{0.6}$
@@ -181,7 +181,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-14 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-14 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec4
 ? A card is drawn at random from a standard $52$-card deck. What is the probability of drawing a red card or a face card (a jack, queen or king)? Give a fraction.
 
 **Answer:** \frac{8}{13}
@@ -196,7 +196,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-15 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-15 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec4
 ? A card is drawn at random from a standard $52$-card deck. What is the probability of drawing a card numbered $3$ to $9$ (inclusive) or a black card? Give a fraction.
 
 *Hint: aces and face cards are not numbered. Each suit has one card of each number from $2$ to $10$.*
@@ -214,7 +214,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-16 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-16 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec4
 ? A card is drawn at random from a standard $52$-card deck. What is the probability of drawing an odd-numbered card ($3, 5, 7$ or $9$) or a heart? Give a fraction.
 
 **Answer:** \frac{25}{52}
@@ -230,7 +230,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-17 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-17 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec5
 ? A spinner has $10$ equal sections labelled $\text{A}$ to $\text{J}$. What is the probability that it stops on a vowel or on a letter that comes before $\text{F}$ in the alphabet? Give a decimal.
 
 **Answer:** 0.6
@@ -245,7 +245,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-18 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-18 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec5
 ? A box holds $20$ cards numbered $1$ to $20$. One card is drawn at random. What is the probability that its number is a multiple of $4$ or less than $7$? Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -260,7 +260,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-19 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-19 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec2
 ? In a sample of VS-100 units, $40\%$ show output drift in the first test, $30\%$ show drift in the second test, and $55\%$ show drift in at least one of the two tests. What is the probability that a unit shows drift in **both** tests? Give a decimal.
 
 **Answer:** 0.15
@@ -276,7 +276,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-20 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-20 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = \dfrac38$, $P(B) = \dfrac12$ and $P(A \cup B) = \dfrac34$. Find $P(A \cap B)$. Give a fraction.
 
 **Answer:** \frac{1}{8}
@@ -289,7 +289,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-21 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-21 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = \dfrac15$, $P(A \cup B) = \dfrac7{15}$ and $P(A \cap B) = \dfrac1{15}$. Find $P(B)$. Give a fraction.
 
 **Answer:** \frac{1}{3}
@@ -302,7 +302,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-22 kp=addition-rule-two-events d=2
+:: id=addition-rule-two-events-22 kp=addition-rule-two-events d=2 section=addition-rule-two-events-sec5
 ? Of $50$ circuit boards, $18$ have a solder fault, $14$ have a firmware fault and $9$ have both. One board is chosen at random. What is the probability that it has a solder fault or a firmware fault? Give a fraction.
 
 **Answer:** \frac{23}{50}
@@ -317,7 +317,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-23 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-23 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec3
 ? A fair $30$-sided die is numbered $1$ to $30$. What is the probability of rolling a number divisible by $4$ or divisible by $6$? Give a fraction.
 
 **Answer:** \frac{1}{3}
@@ -333,7 +333,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-24 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-24 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec4
 ? A card is drawn at random from a standard $52$-card deck. What is the probability of drawing a black card or a card with a prime number ($2, 3, 5$ or $7$)? Give a fraction.
 
 **Answer:** \frac{17}{26}
@@ -349,7 +349,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-25 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-25 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec5
 ? A group has $15$ men and $25$ women. Of the men, $6$ are left-handed, and of the women, $10$ are left-handed. One person is chosen at random. What is the probability that the person is a woman or left-handed? Give a fraction.
 
 **Answer:** \frac{31}{40}
@@ -365,7 +365,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-26 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-26 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec1
 ? In a sample of VS-100 units, $34\%$ have a drift fault, $27\%$ have a noise fault, and $12\%$ have both. What is the probability that a unit has **neither** fault? Give a decimal.
 
 **Answer:** 0.51
@@ -380,7 +380,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{neither}) = 1 - P(A \c
 
 ---
 
-:: id=addition-rule-two-events-27 kp=addition-rule-two-events d=3
+:: id=addition-rule-two-events-27 kp=addition-rule-two-events d=3 section=addition-rule-two-events-sec3
 ? A $3$-digit code is made by choosing each digit from $0$ to $9$ independently at random, with repeats allowed. What is the probability that the code starts with a $7$ or ends with a $7$?
 
 **Answer:** 0.19
@@ -396,7 +396,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-28 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-28 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec5
 ? An integer is chosen at random from $1$ to $100$. What is the probability that it is divisible by $6$ or by $8$? Give a decimal.
 
 **Answer:** 0.24
@@ -412,7 +412,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-29 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-29 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ satisfy $P(A) = 2P(B)$, $P(A \cap B) = 0.15$ and $P(A \cup B) = 0.9$. Find $P(A)$.
 
 **Answer:** 0.7
@@ -428,7 +428,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-30 kp=addition-rule-two-events d=5
+:: id=addition-rule-two-events-30 kp=addition-rule-two-events d=5 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ satisfy $P(A \cap B) = x$, $P(A) = 3x$, $P(B) = 5x$ and $P(A \cup B) = 0.7$. Find $x$.
 
 **Answer:** 0.1
@@ -445,7 +445,7 @@ where the subtraction removes the overlap that was counted twice.
 
 ---
 
-:: id=addition-rule-two-events-31 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-31 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec2
 ? Which of these sets of values **cannot** be the probabilities $P(A)$, $P(B)$ and $P(A \cap B)$ of two events $A$ and $B$?
 
 1. $P(A) = 0.5$, $P(B) = 0.4$, $P(A \cap B) = 0.2$
@@ -466,7 +466,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad 0 \le P(\cdot) \le 1.$$
 
 ---
 
-:: id=addition-rule-two-events-32 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-32 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \cup B) = 0.7$. What is the probability that **exactly one** of the two events happens?
 
 **Answer:** 0.5
@@ -481,7 +481,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{exactly one}) = P(A) +
 
 ---
 
-:: id=addition-rule-two-events-33 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-33 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec2
 ? Events $A$ and $B$ have $P(A) = 0.7$ and $P(B) = 0.6$. What is the **smallest** value that $P(A \cap B)$ can take?
 
 **Answer:** 0.3
@@ -494,7 +494,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{exactly one}) = P(A) +
 
 ---
 
-:: id=addition-rule-two-events-34 kp=addition-rule-two-events d=4
+:: id=addition-rule-two-events-34 kp=addition-rule-two-events d=4 section=addition-rule-two-events-sec1
 ? Which statements are true for any events $A$ and $B$?
 
 I. $P(A \cup B) \ge P(A)$
@@ -522,7 +522,7 @@ together with the fact that the overlap $A \cap B$ lies inside both $A$ and $B$,
 
 ---
 
-:: id=addition-rule-two-events-35 kp=addition-rule-two-events d=5
+:: id=addition-rule-two-events-35 kp=addition-rule-two-events d=5 section=addition-rule-two-events-sec2
 ? A bit stream is checked in two ways. Let $A$ be the event that the parity check fails and $B$ the event that the checksum fails. The probability that the parity check fails is $0.12$ more than the probability that the checksum fails, and $P(A \cap B) = 0.1$ and $P(A \cup B) = 0.8$. What is $P(B)$? Give a decimal.
 
 **Answer:** 0.39

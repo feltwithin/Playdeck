@@ -1,4 +1,4 @@
-:: id=frequency-histograms-01 kp=frequency-histograms d=2
+:: id=frequency-histograms-01 kp=frequency-histograms d=2 section=frequency-histograms-sec1
 ? Pull strengths of wire bonds range from $7.4$ N to $34.6$ N. Which set of class intervals covers the whole range with no gaps and no overlaps?
 
 1. $10 \le x < 20$, $20 \le x < 30$, $30 \le x < 40$
@@ -19,7 +19,7 @@ $$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qqu
 
 ---
 
-:: id=frequency-histograms-02 kp=frequency-histograms d=3
+:: id=frequency-histograms-02 kp=frequency-histograms d=3 section=frequency-histograms-sec1
 ? Response times of a sensor range from $0.82$ s to $3.47$ s. Which set of equal-width classes covers the whole range with no gaps and no overlaps?
 
 1. $1.0 \le x < 1.5$, $1.5 \le x < 2.0$, $2.0 \le x < 2.5$, $2.5 \le x < 3.0$, $3.0 \le x < 3.5$
@@ -39,7 +39,7 @@ $$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qqu
 
 ---
 
-:: id=frequency-histograms-03 kp=frequency-histograms d=1
+:: id=frequency-histograms-03 kp=frequency-histograms d=1 section=frequency-histograms-sec1
 ? A test engineer has $12$ measured delays, ranging from $0$ s to $100$ s, and groups them into classes of width $2$ s. Which statement best explains why this is a poor choice?
 
 1. Continuous data cannot be grouped into classes of equal width.
@@ -60,7 +60,7 @@ and a common rule of thumb is to use about $\sqrt{n}$ classes for $n$ observatio
 
 ---
 
-:: id=frequency-histograms-04 kp=frequency-histograms d=3
+:: id=frequency-histograms-04 kp=frequency-histograms d=3 section=frequency-histograms-sec2
 ? Eleven cycle times, in seconds, are
 
 $$7, \quad 10, \quad 14, \quad 20, \quad 5, \quad 22, \quad 10, \quad 29, \quad 19, \quad 20, \quad 3.$$
@@ -84,7 +84,7 @@ Tally them into the classes $0 \le x < 10$, $10 \le x < 20$ and $20 \le x < 30$.
 
 ---
 
-:: id=frequency-histograms-05 kp=frequency-histograms d=3
+:: id=frequency-histograms-05 kp=frequency-histograms d=3 section=frequency-histograms-sec2
 ? Ten reaction times, in seconds, are
 
 $$2.0, \quad 2.5, \quad 3.0, \quad 3.0, \quad 4.1, \quad 3.9, \quad 4.0, \quad 2.9, \quad 4.0, \quad 3.5.$$
@@ -108,7 +108,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 
 ---
 
-:: id=frequency-histograms-06 kp=frequency-histograms d=2
+:: id=frequency-histograms-06 kp=frequency-histograms d=2 section=frequency-histograms-sec2
 ? Classes of width $5$ start at $20$: $20 \le x < 25$, $25 \le x < 30$, $30 \le x < 35$, and so on. A value on a boundary belongs to the class that starts there. Give the lower boundary of the class that contains each value.
 
 **Input:** The value $25$:
@@ -127,7 +127,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 
 ---
 
-:: id=frequency-histograms-07 kp=frequency-histograms d=2
+:: id=frequency-histograms-07 kp=frequency-histograms d=2 section=frequency-histograms-sec3
 ? A frequency table for $25$ measured lengths shows the frequencies $4, 7, 6, 5$ in its four classes. To check the table, find how many measurements the frequencies account for, and how many of the $25$ are missing from the table.
 
 **Input:** Measurements accounted for:
@@ -144,7 +144,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-08 kp=frequency-histograms d=2
+:: id=frequency-histograms-08 kp=frequency-histograms d=2 section=frequency-histograms-sec3
 ? A frequency table for $30$ temperatures has these classes. The frequency of the last class is missing.
 
 | temperature $x$ ($^\circ$C) | frequency |
@@ -168,7 +168,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-09 kp=frequency-histograms d=2
+:: id=frequency-histograms-09 kp=frequency-histograms d=2 section=frequency-histograms-sec3
 ? A frequency table for $48$ readings has six classes with frequencies $2, 9, 15, ?, 6, 3$. Find the missing frequency.
 
 **Answer:** 13
@@ -182,7 +182,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-10 kp=frequency-histograms d=1
+:: id=frequency-histograms-10 kp=frequency-histograms d=1 section=frequency-histograms-sec5
 ? Thirty settling times are tallied as follows.
 
 | time $x$ (ms) | frequency |
@@ -212,7 +212,7 @@ Which description matches the histogram of this table?
 
 ---
 
-:: id=frequency-histograms-11 kp=frequency-histograms d=1
+:: id=frequency-histograms-11 kp=frequency-histograms d=1 section=frequency-histograms-sec5
 ? A histogram has been drawn from a frequency table of continuous measurements. Which of the following statements are true?
 
 I. The class intervals are placed on the horizontal axis.
@@ -238,7 +238,7 @@ III. The height of each bar equals the frequency of its class.
 
 ---
 
-:: id=frequency-histograms-12 kp=frequency-histograms d=1
+:: id=frequency-histograms-12 kp=frequency-histograms d=1 section=frequency-histograms-sec6
 ? A frequency polygon is drawn for continuous data. What is the midpoint of the class $45 \le x < 55$, which is the $x$-coordinate of the point plotted for it?
 
 **Answer:** 50
@@ -252,7 +252,7 @@ $$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
 
 ---
 
-:: id=frequency-histograms-13 kp=frequency-histograms d=1
+:: id=frequency-histograms-13 kp=frequency-histograms d=1 section=frequency-histograms-sec6
 ? To draw a frequency polygon, a student plots each class at its midpoint. What midpoint should be used for the class $0.6 \le x < 1.0$?
 
 **Answer:** 0.8
@@ -266,7 +266,7 @@ $$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
 
 ---
 
-:: id=frequency-histograms-14 kp=frequency-histograms d=2
+:: id=frequency-histograms-14 kp=frequency-histograms d=2 section=frequency-histograms-sec7
 ? The frequency polygon approximates the distribution of a set of measurements.
 
 ![Frequency polygon with its peak at 15 and a tail stretching right](https://posh-nightingale-269.convex.site/dojo/figures/98b8a2d36e5041fe.svg)
@@ -296,7 +296,7 @@ III. The distribution is roughly symmetric.
 
 ---
 
-:: id=frequency-histograms-15 kp=frequency-histograms d=2
+:: id=frequency-histograms-15 kp=frequency-histograms d=2 section=frequency-histograms-sec7
 ? The frequency polygon approximates the distribution of a set of measurements.
 
 ![Frequency polygon, symmetric with a single peak at 35](https://posh-nightingale-269.convex.site/dojo/figures/f2001248b61468a9.svg)
@@ -326,7 +326,7 @@ III. The tallest point lies above $50$.
 
 ---
 
-:: id=frequency-histograms-16 kp=frequency-histograms d=1
+:: id=frequency-histograms-16 kp=frequency-histograms d=1 section=frequency-histograms-sec7
 ? The frequency polygon represents a set of start-up times.
 
 ![Frequency polygon with peaks at 15 and 55](https://posh-nightingale-269.convex.site/dojo/figures/387a9b7477b2648f.svg)
@@ -349,7 +349,7 @@ Which statement best describes its shape?
 
 ---
 
-:: id=frequency-histograms-17 kp=frequency-histograms d=2
+:: id=frequency-histograms-17 kp=frequency-histograms d=2 section=frequency-histograms-sec7
 ? The frequency polygon represents a set of battery lifetimes.
 
 ![Frequency polygon with its peak at 45 and a tail stretching left](https://posh-nightingale-269.convex.site/dojo/figures/cb3d98126bdb236f.svg)
@@ -372,7 +372,7 @@ Which statement best describes its shape?
 
 ---
 
-:: id=frequency-histograms-18 kp=frequency-histograms d=2
+:: id=frequency-histograms-18 kp=frequency-histograms d=2 section=frequency-histograms-sec4
 ? Forty readings are tallied into four classes with frequencies $8, 15, 12, 5$. Find the relative frequency of the second class.
 
 **Answer:** 0.375
@@ -389,7 +389,7 @@ $$\frac{15}{40} = 0.375.$$
 
 ---
 
-:: id=frequency-histograms-19 kp=frequency-histograms d=3
+:: id=frequency-histograms-19 kp=frequency-histograms d=3 section=frequency-histograms-sec4
 ? Thirty-five stress readings are tallied below.
 
 | stress $x$ (MPa) | frequency |
@@ -417,7 +417,7 @@ $$4 + 9 + 13 = 26.$$
 
 ---
 
-:: id=frequency-histograms-20 kp=frequency-histograms d=3
+:: id=frequency-histograms-20 kp=frequency-histograms d=3 section=frequency-histograms-sec4
 ? Forty readings of tensile strength are tallied below.
 
 | strength $x$ (MPa) | frequency |
@@ -445,7 +445,7 @@ $$\frac{8}{40} = 0.2.$$
 
 ---
 
-:: id=frequency-histograms-21 kp=frequency-histograms d=4
+:: id=frequency-histograms-21 kp=frequency-histograms d=4 section=frequency-histograms-sec4
 ? Some readings are tallied into five classes with frequencies $6, ?, 15, 9, 4$. The relative frequency of the third class, the one with frequency $15$, is $0.30$. Find the missing frequency.
 
 **Answer:** 16
@@ -464,7 +464,7 @@ $$n = \frac{15}{0.30} = 50.$$
 
 ---
 
-:: id=frequency-histograms-22 kp=frequency-histograms d=4
+:: id=frequency-histograms-22 kp=frequency-histograms d=4 section=frequency-histograms-sec4
 ? The histogram shows the diameters, in millimetres, of $36$ pins.
 
 ![Histogram over 20 to 50 with the tallest bar over 35 to 40](https://posh-nightingale-269.convex.site/dojo/figures/235c06f3768fce55.svg)
@@ -486,7 +486,7 @@ $$\frac{15}{36} = \frac{5}{12}.$$
 
 ---
 
-:: id=frequency-histograms-23 kp=frequency-histograms d=5
+:: id=frequency-histograms-23 kp=frequency-histograms d=5 section=frequency-histograms-sec4
 ? Five classes have frequencies $8, 14, x, 9, 5$. The cumulative relative frequency at the end of the third class is $0.72$. That is, $72\%$ of all the readings are in the first three classes. Find $x$.
 
 **Answer:** 14

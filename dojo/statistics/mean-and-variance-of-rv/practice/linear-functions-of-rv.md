@@ -1,4 +1,4 @@
-:: id=linear-functions-of-rv-01 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-01 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec1
 ? Compute $E[7]$.
 
 **Answer:** 7
@@ -12,7 +12,7 @@ $$E[c] = c, \quad \operatorname{Var}[c] = 0, \qquad E[aX + b] = a\,E[X] + b, \qu
 
 ---
 
-:: id=linear-functions-of-rv-02 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-02 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec2
 ? Compute $\operatorname{Var}[12]$.
 
 **Answer:** 0
@@ -26,7 +26,7 @@ $$E[c] = c, \quad \operatorname{Var}[c] = 0, \qquad E[aX + b] = a\,E[X] + b, \qu
 
 ---
 
-:: id=linear-functions-of-rv-03 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-03 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec3
 ? $E[X] = -2$. Compute $E[4X]$.
 
 **Answer:** -8
@@ -38,7 +38,7 @@ $$E[c] = c, \quad \operatorname{Var}[c] = 0, \qquad E[aX + b] = a\,E[X] + b, \qu
 
 ---
 
-:: id=linear-functions-of-rv-04 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-04 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec5
 ? $\operatorname{Var}[X] = 6$. Compute $\operatorname{Var}[3X]$.
 
 **Answer:** 54
@@ -50,7 +50,7 @@ $$E[c] = c, \quad \operatorname{Var}[c] = 0, \qquad E[aX + b] = a\,E[X] + b, \qu
 
 ---
 
-:: id=linear-functions-of-rv-05 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-05 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec4
 ? $E[X] = 5$. Compute $E[2X + 3]$.
 
 **Answer:** 13
@@ -64,7 +64,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad \operatorname{Var}[aX + b] = a^2 \operatorname
 
 ---
 
-:: id=linear-functions-of-rv-06 kp=linear-functions-of-rv d=1
+:: id=linear-functions-of-rv-06 kp=linear-functions-of-rv d=1 section=linear-functions-of-rv-sec6
 ? $\operatorname{Var}[X] = 3$. Compute $\operatorname{Var}[5X + 2]$.
 
 **Answer:** 75
@@ -76,7 +76,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad \operatorname{Var}[aX + b] = a^2 \operatorname
 
 ---
 
-:: id=linear-functions-of-rv-07 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-07 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec1
 ? Let $k = 6$ be a constant. Compute $E[k^2 + 4]$.
 
 **Answer:** 40
@@ -90,7 +90,7 @@ $$E[c] = c, \qquad \operatorname{Var}[c] = 0.$$
 
 ---
 
-:: id=linear-functions-of-rv-08 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-08 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec2
 ? Let $k = 2$ be a constant. Compute $\operatorname{Var}[k^3 - 1]$.
 
 **Answer:** 0
@@ -104,7 +104,7 @@ $$E[c] = c, \qquad \operatorname{Var}[c] = 0.$$
 
 ---
 
-:: id=linear-functions-of-rv-09 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-09 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec3
 ? The number $X$ of failed units in a pack has this PMF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -124,7 +124,7 @@ $$E[aX] = a\,E[X], \qquad E[X] = \sum_x x\,f(x).$$
 
 ---
 
-:: id=linear-functions-of-rv-10 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-10 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec5
 ? $X$ has this PMF and $E[X] = 1.75$.
 
 | $x$ | 1 | 2 | 3 |
@@ -145,7 +145,7 @@ $$\operatorname{Var}[aX] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-11 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-11 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec4
 ? $E[X] = -3$. Compute $E[1 - 4X]$.
 
 **Answer:** 13
@@ -159,7 +159,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad \operatorname{Var}[aX + b] = a^2 \operatorname
 
 ---
 
-:: id=linear-functions-of-rv-12 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-12 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec6
 ? $\operatorname{Var}[X] = 4$. Compute $\operatorname{Var}[7 - 3X]$.
 
 **Answer:** 36
@@ -173,7 +173,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad \operatorname{Var}[aX + b] = a^2 \operatorname
 
 ---
 
-:: id=linear-functions-of-rv-13 kp=linear-functions-of-rv d=2
+:: id=linear-functions-of-rv-13 kp=linear-functions-of-rv d=2 section=linear-functions-of-rv-sec4
 ? The repair time $X$, in days, has this PMF.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -193,7 +193,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad E[X] = \sum_x x\,f(x).$$
 
 ---
 
-:: id=linear-functions-of-rv-14 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-14 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec6
 ? $X$ equals $2$ or $4$ with probability $0.5$ each, and $E[X] = 3$. Compute $\operatorname{Var}[2 - 5X]$.
 
 **Answer:** 25
@@ -208,7 +208,7 @@ $$\operatorname{Var}[aX + b] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-15 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-15 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec3
 ? The number $X$ of failed units has this PMF.
 
 | $x$ | 0 | 1 | 2 |
@@ -229,7 +229,7 @@ $$E[aX] = a\,E[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-16 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-16 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec4
 ? The number $X$ of failed units has this PMF.
 
 | $x$ | 0 | 1 | 2 |
@@ -250,7 +250,7 @@ $$E[aX + b] = a\,E[X] + b.$$
 
 ---
 
-:: id=linear-functions-of-rv-17 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-17 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec5
 ? The number $X$ of failed units has this PMF.
 
 | $x$ | 0 | 1 | 2 |
@@ -271,7 +271,7 @@ $$\operatorname{Var}[aX] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-18 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-18 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec6
 ? $X$ takes the values $0$, $1$ and $2$ with probabilities $0.25$, $0.5$ and $0.25$, and $E[X] = 1$. Compute $\operatorname{Var}[3 - 4X]$.
 
 **Answer:** 8
@@ -286,7 +286,7 @@ $$\operatorname{Var}[aX + b] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-19 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-19 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec4
 ? A furnace temperature $C$ in degrees Celsius has $E[C] = 20$. The same temperature in Fahrenheit is $F = 1.8\,C + 32$. Find $E[F]$.
 
 **Answer:** 68
@@ -301,7 +301,7 @@ $$E[aC + b] = a\,E[C] + b.$$
 
 ---
 
-:: id=linear-functions-of-rv-20 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-20 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec6
 ? A furnace temperature $C$ in degrees Celsius has $\operatorname{Var}[C] = 25$. The same temperature in Fahrenheit is $F = 1.8\,C + 32$. Find $\operatorname{Var}[F]$.
 
 **Answer:** 81
@@ -316,7 +316,7 @@ $$\operatorname{Var}[aC + b] = a^2 \operatorname{Var}[C].$$
 
 ---
 
-:: id=linear-functions-of-rv-21 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-21 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec4
 ? $X$ has this PMF.
 
 | $x$ | 1 | 2 | 3 |
@@ -337,7 +337,7 @@ $$E[aX + b] = a\,E[X] + b.$$
 
 ---
 
-:: id=linear-functions-of-rv-22 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-22 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec5
 ? $X$ has this PMF and $E[X] = 3$.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -358,7 +358,7 @@ $$\operatorname{Var}[aX] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-23 kp=linear-functions-of-rv d=3
+:: id=linear-functions-of-rv-23 kp=linear-functions-of-rv d=3 section=linear-functions-of-rv-sec2
 ? Let $k = 3$ be a constant. Compute $\operatorname{Var}[2k^2 - 5k]$.
 
 **Answer:** 0
@@ -373,7 +373,7 @@ $$E[c] = c, \qquad \operatorname{Var}[c] = 0.$$
 
 ---
 
-:: id=linear-functions-of-rv-24 kp=linear-functions-of-rv d=4
+:: id=linear-functions-of-rv-24 kp=linear-functions-of-rv d=4 section=linear-functions-of-rv-sec6
 ? The number $X$ of failed units in a pack has this PMF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -395,7 +395,7 @@ $$\operatorname{Var}[aX + b] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-25 kp=linear-functions-of-rv d=4
+:: id=linear-functions-of-rv-25 kp=linear-functions-of-rv d=4 section=linear-functions-of-rv-sec4
 ? The number $X$ of failed units has PMF $f(x) = \dfrac{x}{10}$ for $x = 1, 2, 3, 4$. Compute $E[7 - 2X]$.
 
 **Answer:** 1
@@ -410,7 +410,7 @@ $$E[aX + b] = a\,E[X] + b, \qquad E[X] = \sum_x x\,f(x).$$
 
 ---
 
-:: id=linear-functions-of-rv-26 kp=linear-functions-of-rv d=4
+:: id=linear-functions-of-rv-26 kp=linear-functions-of-rv d=4 section=linear-functions-of-rv-sec6
 ? The number $X$ of failed units has PMF $f(x) = \dfrac{x}{10}$ for $x = 1, 2, 3, 4$. Compute $\operatorname{Var}[7 - 2X]$.
 
 **Answer:** 4
@@ -425,7 +425,7 @@ $$\operatorname{Var}[aX + b] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-27 kp=linear-functions-of-rv d=4
+:: id=linear-functions-of-rv-27 kp=linear-functions-of-rv d=4 section=linear-functions-of-rv-sec4
 ? A sensor's raw reading $X$ has $E[X] = 12.5$. The calibrated reading is $Y = \dfrac{X - 5}{2}$. Find $E[Y]$.
 
 **Answer:** 3.75
@@ -443,7 +443,7 @@ $$E[Y] = \tfrac12(12.5) - \tfrac52 = 6.25 - 2.5.$$
 
 ---
 
-:: id=linear-functions-of-rv-28 kp=linear-functions-of-rv d=4
+:: id=linear-functions-of-rv-28 kp=linear-functions-of-rv d=4 section=linear-functions-of-rv-sec6
 ? A sensor's raw reading $X$ has $\operatorname{Var}[X] = 36$. The calibrated reading is $Y = \dfrac{X - 5}{2}$. Find $\operatorname{Var}[Y]$.
 
 **Answer:** 9
@@ -458,7 +458,7 @@ $$\operatorname{Var}[aX + b] = a^2 \operatorname{Var}[X].$$
 
 ---
 
-:: id=linear-functions-of-rv-29 kp=linear-functions-of-rv d=5
+:: id=linear-functions-of-rv-29 kp=linear-functions-of-rv d=5 section=linear-functions-of-rv-sec5
 ? The number $X$ of defective chips in a tray has PMF $f(x) = \dfrac{x}{21}$ for $x = 1, 2, \dots, 6$. Compute $\operatorname{Var}[3X + 1]$.
 
 **Answer:** 20
@@ -477,7 +477,7 @@ $$\operatorname{Var}[X] = 21 - \frac{169}{9} = \frac{189 - 169}{9} = \frac{20}{9
 
 ---
 
-:: id=linear-functions-of-rv-30 kp=linear-functions-of-rv d=5
+:: id=linear-functions-of-rv-30 kp=linear-functions-of-rv d=5 section=linear-functions-of-rv-sec4
 ? The number $X$ of defective chips in a tray has PMF $f(x) = \dfrac{x}{21}$ for $x = 1, 2, \dots, 6$. Compute $E[3X + 1]$. Give an exact fraction or integer.
 
 **Answer:** 14

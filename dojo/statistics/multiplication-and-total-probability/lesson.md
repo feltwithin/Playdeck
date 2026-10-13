@@ -45,7 +45,7 @@ $$P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1).$$
 ---
 
 ## Example: from a joint probability to a conditional one
-:: role=example kp=multiplication-rule-probability
+:: role=example kp=multiplication-rule-probability id=multiplication-rule-probability-sec1
 
 Events $A$ and $B$ have $P(B) = \dfrac{3}{5}$ and $P(A \cap B) = \dfrac{3}{10}$. Find $P(A \mid B)$.
 
@@ -86,7 +86,7 @@ $$\frac{3}{10} \cdot \frac{5}{3} = \frac{15}{30} = \frac{1}{2}.$$
 ---
 
 ## Example: a conditional probability in a word problem
-:: role=example kp=multiplication-rule-probability
+:: role=example kp=multiplication-rule-probability id=multiplication-rule-probability-sec2
 
 A number is chosen at random from the integers $1$ to $12$. Given that it is even, what is the probability that it is greater than $8$?
 
@@ -131,7 +131,7 @@ $$P(G \mid E) = \frac{1/6}{1/2} = \frac{1}{6} \cdot 2 = \frac{1}{3}.$$
 ---
 
 ## Example: using the multiplication rule to switch the condition
-:: role=example kp=multiplication-rule-probability
+:: role=example kp=multiplication-rule-probability id=multiplication-rule-probability-sec3
 
 Events $A$ and $B$ have $P(A \mid B) = 0.4$, $P(A) = 0.5$ and $P(B) = 0.3$. Find $P(B \mid A)$.
 
@@ -172,7 +172,7 @@ $$P(B \mid A) = \frac{P(A \cap B)}{P(A)} = \frac{0.12}{0.5} = 0.24.$$
 ---
 
 ## Example: drawing without replacement
-:: role=example kp=multiplication-rule-probability
+:: role=example kp=multiplication-rule-probability id=multiplication-rule-probability-sec4
 
 A box holds $4$ red, $2$ blue and $3$ green marbles. Two marbles are drawn one after the other, without putting the first back. What is the probability that both are red?
 
@@ -242,7 +242,7 @@ To use it, name the event you want ($A$), name the two cases ($B$ and $B'$), and
 ---
 
 ## Example: adding the two cases from counts
-:: role=example kp=total-probability-two-events
+:: role=example kp=total-probability-two-events id=total-probability-two-events-sec1
 
 Bin $X$ has $12$ chips, of which $5$ are faulty. Bin $Y$ has $18$ chips, of which $4$ are faulty. The chips are mixed and one is chosen at random. What is the probability that it is faulty?
 
@@ -289,7 +289,7 @@ $$P(F) = \frac{5}{30} + \frac{4}{30} = \frac{9}{30} = \frac{3}{10}.$$
 ---
 
 ## Example: the law with conditional probabilities
-:: role=example kp=total-probability-two-events
+:: role=example kp=total-probability-two-events id=total-probability-two-events-sec2
 
 A quarter of the boards come from line $1$ and the other three quarters from line $2$. One tenth of line $1$'s boards are defective, and one twentieth of line $2$'s boards are defective. What is the probability that a randomly chosen board is defective?
 
@@ -340,7 +340,7 @@ $$P(D) = \frac{2}{80} + \frac{3}{80} = \frac{5}{80} = \frac{1}{16}.$$
 ---
 
 ## Example: solving for a missing rate
-:: role=example kp=total-probability-two-events
+:: role=example kp=total-probability-two-events id=total-probability-two-events-sec3
 
 Line $A$ makes $40\%$ of the components and line $B$ makes the other $60\%$. Of the components from line $A$, $5\%$ are defective. Overall, $8\%$ of all components are defective. What is the probability that a component from line $B$ is defective?
 
@@ -407,7 +407,7 @@ Here is a small count example. A garden has three beds with $8$, $10$ and $12$ p
 ---
 
 ## Example: finding a missing piece of a partition
-:: role=example kp=total-probability-partition
+:: role=example kp=total-probability-partition id=total-probability-partition-sec1
 
 A lab has $50$ boards in three trays $A$, $B$ and $C$. In all, $18$ boards are faulty. Tray $A$ holds $6$ faulty boards and tray $C$ holds $5$. What is the probability that a randomly chosen board is faulty **and** from tray $B$?
 
@@ -452,7 +452,7 @@ $$P(F \cap B) = \frac{18 - 6 - 5}{50} = \frac{7}{50}.$$
 ---
 
 ## Example: three cases with conditional probabilities
-:: role=example kp=total-probability-partition
+:: role=example kp=total-probability-partition id=total-probability-partition-sec2
 
 Three factories $X$, $Y$ and $Z$ make the same part. Factory $X$ makes $50\%$ of the parts and $2\%$ of its parts are defective. Factory $Y$ makes $30\%$ and $4\%$ of its parts are defective. Factory $Z$ makes $20\%$ and $5\%$ of its parts are defective. What is the probability that a randomly chosen part is defective?
 
@@ -503,7 +503,7 @@ $$P(D) = 0.032.$$
 ---
 
 ## Example: finding the rate in the last case
-:: role=example kp=total-probability-partition
+:: role=example kp=total-probability-partition id=total-probability-partition-sec3
 
 A call centre routes $50\%$ of calls to team $A$, $30\%$ to team $B$ and $20\%$ to team $C$. Six percent of calls to team $A$ and ten percent of calls to team $B$ are escalated. Overall, $8\%$ of all calls are escalated. What proportion of calls to team $C$ are escalated?
 

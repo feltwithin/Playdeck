@@ -125,6 +125,12 @@ parent's namespace. See [forks.md §2](forks.md).
 - **KP key**: unique within the course. A prerequisite may be written as a bare
   key (same course) or as `topicKey/kpKey` for clarity. Both resolve to the same
   KP, and the parser rejects unknown keys.
+- **`from:`** (optional, per KP): bare keys of published KPs this one was split
+  from. Replay reads their logs as part of this KP's, and publish replays every
+  student with progress on them, so progress carries over to each new KP. Publish
+  refuses a key the course never published. Drafts uploaded with one `group`
+  are accepted together in one publish, so a split never leaves a KP or item id
+  in two topics.
 - **Lesson id** and **item id**: unique within the course, and **stable forever**.
   Attempts and progress reference them. Renaming an id means retiring the
   old one and creating a new one. Publish shows this to the admin as

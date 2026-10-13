@@ -1,4 +1,4 @@
-:: id=quartiles-and-iqr-01 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-01 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec1
 ? The data set $8, 3, 8, 5, 1, 6, 3$ is arranged from smallest to largest. What value is in the fourth position?
 
 **Answer:** 5
@@ -11,7 +11,7 @@
 
 ---
 
-:: id=quartiles-and-iqr-02 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-02 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec1
 ? The data set $15, 22, 9, 22, 18, 9$ is arranged from smallest to largest. What value is in the fifth position?
 
 **Answer:** 22
@@ -24,7 +24,7 @@
 
 ---
 
-:: id=quartiles-and-iqr-03 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-03 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec1
 ? Seven bearing diameters, in millimetres, are $20, 13, 17, 13, 8, 20, 17$. Arrange them from smallest to largest. What values are in the third and sixth positions?
 
 **Input:** Third position:
@@ -40,7 +40,7 @@
 
 ---
 
-:: id=quartiles-and-iqr-04 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-04 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec2
 ? What is the range of the data set?
 
 $$21, \quad 8, \quad 30, \quad 12, \quad 17, \quad 5$$
@@ -54,7 +54,7 @@ $$21, \quad 8, \quad 30, \quad 12, \quad 17, \quad 5$$
 
 ---
 
-:: id=quartiles-and-iqr-05 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-05 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec2
 ? The maximum temperature inside a cabinet, in $^\circ$C, over seven days was
 
 $$31, \quad 28, \quad 35, \quad 26, \quad 33, \quad 29, \quad 30.$$
@@ -73,7 +73,7 @@ the largest value minus the smallest.
 
 ---
 
-:: id=quartiles-and-iqr-06 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-06 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec2
 ? Six ambient temperatures, in $^\circ$C, are
 
 $$-7, \quad 3, \quad -2, \quad 8, \quad -5, \quad 0.$$
@@ -89,7 +89,7 @@ Find the range.
 
 ---
 
-:: id=quartiles-and-iqr-07 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-07 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec3
 ? Find the third quartile $Q_3$ of the ordered data set
 
 $$2, \quad 6, \quad 9, \quad 14, \quad 18, \quad 23, \quad 27.$$
@@ -104,7 +104,7 @@ $$2, \quad 6, \quad 9, \quad 14, \quad 18, \quad 23, \quad 27.$$
 
 ---
 
-:: id=quartiles-and-iqr-08 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-08 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec4
 ? Find the first and third quartiles of the ordered data set
 
 $$4, \quad 6, \quad 9, \quad 13, \quad 15, \quad 20, \quad 22, \quad 29.$$
@@ -122,7 +122,7 @@ $$4, \quad 6, \quad 9, \quad 13, \quad 15, \quad 20, \quad 22, \quad 29.$$
 
 ---
 
-:: id=quartiles-and-iqr-09 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-09 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec4
 ? Find the first and third quartiles of the ordered data set
 
 $$3, \quad 5, \quad 8, \quad 11, \quad 14, \quad 16, \quad 19, \quad 23, \quad 27.$$
@@ -140,7 +140,7 @@ $$3, \quad 5, \quad 8, \quad 11, \quad 14, \quad 16, \quad 19, \quad 23, \quad 2
 
 ---
 
-:: id=quartiles-and-iqr-10 kp=quartiles-and-iqr d=3
+:: id=quartiles-and-iqr-10 kp=quartiles-and-iqr d=3 section=quartiles-and-iqr-sec4
 ? Nine fan speeds, in hundreds of rpm, are
 
 $$17, \quad 29, \quad 9, \quad 22, \quad 13, \quad 35, \quad 25, \quad 19, \quad 31.$$
@@ -161,7 +161,7 @@ Find the first and third quartiles.
 
 ---
 
-:: id=quartiles-and-iqr-11 kp=quartiles-and-iqr d=3
+:: id=quartiles-and-iqr-11 kp=quartiles-and-iqr d=3 section=quartiles-and-iqr-sec4
 ? Ten leak-test pressures, in kPa, are
 
 $$58, \quad 44, \quad 61, \quad 49, \quad 53, \quad 47, \quad 66, \quad 52, \quad 57, \quad 50.$$
@@ -182,7 +182,7 @@ Find the first and third quartiles.
 
 ---
 
-:: id=quartiles-and-iqr-12 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-12 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec3
 ? Find the first quartile $Q_1$ of the ordered data set
 
 $$4, \quad 6, \quad 9, \quad 12, \quad 15, \quad 19, \quad 24.$$
@@ -197,7 +197,7 @@ $$4, \quad 6, \quad 9, \quad 12, \quad 15, \quad 19, \quad 24.$$
 
 ---
 
-:: id=quartiles-and-iqr-13 kp=quartiles-and-iqr d=3
+:: id=quartiles-and-iqr-13 kp=quartiles-and-iqr d=3 section=quartiles-and-iqr-sec4
 ? Consider the ordered data set
 
 $$1, \quad 3, \quad 6, \quad 8, \quad 11, \quad 13, \quad 16, \quad 20.$$
@@ -218,7 +218,7 @@ Find the first quartile $Q_1$ and the third quartile $Q_3$.
 
 ---
 
-:: id=quartiles-and-iqr-14 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-14 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec5
 ? A data set has first quartile $Q_1 = 22$ and third quartile $Q_3 = 37$. What is the interquartile range?
 
 **Answer:** 15
@@ -230,7 +230,7 @@ Find the first quartile $Q_1$ and the third quartile $Q_3$.
 
 ---
 
-:: id=quartiles-and-iqr-15 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-15 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec5
 ? Find the interquartile range of the ordered data set
 
 $$5, \quad 8, \quad 11, \quad 15, \quad 18, \quad 24, \quad 26, \quad 31.$$
@@ -245,7 +245,7 @@ $$5, \quad 8, \quad 11, \quad 15, \quad 18, \quad 24, \quad 26, \quad 31.$$
 
 ---
 
-:: id=quartiles-and-iqr-16 kp=quartiles-and-iqr d=4
+:: id=quartiles-and-iqr-16 kp=quartiles-and-iqr d=4 section=quartiles-and-iqr-sec5
 ? Twelve film-thickness measurements, in micrometres, are
 
 $$4.2, \quad 3.8, \quad 5.1, \quad 4.6, \quad 3.9, \quad 4.4, \quad 5.0, \quad 4.8, \quad 4.1, \quad 5.3, \quad 4.5, \quad 3.7.$$
@@ -266,7 +266,7 @@ $$\text{IQR} = Q_3 - Q_1.$$
 
 ---
 
-:: id=quartiles-and-iqr-17 kp=quartiles-and-iqr d=5
+:: id=quartiles-and-iqr-17 kp=quartiles-and-iqr d=5 section=quartiles-and-iqr-sec5
 ? Fifteen delivery times, in minutes, are
 
 $$72, \quad 65, \quad 80, \quad 68, \quad 71, \quad 95, \quad 66, \quad 74, \quad 69, \quad 77, \quad 70, \quad 67, \quad 73, \quad 64, \quad 75.$$
@@ -287,7 +287,7 @@ $$\text{IQR} = Q_3 - Q_1.$$
 
 ---
 
-:: id=quartiles-and-iqr-18 kp=quartiles-and-iqr d=3
+:: id=quartiles-and-iqr-18 kp=quartiles-and-iqr d=3 section=quartiles-and-iqr-sec6
 ? For the ordered data set $6, 9, 12, 15, 18, 22, 27, 35$, a value of $8$ is observed. Which statement best describes where it lies relative to the quartiles?
 
 1. In the lowest quarter, below the first quartile $Q_1$.
@@ -307,7 +307,7 @@ $$\text{IQR} = Q_3 - Q_1.$$
 
 ---
 
-:: id=quartiles-and-iqr-19 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-19 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec6
 ? A data set has quartiles $Q_1 = 35$, $Q_2 = 48$ and $Q_3 = 60$. A value of $41$ is observed. Which statements are true?
 
 I. The value lies below the median.
@@ -333,7 +333,7 @@ III. The value lies above the third quartile.
 
 ---
 
-:: id=quartiles-and-iqr-20 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-20 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec7
 ? Consider the ordered data set
 
 $$2, \quad 4, \quad 4, \quad 7, \quad 9, \quad 11, \quad 13, \quad 13, \quad 16, \quad 20.$$
@@ -352,7 +352,7 @@ where $n$ is the number of observations.
 
 ---
 
-:: id=quartiles-and-iqr-21 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-21 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec7
 ? In a lot of $32$ sensors, one sensor's offset is greater than or equal to that of $24$ sensors, counting itself. Find its percentile rank, as a whole-number percentage.
 
 **Answer:** 75
@@ -367,7 +367,7 @@ where $n$ is the number of observations.
 
 ---
 
-:: id=quartiles-and-iqr-22 kp=quartiles-and-iqr d=3
+:: id=quartiles-and-iqr-22 kp=quartiles-and-iqr d=3 section=quartiles-and-iqr-sec7
 ? Twelve boards have the following numbers of solder defects:
 
 $$8, \quad 5, \quad 8, \quad 12, \quad 3, \quad 5, \quad 9, \quad 5, \quad 14, \quad 8, \quad 6, \quad 10.$$
@@ -387,7 +387,7 @@ where $n$ is the number of observations.
 
 ---
 
-:: id=quartiles-and-iqr-23 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-23 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec8
 ? A cable's tensile strength is at the $90$th percentile of its production batch. Which statement best interprets this?
 
 1. The cable passed $90\%$ of its strength tests.
@@ -406,7 +406,7 @@ where $n$ is the number of observations.
 
 ---
 
-:: id=quartiles-and-iqr-24 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-24 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec8
 ? A battery cell's capacity is at the $60$th percentile for its production batch. Which statements are true?
 
 I. About $60\%$ of the cells in the batch have a capacity at or below this cell's.
@@ -432,7 +432,7 @@ III. This cell's capacity is $60\%$ of the rated capacity.
 
 ---
 
-:: id=quartiles-and-iqr-25 kp=quartiles-and-iqr d=1
+:: id=quartiles-and-iqr-25 kp=quartiles-and-iqr d=1 section=quartiles-and-iqr-sec9
 ? Production line A has a yield at the $55$th percentile of its plant's lines. Production line B, at a different plant, has a yield at the $80$th percentile of that plant's lines. Which statement best explains who stands higher relative to their own plant?
 
 1. Line A, because a lower percentile means a better position.
@@ -451,7 +451,7 @@ III. This cell's capacity is $60\%$ of the rated capacity.
 
 ---
 
-:: id=quartiles-and-iqr-26 kp=quartiles-and-iqr d=2
+:: id=quartiles-and-iqr-26 kp=quartiles-and-iqr d=2 section=quartiles-and-iqr-sec9
 ? Cell X is at the $40$th percentile of its manufacturing batch for capacity. Cell Y is at the $65$th percentile of a different batch. Which statements are true?
 
 I. Y stands higher relative to its own batch than X does relative to theirs.
@@ -477,7 +477,7 @@ III. The comparison is based on position within each batch.
 
 ---
 
-:: id=quartiles-and-iqr-27 kp=quartiles-and-iqr d=4
+:: id=quartiles-and-iqr-27 kp=quartiles-and-iqr d=4 section=quartiles-and-iqr-sec7
 ? Twenty bit-error counts from a link test, one per run, are
 
 $$27, \quad 35, \quad 31, \quad 22, \quad 40, \quad 31, \quad 28, \quad 25, \quad 33, \quad 31, \quad 19, \quad 38, \quad 30, \quad 26, \quad 31, \quad 29, \quad 36, \quad 24, \quad 31, \quad 34.$$

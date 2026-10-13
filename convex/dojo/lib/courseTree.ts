@@ -3,7 +3,7 @@ import type { AppCtx } from "../../lib/identity"
 import { contentCourseIdsOf } from "./access"
 
 /** Same bounds as `courseModel.ts` (+1 so overflow is detectable). */
-const MAX_TOPICS = 61
+const MAX_TOPICS = 151
 const MAX_KPS = 401
 const MAX_LESSONS = 501
 

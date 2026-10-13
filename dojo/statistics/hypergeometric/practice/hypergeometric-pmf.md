@@ -1,4 +1,4 @@
-:: id=hypergeometric-pmf-01 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-01 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec1
 ? A pouch holds $11$ tokens and $5$ of them are gold. Four tokens are drawn at random without replacement, and $X$ counts the gold tokens in the sample. Fill in the working for $P(X = 2)$. Put the choice of gold tokens first on top.
 
 **Template:** $P(X = 2) = \dfrac{\dbinom{\blank{5}}{\blank{2}}\dbinom{\blank{6}}{\blank{2}}}{\dbinom{\blank{11}}{\blank{4}}}$
@@ -11,7 +11,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-02 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-02 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec2
 ? Given $X \sim \text{Hypergeometric}(14, 8, 5)$, fill in the working for $P(X = 3)$.
 
 **Template:** $P(X = 3) = \dfrac{\dbinom{\blank{8}}{\blank{3}}\dbinom{\blank{6}}{\blank{2}}}{\dbinom{\blank{14}}{\blank{5}}}$
@@ -25,7 +25,7 @@ where $N$ is the population size, $K$ the number of successes in it and $n$ the 
 
 ---
 
-:: id=hypergeometric-pmf-03 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-03 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec2
 ? Given $X \sim \text{Hypergeometric}(9, 4, 3)$, compute $P(X = 1)$. Give an exact fraction.
 
 **Answer:** \frac{10}{21}
@@ -38,7 +38,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-04 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-04 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec2
 ? Given $X \sim \text{Hypergeometric}(10, 6, 4)$, compute $P(X = 2)$. Give an exact fraction.
 
 **Answer:** \frac{3}{7}
@@ -50,7 +50,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-05 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-05 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec2
 ? Given $X \sim \text{Hypergeometric}(12, 5, 3)$, compute $P(X = 0)$. Give an exact fraction.
 
 **Answer:** \frac{7}{44}
@@ -62,7 +62,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-06 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-06 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec5
 ? A box holds $14$ beads and $9$ are red. Six beads are drawn at random and $X$ counts the red ones. Find the smallest and the largest value $X$ can take.
 
 **Input:** Smallest value:
@@ -78,7 +78,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-07 kp=hypergeometric-pmf d=1
+:: id=hypergeometric-pmf-07 kp=hypergeometric-pmf d=1 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of faulty chips among $6$ chips drawn at random from a box of $40$ chips, $7$ of them faulty.
@@ -103,7 +103,7 @@ III. The number of emails received in an hour.
 
 ---
 
-:: id=hypergeometric-pmf-08 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-08 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec4
 ? A batch has $20$ wafers and $9$ are defective. Six wafers are drawn at random without replacement and $X$ counts the defective ones. Fill in the formula for $P(X = x)$.
 
 **Template:** $P(X = x) = \dfrac{\dbinom{\blank{9}}{\blank{x}}\dbinom{\blank{11}}{\blank{6-x}}}{\dbinom{\blank{20}}{\blank{6}}}$
@@ -117,7 +117,7 @@ where $\binom{K}{x}$ picks the successes, $\binom{N-K}{n-x}$ picks the failures 
 
 ---
 
-:: id=hypergeometric-pmf-09 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-09 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec4
 ? Given $X \sim \text{Hypergeometric}(26, 10, 7)$, fill in the formula for $P(X = x)$.
 
 **Template:** $P(X = x) = \dfrac{\dbinom{\blank{10}}{\blank{x}}\dbinom{\blank{16}}{\blank{7-x}}}{\dbinom{\blank{26}}{\blank{7}}}$
@@ -129,7 +129,7 @@ where $\binom{K}{x}$ picks the successes, $\binom{N-K}{n-x}$ picks the failures 
 
 ---
 
-:: id=hypergeometric-pmf-10 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-10 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(15, 8, 6)$, fill in the working for $P(2 < X \le 4)$. List the term for the smaller value of $x$ first.
 
 **Template:** $P(2 < X \le 4) = \dfrac{\dbinom{\blank{8}}{\blank{3}}\dbinom{\blank{7}}{\blank{3}} + \dbinom{\blank{8}}{\blank{4}}\dbinom{\blank{7}}{\blank{2}}}{\dbinom{\blank{15}}{\blank{6}}}$
@@ -141,7 +141,7 @@ where $\binom{K}{x}$ picks the successes, $\binom{N-K}{n-x}$ picks the failures 
 
 ---
 
-:: id=hypergeometric-pmf-11 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-11 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec1
 ? A rack holds $28$ sensors and $15$ of them pass the calibration test. Six sensors are picked at random without replacement. Let $X$ be the number that pass. Find $P(X = 4)$. Round to $3$ decimal places.
 
 **Answer:** 0.283
@@ -155,7 +155,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-12 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-12 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec1
 ? A class has $26$ students and $14$ of them work in the lab. Five students are chosen at random for a panel. Let $X$ be the number of lab workers on the panel. Find $P(X = 2)$. Round to $3$ decimal places.
 
 **Answer:** 0.304
@@ -168,7 +168,7 @@ $$P(X = x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}.$$
 
 ---
 
-:: id=hypergeometric-pmf-13 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-13 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(14, 6, 4)$, find $P(X < 2)$. Round to $3$ decimal places.
 
 **Answer:** 0.406
@@ -182,7 +182,7 @@ $$P(X < 2) = P(X = 0) + P(X = 1).$$
 
 ---
 
-:: id=hypergeometric-pmf-14 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-14 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(18, 9, 6)$, find $P(2 \le X < 4)$. Round to $3$ decimal places.
 
 **Answer:** 0.624
@@ -195,7 +195,7 @@ $$P(X < 2) = P(X = 0) + P(X = 1).$$
 
 ---
 
-:: id=hypergeometric-pmf-15 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-15 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec5
 ? Given $X \sim \text{Hypergeometric}(12, 10, 7)$, find the smallest and the largest value $X$ can take.
 
 **Input:** Smallest value:
@@ -211,7 +211,7 @@ $$P(X < 2) = P(X = 0) + P(X = 1).$$
 
 ---
 
-:: id=hypergeometric-pmf-16 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-16 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of customers who arrive at a counter in one minute.
@@ -236,7 +236,7 @@ III. The number of defective bolts among $8$ bolts taken one at a time from the 
 
 ---
 
-:: id=hypergeometric-pmf-17 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-17 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of faulty sensors among $6$ tested from a shipment of $25$ sensors, $4$ of which are faulty (none tested twice).
@@ -261,7 +261,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-18 kp=hypergeometric-pmf d=2
+:: id=hypergeometric-pmf-18 kp=hypergeometric-pmf d=2 section=hypergeometric-pmf-sec5
 ? Given $X \sim \text{Hypergeometric}(20, 8, 5)$, find the smallest and the largest value $X$ can take.
 
 **Input:** Smallest value:
@@ -277,7 +277,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-19 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-19 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(18, 7, 5)$, fill in the working for $P(X < 2)$. List the term for the smaller value of $x$ first.
 
 **Template:** $P(X < 2) = \dfrac{\dbinom{\blank{7}}{\blank{0}}\dbinom{\blank{11}}{\blank{5}} + \dbinom{\blank{7}}{\blank{1}}\dbinom{\blank{11}}{\blank{4}}}{\dbinom{\blank{18}}{\blank{5}}}$
@@ -290,7 +290,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-20 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-20 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(10, 3, 4)$, find $P(X \le 1)$. Give an exact fraction.
 
 **Answer:** \frac{2}{3}
@@ -303,7 +303,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-21 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-21 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(15, 6, 5)$, find $P(X \ge 3)$. Round to $3$ decimal places.
 
 **Answer:** 0.287
@@ -317,7 +317,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-22 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-22 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec3
 ? A lot has $24$ units and $5$ of them are defective. Six units are tested without replacement. Let $X$ be the number of defective units found. Find $P(X \ge 1)$. Round to $4$ decimal places.
 
 **Answer:** 0.7984
@@ -331,7 +331,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-23 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-23 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec7
 ? A box of tiles holds $8$ oak, $7$ pine and $5$ teak tiles. Five tiles are drawn at random, one after another, with none put back. What is the probability that exactly $2$ of them are oak? Round to $4$ decimal places.
 
 **Answer:** 0.3973
@@ -345,7 +345,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-24 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-24 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec1
 ? A company has $14$ women and $11$ men. A team of $6$ is chosen at random. What is the probability that exactly $4$ of them are women? Round to $4$ decimal places.
 
 **Answer:** 0.3109
@@ -359,7 +359,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-25 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-25 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec7
 ? Five cards are dealt from a standard deck of $52$ cards, which has $13$ hearts. What is the probability of exactly $2$ hearts? Round to $4$ decimal places.
 
 **Answer:** 0.2743
@@ -373,7 +373,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-26 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-26 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec5
 ? Given $X \sim \text{Hypergeometric}(25, 20, 18)$, find the smallest and the largest value $X$ can take.
 
 **Input:** Smallest value:
@@ -390,7 +390,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-27 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-27 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec5
 ? Given $X \sim \text{Hypergeometric}(16, 5, 12)$, find the smallest and the largest value $X$ can take.
 
 **Input:** Smallest value:
@@ -407,7 +407,7 @@ III. The number of women on a committee of $5$ chosen at random from $9$ women a
 
 ---
 
-:: id=hypergeometric-pmf-28 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-28 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of cards until the first heart appears when cards are turned over from a shuffled deck.
@@ -432,7 +432,7 @@ III. The number of defective items among $10$ taken from a production line that 
 
 ---
 
-:: id=hypergeometric-pmf-29 kp=hypergeometric-pmf d=3
+:: id=hypergeometric-pmf-29 kp=hypergeometric-pmf d=3 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of first-year students on a $4$-person panel chosen at random from a class of $30$ in which $12$ are first-years.
@@ -457,7 +457,7 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-30 kp=hypergeometric-pmf d=4
+:: id=hypergeometric-pmf-30 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(12, 9, 7)$, find $P(X < 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.6364
@@ -471,7 +471,7 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-31 kp=hypergeometric-pmf d=4
+:: id=hypergeometric-pmf-31 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(16, 11, 8)$, find $P(X \le 4)$. Round to $4$ decimal places.
 
 **Answer:** 0.1410
@@ -485,7 +485,7 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-32 kp=hypergeometric-pmf d=4
+:: id=hypergeometric-pmf-32 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(30, 12, 8)$, find $P(2 \le X \le 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.9006
@@ -499,7 +499,7 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-33 kp=hypergeometric-pmf d=4
+:: id=hypergeometric-pmf-33 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec1
 ? A coil of cable holds $12$ red, $15$ green and $3$ yellow wires. Six wires are pulled at random, one after another, with none put back. What is the probability that at least $5$ of them are red? Round to $4$ decimal places.
 
 **Answer:** 0.0256
@@ -513,7 +513,7 @@ III. The number of your lottery numbers that are drawn when $6$ numbers are draw
 
 ---
 
-:: id=hypergeometric-pmf-34 kp=hypergeometric-pmf d=4
+:: id=hypergeometric-pmf-34 kp=hypergeometric-pmf d=4 section=hypergeometric-pmf-sec6
 ? Which of the following can be modeled as a hypergeometric random variable?
 
 I. The number of hearts among the first $4$ cards turned face up from a shuffled deck.
@@ -538,7 +538,7 @@ III. The number of blue pens in a random handful of $6$ grabbed from a box of $2
 
 ---
 
-:: id=hypergeometric-pmf-35 kp=hypergeometric-pmf d=5
+:: id=hypergeometric-pmf-35 kp=hypergeometric-pmf d=5 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(40, 15, 10)$, find $P(X \ge 2)$. Round to $4$ decimal places.
 
 **Answer:** 0.9600
@@ -553,7 +553,7 @@ III. The number of blue pens in a random handful of $6$ grabbed from a box of $2
 
 ---
 
-:: id=hypergeometric-pmf-36 kp=hypergeometric-pmf d=5
+:: id=hypergeometric-pmf-36 kp=hypergeometric-pmf d=5 section=hypergeometric-pmf-sec3
 ? Given $X \sim \text{Hypergeometric}(20, 15, 12)$, find $P(X \ge 8)$. Round to $4$ decimal places.
 
 **Answer:** 0.9489
@@ -568,7 +568,7 @@ III. The number of blue pens in a random handful of $6$ grabbed from a box of $2
 
 ---
 
-:: id=hypergeometric-pmf-37 kp=hypergeometric-pmf d=5
+:: id=hypergeometric-pmf-37 kp=hypergeometric-pmf d=5 section=hypergeometric-pmf-sec7
 ? A tray holds $14$ circuit boards, $6$ of them faulty. Four boards are inspected at random without replacement. What is the probability that more of the inspected boards are faulty than sound? Round to $4$ decimal places.
 
 **Answer:** 0.1748

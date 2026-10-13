@@ -1,4 +1,4 @@
-:: id=shrunken-sample-space-01 kp=shrunken-sample-space d=1
+:: id=shrunken-sample-space-01 kp=shrunken-sample-space d=1 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the sum of the two faces. Given that the sum is $6$, what is the probability that at least one die shows an even number? Give a decimal.
 
 | + | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -22,7 +22,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-02 kp=shrunken-sample-space d=1
+:: id=shrunken-sample-space-02 kp=shrunken-sample-space d=1 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the sum of the two faces. Given that the sum is $10$, what is the probability that at least one die shows a $6$? Give a fraction.
 
 | + | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -46,7 +46,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-03 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-03 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the smaller of the two faces. Given that the smaller face is $3$, what is the probability that at least one die shows a $5$? Give a fraction.
 
 | min | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -70,7 +70,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-04 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-04 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the larger of the two faces. Given that the larger face is $5$, what is the probability that the sum of the two faces is $8$? Give a fraction.
 
 | max | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -94,7 +94,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-05 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-05 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec1
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. The table shows the product of the two faces. Given that the product is even, what is the probability that at least one die shows a $4$? Give a fraction.
 
 | × | 1 | 2 | 3 | 4 |
@@ -116,7 +116,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-06 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-06 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec1
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. The table shows the sum of the two faces. Given that the sum is at least $6$, what is the probability that at least one die shows a $4$? Give a fraction.
 
 | + | 1 | 2 | 3 | 4 |
@@ -138,7 +138,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-07 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-07 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec1
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. The table shows the product of the two faces. Given that the product is at least $6$, what is the probability that the sum of the faces is even? Give a fraction.
 
 | × | 1 | 2 | 3 | 4 |
@@ -160,7 +160,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-08 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-08 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the product of the two faces. Given that the product is at least $12$, what is the probability that at least one die shows an even number? Give a fraction.
 
 | × | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -185,7 +185,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-09 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-09 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec1
 ? Two fair six-sided dice are rolled. The table shows the sum of the two faces. Given that the sum is at least $9$, what is the probability that the product of the two faces is at least $20$? Give a fraction.
 
 | + | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -210,7 +210,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-10 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-10 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec1
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. The table shows the larger of the two faces. Given that the larger face is $3$, what is the probability that the sum of the two faces is even? Give a fraction.
 
 | max | 1 | 2 | 3 | 4 |
@@ -233,7 +233,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-11 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-11 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec2
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. Given that the sum of the two faces is at most $5$, what is the probability that the product of the faces is $4$? Give a fraction.
 
 **Answer:** \frac{3}{10}
@@ -248,7 +248,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-12 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-12 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec2
 ? Two fair tetrahedral dice (faces $1$ to $4$) are rolled. Given that the smaller of the two faces is $2$, what is the probability that the sum of the faces is at least $5$? Give a fraction.
 
 **Answer:** \frac{4}{5}
@@ -264,7 +264,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-13 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-13 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the larger of the two numbers is less than $5$, what is the probability that at least one die shows an even number? Give a fraction.
 
 **Answer:** \frac{3}{4}
@@ -280,7 +280,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-14 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-14 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the smaller of the two numbers is $2$, what is the probability that the sum is even? Give a fraction.
 
 **Answer:** \frac{5}{9}
@@ -296,7 +296,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-15 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-15 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is at least $7$, what is the probability that at least one die shows a $6$? Give a fraction.
 
 **Answer:** \frac{11}{21}
@@ -312,7 +312,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-16 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-16 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the two numbers are different, what is the probability that the sum is $7$? Give a fraction.
 
 **Answer:** \frac{1}{5}
@@ -327,7 +327,7 @@ $$P(A \mid B) = \frac{n(A \cap B)}{n(B)}, \qquad n(B') = n(S) - n(B).$$
 
 ---
 
-:: id=shrunken-sample-space-17 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-17 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is at most $5$, what is the probability that at least one die shows a $1$? Give a fraction.
 
 **Answer:** \frac{7}{10}
@@ -343,7 +343,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-18 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-18 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the two numbers differ by exactly $1$, what is the probability that the sum is greater than $7$? Give a fraction.
 
 **Answer:** \frac{2}{5}
@@ -359,7 +359,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-19 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-19 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is even, what is the probability that the sum is at least $8$? Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -375,7 +375,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-20 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-20 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the larger of the two numbers is $6$, what is the probability that the smaller number is at least $3$? Give a fraction.
 
 **Answer:** \frac{7}{11}
@@ -391,7 +391,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-21 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-21 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is $8$, what is the probability that the product of the two numbers is at least $15$? Give a fraction.
 
 **Answer:** \frac{3}{5}
@@ -407,7 +407,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-22 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-22 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair eight-sided dice are rolled. Given that the sum of the two numbers is $9$, what is the probability that the first die shows an even number? Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -423,7 +423,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-23 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-23 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair eight-sided dice are rolled. Given that the product of the two numbers is at least $40$, what is the probability that at least one die shows an $8$? Give a fraction.
 
 **Answer:** \frac{7}{10}
@@ -439,7 +439,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-24 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-24 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the product of the two numbers is $6$ or $12$, what is the probability that the sum is $7$? Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -455,7 +455,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-25 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-25 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec2
 ? Three fair coins are tossed. Given that at least one coin shows heads, what is the probability that exactly two coins show heads? Give a fraction.
 
 **Answer:** \frac{3}{7}
@@ -471,7 +471,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-26 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-26 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec2
 ? Three fair coins are tossed. Given that the first coin shows heads, what is the probability that at least two coins show heads? Give a fraction.
 
 **Answer:** \frac{3}{4}
@@ -486,7 +486,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-27 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-27 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec3
 ? A card is drawn at random from a standard $52$-card deck. Given that the card is red, what is the probability that it is a face card (jack, queen or king)? Give a fraction.
 
 **Answer:** \frac{3}{13}
@@ -501,7 +501,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-28 kp=shrunken-sample-space d=1
+:: id=shrunken-sample-space-28 kp=shrunken-sample-space d=1 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled, and you are told that the sum is $7$. To find the probability that the first die shows a $4$, which list of outcomes should you count in the denominator?
 
 1. All $36$ outcomes of the two dice
@@ -522,7 +522,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-29 kp=shrunken-sample-space d=2
+:: id=shrunken-sample-space-29 kp=shrunken-sample-space d=2 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is $9$, find the probability that the first die shows a $5$.
 
 **Template:** $P = \dfrac{\blank{1}}{\blank{4}}$
@@ -537,7 +537,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-30 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-30 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Four fair coins are tossed. Given that at least two coins show heads, what is the probability that exactly three coins show heads? Give a fraction.
 
 **Answer:** \frac{4}{11}
@@ -552,7 +552,7 @@ $$P(A \mid B) = \frac{n(A \cap B)}{n(B)}, \qquad \binom{n}{k} = \frac{n!}{k!\,(n
 
 ---
 
-:: id=shrunken-sample-space-31 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-31 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec3
 ? A card is drawn at random from a standard $52$-card deck. Given that the card is **not** a heart, what is the probability that it is a king? Give a fraction.
 
 **Answer:** \frac{1}{13}
@@ -568,7 +568,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-32 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-32 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Three fair six-sided dice are rolled. Given that all three dice show even numbers, what is the probability that the sum is $12$? Give a fraction.
 
 **Answer:** \frac{7}{27}
@@ -583,7 +583,7 @@ $$P(A \mid B) = \frac{n(A \cap B)}{n(B)}, \qquad n(B) = m_1 \times m_2 \times \c
 
 ---
 
-:: id=shrunken-sample-space-33 kp=shrunken-sample-space d=4
+:: id=shrunken-sample-space-33 kp=shrunken-sample-space d=4 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that at least one die shows a $6$ **and** the sum is at least $9$, what is the probability that the sum is at least $11$? Give a fraction.
 
 **Answer:** \frac{3}{7}
@@ -599,7 +599,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-34 kp=shrunken-sample-space d=5
+:: id=shrunken-sample-space-34 kp=shrunken-sample-space d=5 section=shrunken-sample-space-sec2
 ? Two fair eight-sided dice are rolled. Given that the two numbers differ by at least $3$, what is the probability that the sum is even? Give a fraction.
 
 **Answer:** \frac{2}{5}
@@ -616,7 +616,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-35 kp=shrunken-sample-space d=5
+:: id=shrunken-sample-space-35 kp=shrunken-sample-space d=5 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the product of the two numbers is a perfect square, what is the probability that the two dice show the same number? Give a fraction.
 
 **Answer:** \frac{3}{4}
@@ -633,7 +633,7 @@ where the condition $B$ is the new (shrunken) sample space and $n(A \cap B)$ cou
 
 ---
 
-:: id=shrunken-sample-space-36 kp=shrunken-sample-space d=3
+:: id=shrunken-sample-space-36 kp=shrunken-sample-space d=3 section=shrunken-sample-space-sec2
 ? Two fair six-sided dice are rolled. Given that the sum is **not** $7$, what is the probability that the two dice show the same number? Give a fraction.
 
 **Answer:** \frac{1}{5}

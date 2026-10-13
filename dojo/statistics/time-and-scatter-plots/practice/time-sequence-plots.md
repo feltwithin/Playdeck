@@ -1,4 +1,4 @@
-:: id=time-sequence-plots-01 kp=time-sequence-plots d=1
+:: id=time-sequence-plots-01 kp=time-sequence-plots d=1 section=time-sequence-plots-sec1
 ? A VS-100 board's output was logged once a minute, in millivolts:
 
 | Minute | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -18,7 +18,7 @@ Four points are already on the grid. Add the two missing points, for minutes $5$
 
 ---
 
-:: id=time-sequence-plots-02 kp=time-sequence-plots d=1
+:: id=time-sequence-plots-02 kp=time-sequence-plots d=1 section=time-sequence-plots-sec1
 ? The number of scrapped units from a line was counted each day for six days:
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -38,7 +38,7 @@ Four points are already on the grid. Add the two missing points, for days $5$ an
 
 ---
 
-:: id=time-sequence-plots-03 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-03 kp=time-sequence-plots d=2 section=time-sequence-plots-sec1
 ? An oven's temperature was logged once an hour:
 
 | Hour | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -59,7 +59,7 @@ Five points are already on the grid. Add the two missing points, for hours $6$ a
 
 ---
 
-:: id=time-sequence-plots-04 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-04 kp=time-sequence-plots d=3 section=time-sequence-plots-sec1
 ? A gauge's zero offset (in ppm) was recorded once a week for eight weeks:
 
 | Week | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -80,7 +80,7 @@ Five points are already on the grid. Add the three missing points, for weeks $6$
 
 ---
 
-:: id=time-sequence-plots-05 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-05 kp=time-sequence-plots d=3 section=time-sequence-plots-sec1
 ? Ten output voltages (in volts) were logged in order:
 
 | Reading | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -101,7 +101,7 @@ Seven points are already on the grid. Add the three missing points, for readings
 
 ---
 
-:: id=time-sequence-plots-06 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-06 kp=time-sequence-plots d=2 section=time-sequence-plots-sec2
 ? Twelve hourly readings from a test rig, in millivolts, are plotted in order.
 
 ![Twelve readings wobbling between 74 and 79 around a flat level](https://posh-nightingale-269.convex.site/dojo/figures/7ee0889da5010ab7.svg)
@@ -124,7 +124,7 @@ Which pattern does the plot show?
 
 ---
 
-:: id=time-sequence-plots-07 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-07 kp=time-sequence-plots d=2 section=time-sequence-plots-sec2
 ? Twelve daily readings of a current, in milliamps, are plotted in order.
 
 ![Twelve readings: six near 41, then a jump to about 51 for the last six](https://posh-nightingale-269.convex.site/dojo/figures/f8de8186fa7e51ca.svg)
@@ -147,7 +147,7 @@ Which pattern does the plot show?
 
 ---
 
-:: id=time-sequence-plots-08 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-08 kp=time-sequence-plots d=3 section=time-sequence-plots-sec4
 ? Sixteen readings from a pump test (in newtons) are plotted in order.
 
 ![Sixteen readings rising and falling in a repeating wave with peaks at readings 3 and 11](https://posh-nightingale-269.convex.site/dojo/figures/d2de2864e38e24a8.svg)
@@ -171,7 +171,7 @@ Which description fits the plot best?
 
 ---
 
-:: id=time-sequence-plots-09 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-09 kp=time-sequence-plots d=3 section=time-sequence-plots-sec2
 ? Twelve weekly frequency readings (in Hz) are plotted in order. The line goes up and down from week to week.
 
 ![Twelve readings that wobble but climb steadily from about 20 to about 35](https://posh-nightingale-269.convex.site/dojo/figures/ffab08fb87c94b3c.svg)
@@ -195,7 +195,7 @@ Which pattern does the plot show?
 
 ---
 
-:: id=time-sequence-plots-10 kp=time-sequence-plots d=1
+:: id=time-sequence-plots-10 kp=time-sequence-plots d=1 section=time-sequence-plots-sec1
 ? Ten weekly response times (in ms) of a sensor are plotted in order.
 
 ![Ten weekly readings: 15, 18, 16, 21, 24, 22, 27, 25, 30, 33](https://posh-nightingale-269.convex.site/dojo/figures/834b4162fb40e059.svg)
@@ -212,7 +212,7 @@ What was the response time in week $7$?
 
 ---
 
-:: id=time-sequence-plots-11 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-11 kp=time-sequence-plots d=2 section=time-sequence-plots-sec1
 ? A furnace's temperature (in $^\circ$C) is logged every hour. The dashed line marks the limit of $40\,^\circ$C.
 
 ![Twelve hourly readings rising slowly, with a dashed limit line at 40](https://posh-nightingale-269.convex.site/dojo/figures/81546a094f27200b.svg)
@@ -229,7 +229,7 @@ At which hour did the temperature first go **above** the limit?
 
 ---
 
-:: id=time-sequence-plots-12 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-12 kp=time-sequence-plots d=3 section=time-sequence-plots-sec1
 ? Fourteen samples were tested and their strengths (in N) are plotted in order. The dashed line marks the upper limit, $60$ N.
 
 ![Fourteen readings between 52 and 66, with a dashed limit line at 60](https://posh-nightingale-269.convex.site/dojo/figures/a9e0c1c6732a21d1.svg)
@@ -247,7 +247,7 @@ How many readings were above the limit?
 
 ---
 
-:: id=time-sequence-plots-13 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-13 kp=time-sequence-plots d=2 section=time-sequence-plots-sec3
 ? Eight readings were logged in order. The plot jumps once between the fourth and fifth readings and stays at the new level.
 
 | Reading | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -268,7 +268,7 @@ $$\text{shift} = (\text{typical level after the jump}) - (\text{typical level be
 
 ---
 
-:: id=time-sequence-plots-14 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-14 kp=time-sequence-plots d=3 section=time-sequence-plots-sec3
 ? Ten readings of a pressure (in kPa) were logged in order. The plot jumps once between the fourth and fifth readings and stays at the new level.
 
 | Reading | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -290,7 +290,7 @@ $$\text{shift} = \bar{x}_{\text{after}} - \bar{x}_{\text{before}}, \qquad \bar{x
 
 ---
 
-:: id=time-sequence-plots-15 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-15 kp=time-sequence-plots d=2 section=time-sequence-plots-sec2
 ? A wear gauge shows a steady upward trend over ten weeks. It read $18$ at week $2$ and $42$ at week $10$.
 
 On average, by how much did the reading rise per week between week $2$ and week $10$?
@@ -307,7 +307,7 @@ $$\text{rate} = \frac{\text{change in value}}{\text{change in time}} = \frac{y_{
 
 ---
 
-:: id=time-sequence-plots-16 kp=time-sequence-plots d=3
+:: id=time-sequence-plots-16 kp=time-sequence-plots d=3 section=time-sequence-plots-sec4
 ? The temperature of a coolant was logged every hour for fourteen hours:
 
 | Hour | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -333,7 +333,7 @@ the gap between one peak and the next (the pattern repeats once per cycle).
 
 ---
 
-:: id=time-sequence-plots-17 kp=time-sequence-plots d=4
+:: id=time-sequence-plots-17 kp=time-sequence-plots d=4 section=time-sequence-plots-sec3
 ? Twelve readings were logged in order. The plot is flat for the first six readings, jumps once, and is flat again at a new level for the last six readings. The first six readings average $44$, and all twelve readings average $50$.
 
 By how much did the level shift?
@@ -352,7 +352,7 @@ $$\frac{44 + m}{2} = 50.$$
 
 ---
 
-:: id=time-sequence-plots-18 kp=time-sequence-plots d=2
+:: id=time-sequence-plots-18 kp=time-sequence-plots d=2 section=time-sequence-plots-sec1
 ? Thirty hourly readings from a test rig are available, in the order they were taken.
 
 Which question can be answered from a time-sequence plot of them, but **not** from their histogram?
@@ -373,7 +373,7 @@ Which question can be answered from a time-sequence plot of them, but **not** fr
 
 ---
 
-:: id=time-sequence-plots-19 kp=time-sequence-plots d=4
+:: id=time-sequence-plots-19 kp=time-sequence-plots d=4 section=time-sequence-plots-sec1
 ? A histogram of thirty hourly readings looks symmetric and centred near $50$. The time-sequence plot of the same readings climbs steadily from about $40$ in the first hours to about $60$ in the last.
 
 Which conclusion is best supported?
@@ -395,7 +395,7 @@ Which conclusion is best supported?
 
 ---
 
-:: id=time-sequence-plots-20 kp=time-sequence-plots d=4
+:: id=time-sequence-plots-20 kp=time-sequence-plots d=4 section=time-sequence-plots-sec1
 ? A reactor's pH was logged once an hour for ten hours:
 
 | Hour | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |

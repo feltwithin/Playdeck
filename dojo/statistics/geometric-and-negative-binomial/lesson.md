@@ -37,7 +37,7 @@ We write $X \sim \text{Geom}(p)$. There is no largest value of $x$, because the 
 ---
 
 ## Example: the probability at a point
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec1
 
 A data link retries a transmission until it succeeds, and each attempt succeeds with probability $0.4$. Find the probability that the first success is on the 4th attempt.
 
@@ -102,7 +102,7 @@ as every PMF must.
 ---
 
 ## Example: a probability over a bounded interval, lower bound at the start
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec2
 
 For $X \sim \text{Geom}(0.45)$, compute $P(X < 4)$.
 
@@ -142,7 +142,7 @@ $$f(1) = 0.45, \qquad f(2) = 0.55\times 0.45 = 0.2475, \qquad f(3) = 0.55^2\time
 ---
 
 ## Example: a bounded interval whose lower bound is not the start
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec3
 
 For $X \sim \text{Geom}(0.2)$, compute $P(3 \le X \le 5)$.
 
@@ -180,7 +180,7 @@ $$P(3 \le X \le 5) = 0.8^{2}(0.2) + 0.8^{3}(0.2) + 0.8^{4}(0.2) = 0.128 + 0.1024
 ---
 
 ## Example: an unbounded interval, using the complement
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec4
 
 For $X \sim \text{Geom}(0.35)$, compute $P(X > 3)$.
 
@@ -222,7 +222,7 @@ $$P(X > 3) = 1 - 0.725375 = 0.274625 \approx 0.2746.$$
 ---
 
 ## Example: which variables are geometric?
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec5
 
 Which of these random variables follow a geometric distribution?
 
@@ -289,7 +289,7 @@ III. The number of packets lost out of $100$ sent.
 ---
 
 ## Example: a geometric probability in context
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec6
 
 On a production line, each die has a $5\%$ chance of being misaligned. What is the probability that the first misaligned die is the 6th one inspected? Round to $4$ decimal places.
 
@@ -327,7 +327,7 @@ $$P(X = 6) = 0.95^{5}\times 0.05 \approx 0.7738 \times 0.05 \approx 0.0387.$$
 ---
 
 ## Example: a geometric interval in context
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec7
 
 A network link drops $6\%$ of its packets, independently. What is the probability that the first dropped packet is among the first $5$ packets sent? Round to $4$ decimal places.
 
@@ -367,7 +367,7 @@ $$P(X \le 5) = 0.06 + 0.0564 + 0.053016 + 0.04983504 + 0.0468449 \approx 0.2661.
 ---
 
 ## Example: a geometric tail in context
-:: role=example kp=geometric-pmf
+:: role=example kp=geometric-pmf id=geometric-pmf-sec8
 
 About $9\%$ of the pages on a printer run have a flaw, independently. What is the probability that the first flawed page comes after the 4th page? Round to $4$ decimal places.
 
@@ -418,7 +418,7 @@ For "at least", shift by one: $X \ge k$ means the first $k - 1$ trials failed, s
 ---
 
 ## Example: a tail probability
-:: role=example kp=geometric-memoryless
+:: role=example kp=geometric-memoryless id=geometric-memoryless-sec1
 
 For $X \sim \text{Geom}(0.3)$, find $P(X > 4)$ and $P(X \ge 4)$.
 
@@ -469,7 +469,7 @@ This is the **memoryless property**: the past $s$ failures do not change the cha
 ---
 
 ## Example: applying the memoryless property
-:: role=example kp=geometric-memoryless
+:: role=example kp=geometric-memoryless id=geometric-memoryless-sec2
 
 For $X \sim \text{Geom}(0.2)$, find $P(X > 7 \mid X > 4)$.
 
@@ -509,7 +509,7 @@ $$P(X > 7 \mid X > 4) = \frac{P(X > 7)}{P(X > 4)} = \frac{0.8^{7}}{0.8^{4}}.$$
 ---
 
 ## Example: the memoryless property in context
-:: role=example kp=geometric-memoryless
+:: role=example kp=geometric-memoryless id=geometric-memoryless-sec3
 
 A connection attempt succeeds with probability $0.25$, independently. The first $5$ attempts have all failed. What is the probability that the next $3$ attempts also all fail? Round to $4$ decimal places.
 
@@ -556,7 +556,7 @@ A small $p$ gives both a long expected wait and a large spread, so the variance 
 ---
 
 ## Example: the mean
-:: role=example kp=geometric-mean-variance
+:: role=example kp=geometric-mean-variance id=geometric-mean-variance-sec1
 
 For $X \sim \text{Geom}(0.04)$, find $E[X]$.
 
@@ -589,7 +589,7 @@ For $X \sim \text{Geom}(0.04)$, find $E[X]$.
 ---
 
 ## Example: the mean in context
-:: role=example kp=geometric-mean-variance
+:: role=example kp=geometric-mean-variance id=geometric-mean-variance-sec2
 
 A bag holds $2$ yellow and $16$ green beads. Beads are drawn at random, with replacement, until a yellow one appears. On average, how many draws are needed?
 
@@ -623,7 +623,7 @@ A bag holds $2$ yellow and $16$ green beads. Beads are drawn at random, with rep
 ---
 
 ## Example: the variance
-:: role=example kp=geometric-mean-variance
+:: role=example kp=geometric-mean-variance id=geometric-mean-variance-sec3
 
 For $X \sim \text{Geom}(0.25)$, find $\text{Var}[X]$.
 
@@ -659,7 +659,7 @@ For $X \sim \text{Geom}(0.25)$, find $\text{Var}[X]$.
 ---
 
 ## Example: the variance in context
-:: role=example kp=geometric-mean-variance
+:: role=example kp=geometric-mean-variance id=geometric-mean-variance-sec4
 
 A fair $9$-sided die is rolled until it shows a $4$. Find the variance of the number of rolls.
 
@@ -712,7 +712,7 @@ We write $X \sim \text{NB}(r, p)$. The smallest value is $x = r$, when every tri
 ---
 
 ## Example: the probability at a point
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec1
 
 A test rig passes each board with probability $0.6$, independently. Find the probability that the 3rd pass happens on the 5th board.
 
@@ -750,7 +750,7 @@ $$P(X = 5) = \binom{4}{2}(0.4)^{2}(0.6)^{3} = 6 \times 0.16 \times 0.216 = 0.207
 ---
 
 ## Example: a "less than" probability
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec2
 
 For $X \sim \text{NB}(4, 0.6)$, compute $P(X < 7)$.
 
@@ -794,7 +794,7 @@ $$f(6) = \binom{5}{3}(0.4)^{2}(0.1296) = 0.20736$$
 ---
 
 ## Example: a bounded interval
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec3
 
 For $X \sim \text{NB}(3, 0.4)$, compute $P(5 \le X \le 7)$.
 
@@ -838,7 +838,7 @@ $$f(7) = \binom{6}{2}(0.6)^{4}(0.064) = 15(0.1296)(0.064) = 0.124416$$
 ---
 
 ## Example: a tail, using the complement
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec4
 
 For $X \sim \text{NB}(2, 0.6)$, compute $P(X \ge 4)$.
 
@@ -877,7 +877,7 @@ $$f(2) = 1 \times 1 \times 0.36 = 0.36, \qquad f(3) = 2 \times 0.4 \times 0.36 =
 ---
 
 ## Example: which variables are negative binomial?
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec5
 
 Which of these random variables can be modeled as negative binomial?
 
@@ -944,7 +944,7 @@ III. The number of surveys sent until the $5$th response arrives.
 ---
 
 ## Example: a negative binomial probability in context
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec6
 
 A QA tester inspects boards until the 2nd failure. Each board fails with probability $0.2$, independently. What is the probability that the 2nd failure is on the 6th board? Round to $4$ decimal places.
 
@@ -982,7 +982,7 @@ $$P(X = 6) = \binom{5}{1}(0.8)^{4}(0.2)^{2} = 5 \times 0.4096 \times 0.04 = 0.08
 ---
 
 ## Example: a negative binomial interval in context
-:: role=example kp=negative-binomial-pmf
+:: role=example kp=negative-binomial-pmf id=negative-binomial-pmf-sec7
 
 Using the same tester (each board fails with probability $0.2$), what is the probability that the 2nd failure occurs between the 5th and the 7th board, inclusive? Round to $4$ decimal places.
 
@@ -1038,7 +1038,7 @@ These are just $r$ times the geometric mean $1/p$ and variance $(1-p)/p^2$. For 
 ---
 
 ## Example: the mean
-:: role=example kp=negative-binomial-mean-variance
+:: role=example kp=negative-binomial-mean-variance id=negative-binomial-mean-variance-sec1
 
 For $X \sim \text{NB}(5, 0.25)$, find $E[X]$.
 
@@ -1069,7 +1069,7 @@ For $X \sim \text{NB}(5, 0.25)$, find $E[X]$.
 ---
 
 ## Example: the mean in context
-:: role=example kp=negative-binomial-mean-variance
+:: role=example kp=negative-binomial-mean-variance id=negative-binomial-mean-variance-sec2
 
 A fair $8$-sided die is rolled until the number $8$ has appeared $4$ times. What is the expected number of rolls?
 
@@ -1101,7 +1101,7 @@ A fair $8$-sided die is rolled until the number $8$ has appeared $4$ times. What
 ---
 
 ## Example: the variance
-:: role=example kp=negative-binomial-mean-variance
+:: role=example kp=negative-binomial-mean-variance id=negative-binomial-mean-variance-sec3
 
 For $X \sim \text{NB}(5, 0.2)$, find $\text{Var}[X]$.
 
@@ -1136,7 +1136,7 @@ $$\text{Var}[X] = \frac{5 \times 0.8}{0.04} = \frac{4}{0.04} = 100.$$
 ---
 
 ## Example: the variance in context
-:: role=example kp=negative-binomial-mean-variance
+:: role=example kp=negative-binomial-mean-variance id=negative-binomial-mean-variance-sec4
 
 A fair die is rolled until the number $6$ has appeared $5$ times. Find the variance of the number of rolls.
 

@@ -1,4 +1,4 @@
-:: id=median-and-mode-01 kp=median-and-mode d=1
+:: id=median-and-mode-01 kp=median-and-mode d=1 section=median-and-mode-sec1
 ? Find the median of the data set:
 
 $$17, \quad 9, \quad 23, \quad 12, \quad 15$$
@@ -14,7 +14,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-02 kp=median-and-mode d=1
+:: id=median-and-mode-02 kp=median-and-mode d=1 section=median-and-mode-sec1
 ? Find the median of the data set:
 
 $$25, \quad 31, \quad 22, \quad 28, \quad 35, \quad 19, \quad 30$$
@@ -30,7 +30,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-03 kp=median-and-mode d=2
+:: id=median-and-mode-03 kp=median-and-mode d=2 section=median-and-mode-sec1
 ? A technician counts the defective dice on each of seven wafers:
 
 $$6, \quad 2, \quad 6, \quad 4, \quad 9, \quad 2, \quad 5$$
@@ -48,7 +48,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-04 kp=median-and-mode d=2
+:: id=median-and-mode-04 kp=median-and-mode d=2 section=median-and-mode-sec1
 ? Seven VS-100 sensors have settling times, in milliseconds, of
 
 $$12.4, \quad 11.8, \quad 13.1, \quad 12.9, \quad 11.5, \quad 12.2, \quad 13.0.$$
@@ -66,7 +66,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-05 kp=median-and-mode d=1
+:: id=median-and-mode-05 kp=median-and-mode d=1 section=median-and-mode-sec2
 ? Find the median of the data set:
 
 $$8, \quad 3, \quad 10, \quad 5, \quad 12, \quad 6$$
@@ -82,7 +82,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-06 kp=median-and-mode d=2
+:: id=median-and-mode-06 kp=median-and-mode d=2 section=median-and-mode-sec2
 ? Eight batteries last the following number of hours:
 
 $$41, \quad 37, \quad 44, \quad 39, \quad 45, \quad 38, \quad 43, \quad 40.$$
@@ -100,7 +100,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-07 kp=median-and-mode d=3
+:: id=median-and-mode-07 kp=median-and-mode d=3 section=median-and-mode-sec2
 ? Ten tensile tests give breaking strengths, in kN, of
 
 $$52, \quad 47, \quad 55, \quad 49, \quad 51, \quad 47, \quad 58, \quad 53, \quad 50, \quad 56.$$
@@ -119,7 +119,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-08 kp=median-and-mode d=4
+:: id=median-and-mode-08 kp=median-and-mode d=4 section=median-and-mode-sec2
 ? A temperature sensor's drift from its nominal output, in $^\circ$C, is recorded thirteen times:
 
 $$-0.4, \quad 1.2, \quad 0.3, \quad -1.1, \quad 0.8, \quad 0.3, \quad -0.6, \quad 1.5, \quad -0.2, \quad 0.9, \quad -0.9, \quad 0.1, \quad 0.6.$$
@@ -138,7 +138,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-09 kp=median-and-mode d=5
+:: id=median-and-mode-09 kp=median-and-mode d=5 section=median-and-mode-sec2
 ? Sixteen requests to a service take the following times, in milliseconds:
 
 $$120, \quad 95, \quad 101, \quad 98, \quad 640, \quad 104, \quad 99, \quad 97, \quad 110, \quad 102, \quad 96, \quad 105, \quad 100, \quad 99, \quad 103, \quad 98.$$
@@ -158,7 +158,7 @@ $$\text{median} = \begin{cases} x_{((n+1)/2)} & n \text{ odd},\\[4pt] \dfrac{x_{
 
 ---
 
-:: id=median-and-mode-10 kp=median-and-mode d=1
+:: id=median-and-mode-10 kp=median-and-mode d=1 section=median-and-mode-sec3
 ? Find the mode of the data set:
 
 $$3, \quad 3, \quad 4, \quad 4, \quad 4, \quad 4, \quad 5, \quad 7, \quad 7$$
@@ -173,7 +173,7 @@ $$3, \quad 3, \quad 4, \quad 4, \quad 4, \quad 4, \quad 5, \quad 7, \quad 7$$
 
 ---
 
-:: id=median-and-mode-11 kp=median-and-mode d=1
+:: id=median-and-mode-11 kp=median-and-mode d=1 section=median-and-mode-sec3
 ? Find the mode of the data set:
 
 $$9, \quad 2, \quad 5, \quad 9, \quad 7, \quad 9, \quad 2, \quad 6$$
@@ -188,7 +188,7 @@ $$9, \quad 2, \quad 5, \quad 9, \quad 7, \quad 9, \quad 2, \quad 6$$
 
 ---
 
-:: id=median-and-mode-12 kp=median-and-mode d=2
+:: id=median-and-mode-12 kp=median-and-mode d=2 section=median-and-mode-sec3
 ? Find the mode of the data set:
 
 $$11, \quad 4, \quad 11, \quad 4, \quad 11, \quad 15, \quad 4, \quad 11$$
@@ -203,7 +203,7 @@ $$11, \quad 4, \quad 11, \quad 4, \quad 11, \quad 15, \quad 4, \quad 11$$
 
 ---
 
-:: id=median-and-mode-13 kp=median-and-mode d=1
+:: id=median-and-mode-13 kp=median-and-mode d=1 section=median-and-mode-sec4
 ? The data set below has exactly two modes. Find them.
 
 $$2, \quad 2, \quad 2, \quad 6, \quad 7, \quad 8, \quad 8, \quad 8, \quad 9$$
@@ -222,7 +222,7 @@ $$2, \quad 2, \quad 2, \quad 6, \quad 7, \quad 8, \quad 8, \quad 8, \quad 9$$
 
 ---
 
-:: id=median-and-mode-14 kp=median-and-mode d=2
+:: id=median-and-mode-14 kp=median-and-mode d=2 section=median-and-mode-sec4
 ? The data set below has exactly two modes. Find them.
 
 $$7, \quad 3, \quad 9, \quad 3, \quad 7, \quad 2, \quad 5$$
@@ -241,7 +241,7 @@ $$7, \quad 3, \quad 9, \quad 3, \quad 7, \quad 2, \quad 5$$
 
 ---
 
-:: id=median-and-mode-15 kp=median-and-mode d=3
+:: id=median-and-mode-15 kp=median-and-mode d=3 section=median-and-mode-sec4
 ? The data set below has exactly two modes. Find them.
 
 $$1.5, \quad 2.0, \quad 1.5, \quad 2.5, \quad 2.0, \quad 3.0, \quad 1.5, \quad 2.0, \quad 4.0$$
@@ -261,7 +261,7 @@ $$1.5, \quad 2.0, \quad 1.5, \quad 2.5, \quad 2.0, \quad 3.0, \quad 1.5, \quad 2
 
 ---
 
-:: id=median-and-mode-16 kp=median-and-mode d=2
+:: id=median-and-mode-16 kp=median-and-mode d=2 section=median-and-mode-sec5
 ? A packer records the number of sensors in each of nine boxes:
 
 $$12, \quad 10, \quad 12, \quad 11, \quad 12, \quad 10, \quad 14, \quad 12, \quad 11.$$
@@ -278,7 +278,7 @@ Find the mode of the number of sensors per box.
 
 ---
 
-:: id=median-and-mode-17 kp=median-and-mode d=3
+:: id=median-and-mode-17 kp=median-and-mode d=3 section=median-and-mode-sec5
 ? A line inspector counts the defects on each of twelve boards:
 
 $$0, \quad 2, \quad 1, \quad 0, \quad 0, \quad 3, \quad 1, \quad 0, \quad 2, \quad 0, \quad 1, \quad 4.$$
@@ -296,7 +296,7 @@ Find the mode of the number of defects per board.
 
 ---
 
-:: id=median-and-mode-18 kp=median-and-mode d=2
+:: id=median-and-mode-18 kp=median-and-mode d=2 section=median-and-mode-sec5
 ? A technician records the number of rejected units in each of seven shifts:
 
 $$3, \quad 5, \quad 4, \quad 3, \quad 6, \quad 5, \quad 2.$$
@@ -317,7 +317,7 @@ The data set has exactly two modes. Find them.
 
 ---
 
-:: id=median-and-mode-19 kp=median-and-mode d=4
+:: id=median-and-mode-19 kp=median-and-mode d=4 section=median-and-mode-sec5
 ? The number of failed login attempts in each of fifteen hours is
 
 $$4, \quad 2, \quad 7, \quad 4, \quad 9, \quad 7, \quad 2, \quad 5, \quad 4, \quad 7, \quad 2, \quad 8, \quad 1, \quad 6, \quad 3.$$
@@ -341,7 +341,7 @@ The data set has exactly three modes. Find them.
 
 ---
 
-:: id=median-and-mode-20 kp=median-and-mode d=5
+:: id=median-and-mode-20 kp=median-and-mode d=5 section=median-and-mode-sec5
 ? Twenty VS-100 units have output offsets, in millivolts, of
 
 $$14, \quad 12, \quad 15, \quad 12, \quad 13, \quad 14, \quad 16, \quad 12, \quad 14, \quad 13, \quad 15, \quad 12, \quad 14, \quad 17, \quad 13, \quad 12, \quad 15, \quad 14, \quad 13, \quad 18.$$

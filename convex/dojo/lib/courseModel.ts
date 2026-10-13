@@ -13,7 +13,7 @@ import type {
 import type { CourseView } from "./access"
 
 /** Bounds from docs/dojo/data-model.md §6 (+1 so overflow is detectable). */
-const MAX_TOPICS = 61
+const MAX_TOPICS = 151
 const MAX_KPS = 401
 const MAX_LESSONS = 501
 const MAX_ITEMS_PER_KP = 201

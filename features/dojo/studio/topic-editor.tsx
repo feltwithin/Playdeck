@@ -458,7 +458,7 @@ function outlineKps(topic: ParsedTopic): ParsedTopic["kps"] {
   if (!topic.extends) return topic.kps
   const lines = new Map<string, number>()
   for (const item of topic.items) if (!lines.has(item.kp)) lines.set(item.kp, item.line)
-  return [...lines].map(([key, line]) => ({ key, title: "Parent KP", prerequisites: [], line }))
+  return [...lines].map(([key, line]) => ({ key, title: "Parent KP", prerequisites: [], from: [], line }))
 }
 
 function KpFilter({

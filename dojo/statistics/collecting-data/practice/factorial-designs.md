@@ -1,4 +1,4 @@
-:: id=factorial-designs-01 kp=factorial-designs d=1
+:: id=factorial-designs-01 kp=factorial-designs d=1 section=factorial-designs-sec1
 ? An experimenter changes the **spindle speed** of a milling machine and records the **surface roughness** of each machined part. Which correctly identifies the variable that is changed and the outcome that is measured?
 
 1. The surface roughness is changed, and the spindle speed is measured.
@@ -17,7 +17,7 @@
 
 ---
 
-:: id=factorial-designs-02 kp=factorial-designs d=1
+:: id=factorial-designs-02 kp=factorial-designs d=1 section=factorial-designs-sec1
 ? An experimenter changes the **amount of plasticiser** added to a polymer and records the **flexibility** of each test strip after a week. Which correctly identifies the variable that is changed and the outcome that is measured?
 
 1. The one-week wait is changed, and the flexibility is measured.
@@ -36,7 +36,7 @@
 
 ---
 
-:: id=factorial-designs-03 kp=factorial-designs d=2
+:: id=factorial-designs-03 kp=factorial-designs d=2 section=factorial-designs-sec1
 ? A study tests whether different **router channel settings** affect **download speed**, by changing the channel and recording the download speed of a test file. Which statements are true?
 
 I. The channel setting is the variable that is changed.
@@ -61,7 +61,7 @@ III. The data recorded for the outcome would be the download speed of the test f
 
 ---
 
-:: id=factorial-designs-04 kp=factorial-designs d=3
+:: id=factorial-designs-04 kp=factorial-designs d=3 section=factorial-designs-sec1
 ? An experiment changes the **water-to-cement ratio** of a concrete mix and records the **28-day compressive strength** of each cylinder in megapascals. Which statements are true?
 
 I. The compressive strength is the variable that is changed.
@@ -87,7 +87,7 @@ III. Both variables give quantitative data.
 
 ---
 
-:: id=factorial-designs-05 kp=factorial-designs d=1
+:: id=factorial-designs-05 kp=factorial-designs d=1 section=factorial-designs-sec2
 ? An experiment compares **two brands of air filter** by measuring how much dust each lets through. Which procedure best keeps conditions consistent, so that differences can be credited to the brand?
 
 1. Test one brand at a high air flow and the other at a low air flow.
@@ -106,7 +106,7 @@ III. Both variables give quantitative data.
 
 ---
 
-:: id=factorial-designs-06 kp=factorial-designs d=2
+:: id=factorial-designs-06 kp=factorial-designs d=2 section=factorial-designs-sec2
 ? An experiment compares **two tyre compounds** by measuring the stopping distance of a test car on a wet track. Which procedure best keeps conditions consistent?
 
 1. Use the same car, driver, starting speed and track section for both compounds, with the track watered the same way.
@@ -125,7 +125,7 @@ III. Both variables give quantitative data.
 
 ---
 
-:: id=factorial-designs-07 kp=factorial-designs d=2
+:: id=factorial-designs-07 kp=factorial-designs d=2 section=factorial-designs-sec2
 ? An experiment tests whether a **new fan design** cools a server better than the old one. Which steps help keep key conditions consistent across the two groups?
 
 I. Running both groups of servers at the same workload.
@@ -150,7 +150,7 @@ III. Using the same server model in both groups.
 
 ---
 
-:: id=factorial-designs-08 kp=factorial-designs d=3
+:: id=factorial-designs-08 kp=factorial-designs d=3 section=factorial-designs-sec2
 ? An experiment tests whether a **new mould release agent** reduces the number of rejected castings. Which steps help keep key conditions consistent between castings made with and without the agent?
 
 I. Using the same mould, metal and pouring temperature for both groups.
@@ -176,7 +176,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 
 ---
 
-:: id=factorial-designs-09 kp=factorial-designs d=2
+:: id=factorial-designs-09 kp=factorial-designs d=2 section=factorial-designs-sec3
 ? An experiment repeats each trial many times, measures the outcome the same way every time, and keeps all other conditions fixed. Which best explains how this design gives reliable data?
 
 1. Repeating the trials guarantees that every result will be identical.
@@ -195,7 +195,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 
 ---
 
-:: id=factorial-designs-10 kp=factorial-designs d=3
+:: id=factorial-designs-10 kp=factorial-designs d=3 section=factorial-designs-sec3
 ? An engineer compares **two welding procedures** by assigning plates to each procedure **at random**, testing every weld on the **same tensile machine**, and keeping the **plate steel and thickness the same**. Which best explains how this design supports reliable data?
 
 1. Random assignment guarantees that the two procedures will give the same strength.
@@ -215,7 +215,7 @@ III. Making the castings with the agent on the day shift and the others on the n
 
 ---
 
-:: id=factorial-designs-11 kp=factorial-designs d=1
+:: id=factorial-designs-11 kp=factorial-designs d=1 section=factorial-designs-sec3
 ? A researcher designs an experiment to compare **two cleaning solvents** for circuit boards. Which features would help the design give reliable data and reduce ambiguity?
 
 I. Measuring the leftover residue on every board with the same instrument.
@@ -240,7 +240,7 @@ III. Measuring one solvent's boards by eye and the other's with an instrument.
 
 ---
 
-:: id=factorial-designs-12 kp=factorial-designs d=4
+:: id=factorial-designs-12 kp=factorial-designs d=4 section=factorial-designs-sec3
 ? A team compares **two firmware versions** for battery life. Its plan: put the new firmware on the 10 newest phones and the old firmware on the 10 oldest; run the same video loop on all 20 until the battery dies; record the time with the same logging app. Which statements are true?
 
 I. Running the same video loop and logging with the same app support consistent measurement.
@@ -267,7 +267,7 @@ III. Assigning firmware by phone age, instead of at random, makes it hard to cre
 
 ---
 
-:: id=factorial-designs-13 kp=factorial-designs d=1
+:: id=factorial-designs-13 kp=factorial-designs d=1 section=factorial-designs-sec4
 ? An experiment on a laser cutter varies **3 factors**, each at two levels, and tests every combination once. How many runs does it need?
 
 **Answer:** 8
@@ -280,7 +280,7 @@ $$2^3 = 2 \times 2 \times 2 = 8.$$
 
 ---
 
-:: id=factorial-designs-14 kp=factorial-designs d=2
+:: id=factorial-designs-14 kp=factorial-designs d=2 section=factorial-designs-sec4
 ? A study of a spray-coating line varies **4 factors**, each at two levels, and runs every combination **3 times**. How many trials does it need in total?
 
 **Answer:** 48
@@ -293,7 +293,7 @@ $$3 \times 16 = 48.$$
 
 ---
 
-:: id=factorial-designs-15 kp=factorial-designs d=3
+:: id=factorial-designs-15 kp=factorial-designs d=3 section=factorial-designs-sec4
 ? An engineer screens **7 factors** of a moulding process, each at two levels, using a **quarter fraction** of the full factorial. How many runs does the quarter fraction need?
 
 **Answer:** 32
@@ -307,7 +307,7 @@ $$2^{7-2} = 2^5 = 32.$$
 
 ---
 
-:: id=factorial-designs-16 kp=factorial-designs d=4
+:: id=factorial-designs-16 kp=factorial-designs d=4 section=factorial-designs-sec4
 ? A full two-level factorial experiment needs **256 runs**. The team runs a **one-eighth fraction** of it instead. How many runs does the fraction need?
 
 **Answer:** 32
@@ -322,7 +322,7 @@ runs.
 
 ---
 
-:: id=factorial-designs-17 kp=factorial-designs d=3
+:: id=factorial-designs-17 kp=factorial-designs d=3 section=factorial-designs-sec5
 ? A $2^2$ experiment on a reflow oven varies **peak temperature** (low, high) and **conveyor speed** (slow, fast). The mean numbers of solder voids per board are:
 
 | | slow | fast |
@@ -349,7 +349,7 @@ $$5 - 4 = 1 \text{ void}.$$
 
 ---
 
-:: id=factorial-designs-18 kp=factorial-designs d=3
+:: id=factorial-designs-18 kp=factorial-designs d=3 section=factorial-designs-sec5
 ? A $2^2$ experiment on a mixer varies **blade speed** (low, high) and **mixing time** (short, long). The mean homogeneity scores are:
 
 | | short | long |
@@ -376,7 +376,7 @@ $$83 - 75 = 8.$$
 
 ---
 
-:: id=factorial-designs-19 kp=factorial-designs d=4
+:: id=factorial-designs-19 kp=factorial-designs d=4 section=factorial-designs-sec5
 ? A $2^2$ experiment on a heat-treatment process varies **quench medium** (oil, water) and **tempering temperature** (low, high). The mean hardness values (HRC) are:
 
 | | oil | water |
@@ -404,7 +404,7 @@ Subtract in the same order (water minus oil) for both rows, so the sign shows th
 
 ---
 
-:: id=factorial-designs-20 kp=factorial-designs d=5
+:: id=factorial-designs-20 kp=factorial-designs d=5 section=factorial-designs-sec5
 ? A $2^2$ experiment varies **catalyst** (A, B) and **reactor temperature** (low, high). The mean yields (%) are:
 
 | | low | high |

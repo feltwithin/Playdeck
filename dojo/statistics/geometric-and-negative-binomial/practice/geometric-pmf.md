@@ -1,4 +1,4 @@
-:: id=geometric-pmf-01 kp=geometric-pmf d=1
+:: id=geometric-pmf-01 kp=geometric-pmf d=1 section=geometric-pmf-sec1
 ? Given $X \sim \text{Geom}(0.25)$, compute $P(X = 4)$. Round to $4$ decimal places.
 
 **Answer:** 0.1055
@@ -12,7 +12,7 @@ $$f(x) = (1-p)^{x-1}\,p, \qquad x = 1, 2, 3, \dots$$
 
 ---
 
-:: id=geometric-pmf-02 kp=geometric-pmf d=1
+:: id=geometric-pmf-02 kp=geometric-pmf d=1 section=geometric-pmf-sec1
 ? Given $X \sim \text{Geom}\left(\dfrac15\right)$, compute $P(X = 3)$. Give an exact fraction.
 
 **Answer:** \frac{16}{125}
@@ -24,7 +24,7 @@ $$f(x) = (1-p)^{x-1}\,p, \qquad x = 1, 2, 3, \dots$$
 
 ---
 
-:: id=geometric-pmf-03 kp=geometric-pmf d=1
+:: id=geometric-pmf-03 kp=geometric-pmf d=1 section=geometric-pmf-sec1
 ? Given $X \sim \text{Geom}(0.4)$, compute $P(X = 2)$.
 
 **Answer:** 0.24
@@ -36,7 +36,7 @@ $$f(x) = (1-p)^{x-1}\,p, \qquad x = 1, 2, 3, \dots$$
 
 ---
 
-:: id=geometric-pmf-04 kp=geometric-pmf d=1
+:: id=geometric-pmf-04 kp=geometric-pmf d=1 section=geometric-pmf-sec5
 ? Which of these random variables follow a geometric distribution?
 
 I. The number of resistors tested until the first faulty one is found.
@@ -61,7 +61,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-05 kp=geometric-pmf d=1
+:: id=geometric-pmf-05 kp=geometric-pmf d=1 section=geometric-pmf-sec1
 ? Given $X \sim \text{Geom}\left(\dfrac13\right)$, compute $P(X = 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.0658
@@ -74,7 +74,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-06 kp=geometric-pmf d=1
+:: id=geometric-pmf-06 kp=geometric-pmf d=1 section=geometric-pmf-sec2
 ? Given $X \sim \text{Geom}(0.3)$, compute $P(X \le 3)$.
 
 **Answer:** 0.657
@@ -86,7 +86,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-07 kp=geometric-pmf d=1
+:: id=geometric-pmf-07 kp=geometric-pmf d=1 section=geometric-pmf-sec2
 ? Given $X \sim \text{Geom}\left(\dfrac13\right)$, compute $P(X < 3)$. Give an exact fraction.
 
 **Answer:** \frac{5}{9}
@@ -98,7 +98,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-08 kp=geometric-pmf d=2
+:: id=geometric-pmf-08 kp=geometric-pmf d=2 section=geometric-pmf-sec6
 ? Each reading from a sensor is flagged with probability $0.08$, independently. What is the probability that the first flagged reading is the 4th one? Round to $4$ decimal places.
 
 **Answer:** 0.0623
@@ -111,7 +111,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-09 kp=geometric-pmf d=2
+:: id=geometric-pmf-09 kp=geometric-pmf d=2 section=geometric-pmf-sec7
 ? A connector fails on each insertion cycle with probability $0.12$, independently. What is the probability that the first failure happens within the first $4$ cycles? Round to $4$ decimal places.
 
 **Answer:** 0.4003
@@ -124,7 +124,7 @@ III. The number of tosses of a coin until the first head.
 
 ---
 
-:: id=geometric-pmf-10 kp=geometric-pmf d=2
+:: id=geometric-pmf-10 kp=geometric-pmf d=2 section=geometric-pmf-sec5
 ? Which of these random variables follow a geometric distribution?
 
 I. The number of packets sent until the first one is lost.
@@ -149,7 +149,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-11 kp=geometric-pmf d=2
+:: id=geometric-pmf-11 kp=geometric-pmf d=2 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}(0.25)$, compute $P(6 \le X < 8)$. Round to $4$ decimal places.
 
 **Answer:** 0.1038
@@ -162,7 +162,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-12 kp=geometric-pmf d=2
+:: id=geometric-pmf-12 kp=geometric-pmf d=2 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}\left(\dfrac16\right)$, compute $P(1 < X < 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.3511
@@ -175,7 +175,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-13 kp=geometric-pmf d=2
+:: id=geometric-pmf-13 kp=geometric-pmf d=2 section=geometric-pmf-sec4
 ? Given $X \sim \text{Geom}(0.6)$, compute $P(X \ge 3)$.
 
 **Answer:** 0.16
@@ -187,7 +187,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-14 kp=geometric-pmf d=2
+:: id=geometric-pmf-14 kp=geometric-pmf d=2 section=geometric-pmf-sec1
 ? Each chip is defective with probability $0.1$, independently, and $X$ is the number of chips tested until the first defective one. Fill in the blanks to write $P(X = 5)$.
 
 **Template:** $P(X = 5) = (\blank{0.9})^{\blank{4}}\,(\blank{0.1})$
@@ -199,7 +199,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-15 kp=geometric-pmf d=2
+:: id=geometric-pmf-15 kp=geometric-pmf d=2 section=geometric-pmf-sec6
 ? About $3\%$ of wafers have a crack, independently. What is the probability that the first cracked wafer is the 10th one inspected? Round to $4$ decimal places.
 
 **Answer:** 0.0228
@@ -212,7 +212,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-16 kp=geometric-pmf d=3
+:: id=geometric-pmf-16 kp=geometric-pmf d=3 section=geometric-pmf-sec4
 ? Given $X \sim \text{Geom}(0.2)$, compute $P(X > 4)$.
 
 **Answer:** 0.4096
@@ -225,7 +225,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-17 kp=geometric-pmf d=3
+:: id=geometric-pmf-17 kp=geometric-pmf d=3 section=geometric-pmf-sec4
 ? Given $X \sim \text{Geom}(0.7)$, compute $P(X \ge 4)$.
 
 **Answer:** 0.027
@@ -238,7 +238,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-18 kp=geometric-pmf d=3
+:: id=geometric-pmf-18 kp=geometric-pmf d=3 section=geometric-pmf-sec8
 ? A test stage passes a board with probability $0.4$, independently. What is the probability that the first board to pass is after the 5th board tested? Round to $4$ decimal places.
 
 **Answer:** 0.0778
@@ -252,7 +252,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-19 kp=geometric-pmf d=3
+:: id=geometric-pmf-19 kp=geometric-pmf d=3 section=geometric-pmf-sec8
 ? In a batch of $50$ bottles, $4$ have an upside-down label, on average. An inspector picks bottles one at a time at random, with replacement. What is the probability that the inspector checks more than $5$ bottles before finding an upside-down label? Round to $4$ decimal places.
 
 **Answer:** 0.6591
@@ -266,7 +266,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-20 kp=geometric-pmf d=3
+:: id=geometric-pmf-20 kp=geometric-pmf d=3 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}(0.2)$, compute $P(3 \le X \le 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.3779
@@ -280,7 +280,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-21 kp=geometric-pmf d=3
+:: id=geometric-pmf-21 kp=geometric-pmf d=3 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}(0.45)$, compute $P(2 \le X \le 4)$. Round to $4$ decimal places.
 
 **Answer:** 0.4585
@@ -294,7 +294,7 @@ III. The number of lost packets among $40$ sent.
 
 ---
 
-:: id=geometric-pmf-22 kp=geometric-pmf d=3
+:: id=geometric-pmf-22 kp=geometric-pmf d=3 section=geometric-pmf-sec5
 ? Which of these random variables follow a geometric distribution?
 
 I. The number of calls until the first call that is answered.
@@ -319,7 +319,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-23 kp=geometric-pmf d=3
+:: id=geometric-pmf-23 kp=geometric-pmf d=3 section=geometric-pmf-sec2
 ? Given $X \sim \text{Geom}(0.15)$, compute $P(X \le 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.5563
@@ -333,7 +333,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-24 kp=geometric-pmf d=3
+:: id=geometric-pmf-24 kp=geometric-pmf d=3 section=geometric-pmf-sec2
 ? Given $X \sim \text{Geom}(0.1)$, compute $P(X < 7)$. Round to $4$ decimal places.
 
 **Answer:** 0.4686
@@ -347,7 +347,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-25 kp=geometric-pmf d=3
+:: id=geometric-pmf-25 kp=geometric-pmf d=3 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}(0.3)$, compute $P(3 < X \le 8)$. Round to $4$ decimal places.
 
 **Answer:** 0.2854
@@ -361,7 +361,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-26 kp=geometric-pmf d=3
+:: id=geometric-pmf-26 kp=geometric-pmf d=3 section=geometric-pmf-sec4
 ? Given $X \sim \text{Geom}(0.25)$, compute $P(X \ge 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.2373
@@ -375,7 +375,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-27 kp=geometric-pmf d=3
+:: id=geometric-pmf-27 kp=geometric-pmf d=3 section=geometric-pmf-sec8
 ? Each inspected board has a defect with probability $0.06$, independently. What is the probability that the first defect is found on the 4th board or later? Round to $4$ decimal places.
 
 **Answer:** 0.8306
@@ -389,7 +389,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-28 kp=geometric-pmf d=4
+:: id=geometric-pmf-28 kp=geometric-pmf d=4 section=geometric-pmf-sec8
 ? A shipment of $80$ labels contains $6$ that are misprinted. Labels are checked one at a time at random, with replacement. What is the probability that the first misprinted label is the 8th label checked or later? Round to $4$ decimal places.
 
 **Answer:** 0.5794
@@ -404,7 +404,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-29 kp=geometric-pmf d=4
+:: id=geometric-pmf-29 kp=geometric-pmf d=4 section=geometric-pmf-sec7
 ? A lot of $200$ circuit boards has $12$ defective ones. Boards are picked one at a time at random, with replacement. What is the probability that the first defective board is found within the first $10$ boards picked? Round to $4$ decimal places.
 
 **Answer:** 0.4614
@@ -419,7 +419,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-30 kp=geometric-pmf d=4
+:: id=geometric-pmf-30 kp=geometric-pmf d=4 section=geometric-pmf-sec3
 ? Given $X \sim \text{Geom}(0.12)$, compute $P(4 \le X \le 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.3650
@@ -434,7 +434,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-31 kp=geometric-pmf d=4
+:: id=geometric-pmf-31 kp=geometric-pmf d=4 section=geometric-pmf-sec8
 ? On average, $35\%$ of applicants to a position meet every requirement, independently. What is the probability that the first applicant who meets every requirement is the 5th interviewee or later? Round to $4$ decimal places.
 
 **Answer:** 0.1785
@@ -448,7 +448,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-32 kp=geometric-pmf d=4
+:: id=geometric-pmf-32 kp=geometric-pmf d=4 section=geometric-pmf-sec6
 ? A part is accepted only if it passes two independent tests, test A with probability $0.9$ and test B with probability $0.8$. Parts arrive one at a time. What is the probability that the first accepted part is the 3rd one? Round to $4$ decimal places.
 
 **Answer:** 0.0564
@@ -463,7 +463,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-33 kp=geometric-pmf d=4
+:: id=geometric-pmf-33 kp=geometric-pmf d=4 section=geometric-pmf-sec7
 ? A wafer is rejected if any one of $3$ independent steps leaves a defect, and each step leaves one with probability $0.05$. Wafers are processed one at a time. What is the probability that the first rejected wafer is after the 3rd wafer and before the 7th wafer? Round to $4$ decimal places.
 
 **Answer:** 0.2330
@@ -478,7 +478,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-34 kp=geometric-pmf d=5
+:: id=geometric-pmf-34 kp=geometric-pmf d=5 section=geometric-pmf-sec3
 ? A packet is delivered only if it passes two independent stages, stage 1 with probability $0.5$ and stage 2 with probability $0.7$. Packets are sent one at a time. What is the probability that the first delivered packet is the 2nd, 3rd, 4th or 5th one sent? Round to $4$ decimal places.
 
 **Answer:** 0.5340
@@ -493,7 +493,7 @@ III. The number of failed downloads among $8$ attempts.
 
 ---
 
-:: id=geometric-pmf-35 kp=geometric-pmf d=5
+:: id=geometric-pmf-35 kp=geometric-pmf d=5 section=geometric-pmf-sec7
 ? A monitoring system raises an alarm on a given day if at least one of $3$ independent sensors fails, and each sensor fails on a given day with probability $0.04$. Days are independent. What is the probability that the first alarm falls on day $3$ through day $8$, both included? Round to $4$ decimal places.
 
 **Answer:** 0.4073

@@ -31,7 +31,7 @@ We write $X \sim \text{Bernoulli}(p)$. The two probabilities add to $1$, so the 
 ---
 
 ## Example: the probability of a success
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec1
 
 A solder joint passes its inspection with probability $0.85$. Let $X = 1$ if the joint passes and $X = 0$ if it fails. Find $P(X = 1)$.
 
@@ -66,7 +66,7 @@ $$f(1) = 0.85, \qquad f(0) = 0.15.$$
 ---
 
 ## Example: the probability of a failure
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec2
 
 A bit is received correctly with probability $0.62$ over a noisy link. Let $X = 1$ if the bit is correct and $X = 0$ if it is wrong. Find $P(X = 0)$.
 
@@ -101,7 +101,7 @@ $$P(X = 0) = 1 - p = 1 - 0.62 = 0.38.$$
 ---
 
 ## Example: both trials succeed
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec3
 
 Two independent relays work with probabilities $0.9$ and $0.6$. Let $X \sim \text{Bernoulli}(0.9)$ and $Y \sim \text{Bernoulli}(0.6)$, with $1$ meaning "works". Find $P(X = 1 \cap Y = 1)$.
 
@@ -140,7 +140,7 @@ $$P(X = 1 \cap Y = 1) = 0.9 \times 0.6 = 0.54.$$
 ---
 
 ## Example: at least one trial fails
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec4
 
 Let $X \sim \text{Bernoulli}(0.8)$ and $Y \sim \text{Bernoulli}(0.5)$ be independent. Find $P(X = 0 \cup Y = 0)$.
 
@@ -193,7 +193,7 @@ A Bernoulli distribution describes **one** trial with two outcomes. Before using
 ---
 
 ## Example: which variables are Bernoulli?
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec5
 
 Which of these could be modeled as a Bernoulli variable?
 
@@ -260,7 +260,7 @@ III. Whether a sensor reading, taken once, falls inside its tolerance band.
 ---
 
 ## Example: modeling a single trial
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec6
 
 A bin holds $40$ spare resistors and $6$ of them are out of tolerance. One resistor is drawn at random. Model this as a Bernoulli trial and find the probability that the resistor is out of tolerance.
 
@@ -338,7 +338,7 @@ The packet example is $B(3, 0.8)$: $f(2) = \binom{3}{2}\, 0.8^2\, 0.2^1 = 3 \cdo
 ---
 
 ## Example: the probability at a point
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec7
 
 Let $X \sim B(7, 0.3)$. Find $P(X = 2)$, to $4$ decimal places.
 
@@ -386,7 +386,7 @@ $$P(X = 1) = \binom{9}{1}\, 0.2^1\, 0.8^8 = 9 \times 0.2 \times 0.16777216 \appr
 ---
 
 ## Example: which variables are binomial?
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec8
 
 Which of these could be modeled as a binomial random variable?
 
@@ -453,7 +453,7 @@ III. The number of orders processed per day, with no upper limit.
 ---
 
 ## Example: modeling a count
-:: role=example kp=binomial-pmf
+:: role=example kp=binomial-pmf id=binomial-pmf-sec9
 
 $90\%$ of units pass a final test. Eight units are tested. What is the probability that exactly $7$ pass? Round to $3$ decimal places.
 
@@ -507,7 +507,7 @@ The only work is turning the inequality into a list of values. Read each end on 
 ---
 
 ## Example: a range open at one end
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec1
 
 Let $X \sim B(8, 0.6)$. Find $P(X > 6)$, to $4$ decimal places.
 
@@ -546,7 +546,7 @@ $$P(X > 6) = f(7) + f(8) = \binom{8}{7}\, 0.6^{7}\, 0.4 + \binom{8}{8}\, 0.6^{8}
 ---
 
 ## Example: a range closed at both ends
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec2
 
 Let $X \sim B(6, 0.4)$. Find $P(1 \le X < 4)$, to $4$ decimal places.
 
@@ -600,7 +600,7 @@ If the missing piece has fewer values than the range itself, compute that instea
 ---
 
 ## Example: using the complement
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec3
 
 Let $X \sim B(10, 0.1)$. Find $P(X \ge 2)$, to $4$ decimal places.
 
@@ -639,7 +639,7 @@ $$P(X \ge 2) = 1 - P(X < 2) = 1 - \left[f(0) + f(1)\right].$$
 ---
 
 ## Example: an "at least" question in words
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec4
 
 Each packet in a $5$-packet burst arrives intact with probability $0.8$, independently. What is the probability that at least $4$ arrive intact? Round to $4$ decimal places.
 
@@ -680,7 +680,7 @@ $$P(X \ge 4) = \binom{5}{4}\, 0.8^{4}\, 0.2 + 0.8^{5} = 5 \times 0.4096 \times 0
 ---
 
 ## Example: a complement in words
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec5
 
 $5\%$ of resistors in a large lot are out of tolerance. A sample of $15$ is drawn. What is the probability that more than one is out of tolerance? Round to $4$ decimal places.
 
@@ -730,7 +730,7 @@ Two facts help: $F$ never decreases as $x$ grows, and $F(n) = 1$ because $n$ is 
 ---
 
 ## Example: completing a CDF table
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec6
 
 For $X \sim B(6, 0.35)$ the CDF table is below. Fill in the two missing entries, to $4$ decimal places.
 
@@ -789,7 +789,7 @@ $$f(5) = \binom{6}{5}\, 0.35^{5}\, 0.65 = 6 \times 0.0052522 \times 0.65 \approx
 ---
 
 ## Example: one value from the CDF table
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec7
 
 Here is the CDF table of $X \sim B(6, 0.45)$. Find $P(X = 3)$.
 
@@ -838,7 +838,7 @@ $$P(X = 3) = 0.7447 - 0.4415 = 0.3032.$$
 ---
 
 ## Example: an interval from the CDF table
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec8
 
 Using the CDF table of $X \sim B(8, 0.4)$ below, find $P(2 \le X < 6)$.
 
@@ -889,7 +889,7 @@ $F(5)$ contains the values $0$ to $5$ and $F(1)$ contains $0$ and $1$. The diffe
 ---
 
 ## Example: "at least" from the CDF table
-:: role=example kp=binomial-cumulative
+:: role=example kp=binomial-cumulative id=binomial-cumulative-sec9
 
 Using the CDF table of $X \sim B(6, 0.7)$ below, find $P(X \ge 4)$.
 
@@ -951,7 +951,7 @@ $$\text{Var}[X] = p - p^2 = p(1 - p), \qquad \text{SD}[X] = \sqrt{p(1-p)}.$$
 ---
 
 ## Example: the mean of a Bernoulli variable
-:: role=example kp=binomial-mean-variance
+:: role=example kp=binomial-mean-variance id=binomial-mean-variance-sec1
 
 A fair die is rolled once. Let $X = 1$ if it shows $1$ or $2$ and $X = 0$ otherwise. Find $E[X]$.
 
@@ -984,7 +984,7 @@ A fair die is rolled once. Let $X = 1$ if it shows $1$ or $2$ and $X = 0$ otherw
 ---
 
 ## Example: the variance and standard deviation of a Bernoulli variable
-:: role=example kp=binomial-mean-variance
+:: role=example kp=binomial-mean-variance id=binomial-mean-variance-sec2
 
 A part is defective with probability $0.3$. Let $X = 1$ if a random part is defective. Find $\text{Var}[X]$ and $\text{SD}[X]$, the latter to $3$ decimal places.
 
@@ -1034,7 +1034,7 @@ The mean has an easy reading: in $n$ trials, a fraction $p$ of them succeed on a
 ---
 
 ## Example: the mean number of successes
-:: role=example kp=binomial-mean-variance
+:: role=example kp=binomial-mean-variance id=binomial-mean-variance-sec3
 
 A biased coin lands heads with probability $0.35$. It is tossed $9$ times. What is the mean number of heads?
 
@@ -1071,7 +1071,7 @@ A biased coin lands heads with probability $0.35$. It is tossed $9$ times. What 
 ---
 
 ## Example: the variance of the number of successes
-:: role=example kp=binomial-mean-variance
+:: role=example kp=binomial-mean-variance id=binomial-mean-variance-sec4
 
 A batch of $15$ boards is tested and each fails independently with probability $0.2$. What is the variance of the number of failed boards?
 
@@ -1109,7 +1109,7 @@ $$\text{Var}[X] = 15 \times 0.2 \times 0.8 = 2.4.$$
 ---
 
 ## Example: the standard deviation of the number of successes
-:: role=example kp=binomial-mean-variance
+:: role=example kp=binomial-mean-variance id=binomial-mean-variance-sec5
 
 A fair die is rolled $10$ times. Find the standard deviation of the number of rolls showing an even number, to $3$ decimal places.
 

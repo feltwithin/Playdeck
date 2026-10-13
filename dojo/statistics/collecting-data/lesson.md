@@ -71,7 +71,7 @@ One rule before anything else: a sample must come **from the population**. Every
 ---
 
 ## Example: which groups are samples?
-:: role=example kp=populations-and-samples
+:: role=example kp=populations-and-samples id=populations-and-samples-sec1
 
 The population is **every VS-100 sensor made at the plant this year**. Which of these are samples from that population?
 
@@ -140,7 +140,7 @@ III. A random selection of 6 agency inspectors with more than 10 years of servic
 ---
 
 ## Example: an advantage of a census
-:: role=example kp=populations-and-samples
+:: role=example kp=populations-and-samples id=populations-and-samples-sec2
 
 A quality team wants to learn about the **48 pressure valves** installed in one pipeline. Which is an advantage of a census over a sample survey here?
 
@@ -203,7 +203,7 @@ To spot a source of bias, compare a feature that *all* the sampling units share 
 ---
 
 ## Example: sources of bias
-:: role=example kp=populations-and-samples
+:: role=example kp=populations-and-samples id=populations-and-samples-sec3
 
 We want to study **all customers who bought a VS-100 sensor last year**. We contact 25 customers who **called the support line** and who **are in the automotive industry**. Which of these are sources of bias?
 
@@ -270,7 +270,7 @@ III. All the sampling units were stored near the loading door.
 ---
 
 ## Example: representative or biased?
-:: role=example kp=populations-and-samples
+:: role=example kp=populations-and-samples id=populations-and-samples-sec4
 
 We want to study **all printed circuit boards (PCBs) a factory made this week**. Which of these samples would be representative?
 
@@ -382,7 +382,7 @@ Suppose a plant randomly assigns half of its VS-100 sensors to a new calibration
 ---
 
 ## Example: data produced by a treatment
-:: role=example kp=study-types
+:: role=example kp=study-types id=study-types-sec1
 
 A process engineer randomly assigns some injection-moulding machines to a **new cooling time** and the rest to the **usual cooling time**, then records the number of warped parts from each machine. Which statements are true?
 
@@ -459,7 +459,7 @@ Observational data can show that two variables move together, but without an ass
 ---
 
 ## Example: data from existing conditions
-:: role=example kp=study-types
+:: role=example kp=study-types id=study-types-sec2
 
 A traffic engineer stands at a junction and records the **waiting time** of every car at a red light for an hour, without changing the signal timing. Complete the statements.
 
@@ -534,7 +534,7 @@ Two traps to avoid. Splitting subjects into groups is not what makes data experi
 ---
 
 ## Example: classify and justify
-:: role=example kp=study-types
+:: role=example kp=study-types id=study-types-sec3
 
 A firm splits its technicians into two groups, gives one group a **new torque-wrench training session**, and later compares the two groups' rates of over-tightened bolts. Classify the data and justify the classification.
 
@@ -589,7 +589,7 @@ III. No condition was deliberately imposed on the buildings.
 ---
 
 ## Example: retrospective, observational or designed?
-:: role=example kp=study-types
+:: role=example kp=study-types id=study-types-sec4
 
 A refinery wants to know how the **reboil temperature** of a distillation column affects the **purity** of its product. Classify each plan.
 
@@ -660,7 +660,7 @@ Before collecting anything, ask: **what are we changing, what are we measuring, 
 ---
 
 ## Example: identify the variables
-:: role=example kp=factorial-designs
+:: role=example kp=factorial-designs id=factorial-designs-sec1
 
 An experiment changes the **nozzle diameter** of a 3D printer and records the **time** each test part takes to print. Complete the statements.
 
@@ -738,7 +738,7 @@ Each of these could affect wear. If any of them differed between the grades, we 
 ---
 
 ## Example: a procedure under controlled conditions
-:: role=example kp=factorial-designs
+:: role=example kp=factorial-designs id=factorial-designs-sec2
 
 An experiment compares **two brands of thermal paste** by measuring how hot a processor runs. Describe a procedure that keeps conditions consistent, so that differences can be credited to the brand.
 
@@ -806,7 +806,7 @@ When asked why a design gives reliable data, link each feature to its purpose: r
 ---
 
 ## Example: how a design gives reliable data
-:: role=example kp=factorial-designs
+:: role=example kp=factorial-designs id=factorial-designs-sec3
 
 An experiment compares how fast **two battery chemistries** lose capacity, assigning each chemistry to a separate group of cells under the same charging conditions. Complete the reasoning.
 
@@ -880,7 +880,7 @@ Why test combinations instead of one factor at a time? Because factors can **int
 ---
 
 ## Example: counting the runs
-:: role=example kp=factorial-designs
+:: role=example kp=factorial-designs id=factorial-designs-sec4
 
 An engineer studies how **5 factors** of a plating bath (temperature, current density, pH, agitation and additive level) affect plating thickness, each at two levels.
 
@@ -921,7 +921,7 @@ runs, exactly half of 32.
 ---
 
 ## Example: spotting an interaction
-:: role=example kp=factorial-designs
+:: role=example kp=factorial-designs id=factorial-designs-sec5
 
 A $2^2$ experiment on a glue line varies **temperature** (low, high) and **pressing time** (short, long). The mean bond strengths (MPa) are:
 
@@ -1012,7 +1012,7 @@ The test is **where the form of the model comes from**: a known law (mechanistic
 ---
 
 ## Example: mechanistic or empirical?
-:: role=example kp=mechanistic-vs-empirical-models
+:: role=example kp=mechanistic-vs-empirical-models id=mechanistic-vs-empirical-models-sec1
 
 Classify each model.
 
@@ -1063,7 +1063,7 @@ So A is mechanistic and B is empirical.
 ---
 
 ## Example: predicting with a model
-:: role=example kp=mechanistic-vs-empirical-models
+:: role=example kp=mechanistic-vs-empirical-models id=mechanistic-vs-empirical-models-sec2
 
 From test data, an engineer fits an empirical model for the **pull strength** (N) of a wire bond:
 

@@ -27,6 +27,11 @@ export type ParsedKp = {
   title: string
   /** As written: bare `kp` or `topic/kp`. Resolved by `compileCourse`. */
   prerequisites: string[]
+  /**
+   * Published KPs this one was split from (bare keys). A student's log on
+   * them counts as this KP's log too, so their progress carries over.
+   */
+  from: string[]
   line: number
 }
 
@@ -302,7 +307,7 @@ type KpKeys = { has(key: string): boolean }
 
 const HEADER_KEYS = new Set(["topic", "title", "order", "kps", "mistakes"])
 const EXTENSION_KEYS = new Set(["extends", "mistakes"])
-const KP_KEYS = new Set(["key", "title", "prerequisites"])
+const KP_KEYS = new Set(["key", "title", "prerequisites", "from"])
 
 function parseFrontMatter(
   source: string,
@@ -404,10 +409,17 @@ function parseFrontMatter(
           errors.push({ line, message: `KP "${r.key}": bad prerequisite "${p}" (use \`kp\` or \`topic/kp\`).` })
         }
       }
+      const from = r.from ?? []
+      if (!Array.isArray(from) || !from.every((f) => typeof f === "string" && KEY_RE.test(f))) {
+        errors.push({ line, message: `KP "${r.key}": \`from\` must be a list of KP keys (no topic).` })
+        return
+      }
+      if (from.includes(r.key)) errors.push({ line, message: `KP "${r.key}" can't be split from itself.` })
       kps.push({
         key: r.key,
         title: typeof r.title === "string" ? r.title.trim() : "",
         prerequisites: prereqs as string[],
+        from: [...new Set(from as string[])],
         line,
       })
     })

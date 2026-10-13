@@ -1,4 +1,4 @@
-:: id=bayes-partition-01 kp=bayes-partition d=1
+:: id=bayes-partition-01 kp=bayes-partition d=1 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition. The probabilities are
 
 $P(A_1) = 0.5$ and $P(B \mid A_1) = 0.2$,
@@ -23,7 +23,7 @@ $$P(A_1 \mid B) = \frac{0.10}{0.24} = \frac{5}{12}.$$
 
 ---
 
-:: id=bayes-partition-02 kp=bayes-partition d=1
+:: id=bayes-partition-02 kp=bayes-partition d=1 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition. The probabilities are
 
 $P(A_1) = 0.2$ and $P(B \mid A_1) = 0.5$,
@@ -46,7 +46,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-03 kp=bayes-partition d=1
+:: id=bayes-partition-03 kp=bayes-partition d=1 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition. The probabilities are
 
 $P(A_1) = 0.5$ and $P(B \mid A_1) = 0.3$,
@@ -69,7 +69,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-04 kp=bayes-partition d=2
+:: id=bayes-partition-04 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition, and we know
 
 $P(B \mid A_1) = 0.2$,
@@ -93,7 +93,7 @@ $$\sum_i P(A_i) = 1, \qquad P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i 
 
 ---
 
-:: id=bayes-partition-05 kp=bayes-partition d=2
+:: id=bayes-partition-05 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition, and we know
 
 $P(A_1) = 0.4$ and $P(B \mid A_1) = 0.3$,
@@ -117,7 +117,7 @@ $$\sum_i P(A_i) = 1, \qquad P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i 
 
 ---
 
-:: id=bayes-partition-06 kp=bayes-partition d=2
+:: id=bayes-partition-06 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition, and we know
 
 $P(A_1) = 0.5$ and $P(B \mid A_1) = 0.2$,
@@ -140,7 +140,7 @@ $$\sum_i P(A_i) = 1, \qquad P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i 
 
 ---
 
-:: id=bayes-partition-07 kp=bayes-partition d=1
+:: id=bayes-partition-07 kp=bayes-partition d=1 section=bayes-partition-sec1
 ? A die is rolled once. Which of the following is a partition of the outcomes $\{1, 2, 3, 4, 5, 6\}$?
 
 1. $\{1, 2\}$, $\{3, 4\}$, $\{5, 6\}$
@@ -160,7 +160,7 @@ $$P(A_1) + P(A_2) + \cdots + P(A_k) = 1.$$
 
 ---
 
-:: id=bayes-partition-08 kp=bayes-partition d=2
+:: id=bayes-partition-08 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Three shifts make $50\%$, $30\%$ and $20\%$ of the parts. Their defect rates are $2\%$, $3\%$ and $5\%$. A defective part is chosen at random. What is the probability it came from shift 2? Give an exact fraction.
 
 **Answer:** \frac{9}{29}
@@ -175,7 +175,7 @@ $$P(S_j \mid D) = \frac{P(D \mid S_j)\,P(S_j)}{\sum_{i=1}^{k} P(D \mid S_i)\,P(S
 
 ---
 
-:: id=bayes-partition-09 kp=bayes-partition d=2
+:: id=bayes-partition-09 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Three suppliers deliver $40\%$, $35\%$ and $25\%$ of the batches. The late rates are $10\%$, $20\%$ and $30\%$. Separately, $30\%$ of all batches are rush orders, and $50\%$ of rush batches arrive late. A late batch is chosen at random. What is the probability it is a rush order? Give your answer to 4 decimal places.
 
 **Answer:** 0.8108
@@ -191,7 +191,7 @@ $$P(R_j \mid L) = \frac{P(L \mid R_j)\,P(R_j)}{\sum_{i=1}^{k} P(L \mid R_i)\,P(R
 
 ---
 
-:: id=bayes-partition-10 kp=bayes-partition d=2
+:: id=bayes-partition-10 kp=bayes-partition d=2 section=bayes-partition-sec2
 ? Three wafer lots make $20\%$, $50\%$ and $30\%$ of the wafers. The pass rates are $90\%$, $80\%$ and $70\%$. Separately, $25\%$ of all wafers go through the new etcher, and $95\%$ of those wafers pass. A wafer that passed is chosen at random. What is the probability it went through the new etcher? Give your answer to 4 decimal places.
 
 **Answer:** 0.3006
@@ -206,7 +206,7 @@ $$P(E_j \mid P) = \frac{P(P \mid E_j)\,P(E_j)}{\sum_{i=1}^{k} P(P \mid E_i)\,P(E
 
 ---
 
-:: id=bayes-partition-11 kp=bayes-partition d=2
+:: id=bayes-partition-11 kp=bayes-partition d=2 section=bayes-partition-sec2
 ? Three server farms handle $50\%$, $30\%$ and $20\%$ of the requests. Their error rates are $1\%$, $2\%$ and $4\%$. Separately, $40\%$ of all requests come from mobile devices, and $3\%$ of mobile requests give an error. An error request is chosen at random. What is the probability it came from a mobile device? Give your answer to 4 decimal places.
 
 **Answer:** 0.6316
@@ -222,7 +222,7 @@ $$P(M_j \mid E) = \frac{P(E \mid M_j)\,P(M_j)}{\sum_{i=1}^{k} P(E \mid M_i)\,P(M
 
 ---
 
-:: id=bayes-partition-12 kp=bayes-partition d=3
+:: id=bayes-partition-12 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Four events $A_1, A_2, A_3, A_4$ form a partition with
 
 $P(A_1) = 0.1$ and $P(B \mid A_1) = 0.5$,
@@ -248,7 +248,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-13 kp=bayes-partition d=2
+:: id=bayes-partition-13 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Four events $A_1, A_2, A_3, A_4$ form a partition and are equally likely. The likelihoods are $P(B \mid A_1) = 0.1$, $P(B \mid A_2) = 0.2$, $P(B \mid A_3) = 0.3$ and $P(B \mid A_4) = 0.4$. Find $P(A_4 \mid B)$.
 
 **Answer:** 0.4
@@ -263,7 +263,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-14 kp=bayes-partition d=2
+:: id=bayes-partition-14 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Three plants make $50\%$, $30\%$ and $20\%$ of the parts, with defect rates $20\%$, $40\%$ and $10\%$ for one particular fault. Fill in the setup for the probability that a part with the fault came from plant 2. Write each term as (likelihood) $\cdot$ (prior).
 
 **Template:** $P(A_2 \mid B) = \dfrac{\blank{0.4} \cdot \blank{0.3}}{\blank{0.2} \cdot \blank{0.5} + \blank{0.4} \cdot \blank{0.3} + \blank{0.1} \cdot \blank{0.2}}$
@@ -277,7 +277,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-15 kp=bayes-partition d=3
+:: id=bayes-partition-15 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition with priors $0.4$, $0.4$ and $0.2$, and likelihoods $P(B \mid A_1) = 0.5$, $P(B \mid A_2) = 0.25$, $P(B \mid A_3) = 0.5$. Fill in all three posteriors.
 
 **Template:** $P(A_1 \mid B) = \blank{0.5}, \quad P(A_2 \mid B) = \blank{0.25}, \quad P(A_3 \mid B) = \blank{0.25}$
@@ -292,7 +292,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-16 kp=bayes-partition d=2
+:: id=bayes-partition-16 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Three plants make $60\%$, $30\%$ and $10\%$ of the parts, with defect rates $1\%$, $4\%$ and $10\%$. The tree shows one part. Fill in the missing branch and the path probabilities.
 
 **Tree:** \text{Part}
@@ -316,7 +316,7 @@ $$\sum_i P(T_i) = 1, \qquad P(T_j \mid B) = \frac{P(B \mid T_j)\,P(T_j)}{\sum_i 
 
 ---
 
-:: id=bayes-partition-17 kp=bayes-partition d=3
+:: id=bayes-partition-17 kp=bayes-partition d=3 section=bayes-partition-sec3
 ? Parts come from three tools. Tool 1 makes $40\%$ of the parts and $10\%$ of them are oversize. Tool 2 makes $35\%$ and $20\%$ of them are oversize. Tool 3 makes the rest, with an unknown oversize rate. Separately, $20\%$ of all parts are sampled for inspection, $30\%$ of sampled parts are oversize, and $25\%$ of oversize parts are sampled. What is the oversize rate of tool 3?
 
 **Answer:** 0.52
@@ -335,7 +335,7 @@ $$P(V) = \frac{P(V \mid R)P(R)}{P(R \mid V)} = \frac{0.3 \times 0.2}{0.25} = 0.2
 
 ---
 
-:: id=bayes-partition-18 kp=bayes-partition d=3
+:: id=bayes-partition-18 kp=bayes-partition d=3 section=bayes-partition-sec3
 ? Three plants make $30\%$, $50\%$ and $20\%$ of the parts. Plant 1 has a $2\%$ defect rate and plant 2 has $3\%$. Plant 3's rate is unknown. Separately, $10\%$ of all parts are express orders, $6\%$ of express orders are defective, and $20\%$ of defective parts are express orders. What is the defect rate of plant 3?
 
 **Answer:** 0.045
@@ -351,7 +351,7 @@ $$P(E \mid F) = \frac{P(F \mid E)\,P(E)}{P(F)}, \qquad P(F) = \sum_i P(F \mid E_
 
 ---
 
-:: id=bayes-partition-19 kp=bayes-partition d=4
+:: id=bayes-partition-19 kp=bayes-partition d=4 section=bayes-partition-sec3
 ? Events $A_1, A_2, A_3$ form a partition with $P(A_1) = 0.5$, $P(A_2) = 0.3$ and $P(A_3) = 0.2$. We know $P(B \mid A_1) = 0.2$, $P(B \mid A_2) = 0.4$ and $P(A_3 \mid B) = 0.25$. Find $P(B \mid A_3)$ as an exact fraction.
 
 **Answer:** \frac{11}{30}
@@ -370,7 +370,7 @@ $$0.25 = \frac{0.2\,x}{0.5(0.2) + 0.3(0.4) + 0.2\,x} = \frac{0.2x}{0.22 + 0.2x}.
 
 ---
 
-:: id=bayes-partition-20 kp=bayes-partition d=2
+:: id=bayes-partition-20 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Three plants make $60\%$, $30\%$ and $10\%$ of the parts, with defect rates $1\%$, $4\%$ and $9\%$. A defective part is found. Which plant is the most likely source, and with what probability?
 
 1. Plant 1, with probability $\dfrac29$
@@ -391,7 +391,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_{i=1}^{k} P(B \mid A_i)\,P(A
 
 ---
 
-:: id=bayes-partition-21 kp=bayes-partition d=3
+:: id=bayes-partition-21 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition and $B$ is another event with $P(B) > 0$. Which statements are true?
 
 I. $P(A_1 \mid B) + P(A_2 \mid B) + P(A_3 \mid B) = 1$.
@@ -418,7 +418,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{P(B)}, \qquad P(B) = \sum_i P(B \
 
 ---
 
-:: id=bayes-partition-22 kp=bayes-partition d=3
+:: id=bayes-partition-22 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Three labs test $20\%$, $30\%$ and $50\%$ of the samples. The contamination rates they find are $10\%$, $5\%$ and $2\%$. A contaminated sample is chosen at random. What is the probability, to the nearest percent, that it was tested by lab 1? Give the percentage without the % sign.
 
 **Answer:** 44
@@ -434,7 +434,7 @@ $$P(K_j \mid C) = \frac{P(C \mid K_j)\,P(K_j)}{\sum_{i=1}^{k} P(C \mid K_i)\,P(K
 
 ---
 
-:: id=bayes-partition-23 kp=bayes-partition d=2
+:: id=bayes-partition-23 kp=bayes-partition d=2 section=bayes-partition-sec2
 ? Three vendors supply $30\%$, $30\%$ and $40\%$ of the chips. Their failure rates are $2\%$, $4\%$ and $6\%$. Separately, $20\%$ of all chips are military grade, and $10\%$ of military chips fail. A failed chip is chosen at random. What is the probability it is military grade? Give your answer to 4 decimal places.
 
 **Answer:** 0.4762
@@ -449,7 +449,7 @@ $$P(M_j \mid X) = \frac{P(X \mid M_j)\,P(M_j)}{\sum_{i=1}^{k} P(X \mid M_i)\,P(M
 
 ---
 
-:: id=bayes-partition-24 kp=bayes-partition d=3
+:: id=bayes-partition-24 kp=bayes-partition d=3 section=bayes-partition-sec2
 ? Three suppliers deliver $40\%$, $40\%$ and $20\%$ of the batches, with late rates $5\%$, $10\%$ and $20\%$. Separately, $25\%$ of batches are rush orders, and $30\%$ of rush batches arrive late. A late batch is chosen at random. What is the probability it is **not** a rush order?
 
 **Answer:** 0.25
@@ -464,7 +464,7 @@ $$P(R_j \mid L) = \frac{P(L \mid R_j)\,P(R_j)}{\sum_i P(L \mid R_i)\,P(R_i)}, \q
 
 ---
 
-:: id=bayes-partition-25 kp=bayes-partition d=3
+:: id=bayes-partition-25 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition with $P(A_1) = 0.3$, $P(A_2) = 0.3$ and $P(A_3) = 0.4$. The likelihoods are $P(B \mid A_1) = 0.2$, $P(B \mid A_2) = 0.5$ and $P(B \mid A_3) = 0.1$. Find $P(A_1 \cup A_2 \mid B)$.
 
 **Answer:** 0.84
@@ -479,7 +479,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i P(B \mid A_i)\,P(A_i)}, \q
 
 ---
 
-:: id=bayes-partition-26 kp=bayes-partition d=3
+:: id=bayes-partition-26 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition with $P(A_1) = 0.15$, $P(A_2) = 0.25$ and $P(A_3) = 0.6$. The likelihoods are $P(B \mid A_1) = 0.8$, $P(B \mid A_2) = 0.4$ and $P(B \mid A_3) = 0.1$. Find $P(A_2 \mid B)$ to 3 decimal places.
 
 **Answer:** 0.357
@@ -496,7 +496,7 @@ $$\sum_i P(A_i) = 1, \qquad P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i 
 
 ---
 
-:: id=bayes-partition-27 kp=bayes-partition d=2
+:: id=bayes-partition-27 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition. Which expression equals $P(A_2 \mid B)$?
 
 1. $\dfrac{P(B \mid A_2)P(A_2)}{P(B \mid A_1) + P(B \mid A_2) + P(B \mid A_3)}$
@@ -516,7 +516,7 @@ $$P(A_2 \mid B) = \frac{P(B \mid A_2)\,P(A_2)}{P(B)}, \qquad P(B) = \sum_{i=1}^{
 
 ---
 
-:: id=bayes-partition-28 kp=bayes-partition d=2
+:: id=bayes-partition-28 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? A machine fault has four possible causes with probabilities $0.4$, $0.3$, $0.2$ and $0.1$. A certain warning light comes on with probability $0.1$, $0.2$, $0.3$ and $0.5$ under causes 1 to 4. The light comes on. What is the probability the cause is cause 4? Give your answer to 4 decimal places.
 
 **Answer:** 0.2381
@@ -532,7 +532,7 @@ $$P(C_j \mid E) = \frac{P(E \mid C_j)\,P(C_j)}{\sum_{i=1}^{k} P(E \mid C_i)\,P(C
 
 ---
 
-:: id=bayes-partition-29 kp=bayes-partition d=4
+:: id=bayes-partition-29 kp=bayes-partition d=4 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition, and their probabilities are in the ratio $1 : 2 : 2$. The likelihoods are $P(B \mid A_1) = 0.6$, $P(B \mid A_2) = 0.3$ and $P(B \mid A_3) = 0.2$. Find $P(A_3 \mid B)$.
 
 **Answer:** 0.25
@@ -548,7 +548,7 @@ $$P(A_i) = \frac{a_i}{a + b + c}, \qquad P(A_j \mid B) = \frac{P(B \mid A_j)\,P(
 
 ---
 
-:: id=bayes-partition-30 kp=bayes-partition d=2
+:: id=bayes-partition-30 kp=bayes-partition d=2 section=bayes-partition-sec1
 ? A lot of $1000$ units comes from three plants. Plant A made $500$ units, of which $10$ are defective. Plant B made $300$ units, of which $12$ are defective. Plant C made $200$ units, of which $18$ are defective. A defective unit is chosen at random. What is the probability it came from plant C?
 
 **Answer:** 0.45
@@ -562,7 +562,7 @@ $$P(A_j \mid B) = \frac{n(A_j \cap B)}{n(B)}.$$
 
 ---
 
-:: id=bayes-partition-31 kp=bayes-partition d=5
+:: id=bayes-partition-31 kp=bayes-partition d=5 section=bayes-partition-sec2
 ? A box is one of three types. Type 1 has a red-ball chance of $0.2$, type 2 has $0.5$, and type 3 has $0.9$. A box is chosen with probabilities $0.5$, $0.3$ and $0.2$ for types 1, 2 and 3. Two balls are drawn one at a time, **with replacement**, from the chosen box, and both are red. What is the probability the box is type 3? Give your answer to 4 decimal places.
 
 **Answer:** 0.6304
@@ -580,7 +580,7 @@ $$P(A_j \mid B) = \frac{P(B \mid A_j)\,P(A_j)}{\sum_i P(B \mid A_i)\,P(A_i)}, \q
 
 ---
 
-:: id=bayes-partition-32 kp=bayes-partition d=5
+:: id=bayes-partition-32 kp=bayes-partition d=5 section=bayes-partition-sec3
 ? Three machines make $25\%$, $35\%$ and $40\%$ of the parts. Machine 1 has a $4\%$ reject rate and machine 3 has $5\%$. Machine 2's rate is unknown, but a rejected part came from machine 2 with probability $0.5$. Find machine 2's reject rate as an exact fraction.
 
 **Answer:** \frac{3}{35}
@@ -599,7 +599,7 @@ $$0.5 = \frac{0.35x}{0.01 + 0.35x + 0.02} = \frac{0.35x}{0.03 + 0.35x}.$$
 
 ---
 
-:: id=bayes-partition-33 kp=bayes-partition d=3
+:: id=bayes-partition-33 kp=bayes-partition d=3 section=bayes-partition-sec1
 ? Events $A_1, A_2, A_3$ form a partition, and $B$ is another event with $P(B) > 0$. Which statements are true?
 
 I. If $P(B \mid A_1) > P(B)$, then $P(A_1 \mid B) > P(A_1)$.
@@ -626,7 +626,7 @@ $$P(A_1 \mid B) = P(A_1) \cdot \frac{P(B \mid A_1)}{P(B)}.$$
 
 ---
 
-:: id=bayes-partition-34 kp=bayes-partition d=4
+:: id=bayes-partition-34 kp=bayes-partition d=4 section=bayes-partition-sec3
 ? Parts come from three presses that make $40\%$, $40\%$ and $20\%$ of the output. Press 1 scraps $5\%$ and press 3 scraps $10\%$. Press 2's scrap rate is unknown. Separately, $20\%$ of all parts are flagged by an inspector, $10\%$ of flagged parts are scrapped, and $25\%$ of scrapped parts were flagged. Find press 2's scrap rate.
 
 **Answer:** 0.1

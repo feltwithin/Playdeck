@@ -1,4 +1,4 @@
-:: id=sample-correlation-01 kp=sample-correlation d=1
+:: id=sample-correlation-01 kp=sample-correlation d=1 section=sample-correlation-sec1
 ? A lab heats six test coupons for different times and measures the rise in temperature:
 
 | Heating time (min) | 1 | 2 | 4 | 5 | 7 | 9 |
@@ -19,7 +19,7 @@ Four points are already on the grid. Add the two missing points, for $7$ min and
 
 ---
 
-:: id=sample-correlation-02 kp=sample-correlation d=2
+:: id=sample-correlation-02 kp=sample-correlation d=2 section=sample-correlation-sec1
 ? A part's temperature was measured at different times after it left an oven:
 
 | Cooling time (min) | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -40,7 +40,7 @@ Four points are already on the grid. Add the two missing points, for $7$ min and
 
 ---
 
-:: id=sample-correlation-03 kp=sample-correlation d=2
+:: id=sample-correlation-03 kp=sample-correlation d=2 section=sample-correlation-sec1
 ? A site recorded the age of six sensors and how far each has drifted from its calibration:
 
 | Age (years) | 1 | 2 | 3 | 5 | 6 | 7 |
@@ -61,7 +61,7 @@ Four points are already on the grid. Add the two missing points, for $2$ years a
 
 ---
 
-:: id=sample-correlation-04 kp=sample-correlation d=3
+:: id=sample-correlation-04 kp=sample-correlation d=3 section=sample-correlation-sec1
 ? Six solder joints were made at different temperatures, and the strength of each was measured:
 
 | Solder temperature ($^\circ$C) | 100 | 110 | 120 | 130 | 140 | 150 |
@@ -82,7 +82,7 @@ Four points are already on the grid. Add the two missing points, for $120\,^\cir
 
 ---
 
-:: id=sample-correlation-05 kp=sample-correlation d=3
+:: id=sample-correlation-05 kp=sample-correlation d=3 section=sample-correlation-sec1
 ? Six batches of boards were run, and the number of scrapped boards in each was counted. Two batches had the same size.
 
 | Batch size | 10 | 20 | 20 | 30 | 40 | 50 |
@@ -103,7 +103,7 @@ Three points are already on the grid. Add the three missing points: the second b
 
 ---
 
-:: id=sample-correlation-06 kp=sample-correlation d=1
+:: id=sample-correlation-06 kp=sample-correlation d=1 section=sample-correlation-sec2
 ? Six specimens were annealed for different times and their hardness was measured. The scatter diagram shows the results. No two dots share a time or a hardness.
 
 ![Scatter diagram of six anneal times and hardness values: 10 min 30, 20 min 40, 30 min 60, 40 min 70, 50 min 80, 60 min 90](https://posh-nightingale-269.convex.site/dojo/figures/81610d3ac5d11b59.svg)
@@ -120,7 +120,7 @@ What was the hardness of the specimen annealed for $40$ minutes?
 
 ---
 
-:: id=sample-correlation-07 kp=sample-correlation d=2
+:: id=sample-correlation-07 kp=sample-correlation d=2 section=sample-correlation-sec2
 ? Five concrete specimens were cured for different times and tested for strength. No two dots share a cure time or a strength.
 
 ![Scatter diagram of five cure times with strengths 10, 20, 40, 50 and 60 MPa at 2, 4, 6, 8 and 10 hours](https://posh-nightingale-269.convex.site/dojo/figures/cb33c48356bfef62.svg)
@@ -138,7 +138,7 @@ What was the strength of the specimen cured for $8$ hours, in MPa?
 
 ---
 
-:: id=sample-correlation-08 kp=sample-correlation d=2
+:: id=sample-correlation-08 kp=sample-correlation d=2 section=sample-correlation-sec2
 ? Seven circuit boards were produced at different line speeds, and the defects on each were counted. No two dots share a speed or a defect count.
 
 ![Scatter diagram of seven boards: line speeds 5 to 35 units per minute with 2, 4, 3, 6, 8, 7 and 10 defects](https://posh-nightingale-269.convex.site/dojo/figures/bf279b8afbc2127b.svg)
@@ -156,7 +156,7 @@ At what line speed (units per minute) was the board with $8$ defects produced?
 
 ---
 
-:: id=sample-correlation-09 kp=sample-correlation d=2
+:: id=sample-correlation-09 kp=sample-correlation d=2 section=sample-correlation-sec2
 ? A resistor was tested at different voltages and the current measured. No two dots share a voltage or a current. The horizontal axis starts at $2$ V.
 
 ![Scatter diagram of seven readings: current 10, 10, 20, 30, 30, 40 and 50 mA at voltages 3 to 9](https://posh-nightingale-269.convex.site/dojo/figures/83228ca1f117bb98.svg)
@@ -173,7 +173,7 @@ At what voltage was the current $20$ mA? Give your answer in volts.
 
 ---
 
-:: id=sample-correlation-10 kp=sample-correlation d=2
+:: id=sample-correlation-10 kp=sample-correlation d=2 section=sample-correlation-sec3
 ? A plant surveyed eight machines. The scatter diagram shows each machine's age and its latest repair cost, in hundreds of dollars. No two dots overlap.
 
 ![Scatter diagram of eight machines: ages 1 to 7 years with repair costs 2, 4, 6, 6, 8, 8, 10 and 12 hundred dollars](https://posh-nightingale-269.convex.site/dojo/figures/672087217401a002.svg)
@@ -204,7 +204,7 @@ III. No machine cost less than $\$200$ to repair.
 
 ---
 
-:: id=sample-correlation-11 kp=sample-correlation d=3
+:: id=sample-correlation-11 kp=sample-correlation d=3 section=sample-correlation-sec3
 ? A line made eight batches of different sizes. The scatter diagram shows each batch's size and its number of scrapped units. No two dots overlap.
 
 ![Scatter diagram of eight batches: sizes 10 to 70 with scrap counts 6, 8, 12, 10, 14, 12, 16 and 18](https://posh-nightingale-269.convex.site/dojo/figures/7e7cfdd6e04bcc37.svg)
@@ -235,7 +235,7 @@ III. No batch had more than $16$ scrapped units.
 
 ---
 
-:: id=sample-correlation-12 kp=sample-correlation d=3
+:: id=sample-correlation-12 kp=sample-correlation d=3 section=sample-correlation-sec3
 ? Eight production runs were scored for quality. The scatter diagram shows each run's length and score. No two dots overlap.
 
 ![Scatter diagram of eight runs: run times 2 to 14 minutes with scores 10, 14, 12, 18, 16, 20, 24 and 22](https://posh-nightingale-269.convex.site/dojo/figures/2fd1c3a9c04a739d.svg)
@@ -266,7 +266,7 @@ III. The run that lasted $8$ minutes scored $16$.
 
 ---
 
-:: id=sample-correlation-13 kp=sample-correlation d=1
+:: id=sample-correlation-13 kp=sample-correlation d=1 section=sample-correlation-sec4
 ? The covariance of $x$ and $y$ is $\operatorname{Cov}(x, y) = -12$, and the standard deviations are $\sigma_x = 3$ and $\sigma_y = 8$. Find the correlation coefficient $r$.
 
 **Answer:** -0.5
@@ -279,7 +279,7 @@ III. The run that lasted $8$ minutes scored $16$.
 
 ---
 
-:: id=sample-correlation-14 kp=sample-correlation d=2
+:: id=sample-correlation-14 kp=sample-correlation d=2 section=sample-correlation-sec4
 ? For a sample of metal plates, the covariance of thickness $x$ (in mm) and cracking load $y$ (in kN) is $\operatorname{Cov}(x, y) = -18.4$. The standard deviations are $\sigma_x = 4.6$ and $\sigma_y = 5$. Find $r$.
 
 **Answer:** -0.8
@@ -292,7 +292,7 @@ III. The run that lasted $8$ minutes scored $16$.
 
 ---
 
-:: id=sample-correlation-15 kp=sample-correlation d=2
+:: id=sample-correlation-15 kp=sample-correlation d=2 section=sample-correlation-sec5
 ? Four pairs of values have
 
 | $x$ | 13 | 18 | 25 | 28 |
@@ -315,7 +315,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-16 kp=sample-correlation d=3
+:: id=sample-correlation-16 kp=sample-correlation d=3 section=sample-correlation-sec5
 ? Five pairs of values have
 
 | $x$ | 12 | 18 | 20 | 22 | 23 |
@@ -338,7 +338,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-17 kp=sample-correlation d=3
+:: id=sample-correlation-17 kp=sample-correlation d=3 section=sample-correlation-sec5
 ? Five test runs gave
 
 | $x$ | 10 | 12 | 15 | 17 | 21 |
@@ -360,7 +360,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-18 kp=sample-correlation d=1
+:: id=sample-correlation-18 kp=sample-correlation d=1 section=sample-correlation-sec5
 ? For two data sets, $S_{xx} = 20$, $S_{xy} = -18$ and $S_{yy} = 36$. Find $r$ to $2$ decimal places.
 
 **Answer:** -0.67
@@ -374,7 +374,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-19 kp=sample-correlation d=2
+:: id=sample-correlation-19 kp=sample-correlation d=2 section=sample-correlation-sec5
 ? For two data sets, $S_{xx} = 45$, $S_{xy} = 36$ and $S_{yy} = 40$. Find $r$ to $2$ decimal places.
 
 **Answer:** 0.85
@@ -388,7 +388,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-20 kp=sample-correlation d=3
+:: id=sample-correlation-20 kp=sample-correlation d=3 section=sample-correlation-sec5
 ? For two data sets, $S_{xx} = 18.5$, $S_{xy} = -12.5$ and $S_{yy} = 24$. Find $r$ to $2$ decimal places.
 
 **Answer:** -0.59
@@ -402,7 +402,7 @@ $$r = \frac{\operatorname{Cov}(x, y)}{\sigma_x\,\sigma_y}, \qquad \operatorname{
 
 ---
 
-:: id=sample-correlation-21 kp=sample-correlation d=2
+:: id=sample-correlation-21 kp=sample-correlation d=2 section=sample-correlation-sec5
 ? Four pairs of readings have
 
 | $x$ | 5 | 9 | 11 | 15 |
@@ -423,7 +423,7 @@ with $\bar{x} = 10$ and $\bar{y} = 22$. Find $r$ to $2$ decimal places.
 
 ---
 
-:: id=sample-correlation-22 kp=sample-correlation d=3
+:: id=sample-correlation-22 kp=sample-correlation d=3 section=sample-correlation-sec5
 ? Five pairs of readings have
 
 | $x$ | 11 | 19 | 22 | 23 | 25 |
@@ -446,7 +446,7 @@ $$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xy} = \sum (x_i - \bar{x})
 
 ---
 
-:: id=sample-correlation-23 kp=sample-correlation d=4
+:: id=sample-correlation-23 kp=sample-correlation d=4 section=sample-correlation-sec5
 ? Six pairs of readings have
 
 | $x$ | 9 | 10 | 2 | 5 | 3 | 13 |
@@ -469,7 +469,7 @@ $$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xy} = \sum (x_i - \bar{x})
 
 ---
 
-:: id=sample-correlation-24 kp=sample-correlation d=3
+:: id=sample-correlation-24 kp=sample-correlation d=3 section=sample-correlation-sec6
 ? Five pairs have $n = 5$ and
 
 $$\sum x = 55, \quad \sum y = 75, \quad \sum x^2 = 655, \quad \sum y^2 = 1189, \quad \sum xy = 853.$$
@@ -490,7 +490,7 @@ $$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xx} = \sum x^2 - \frac{(\s
 
 ---
 
-:: id=sample-correlation-25 kp=sample-correlation d=4
+:: id=sample-correlation-25 kp=sample-correlation d=4 section=sample-correlation-sec6
 ? Six pairs have $n = 6$ and
 
 $$\sum x = 28, \quad \sum y = 90, \quad \sum x^2 = 176, \quad \sum y^2 = 1496, \quad \sum xy = 340.$$
@@ -512,7 +512,7 @@ $$r = \frac{S_{xy}}{\sqrt{S_{xx}\,S_{yy}}}, \qquad S_{xx} = \sum x^2 - \frac{(\s
 
 ---
 
-:: id=sample-correlation-26 kp=sample-correlation d=2
+:: id=sample-correlation-26 kp=sample-correlation d=2 section=sample-correlation-sec7
 ? A teacher compares $x$, a student's coursework mark, with $y$, the same student's exam mark. The covariance is $\operatorname{Cov}(x, y) = 36$, and the standard deviations are $\sigma_x = 4$ and $\sigma_y = 10$.
 
 Which statements are true?
@@ -542,7 +542,7 @@ III. There is a weak positive correlation between $x$ and $y$.
 
 ---
 
-:: id=sample-correlation-27 kp=sample-correlation d=3
+:: id=sample-correlation-27 kp=sample-correlation d=3 section=sample-correlation-sec7
 ? A factory records the testing time $x$ (in hours) and the number of faults found $y$ for four boards:
 
 | $x$ | 6 | 10 | 14 | 18 |
@@ -579,7 +579,7 @@ where $r$ near $1$ is a strong positive linear trend, near $-1$ a strong negativ
 
 ---
 
-:: id=sample-correlation-28 kp=sample-correlation d=4
+:: id=sample-correlation-28 kp=sample-correlation d=4 section=sample-correlation-sec7
 ? For a set of capacitors, the covariance of the test temperature $x$ and the capacitance error $y$ is $\operatorname{Cov}(x, y) = -16$. The standard deviations are $\sigma_x = 4$ and $\sigma_y = 5$.
 
 Which statements are true?

@@ -84,7 +84,7 @@ On our plots the horizontal axis is the data value $x$ and the vertical axis is 
 ---
 
 ## Example: building a normal probability plot
-:: role=example kp=normal-probability-plots
+:: role=example kp=normal-probability-plots id=normal-probability-plots-sec1
 
 Five VS-100 sensors had response times, in milliseconds, of $52, 47, 49, 55, 50$. Build the normal probability plot, and decide whether a normal model looks reasonable.
 
@@ -140,7 +140,7 @@ The line is also useful in itself. It crosses $z = 0$ at the **mean** (and, for 
 ---
 
 ## Example: judging three plots
-:: role=example kp=normal-probability-plots
+:: role=example kp=normal-probability-plots id=normal-probability-plots-sec2
 
 Three samples of measurements are shown as normal probability plots. For each, say whether a normal model is plausible and, if not, what is wrong.
 
@@ -186,7 +186,7 @@ Which description fits the plot best?
 ---
 
 ## Example: estimating the mean and the standard deviation
-:: role=example kp=normal-probability-plots
+:: role=example kp=normal-probability-plots id=normal-probability-plots-sec3
 
 The plot shows ten measurements, with a straight line drawn through the points.
 

@@ -39,7 +39,7 @@ This is a **weighted mean**: each value $x_i$ is weighted by how often it occurs
 ---
 
 ## Example: the mean from a frequency table
-:: role=example kp=weighted-mean
+:: role=example kp=weighted-mean id=weighted-mean-sec1
 
 A server logs how many retries each of $25$ uploads needed:
 
@@ -99,7 +99,7 @@ Find the mean hold time.
 ---
 
 ## Example: combining the means of groups
-:: role=example kp=weighted-mean
+:: role=example kp=weighted-mean id=weighted-mean-sec2
 
 A first lot of $30$ resistors has a mean resistance of $8.0\ \text{k}\Omega$. A second lot of $20$ resistors has a mean of $9.5\ \text{k}\Omega$. What is the mean of all $50$ resistors together?
 
@@ -136,7 +136,7 @@ $$\bar{x} = \frac{240 + 190}{30 + 20} = \frac{430}{50} = 8.6.$$
 ---
 
 ## Example: finding a missing frequency
-:: role=example kp=weighted-mean
+:: role=example kp=weighted-mean id=weighted-mean-sec3
 
 The table below has one frequency missing, called $k$. The mean is known to be $2.4$. Find $k$.
 
@@ -214,7 +214,7 @@ All of this is an **estimate**. Classes with a lot of spread inside them, or ver
 ---
 
 ## Example: estimating a mean from a frequency table
-:: role=example kp=grouped-mean-and-variance
+:: role=example kp=grouped-mean-and-variance id=grouped-mean-and-variance-sec1
 
 Use the warm-up table above to estimate the mean warm-up time.
 
@@ -271,7 +271,7 @@ Estimate the mean number of defects.
 ---
 
 ## Example: classes of unequal width
-:: role=example kp=grouped-mean-and-variance
+:: role=example kp=grouped-mean-and-variance id=grouped-mean-and-variance-sec2
 
 Thirty customers' waiting times, in minutes, are grouped into classes of different widths:
 
@@ -327,7 +327,7 @@ Estimate the mean, to one decimal place.
 ---
 
 ## Example: estimating a variance
-:: role=example kp=grouped-mean-and-variance
+:: role=example kp=grouped-mean-and-variance id=grouped-mean-and-variance-sec3
 
 Twenty-one cables are grouped by length deviation, in millimetres:
 
@@ -390,7 +390,7 @@ The estimated mean is $6$. Estimate the sample variance.
 ---
 
 ## Example: estimating a standard deviation when the mean is not given
-:: role=example kp=grouped-mean-and-variance
+:: role=example kp=grouped-mean-and-variance id=grouped-mean-and-variance-sec4
 
 Sixteen sensor offsets, in millivolts, are grouped as follows:
 
@@ -473,7 +473,7 @@ You can also work backwards. If you know $\hat{p}$ and $n$, then $x = \hat{p}\, 
 ---
 
 ## Example: computing a sample proportion
-:: role=example kp=sample-proportion
+:: role=example kp=sample-proportion id=sample-proportion-sec1
 
 A sample of $80$ solder joints contains $7$ defective ones. Find the sample proportion defective.
 
@@ -508,7 +508,7 @@ $$\hat{p} = \frac{7}{80} = 0.0875.$$
 ---
 
 ## Example: a proportion from raw measurements
-:: role=example kp=sample-proportion
+:: role=example kp=sample-proportion id=sample-proportion-sec2
 
 Ten wall thicknesses, in millimetres, are
 
@@ -550,7 +550,7 @@ $$\hat{p} = \frac{3}{10} = 0.3.$$
 ---
 
 ## Example: working backwards from a proportion
-:: role=example kp=sample-proportion
+:: role=example kp=sample-proportion id=sample-proportion-sec3
 
 A sample of $250$ units has a sample proportion defective of $\hat{p} = 0.04$. How many units are defective?
 
@@ -600,7 +600,7 @@ It makes sense only when the mean is positive and the data are measured from a t
 ---
 
 ## Example: computing the CV
-:: role=example kp=coefficient-of-variation
+:: role=example kp=coefficient-of-variation id=coefficient-of-variation-sec1
 
 A batch of resistors has $\bar{x} = 48\ \Omega$ and $s = 3.6\ \Omega$. Find the coefficient of variation.
 
@@ -635,7 +635,7 @@ $$\text{CV} = \frac{3.6}{48} \times 100\% = 0.075 \times 100\% = 7.5\%.$$
 ---
 
 ## Example: comparing two processes
-:: role=example kp=coefficient-of-variation
+:: role=example kp=coefficient-of-variation id=coefficient-of-variation-sec2
 
 Sensor A reads with $\bar{x} = 20$ mV and $s = 2$ mV. Sensor B reads with $\bar{x} = 200$ mV and $s = 10$ mV. Which is more consistent relative to the size of its readings?
 
@@ -677,7 +677,7 @@ $$\text{CV}_A = \frac{2}{20} \times 100\% = 10\%, \qquad \text{CV}_B = \frac{10}
 ---
 
 ## Example: finding s from a CV
-:: role=example kp=coefficient-of-variation
+:: role=example kp=coefficient-of-variation id=coefficient-of-variation-sec3
 
 A process has a mean of $85$ and a CV of $6\%$. Find the standard deviation.
 

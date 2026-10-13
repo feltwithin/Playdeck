@@ -1,4 +1,4 @@
-:: id=expected-value-01 kp=expected-value d=1
+:: id=expected-value-01 kp=expected-value d=1 section=expected-value-sec1
 ? A spinner has ten equally likely sections, labelled $1$ to $10$. Let $X$ be the number it lands on. Find $E[X]$.
 
 **Answer:** 5.5
@@ -17,7 +17,7 @@ $$E[X] = \frac{55}{10} = 5.5.$$
 
 ---
 
-:: id=expected-value-02 kp=expected-value d=1
+:: id=expected-value-02 kp=expected-value d=1 section=expected-value-sec1
 ? A fair eight-sided die has faces numbered $1$ to $8$. Let $X$ be the number rolled. Find $E[X]$.
 
 **Answer:** 4.5
@@ -36,7 +36,7 @@ $$E[X] = \frac{36}{8} = 4.5.$$
 
 ---
 
-:: id=expected-value-03 kp=expected-value d=1
+:: id=expected-value-03 kp=expected-value d=1 section=expected-value-sec1
 ? A card is drawn at random from a stack labelled $1$ through $15$. Let $X$ be the number on the card. Find $E[X]$.
 
 **Answer:** 8
@@ -55,7 +55,7 @@ $$E[X] = \frac{120}{15} = 8.$$
 
 ---
 
-:: id=expected-value-04 kp=expected-value d=1
+:: id=expected-value-04 kp=expected-value d=1 section=expected-value-sec1
 ? A fair die has the six faces $2, 4, 6, 8, 10, 12$. Let $X$ be the number rolled. Find $E[X]$.
 
 **Answer:** 7
@@ -74,7 +74,7 @@ $$E[X] = \frac{42}{6} = 7.$$
 
 ---
 
-:: id=expected-value-05 kp=expected-value d=1
+:: id=expected-value-05 kp=expected-value d=1 section=expected-value-sec2
 ? The number $X$ of retries needed to connect a sensor has this PMF.
 
 | $x$ | 1 | 2 | 3 |
@@ -98,7 +98,7 @@ $$E[X] = 0.2 + 1.0 + 0.9 = 2.1.$$
 
 ---
 
-:: id=expected-value-06 kp=expected-value d=1
+:: id=expected-value-06 kp=expected-value d=1 section=expected-value-sec2
 ? The number $X$ of faulty pixels in a display has this PMF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -120,7 +120,7 @@ $$E[X] = 0 + 0.2 + 0.6 + 1.2 = 2.$$
 
 ---
 
-:: id=expected-value-07 kp=expected-value d=2
+:: id=expected-value-07 kp=expected-value d=2 section=expected-value-sec2
 ? The PMF of $X$ is shown below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -142,7 +142,7 @@ $$E[X] = \frac{1 + 6 + 9 + 4}{8} = \frac{20}{8} = 2.5.$$
 
 ---
 
-:: id=expected-value-08 kp=expected-value d=2
+:: id=expected-value-08 kp=expected-value d=2 section=expected-value-sec2
 ? The PMF of $X$ is shown below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 |
@@ -164,7 +164,7 @@ $$E[X] = 0.1 + 0.4 + 1.2 + 0.8 + 0.5 = 3.$$
 
 ---
 
-:: id=expected-value-09 kp=expected-value d=2
+:: id=expected-value-09 kp=expected-value d=2 section=expected-value-sec3
 ? A line inspector counted the defects on $20$ boards.
 
 | Defects | 0 | 1 | 2 |
@@ -188,7 +188,7 @@ $$E[X] = \frac{0\cdot 7 + 1\cdot 9 + 2\cdot 4}{20} = \frac{17}{20} = 0.85.$$
 
 ---
 
-:: id=expected-value-10 kp=expected-value d=2
+:: id=expected-value-10 kp=expected-value d=2 section=expected-value-sec3
 ? A drawer holds $3$ resistors of $5\ \Omega$ and $2$ resistors of $20\ \Omega$. One is drawn at random. What is its expected resistance, in ohms?
 
 **Answer:** 11
@@ -205,7 +205,7 @@ $$E[X] = 5\cdot\tfrac35 + 20\cdot\tfrac25 = 3 + 8 = 11.$$
 
 ---
 
-:: id=expected-value-11 kp=expected-value d=2
+:: id=expected-value-11 kp=expected-value d=2 section=expected-value-sec3
 ? A batch of routers was run $10$ times and the number of attempts to connect was recorded.
 
 | Attempts | 1 | 2 | 3 |
@@ -228,7 +228,7 @@ $$E[X] = 1(0.2) + 2(0.5) + 3(0.3).$$
 
 ---
 
-:: id=expected-value-12 kp=expected-value d=2
+:: id=expected-value-12 kp=expected-value d=2 section=expected-value-sec4
 ? A test run earns $\$30$ with probability $0.2$ and loses $\$5$ with probability $0.8$. Find the expected profit per run, in dollars.
 
 **Answer:** 2
@@ -245,7 +245,7 @@ $$E[P] = 30(0.2) + (-5)(0.8).$$
 
 ---
 
-:: id=expected-value-13 kp=expected-value d=3
+:: id=expected-value-13 kp=expected-value d=3 section=expected-value-sec4
 ? A game costs $\$5$ to play. It pays $\$0$ with probability $0.5$, $\$5$ with probability $0.3$ and $\$20$ with probability $0.2$. Find the expected profit per play, in dollars.
 
 **Answer:** 0.5
@@ -263,7 +263,7 @@ $$E = (-5)(0.5) + 0(0.3) + 15(0.2) = -2.5 + 0 + 3 = 0.5.$$
 
 ---
 
-:: id=expected-value-14 kp=expected-value d=3
+:: id=expected-value-14 kp=expected-value d=3 section=expected-value-sec4
 ? A coin machine holds equal numbers of $5$¢, $10$¢, $15$¢ and $30$¢ coins. Each play costs $10$¢ and gives out one coin at random, and the coin you paid is not returned to the machine. Find the expected profit, in cents, for a player who plays $3$ times.
 
 **Answer:** 15
@@ -278,7 +278,7 @@ $$E[X] = \mu = \sum_x x\,f(x).$$
 
 ---
 
-:: id=expected-value-15 kp=expected-value d=3
+:: id=expected-value-15 kp=expected-value d=3 section=expected-value-sec3
 ? A tray holds $4$ resistors of $10\ \Omega$, $3$ of $20\ \Omega$ and $3$ of $50\ \Omega$. One is chosen at random. Find the expected resistance, in ohms.
 
 **Answer:** 25
@@ -296,7 +296,7 @@ $$E[X] = 10\cdot\tfrac4{10} + 20\cdot\tfrac3{10} + 50\cdot\tfrac3{10}.$$
 
 ---
 
-:: id=expected-value-16 kp=expected-value d=3
+:: id=expected-value-16 kp=expected-value d=3 section=expected-value-sec3
 ? Of the boards from a line, $30\%$ have $0$ faults, $50\%$ have $1$ fault and the rest have $3$ faults. Find the expected number of faults on a randomly chosen board.
 
 **Answer:** 1.1
@@ -311,7 +311,7 @@ $$E[X] = \mu = \sum_x x\,f(x), \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=expected-value-17 kp=expected-value d=3
+:: id=expected-value-17 kp=expected-value d=3 section=expected-value-sec2
 ? Some of the probabilities of $X$ are shown below. The others are not given.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -332,7 +332,7 @@ $$E[X] = \mu = \sum_x x\,f(x), \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=expected-value-18 kp=expected-value d=3
+:: id=expected-value-18 kp=expected-value d=3 section=expected-value-sec2
 ? The number $X$ of failed units in a lot has PMF $f(x) = \dfrac{x}{10}$ for $x = 1, 2, 3, 4$, and $f(x) = 0$ otherwise. Find $E[X]$.
 
 **Answer:** 3
@@ -347,7 +347,7 @@ $$E[X] = \mu = \sum_x x\,f(x).$$
 
 ---
 
-:: id=expected-value-19 kp=expected-value d=3
+:: id=expected-value-19 kp=expected-value d=3 section=expected-value-sec4
 ? A game with an unfair coin pays $\$6$ if the coin lands heads, and costs the player $\$2$ if it lands tails. The probability of heads is $\tfrac13$. Find the expected profit per toss, in dollars. Give an exact fraction.
 
 **Answer:** \frac{2}{3}
@@ -365,7 +365,7 @@ $$E[P] = 6\cdot\tfrac13 + (-2)\cdot\tfrac23.$$
 
 ---
 
-:: id=expected-value-20 kp=expected-value d=3
+:: id=expected-value-20 kp=expected-value d=3 section=expected-value-sec4
 ? A warranty repair costs nothing with probability $0.9$, $\$120$ with probability $0.08$ and $\$240$ with probability $0.02$. Find the expected repair cost per unit, in dollars.
 
 **Answer:** 14.4
@@ -380,7 +380,7 @@ $$E[X] = \mu = \sum_x x\,f(x).$$
 
 ---
 
-:: id=expected-value-21 kp=expected-value d=3
+:: id=expected-value-21 kp=expected-value d=3 section=expected-value-sec3
 ? In a lot of $50$ chips, $35$ are good and earn a profit of $\$4$ each, and $15$ are bad and lose $\$6$ each. One chip is chosen at random. Find the expected profit, in dollars.
 
 **Answer:** 1
@@ -395,7 +395,7 @@ $$E[X] = \mu = \sum_x x\,f(x).$$
 
 ---
 
-:: id=expected-value-22 kp=expected-value d=3
+:: id=expected-value-22 kp=expected-value d=3 section=expected-value-sec3
 ? The inspector counted the pins that are bent on $50$ connectors.
 
 | Bent pins | 0 | 1 | 2 | 3 |
@@ -416,7 +416,7 @@ $$E[X] = \sum_x x\,f(x), \qquad f(x) = \frac{\text{count at } x}{\text{total cou
 
 ---
 
-:: id=expected-value-23 kp=expected-value d=4
+:: id=expected-value-23 kp=expected-value d=4 section=expected-value-sec2
 ? The PMF of $X$ is shown below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -440,7 +440,7 @@ $$E[X] = \frac{0 + 2 + 4 + 3 + 12 + 5}{10} = \frac{26}{10} = 2.6.$$
 
 ---
 
-:: id=expected-value-24 kp=expected-value d=4
+:: id=expected-value-24 kp=expected-value d=4 section=expected-value-sec2
 ? The number $X$ of failed units in a pack has PMF $f(x) = \dfrac{6 - x}{15}$ for $x = 1, 2, 3, 4, 5$, and $f(x) = 0$ otherwise. Find $E[X]$. Give an exact fraction.
 
 **Answer:** \frac{7}{3}
@@ -458,7 +458,7 @@ $$E[X] = \frac{5 + 8 + 9 + 8 + 5}{15} = \frac{35}{15}.$$
 
 ---
 
-:: id=expected-value-25 kp=expected-value d=4
+:: id=expected-value-25 kp=expected-value d=4 section=expected-value-sec3
 ? A sensor's reading was recorded $30$ times.
 
 | Reading | 10 | 20 | 30 | 40 | 50 |
@@ -482,7 +482,7 @@ $$E[X] = \frac{880}{30} = \frac{88}{3}.$$
 
 ---
 
-:: id=expected-value-26 kp=expected-value d=4
+:: id=expected-value-26 kp=expected-value d=4 section=expected-value-sec4
 ? A fair die is rolled in a game. A $6$ pays $\$12$, a $4$ or a $5$ pays $\$2$, and a roll of $1$, $2$ or $3$ costs the player $\$3$. Find the expected profit per roll, in dollars. Give an exact fraction.
 
 **Answer:** \frac{7}{6}
@@ -501,7 +501,7 @@ $$E = 12\cdot\tfrac16 + 2\cdot\tfrac26 + (-3)\cdot\tfrac36 = \tfrac{12}{6} + \tf
 
 ---
 
-:: id=expected-value-27 kp=expected-value d=4
+:: id=expected-value-27 kp=expected-value d=4 section=expected-value-sec4
 ? A game costs $\$4$ to play. A fair die is rolled and the player receives the number rolled in dollars, except that a roll of $6$ pays $\$12$. Find the expected profit, in dollars, over $10$ plays.
 
 **Answer:** 5
@@ -516,7 +516,7 @@ $$E[X] = \mu = \sum_x x\,f(x).$$
 
 ---
 
-:: id=expected-value-28 kp=expected-value d=5
+:: id=expected-value-28 kp=expected-value d=5 section=expected-value-sec4
 ? A game costs $\$10$ per play. With probability $\tfrac12$ it pays nothing, with probability $\tfrac14$ it pays $\$10$, with probability $\tfrac18$ it pays $\$20$ and with probability $\tfrac18$ it pays $\$60$. Find the expected profit, in dollars, over $8$ plays.
 
 **Answer:** 20
@@ -532,7 +532,7 @@ $$E[X] = \mu = \sum_x x\,f(x), \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=expected-value-29 kp=expected-value d=5
+:: id=expected-value-29 kp=expected-value d=5 section=expected-value-sec2
 ? The number $X$ of failed units in a pack has PMF $f(x) = \dfrac{x}{28}$ for $x = 1, 2, \dots, 7$, and $f(x) = 0$ otherwise. Find $E[X]$.
 
 **Answer:** 5
@@ -551,7 +551,7 @@ $$E[X] = \frac{140}{28} = 5.$$
 
 ---
 
-:: id=expected-value-30 kp=expected-value d=5
+:: id=expected-value-30 kp=expected-value d=5 section=expected-value-sec3
 ? A technician recorded how many connectors failed per rack, for $50$ racks.
 
 | Failures | 0 | 1 | 2 | 3 | 4 | 5 |

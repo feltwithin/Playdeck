@@ -1,4 +1,4 @@
-:: id=grouped-mean-and-variance-01 kp=grouped-mean-and-variance d=1
+:: id=grouped-mean-and-variance-01 kp=grouped-mean-and-variance d=1 section=grouped-mean-and-variance-sec1
 ? The response times of $20$ servers are grouped as follows:
 
 | time (ms) | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ | $30 \le x < 40$ |
@@ -19,7 +19,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-02 kp=grouped-mean-and-variance d=1
+:: id=grouped-mean-and-variance-02 kp=grouped-mean-and-variance d=1 section=grouped-mean-and-variance-sec1
 ? The waiting times of $20$ customers at a service desk are grouped as follows:
 
 | wait (min) | $0 \le x < 5$ | $5 \le x < 10$ | $10 \le x < 20$ |
@@ -41,7 +41,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-03 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-03 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec1
 ? The tensile strengths of $35$ steel samples, in MPa, are grouped as follows:
 
 | strength | $100 \le x < 120$ | $120 \le x < 140$ | $140 \le x < 160$ | $160 \le x < 180$ |
@@ -63,7 +63,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-04 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-04 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec1
 ? The completion times of $45$ jobs, in minutes, are grouped as follows:
 
 | time | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ | $30 \le x < 40$ | $40 \le x < 50$ | $50 \le x < 60$ |
@@ -86,7 +86,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-05 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-05 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec1
 ? A histogram of $15$ overnight temperature readings, in $^\circ$C, has four bars:
 
 | class | $-10 \le x < -5$ | $-5 \le x < 0$ | $0 \le x < 5$ | $5 \le x < 10$ |
@@ -108,7 +108,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-06 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-06 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec1
 ? A histogram of the lifetimes of $30$ LEDs, in hundreds of hours, has three bars:
 
 | class | $0 \le x < 20$ | $20 \le x < 40$ | $40 \le x < 60$ |
@@ -129,7 +129,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-07 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-07 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec1
 ? A histogram of $40$ delivery times, in minutes, has five bars. The last bar is wider than the others:
 
 | class | $20 \le x < 30$ | $30 \le x < 40$ | $40 \le x < 50$ | $50 \le x < 60$ | $60 \le x < 80$ |
@@ -152,7 +152,7 @@ where $\sum f_i = n$ is the total count.
 
 ---
 
-:: id=grouped-mean-and-variance-08 kp=grouped-mean-and-variance d=1
+:: id=grouped-mean-and-variance-08 kp=grouped-mean-and-variance d=1 section=grouped-mean-and-variance-sec3
 ? The deviations (in mm) of $16$ machined parts from nominal are grouped as follows:
 
 | class | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ |
@@ -172,7 +172,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-09 kp=grouped-mean-and-variance d=1
+:: id=grouped-mean-and-variance-09 kp=grouped-mean-and-variance d=1 section=grouped-mean-and-variance-sec3
 ? The lengths of $21$ cables are grouped as follows, in centimetres:
 
 | class | $0 \le x < 20$ | $20 \le x < 40$ | $40 \le x < 60$ |
@@ -192,7 +192,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-10 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-10 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec3
 ? A supermarket records how long $16$ customers spend at the checkout. The times, in minutes, are grouped as follows:
 
 | class | $0 \le x < 4$ | $4 \le x < 8$ | $8 \le x < 12$ |
@@ -212,7 +212,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-11 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-11 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec3
 ? The times between failures of a pump, in hours, are grouped for $16$ failures:
 
 | class | $0 \le x < 15$ | $15 \le x < 30$ | $30 \le x < 45$ |
@@ -233,7 +233,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-12 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-12 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec3
 ? Twenty-one resistors are grouped by error in ohms:
 
 | class | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ | $30 \le x < 40$ |
@@ -254,7 +254,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-13 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-13 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec3
 ? The surface roughness of $20$ machined parts is grouped as follows:
 
 | class | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ |
@@ -276,7 +276,7 @@ $$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i
 
 ---
 
-:: id=grouped-mean-and-variance-14 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-14 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec4
 ? The delays of $16$ messages, in milliseconds, are grouped as follows:
 
 | class | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ |
@@ -298,7 +298,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-15 kp=grouped-mean-and-variance d=2
+:: id=grouped-mean-and-variance-15 kp=grouped-mean-and-variance d=2 section=grouped-mean-and-variance-sec4
 ? The currents drawn by $21$ motors, in amperes, are grouped as follows:
 
 | class | $0 \le x < 4$ | $4 \le x < 8$ | $8 \le x < 12$ |
@@ -320,7 +320,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-16 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-16 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec4
 ? Twenty-one sensors are grouped by temperature drift ($^\circ$C):
 
 | class | $0 \le x < 20$ | $20 \le x < 40$ | $40 \le x < 60$ |
@@ -342,7 +342,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-17 kp=grouped-mean-and-variance d=3
+:: id=grouped-mean-and-variance-17 kp=grouped-mean-and-variance d=3 section=grouped-mean-and-variance-sec4
 ? Twenty-one coupons are grouped by thickness (in micrometres):
 
 | class | $0 \le x < 10$ | $10 \le x < 20$ | $20 \le x < 30$ | $30 \le x < 40$ |
@@ -363,7 +363,7 @@ $$s^2 \approx \frac{\sum f_i (m_i - \bar{x})^2}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-18 kp=grouped-mean-and-variance d=4
+:: id=grouped-mean-and-variance-18 kp=grouped-mean-and-variance d=4 section=grouped-mean-and-variance-sec4
 ? The tensile strengths of $35$ steel samples, in MPa, are grouped as follows:
 
 | strength | $100 \le x < 120$ | $120 \le x < 140$ | $140 \le x < 160$ | $160 \le x < 180$ |
@@ -386,7 +386,7 @@ $$s^2 \approx \frac{\sum f_i m_i^2 - \frac{(\sum f_i m_i)^2}{n}}{n - 1}.$$
 
 ---
 
-:: id=grouped-mean-and-variance-19 kp=grouped-mean-and-variance d=4
+:: id=grouped-mean-and-variance-19 kp=grouped-mean-and-variance d=4 section=grouped-mean-and-variance-sec4
 ? The lifetimes of $45$ bearings, in thousands of hours, are grouped as follows:
 
 | time | $2 \le x < 4$ | $4 \le x < 6$ | $6 \le x < 8$ | $8 \le x < 10$ | $10 \le x < 14$ |
@@ -409,7 +409,7 @@ $$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i
 
 ---
 
-:: id=grouped-mean-and-variance-20 kp=grouped-mean-and-variance d=5
+:: id=grouped-mean-and-variance-20 kp=grouped-mean-and-variance d=5 section=grouped-mean-and-variance-sec4
 ? A histogram of $40$ delivery times, in minutes, has five bars. The last bar is wider than the others:
 
 | class | $20 \le x < 30$ | $30 \le x < 40$ | $40 \le x < 50$ | $50 \le x < 60$ | $60 \le x < 80$ |
@@ -433,7 +433,7 @@ $$\bar{x} \approx \frac{\sum f_i m_i}{n}, \qquad s^2 \approx \frac{\sum f_i (m_i
 
 ---
 
-:: id=grouped-mean-and-variance-21 kp=grouped-mean-and-variance d=5
+:: id=grouped-mean-and-variance-21 kp=grouped-mean-and-variance d=5 section=grouped-mean-and-variance-sec4
 ? The cycle times of $40$ machine runs, in seconds, are grouped as follows:
 
 | class | $0 \le x < 4$ | $4 \le x < 8$ | $8 \le x < 12$ | $12 \le x < 16$ | $16 \le x < 24$ |

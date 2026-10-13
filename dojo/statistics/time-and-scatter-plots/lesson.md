@@ -25,7 +25,7 @@ Two data sets can have exactly the same mean, the same standard deviation and th
 ---
 
 ## Example: building a time-sequence plot
-:: role=example kp=time-sequence-plots
+:: role=example kp=time-sequence-plots id=time-sequence-plots-sec1
 
 A VS-100 test board puts out a voltage that is logged once an hour, in millivolts:
 
@@ -79,7 +79,7 @@ Two cautions. First, judge a pattern from several points in a row, not from a si
 ---
 
 ## Example: recognising a trend
-:: role=example kp=time-sequence-plots
+:: role=example kp=time-sequence-plots id=time-sequence-plots-sec2
 
 A gauge on a test stand is checked once a week, and its zero offset, in parts per million, is logged. Over ten weeks the plot looks like this.
 
@@ -116,7 +116,7 @@ Which pattern does the plot show?
 ---
 
 ## Example: a shift, and how big it is
-:: role=example kp=time-sequence-plots
+:: role=example kp=time-sequence-plots id=time-sequence-plots-sec3
 
 The thickness of a coating, in nanometres, is measured on twelve consecutive samples.
 
@@ -151,7 +151,7 @@ By how much did the level shift?
 ---
 
 ## Example: reading a cycle
-:: role=example kp=time-sequence-plots
+:: role=example kp=time-sequence-plots id=time-sequence-plots-sec4
 
 An oven's temperature, in degrees Celsius, is logged once an hour for eighteen hours.
 
@@ -193,7 +193,7 @@ If the values on an axis all sit far from zero, such as temperatures between $10
 ---
 
 ## Example: constructing a scatter diagram
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec1
 
 A lab soaks five boards in a cleaning bath for different times and measures the contaminant left on each, in parts per million.
 
@@ -231,7 +231,7 @@ Four points are already on the grid. Add the two missing points, for $15$ s and 
 ---
 
 ## Example: reading values off a scatter diagram
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec2
 
 Nine VS-100 sensors were tested at different temperatures, and the scatter diagram shows each sensor's response time. No two dots share the same temperature or the same response time.
 
@@ -261,7 +261,7 @@ Nine VS-100 sensors were tested at different temperatures, and the scatter diagr
 ---
 
 ## Example: judging statements about a scatter diagram
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec3
 
 A line produces circuit boards at different speeds. The scatter diagram shows the number of defects on each of nine boards against the line speed. No two dots overlap.
 
@@ -377,7 +377,7 @@ It does not matter whether a source divides by $n$ or by $n - 1$, provided the c
 ---
 
 ## Example: r from the covariance and the standard deviations
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec4
 
 A study of a soldering process finds that the covariance of oven temperature $x$ and a joint's strength $y$ is $\operatorname{Cov}(x, y) = -10.8$, with standard deviations $\sigma_x = 3$ and $\sigma_y = 6$. Find $r$ and describe the correlation.
 
@@ -404,7 +404,7 @@ $$r = \frac{-10.8}{3 \cdot 6} = \frac{-10.8}{18} = -0.6.$$
 ---
 
 ## Example: r from the data, using the sums of squares
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec5
 
 Four sensors were run at different settings $x$ and gave outputs $y$:
 
@@ -466,7 +466,7 @@ These are the same numbers as before: expanding $(x_i - \bar{x})^2$ and adding u
 ---
 
 ## Example: r from the raw sums
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec6
 
 A heater is run at five power settings $x$ (in watts) and the time $y$ (in minutes) to reach a set temperature is recorded:
 
@@ -513,7 +513,7 @@ Find $r$ to $2$ decimal places.
 ---
 
 ## Example: interpreting r in context
-:: role=example kp=sample-correlation
+:: role=example kp=sample-correlation id=sample-correlation-sec7
 
 A plant engineer records the humidity $x$ (in percent) and the number of rejected parts $y$ over four days:
 

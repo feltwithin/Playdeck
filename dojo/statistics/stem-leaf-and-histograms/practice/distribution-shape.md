@@ -1,4 +1,4 @@
-:: id=distribution-shape-01 kp=distribution-shape d=2
+:: id=distribution-shape-01 kp=distribution-shape d=2 section=distribution-shape-sec1
 ? The histogram shows the settling times, in milliseconds, of a batch of sensors.
 
 ![Histogram over 0 to 70 with the tallest bars over 30 to 50](https://posh-nightingale-269.convex.site/dojo/figures/556e61e8af881da4.svg)
@@ -28,7 +28,7 @@ III. The centre of the distribution is at the largest value.
 
 ---
 
-:: id=distribution-shape-02 kp=distribution-shape d=3
+:: id=distribution-shape-02 kp=distribution-shape d=3 section=distribution-shape-sec3
 ? The dot plot shows the cycle times, in seconds, of twelve machine runs.
 
 ![Dot plot with a main group from 12 to 18 and one dot at 41](https://posh-nightingale-269.convex.site/dojo/figures/48306fc03a34e666.svg)
@@ -46,7 +46,7 @@ One value is a potential outlier. What is it?
 
 ---
 
-:: id=distribution-shape-03 kp=distribution-shape d=3
+:: id=distribution-shape-03 kp=distribution-shape d=3 section=distribution-shape-sec3
 ? The dot plot shows the contact resistances, in milliohms, of fourteen connectors.
 
 ![Dot plot with a main group from 40 to 46 and one dot far to the left at 18](https://posh-nightingale-269.convex.site/dojo/figures/c670c0e34cd6c151.svg)
@@ -64,7 +64,7 @@ One value is a potential outlier. What is it?
 
 ---
 
-:: id=distribution-shape-04 kp=distribution-shape d=2
+:: id=distribution-shape-04 kp=distribution-shape d=2 section=distribution-shape-sec1
 ? The histogram shows the number of retries per upload for a set of uploads.
 
 ![Histogram with one short bar over 10 to 20, empty classes from 20 to 60, then tall bars over 60 to 100](https://posh-nightingale-269.convex.site/dojo/figures/f4df5dba8cc3ff8d.svg)
@@ -94,7 +94,7 @@ III. No value is separated from the main group.
 
 ---
 
-:: id=distribution-shape-05 kp=distribution-shape d=3
+:: id=distribution-shape-05 kp=distribution-shape d=3 section=distribution-shape-sec1
 ? The histogram shows the response times, in milliseconds, of a server.
 
 ![Histogram with two groups of bars, over 0 to 30 and over 50 to 80, and empty classes between](https://posh-nightingale-269.convex.site/dojo/figures/7a4747616fe45d0d.svg)
@@ -124,7 +124,7 @@ III. A value in the left cluster is a potential outlier.
 
 ---
 
-:: id=distribution-shape-06 kp=distribution-shape d=1
+:: id=distribution-shape-06 kp=distribution-shape d=1 section=distribution-shape-sec2
 ? The histogram shows the lifetimes of a batch of components.
 
 ![Bimodal histogram with peaks over 10 to 20 and 50 to 60](https://posh-nightingale-269.convex.site/dojo/figures/8fdb460c0bfa8d15.svg)
@@ -147,7 +147,7 @@ Which of the following best describes its overall shape?
 
 ---
 
-:: id=distribution-shape-07 kp=distribution-shape d=2
+:: id=distribution-shape-07 kp=distribution-shape d=2 section=distribution-shape-sec2
 ? The histogram shows the lengths of a batch of cut wires.
 
 ![Roughly flat histogram: all bars have similar heights](https://posh-nightingale-269.convex.site/dojo/figures/d35e198522b707b5.svg)
@@ -170,7 +170,7 @@ Which of the following best describes its overall shape?
 
 ---
 
-:: id=distribution-shape-08 kp=distribution-shape d=2
+:: id=distribution-shape-08 kp=distribution-shape d=2 section=distribution-shape-sec2
 ? The histogram shows the waiting times, in minutes, of customers at a service counter.
 
 ![Right-skewed histogram of wait times in minutes](https://posh-nightingale-269.convex.site/dojo/figures/d70493d47e3e5d65.svg)
@@ -200,7 +200,7 @@ III. The distribution has two peaks.
 
 ---
 
-:: id=distribution-shape-09 kp=distribution-shape d=1
+:: id=distribution-shape-09 kp=distribution-shape d=1 section=distribution-shape-sec3
 ? The dot plot shows the number of wafers rejected per day on thirteen days.
 
 ![Dot plot with a main group from 24 to 28, one dot at 3 and one dot at 52](https://posh-nightingale-269.convex.site/dojo/figures/69de1349000fb74f.svg)
@@ -217,7 +217,7 @@ How many outliers does the data set have?
 
 ---
 
-:: id=distribution-shape-10 kp=distribution-shape d=3
+:: id=distribution-shape-10 kp=distribution-shape d=3 section=distribution-shape-sec3
 ? The dot plot shows the number of faults on each of $18$ boards.
 
 ![Dot plot with dots spread continuously from 4 to 12 and no separated dots](https://posh-nightingale-269.convex.site/dojo/figures/8e9145986a04a852.svg)
@@ -235,7 +235,7 @@ How many outliers does the data set have?
 
 ---
 
-:: id=distribution-shape-11 kp=distribution-shape d=2
+:: id=distribution-shape-11 kp=distribution-shape d=2 section=distribution-shape-sec3
 ? The dot plot shows the percentage yield of fifteen production lots.
 
 ![Dot plot with a main group from 50 to 56 and separate dots at 20, 85 and 90](https://posh-nightingale-269.convex.site/dojo/figures/83e0a9635a97aca3.svg)
@@ -258,7 +258,7 @@ What are the outliers?
 
 ---
 
-:: id=distribution-shape-12 kp=distribution-shape d=1
+:: id=distribution-shape-12 kp=distribution-shape d=1 section=distribution-shape-sec4
 ? The dot plot shows the number of design reviews attended by a group of engineers, one dot per engineer.
 
 ![Dot plot with most dots at 6 to 8 and a tail to the left toward 1](https://posh-nightingale-269.convex.site/dojo/figures/c64e9f3dd0edd1a1.svg)
@@ -281,7 +281,7 @@ What is the shape of the distribution?
 
 ---
 
-:: id=distribution-shape-13 kp=distribution-shape d=1
+:: id=distribution-shape-13 kp=distribution-shape d=1 section=distribution-shape-sec4
 ? The dot plot shows the number of repeat calls from each of a group of customers, one dot per customer.
 
 ![Dot plot with most dots at 1 to 3 and a tail to the right toward 8](https://posh-nightingale-269.convex.site/dojo/figures/1b888f50a83a5c71.svg)
@@ -304,7 +304,7 @@ What is the shape of the distribution?
 
 ---
 
-:: id=distribution-shape-14 kp=distribution-shape d=1
+:: id=distribution-shape-14 kp=distribution-shape d=1 section=distribution-shape-sec5
 ? The dot plot shows a symmetric data set.
 
 ![Symmetric dot plot from 12 to 24 with its tallest stack at 18](https://posh-nightingale-269.convex.site/dojo/figures/c90f31dcaf606d31.svg)
@@ -329,7 +329,7 @@ $$\frac{12 + 24}{2} = 18.$$
 
 ---
 
-:: id=distribution-shape-15 kp=distribution-shape d=2
+:: id=distribution-shape-15 kp=distribution-shape d=2 section=distribution-shape-sec5
 ? The dot plot shows a symmetric data set.
 
 ![Symmetric dot plot from 5 to 9 with its tallest stack at 7](https://posh-nightingale-269.convex.site/dojo/figures/f68507817f81e7c5.svg)
@@ -351,7 +351,7 @@ the midpoint of the distribution; a long tail pulls the mean toward it but barel
 
 ---
 
-:: id=distribution-shape-16 kp=distribution-shape d=2
+:: id=distribution-shape-16 kp=distribution-shape d=2 section=distribution-shape-sec5
 ? The dot plot shows a symmetric data set.
 
 ![Symmetric dot plot with dots at 10, 20, 30, 45, 55 and 65](https://posh-nightingale-269.convex.site/dojo/figures/19ca4928babbc460.svg)
@@ -377,7 +377,7 @@ $$\frac{10 + 65}{2} = \frac{75}{2} = 37.5.$$
 
 ---
 
-:: id=distribution-shape-17 kp=distribution-shape d=3
+:: id=distribution-shape-17 kp=distribution-shape d=3 section=distribution-shape-sec6
 ? The dot plot shows the number of units each of $18$ operators tested in a shift.
 
 ![Dot plot with most dots at 6 and 7 and a tail to the left toward 2](https://posh-nightingale-269.convex.site/dojo/figures/fe8f02cb7a6e02e6.svg)
@@ -407,7 +407,7 @@ III. The mean is greater than $4.5$.
 
 ---
 
-:: id=distribution-shape-18 kp=distribution-shape d=3
+:: id=distribution-shape-18 kp=distribution-shape d=3 section=distribution-shape-sec6
 ? The dot plot shows the number of minutes each of $20$ technicians took to finish an inspection.
 
 ![Dot plot from 20 to 45 with most dots at 20 and 25 and a tail to the right](https://posh-nightingale-269.convex.site/dojo/figures/40aa3a6b0ac0fb49.svg)
@@ -439,7 +439,7 @@ IV. The mean is less than $32.5$.
 
 ---
 
-:: id=distribution-shape-19 kp=distribution-shape d=3
+:: id=distribution-shape-19 kp=distribution-shape d=3 section=distribution-shape-sec6
 ? A histogram of the response times of a service has a mean of $48.2$ ms and a median of $52.0$ ms. Which shape is most likely?
 
 1. Right-skewed, because the mean is below the median.
@@ -459,7 +459,7 @@ IV. The mean is less than $32.5$.
 
 ---
 
-:: id=distribution-shape-20 kp=distribution-shape d=4
+:: id=distribution-shape-20 kp=distribution-shape d=4 section=distribution-shape-sec6
 ? Nine start-up times, in minutes, are
 
 $$4, \quad 5, \quad 5, \quad 6, \quad 6, \quad 7, \quad 7, \quad 8, \quad 40.$$
@@ -483,7 +483,7 @@ $$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad \text{median} = \text{the midd
 
 ---
 
-:: id=distribution-shape-21 kp=distribution-shape d=5
+:: id=distribution-shape-21 kp=distribution-shape d=5 section=distribution-shape-sec5
 ? The dot plot shows $15$ values and is symmetric.
 
 ![Symmetric dot plot from 25 to 55 with dots stacked 1, 2, 3, 3, 3, 2, 1 at 25, 30, 35, 40, 45, 50, 55](https://posh-nightingale-269.convex.site/dojo/figures/c3f04e3b9bdf98e3.svg)
@@ -508,7 +508,7 @@ $$\frac{670}{16} = 41.875.$$
 
 ---
 
-:: id=distribution-shape-22 kp=distribution-shape d=4
+:: id=distribution-shape-22 kp=distribution-shape d=4 section=distribution-shape-sec5
 ? A symmetric data set has a smallest value of $12$ and a mean of $30$. Find the largest value.
 
 **Answer:** 48

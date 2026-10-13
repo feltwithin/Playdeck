@@ -1,4 +1,4 @@
-:: id=series-parallel-reliability-01 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-01 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec1
 ? Two components in series have reliabilities $0.9$ and $0.8$. Find the probability that the system works.
 
 ![Components A and B in series: the signal passes through A then B](https://posh-nightingale-269.convex.site/dojo/figures/09988aec7438cbee.svg)
@@ -14,7 +14,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-02 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-02 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec2
 ? Two components in parallel have reliabilities $0.9$ and $0.8$. Find the probability that the system works.
 
 ![Components A and B in parallel: two separate paths from left to right](https://posh-nightingale-269.convex.site/dojo/figures/65fb47b6644f9667.svg)
@@ -30,7 +30,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-03 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-03 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec1
 ? Three components in series have reliabilities $0.9$, $0.8$ and $0.5$. Find the probability that the system works.
 
 ![Three components A, B and C in series](https://posh-nightingale-269.convex.site/dojo/figures/5c602c78b4e1c26a.svg)
@@ -46,7 +46,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-04 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-04 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec2
 ? Two components in parallel each have reliability $0.5$. Find the probability that the system works.
 
 **Answer:** 0.75
@@ -60,7 +60,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-05 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-05 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec1
 ? A system is a chain of components in series. What happens to its reliability when one more independent component, with reliability below $1$, is added to the chain?
 
 1. It increases, since there are more parts
@@ -80,7 +80,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-06 kp=series-parallel-reliability d=1
+:: id=series-parallel-reliability-06 kp=series-parallel-reliability d=1 section=series-parallel-reliability-sec2
 ? Two identical components each have reliability $0.9$. Which arrangement is more reliable, and what is its reliability?
 
 1. Series, with reliability $0.81$
@@ -100,7 +100,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-07 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-07 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec2
 ? Two components in parallel have reliabilities $0.9$ and $0.8$. Find the probability that the system **fails**.
 
 **Answer:** 0.02
@@ -114,7 +114,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-08 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-08 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec1
 ? Three components in series each have reliability $0.99$. Find the probability that the system works.
 
 **Answer:** 0.970299
@@ -128,7 +128,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-09 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-09 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec2
 ? Two components in parallel have reliabilities $0.6$ and $0.7$. Fill in the working.
 
 **Template:** $P(\text{works}) = 1 - (\blank{0.4})(\blank{0.3}) = \blank{0.88}$
@@ -142,7 +142,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-10 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-10 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec2
 ? Three components in parallel have reliabilities $0.9$, $0.8$ and $0.7$. Find the probability that the system works.
 
 ![Three components A, B and C in parallel](https://posh-nightingale-269.convex.site/dojo/figures/7c942ec100c65801.svg)
@@ -158,7 +158,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-11 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-11 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec1
 ? Two components in series have reliabilities $0.92$ and $0.5$. Find the probability that the system works.
 
 **Answer:** 0.46
@@ -172,7 +172,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-12 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-12 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec2
 ? Two components in parallel each have reliability $0.95$. Find the probability that the system works.
 
 **Answer:** 0.9975
@@ -186,7 +186,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-13 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-13 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec3
 ? Component $A$ has reliability $0.9$. It is in series with a parallel pair $B$ and $C$, with reliabilities $0.7$ and $0.8$. Find the probability that the system works.
 
 ![Component A in series with a parallel pair B and C](https://posh-nightingale-269.convex.site/dojo/figures/351a67daa1234192.svg)
@@ -202,7 +202,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-14 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-14 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec4
 ? A parallel pair $A$ and $B$ is in series with a parallel pair $C$ and $D$. All four components have reliability $0.9$. Find the probability that the system works.
 
 ![A parallel pair A and B in series with a parallel pair C and D](https://posh-nightingale-269.convex.site/dojo/figures/f50b300a25921720.svg)
@@ -218,7 +218,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-15 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-15 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec3
 ? Components $A$ and $B$, in series, form one path. A single component $C$ forms a second path in parallel with the first. The reliabilities are $A = 0.9$, $B = 0.8$ and $C = 0.6$. Find the probability that the system works.
 
 ![A series pair A and B in parallel with component C](https://posh-nightingale-269.convex.site/dojo/figures/a3850c369de74eff.svg)
@@ -234,7 +234,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-16 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-16 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec3
 ? Two paths are in parallel. Each path is a series pair, $A$ then $B$ on the first and $C$ then $D$ on the second. All four components have reliability $0.9$. Find the probability that the system works. Round to $4$ decimal places.
 
 ![Two series pairs, A with B and C with D, in parallel](https://posh-nightingale-269.convex.site/dojo/figures/bcf2280e28503922.svg)
@@ -250,7 +250,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-17 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-17 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec3
 ? Component $A$ has reliability $0.95$. It is in series with three components $B$, $C$ and $D$ in parallel, each with reliability $0.5$. Find the probability that the system works. Round to $5$ decimal places.
 
 ![Component A, then a parallel triple B, C and D](https://posh-nightingale-269.convex.site/dojo/figures/a0e57fb2ca9256fb.svg)
@@ -266,7 +266,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-18 kp=series-parallel-reliability d=2
+:: id=series-parallel-reliability-18 kp=series-parallel-reliability d=2 section=series-parallel-reliability-sec4
 ? A parallel pair $A$ and $B$ is followed in series by $C$ and then $D$. The reliabilities are $A = 0.8$, $B = 0.7$, $C = 0.9$ and $D = 0.95$. Find the probability that the system works. Round to $4$ decimal places.
 
 ![A parallel pair A and B, then component C, then component D](https://posh-nightingale-269.convex.site/dojo/figures/2209dbacf752065a.svg)
@@ -283,7 +283,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-19 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-19 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec3
 ? Component $A$ has reliability $0.9$. It is in series with a parallel group. The group has $B$ alone on one branch, with reliability $0.8$, and $C$ then $D$ in series on the other, with reliabilities $0.7$ and $0.6$. Find the probability that the system works. Round to $4$ decimal places.
 
 ![Component A in series with a parallel pair, where one branch is B alone and the other is C then D](https://posh-nightingale-269.convex.site/dojo/figures/852b9d6ab7024dfe.svg)
@@ -300,7 +300,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-20 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-20 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec4
 ? A parallel pair $A$ and $B$ is followed by a parallel pair $C$ and $D$, then by component $E$. The reliabilities are $A = B = 0.9$, $C = D = 0.8$ and $E = 0.95$. Find the probability that the system works. Round to $5$ decimal places.
 
 ![Parallel pair A and B, then a parallel pair C and D, then component E](https://posh-nightingale-269.convex.site/dojo/figures/d7b04ebb4fdfb658.svg)
@@ -317,7 +317,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-21 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-21 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec1
 ? Two components $A$ and $B$ are in series. Component $A$ has reliability $0.9$ and the system works with probability $0.72$. Find the reliability of $B$.
 
 **Answer:** 0.8
@@ -330,7 +330,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-22 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-22 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec2
 ? Two components $A$ and $B$ are in parallel. Component $A$ has reliability $0.8$ and the system works with probability $0.92$. Find the reliability of $B$.
 
 **Answer:** 0.6
@@ -343,7 +343,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-23 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-23 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec4
 ? Four components each have reliability $0.9$. Design 1 puts a parallel pair $A, B$ in series with a parallel pair $C, D$. Design 2 puts two series pairs, $A, B$ and $C, D$, in parallel. Which statement is correct?
 
 1. Design 1 is better, with reliability $0.9801$ against $0.9639$
@@ -364,7 +364,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-24 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-24 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec5
 ? Identical components each have reliability $0.95$. How many must be placed in parallel so that the system works with probability at least $0.999$?
 
 **Answer:** 3
@@ -379,7 +379,7 @@ $$R_{\text{series}} = r^n, \qquad R_{\text{parallel}} = 1 - (1 - r)^n.$$
 
 ---
 
-:: id=series-parallel-reliability-25 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-25 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec5
 ? Identical components each have reliability $0.6$. How many must be placed in parallel so that the system works with probability at least $0.99$?
 
 **Answer:** 6
@@ -394,7 +394,7 @@ $$R_{\text{series}} = r^n, \qquad R_{\text{parallel}} = 1 - (1 - r)^n.$$
 
 ---
 
-:: id=series-parallel-reliability-26 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-26 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec5
 ? Identical components each have reliability $0.99$ and are placed in series. What is the largest number of components for which the system works with probability at least $0.9$?
 
 **Answer:** 10
@@ -409,7 +409,7 @@ $$R_{\text{series}} = r^n, \qquad R_{\text{parallel}} = 1 - (1 - r)^n.$$
 
 ---
 
-:: id=series-parallel-reliability-27 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-27 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec3
 ? Component $A$ has reliability $0.9$ and is in series with a parallel pair $B$ and $C$ with reliabilities $0.7$ and $0.8$. Find the probability that the system **fails**.
 
 ![Component A in series with a parallel pair B and C](https://posh-nightingale-269.convex.site/dojo/figures/351a67daa1234192.svg)
@@ -426,7 +426,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-28 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-28 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec3
 ? Component $A$ is in series with a parallel pair $B$ and $C$. All three components have reliability $0.9$. Find the probability that the system works.
 
 ![Component A in series with a parallel pair B and C](https://posh-nightingale-269.convex.site/dojo/figures/351a67daa1234192.svg)
@@ -443,7 +443,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-29 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-29 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec4
 ? A stage has component $A$ with reliability $0.9$ and an identical backup in parallel with it. This stage is in series with component $B$ of reliability $0.95$. Find the probability that the system works. Round to $4$ decimal places.
 
 **Answer:** 0.9405
@@ -458,7 +458,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-30 kp=series-parallel-reliability d=3
+:: id=series-parallel-reliability-30 kp=series-parallel-reliability d=3 section=series-parallel-reliability-sec2
 ? Which statement about independent components is correct?
 
 1. A parallel system is never more reliable than its best component
@@ -479,7 +479,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-31 kp=series-parallel-reliability d=4
+:: id=series-parallel-reliability-31 kp=series-parallel-reliability d=4 section=series-parallel-reliability-sec3
 ? Two paths are in parallel. The first path is a series pair $A$ and $B$ with reliabilities $0.9$ each. The second path is a single component $C$. The system works with probability $0.924$. Find the reliability of $C$.
 
 ![A series pair A and B in parallel with component C](https://posh-nightingale-269.convex.site/dojo/figures/a3850c369de74eff.svg)
@@ -496,7 +496,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-32 kp=series-parallel-reliability d=4
+:: id=series-parallel-reliability-32 kp=series-parallel-reliability d=4 section=series-parallel-reliability-sec3
 ? Component $A$ with reliability $0.9$ is in series with a parallel pair $B$ and $C$ of equal reliability $p$. The system works with probability $0.864$. Find $p$.
 
 ![Component A in series with a parallel pair B and C](https://posh-nightingale-269.convex.site/dojo/figures/351a67daa1234192.svg)
@@ -513,7 +513,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-33 kp=series-parallel-reliability d=4
+:: id=series-parallel-reliability-33 kp=series-parallel-reliability d=4 section=series-parallel-reliability-sec3
 ? Two paths are in parallel. Each path is a series pair, with reliabilities $0.9$ and $0.8$. Find the probability that the system works. Round to $4$ decimal places.
 
 ![Two series pairs, A with B and C with D, in parallel](https://posh-nightingale-269.convex.site/dojo/figures/bcf2280e28503922.svg)
@@ -530,7 +530,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-34 kp=series-parallel-reliability d=4
+:: id=series-parallel-reliability-34 kp=series-parallel-reliability d=4 section=series-parallel-reliability-sec4
 ? A parallel pair $A$ and $B$ is followed by a parallel pair $C$ and $D$, then by component $E$. All five components have reliability $0.9$. Find the probability that the system works. Round to $5$ decimal places.
 
 ![Parallel pair A and B, then a parallel pair C and D, then component E](https://posh-nightingale-269.convex.site/dojo/figures/d7b04ebb4fdfb658.svg)
@@ -547,7 +547,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-35 kp=series-parallel-reliability d=5
+:: id=series-parallel-reliability-35 kp=series-parallel-reliability d=5 section=series-parallel-reliability-sec3
 ? Two stages are in series, $A$ with reliability $0.9$ and $B$ with reliability $0.8$. An engineer adds one identical backup in parallel to **one** of the stages. What is the best system reliability that can be reached? Round to $3$ decimal places.
 
 **Answer:** 0.864
@@ -563,7 +563,7 @@ $$R_{\text{series}} = R_1 R_2 \cdots R_n, \qquad R_{\text{parallel}} = 1 - (1 - 
 
 ---
 
-:: id=series-parallel-reliability-36 kp=series-parallel-reliability d=5
+:: id=series-parallel-reliability-36 kp=series-parallel-reliability d=5 section=series-parallel-reliability-sec3
 ? Component $A$ is in series with a parallel group. The group has $B$ alone on one branch, and $C$ then $D$ in series on the other branch. All four components have reliability $0.8$. Find the probability that the system works. Round to $4$ decimal places.
 
 ![Component A in series with a parallel pair, where one branch is B alone and the other is C then D](https://posh-nightingale-269.convex.site/dojo/figures/852b9d6ab7024dfe.svg)

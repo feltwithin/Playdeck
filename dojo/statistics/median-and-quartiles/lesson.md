@@ -31,7 +31,7 @@ With an **odd** number of observations there is exactly one middle value, in pos
 ---
 
 ## Example: the median with an odd number of values
-:: role=example kp=median-and-mode
+:: role=example kp=median-and-mode id=median-and-mode-sec1
 
 A technician counts the defective dice on seven wafers:
 
@@ -80,7 +80,7 @@ Find the median.
 ---
 
 ## Example: the median with an even number of values
-:: role=example kp=median-and-mode
+:: role=example kp=median-and-mode id=median-and-mode-sec2
 
 Six batteries last the following number of hours:
 
@@ -145,7 +145,7 @@ A few things to keep in mind:
 ---
 
 ## Example: a single mode
-:: role=example kp=median-and-mode
+:: role=example kp=median-and-mode id=median-and-mode-sec3
 
 A server logs the number of retries needed by each of eleven uploads:
 
@@ -194,7 +194,7 @@ Find the mode.
 ---
 
 ## Example: more than one mode
-:: role=example kp=median-and-mode
+:: role=example kp=median-and-mode id=median-and-mode-sec4
 
 Find the mode of
 
@@ -241,7 +241,7 @@ $$10, \quad 12, \quad 12, \quad 10, \quad 15, \quad 11, \quad 12, \quad 10, \qua
 ---
 
 ## Example: the mode in a word problem
-:: role=example kp=median-and-mode
+:: role=example kp=median-and-mode id=median-and-mode-sec5
 
 A network engineer records the number of dropped connections on each of eight days:
 
@@ -305,7 +305,7 @@ It is easy to compute and it uses only the two extremes, so a single odd reading
 ---
 
 ## Example: reading a value by position
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec1
 
 The data set $18, 7, 12, 7, 20, 15$ is sorted from smallest to largest. Which value is in the fourth position?
 
@@ -340,7 +340,7 @@ $$7, \quad 7, \quad 12, \quad 15, \quad 18, \quad 20.$$
 ---
 
 ## Example: the range
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec2
 
 Six pressure readings, in bar, are $3.8, 5.1, 4.4, 6.0, 4.9, 5.5$. Find the range.
 
@@ -400,7 +400,7 @@ Statistics packages use slightly different conventions for quartiles, so a compu
 ---
 
 ## Example: quartiles when n is odd
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec3
 
 Find $Q_1$ and $Q_3$ for
 
@@ -454,7 +454,7 @@ $$4, \quad 7, \quad 9, \quad 12, \quad 15, \quad 18, \quad 21, \quad 26, \quad 3
 ---
 
 ## Example: quartiles when n is even
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec4
 
 The ordered data set below has $n = 10$ values. Find all three quartiles.
 
@@ -522,7 +522,7 @@ If a problem gives $Q_1$ and $Q_3$, subtract. If it gives data, find the quartil
 ---
 
 ## Example: the interquartile range
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec5
 
 Find the IQR of the ordered data set
 
@@ -579,7 +579,7 @@ To place a value, compare it with the quartiles in order. Everything you can say
 ---
 
 ## Example: where a value sits among the quartiles
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec6
 
 The cycle times of an assembly step have quartiles $Q_1 = 24$ s, $Q_2 = 31$ s and $Q_3 = 45$ s. One cycle took $28$ s. Which statements are true?
 
@@ -660,7 +660,7 @@ Because a percentile is measured against a value's own group, it lets you compar
 ---
 
 ## Example: percentile rank
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec7
 
 A batch contains $50$ chips. One chip's leakage current is greater than or equal to that of $35$ chips, counting itself. What is its percentile rank?
 
@@ -700,7 +700,7 @@ Find the percentile rank of the value $15$, as a whole-number percentage.
 ---
 
 ## Example: what a percentile means
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec8
 
 An engineer reports that one unit's output noise is at the $85$th percentile for its batch. Which statements are true?
 
@@ -763,7 +763,7 @@ III. This sensor responded more slowly than most of the lot.
 ---
 
 ## Example: comparing standing across groups
-:: role=example kp=quartiles-and-iqr
+:: role=example kp=quartiles-and-iqr id=quartiles-and-iqr-sec9
 
 Dana's solder-joint strength is at the $72$nd percentile of her batch. Raj's, on a different product, is at the $88$th percentile of his batch. Who stands higher relative to their own group?
 

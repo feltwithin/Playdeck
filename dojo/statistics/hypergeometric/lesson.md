@@ -32,7 +32,7 @@ Whenever a sample of size $n$ is drawn without replacement from $N$ items, of wh
 ---
 
 ## Example: write the probability from a story
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec1
 
 A drawer holds $16$ fuses and $6$ of them are blown. Five fuses are pulled out at random. Let $X$ be the number of blown fuses in the sample. Write an expression for $P(X = 2)$.
 
@@ -88,7 +88,7 @@ Read it as: choose $x$ of the $K$ successes, choose the remaining $n - x$ of the
 ---
 
 ## Example: a probability from the notation
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec2
 
 Given $X \sim \text{Hypergeometric}(13, 6, 4)$, compute $P(X = 2)$. Round to $3$ decimal places.
 
@@ -130,7 +130,7 @@ $$P(X = 2) = \frac{15 \cdot 21}{715} = \frac{315}{715} \approx 0.441.$$
 ---
 
 ## Example: a probability over an interval
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec3
 
 For $X \sim \text{Hypergeometric}(19, 8, 6)$, find $P(X < 2)$. Round to $3$ decimal places.
 
@@ -190,7 +190,7 @@ Not every $x$ is possible, and the formula is only valid on the **support**. The
 ---
 
 ## Example: constructing the PMF
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec4
 
 Given $X \sim \text{Hypergeometric}(21, 8, 6)$, find $P(X = x)$.
 
@@ -231,7 +231,7 @@ The support is $0 \le x \le 6$: the sample has $6$ places, and $13 \ge 6$ failur
 ---
 
 ## Example: finding the support
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec5
 
 For $X \sim \text{Hypergeometric}(15, 11, 8)$, find the smallest and the largest value $X$ can take.
 
@@ -291,7 +291,7 @@ If there are several types of item, the "successes" are just the type we count. 
 ---
 
 ## Example: deciding whether a variable is hypergeometric
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec6
 
 Which of these can be modeled as hypergeometric?
 
@@ -360,7 +360,7 @@ III. The number of spades in a $7$-card hand dealt from a standard deck.
 ---
 
 ## Example: several types of item
-:: role=example kp=hypergeometric-pmf
+:: role=example kp=hypergeometric-pmf id=hypergeometric-pmf-sec7
 
 A crate holds $7$ steel bolts, $8$ brass bolts and $5$ nickel bolts. Six bolts are taken out at random, one after another, and none is put back. What is the probability that exactly $3$ of them are steel? Round to $4$ decimal places.
 
@@ -418,7 +418,7 @@ To use these, first find $N$, $K$ and $n$ from the story, as in the PMF. Then su
 ---
 
 ## Example: the mean
-:: role=example kp=hypergeometric-mean-variance
+:: role=example kp=hypergeometric-mean-variance id=hypergeometric-mean-variance-sec1
 
 A shelf holds $28$ gadgets, $9$ of them from supplier X. Six gadgets are picked at random without replacement. Find the expected number from supplier X, to $1$ decimal place.
 
@@ -457,7 +457,7 @@ So on average about $1.9$ of the six come from supplier X. (Sanity check: $9/28$
 ---
 
 ## Example: the variance and standard deviation
-:: role=example kp=hypergeometric-mean-variance
+:: role=example kp=hypergeometric-mean-variance id=hypergeometric-mean-variance-sec2
 
 A box holds $26$ switches, $9$ of them faulty. Seven switches are drawn at random without replacement. Find the variance and the standard deviation of the number of faulty switches, to $4$ decimal places.
 
@@ -516,7 +516,7 @@ Two limits show how it behaves. If $n = 1$ the factor is $1$: a single draw is j
 ---
 
 ## Example: comparing with the binomial
-:: role=example kp=hypergeometric-mean-variance
+:: role=example kp=hypergeometric-mean-variance id=hypergeometric-mean-variance-sec3
 
 A lot has $24$ parts, $9$ of them defective. Six parts are drawn. Find the variance of the number of defective parts (a) if the parts are drawn without replacement, and (b) if each part is returned before the next draw.
 

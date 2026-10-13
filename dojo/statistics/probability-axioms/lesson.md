@@ -33,7 +33,7 @@ Always say the sample space first. The whole method is "count $N$, count $n$, di
 ---
 
 ## Example: reading the counts from a table
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec1
 
 A batch of $40$ returned boards was sorted by fault type: solder $11$, connector $8$, firmware $14$, cosmetic $7$. One board is picked at random. What is the probability that its fault is a firmware fault?
 
@@ -86,7 +86,7 @@ Events are also described with words, and the words tell you what to count:
 ---
 
 ## Example: a "not" event
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec2
 
 A fair $10$-sided die is numbered $1$ to $10$. It is rolled once. What is the probability of **not** landing on a prime number?
 
@@ -125,7 +125,7 @@ $$P = \frac{6}{10} = \frac{3}{5}.$$
 ---
 
 ## Example: an "or" event with no overlap
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec3
 
 A raffle drum holds tickets numbered $1$ to $15$. One ticket is drawn at random. What is the probability that its number is divisible by $4$ **or** divisible by $7$?
 
@@ -183,7 +183,7 @@ A card drawn from a shuffled deck is equally likely to be any of the $52$.
 ---
 
 ## Example: one card from a deck
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec4
 
 One card is drawn from a well-shuffled deck of $52$. What is the probability that it is a king or a queen?
 
@@ -234,7 +234,7 @@ The key is to use the **same kind of count** for $N$ and for $n$. If you count t
 ---
 
 ## Example: a code with no repeated letters
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec5
 
 A device is protected by a $3$-letter code made from the letters A to F. Letters may repeat, and every code is equally likely. What is the probability that the code has no repeated letter?
 
@@ -275,7 +275,7 @@ $$P = \frac{120}{216} = \frac{5}{9}.$$
 ---
 
 ## Example: choosing a group (order does not matter)
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec6
 
 A design review team has $5$ junior and $7$ senior engineers. Two of the $12$ are chosen at random to present. What is the probability that both are junior?
 
@@ -327,7 +327,7 @@ The denominator is still the number of ways to choose the whole sample from the 
 ---
 
 ## Example: exactly so many of each kind
-:: role=example kp=equally-likely-outcomes
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec7
 
 A drawer holds $6$ red, $5$ blue and $4$ green cables. Four cables are taken at random. What is the probability of getting exactly $2$ red and $2$ blue cables?
 
@@ -380,7 +380,7 @@ The probability of an event is then the sum of the probabilities of the outcomes
 ---
 
 ## Example: a missing outcome probability
-:: role=example kp=axioms-and-complements
+:: role=example kp=axioms-and-complements id=axioms-and-complements-sec1
 
 A monitor reports one of four status codes. The probabilities of three of them are known:
 
@@ -440,7 +440,7 @@ This is the **complement rule**. It is most useful for the phrase **"at least on
 ---
 
 ## Example: the complement in words and symbols
-:: role=example kp=axioms-and-complements
+:: role=example kp=axioms-and-complements id=axioms-and-complements-sec2
 
 Three fair coins are tossed. Let $A$ be the event "all three land the same". Describe $A'$ in words and find $P(A')$.
 
@@ -487,7 +487,7 @@ $$P(A') = 1 - P(A) = 1 - \frac14 = \frac34.$$
 ---
 
 ## Example: a probability given for the opposite event
-:: role=example kp=axioms-and-complements
+:: role=example kp=axioms-and-complements id=axioms-and-complements-sec3
 
 Five cables are drawn from a lot. Let $A$ be the event "none of the five is faulty", and suppose $P(A) = 0.58$. What is the probability that **at least one** of the five is faulty?
 
@@ -522,7 +522,7 @@ $$P(A') = 1 - P(A) = 1 - 0.58 = 0.42.$$
 ---
 
 ## Example: checking statements about an event and its complement
-:: role=example kp=axioms-and-complements
+:: role=example kp=axioms-and-complements id=axioms-and-complements-sec4
 
 A box holds $20$ bulbs, of which $4$ are dim. One bulb is picked at random. Let $A$ be the event "the bulb is not dim". Which statements are true?
 
@@ -600,7 +600,7 @@ The complement rule combines with counting for the classic "at least two share" 
 ---
 
 ## Example: at least two sensors on the same channel
-:: role=example kp=axioms-and-complements
+:: role=example kp=axioms-and-complements id=axioms-and-complements-sec5
 
 Four sensors are each assigned at random to one of $6$ radio channels, and several sensors may share a channel. What is the probability that at least two sensors share a channel? Round to three decimal places.
 

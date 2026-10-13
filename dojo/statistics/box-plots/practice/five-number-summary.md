@@ -1,4 +1,4 @@
-:: id=five-number-summary-01 kp=five-number-summary d=1
+:: id=five-number-summary-01 kp=five-number-summary d=1 section=five-number-summary-sec1
 ? The box plot shows the ages, in years, of the staff in a lab.
 
 ![Box plot of ages: whiskers at 6 and 26, box from 10 to 20, median at 14](https://posh-nightingale-269.convex.site/dojo/figures/1cf3ec3437a1b8c5.svg)
@@ -17,7 +17,7 @@ is the length of the box.
 
 ---
 
-:: id=five-number-summary-02 kp=five-number-summary d=1
+:: id=five-number-summary-02 kp=five-number-summary d=1 section=five-number-summary-sec1
 ? The box plot shows the lifetimes, in hundreds of hours, of a batch of lamps.
 
 ![Box plot: whiskers at 28 and 60, box from 36 to 52, median at 44](https://posh-nightingale-269.convex.site/dojo/figures/b69e5ab820e8b2cf.svg)
@@ -36,7 +36,7 @@ is the length of the box.
 
 ---
 
-:: id=five-number-summary-03 kp=five-number-summary d=2
+:: id=five-number-summary-03 kp=five-number-summary d=2 section=five-number-summary-sec1
 ? The box plot shows the scores of a group of students on a screening test.
 
 ![Box plot: whiskers at 10 and 70, box from 20 to 45, median at 35](https://posh-nightingale-269.convex.site/dojo/figures/957bea7f790f7900.svg)
@@ -55,7 +55,7 @@ the length of the box, from the lower quartile to the upper quartile.
 
 ---
 
-:: id=five-number-summary-04 kp=five-number-summary d=2
+:: id=five-number-summary-04 kp=five-number-summary d=2 section=five-number-summary-sec1
 ? The box plot shows the number of faults per board on a test line.
 
 ![Box plot: whiskers at 2 and 16, box from 6 to 14, median at 8](https://posh-nightingale-269.convex.site/dojo/figures/ba566da182b9d9e7.svg)
@@ -74,7 +74,7 @@ the length of the box, from the lower quartile to the upper quartile.
 
 ---
 
-:: id=five-number-summary-05 kp=five-number-summary d=1
+:: id=five-number-summary-05 kp=five-number-summary d=1 section=five-number-summary-sec3
 ? A data set has the five-number summary
 
 $$\text{min } 5, \quad Q_1 = 10, \quad \text{median } 12, \quad Q_3 = 18, \quad \text{max } 20.$$
@@ -92,7 +92,7 @@ Build its box plot on the number line.
 
 ---
 
-:: id=five-number-summary-06 kp=five-number-summary d=2
+:: id=five-number-summary-06 kp=five-number-summary d=2 section=five-number-summary-sec3
 ? The lower quartile of a data set is $100$ and the greatest value is $120$. Which of the following could be its five-number summary (minimum, $Q_1$, median, $Q_3$, maximum)?
 
 1. $85, 100, 105, 112, 110$
@@ -113,7 +113,7 @@ $$\min \le Q_1 \le \text{median} \le Q_3 \le \max.$$
 
 ---
 
-:: id=five-number-summary-07 kp=five-number-summary d=3
+:: id=five-number-summary-07 kp=five-number-summary d=3 section=five-number-summary-sec4
 ? The numbers of defective chips found on seven wafers are
 
 $$18, \quad 24, \quad 21, \quad 30, \quad 27, \quad 36, \quad 25.$$
@@ -132,7 +132,7 @@ Build the box plot of this data.
 
 ---
 
-:: id=five-number-summary-08 kp=five-number-summary d=3
+:: id=five-number-summary-08 kp=five-number-summary d=3 section=five-number-summary-sec4
 ? The settling times, in milliseconds, of nine sensors are
 
 $$12, \quad 7, \quad 15, \quad 9, \quad 20, \quad 11, \quad 14, \quad 8, \quad 18.$$
@@ -151,7 +151,7 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 
 ---
 
-:: id=five-number-summary-09 kp=five-number-summary d=3
+:: id=five-number-summary-09 kp=five-number-summary d=3 section=five-number-summary-sec4
 ? The numbers of retries needed by eight uploads are
 
 $$4, \quad 9, \quad 6, \quad 15, \quad 8, \quad 11, \quad 5, \quad 12.$$
@@ -170,7 +170,7 @@ Build the box plot of this data. The number line moves in steps of $0.5$.
 
 ---
 
-:: id=five-number-summary-10 kp=five-number-summary d=3
+:: id=five-number-summary-10 kp=five-number-summary d=3 section=five-number-summary-sec4
 ? The voltages, in volts, of ten cells are
 
 $$40, \quad 52, \quad 45, \quad 60, \quad 48, \quad 55, \quad 43, \quad 50, \quad 58, \quad 47.$$
@@ -189,7 +189,7 @@ Build the box plot of this data.
 
 ---
 
-:: id=five-number-summary-11 kp=five-number-summary d=1
+:: id=five-number-summary-11 kp=five-number-summary d=1 section=five-number-summary-sec5
 ? The box plot shows the number of siblings of a group of students.
 
 ![Box plot with a short left half of the box and a long right half; whiskers at 4 and 24](https://posh-nightingale-269.convex.site/dojo/figures/072ff028355f7544.svg)
@@ -212,7 +212,7 @@ Which statement best describes the distribution?
 
 ---
 
-:: id=five-number-summary-12 kp=five-number-summary d=1
+:: id=five-number-summary-12 kp=five-number-summary d=1 section=five-number-summary-sec5
 ? The box plot shows the time, in minutes, that a group of operators took to finish a task.
 
 ![Box plot with the median near the upper quartile; whiskers at 12 and 48](https://posh-nightingale-269.convex.site/dojo/figures/1fc7ba0ca54fd581.svg)
@@ -235,7 +235,7 @@ Which statement best describes the distribution?
 
 ---
 
-:: id=five-number-summary-13 kp=five-number-summary d=2
+:: id=five-number-summary-13 kp=five-number-summary d=2 section=five-number-summary-sec5
 ? The box plot shows the number of units tested per shift by a group of operators.
 
 ![Symmetric box plot: whiskers at 20 and 60, box from 30 to 50, median at 40](https://posh-nightingale-269.convex.site/dojo/figures/880b6004e31fae5b.svg)
@@ -258,7 +258,7 @@ Which statement best describes the distribution?
 
 ---
 
-:: id=five-number-summary-14 kp=five-number-summary d=1
+:: id=five-number-summary-14 kp=five-number-summary d=1 section=five-number-summary-sec2
 ? The box plot shows the processing times, in seconds, of a batch of jobs.
 
 ![Box plot: whiskers at 15 and 85, box from 30 to 60, median at 40](https://posh-nightingale-269.convex.site/dojo/figures/2665e1b1a8daf4ca.svg)
@@ -278,7 +278,7 @@ Give a typical value and the width of the middle half of the data.
 
 ---
 
-:: id=five-number-summary-15 kp=five-number-summary d=1
+:: id=five-number-summary-15 kp=five-number-summary d=1 section=five-number-summary-sec2
 ? The box plot shows the thickness, in micrometres, of a batch of films.
 
 ![Box plot: whiskers at 0 and 44, box from 12 to 32, median at 20](https://posh-nightingale-269.convex.site/dojo/figures/b0ab6324b2143530.svg)
@@ -298,7 +298,7 @@ Give a typical value and the width of the middle half of the data.
 
 ---
 
-:: id=five-number-summary-16 kp=five-number-summary d=2
+:: id=five-number-summary-16 kp=five-number-summary d=2 section=five-number-summary-sec1
 ? The box plot shows the response times, in milliseconds, of a server.
 
 ![Box plot: whiskers at 6 and 42, box from 12 to 30, median at 18](https://posh-nightingale-269.convex.site/dojo/figures/c354fcfb566d710f.svg)
@@ -317,7 +317,7 @@ the distance from the end of the left whisker to the end of the right whisker.
 
 ---
 
-:: id=five-number-summary-17 kp=five-number-summary d=3
+:: id=five-number-summary-17 kp=five-number-summary d=3 section=five-number-summary-sec2
 ? A data set has $n = 40$ observations. Roughly how many of them lie inside the box of its box plot, between $Q_1$ and $Q_3$?
 
 **Answer:** 20
@@ -331,7 +331,7 @@ the distance from the end of the left whisker to the end of the right whisker.
 
 ---
 
-:: id=five-number-summary-18 kp=five-number-summary d=4
+:: id=five-number-summary-18 kp=five-number-summary d=4 section=five-number-summary-sec3
 ? A symmetric box plot has a minimum of $30$, a lower quartile of $42$ and a median of $50$. Build the whole box plot.
 
 **Boxplot:** 28 to 72 step 1
@@ -347,7 +347,7 @@ $$\text{median} - Q_1 = Q_3 - \text{median}, \qquad \text{median} - \min = \max 
 
 ---
 
-:: id=five-number-summary-19 kp=five-number-summary d=5
+:: id=five-number-summary-19 kp=five-number-summary d=5 section=five-number-summary-sec4
 ? Two machines each filled eight bottles. The fill volumes, in millilitres above the nominal level, were
 
 Machine A: $12, 15, 9, 20, 17, 11, 14, 18$
@@ -367,7 +367,7 @@ How much larger is the interquartile range of machine B than that of machine A?
 
 ---
 
-:: id=five-number-summary-20 kp=five-number-summary d=4
+:: id=five-number-summary-20 kp=five-number-summary d=4 section=five-number-summary-sec3
 ? A box plot has a lower quartile of $34$ and an interquartile range of $18$. The median is exactly halfway between $Q_1$ and $Q_3$, and each whisker is $12$ long. Build the box plot.
 
 **Boxplot:** 20 to 66 step 1

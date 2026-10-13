@@ -1,4 +1,4 @@
-:: id=binomial-cumulative-01 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-01 kp=binomial-cumulative d=1 section=binomial-cumulative-sec1
 ? Let $X \sim B(6, 0.4)$. Find $P(X \le 1)$, to $4$ decimal places.
 
 **Answer:** 0.2333
@@ -12,7 +12,7 @@
 
 ---
 
-:: id=binomial-cumulative-02 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-02 kp=binomial-cumulative d=1 section=binomial-cumulative-sec1
 ? Let $X \sim B(7, 0.5)$. Find $P(X \ge 6)$, to $4$ decimal places.
 
 **Answer:** 0.0625
@@ -26,7 +26,7 @@
 
 ---
 
-:: id=binomial-cumulative-03 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-03 kp=binomial-cumulative d=2 section=binomial-cumulative-sec1
 ? Let $X \sim B(9, 0.7)$. Find $P(X > 7)$, to $4$ decimal places.
 
 **Answer:** 0.196
@@ -40,7 +40,7 @@
 
 ---
 
-:: id=binomial-cumulative-04 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-04 kp=binomial-cumulative d=2 section=binomial-cumulative-sec1
 ? Let $X \sim B(5, 0.2)$. Find $P(X < 2)$, to $4$ decimal places.
 
 **Answer:** 0.7373
@@ -54,7 +54,7 @@
 
 ---
 
-:: id=binomial-cumulative-05 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-05 kp=binomial-cumulative d=2 section=binomial-cumulative-sec2
 ? Let $X \sim B(6, 0.45)$. Find $P(2 \le X \le 4)$, to $4$ decimal places.
 
 **Answer:** 0.7672
@@ -68,7 +68,7 @@
 
 ---
 
-:: id=binomial-cumulative-06 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-06 kp=binomial-cumulative d=3 section=binomial-cumulative-sec2
 ? Let $X \sim B(8, 0.3)$. Find $P(1 < X \le 3)$, to $4$ decimal places.
 
 **Answer:** 0.5506
@@ -83,7 +83,7 @@
 
 ---
 
-:: id=binomial-cumulative-07 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-07 kp=binomial-cumulative d=3 section=binomial-cumulative-sec2
 ? Let $X \sim B(7, 0.35)$. Find $P(2 \le X < 5)$, to $4$ decimal places.
 
 **Answer:** 0.7106
@@ -98,7 +98,7 @@
 
 ---
 
-:: id=binomial-cumulative-08 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-08 kp=binomial-cumulative d=2 section=binomial-cumulative-sec2
 ? Let $X \sim B(5, 0.6)$. Find $P(0 < X < 3)$, to $4$ decimal places.
 
 **Answer:** 0.3072
@@ -113,7 +113,7 @@
 
 ---
 
-:: id=binomial-cumulative-09 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-09 kp=binomial-cumulative d=2 section=binomial-cumulative-sec3
 ? Let $X \sim B(10, 0.6)$. Find $P(X \le 8)$, to $4$ decimal places.
 
 **Answer:** 0.9536
@@ -127,7 +127,7 @@
 
 ---
 
-:: id=binomial-cumulative-10 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-10 kp=binomial-cumulative d=3 section=binomial-cumulative-sec3
 ? Let $X \sim B(6, 0.7)$. Find $P(X > 1)$, to $4$ decimal places.
 
 **Answer:** 0.9891
@@ -142,7 +142,7 @@
 
 ---
 
-:: id=binomial-cumulative-11 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-11 kp=binomial-cumulative d=3 section=binomial-cumulative-sec3
 ? Let $X \sim B(8, 0.35)$. Find $P(X \ge 2)$, to $4$ decimal places.
 
 **Answer:** 0.8309
@@ -156,7 +156,7 @@
 
 ---
 
-:: id=binomial-cumulative-12 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-12 kp=binomial-cumulative d=2 section=binomial-cumulative-sec4
 ? A drone passes each of $5$ independent stress tests with probability $0.55$. What is the probability that it passes at least $4$ of them? Round to $4$ decimal places.
 
 **Answer:** 0.2562
@@ -170,7 +170,7 @@
 
 ---
 
-:: id=binomial-cumulative-13 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-13 kp=binomial-cumulative d=3 section=binomial-cumulative-sec4
 ? A fair die is rolled $8$ times. What is the probability that at least $6$ of the rolls show a $4$, $5$ or $6$? Round to $4$ decimal places.
 
 **Answer:** 0.1445
@@ -184,7 +184,7 @@
 
 ---
 
-:: id=binomial-cumulative-14 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-14 kp=binomial-cumulative d=2 section=binomial-cumulative-sec4
 ? A drone battery survives each of $5$ flights independently with probability $0.85$. What is the probability that it survives at least $4$ of the flights? Round to $4$ decimal places.
 
 **Answer:** 0.8352
@@ -198,7 +198,7 @@
 
 ---
 
-:: id=binomial-cumulative-15 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-15 kp=binomial-cumulative d=3 section=binomial-cumulative-sec5
 ? A fair die is rolled $8$ times. What is the probability of rolling a $1$ on at least two of the rolls? Round to $4$ decimal places.
 
 **Answer:** 0.3953
@@ -212,7 +212,7 @@
 
 ---
 
-:: id=binomial-cumulative-16 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-16 kp=binomial-cumulative d=3 section=binomial-cumulative-sec5
 ? $2\%$ of the welds in a large batch are defective. A sample of $40$ welds is inspected. What is the probability that at least $2$ are defective? Round to $4$ decimal places.
 
 **Answer:** 0.1905
@@ -227,7 +227,7 @@
 
 ---
 
-:: id=binomial-cumulative-17 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-17 kp=binomial-cumulative d=3 section=binomial-cumulative-sec4
 ? A batch contains $12$ boards and each fails the burn-in test independently with probability $0.25$. What is the probability that no more than $2$ boards fail? Round to $4$ decimal places.
 
 **Answer:** 0.3907
@@ -241,7 +241,7 @@
 
 ---
 
-:: id=binomial-cumulative-18 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-18 kp=binomial-cumulative d=3 section=binomial-cumulative-sec5
 ? Each of $15$ units is defective independently with probability $0.04$. What is the probability that at least one unit is defective? Round to $4$ decimal places.
 
 **Answer:** 0.4579
@@ -255,7 +255,7 @@
 
 ---
 
-:: id=binomial-cumulative-19 kp=binomial-cumulative d=4
+:: id=binomial-cumulative-19 kp=binomial-cumulative d=4 section=binomial-cumulative-sec3
 ? Let $X \sim B(10, 0.35)$. Find $P(X > 3)$, to $4$ decimal places.
 
 **Answer:** 0.4862
@@ -270,7 +270,7 @@
 
 ---
 
-:: id=binomial-cumulative-20 kp=binomial-cumulative d=4
+:: id=binomial-cumulative-20 kp=binomial-cumulative d=4 section=binomial-cumulative-sec2
 ? A fair coin is tossed $10$ times. What is the probability that the number of heads is fewer than $3$ **or** more than $7$? Give a decimal to $4$ places.
 
 **Answer:** 0.1094
@@ -285,7 +285,7 @@
 
 ---
 
-:: id=binomial-cumulative-21 kp=binomial-cumulative d=5
+:: id=binomial-cumulative-21 kp=binomial-cumulative d=5 section=binomial-cumulative-sec2
 ? Let $X \sim B(8, 0.5)$. Find $P(2 \le X \le 6)$, to $4$ decimal places.
 
 **Answer:** 0.9297
@@ -300,7 +300,7 @@
 
 ---
 
-:: id=binomial-cumulative-22 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-22 kp=binomial-cumulative d=1 section=binomial-cumulative-sec6
 ? For $X \sim B(4, 0.4)$ the CDF table is below. Fill in $F(3)$ and $F(4)$, to $4$ decimal places.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -321,7 +321,7 @@
 
 ---
 
-:: id=binomial-cumulative-23 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-23 kp=binomial-cumulative d=2 section=binomial-cumulative-sec6
 ? For $X \sim B(6, 0.25)$ the CDF table is below. Fill in $F(4)$ and $F(5)$, to $4$ decimal places.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -342,7 +342,7 @@
 
 ---
 
-:: id=binomial-cumulative-24 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-24 kp=binomial-cumulative d=2 section=binomial-cumulative-sec6
 ? For $X \sim B(5, 0.55)$ the CDF table is below. Fill in $F(3)$ and $F(4)$, to $4$ decimal places.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -363,7 +363,7 @@
 
 ---
 
-:: id=binomial-cumulative-25 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-25 kp=binomial-cumulative d=1 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(6, 0.4)$ to find $P(X \le 2)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -379,7 +379,7 @@
 
 ---
 
-:: id=binomial-cumulative-26 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-26 kp=binomial-cumulative d=2 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(7, 0.4)$ to find $P(X = 3)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -396,7 +396,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-27 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-27 kp=binomial-cumulative d=2 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(5, 0.65)$ to find $P(X < 4)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -412,7 +412,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-28 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-28 kp=binomial-cumulative d=1 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(7, 0.25)$ to find $P(2 < X \le 5)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -428,7 +428,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-29 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-29 kp=binomial-cumulative d=2 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(6, 0.3)$ to find $P(2 \le X \le 5)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -445,7 +445,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-30 kp=binomial-cumulative d=1
+:: id=binomial-cumulative-30 kp=binomial-cumulative d=1 section=binomial-cumulative-sec9
 ? Use the CDF table of $X \sim B(7, 0.55)$ to find $P(X > 4)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -461,7 +461,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-31 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-31 kp=binomial-cumulative d=2 section=binomial-cumulative-sec9
 ? Use the CDF table of $X \sim B(5, 0.45)$ to find $P(X \ge 4)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -478,7 +478,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-32 kp=binomial-cumulative d=4
+:: id=binomial-cumulative-32 kp=binomial-cumulative d=4 section=binomial-cumulative-sec9
 ? Use the CDF table of $X \sim B(7, 0.2)$ to find the probability that $X \le 1$ or $X \ge 5$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -496,7 +496,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-33 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-33 kp=binomial-cumulative d=3 section=binomial-cumulative-sec8
 ? Use the CDF table of $X \sim B(7, 0.45)$ to find $P(1 \le X < 4)$.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -513,7 +513,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-34 kp=binomial-cumulative d=2
+:: id=binomial-cumulative-34 kp=binomial-cumulative d=2 section=binomial-cumulative-sec6
 ? The CDF of $X \sim B(3, 0.5)$ is built point by point below. The step at $x = 0$ is drawn. Add the points for $x = 1, 2, 3$.
 
 **Plot:** x 0 to 4 step 1 "x"; y 0 to 1 step 0.125 "F(x)"; steps; given (0,0.125)
@@ -527,7 +527,7 @@ $$P(X = 3) = F(3) - F(2).$$
 
 ---
 
-:: id=binomial-cumulative-35 kp=binomial-cumulative d=3
+:: id=binomial-cumulative-35 kp=binomial-cumulative d=3 section=binomial-cumulative-sec6
 ? The CDF of $X \sim B(4, 0.5)$ is built point by point below. The steps at $x = 0$ and $x = 1$ are drawn. Add the points for $x = 2, 3, 4$.
 
 **Plot:** x 0 to 5 step 1 "x"; y 0 to 1 step 0.0625 "F(x)"; steps; given (0,0.0625) (1,0.3125)

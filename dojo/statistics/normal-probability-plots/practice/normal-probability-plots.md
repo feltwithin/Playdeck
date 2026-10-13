@@ -1,4 +1,4 @@
-:: id=normal-probability-plots-01 kp=normal-probability-plots d=1
+:: id=normal-probability-plots-01 kp=normal-probability-plots d=1 section=normal-probability-plots-sec1
 ? A sample has $n = 10$ observations, sorted from smallest to largest. What is the plotting position $\dfrac{j - 0.5}{n}$ of the third smallest observation?
 
 **Answer:** 0.25
@@ -12,7 +12,7 @@ $$p_j = \frac{j - 0.5}{n}.$$
 
 ---
 
-:: id=normal-probability-plots-02 kp=normal-probability-plots d=1
+:: id=normal-probability-plots-02 kp=normal-probability-plots d=1 section=normal-probability-plots-sec1
 ? A sample has $n = 8$ observations, sorted from smallest to largest. What is the plotting position $\dfrac{j - 0.5}{n}$ of the fifth smallest observation?
 
 **Answer:** 0.5625
@@ -26,7 +26,7 @@ $$p_j = \frac{j - 0.5}{n}.$$
 
 ---
 
-:: id=normal-probability-plots-03 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-03 kp=normal-probability-plots d=2 section=normal-probability-plots-sec1
 ? Five delay times (in ms) were measured: $14, 9, 12, 20, 11$. What is the plotting position of the delay of $12$ ms?
 
 **Answer:** 0.5
@@ -42,7 +42,7 @@ and the points $(x_{(j)}, z_j)$ lie close to a straight line when the data are a
 
 ---
 
-:: id=normal-probability-plots-04 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-04 kp=normal-probability-plots d=2 section=normal-probability-plots-sec1
 ? Six welds had strengths (in newtons) of $31, 27, 34, 29, 36, 32$. What is the plotting position of the weld with strength $34$ N?
 
 **Answer:** 0.75
@@ -58,7 +58,7 @@ and the points $(x_{(j)}, z_j)$ lie close to a straight line when the data are a
 
 ---
 
-:: id=normal-probability-plots-05 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-05 kp=normal-probability-plots d=3 section=normal-probability-plots-sec1
 ? A sample has $n = 20$ observations. One of them has the plotting position $0.425$. What is its rank $j$?
 
 **Answer:** 9
@@ -73,7 +73,7 @@ $$p_j = \frac{j - 0.5}{n} \quad\Longrightarrow\quad j = n\,p_j + 0.5.$$
 
 ---
 
-:: id=normal-probability-plots-06 kp=normal-probability-plots d=1
+:: id=normal-probability-plots-06 kp=normal-probability-plots d=1 section=normal-probability-plots-sec1
 ? For a sample of $n = 10$, the plotting positions and z-quantiles are
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -94,7 +94,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-07 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-07 kp=normal-probability-plots d=2 section=normal-probability-plots-sec1
 ? For a sample of $n = 8$, the plotting positions and z-quantiles are
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -115,7 +115,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-08 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-08 kp=normal-probability-plots d=2 section=normal-probability-plots-sec1
 ? Five chips had temperatures (in $^\circ$C) of $71, 66, 68, 73, 69$. The z-quantiles for $n = 5$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 |
@@ -138,7 +138,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-09 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-09 kp=normal-probability-plots d=2 section=normal-probability-plots-sec1
 ? Six capacitors had capacitances (in nF) of $83, 79, 91, 86, 75, 88$. The z-quantiles for $n = 6$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -161,7 +161,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-10 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-10 kp=normal-probability-plots d=3 section=normal-probability-plots-sec1
 ? Eight readings (in units) were taken: $27, 20, 31, 22, 25, 34, 23, 28$. The z-quantiles for $n = 8$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -184,7 +184,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-11 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-11 kp=normal-probability-plots d=3 section=normal-probability-plots-sec1
 ? Seven repair times (in hours) were recorded: $9, 4, 22, 5, 3, 14, 6$. The z-quantiles for $n = 7$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -207,7 +207,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-12 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-12 kp=normal-probability-plots d=3 section=normal-probability-plots-sec1
 ? Nine fibre lengths (in mm) were measured: $56, 62, 48, 53, 64, 51, 57, 54, 59$. The z-quantiles for $n = 9$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -230,7 +230,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-13 kp=normal-probability-plots d=4
+:: id=normal-probability-plots-13 kp=normal-probability-plots d=4 section=normal-probability-plots-sec1
 ? Ten bearings lasted (in thousands of cycles) $62, 48, 55, 71, 58, 66, 52, 60, 45, 63$. The z-quantiles for $n = 10$ are:
 
 | Rank $j$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -254,7 +254,7 @@ $$p_j = \frac{j - 0.5}{n}, \qquad z_j = \Phi^{-1}(p_j).$$
 
 ---
 
-:: id=normal-probability-plots-14 kp=normal-probability-plots d=2
+:: id=normal-probability-plots-14 kp=normal-probability-plots d=2 section=normal-probability-plots-sec2
 ? The normal probability plot of ten measurements is shown.
 
 ![Normal probability plot of ten values whose points lie close to a straight line](https://posh-nightingale-269.convex.site/dojo/figures/bb6d382b3e757d27.svg)
@@ -279,7 +279,7 @@ so it crosses $z = 0$ at the mean $\mu$ and rises by $\sigma$ for each unit of $
 
 ---
 
-:: id=normal-probability-plots-15 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-15 kp=normal-probability-plots d=3 section=normal-probability-plots-sec2
 ? The normal probability plot of ten repair times is shown.
 
 ![Normal probability plot of ten values whose points start flat and then curve steeply upward to the right](https://posh-nightingale-269.convex.site/dojo/figures/b49a86a1ca468454.svg)
@@ -303,7 +303,7 @@ Which description fits the plot best?
 
 ---
 
-:: id=normal-probability-plots-16 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-16 kp=normal-probability-plots d=3 section=normal-probability-plots-sec2
 ? The normal probability plot of ten measurements is shown.
 
 ![Normal probability plot of ten values: nine points near a straight line and one point far to the right](https://posh-nightingale-269.convex.site/dojo/figures/2beb679870e10ee4.svg)
@@ -327,7 +327,7 @@ Which description fits the plot best?
 
 ---
 
-:: id=normal-probability-plots-17 kp=normal-probability-plots d=4
+:: id=normal-probability-plots-17 kp=normal-probability-plots d=4 section=normal-probability-plots-sec2
 ? The normal probability plot of ten measurements is shown.
 
 ![Normal probability plot of ten values whose points rise steeply at first and then flatten, curving away from a straight line](https://posh-nightingale-269.convex.site/dojo/figures/3f6d9423c7510f1c.svg)
@@ -351,7 +351,7 @@ Which description fits the plot best?
 
 ---
 
-:: id=normal-probability-plots-18 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-18 kp=normal-probability-plots d=3 section=normal-probability-plots-sec3
 ? A normal probability plot of ten measurements has the straight line shown.
 
 ![Normal probability plot of ten values with a straight line that crosses z = 0 at x = 125 and z = 1 at x = 140](https://posh-nightingale-269.convex.site/dojo/figures/544339e265636cac.svg)
@@ -371,7 +371,7 @@ so it crosses $z = 0$ at the mean $\mu$, and at $z = 1$ its height is $\mu + \si
 
 ---
 
-:: id=normal-probability-plots-19 kp=normal-probability-plots d=4
+:: id=normal-probability-plots-19 kp=normal-probability-plots d=4 section=normal-probability-plots-sec3
 ? A normal probability plot of ten measurements has the straight line shown. The line passes through the points $(44, -1)$ and $(60, 1)$.
 
 ![Normal probability plot of ten values with a straight line through the points (44, -1) and (60, 1)](https://posh-nightingale-269.convex.site/dojo/figures/06a2c587f95756f5.svg)
@@ -394,7 +394,7 @@ so at $z = -1$ its height is $\mu - \sigma$ and at $z = 1$ it is $\mu + \sigma$.
 
 ---
 
-:: id=normal-probability-plots-20 kp=normal-probability-plots d=3
+:: id=normal-probability-plots-20 kp=normal-probability-plots d=3 section=normal-probability-plots-sec1
 ? To build a normal probability plot, we give the $j$-th smallest of $n$ observations the plotting position $\dfrac{j - 0.5}{n}$, not $\dfrac{j}{n}$.
 
 What is the main reason for this?

@@ -1,4 +1,4 @@
-:: id=negative-binomial-pmf-01 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-01 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(2, 0.5)$, compute $P(X = 5)$. Give an exact fraction.
 
 **Answer:** \frac{1}{8}
@@ -11,7 +11,7 @@ $$f(x) = \binom{x-1}{r-1}(1-p)^{x-r}\,p^{r}, \qquad x = r, r+1, r+2, \dots$$
 
 ---
 
-:: id=negative-binomial-pmf-02 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-02 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(3, 0.4)$, compute $P(X = 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.1382
@@ -24,7 +24,7 @@ $$f(x) = \binom{x-1}{r-1}(1-p)^{x-r}\,p^{r}, \qquad x = r, r+1, r+2, \dots$$
 
 ---
 
-:: id=negative-binomial-pmf-03 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-03 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(4, 0.3)$, compute $P(X = 7)$. Round to $4$ decimal places.
 
 **Answer:** 0.0556
@@ -37,7 +37,7 @@ $$f(x) = \binom{x-1}{r-1}(1-p)^{x-r}\,p^{r}, \qquad x = r, r+1, r+2, \dots$$
 
 ---
 
-:: id=negative-binomial-pmf-04 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-04 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(6, 0.5)$, compute $P(X = 10)$. Round to $4$ decimal places.
 
 **Answer:** 0.1230
@@ -50,7 +50,7 @@ $$f(x) = \binom{x-1}{r-1}(1-p)^{x-r}\,p^{r}, \qquad x = r, r+1, r+2, \dots$$
 
 ---
 
-:: id=negative-binomial-pmf-05 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-05 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec5
 ? Which of these random variables can be modeled as negative binomial?
 
 I. The number of tosses of a coin until the $3$rd head.
@@ -75,7 +75,7 @@ III. The number of boards tested until the $2$nd failure.
 
 ---
 
-:: id=negative-binomial-pmf-06 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-06 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec6
 ? About $10\%$ of the chips from a supplier are defective, independently. What is the probability that the 2nd defective chip is the 8th chip tested? Round to $4$ decimal places.
 
 **Answer:** 0.0372
@@ -88,7 +88,7 @@ III. The number of boards tested until the $2$nd failure.
 
 ---
 
-:: id=negative-binomial-pmf-07 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-07 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec6
 ? A quarter of the packets on a network are priority packets, independently. What is the probability that the 3rd priority packet is the 9th packet seen? Round to $4$ decimal places.
 
 **Answer:** 0.0779
@@ -101,7 +101,7 @@ III. The number of boards tested until the $2$nd failure.
 
 ---
 
-:: id=negative-binomial-pmf-08 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-08 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec5
 ? Which of these random variables can be modeled as negative binomial?
 
 I. The number of rolls of a die until it shows a six for the $4$th time.
@@ -126,7 +126,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-09 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-09 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec2
 ? Given $X \sim \text{NB}(3, 0.5)$, compute $P(X \le 5)$. Give an exact decimal.
 
 **Answer:** 0.5
@@ -138,7 +138,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-10 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-10 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec2
 ? Given $X \sim \text{NB}(2, 0.3)$, compute $P(X < 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.3483
@@ -151,7 +151,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-11 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-11 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec3
 ? Given $X \sim \text{NB}(2, 0.2)$, compute $P(4 \le X \le 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.2406
@@ -164,7 +164,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-12 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-12 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec3
 ? Given $X \sim \text{NB}(3, 0.6)$, compute $P(4 \le X < 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.4666
@@ -177,7 +177,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-13 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-13 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec1
 ? Each coin toss is heads with probability $0.5$, and $X$ is the number of tosses until the $3$rd head. Fill in the blanks to write $P(X = 6)$.
 
 **Template:** $P(X = 6) = \dbinom{\blank{5}}{\blank{2}}(\blank{0.5})^{\blank{3}}(\blank{0.5})^{\blank{3}}$
@@ -189,7 +189,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-14 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-14 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec4
 ? Each trial of a test succeeds with probability $0.7$, independently. What is the probability that the 3rd success comes after the 4th trial? Round to $4$ decimal places.
 
 **Answer:** 0.3483
@@ -202,7 +202,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-15 kp=negative-binomial-pmf d=1
+:: id=negative-binomial-pmf-15 kp=negative-binomial-pmf d=1 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(2, 0.5)$, compute $P(X = 2)$.
 
 **Answer:** 0.25
@@ -214,7 +214,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-16 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-16 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec2
 ? Given $X \sim \text{NB}(4, 0.3)$, compute $P(X < 8)$. Round to $4$ decimal places.
 
 **Answer:** 0.1260
@@ -228,7 +228,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-17 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-17 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec2
 ? Given $X \sim \text{NB}(3, 0.45)$, compute $P(X \le 6)$. Round to $4$ decimal places.
 
 **Answer:** 0.5585
@@ -242,7 +242,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-18 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-18 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec3
 ? Given $X \sim \text{NB}(5, 0.5)$, compute $P(7 \le X \le 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.3906
@@ -256,7 +256,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-19 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-19 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec3
 ? Given $X \sim \text{NB}(4, 0.55)$, compute $P(6 < X < 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.2981
@@ -270,7 +270,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-20 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-20 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec4
 ? Given $X \sim \text{NB}(3, 0.6)$, compute $P(X > 5)$. Round to $4$ decimal places.
 
 **Answer:** 0.3174
@@ -284,7 +284,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-21 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-21 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec4
 ? Given $X \sim \text{NB}(2, 0.1)$, compute $P(X \ge 4)$.
 
 **Answer:** 0.972
@@ -297,7 +297,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-22 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-22 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec4
 ? Given $X \sim \text{NB}(5, 0.5)$, compute $P(X \ge 8)$. Round to $4$ decimal places.
 
 **Answer:** 0.7734
@@ -311,7 +311,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-23 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-23 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec7
 ? Each test of a component fails it with probability $0.2$, independently. What is the probability that the 3rd failure occurs on or before the 6th test? Round to $4$ decimal places.
 
 **Answer:** 0.0989
@@ -325,7 +325,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-24 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-24 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec4
 ? Each call to a client leads to a sale with probability $0.3$, independently. What is the probability that the 4th sale comes after the 8th call? Round to $4$ decimal places.
 
 **Answer:** 0.8059
@@ -339,7 +339,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-25 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-25 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec7
 ? Each customer buys with probability $0.35$, independently. What is the probability that the 2nd buyer is among the 5th to the 7th customers, inclusive? Round to $4$ decimal places.
 
 **Answer:** 0.3292
@@ -353,7 +353,7 @@ III. The sum of the numbers on $3$ dice.
 
 ---
 
-:: id=negative-binomial-pmf-26 kp=negative-binomial-pmf d=3
+:: id=negative-binomial-pmf-26 kp=negative-binomial-pmf d=3 section=negative-binomial-pmf-sec5
 ? Let $X \sim \text{NB}(3, 0.4)$. Which statements are true?
 
 I. The smallest possible value of $X$ is $3$.
@@ -379,7 +379,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-27 kp=negative-binomial-pmf d=2
+:: id=negative-binomial-pmf-27 kp=negative-binomial-pmf d=2 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(1, 0.3)$, compute $P(X = 4)$.
 
 **Answer:** 0.1029
@@ -391,7 +391,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-28 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-28 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec6
 ? A bin holds $100$ chips, $8$ of them faulty. Chips are drawn at random with replacement. What is the probability that the 2nd faulty chip is the 15th chip drawn? Round to $4$ decimal places.
 
 **Answer:** 0.0303
@@ -406,7 +406,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-29 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-29 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec6
 ? A part is accepted only if it passes two independent tests, with probabilities $0.9$ and $0.8$. What is the probability that the 3rd accepted part is the 5th part tested? Round to $4$ decimal places.
 
 **Answer:** 0.1756
@@ -421,7 +421,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-30 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-30 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec3
 ? Given $X \sim \text{NB}(4, 0.25)$, compute $P(6 \le X \le 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.1501
@@ -436,7 +436,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-31 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-31 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec4
 ? Given $X \sim \text{NB}(3, 0.15)$, compute $P(X > 10)$. Round to $4$ decimal places.
 
 **Answer:** 0.8202
@@ -451,7 +451,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-32 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-32 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec4
 ? A striker scores on each shot with probability $0.69$, independently. What is the probability that the 4th goal comes on the 5th or 6th shot? Round to $4$ decimal places.
 
 **Answer:** 0.4989
@@ -465,7 +465,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-33 kp=negative-binomial-pmf d=5
+:: id=negative-binomial-pmf-33 kp=negative-binomial-pmf d=5 section=negative-binomial-pmf-sec6
 ? A packet is acknowledged only if two independent stages pass, with probabilities $0.5$ and $0.7$. What is the probability that the 2nd acknowledged packet comes after the 6th packet sent? Round to $4$ decimal places.
 
 **Answer:** 0.3191
@@ -480,7 +480,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-34 kp=negative-binomial-pmf d=5
+:: id=negative-binomial-pmf-34 kp=negative-binomial-pmf d=5 section=negative-binomial-pmf-sec6
 ? A wafer is rejected if at least one of $3$ independent steps leaves a defect, and each step leaves one with probability $0.04$. What is the probability that the 3rd rejected wafer is the 6th wafer processed? Round to $4$ decimal places.
 
 **Answer:** 0.0106
@@ -495,7 +495,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-35 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-35 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec1
 ? Given $X \sim \text{NB}(5, 0.5)$, compute $P(X = 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.1367
@@ -509,7 +509,7 @@ III. $P(X = 2) = 0.4^{2}$.
 
 ---
 
-:: id=negative-binomial-pmf-36 kp=negative-binomial-pmf d=4
+:: id=negative-binomial-pmf-36 kp=negative-binomial-pmf d=4 section=negative-binomial-pmf-sec2
 ? Given $X \sim \text{NB}(6, 0.3)$, compute $P(X \le 9)$. Round to $4$ decimal places.
 
 **Answer:** 0.0253

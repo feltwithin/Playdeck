@@ -35,7 +35,7 @@ The mean does not have to be a value $X$ can take. A fair die has mean $3.5$, an
 ---
 
 ## Example: equally likely values
-:: role=example kp=expected-value
+:: role=example kp=expected-value id=expected-value-sec1
 
 A VS-100 selector knob has eight positions, labelled $1$ to $8$. Each position is equally likely to be used. Let $X$ be the position of a randomly chosen knob. Find $E[X]$.
 
@@ -74,7 +74,7 @@ Because every probability is the same, we could pull $\tfrac18$ out of the sum. 
 ---
 
 ## Example: a PMF with unequal probabilities
-:: role=example kp=expected-value
+:: role=example kp=expected-value id=expected-value-sec2
 
 ![PMF of a repair time, f(1)=0.1, f(2)=0.3, f(3)=0.4, f(4)=0.2, with a dashed line at the mean 2.7](https://posh-nightingale-269.convex.site/dojo/figures/51c8dcb4829352bc.svg)
 
@@ -144,7 +144,7 @@ So first add up the counts to get the total, turn each count into a probability,
 ---
 
 ## Example: from counts to the mean
-:: role=example kp=expected-value
+:: role=example kp=expected-value id=expected-value-sec3
 
 A line inspector counted the defects on $20$ wafers.
 
@@ -210,7 +210,7 @@ The values of $X$ can be money. Then $E[X]$ is the **expected profit**: the aver
 ---
 
 ## Example: expected profit
-:: role=example kp=expected-value
+:: role=example kp=expected-value id=expected-value-sec4
 
 A batch of sensors is accepted with probability $0.7$, and the supplier then earns a profit of $\$40$. With probability $0.3$ the batch is rejected and the supplier loses $\$20$. Find the expected profit per batch.
 
@@ -266,7 +266,7 @@ For every value, find how far it sits from $\mu$, square that distance so that v
 ---
 
 ## Example: variance from the definition
-:: role=example kp=variance-of-rv
+:: role=example kp=variance-of-rv id=variance-of-rv-sec1
 
 The number $X$ of retries before a sensor connects has this PMF.
 
@@ -332,7 +332,7 @@ Here $E[X^2] = \sum x^2 f(x)$: square the *values*, keep the probabilities, and 
 ---
 
 ## Example: variance from $E[X]$ and $E[X^2]$
-:: role=example kp=variance-of-rv
+:: role=example kp=variance-of-rv id=variance-of-rv-sec2
 
 For a certain random variable, $E[X] = 5$ and $E[X^2] = 31$. Find $\operatorname{Var}[X]$.
 
@@ -369,7 +369,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2 = 31 - 25 = 6.$$
 ---
 
 ## Example: variance from a PMF with the shortcut
-:: role=example kp=variance-of-rv
+:: role=example kp=variance-of-rv id=variance-of-rv-sec3
 
 A selector is set to one of the values $2, 4, 6, 8, 10$, each equally likely. Find $\operatorname{Var}[X]$ for the value $X$ it shows.
 
@@ -427,7 +427,7 @@ It is the usual distance of a value of $X$ from the mean. In later lessons we us
 ---
 
 ## Example: a standard deviation
-:: role=example kp=variance-of-rv
+:: role=example kp=variance-of-rv id=variance-of-rv-sec4
 
 A selector shows one of the four values $1, 3, 5, 7$, each equally likely. Find $\operatorname{SD}[X]$.
 
@@ -479,7 +479,7 @@ $$E[a] = a, \qquad \operatorname{Var}[a] = 0.$$
 ---
 
 ## Example: the mean of a constant
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec1
 
 Let $k = 4$ be a constant. Find $E[2k + 1]$.
 
@@ -514,7 +514,7 @@ Let $k = 4$ be a constant. Find $E[2k + 1]$.
 ---
 
 ## Example: the variance of a constant
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec2
 
 Let $k = 4$ be a constant. Find $\operatorname{Var}[2k + 1]$.
 
@@ -556,7 +556,7 @@ $$E[aX] = \sum a x\, f(x) = a \sum x\, f(x) = a\,E[X].$$
 ---
 
 ## Example: the mean of $aX$
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec3
 
 The number $X$ of failed units in a small batch has this PMF.
 
@@ -614,7 +614,7 @@ $$E[aX + b] = a\,E[X] + b.$$
 ---
 
 ## Example: the mean of $aX + b$
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec4
 
 If $E[X] = 4$, find $E[3 - 2X]$.
 
@@ -666,7 +666,7 @@ The shift $b$ drops out, and so does the sign of $a$, because $a^2$ is never neg
 ---
 
 ## Example: the variance of $aX$
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec5
 
 $X$ has this PMF and $E[X] = 2$.
 
@@ -709,7 +709,7 @@ The answer is positive even though the factor is negative.
 ---
 
 ## Example: the variance of $aX + b$
-:: role=example kp=linear-functions-of-rv
+:: role=example kp=linear-functions-of-rv id=linear-functions-of-rv-sec6
 
 If $\operatorname{Var}[X] = 7$, find $\operatorname{Var}[2 - 3X]$.
 

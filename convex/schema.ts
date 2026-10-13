@@ -346,6 +346,11 @@ export default defineSchema({
     itemCount: v.number(),
     /** What the draft was written from, for the reviewer. */
     sourceNotes: v.optional(v.string()),
+    /**
+     * Drafts uploaded together (a topic split): accepting one accepts every
+     * open draft of the group in the course, in one publish.
+     */
+    group: v.optional(v.string()),
     status: v.union(v.literal("draft"), v.literal("committed"), v.literal("discarded")),
     createdAt: v.string(),
     updatedAt: v.string(),
@@ -396,6 +401,11 @@ export default defineSchema({
     passB: v.number(),
     contentHash: v.string(),
     retired: v.boolean(),
+    /**
+     * KPs this one was split from (`from:` in the topic). Replay reads their
+     * logs as part of this KP's, so a student's progress carries over.
+     */
+    fromKpIds: v.optional(v.array(v.id("dojoKps"))),
   })
     .index("by_courseId_and_key", ["courseId", "key"])
     .index("by_topicId_and_order", ["topicId", "order"]),

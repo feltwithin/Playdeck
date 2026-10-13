@@ -1,4 +1,4 @@
-:: id=multiplication-rule-01 kp=multiplication-rule d=1
+:: id=multiplication-rule-01 kp=multiplication-rule d=1 section=multiplication-rule-sec1
 ? A parts cabinet holds $5$ resistor kits, $3$ capacitor kits, $4$ inductor kits and $2$ diode kits. A technician takes exactly one kit. How many choices does the technician have?
 
 **Answer:** 14
@@ -16,7 +16,7 @@ $$5 + 3 + 4 + 2 = 14.$$
 
 ---
 
-:: id=multiplication-rule-02 kp=multiplication-rule d=1
+:: id=multiplication-rule-02 kp=multiplication-rule d=1 section=multiplication-rule-sec1
 ? A server folder holds $6$ calibration files, $4$ log files and $3$ firmware images. An engineer opens exactly one file from the folder. How many choices does the engineer have?
 
 **Answer:** 13
@@ -34,7 +34,7 @@ $$6 + 4 + 3 = 13.$$
 
 ---
 
-:: id=multiplication-rule-03 kp=multiplication-rule d=1
+:: id=multiplication-rule-03 kp=multiplication-rule d=1 section=multiplication-rule-sec2
 ? A test panel has $5$ selector knobs, and each knob can be set to $3$ positions. How many different settings of the panel are there?
 
 **Answer:** 243
@@ -52,7 +52,7 @@ $$3 \times 3 \times 3 \times 3 \times 3 = 3^5.$$
 
 ---
 
-:: id=multiplication-rule-04 kp=multiplication-rule d=1
+:: id=multiplication-rule-04 kp=multiplication-rule d=1 section=multiplication-rule-sec2
 ? A VS-100 kit is assembled from one of $5$ housings, one of $3$ cable lengths and one of $4$ mounting brackets. How many different kits can be assembled?
 
 **Answer:** 60
@@ -70,7 +70,7 @@ $$5 \times 3 \times 4 = 60.$$
 
 ---
 
-:: id=multiplication-rule-05 kp=multiplication-rule d=2
+:: id=multiplication-rule-05 kp=multiplication-rule d=2 section=multiplication-rule-sec1
 ? A test engineer picks one script to run from the library. The library has $7$ voltage scripts, $6$ timing scripts, $9$ stress scripts and $8$ thermal scripts. How many scripts can the engineer choose from?
 
 **Answer:** 30
@@ -88,7 +88,7 @@ $$7 + 6 + 9 + 8 = 30.$$
 
 ---
 
-:: id=multiplication-rule-06 kp=multiplication-rule d=2
+:: id=multiplication-rule-06 kp=multiplication-rule d=2 section=multiplication-rule-sec2
 ? A cipher unit has $6$ wheels. Each wheel can show any of $4$ symbols. How many different wheel settings are there?
 
 **Answer:** 4096
@@ -106,7 +106,7 @@ $$4 \times 4 \times 4 \times 4 \times 4 \times 4 = 4^6.$$
 
 ---
 
-:: id=multiplication-rule-07 kp=multiplication-rule d=2
+:: id=multiplication-rule-07 kp=multiplication-rule d=2 section=multiplication-rule-sec2
 ? An asset tag is made of $3$ capital letters from A–Z followed by $2$ digits from $0$–$9$.
 
 Fill in the number of options for each slot.
@@ -124,7 +124,7 @@ $$26 \times 26 \times 26 \times 10 \times 10 = 17\,576 \times 100 = 1\,757\,600 
 
 ---
 
-:: id=multiplication-rule-08 kp=multiplication-rule d=2
+:: id=multiplication-rule-08 kp=multiplication-rule d=2 section=multiplication-rule-sec2
 ? A sensor order has $8$ housing colours, $2$ sizes and $6$ firmware versions. A customer picks one of each. In how many different ways can the customer order?
 
 **Answer:** 96
@@ -140,7 +140,7 @@ $$8 \times 2 \times 6 = 96.$$
 
 ---
 
-:: id=multiplication-rule-09 kp=multiplication-rule d=2
+:: id=multiplication-rule-09 kp=multiplication-rule d=2 section=multiplication-rule-sec2
 ? An oscilloscope setup needs $2$ gain settings, $3$ filter modes, $5$ sample rates, $4$ trigger levels and $2$ output formats, one of each. How many different setups are there?
 
 **Answer:** 240
@@ -156,7 +156,7 @@ $$2 \times 3 \times 5 \times 4 \times 2 = 30 \times 4 \times 2.$$
 
 ---
 
-:: id=multiplication-rule-10 kp=multiplication-rule d=3
+:: id=multiplication-rule-10 kp=multiplication-rule d=3 section=multiplication-rule-sec3
 ? A pairing code has $4$ characters. Each character is either a capital letter from A–F or a digit from $0$–$9$. How many pairing codes are possible?
 
 **Answer:** 65536
@@ -174,7 +174,7 @@ $$16 \times 16 \times 16 \times 16 = 16^4.$$
 
 ---
 
-:: id=multiplication-rule-11 kp=multiplication-rule d=3
+:: id=multiplication-rule-11 kp=multiplication-rule d=3 section=multiplication-rule-sec2
 ? A serial number is $2$ capital letters from A–H followed by $4$ digits from $0$–$9$.
 
 Fill in the number of options for each slot.
@@ -193,7 +193,7 @@ $$8 \times 8 \times 10 \times 10 \times 10 \times 10 = 64 \times 10\,000 = 640\,
 
 ---
 
-:: id=multiplication-rule-12 kp=multiplication-rule d=3
+:: id=multiplication-rule-12 kp=multiplication-rule d=3 section=multiplication-rule-sec3
 ? A device password has $5$ characters. Each character is a lowercase letter from a–z or a digit from $0$–$9$. How many passwords are possible?
 
 **Answer:** 60466176
@@ -210,7 +210,7 @@ $$36^5 = 36 \times 36 \times 36 \times 36 \times 36.$$
 
 ---
 
-:: id=multiplication-rule-13 kp=multiplication-rule d=3
+:: id=multiplication-rule-13 kp=multiplication-rule d=3 section=multiplication-rule-sec2
 ? A VS-100 needs one power source, one case design and one strap. The power source is either a battery ($4$ types) or a mains adapter ($3$ types). There are $5$ case designs and $2$ strap styles. How many different configurations are there?
 
 **Answer:** 70
@@ -227,7 +227,7 @@ $$7 \times 5 \times 2 = 70.$$
 
 ---
 
-:: id=multiplication-rule-14 kp=multiplication-rule d=3
+:: id=multiplication-rule-14 kp=multiplication-rule d=3 section=multiplication-rule-sec2
 ? A bench instrument has $3$ dials with $6$ positions each, $4$ toggle switches with $2$ settings each and one $10$-position selector. How many different panel settings are there?
 
 **Answer:** 34560
@@ -244,7 +244,7 @@ $$216 \times 16 \times 10.$$
 
 ---
 
-:: id=multiplication-rule-15 kp=multiplication-rule d=4
+:: id=multiplication-rule-15 kp=multiplication-rule d=4 section=multiplication-rule-sec3
 ? A 6-character licence key starts with $2$ capital letters from A–Z. Each of the remaining $4$ characters is either a capital letter from A–F or a digit from $0$–$9$.
 
 Fill in the number of options for each slot.
@@ -264,7 +264,7 @@ $$26 \times 26 \times 16 \times 16 \times 16 \times 16 = 676 \times 65\,536 = 44
 
 ---
 
-:: id=multiplication-rule-16 kp=multiplication-rule d=4
+:: id=multiplication-rule-16 kp=multiplication-rule d=4 section=multiplication-rule-sec2
 ? A VS-100 is configured with a housing, a cable, a mount and a firmware version. The housing is either a standard type ($3$ finishes) or a rugged type ($4$ finishes). The cable is either shielded ($4$ lengths) or unshielded ($3$ lengths). There are $5$ mounts and $2$ firmware versions. How many different configurations are there?
 
 **Answer:** 490
@@ -282,7 +282,7 @@ $$7 \times 7 \times 5 \times 2 = 49 \times 10 = 490.$$
 
 ---
 
-:: id=multiplication-rule-17 kp=multiplication-rule d=4
+:: id=multiplication-rule-17 kp=multiplication-rule d=4 section=multiplication-rule-sec3
 ? A 5-character password must begin with a capital letter from A–Z. Each of the other $4$ characters is a lowercase letter from a–z or a digit from $0$–$9$. How many passwords are possible?
 
 **Answer:** 43670016
@@ -300,7 +300,7 @@ $$26 \times 36 \times 36 \times 36 \times 36 = 26 \times 36^4.$$
 
 ---
 
-:: id=multiplication-rule-18 kp=multiplication-rule d=5
+:: id=multiplication-rule-18 kp=multiplication-rule d=5 section=multiplication-rule-sec2
 ? A 7-character access code has $2$ capital letters from A–Z in the first two slots, $2$ digits from $0$–$9$ in the next two slots, and then $3$ slots that are each a capital letter A–Z or a digit from $0$–$9$.
 
 Fill in the number of options for each slot.

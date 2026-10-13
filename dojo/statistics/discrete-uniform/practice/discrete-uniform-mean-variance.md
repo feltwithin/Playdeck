@@ -1,4 +1,4 @@
-:: id=discrete-uniform-mean-variance-01 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-01 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec1
 ? A fair die has faces labelled $1$ to $20$. What is the expected value of a roll?
 
 **Answer:** 10.5
@@ -12,7 +12,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-02 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-02 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec1
 ? A test fixture has slots numbered $6$ to $30$, and one is chosen at random. What is the expected slot number?
 
 **Answer:** 18
@@ -26,7 +26,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-03 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-03 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec1
 ? A digit is drawn at random from $0, 1, 2, \dots, 9$, each digit equally likely. What is the expected digit?
 
 **Answer:** 4.5
@@ -40,7 +40,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-04 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-04 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec1
 ? A fair $8$-sided die has faces labelled $2$ to $9$. What is the expected value of a roll?
 
 **Answer:** 5.5
@@ -54,7 +54,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-05 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-05 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec1
 ? A fair die has faces labelled $7$ through $18$. What is the expected value of a roll?
 
 **Answer:** 12.5
@@ -68,7 +68,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-06 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-06 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? An offset is equally likely to be any integer from $-6$ to $6$. What is its expected value?
 
 **Answer:** 0
@@ -82,7 +82,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-07 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-07 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? A temperature reading offset is equally likely to be any integer from $-10$ to $3$. What is its expected value?
 
 **Answer:** -3.5
@@ -96,7 +96,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-08 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-08 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? A video game spawns a whole number of obstacles that is equally likely to be any value from $100$ to $155$, inclusive. What is the expected number of obstacles?
 
 **Answer:** 127.5
@@ -110,7 +110,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-09 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-09 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? A wafer is chosen at random from a lot numbered $21$ to $80$. What is the expected wafer number?
 
 **Answer:** 50.5
@@ -124,7 +124,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-10 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-10 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? The daily low temperature, rounded to the nearest degree, is equally likely to be any integer from $-12$ to $8$, inclusive. What is the expected temperature?
 
 **Answer:** -2
@@ -138,7 +138,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-11 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-11 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec1
 ? A signed register value is equally likely to be any integer from $-75$ to $24$. What is its expected value?
 
 **Answer:** -25.5
@@ -153,7 +153,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-12 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-12 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec1
 ? A $12$-bit ADC code is equally likely to be any integer from $0$ to $4095$. What is the expected code?
 
 **Answer:** 2047.5
@@ -168,7 +168,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-13 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-13 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec1
 ? An integer is chosen so that every value from $-1000$ to $2500$ is equally likely. What is its expected value?
 
 **Answer:** 750
@@ -183,7 +183,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qq
 
 ---
 
-:: id=discrete-uniform-mean-variance-14 kp=discrete-uniform-mean-variance d=1
+:: id=discrete-uniform-mean-variance-14 kp=discrete-uniform-mean-variance d=1 section=discrete-uniform-mean-variance-sec2
 ? A fair die has faces labelled $1$ to $4$. What is the variance of a roll?
 
 **Answer:** \frac{5}{4}
@@ -197,7 +197,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-15 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-15 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? A fair $10$-sided die has faces labelled $1$ to $10$. What is the variance of a roll?
 
 **Answer:** \frac{33}{4}
@@ -211,7 +211,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-16 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-16 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? A test fixture has slots numbered $5$ to $16$, and one is chosen at random. What is the variance of the slot number?
 
 **Answer:** \frac{143}{12}
@@ -225,7 +225,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-17 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-17 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? A digit-like value is equally likely to be any integer from $0$ to $8$. What is its variance?
 
 **Answer:** \frac{20}{3}
@@ -239,7 +239,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-18 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-18 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? An offset is equally likely to be any integer from $-2$ to $2$. What is its variance?
 
 **Answer:** 2
@@ -253,7 +253,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-19 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-19 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? A fair die has faces labelled $20$ to $39$. What is the variance of a roll? Give a decimal.
 
 **Answer:** 33.25
@@ -268,7 +268,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-20 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-20 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? A value is equally likely to be any integer from $-15$ to $14$. Find its variance.
 
 **Answer:** \frac{899}{12}
@@ -283,7 +283,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-21 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-21 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? A value is chosen so that each integer from $1$ to $100$ is equally likely. Find its variance. Give a decimal.
 
 **Answer:** 833.25
@@ -298,7 +298,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-22 kp=discrete-uniform-mean-variance d=4
+:: id=discrete-uniform-mean-variance-22 kp=discrete-uniform-mean-variance d=4 section=discrete-uniform-mean-variance-sec2
 ? A signed $7$-bit value is equally likely to be any integer from $-31$ to $32$. Find its variance. Give a decimal.
 
 **Answer:** 341.25
@@ -313,7 +313,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-23 kp=discrete-uniform-mean-variance d=4
+:: id=discrete-uniform-mean-variance-23 kp=discrete-uniform-mean-variance d=4 section=discrete-uniform-mean-variance-sec2
 ? A counter is equally likely to hold any integer from $1000$ to $1255$. Find its variance. Give a decimal.
 
 **Answer:** 5461.25
@@ -328,7 +328,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}, \qquad \sigma = \sqrt{\operatornam
 
 ---
 
-:: id=discrete-uniform-mean-variance-24 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-24 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? A fair die has faces labelled $1$ to $6$. What is the standard deviation of a roll? Round to $2$ decimal places.
 
 **Answer:** 1.71
@@ -344,7 +344,7 @@ $$\sigma = \sqrt{\operatorname{Var}(X)}, \qquad \operatorname{Var}(X) = \frac{n^
 
 ---
 
-:: id=discrete-uniform-mean-variance-25 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-25 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec2
 ? A fixture slot is equally likely to be any integer from $0$ to $10$. What is the standard deviation of the slot number? Round to $2$ decimal places.
 
 **Answer:** 3.16
@@ -361,7 +361,7 @@ $$\sigma = \sqrt{\operatorname{Var}(X)}, \qquad \operatorname{Var}(X) = \frac{n^
 
 ---
 
-:: id=discrete-uniform-mean-variance-26 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-26 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? In winter, the daily maximum temperature, rounded to the nearest degree, is equally likely to be any integer from $-6^\circ$C to $12^\circ$C. What is the standard deviation? Round to $2$ decimal places.
 
 **Answer:** 5.48
@@ -377,7 +377,7 @@ $$\sigma = \sqrt{\operatorname{Var}(X)}, \qquad \operatorname{Var}(X) = \frac{n^
 
 ---
 
-:: id=discrete-uniform-mean-variance-27 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-27 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? A fair die has faces labelled $1$ to $20$. What is the standard deviation of a roll? Round to $2$ decimal places.
 
 **Answer:** 5.77
@@ -393,7 +393,7 @@ $$\operatorname{Var}(X) = \frac{n^2 - 1}{12}.$$
 
 ---
 
-:: id=discrete-uniform-mean-variance-28 kp=discrete-uniform-mean-variance d=4
+:: id=discrete-uniform-mean-variance-28 kp=discrete-uniform-mean-variance d=4 section=discrete-uniform-mean-variance-sec2
 ? An $8$-bit ADC code is equally likely to be any integer from $0$ to $255$. What is the standard deviation of the code? Round to $2$ decimal places.
 
 **Answer:** 73.9
@@ -409,7 +409,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}.$$
 
 ---
 
-:: id=discrete-uniform-mean-variance-29 kp=discrete-uniform-mean-variance d=4
+:: id=discrete-uniform-mean-variance-29 kp=discrete-uniform-mean-variance d=4 section=discrete-uniform-mean-variance-sec2
 ? A signed value is equally likely to be any integer from $-100$ to $100$. What is its standard deviation? Round to $2$ decimal places.
 
 **Answer:** 58.02
@@ -425,7 +425,7 @@ $$E(X) = \frac{a + b}{2}, \qquad \operatorname{Var}(X) = \frac{n^2 - 1}{12}.$$
 
 ---
 
-:: id=discrete-uniform-mean-variance-30 kp=discrete-uniform-mean-variance d=5
+:: id=discrete-uniform-mean-variance-30 kp=discrete-uniform-mean-variance d=5 section=discrete-uniform-mean-variance-sec2
 ? A job priority is equally likely to be any integer from $1$ to $500$. What is the standard deviation of the priority? Round to $2$ decimal places.
 
 **Answer:** 144.34
@@ -442,7 +442,7 @@ $$\sigma = \sqrt{\operatorname{Var}(X)}, \qquad \operatorname{Var}(X) = \frac{n^
 
 ---
 
-:: id=discrete-uniform-mean-variance-31 kp=discrete-uniform-mean-variance d=2
+:: id=discrete-uniform-mean-variance-31 kp=discrete-uniform-mean-variance d=2 section=discrete-uniform-mean-variance-sec1
 ? Fill in the mean. For $X \sim U\{7, 8, \dots, 30\}$, complete the formula and the value.
 
 **Template:** $E[X] = \dfrac{\blank{7} + \blank{30}}{2} = \blank{18.5}$
@@ -456,7 +456,7 @@ $$E(X) = \frac{a + b}{2}.$$
 
 ---
 
-:: id=discrete-uniform-mean-variance-32 kp=discrete-uniform-mean-variance d=3
+:: id=discrete-uniform-mean-variance-32 kp=discrete-uniform-mean-variance d=3 section=discrete-uniform-mean-variance-sec2
 ? Fill in the variance. For $X \sim U\{15, 16, \dots, 26\}$, first find the number of values $n$, then complete the formula and the value.
 
 **Template:** $n = \blank{12}$, $\quad \operatorname{Var}[X] = \dfrac{\blank{12}^2 - 1}{12} = \dfrac{\blank{143}}{12}$

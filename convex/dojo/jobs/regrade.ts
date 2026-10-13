@@ -25,14 +25,19 @@ export const replayBatch = internalMutation({
       .withIndex("by_itemId", (q) => q.eq("itemId", job.itemId))
       .paginate({ numItems: BATCH, cursor: args.cursor })
 
+    // An attempt made before a topic split sits on the old KP; the item (and
+    // the student's live progress) now belongs to the KP split from it.
+    const item = await ctx.db.get("dojoItems", job.itemId)
     const seen = new Set<string>()
     let replayed = 0
     for (const a of page.page) {
-      const key = `${a.uid}:${a.kpId}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      await replayKpRow(ctx, a.uid, a.kpId as Id<"dojoKps">)
-      replayed++
+      for (const kpId of new Set([a.kpId as Id<"dojoKps">, ...(item ? [item.kpId] : [])])) {
+        const key = `${a.uid}:${kpId}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        await replayKpRow(ctx, a.uid, kpId)
+        replayed++
+      }
     }
 
     if (page.isDone) {

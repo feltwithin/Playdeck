@@ -1,4 +1,4 @@
-:: id=negative-binomial-mean-variance-01 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-01 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}(4, 0.5)$, find $E[X]$.
 
 **Answer:** 8
@@ -12,7 +12,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-02 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-02 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}(10, 0.25)$, find $E[X]$.
 
 **Answer:** 40
@@ -24,7 +24,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-03 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-03 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}\left(15, \dfrac15\right)$, find $E[X]$.
 
 **Answer:** 75
@@ -36,7 +36,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-04 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-04 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec2
 ? A fair die is rolled until the number $6$ has appeared $3$ times. What is the expected number of rolls?
 
 **Answer:** 18
@@ -48,7 +48,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-05 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-05 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec2
 ? In a large box of snacks, $25\%$ are pretzels. Snacks are picked at random. What is the expected number of snacks picked to get $5$ pretzels?
 
 **Answer:** 20
@@ -60,7 +60,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-06 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-06 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec2
 ? A set of $40$ cards contains $5$ hearts. Cards are drawn at random and put back, repeatedly. What is the expected number of draws needed to get $3$ hearts?
 
 **Answer:** 24
@@ -72,7 +72,7 @@ It is $r$ geometric waits of mean $\dfrac1p$ each.
 
 ---
 
-:: id=negative-binomial-mean-variance-07 kp=negative-binomial-mean-variance d=1
+:: id=negative-binomial-mean-variance-07 kp=negative-binomial-mean-variance d=1 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(3, 0.5)$, find $\text{Var}[X]$.
 
 **Answer:** 6
@@ -86,7 +86,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-08 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-08 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(6, 0.4)$, find $\text{Var}[X]$.
 
 **Answer:** 22.5
@@ -98,7 +98,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-09 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-09 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(4, 0.5)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 2.828
@@ -111,7 +111,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-10 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-10 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec4
 ? A fair coin is tossed until $10$ heads have appeared. Find the variance of the number of tosses.
 
 **Answer:** 20
@@ -123,7 +123,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-11 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-11 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec4
 ? About $5\%$ of the items from a machine are defective, independently. Items are inspected until the $3$rd defective one is found. Find the variance of the number of items inspected.
 
 **Answer:** 1140
@@ -135,7 +135,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-12 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-12 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec4
 ? Each customer who enters a shop buys with probability $0.3$, independently. Find the standard deviation of the number of customers until the $5$th buyer. Round to $3$ decimal places.
 
 **Answer:** 6.236
@@ -148,7 +148,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-13 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-13 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}(6, 0.75)$, find $E[X]$.
 
 **Answer:** 8
@@ -160,7 +160,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-14 kp=negative-binomial-mean-variance d=2
+:: id=negative-binomial-mean-variance-14 kp=negative-binomial-mean-variance d=2 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}(14, 0.35)$, find $E[X]$.
 
 **Answer:** 40
@@ -172,7 +172,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-15 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-15 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec1
 ? Given $X \sim \text{NB}(7, 0.35)$, find $E[X]$.
 
 **Answer:** 20
@@ -185,7 +185,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-16 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-16 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(9, 0.2)$, find $\text{Var}[X]$.
 
 **Answer:** 180
@@ -198,7 +198,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-17 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-17 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(6, 0.45)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 4.037
@@ -212,7 +212,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-18 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-18 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec2
 ? Each test of a component is a success with probability $0.07$, independently. On average, how many tests are needed to get $3$ successes? Round to $2$ decimal places.
 
 **Answer:** 42.86
@@ -226,7 +226,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-19 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-19 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec4
 ? Each item is defective with probability $0.1$, independently. Items are tested until the $3$rd defective one is found. Find the variance of the number of items tested.
 
 **Answer:** 270
@@ -239,7 +239,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-20 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-20 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec4
 ? Each packet arrives corrupted with probability $0.3$, independently. Find the standard deviation of the number of packets received until the $4$th corrupted one. Round to $3$ decimal places.
 
 **Answer:** 5.578
@@ -253,7 +253,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-21 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-21 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec2
 ? A box of $40$ chips contains $6$ bad ones. Chips are drawn at random and replaced, repeatedly. What is the expected number of draws needed to find $4$ bad chips? Round to $2$ decimal places.
 
 **Answer:** 26.67
@@ -267,7 +267,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-22 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-22 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}\left(5, \dfrac23\right)$, find $\text{Var}[X]$.
 
 **Answer:** 3.75
@@ -280,7 +280,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-23 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-23 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(10, 0.8)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 1.768
@@ -294,7 +294,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-24 kp=negative-binomial-mean-variance d=3
+:: id=negative-binomial-mean-variance-24 kp=negative-binomial-mean-variance d=3 section=negative-binomial-mean-variance-sec3
 ? Given $X \sim \text{NB}(5, 0.4)$, find $\text{Var}[X]$.
 
 **Answer:** 18.75
@@ -307,7 +307,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-25 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-25 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec2
 ? A part is accepted only if it passes two independent tests, with probabilities $0.9$ and $0.6$. On average, how many parts must be tested to get $4$ accepted parts? Round to $3$ decimal places.
 
 **Answer:** 7.407
@@ -321,7 +321,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-26 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-26 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec4
 ? A part is accepted only if it passes two independent tests, with probabilities $0.9$ and $0.8$. Find the variance of the number of parts tested until the $3$rd accepted one. Round to $3$ decimal places.
 
 **Answer:** 1.620
@@ -335,7 +335,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-27 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-27 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec4
 ? A unit is flagged if at least one of two independent faults is present, with probabilities $0.05$ and $0.10$. Find the standard deviation of the number of units checked until the $3$rd flagged one. Round to $3$ decimal places.
 
 **Answer:** 11.045
@@ -349,7 +349,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-28 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-28 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec2
 ? Each trial of an experiment succeeds with probability $0.3$, independently, and each trial costs $\$5$. What is the expected total cost, in dollars, of running trials until the $6$th success?
 
 **Answer:** 100
@@ -362,7 +362,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-29 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-29 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec3
 ? Each attempt of a handshake succeeds with probability $0.3$, independently, and each attempt takes $2$ seconds. Let $X$ be the number of attempts until the $6$th success and $T = 2X$ the total time. Find $\text{Var}[T]$. Round to $3$ decimal places.
 
 **Answer:** 186.667
@@ -376,7 +376,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-30 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-30 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec2
 ? An upload attempt succeeds with probability $0.3$, independently, and each attempt takes $12$ minutes. On average, how many hours are needed to get $3$ successful uploads?
 
 **Answer:** 2
@@ -389,7 +389,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-31 kp=negative-binomial-mean-variance d=4
+:: id=negative-binomial-mean-variance-31 kp=negative-binomial-mean-variance d=4 section=negative-binomial-mean-variance-sec2
 ? Two fair dice are rolled together repeatedly until a sum of $7$ has appeared $5$ times. What is the expected number of rolls?
 
 **Answer:** 30
@@ -402,7 +402,7 @@ It is $r$ times the geometric variance.
 
 ---
 
-:: id=negative-binomial-mean-variance-32 kp=negative-binomial-mean-variance d=5
+:: id=negative-binomial-mean-variance-32 kp=negative-binomial-mean-variance d=5 section=negative-binomial-mean-variance-sec4
 ? Two fair dice are rolled together repeatedly until a sum of $7$ has appeared $5$ times. Find the standard deviation of the number of rolls. Round to $3$ decimal places.
 
 **Answer:** 12.247

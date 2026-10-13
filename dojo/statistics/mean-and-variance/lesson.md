@@ -37,7 +37,7 @@ In words: **add up all the observations, then divide by how many there are.** Th
 ---
 
 ## Example: the mean from a sum
-:: role=example kp=sample-mean
+:: role=example kp=sample-mean id=sample-mean-sec1
 
 A sample of $n = 15$ resistors has a total measured resistance of
 
@@ -84,7 +84,7 @@ $$\bar{x} = \frac{360}{15} = 24 \ \Omega.$$
 ---
 
 ## Example: the mean of a data set
-:: role=example kp=sample-mean
+:: role=example kp=sample-mean id=sample-mean-sec2
 
 The thickness of six coating samples, in micrometres, is
 
@@ -134,7 +134,7 @@ $$4.2, \quad 3.8, \quad 4.5, \quad 4.1$$
 ---
 
 ## Example: a missing value from the mean
-:: role=example kp=sample-mean
+:: role=example kp=sample-mean id=sample-mean-sec3
 
 The mean of the data set below is $12$. Find $b$.
 
@@ -230,7 +230,7 @@ Another way to see it: the deviations always add up to zero (we'll show why at t
 ---
 
 ## Example: variance from the definition
-:: role=example kp=sample-variance
+:: role=example kp=sample-variance id=sample-variance-sec1
 
 The flow rates of five pumps, in litres per minute, are
 
@@ -306,7 +306,7 @@ the same answer as the definition.
 ---
 
 ## Example: variance from n, the sum and the sum of squares
-:: role=example kp=sample-variance
+:: role=example kp=sample-variance id=sample-variance-sec2
 
 A sample of $n = 10$ observations has
 
@@ -353,7 +353,7 @@ $$s^2 = \frac{90}{9} = 10.$$
 ---
 
 ## Example: the shortcut formula on raw data
-:: role=example kp=sample-variance
+:: role=example kp=sample-variance id=sample-variance-sec3
 
 Find the sample variance of
 
@@ -417,7 +417,7 @@ Later in the course we will measure how unusual an observation is by counting ho
 ---
 
 ## Example: the standard deviation
-:: role=example kp=sample-variance
+:: role=example kp=sample-variance id=sample-variance-sec4
 
 Find the sample standard deviation of
 
@@ -492,7 +492,7 @@ It is quick to compute, and for small samples (a handful of parts) it is widely 
 ---
 
 ## Example: the range
-:: role=example kp=sample-variance
+:: role=example kp=sample-variance id=sample-variance-sec5
 
 The diameters of five shafts, in millimetres, are
 

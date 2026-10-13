@@ -62,7 +62,7 @@ The fraction $\dfrac{P(B \mid A)}{P(B)}$ is the update factor. When the evidence
 ---
 
 ## Example: turning the conditional around
-:: role=example kp=bayes-two-events
+:: role=example kp=bayes-two-events id=bayes-two-events-sec1
 
 For two events $A$ and $B$ we know $P(B \mid A) = 0.9$, $P(A) = 0.2$ and $P(B) = 0.6$. Find $P(A \mid B)$.
 
@@ -103,7 +103,7 @@ $$P(A \mid B) = \frac{0.9 \times 0.2}{0.6} = \frac{0.18}{0.6} = 0.3.$$
 ---
 
 ## Example: Bayes' theorem in context
-:: role=example kp=bayes-two-events
+:: role=example kp=bayes-two-events id=bayes-two-events-sec2
 
 Of all VS-100 sensors, $40\%$ are built at the Hanoi plant. A sensor built there has a $5\%$ chance of failing burn-in. Overall, $4\%$ of sensors fail burn-in. A sensor that failed burn-in is picked at random. What is the probability it came from Hanoi?
 
@@ -157,7 +157,7 @@ The numerator is one branch of a probability tree (the path through $A$ to $B$).
 ---
 
 ## Example: choosing a container at random
-:: role=example kp=bayes-two-events
+:: role=example kp=bayes-two-events id=bayes-two-events-sec3
 
 Tray 1 holds $3$ working and $1$ faulty chip. Tray 2 holds $1$ working and $3$ faulty chips. A tray is chosen at random and one chip is drawn from it. The chip is faulty. What is the probability it came from tray 2?
 
@@ -214,7 +214,7 @@ Both rates describe the test. What a person with a positive result wants to know
 ---
 
 ## Example: a defect test
-:: role=example kp=bayes-two-events
+:: role=example kp=bayes-two-events id=bayes-two-events-sec4
 
 A test flags $95\%$ of defective units and falsely flags $4\%$ of good units. Only $2\%$ of units are defective. A unit is flagged. What is the probability it is **not** defective?
 
@@ -275,7 +275,7 @@ In practice: multiply each prior by its likelihood to get one product per case, 
 ---
 
 ## Example: three cases, one missing prior
-:: role=example kp=bayes-partition
+:: role=example kp=bayes-partition id=bayes-partition-sec1
 
 Events $A_1, A_2, A_3$ form a partition. We know $P(A_2) = 0.3$, $P(A_3) = 0.4$ and the likelihoods $P(B \mid A_1) = 0.2$, $P(B \mid A_2) = 0.5$, $P(B \mid A_3) = 0.1$. Find $P(A_1 \mid B)$.
 
@@ -322,7 +322,7 @@ $$P(A_1 \mid B) = \frac{0.06}{0.25} = 0.24.$$
 ---
 
 ## Example: a partition with an extra condition
-:: role=example kp=bayes-partition
+:: role=example kp=bayes-partition id=bayes-partition-sec2
 
 Three shifts produce $50\%$, $30\%$ and $20\%$ of the output. The scrap rates are $2\%$, $3\%$ and $5\%$. Separately, $10\%$ of all units are rework units, and $20\%$ of rework units are scrapped. A scrapped unit is chosen at random. What is the probability it is a rework unit?
 
@@ -380,7 +380,7 @@ If the partition also gives $P(W)$ as a sum with one unknown likelihood, we set 
 ---
 
 ## Example: finding a missing likelihood
-:: role=example kp=bayes-partition
+:: role=example kp=bayes-partition id=bayes-partition-sec3
 
 Parts come from three tools. Tool 1 makes $30\%$ of the parts and $10\%$ of them are oversize. Tool 2 makes $20\%$ and $25\%$ of them are oversize. Tool 3 makes the other $50\%$, with an unknown oversize rate. Separately, $10\%$ of all parts are sampled for inspection, $40\%$ of sampled parts are oversize, and $20\%$ of oversize parts are sampled. Find the oversize rate of tool 3.
 

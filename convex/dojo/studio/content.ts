@@ -11,7 +11,7 @@ import { requireDojoAdmin } from "../lib/access"
 /** Admin Studio: topic sources (docs/dojo/studio.md §2.4). */
 
 /** data-model.md §6: a course has at most 60 topics. */
-export const MAX_TOPICS = 60
+export const MAX_TOPICS = 150
 /** Leaves headroom under Convex's 1 MB document limit. */
 export const MAX_SOURCE_BYTES = 900_000
 

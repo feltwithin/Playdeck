@@ -1,4 +1,4 @@
-:: id=sample-proportion-01 kp=sample-proportion d=1
+:: id=sample-proportion-01 kp=sample-proportion d=1 section=sample-proportion-sec1
 ? In a sample of $200$ capacitors, $18$ fail the leakage test. Find the sample proportion that fail.
 
 **Answer:** 0.09
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=sample-proportion-02 kp=sample-proportion d=1
+:: id=sample-proportion-02 kp=sample-proportion d=1 section=sample-proportion-sec1
 ? A sample of $60$ welds is inspected, and $45$ pass. Find the sample proportion that pass.
 
 **Answer:** 0.75
@@ -25,7 +25,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-03 kp=sample-proportion d=2
+:: id=sample-proportion-03 kp=sample-proportion d=2 section=sample-proportion-sec1
 ? Of $150$ chips tested, $33$ fail burn-in. What percentage of the sample fail?
 
 **Answer:** 22
@@ -37,7 +37,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-04 kp=sample-proportion d=2
+:: id=sample-proportion-04 kp=sample-proportion d=2 section=sample-proportion-sec2
 ? Ten sensor offsets, in millivolts, are
 
 $$4.8, \quad 5.3, \quad 5.1, \quad 6.2, \quad 4.9, \quad 5.0, \quad 6.5, \quad 5.2, \quad 5.8, \quad 4.7.$$
@@ -56,7 +56,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-05 kp=sample-proportion d=2
+:: id=sample-proportion-05 kp=sample-proportion d=2 section=sample-proportion-sec3
 ? A sample of $250$ units has a sample proportion defective of $0.06$. How many units in the sample are defective?
 
 **Answer:** 15
@@ -68,7 +68,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-06 kp=sample-proportion d=2
+:: id=sample-proportion-06 kp=sample-proportion d=2 section=sample-proportion-sec1
 ? In a sample of $200$ bolts, $188$ meet the specification. Find the sample proportion that do **not** meet it.
 
 **Answer:** 0.06
@@ -83,7 +83,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-07 kp=sample-proportion d=3
+:: id=sample-proportion-07 kp=sample-proportion d=3 section=sample-proportion-sec2
 ? The numbers of packets dropped in twelve one-minute tests are
 
 $$14, \quad 9, \quad 22, \quad 17, \quad 25, \quad 11, \quad 19, \quad 30, \quad 16, \quad 21, \quad 13, \quad 18.$$
@@ -104,7 +104,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-08 kp=sample-proportion d=3
+:: id=sample-proportion-08 kp=sample-proportion d=3 section=sample-proportion-sec3
 ? In a sample, $21$ items are defective and the sample proportion defective is $0.07$. How many items are in the sample?
 
 **Answer:** 300
@@ -117,7 +117,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-09 kp=sample-proportion d=3
+:: id=sample-proportion-09 kp=sample-proportion d=3 section=sample-proportion-sec1
 ? A first sample of $400$ units is $3\%$ defective, and a second sample of $600$ units is $2\%$ defective. Find the sample proportion defective when the two samples are combined.
 
 **Answer:** 0.024
@@ -132,7 +132,7 @@ $$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{all}} = \frac{x_1 + x_2}{n_1 + n_
 
 ---
 
-:: id=sample-proportion-10 kp=sample-proportion d=3
+:: id=sample-proportion-10 kp=sample-proportion d=3 section=sample-proportion-sec1
 ? On shift A, $5$ of $125$ parts are defective. On shift B, $9$ of $180$ parts are defective. Find the sample proportion defective on shift B minus the sample proportion defective on shift A.
 
 **Answer:** 0.01
@@ -148,7 +148,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-11 kp=sample-proportion d=4
+:: id=sample-proportion-11 kp=sample-proportion d=4 section=sample-proportion-sec2
 ? Twenty wafer thicknesses, in micrometres, are
 
 $$4.9, \; 5.2, \; 5.0, \; 4.7, \; 5.3, \; 5.1, \; 4.8, \; 5.4, \; 5.0, \; 4.6, \; 5.2, \; 5.5, \; 4.9, \; 5.1, \; 5.0, \; 4.8, \; 5.3, \; 4.5, \; 5.2, \; 5.0.$$
@@ -169,7 +169,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-12 kp=sample-proportion d=4
+:: id=sample-proportion-12 kp=sample-proportion d=4 section=sample-proportion-sec1
 ? A link test counts the bit errors in each of $50$ packets:
 
 | bit errors | 0 | 1 | 2 | 3 | 4 |
@@ -191,7 +191,7 @@ where $x$ is the number of observations with the property and $n$ is the sample 
 
 ---
 
-:: id=sample-proportion-13 kp=sample-proportion d=4
+:: id=sample-proportion-13 kp=sample-proportion d=4 section=sample-proportion-sec3
 ? A sample of $250$ units has a sample proportion defective of $0.08$. A rework step repairs $12$ of the defective units. What is the sample proportion defective afterwards?
 
 **Answer:** 0.032
@@ -206,7 +206,7 @@ $$\hat{p} = \frac{x}{n} \quad\Longleftrightarrow\quad x = \hat{p}\, n.$$
 
 ---
 
-:: id=sample-proportion-14 kp=sample-proportion d=5
+:: id=sample-proportion-14 kp=sample-proportion d=5 section=sample-proportion-sec1
 ? A first sample of $80$ units contains $6$ defective ones. A second sample of $120$ more units contains $4$ defective ones. Find the sample proportion defective of all the units taken together.
 
 **Answer:** 0.05
@@ -222,7 +222,7 @@ $$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{all}} = \frac{x_1 + x_2}{n_1 + n_
 
 ---
 
-:: id=sample-proportion-15 kp=sample-proportion d=5
+:: id=sample-proportion-15 kp=sample-proportion d=5 section=sample-proportion-sec3
 ? In a sample of $350$ units, the sample proportion that pass inspection is $0.94$. How many units failed?
 
 **Answer:** 21
@@ -238,7 +238,7 @@ $$\hat{p} = \frac{x}{n}, \qquad \hat{p}_{\text{fail}} = 1 - \hat{p}_{\text{pass}
 
 ---
 
-:: id=sample-proportion-16 kp=sample-proportion d=1
+:: id=sample-proportion-16 kp=sample-proportion d=1 section=sample-proportion-sec1
 ? In a sample of $48$ connectors, $12$ have a bent pin. Find the sample proportion with a bent pin.
 
 **Answer:** 0.25

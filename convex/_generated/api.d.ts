@@ -29,6 +29,7 @@ import type * as dojo_engine_triggers from "../dojo/engine/triggers.js";
 import type * as dojo_engine_types from "../dojo/engine/types.js";
 import type * as dojo_engine_update from "../dojo/engine/update.js";
 import type * as dojo_engine_xp from "../dojo/engine/xp.js";
+import type * as dojo_jobs_carryOver from "../dojo/jobs/carryOver.js";
 import type * as dojo_jobs_regrade from "../dojo/jobs/regrade.js";
 import type * as dojo_jobs_reschedule from "../dojo/jobs/reschedule.js";
 import type * as dojo_lib_access from "../dojo/lib/access.js";
@@ -118,6 +119,7 @@ declare const fullApi: ApiFromModules<{
   "dojo/engine/types": typeof dojo_engine_types;
   "dojo/engine/update": typeof dojo_engine_update;
   "dojo/engine/xp": typeof dojo_engine_xp;
+  "dojo/jobs/carryOver": typeof dojo_jobs_carryOver;
   "dojo/jobs/regrade": typeof dojo_jobs_regrade;
   "dojo/jobs/reschedule": typeof dojo_jobs_reschedule;
   "dojo/lib/access": typeof dojo_lib_access;

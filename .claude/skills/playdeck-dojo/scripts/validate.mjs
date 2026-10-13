@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validate a Dojo topic file with the app's real parser and course compiler.
-//   node .claude/skills/playdeck-dojo/scripts/validate.mjs <topic.md> [--course <slug>] [--dev]
+//   node .claude/skills/playdeck-dojo/scripts/validate.mjs <topic.md> [--course <slug>] [--with <other.md>]… [--dev]
 // With --course, the topic is compiled together with that course's sources
 // (fetched from prod, or dev with --dev), so cross-topic prerequisites,
 // cycles and id clashes are checked as a publish would.
@@ -18,6 +18,8 @@ const argv = process.argv.slice(2)
 const target = argv[0]
 const courseAt = argv.indexOf("--course")
 const course = courseAt >= 0 ? argv[courseAt + 1] : undefined
+// --with <topic.md>: another topic of the same split, compiled in place of its committed source.
+const withFiles = argv.flatMap((a, i) => (argv[i - 1] === "--with" ? [path.resolve(a)] : []))
 
 if (!target || !fs.existsSync(target)) {
   console.error("usage: validate.mjs <topic.md> [--course <slug>] [--dev]")
@@ -48,6 +50,7 @@ const run = spawnSync(
       ...process.env,
       DOJO_VALIDATE_FILE: path.resolve(target),
       DOJO_VALIDATE_OUTLINE: outlinePath,
+      DOJO_VALIDATE_WITH: JSON.stringify(withFiles),
       DOJO_VALIDATE_OUT: out,
     },
   }

@@ -1,4 +1,4 @@
-:: id=permutations-of-similar-objects-01 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-01 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word MODEM?
 
 **Answer:** 60
@@ -15,7 +15,7 @@ $$\frac{5!}{2!} = \frac{120}{2} = 60.$$
 
 ---
 
-:: id=permutations-of-similar-objects-02 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-02 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word LOOP?
 
 **Answer:** 12
@@ -32,7 +32,7 @@ $$\frac{4!}{2!} = \frac{24}{2} = 12.$$
 
 ---
 
-:: id=permutations-of-similar-objects-03 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-03 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word BATTERY?
 
 **Answer:** 2520
@@ -49,7 +49,7 @@ $$\frac{7!}{2!} = \frac{5040}{2} = 2520.$$
 
 ---
 
-:: id=permutations-of-similar-objects-04 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-04 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word BUFFER?
 
 **Answer:** 360
@@ -66,7 +66,7 @@ $$\frac{6!}{2!} = \frac{720}{2} = 360.$$
 
 ---
 
-:: id=permutations-of-similar-objects-05 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-05 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec2
 ? How many distinct permutations can be formed using the following characters?
 
 $$8,\quad k,\quad 8,\quad 5,\quad k,\quad k$$
@@ -85,7 +85,7 @@ $$\frac{6!}{2!\,3!\,1!} = \frac{720}{2 \cdot 6 \cdot 1} = \frac{720}{12} = 60.$$
 
 ---
 
-:: id=permutations-of-similar-objects-06 kp=permutations-of-similar-objects d=1
+:: id=permutations-of-similar-objects-06 kp=permutations-of-similar-objects d=1 section=permutations-of-similar-objects-sec2
 ? How many distinct 5-digit numbers can be formed using all of the digits $4, 4, 4, 2, 2$?
 
 **Answer:** 10
@@ -102,7 +102,7 @@ $$\frac{5!}{3!\,2!} = \frac{120}{6 \cdot 2} = \frac{120}{12} = 10.$$
 
 ---
 
-:: id=permutations-of-similar-objects-07 kp=permutations-of-similar-objects d=2
+:: id=permutations-of-similar-objects-07 kp=permutations-of-similar-objects d=2 section=permutations-of-similar-objects-sec2
 ? How many distinct 9-digit numbers can be formed using all of the digits $5, 2, 5, 8, 2, 5, 0, 0, 8$?
 
 **Answer:** 7560
@@ -119,7 +119,7 @@ $$\frac{9!}{3!\,2!\,2!\,2!} = \frac{362\,880}{6 \cdot 2 \cdot 2 \cdot 2} = \frac
 
 ---
 
-:: id=permutations-of-similar-objects-08 kp=permutations-of-similar-objects d=2
+:: id=permutations-of-similar-objects-08 kp=permutations-of-similar-objects d=2 section=permutations-of-similar-objects-sec3
 ? A shipping crate must be loaded with $5$ sensors, $3$ cables and $2$ chargers, one item at a time. Items of the same kind are identical. In how many different sequences can the $10$ items be loaded?
 
 **Answer:** 2520
@@ -136,7 +136,7 @@ $$\frac{10!}{5!\,3!\,2!} = \frac{10 \cdot 9 \cdot 8 \cdot 7 \cdot 6}{3! \cdot 2!
 
 ---
 
-:: id=permutations-of-similar-objects-09 kp=permutations-of-similar-objects d=2
+:: id=permutations-of-similar-objects-09 kp=permutations-of-similar-objects d=2 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word ANTENNA?
 
 **Answer:** 420
@@ -153,7 +153,7 @@ $$\frac{7!}{3!\,2!} = \frac{5040}{6 \cdot 2} = \frac{5040}{12}.$$
 
 ---
 
-:: id=permutations-of-similar-objects-10 kp=permutations-of-similar-objects d=2
+:: id=permutations-of-similar-objects-10 kp=permutations-of-similar-objects d=2 section=permutations-of-similar-objects-sec2
 ? How many distinct permutations can be formed using the following characters?
 
 $$7,\quad B,\quad 7,\quad B,\quad 7,\quad B,\quad 2$$
@@ -172,7 +172,7 @@ $$\frac{7!}{3!\,3!\,1!} = \frac{5040}{36} = 140.$$
 
 ---
 
-:: id=permutations-of-similar-objects-11 kp=permutations-of-similar-objects d=3
+:: id=permutations-of-similar-objects-11 kp=permutations-of-similar-objects d=3 section=permutations-of-similar-objects-sec2
 ? A 9-digit code uses the digit $1$ four times, the digit $2$ three times and the digit $3$ twice. Fill in the setup for the number of distinct codes.
 
 **Template:** $\dfrac{\blank{9}!}{\blank{4}!\,\blank{3}!\,\blank{2}!}$
@@ -190,7 +190,7 @@ $$\frac{9!}{4!\,3!\,2!} = \frac{362\,880}{24 \cdot 6 \cdot 2} = \frac{362\,880}{
 
 ---
 
-:: id=permutations-of-similar-objects-12 kp=permutations-of-similar-objects d=3
+:: id=permutations-of-similar-objects-12 kp=permutations-of-similar-objects d=3 section=permutations-of-similar-objects-sec3
 ? A signal tower shows $8$ flags in a row: $4$ red, $3$ blue and $1$ yellow. Flags of the same colour are identical. Fill in the setup for the number of distinct flag rows, listing the repeat counts from largest to smallest.
 
 **Template:** $\dfrac{\blank{8}!}{\blank{4}!\,\blank{3}!\,\blank{1}!}$
@@ -205,7 +205,7 @@ $$\frac{8!}{4!\,3!\,1!} = \frac{40\,320}{24 \cdot 6} = \frac{40\,320}{144} = 280
 
 ---
 
-:: id=permutations-of-similar-objects-13 kp=permutations-of-similar-objects d=3
+:: id=permutations-of-similar-objects-13 kp=permutations-of-similar-objects d=3 section=permutations-of-similar-objects-sec1
 ? How many distinct permutations can be formed using all the letters of the word TOLERANCE?
 
 **Answer:** 181440
@@ -222,7 +222,7 @@ $$\frac{9!}{2!} = \frac{362\,880}{2}.$$
 
 ---
 
-:: id=permutations-of-similar-objects-14 kp=permutations-of-similar-objects d=3
+:: id=permutations-of-similar-objects-14 kp=permutations-of-similar-objects d=3 section=permutations-of-similar-objects-sec2
 ? A 10-bit string has exactly $4$ ones and $6$ zeros. How many different bit strings are there?
 
 **Answer:** 210
@@ -241,7 +241,7 @@ $$\frac{10 \cdot 9 \cdot 8 \cdot 7}{4!} = \frac{5040}{24} = 210.$$
 
 ---
 
-:: id=permutations-of-similar-objects-15 kp=permutations-of-similar-objects d=4
+:: id=permutations-of-similar-objects-15 kp=permutations-of-similar-objects d=4 section=permutations-of-similar-objects-sec2
 ? How many distinct permutations can be formed using all the letters of the word MISSISSIPPI?
 
 **Answer:** 34650
@@ -259,7 +259,7 @@ $$\frac{11!}{4!\,4!\,2!\,1!} = \frac{39\,916\,800}{24 \cdot 24 \cdot 2}.$$
 
 ---
 
-:: id=permutations-of-similar-objects-16 kp=permutations-of-similar-objects d=4
+:: id=permutations-of-similar-objects-16 kp=permutations-of-similar-objects d=4 section=permutations-of-similar-objects-sec3
 ? A warehouse shelf will hold $15$ boxes in a row: $6$ boxes of type X, $4$ of type Y, $3$ of type Z and $2$ of type W. Boxes of the same type are identical. How many different rows are possible?
 
 **Answer:** 6306300
@@ -277,7 +277,7 @@ $$\frac{15!}{6!\,4!\,3!\,2!} = \frac{15 \cdot 14 \cdot 13 \cdot 12 \cdot 11 \cdo
 
 ---
 
-:: id=permutations-of-similar-objects-17 kp=permutations-of-similar-objects d=5
+:: id=permutations-of-similar-objects-17 kp=permutations-of-similar-objects d=5 section=permutations-of-similar-objects-sec3
 ? A log of $12$ events contains $5$ warnings, $4$ errors, $2$ alerts and $1$ crash. Events of the same kind are identical. In how many different orders can the log read?
 
 **Answer:** 83160
@@ -295,7 +295,7 @@ $$\frac{12!}{5!\,4!\,2!\,1!}.$$
 
 ---
 
-:: id=permutations-of-similar-objects-18 kp=permutations-of-similar-objects d=4
+:: id=permutations-of-similar-objects-18 kp=permutations-of-similar-objects d=4 section=permutations-of-similar-objects-sec2
 ? How many distinct permutations can be formed using all the letters of the word STATISTICS?
 
 **Answer:** 50400

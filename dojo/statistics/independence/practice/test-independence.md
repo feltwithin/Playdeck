@@ -1,4 +1,4 @@
-:: id=test-independence-01 kp=test-independence d=1
+:: id=test-independence-01 kp=test-independence d=1 section=test-independence-sec1
 ? Events $A$ and $B$ are independent, with $P(A) = 0.5$ and $P(B) = 0.2$. Find $P(A \cap B)$.
 
 **Answer:** 0.1
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=test-independence-02 kp=test-independence d=1
+:: id=test-independence-02 kp=test-independence d=1 section=test-independence-sec1
 ? Events $A$ and $B$ are independent, with $P(A) = 0.4$ and $P(B) = 0.25$. Find $P(A \cap B)$.
 
 **Answer:** 0.1
@@ -22,7 +22,7 @@
 
 ---
 
-:: id=test-independence-03 kp=test-independence d=1
+:: id=test-independence-03 kp=test-independence d=1 section=test-independence-sec2
 ? Events $A$ and $B$ are independent, with $P(A) = 0.3$ and $P(B) = 0.9$. Find $P(A \mid B)$.
 
 **Answer:** 0.3
@@ -36,7 +36,7 @@ $$P(A \mid B) = P(A) \quad\Longleftrightarrow\quad P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-04 kp=test-independence d=1
+:: id=test-independence-04 kp=test-independence d=1 section=test-independence-sec1
 ? Events $A$ and $B$ have $P(A) = 0.5$, $P(B) = 0.6$ and $P(A \cap B) = 0.3$. Which statement is correct?
 
 1. Independent, since $P(A)P(B) = 0.3 = P(A \cap B)$
@@ -54,7 +54,7 @@ $$P(A \mid B) = P(A) \quad\Longleftrightarrow\quad P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-05 kp=test-independence d=1
+:: id=test-independence-05 kp=test-independence d=1 section=test-independence-sec1
 ? A fair coin is tossed twice. Let $H_1$ be "heads on the first toss" and $H_2$ be "heads on the second toss". Which statement is correct?
 
 1. $H_1$ and $H_2$ are dependent, since both are about heads
@@ -74,7 +74,7 @@ $$P(A \mid B) = P(A) \quad\Longleftrightarrow\quad P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-06 kp=test-independence d=1
+:: id=test-independence-06 kp=test-independence d=1 section=test-independence-sec5
 ? A fair die is rolled twice. What is the probability of a $6$ on the first roll and a $6$ on the second? Give a fraction.
 
 **Answer:** \frac{1}{36}
@@ -88,7 +88,7 @@ $$P(A \mid B) = P(A) \quad\Longleftrightarrow\quad P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-07 kp=test-independence d=2
+:: id=test-independence-07 kp=test-independence d=2 section=test-independence-sec6
 ? A box holds good and defective units. Consider two ways of drawing two units.
 
 Scenario 1: draw one, put it back, then draw again. Let $G_1$ and $G_2$ be "the first is good" and "the second is good".
@@ -119,7 +119,7 @@ Draws with replacement leave the box unchanged, so they are independent; draws w
 
 ---
 
-:: id=test-independence-08 kp=test-independence d=2
+:: id=test-independence-08 kp=test-independence d=2 section=test-independence-sec1
 ? Events $A$ and $B$ have $P(A) = 0.4$, $P(B) = 0.5$ and $P(A \cap B) = 0.2$. Fill in the test.
 
 **Template:** $P(A)\,P(B) = \blank{0.4} \times \blank{0.5} = \blank{0.2}$
@@ -131,7 +131,7 @@ Draws with replacement leave the box unchanged, so they are independent; draws w
 
 ---
 
-:: id=test-independence-09 kp=test-independence d=2
+:: id=test-independence-09 kp=test-independence d=2 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.8$ and $P(B) = 0.5$. Find $P(A \cup B)$.
 
 **Answer:** 0.9
@@ -143,7 +143,7 @@ Draws with replacement leave the box unchanged, so they are independent; draws w
 
 ---
 
-:: id=test-independence-10 kp=test-independence d=2
+:: id=test-independence-10 kp=test-independence d=2 section=test-independence-sec5
 ? A VS-100 sensor fails the heat test with probability $0.2$. A second sensor, tested separately, fails with probability $0.2$. Find the probability that both fail.
 
 **Answer:** 0.04
@@ -157,7 +157,7 @@ $$P(A \mid B) = P(A) \quad\Longleftrightarrow\quad P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-11 kp=test-independence d=2
+:: id=test-independence-11 kp=test-independence d=2 section=test-independence-sec4
 ? Events $A$ and $B$ are mutually exclusive, with $P(A) = 0.3$ and $P(B) = 0.5$. Which statement is correct?
 
 1. Independent, since they cannot affect each other
@@ -177,7 +177,7 @@ $$P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-12 kp=test-independence d=2
+:: id=test-independence-12 kp=test-independence d=2 section=test-independence-sec2
 ? Events $A$ and $B$ have $P(B) = 0.4$ and $P(A \cap B) = 0.12$. Find $P(A \mid B)$.
 
 **Answer:** 0.3
@@ -189,7 +189,7 @@ $$P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-13 kp=test-independence d=2
+:: id=test-independence-13 kp=test-independence d=2 section=test-independence-sec5
 ? Two sensors are tested independently. The first fails with probability $0.05$ and the second with probability $0.1$. Find the probability that both fail.
 
 **Answer:** 0.005
@@ -203,7 +203,7 @@ $$P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-14 kp=test-independence d=2
+:: id=test-independence-14 kp=test-independence d=2 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.6$ and $P(B) = 0.5$. Find the probability that neither event happens, $P(A' \cap B')$.
 
 **Answer:** 0.2
@@ -217,7 +217,7 @@ $$P(A' \cap B') = P(A')\,P(B'), \qquad P(A') = 1 - P(A).$$
 
 ---
 
-:: id=test-independence-15 kp=test-independence d=2
+:: id=test-independence-15 kp=test-independence d=2 section=test-independence-sec1
 ? Events $A$ and $B$ are independent, with $P(A) = 0.4$ and $P(A \cap B) = 0.12$. Find $P(B)$.
 
 **Answer:** 0.3
@@ -229,7 +229,7 @@ $$P(A' \cap B') = P(A')\,P(B'), \qquad P(A') = 1 - P(A).$$
 
 ---
 
-:: id=test-independence-16 kp=test-independence d=2
+:: id=test-independence-16 kp=test-independence d=2 section=test-independence-sec3
 ? Events $A$ and $B$ have $P(A) = 0.35$, $P(B) = 0.4$ and $P(A \cup B) = 0.61$. Which statement is correct?
 
 1. Independent, since $P(A \cap B) = 0.14 = P(A)P(B)$
@@ -249,7 +249,7 @@ $$P(A \cap B) = P(A) + P(B) - P(A \cup B), \qquad \text{independent} \iff P(A \c
 
 ---
 
-:: id=test-independence-17 kp=test-independence d=2
+:: id=test-independence-17 kp=test-independence d=2 section=test-independence-sec2
 ? Events $A$ and $B$ have $P(A) = 0.5$, $P(B) = 0.5$ and $P(A \cap B) = 0.3$. Find $P(A \mid B)$.
 
 **Answer:** 0.6
@@ -261,7 +261,7 @@ $$P(A \cap B) = P(A) + P(B) - P(A \cup B), \qquad \text{independent} \iff P(A \c
 
 ---
 
-:: id=test-independence-18 kp=test-independence d=2
+:: id=test-independence-18 kp=test-independence d=2 section=test-independence-sec5
 ? Four independent inspections each pass a unit with probability $0.9$. Find the probability that a unit passes all four.
 
 **Answer:** 0.6561
@@ -275,7 +275,7 @@ $$P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2)\cdots P(A_n).$$
 
 ---
 
-:: id=test-independence-19 kp=test-independence d=3
+:: id=test-independence-19 kp=test-independence d=3 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.7$ and $P(A \cup B) = 0.82$. Find $P(B)$.
 
 **Answer:** 0.4
@@ -288,7 +288,7 @@ $$P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2)\cdots P(A_n).$$
 
 ---
 
-:: id=test-independence-20 kp=test-independence d=3
+:: id=test-independence-20 kp=test-independence d=3 section=test-independence-sec5
 ? Three components are tested independently and pass with probabilities $0.9$, $0.8$ and $0.7$. Find the probability that at least one fails.
 
 **Answer:** 0.496
@@ -303,7 +303,7 @@ $$P(\text{at least one}) = 1 - P(\text{none}), \qquad P(\text{all pass}) = P(A_1
 
 ---
 
-:: id=test-independence-21 kp=test-independence d=3
+:: id=test-independence-21 kp=test-independence d=3 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.3$ and $P(B) = 0.5$. Find the probability that exactly one of the two events happens.
 
 **Answer:** 0.5
@@ -318,7 +318,7 @@ $$P(A \cap B') = P(A)\,P(B'), \qquad P(A' \cap B) = P(A')\,P(B), \qquad P(B') = 
 
 ---
 
-:: id=test-independence-22 kp=test-independence d=3
+:: id=test-independence-22 kp=test-independence d=3 section=test-independence-sec2
 ? A plant makes $200$ units on two lines. Line $1$ makes $120$ units, of which $12$ are defective. Line $2$ makes $80$ units, of which $8$ are defective. One unit is chosen at random. Let $L$ be "from line $1$" and $D$ be "defective". Which statement is correct?
 
 1. Dependent, since line $1$ has more defective units
@@ -340,7 +340,7 @@ so we compare the overlap with the product of the single probabilities.
 
 ---
 
-:: id=test-independence-23 kp=test-independence d=3
+:: id=test-independence-23 kp=test-independence d=3 section=test-independence-sec1
 ? Of $100$ units, $40$ fail the heat test ($A$), $50$ fail the vibration test ($B$) and $30$ fail both. A unit is chosen at random. Find $P(A \cap B) - P(A)P(B)$.
 
 **Answer:** 0.1
@@ -356,7 +356,7 @@ so we compare the overlap with the product of the single probabilities.
 
 ---
 
-:: id=test-independence-24 kp=test-independence d=3
+:: id=test-independence-24 kp=test-independence d=3 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.3$ and $P(B) = 0.6$. Fill in the overlap and the union.
 
 **Template:** $P(A \cap B) = \blank{0.18}$ and $P(A \cup B) = 0.3 + 0.6 - \blank{0.18} = \blank{0.72}$
@@ -371,7 +371,7 @@ $$P(A \cap B) = P(A)\,P(B), \qquad P(A \cup B) = P(A) + P(B) - P(A \cap B).$$
 
 ---
 
-:: id=test-independence-25 kp=test-independence d=3
+:: id=test-independence-25 kp=test-independence d=3 section=test-independence-sec6
 ? Two cards are dealt from a standard $52$-card deck one after the other, without replacement. What is the probability that both are aces? Give a fraction in lowest terms.
 
 **Answer:** \frac{1}{221}
@@ -386,7 +386,7 @@ $$P(A_1 \cap A_2) = P(A_1)\,P(A_2 \mid A_1), \qquad P(A_1 \cap A_2) = P(A_1)\,P(
 
 ---
 
-:: id=test-independence-26 kp=test-independence d=3
+:: id=test-independence-26 kp=test-independence d=3 section=test-independence-sec6
 ? Two cards are drawn from a standard $52$-card deck, **with** replacement. What is the probability that both are aces? Give a fraction in lowest terms.
 
 **Answer:** \frac{1}{169}
@@ -401,7 +401,7 @@ $$P(A_1 \cap A_2) = P(A_1)\,P(A_2 \mid A_1), \qquad P(A_1 \cap A_2) = P(A_1)\,P(
 
 ---
 
-:: id=test-independence-27 kp=test-independence d=3
+:: id=test-independence-27 kp=test-independence d=3 section=test-independence-sec1
 ? A fair die is rolled once. Let $A$ be "the number is even" and $B$ be "the number is at most $4$". Which statement is correct?
 
 1. Dependent, since $P(A \cap B) = \dfrac13$ but $P(A)P(B) = \dfrac12$
@@ -422,7 +422,7 @@ $$\text{independent} \iff P(A \cap B) = P(A)\,P(B), \qquad P(E) = \frac{n(E)}{n(
 
 ---
 
-:: id=test-independence-28 kp=test-independence d=3
+:: id=test-independence-28 kp=test-independence d=3 section=test-independence-sec1
 ? Events $A$ and $B$ are independent, with $P(A) = 0.2$ and $P(A \cap B) = 0.06$. Find $P(B')$.
 
 **Answer:** 0.7
@@ -435,7 +435,7 @@ $$\text{independent} \iff P(A \cap B) = P(A)\,P(B), \qquad P(E) = \frac{n(E)}{n(
 
 ---
 
-:: id=test-independence-29 kp=test-independence d=4
+:: id=test-independence-29 kp=test-independence d=4 section=test-independence-sec5
 ? Four independent tests each flag a good unit by mistake (a false alarm) with probability $0.1$. Find the probability that a good unit is flagged by at least one test. Round to $4$ decimal places.
 
 **Answer:** 0.3439
@@ -450,7 +450,7 @@ $$P(\text{at least one}) = 1 - P(\text{none}), \qquad P(\text{none}) = P(A_1')\,
 
 ---
 
-:: id=test-independence-30 kp=test-independence d=4
+:: id=test-independence-30 kp=test-independence d=4 section=test-independence-sec3
 ? Events $A$ and $B$ have $P(A) = 0.5$ and $P(B) = 0.4$. What value of $P(A \cup B)$ would make them independent?
 
 **Answer:** 0.7
@@ -465,7 +465,7 @@ $$\text{independent} \iff P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-31 kp=test-independence d=4
+:: id=test-independence-31 kp=test-independence d=4 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.4$ and $P(A \cup B) = 0.64$. Find $P(B)$.
 
 **Answer:** 0.4
@@ -478,7 +478,7 @@ $$\text{independent} \iff P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-32 kp=test-independence d=4
+:: id=test-independence-32 kp=test-independence d=4 section=test-independence-sec4
 ? Events $A$ and $B$ are independent, with $P(A) > 0$ and $P(B) > 0$. Which statement must be true?
 
 1. $A$ and $B$ are mutually exclusive
@@ -497,7 +497,7 @@ $$\text{independent} \iff P(A \cap B) = P(A)\,P(B).$$
 
 ---
 
-:: id=test-independence-33 kp=test-independence d=4
+:: id=test-independence-33 kp=test-independence d=4 section=test-independence-sec5
 ? Events $A$, $B$ and $C$ are independent, with $P(A) = 0.5$, $P(B) = 0.4$ and $P(C) = 0.2$. Find the probability that $A$ and $B$ happen but $C$ does not, $P(A \cap B \cap C')$.
 
 **Answer:** 0.16
@@ -512,7 +512,7 @@ $$P(A \cap B' \cap C) = P(A)\,P(B')\,P(C), \qquad P(B') = 1 - P(B).$$
 
 ---
 
-:: id=test-independence-34 kp=test-independence d=4
+:: id=test-independence-34 kp=test-independence d=4 section=test-independence-sec2
 ? Event $B$ has $P(B) = 0.3$. We know $P(A \mid B) = 0.4$ and $P(A \mid B') = 0.4$. Find $P(A)$.
 
 **Answer:** 0.4
@@ -525,7 +525,7 @@ $$P(A \cap B' \cap C) = P(A)\,P(B')\,P(C), \qquad P(B') = 1 - P(B).$$
 
 ---
 
-:: id=test-independence-35 kp=test-independence d=5
+:: id=test-independence-35 kp=test-independence d=5 section=test-independence-sec6
 ? A box holds $10$ units, $4$ of them defective. Three units are drawn one after the other without replacement. Find the probability that all three are defective. Give a fraction in lowest terms.
 
 **Answer:** \frac{1}{30}
@@ -539,7 +539,7 @@ $$P(A \cap B' \cap C) = P(A)\,P(B')\,P(C), \qquad P(B') = 1 - P(B).$$
 
 ---
 
-:: id=test-independence-36 kp=test-independence d=5
+:: id=test-independence-36 kp=test-independence d=5 section=test-independence-sec3
 ? Events $A$ and $B$ are independent, with $P(A) = 0.7$ and $P(A' \cap B') = 0.12$. Find $P(B)$.
 
 **Answer:** 0.6

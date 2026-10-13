@@ -1,4 +1,4 @@
-:: id=total-probability-partition-01 kp=total-probability-partition d=1
+:: id=total-probability-partition-01 kp=total-probability-partition d=1 section=total-probability-partition-sec2
 ? A lab keeps chips in three bins holding $20$, $24$ and $16$ chips. Of these, $3$, $4$ and $5$ chips are faulty respectively. One of the chips is chosen at random. What is the probability that it is faulty? Give a fraction.
 
 **Answer:** \frac{1}{5}
@@ -13,7 +13,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-02 kp=total-probability-partition d=1
+:: id=total-probability-partition-02 kp=total-probability-partition d=1 section=total-probability-partition-sec2
 ? A greenhouse has three beds with $15$, $25$ and $20$ plants. In the beds, $6$, $5$ and $4$ plants are in flower respectively. A plant is chosen at random. What is the probability that it is in flower? Give a fraction.
 
 **Answer:** \frac{1}{4}
@@ -28,7 +28,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-03 kp=total-probability-partition d=1
+:: id=total-probability-partition-03 kp=total-probability-partition d=1 section=total-probability-partition-sec2
 ? Three shifts made $30$, $45$ and $25$ boards. In the shifts, $3$, $6$ and $5$ boards failed testing respectively. One of the boards is chosen at random. What is the probability that it failed? Give a decimal.
 
 **Answer:** 0.14
@@ -43,7 +43,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-04 kp=total-probability-partition d=1
+:: id=total-probability-partition-04 kp=total-probability-partition d=1 section=total-probability-partition-sec2
 ? Events $B_1$, $B_2$ and $B_3$ form a partition of the sample space. An event $A$ has $P(A \cap B_1) = 0.12$, $P(A \cap B_2) = 0.07$ and $P(A \cap B_3) = 0.09$. Find $P(A)$.
 
 **Answer:** 0.28
@@ -57,7 +57,7 @@ $$P(A) = \sum_{i=1}^{k} P(A \cap B_i) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-05 kp=total-probability-partition d=2
+:: id=total-probability-partition-05 kp=total-probability-partition d=2 section=total-probability-partition-sec1
 ? A depot holds $200$ parcels in three zones $A$, $B$ and $C$. In all, $70$ parcels are fragile. Zone $A$ has $25$ fragile parcels and zone $B$ has $30$. What is the probability that a randomly chosen parcel is fragile **and** in zone $C$? Give a fraction.
 
 **Answer:** \frac{3}{40}
@@ -72,7 +72,7 @@ and each overlap is a rate times a weight, $P(F \cap A) = P(F \mid A)\,P(A)$.
 
 ---
 
-:: id=total-probability-partition-06 kp=total-probability-partition d=2
+:: id=total-probability-partition-06 kp=total-probability-partition d=2 section=total-probability-partition-sec1
 ? A farm has $100$ animals across three paddocks $A$, $B$ and $C$. In all, $40\%$ of the animals are sheep. Paddock $A$ has $17$ sheep and paddock $B$ has $15$. What is the probability that a randomly chosen animal is a sheep **in paddock $C$**? Give a decimal.
 
 **Answer:** 0.08
@@ -87,7 +87,7 @@ and each overlap is a rate times a weight, $P(S \cap A) = P(S \mid A)\,P(A)$.
 
 ---
 
-:: id=total-probability-partition-07 kp=total-probability-partition d=2
+:: id=total-probability-partition-07 kp=total-probability-partition d=2 section=total-probability-partition-sec1
 ? A company has $60$ employees in departments $A$, $B$ and $C$. Of the employees, $27$ are women. Department $A$ has $9$ women and department $C$ has $11$. What is the probability that a randomly chosen employee is a woman **in department $B$**? Give a fraction.
 
 **Answer:** \frac{7}{60}
@@ -102,7 +102,7 @@ and each overlap is a rate times a weight, $P(W \cap A) = P(W \mid A)\,P(A)$.
 
 ---
 
-:: id=total-probability-partition-08 kp=total-probability-partition d=2
+:: id=total-probability-partition-08 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Three factories make the same part. Factory $X$ makes $25\%$ of the parts and $4\%$ are defective. Factory $Y$ makes $45\%$ and $2\%$ are defective. Factory $Z$ makes $30\%$ and $6\%$ are defective. What is the probability that a randomly chosen part is defective?
 
 **Answer:** 0.037
@@ -117,7 +117,7 @@ $$P(D) = P(D \mid X)\,P(X) + P(D \mid Y)\,P(Y) + P(D \mid Z)\,P(Z).$$
 
 ---
 
-:: id=total-probability-partition-09 kp=total-probability-partition d=2
+:: id=total-probability-partition-09 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Machines $1$, $2$ and $3$ make $40\%$, $40\%$ and $20\%$ of a plant's output. Their scrap rates are $5\%$, $3\%$ and $10\%$. What is the probability that a randomly chosen item is scrap?
 
 **Answer:** 0.052
@@ -132,7 +132,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-10 kp=total-probability-partition d=2
+:: id=total-probability-partition-10 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Three baskets $A$, $B$ and $C$ contain apples. The chance of picking a rotten apple from basket $A$ is $\dfrac14$, from basket $B$ is $\dfrac16$ and from basket $C$ is $\dfrac1{12}$. A basket is chosen at random, then an apple is picked from it at random. What is the probability that the apple is rotten? Give a fraction.
 
 **Answer:** \frac{1}{6}
@@ -147,7 +147,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-11 kp=total-probability-partition d=2
+:: id=total-probability-partition-11 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Machine $1$ makes $50\%$ of a plant's parts and $3\%$ of them are defective. Machine $2$ makes $30\%$ and $5\%$ of them are defective. Machine $3$ makes the remaining parts and $10\%$ of them are defective. What is the probability that a randomly chosen part is defective?
 
 **Answer:** 0.05
@@ -161,7 +161,7 @@ $$\sum_i P(B_i) = 1, \qquad P(A) = \sum_i P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-12 kp=total-probability-partition d=2
+:: id=total-probability-partition-12 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? A courier chooses one of three routes at random. The probability of a late delivery is $0.1$ on route $1$, $0.2$ on route $2$ and $0.3$ on route $3$. What is the probability that a delivery is late?
 
 **Answer:** 0.2
@@ -176,7 +176,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-13 kp=total-probability-partition d=2
+:: id=total-probability-partition-13 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? A school has three classes making up $25\%$, $35\%$ and $40\%$ of the students. On a given day, $8\%$ of the first class, $4\%$ of the second class and $2\%$ of the third class are absent. What is the probability that a randomly chosen student is absent?
 
 **Answer:** 0.042
@@ -191,7 +191,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-14 kp=total-probability-partition d=2
+:: id=total-probability-partition-14 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Half of a company's orders are standard, one third are express and one sixth are international. The fractions that arrive late are $\dfrac1{10}$ for standard, $\dfrac15$ for express and $\dfrac14$ for international. What is the probability that a randomly chosen order arrives late? Give a fraction.
 
 **Answer:** \frac{19}{120}
@@ -206,7 +206,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-15 kp=total-probability-partition d=2
+:: id=total-probability-partition-15 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Sensors of type $A$, $B$ and $C$ make up $20\%$, $50\%$ and $30\%$ of a fleet. In a year, $5\%$ of type $A$, $2\%$ of type $B$ and $10\%$ of type $C$ sensors need repair. What is the probability that a randomly chosen sensor needs repair?
 
 **Answer:** 0.05
@@ -221,7 +221,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-16 kp=total-probability-partition d=3
+:: id=total-probability-partition-16 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? A trainer splits a class into groups $A$, $B$ and $C$ with $30\%$, $40\%$ and $30\%$ of the students. In group $A$, $10\%$ get the top grade, and in group $B$, $20\%$ do. Overall, $20\%$ of the class get the top grade. What is the probability that a student chosen from group $C$ gets the top grade?
 
 **Answer:** 0.3
@@ -236,7 +236,7 @@ $$P(T) = P(T \mid A)\,P(A) + P(T \mid B)\,P(B) + P(T \mid C)\,P(C).$$
 
 ---
 
-:: id=total-probability-partition-17 kp=total-probability-partition d=3
+:: id=total-probability-partition-17 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? At a depot, $50\%$ of the customers buy regular fuel, $30\%$ buy midgrade and $20\%$ buy premium. Sixty percent of the regular customers and $50\%$ of the midgrade customers pay by card. Overall, $55\%$ of customers pay by card. What percentage of the premium customers pay by card?
 
 **Answer:** 50
@@ -252,7 +252,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-18 kp=total-probability-partition d=3
+:: id=total-probability-partition-18 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? Orders go to team $A$ with probability $\dfrac12$, to team $B$ with probability $\dfrac14$ and to team $C$ with probability $\dfrac14$. One tenth of the orders handled by $A$ and one fifth of those handled by $B$ are returned. Overall, one eighth of all orders are returned. What fraction of the orders handled by $C$ are returned? Give a fraction.
 
 **Answer:** \frac{1}{10}
@@ -268,7 +268,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-19 kp=total-probability-partition d=3
+:: id=total-probability-partition-19 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? Three baskets $A$, $B$ and $C$ contain apples. One third of the apples in $A$ and one sixth of those in $B$ are red. A basket is chosen at random, then an apple is chosen from it at random. The probability that the apple is red is $\dfrac14$. What proportion of the apples in basket $C$ are red? Give a fraction.
 
 **Answer:** \frac{1}{4}
@@ -284,7 +284,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-20 kp=total-probability-partition d=3
+:: id=total-probability-partition-20 kp=total-probability-partition d=3 section=total-probability-partition-sec2
 ? A part is chosen at random from a plant's output. Which of the following collections of events form a partition of the sample space?
 
 I. "made by plant $1$", "made by plant $2$", "made by plant $3$" (each part is made by exactly one of the three plants)
@@ -312,7 +312,7 @@ $$P(B_1) + P(B_2) + \cdots + P(B_k) = 1.$$
 
 ---
 
-:: id=total-probability-partition-21 kp=total-probability-partition d=3
+:: id=total-probability-partition-21 kp=total-probability-partition d=3 section=total-probability-partition-sec2
 ? Events $B_1$, $B_2$ and $B_3$ form a partition with $P(B_1) = 0.5$ and $P(B_2) = 0.3$. An event $A$ has $P(A \mid B_1) = 0.2$, $P(A \mid B_2) = 0.4$ and $P(A \mid B_3) = 0.6$. Which statements are true?
 
 I. $P(B_3) = 0.2$
@@ -339,7 +339,7 @@ $$\sum_i P(B_i) = 1, \qquad P(A) = \sum_i P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-22 kp=total-probability-partition d=3
+:: id=total-probability-partition-22 kp=total-probability-partition d=3 section=total-probability-partition-sec2
 ? Four events $B_1$, $B_2$, $B_3$ and $B_4$ form a partition with probabilities $0.1$, $0.2$, $0.3$ and $0.4$. An event $A$ has $P(A \mid B_i)$ equal to $0.5$, $0.4$, $0.3$ and $0.2$ respectively. Find $P(A)$.
 
 **Answer:** 0.3
@@ -354,7 +354,7 @@ $$P(A) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-23 kp=total-probability-partition d=3
+:: id=total-probability-partition-23 kp=total-probability-partition d=3 section=total-probability-partition-sec2
 ? Three factories make the same part: $X$ makes $50\%$, $Y$ makes $30\%$ and $Z$ makes the rest. Defect rates are $2\%$, $4\%$ and $5\%$. The tree shows one part. Fill in the missing branch probability and the path probabilities.
 
 **Tree:** \text{Part}
@@ -378,7 +378,7 @@ $$\sum_i P(B_i) = 1, \qquad P(A) = \sum_i P(B_i)\,P(A \mid B_i).$$
 
 ---
 
-:: id=total-probability-partition-24 kp=total-probability-partition d=3
+:: id=total-probability-partition-24 kp=total-probability-partition d=3 section=total-probability-partition-sec2
 ? Machines $1$, $2$ and $3$ make $20\%$, $30\%$ and $50\%$ of a plant's output. Their defect rates are $4\%$, $2\%$ and $1\%$. Fill in the law of total probability.
 
 **Template:** $P(D) = \blank{0.04} \cdot 0.2 + \blank{0.02} \cdot \blank{0.3} + 0.01 \cdot \blank{0.5} = \blank{0.019}$
@@ -393,7 +393,7 @@ $$P(A) = \sum_{i=1}^{k} P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-25 kp=total-probability-partition d=2
+:: id=total-probability-partition-25 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? A tester has three trays holding $50$ boards in total. Tray $1$ has $6$ faulty boards, tray $2$ has $7$ and tray $3$ has $5$. A board is chosen at random from all $50$. Fill in the probability that it is faulty.
 
 **Template:** $P(F) = \dfrac{\blank{6}}{\blank{50}} + \dfrac{\blank{7}}{\blank{50}} + \dfrac{\blank{5}}{\blank{50}}$
@@ -408,7 +408,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-26 kp=total-probability-partition d=4
+:: id=total-probability-partition-26 kp=total-probability-partition d=4 section=total-probability-partition-sec2
 ? A fair die is rolled to pick an urn: a $1$ picks urn $A$, a $2$ or $3$ picks urn $B$, and a $4$, $5$ or $6$ picks urn $C$. A ball is then drawn from that urn. The probability that the ball is red is $\dfrac12$ for urn $A$, $\dfrac14$ for urn $B$ and $\dfrac15$ for urn $C$. What is the probability that the ball is red? Give a fraction.
 
 **Answer:** \frac{4}{15}
@@ -423,7 +423,7 @@ $$P(E) = P(E \mid A)\,P(A) + P(E \mid B)\,P(B) + P(E \mid C)\,P(C).$$
 
 ---
 
-:: id=total-probability-partition-27 kp=total-probability-partition d=4
+:: id=total-probability-partition-27 kp=total-probability-partition d=4 section=total-probability-partition-sec2
 ? Two cards are dealt from a standard $52$-card deck, one after the other, without replacement. What is the probability that the second card is a heart? Give a fraction.
 
 **Answer:** \frac{1}{4}
@@ -440,7 +440,7 @@ and the weights $P(B_i)$ add to $1$.
 
 ---
 
-:: id=total-probability-partition-28 kp=total-probability-partition d=4
+:: id=total-probability-partition-28 kp=total-probability-partition d=4 section=total-probability-partition-sec3
 ? Plant $A$ makes $30\%$ of the parts and plant $B$ makes $45\%$. Plant $C$ makes the rest. Two percent of plant $A$'s parts and $4\%$ of plant $B$'s parts are defective. Overall, $4.9\%$ of all parts are defective. What is the probability that a part from plant $C$ is defective?
 
 **Answer:** 0.1
@@ -456,7 +456,7 @@ $$\sum_i P(B_i) = 1, \qquad P(A) = \sum_i P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-29 kp=total-probability-partition d=5
+:: id=total-probability-partition-29 kp=total-probability-partition d=5 section=total-probability-partition-sec3
 ? Events $B_1$, $B_2$ and $B_3$ form a partition with $P(B_1) = 0.5$, $P(B_2) = 0.3$ and $P(B_3) = 0.2$. An event $A$ has $P(A \mid B_1) = 0.1$, and $P(A \mid B_3)$ is twice $P(A \mid B_2)$. Given that $P(A) = 0.2$, find $P(A \mid B_2)$. Give a fraction.
 
 **Answer:** \frac{3}{14}
@@ -472,7 +472,7 @@ $$P(A) = \sum_{i=1}^{3} P(A \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-30 kp=total-probability-partition d=3
+:: id=total-probability-partition-30 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? A teacher splits a class into groups $A$, $B$ and $C$ with $25\%$, $25\%$ and $50\%$ of the students. In group $A$, $30\%$ get the top grade, and in group $B$, $20\%$ do. Overall, $27.5\%$ of the class get the top grade. What is the probability that a student chosen from group $C$ gets the top grade?
 
 **Answer:** 0.3
@@ -487,7 +487,7 @@ $$P(T) = P(T \mid A)\,P(A) + P(T \mid B)\,P(B) + P(T \mid C)\,P(C).$$
 
 ---
 
-:: id=total-probability-partition-31 kp=total-probability-partition d=3
+:: id=total-probability-partition-31 kp=total-probability-partition d=3 section=total-probability-partition-sec3
 ? On a campus, $50\%$ of the vehicles are bikes, $40\%$ are scooters and $10\%$ are cars. Twenty percent of the bikes and $30\%$ of the scooters are electric. Overall, $25\%$ of the vehicles are electric. What percentage of the cars are electric?
 
 **Answer:** 30
@@ -502,7 +502,7 @@ $$P(E) = \sum_{i=1}^{3} P(E \mid B_i)\,P(B_i).$$
 
 ---
 
-:: id=total-probability-partition-32 kp=total-probability-partition d=2
+:: id=total-probability-partition-32 kp=total-probability-partition d=2 section=total-probability-partition-sec2
 ? Three bags are equally likely to be chosen. Bag $1$ has $2$ red balls among $5$, bag $2$ has $1$ red ball among $2$, and bag $3$ has $3$ red balls among $10$. A bag is chosen, then a ball is drawn from it at random. What is the probability that the ball is red? Give a fraction.
 
 **Answer:** \frac{2}{5}

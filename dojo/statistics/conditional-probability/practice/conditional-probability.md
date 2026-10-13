@@ -1,4 +1,4 @@
-:: id=conditional-probability-01 kp=conditional-probability d=1
+:: id=conditional-probability-01 kp=conditional-probability d=1 section=conditional-probability-sec1
 ? The diagram shows the probabilities of the four regions of two events $A$ and $B$. Find $P(A \mid B)$.
 
 ![Venn diagram of A and B: 0.25 only in the first circle, 0.15 in the overlap, 0.1 only in the second circle, 0.5 outside both](https://posh-nightingale-269.convex.site/dojo/figures/61141f0d5af81094.svg)
@@ -15,7 +15,7 @@ the probability of $A$ given that $B$ has happened. Knowing $B$ happened makes $
 
 ---
 
-:: id=conditional-probability-02 kp=conditional-probability d=1
+:: id=conditional-probability-02 kp=conditional-probability d=1 section=conditional-probability-sec1
 ? The diagram shows the probabilities of the four regions of two events $A$ and $B$. Find $P(B \mid A)$.
 
 ![Venn diagram of A and B: 0.3 only in the first circle, 0.2 in the overlap, 0.15 only in the second circle, 0.35 outside both](https://posh-nightingale-269.convex.site/dojo/figures/9a94db78028fa154.svg)
@@ -32,7 +32,7 @@ the probability of $B$ given that $A$ has happened. Knowing $A$ happened makes $
 
 ---
 
-:: id=conditional-probability-03 kp=conditional-probability d=2
+:: id=conditional-probability-03 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? The diagram shows the number of equally likely outcomes in each region of two events $A$ and $B$. An outcome is chosen from $A$. Find $P(B \mid A)$.
 
 ![Venn diagram of A and B: 36 only in the first circle, 9 in the overlap, 15 only in the second circle, 40 outside both](https://posh-nightingale-269.convex.site/dojo/figures/f27c7eca6a8706c2.svg)
@@ -49,7 +49,7 @@ where the condition $A$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-04 kp=conditional-probability d=2
+:: id=conditional-probability-04 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? The diagram shows the number of equally likely outcomes in each region of two events $A$ and $B$. An outcome is chosen from $B$. Find $P(A \mid B)$. Give a fraction.
 
 ![Venn diagram of A and B: 28 only in the first circle, 12 in the overlap, 20 only in the second circle, 40 outside both](https://posh-nightingale-269.convex.site/dojo/figures/a95483468212e4d1.svg)
@@ -66,7 +66,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-05 kp=conditional-probability d=2
+:: id=conditional-probability-05 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? Of $80$ engineers surveyed, $50$ use Python, $30$ use R and $20$ use both. One of the engineers who use Python is chosen at random. What is the probability that they also use R? Give a decimal.
 
 **Answer:** 0.4
@@ -81,7 +81,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-06 kp=conditional-probability d=2
+:: id=conditional-probability-06 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? The diagram shows the number of equally likely units that fail test $A$ and test $B$. A unit that fails $A$ is chosen at random. What is the probability that it also fails $B$? Give a fraction.
 
 ![Venn diagram of A and B: 50 only in the first circle, 20 in the overlap, 30 only in the second circle, 100 outside both](https://posh-nightingale-269.convex.site/dojo/figures/bdecab4c5ffc8f1c.svg)
@@ -98,7 +98,7 @@ where the condition $A$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-07 kp=conditional-probability d=2
+:: id=conditional-probability-07 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? Of $120$ chips tested, $45$ fail test $X$, $30$ fail test $Y$ and $18$ fail both. One of the chips that fail $Y$ is chosen at random. What is the probability that it also fails $X$? Give a decimal.
 
 **Answer:** 0.6
@@ -113,7 +113,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-08 kp=conditional-probability d=2
+:: id=conditional-probability-08 kp=conditional-probability d=2 section=conditional-probability-sec2
 ? Of $200$ customers, $90$ bought a sensor, $60$ bought a cable and $18$ bought both. One of the customers who bought a cable is chosen at random. What is the probability that they also bought a sensor? Give a decimal.
 
 **Answer:** 0.3
@@ -128,7 +128,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-09 kp=conditional-probability d=1
+:: id=conditional-probability-09 kp=conditional-probability d=1 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(B) = 0.4$ and $P(A \cap B) = 0.1$. Find $P(A \mid B)$.
 
 **Answer:** 0.25
@@ -140,7 +140,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-10 kp=conditional-probability d=1
+:: id=conditional-probability-10 kp=conditional-probability d=1 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(A) = 0.5$ and $P(A \cap B) = 0.2$. Find $P(B \mid A)$.
 
 **Answer:** 0.4
@@ -152,7 +152,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-11 kp=conditional-probability d=2
+:: id=conditional-probability-11 kp=conditional-probability d=2 section=conditional-probability-sec3
 ? The diagram shows the number of equally likely units that fail test $A$ and test $B$. A unit that passes $B$ is chosen at random. What is the probability that it fails $A$? Give a decimal.
 
 ![Venn diagram of A and B: 36 only in the first circle, 10 in the overlap, 30 only in the second circle, 24 outside both](https://posh-nightingale-269.convex.site/dojo/figures/52272e06c6b393e0.svg)
@@ -168,7 +168,7 @@ $$P(A \mid B') = \frac{n(A \cap B')}{n(B')}.$$
 
 ---
 
-:: id=conditional-probability-12 kp=conditional-probability d=2
+:: id=conditional-probability-12 kp=conditional-probability d=2 section=conditional-probability-sec3
 ? The diagram shows the number of equally likely units that fail test $A$ and test $B$. A unit that fails $B$ is chosen at random. What is the probability that it passes $A$? Give a decimal.
 
 ![Venn diagram of A and B: 20 only in the first circle, 10 in the overlap, 30 only in the second circle, 40 outside both](https://posh-nightingale-269.convex.site/dojo/figures/1297e8be9d4d4eee.svg)
@@ -184,7 +184,7 @@ $$P(A' \mid B) = \frac{n(A' \cap B)}{n(B)}.$$
 
 ---
 
-:: id=conditional-probability-13 kp=conditional-probability d=1
+:: id=conditional-probability-13 kp=conditional-probability d=1 section=conditional-probability-sec4
 ? Which expression equals $P(A \mid B)$, the probability of $A$ given $B$?
 
 1. $\dfrac{P(A \cap B)}{P(A)}$
@@ -204,7 +204,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
 ---
 
-:: id=conditional-probability-14 kp=conditional-probability d=2
+:: id=conditional-probability-14 kp=conditional-probability d=2 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(B) = 0.4$ and $P(A \cap B) = 0.12$. Fill in the conditional probability.
 
 **Template:** $P(A \mid B) = \dfrac{\blank{0.12}}{\blank{0.4}} = \blank{0.3}$
@@ -218,7 +218,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
 ---
 
-:: id=conditional-probability-15 kp=conditional-probability d=2
+:: id=conditional-probability-15 kp=conditional-probability d=2 section=conditional-probability-sec3
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. To find $P(A \mid B')$, we divide the probability of one event by $P(B')$. Shade the event in the **numerator**.
 
 **Venn:** A, B
@@ -231,7 +231,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
 ---
 
-:: id=conditional-probability-16 kp=conditional-probability d=3
+:: id=conditional-probability-16 kp=conditional-probability d=3 section=conditional-probability-sec3
 ? The diagram shows the number of equally likely units that fail test $A$ and test $B$. A unit that passes $A$ is chosen at random. What is the probability that it fails $B$? Give a decimal.
 
 ![Venn diagram of A and B: 35 only in the first circle, 25 in the overlap, 30 only in the second circle, 10 outside both](https://posh-nightingale-269.convex.site/dojo/figures/fba5c7c992e00aae.svg)
@@ -248,7 +248,7 @@ $$P(B \mid A') = \frac{P(A' \cap B)}{P(A')}.$$
 
 ---
 
-:: id=conditional-probability-17 kp=conditional-probability d=3
+:: id=conditional-probability-17 kp=conditional-probability d=3 section=conditional-probability-sec2
 ? A survey of $150$ people found that $90$ use Python, $60$ use C and $24$ use both. One of the Python users is chosen at random. What is the probability that they also use C? Give a fraction.
 
 **Answer:** \frac{4}{15}
@@ -264,7 +264,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-18 kp=conditional-probability d=3
+:: id=conditional-probability-18 kp=conditional-probability d=3 section=conditional-probability-sec3
 ? Events $A$ and $B$ have $P(B) = 0.4$ and $P(A \cap B) = 0.15$. Find $P(A' \mid B)$. Give a decimal.
 
 **Answer:** 0.625
@@ -279,7 +279,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
 ---
 
-:: id=conditional-probability-19 kp=conditional-probability d=3
+:: id=conditional-probability-19 kp=conditional-probability d=3 section=conditional-probability-sec3
 ? Events $A$ and $B$ have $P(A) = 0.6$, $P(B) = 0.5$ and $P(A \cap B) = 0.35$. Find $P(B \mid A')$. Give a decimal.
 
 **Answer:** 0.375
@@ -294,7 +294,7 @@ $$P(B \mid A') = \frac{P(A' \cap B)}{P(A')}, \qquad P(A') = 1 - P(A).$$
 
 ---
 
-:: id=conditional-probability-20 kp=conditional-probability d=3
+:: id=conditional-probability-20 kp=conditional-probability d=3 section=conditional-probability-sec2
 ? Events $A$ and $B$ have $P(A) = 0.4$, $P(B) = 0.5$ and $P(A \cup B) = 0.7$. Find $P(A \mid B)$. Give a decimal.
 
 **Answer:** 0.4
@@ -309,7 +309,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(A \cap B) = P(A) + P(B) - P(A
 
 ---
 
-:: id=conditional-probability-21 kp=conditional-probability d=3
+:: id=conditional-probability-21 kp=conditional-probability d=3 section=conditional-probability-sec2
 ? A factory makes $400$ units on line $1$ and $600$ units on line $2$. Of these, $20$ units from line $1$ and $42$ units from line $2$ are defective. A unit from line $2$ is chosen at random. What is the probability that it is defective? Give a decimal.
 
 **Answer:** 0.07
@@ -325,7 +325,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-22 kp=conditional-probability d=3
+:: id=conditional-probability-22 kp=conditional-probability d=3 section=conditional-probability-sec4
 ? Events $A$ and $B$ satisfy $P(A) = 0.5$ and $P(B \mid A) = 0.4$. Find $P(A \cap B)$.
 
 **Answer:** 0.2
@@ -338,7 +338,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-23 kp=conditional-probability d=3
+:: id=conditional-probability-23 kp=conditional-probability d=3 section=conditional-probability-sec4
 ? Events $A$ and $B$ satisfy $P(A \cap B) = 0.12$ and $P(A \mid B) = 0.3$. Find $P(B)$.
 
 **Answer:** 0.4
@@ -351,7 +351,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-24 kp=conditional-probability d=3
+:: id=conditional-probability-24 kp=conditional-probability d=3 section=conditional-probability-sec4
 ? Which statements are true for events $A$ and $B$ with positive probabilities?
 
 I. $P(A \mid B) = P(B \mid A)$ for all such events.
@@ -378,7 +378,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B \mid A) = \frac{P(A \cap B)
 
 ---
 
-:: id=conditional-probability-25 kp=conditional-probability d=3
+:: id=conditional-probability-25 kp=conditional-probability d=3 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(B) > 0$ and $P(A \mid B) = 0.35$. Find $P(A' \mid B)$.
 
 **Answer:** 0.65
@@ -393,7 +393,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(A' \mid B) = 1 - P(A \mid B).
 
 ---
 
-:: id=conditional-probability-26 kp=conditional-probability d=3
+:: id=conditional-probability-26 kp=conditional-probability d=3 section=conditional-probability-sec1
 ? Events $A$ and $B$ satisfy $P(A \cap B) = 0.12$, $P(A \cap B') = 0.28$ and $P(A' \cap B) = 0.18$. Find $P(A \mid B)$. Give a decimal.
 
 **Answer:** 0.4
@@ -408,7 +408,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B) = P(A \cap B) + P(A' \cap 
 
 ---
 
-:: id=conditional-probability-27 kp=conditional-probability d=3
+:: id=conditional-probability-27 kp=conditional-probability d=3 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(A) = 0.6$, $P(B) = 0.3$ and $P(A \cap B) = 0.15$. Which statement is correct?
 
 1. $P(A \mid B) = 0.25$ and $P(B \mid A) = 0.5$
@@ -429,7 +429,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
 
 ---
 
-:: id=conditional-probability-28 kp=conditional-probability d=4
+:: id=conditional-probability-28 kp=conditional-probability d=4 section=conditional-probability-sec3
 ? The diagram shows the probabilities of the four regions of two events $A$ and $B$. Find $P(B \mid A')$. Give a fraction.
 
 ![Venn diagram of A and B: 0.2 only in the first circle, 0.15 in the overlap, 0.25 only in the second circle, 0.4 outside both](https://posh-nightingale-269.convex.site/dojo/figures/dcae891cc2dab7ef.svg)
@@ -446,7 +446,7 @@ $$P(B \mid A') = \frac{P(A' \cap B)}{P(A')}.$$
 
 ---
 
-:: id=conditional-probability-29 kp=conditional-probability d=4
+:: id=conditional-probability-29 kp=conditional-probability d=4 section=conditional-probability-sec4
 ? Events $A$ and $B$ have $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \mid B) = 0.5$. Find $P(A \cup B)$.
 
 **Answer:** 0.7
@@ -461,7 +461,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad\Longrightarrow\quad P(A \cap B) =
 
 ---
 
-:: id=conditional-probability-30 kp=conditional-probability d=4
+:: id=conditional-probability-30 kp=conditional-probability d=4 section=conditional-probability-sec2
 ? A lot has $500$ units. Of these, $300$ passed the visual check, $200$ passed the electrical check and $120$ passed both. A unit that **failed** the visual check is chosen at random. What is the probability that it passed the electrical check? Give a decimal.
 
 **Answer:** 0.4
@@ -477,7 +477,7 @@ where the condition $B$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-31 kp=conditional-probability d=4
+:: id=conditional-probability-31 kp=conditional-probability d=4 section=conditional-probability-sec2
 ? In a group, $60\%$ like tea, $50\%$ like coffee and $20\%$ like neither. A person who likes coffee is chosen at random. What is the probability that they also like tea? Give a decimal.
 
 **Answer:** 0.6
@@ -492,7 +492,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(A \cup B) = P(A) + P(B) - P(A
 
 ---
 
-:: id=conditional-probability-32 kp=conditional-probability d=5
+:: id=conditional-probability-32 kp=conditional-probability d=5 section=conditional-probability-sec4
 ? Events $A$ and $B$ satisfy $P(A \mid B) = 0.5$, $P(B \mid A) = 0.25$ and $P(A \cup B) = 0.7$. Find $P(A)$. Give a decimal.
 
 **Answer:** 0.56
@@ -506,7 +506,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(A \cup B) = P(A) + P(B) - P(A
 
 ---
 
-:: id=conditional-probability-33 kp=conditional-probability d=4
+:: id=conditional-probability-33 kp=conditional-probability d=4 section=conditional-probability-sec4
 ? Events $A$ and $B$ satisfy $P(A \cap B) = 0.12$, $P(A \mid B) = 0.6$ and $P(B \mid A) = 0.4$. Find $P(A \cup B)$.
 
 **Answer:** 0.38
@@ -519,7 +519,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(A \cup B) = P(A) + P(B) - P(A
 
 ---
 
-:: id=conditional-probability-34 kp=conditional-probability d=4
+:: id=conditional-probability-34 kp=conditional-probability d=4 section=conditional-probability-sec3
 ? Events $A$ and $B$ have $P(A) = 0.55$, $P(B) = 0.35$ and $P(A \cup B) = 0.7$. Find $P(A' \mid B)$. Give a fraction.
 
 **Answer:** \frac{3}{7}
@@ -534,7 +534,7 @@ $$P(A \cap B) = P(A) + P(B) - P(A \cup B), \qquad P(A \mid B) = \frac{P(A \cap B
 
 ---
 
-:: id=conditional-probability-35 kp=conditional-probability d=4
+:: id=conditional-probability-35 kp=conditional-probability d=4 section=conditional-probability-sec3
 ? A lot has $240$ units. Of these, $150$ pass test $A$, $130$ pass test $B$ and $100$ pass both. A unit that **fails** test $A$ is chosen at random. What is the probability that it passes test $B$? Give a fraction.
 
 **Answer:** \frac{1}{3}
@@ -550,7 +550,7 @@ where the condition $A$ is the new sample space and $n(A \cap B)$ counts the out
 
 ---
 
-:: id=conditional-probability-36 kp=conditional-probability d=5
+:: id=conditional-probability-36 kp=conditional-probability d=5 section=conditional-probability-sec3
 ? Events $A$ and $B$ satisfy $P(A) = 0.3$, $P(A \cap B) = 0.1$ and $P(A \mid B') = 0.4$. Find $P(B')$.
 
 **Answer:** 0.5

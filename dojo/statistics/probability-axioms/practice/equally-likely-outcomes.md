@@ -1,4 +1,4 @@
-:: id=equally-likely-outcomes-01 kp=equally-likely-outcomes d=1
+:: id=equally-likely-outcomes-01 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec1
 ? A jar holds $5$ red, $8$ green and $7$ yellow counters. One counter is picked at random. What is the probability that it is green? Give a fraction.
 
 **Answer:** \frac{2}{5}
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=equally-likely-outcomes-02 kp=equally-likely-outcomes d=1
+:: id=equally-likely-outcomes-02 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec1
 ? A workshop has $40$ visitors: $18$ engineers, $14$ students and $8$ managers. One visitor is chosen at random for a survey. What is the probability that the visitor is a student? Give a fraction.
 
 **Answer:** \frac{7}{20}
@@ -24,7 +24,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-03 kp=equally-likely-outcomes d=1
+:: id=equally-likely-outcomes-03 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec1
 ? Two fair spinners, each with sections numbered $1$ to $4$, are spun together. What is the probability that both show the same number? Give a fraction.
 
 **Answer:** \frac{1}{4}
@@ -39,7 +39,7 @@ The rule of product gives $N$ for a pair of independent choices: $N = N_1 \times
 
 ---
 
-:: id=equally-likely-outcomes-04 kp=equally-likely-outcomes d=1
+:: id=equally-likely-outcomes-04 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec2
 ? A fair $8$-sided die, numbered $1$ to $8$, is rolled once. What is the probability of **not** rolling a $3$? Give a fraction.
 
 **Answer:** \frac{7}{8}
@@ -53,7 +53,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-05 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-05 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec3
 ? A drawer holds $12$ black pens, $9$ blue pens, $4$ red pens and $5$ green pens. One pen is picked at random. What is the probability that it is black or blue? Give a fraction.
 
 **Answer:** \frac{7}{10}
@@ -68,7 +68,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-06 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-06 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec3
 ? A fair $24$-sided die is numbered $1$ to $24$ and rolled once. What is the probability that the number is divisible by $5$ or by $8$? Give a fraction.
 
 **Answer:** \frac{7}{24}
@@ -83,7 +83,7 @@ and for a union of two events, count each outcome once: $n(A \cup B) = n(A) + n(
 
 ---
 
-:: id=equally-likely-outcomes-07 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-07 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec1
 ? For which of these experiments are the recorded results equally likely?
 
 I. A fair die is rolled and the number shown is recorded.
@@ -110,7 +110,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-08 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-08 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec5
 ? A $4$-digit lock code uses the digits $0$ to $9$, and digits may repeat. Every code is equally likely. What is the probability that the code has no repeated digit? Give a decimal.
 
 **Answer:** 0.504
@@ -124,7 +124,7 @@ $$P(A) = \frac{n}{N}, \qquad N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=equally-likely-outcomes-09 kp=equally-likely-outcomes d=1
+:: id=equally-likely-outcomes-09 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec5
 ? A phone PIN has $3$ digits chosen from $0$ to $9$ with no repeated digit. Someone guesses the PIN at random. What is the probability that the first guess is correct? Give a fraction.
 
 **Answer:** \frac{1}{720}
@@ -138,7 +138,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-10 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-10 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec6
 ? A deck of $30$ cards contains $5$ jokers. Two cards are drawn at random. What is the probability that both are jokers? Give a fraction.
 
 **Answer:** \frac{2}{87}
@@ -153,7 +153,7 @@ $$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 
 ---
 
-:: id=equally-likely-outcomes-11 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-11 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec6
 ? A box holds $15$ components, of which $4$ are faulty. Three components are taken at random. Fill in the setup for the probability that all three are faulty.
 
 **Template:** $P=\dfrac{\dbinom{\blank{4}}{\blank{3}}}{\dbinom{\blank{15}}{\blank{3}}}$
@@ -168,7 +168,7 @@ $$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 
 ---
 
-:: id=equally-likely-outcomes-12 kp=equally-likely-outcomes d=3
+:: id=equally-likely-outcomes-12 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec7
 ? A bag holds $7$ white and $5$ black marbles. Four marbles are drawn at random. What is the probability of exactly $2$ white and $2$ black marbles? Round to three decimal places.
 
 **Answer:** 0.424
@@ -184,7 +184,7 @@ $$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 
 ---
 
-:: id=equally-likely-outcomes-13 kp=equally-likely-outcomes d=3
+:: id=equally-likely-outcomes-13 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec7
 ? A tray holds $5$ steel bolts and $4$ brass bolts. Three bolts are taken at random. What is the probability of exactly $1$ steel and $2$ brass bolts? Round to three decimal places.
 
 **Answer:** 0.357
@@ -200,7 +200,7 @@ $$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 
 ---
 
-:: id=equally-likely-outcomes-14 kp=equally-likely-outcomes d=2
+:: id=equally-likely-outcomes-14 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec1
 ? Two fair dice are rolled. Each point on the grid is an outcome (first die, second die), and all $36$ outcomes are equally likely. The outcomes where the sum is $8$ are marked except for two. Add the two missing points.
 
 **Plot:** x 1 to 6 step 1 "First die"; y 1 to 6 step 1 "Second die"; given (2,6) (3,5) (4,4)
@@ -215,7 +215,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-15 kp=equally-likely-outcomes d=4
+:: id=equally-likely-outcomes-15 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
 ? A tray holds $20$ chips, of which $4$ are defective. Five chips are taken at random. What is the probability that none of them is defective? Round to three decimal places.
 
 **Answer:** 0.282
@@ -233,7 +233,7 @@ $$P = \frac{4368}{15\,504} = \frac{91}{323}.$$
 
 ---
 
-:: id=equally-likely-outcomes-16 kp=equally-likely-outcomes d=4
+:: id=equally-likely-outcomes-16 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
 ? A drawer holds $7$ white socks and $5$ black socks. Two socks are pulled out at random. Which expression gives the probability that they are the same colour?
 
 1. $\dfrac{\binom{7}{2} + \binom{5}{2}}{\binom{12}{2}}$
@@ -254,7 +254,7 @@ $$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
 
 ---
 
-:: id=equally-likely-outcomes-17 kp=equally-likely-outcomes d=4
+:: id=equally-likely-outcomes-17 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
 ? Two cards are drawn at random from a standard $52$-card deck. What is the probability that both are face cards (jack, queen or king)? Give a fraction.
 
 **Answer:** \frac{11}{221}
@@ -271,7 +271,7 @@ $$P = \frac{66}{1326}.$$
 
 ---
 
-:: id=equally-likely-outcomes-18 kp=equally-likely-outcomes d=5
+:: id=equally-likely-outcomes-18 kp=equally-likely-outcomes d=5 section=equally-likely-outcomes-sec5
 ? The six letters of the word SENSOR are arranged in a random order, and every distinct arrangement is equally likely. What is the probability that the two S's end up next to each other? Give a fraction.
 
 **Answer:** \frac{1}{3}

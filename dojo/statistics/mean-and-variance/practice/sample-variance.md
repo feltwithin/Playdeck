@@ -1,4 +1,4 @@
-:: id=sample-variance-01 kp=sample-variance d=1
+:: id=sample-variance-01 kp=sample-variance d=1 section=sample-variance-sec1
 ? Find the sample variance $s^2$ of the data set:
 
 $$6, \quad 2, \quad 9, \quad 5, \quad 13$$
@@ -14,7 +14,7 @@ $$1 + 25 + 4 + 4 + 36 = 70.$$
 
 ---
 
-:: id=sample-variance-02 kp=sample-variance d=1
+:: id=sample-variance-02 kp=sample-variance d=1 section=sample-variance-sec1
 ? Find the sample variance $s^2$ of the data set:
 
 $$12, \quad 7, \quad 10, \quad 15$$
@@ -32,7 +32,7 @@ the sum of the squared deviations from the mean, divided by $n - 1$.
 
 ---
 
-:: id=sample-variance-03 kp=sample-variance d=2
+:: id=sample-variance-03 kp=sample-variance d=2 section=sample-variance-sec1
 ? Find the sample variance $s^2$ of the data set:
 
 $$-2, \quad 3, \quad 1, \quad -4, \quad 7$$
@@ -51,7 +51,7 @@ $$9 + 4 + 0 + 25 + 36 = 74.$$
 
 ---
 
-:: id=sample-variance-04 kp=sample-variance d=2
+:: id=sample-variance-04 kp=sample-variance d=2 section=sample-variance-sec1
 ? The depths of five drilled holes, in millimetres, are
 
 $$20, \quad 26, \quad 23, \quad 30, \quad 26$$
@@ -71,7 +71,7 @@ the sum of the squared deviations from the mean, divided by $n - 1$.
 
 ---
 
-:: id=sample-variance-05 kp=sample-variance d=1
+:: id=sample-variance-05 kp=sample-variance d=1 section=sample-variance-sec2
 ? A sample of $n = 10$ observations has
 
 $$\sum_{i=1}^{10} x_i = 50, \qquad \sum_{i=1}^{10} x_i^2 = 340.$$
@@ -88,7 +88,7 @@ $$s^2 = \frac{\sum x_i^2 - \frac{(\sum x_i)^2}{n}}{n - 1}.$$
 
 ---
 
-:: id=sample-variance-06 kp=sample-variance d=2
+:: id=sample-variance-06 kp=sample-variance d=2 section=sample-variance-sec2
 ? A sample of $n = 12$ observations has
 
 $$\sum_{i=1}^{12} x_i = -36, \qquad \sum_{i=1}^{12} x_i^2 = 240.$$
@@ -105,7 +105,7 @@ Find $s^2$.
 
 ---
 
-:: id=sample-variance-07 kp=sample-variance d=2
+:: id=sample-variance-07 kp=sample-variance d=2 section=sample-variance-sec2
 ? Nine tensile tests give
 
 $$\sum_{i=1}^{9} x_i = 72, \qquad \sum_{i=1}^{9} x_i^2 = 640$$
@@ -124,7 +124,7 @@ where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is t
 
 ---
 
-:: id=sample-variance-08 kp=sample-variance d=3
+:: id=sample-variance-08 kp=sample-variance d=3 section=sample-variance-sec2
 ? A sample of $n = 20$ observations has
 
 $$\sum_{i=1}^{20} x_i = 140, \qquad \sum_{i=1}^{20} x_i^2 = 1180.$$
@@ -141,7 +141,7 @@ Find $s^2$. Do not round.
 
 ---
 
-:: id=sample-variance-09 kp=sample-variance d=1
+:: id=sample-variance-09 kp=sample-variance d=1 section=sample-variance-sec3
 ? Find the sample variance $s^2$ of the data set. Do not round.
 
 $$3, \quad 8, \quad 4, \quad 10, \quad 5, \quad 6$$
@@ -159,7 +159,7 @@ $$s^2 = \frac{250 - 216}{5} = \frac{34}{5}.$$
 
 ---
 
-:: id=sample-variance-10 kp=sample-variance d=2
+:: id=sample-variance-10 kp=sample-variance d=2 section=sample-variance-sec3
 ? Seven gaskets have thicknesses, in tenths of a millimetre, of
 
 $$11, \quad 14, \quad 9, \quad 16, \quad 12, \quad 10, \quad 12$$
@@ -179,7 +179,7 @@ where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is t
 
 ---
 
-:: id=sample-variance-11 kp=sample-variance d=2
+:: id=sample-variance-11 kp=sample-variance d=2 section=sample-variance-sec3
 ? Find the sample variance $s^2$ of the data set. Do not round.
 
 $$-5, \quad -1, \quad 2, \quad 4, \quad -3, \quad 3$$
@@ -197,7 +197,7 @@ where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is t
 
 ---
 
-:: id=sample-variance-12 kp=sample-variance d=3
+:: id=sample-variance-12 kp=sample-variance d=3 section=sample-variance-sec3
 ? The weights of six filled bags, in grams above 450 g, are
 
 $$48, \quad 52, \quad 47, \quad 55, \quad 50, \quad 48$$
@@ -218,7 +218,7 @@ where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is t
 
 ---
 
-:: id=sample-variance-13 kp=sample-variance d=1
+:: id=sample-variance-13 kp=sample-variance d=1 section=sample-variance-sec4
 ? Find the sample standard deviation $s$ of the data set. Do not round.
 
 $$2, \quad 9, \quad 4, \quad 7, \quad 8$$
@@ -235,7 +235,7 @@ where $n$ is the number of values and $\bar{x}$ their mean.
 
 ---
 
-:: id=sample-variance-14 kp=sample-variance d=2
+:: id=sample-variance-14 kp=sample-variance d=2 section=sample-variance-sec4
 ? Six fill-level readings, in millimetres below the rim, are
 
 $$1, \quad 6, \quad 3, \quad 8, \quad 2, \quad 4$$
@@ -254,7 +254,7 @@ where $n$ is the number of values, $\sum x_i$ is their sum and $\sum x_i^2$ is t
 
 ---
 
-:: id=sample-variance-15 kp=sample-variance d=3
+:: id=sample-variance-15 kp=sample-variance d=3 section=sample-variance-sec4
 ? The surface roughness of five polished parts, in micrometres, is
 
 $$0.4, \quad 0.7, \quad 0.5, \quad 0.9, \quad 0.5$$
@@ -276,7 +276,7 @@ $$0.04 + 0.01 + 0.01 + 0.09 + 0.01 = 0.16.$$
 
 ---
 
-:: id=sample-variance-16 kp=sample-variance d=3
+:: id=sample-variance-16 kp=sample-variance d=3 section=sample-variance-sec4
 ? Find the sample standard deviation $s$ of the data set. Do not round.
 
 $$-6, \quad 2, \quad -1, \quad 5, \quad 0$$
@@ -294,7 +294,7 @@ the sum of squared deviations from the mean $\bar{x}$, divided by $n - 1$ for $n
 
 ---
 
-:: id=sample-variance-17 kp=sample-variance d=4
+:: id=sample-variance-17 kp=sample-variance d=4 section=sample-variance-sec4
 ? A sample of $n = 8$ observations has
 
 $$\sum_{i=1}^{8} x_i = 40, \qquad \sum_{i=1}^{8} x_i^2 = 263.$$
@@ -315,7 +315,7 @@ $$s^2 = \frac{63}{7} = 9.$$
 
 ---
 
-:: id=sample-variance-18 kp=sample-variance d=4
+:: id=sample-variance-18 kp=sample-variance d=4 section=sample-variance-sec4
 ? The tread depths of five tyres, in millimetres, are
 
 $$15, \quad 18, \quad 12, \quad 21, \quad 14$$
@@ -339,7 +339,7 @@ $$s^2 = \frac{50}{4} = \frac{25}{2} \text{ mm}^2.$$
 
 ---
 
-:: id=sample-variance-19 kp=sample-variance d=4
+:: id=sample-variance-19 kp=sample-variance d=4 section=sample-variance-sec4
 ? Five batches of a chemical take these times to settle, in minutes:
 
 $$9, \quad 13, \quad 11, \quad 7, \quad 10$$
@@ -363,7 +363,7 @@ where $n$ is the number of values and $\bar{x}$ their mean.
 
 ---
 
-:: id=sample-variance-20 kp=sample-variance d=5
+:: id=sample-variance-20 kp=sample-variance d=5 section=sample-variance-sec3
 ? A precision scale gives six readings of a reference mass, in milligrams:
 
 $$1002, \quad 1005, \quad 1001, \quad 1007, \quad 1004, \quad 1005$$
@@ -386,7 +386,7 @@ with the same variance as the original readings.
 
 ---
 
-:: id=sample-variance-21 kp=sample-variance d=1
+:: id=sample-variance-21 kp=sample-variance d=1 section=sample-variance-sec5
 ? Five sensors report these battery voltages:
 
 $$3.2, \quad 2.7, \quad 3.9, \quad 3.1, \quad 2.8$$
@@ -403,7 +403,7 @@ Find the sample range.
 
 ---
 
-:: id=sample-variance-22 kp=sample-variance d=2
+:: id=sample-variance-22 kp=sample-variance d=2 section=sample-variance-sec5
 ? A dimension is checked on six parts and recorded as the deviation from nominal, in micrometres:
 
 $$-12, \quad 5, \quad -4, \quad 9, \quad 0, \quad -8$$

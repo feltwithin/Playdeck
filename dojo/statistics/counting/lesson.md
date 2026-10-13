@@ -43,7 +43,7 @@ The cue is the word **or**: you take from one group *instead of* another.
 ---
 
 ## Example: choosing one item from several groups
-:: role=example kp=multiplication-rule
+:: role=example kp=multiplication-rule id=multiplication-rule-sec1
 
 A lab bench holds $3$ temperature probes, $5$ pressure probes and $2$ humidity probes. A technician grabs a single probe for a job. How many choices does the technician have?
 
@@ -99,7 +99,7 @@ The cue is the word **and**: you make *several* choices, one after the other.
 ---
 
 ## Example: several choices in a row
-:: role=example kp=multiplication-rule
+:: role=example kp=multiplication-rule id=multiplication-rule-sec2
 
 A test rig has an $8$-position range knob and $2$ on/off switches. Every combination of knob position and switch settings is a different setup. How many setups are there?
 
@@ -153,7 +153,7 @@ Sometimes one slot can hold a letter **or** a digit. That slot has "this or that
 ---
 
 ## Example: slots that accept a letter or a digit
-:: role=example kp=multiplication-rule
+:: role=example kp=multiplication-rule id=multiplication-rule-sec3
 
 A device serial number has $5$ characters. Each character is either a capital letter from A–H or a digit from $0$–$9$. How many serial numbers are possible?
 
@@ -211,7 +211,7 @@ $$n! = n(n-1)(n-2)\cdots 2 \cdot 1.$$
 ---
 
 ## Example: arranging n objects
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec1
 
 Six VS-100 sensors are mounted in a row on a test rack. In how many different orders can they be mounted?
 
@@ -257,7 +257,7 @@ This applies to words as well: the letters of a word can be rearranged, and each
 ---
 
 ## Example: permutations of the letters of a word
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec2
 
 How many permutations are there of all the letters in the word VOLTAGE?
 
@@ -313,7 +313,7 @@ The same quantity is also written ${}_nP_r$. Two special cases are worth remembe
 ---
 
 ## Example: evaluating a permutation
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec3
 
 Evaluate ${}_{12}P_2$.
 
@@ -363,7 +363,7 @@ They all mean $\dfrac{n!}{(n-r)!}$. Calculators often label it $nPr$. When you m
 ---
 
 ## Example: permutation written as P(n, r)
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec4
 
 Evaluate $P(10, 4)$.
 
@@ -412,7 +412,7 @@ The cue for a permutation is that **swapping two chosen objects gives a differen
 ---
 
 ## Example: ranking some of a small group
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec5
 
 A lab has $9$ prototype boards. The $4$ best are to be ranked first, second, third and fourth. In how many ways can the ranking be made?
 
@@ -456,7 +456,7 @@ Nothing changes when the group is large. The numbers are bigger, but cancelling 
 ---
 
 ## Example: assigning distinct roles from a large group
-:: role=example kp=permutations
+:: role=example kp=permutations id=permutations-sec6
 
 A company has $25$ engineers. A project needs a lead, a deputy and a safety officer, three different roles, each held by a different engineer. In how many ways can the roles be filled?
 
@@ -510,7 +510,7 @@ An object that appears once contributes $1! = 1$, so you can leave it out of the
 ---
 
 ## Example: one repeated letter
-:: role=example kp=permutations-of-similar-objects
+:: role=example kp=permutations-of-similar-objects id=permutations-of-similar-objects-sec1
 
 How many distinct permutations can be made using all the letters of SYSTEM?
 
@@ -547,7 +547,7 @@ $$\frac{6!}{2!} = \frac{720}{2} = 360.$$
 ---
 
 ## Example: two repeated digits
-:: role=example kp=permutations-of-similar-objects
+:: role=example kp=permutations-of-similar-objects id=permutations-of-similar-objects-sec2
 
 How many distinct 6-digit codes can be formed using all of the digits $1, 1, 2, 2, 2, 7$?
 
@@ -584,7 +584,7 @@ $$\frac{6!}{2!\,3!\,1!} = \frac{720}{2 \cdot 6 \cdot 1} = \frac{720}{12} = 60.$$
 ---
 
 ## Example: three or more kinds of object
-:: role=example kp=permutations-of-similar-objects
+:: role=example kp=permutations-of-similar-objects id=permutations-of-similar-objects-sec3
 
 A test queue holds $6$ voltage tests, $3$ current tests and $2$ thermal tests. Tests of the same kind are interchangeable. In how many different sequences can the queue be run?
 
@@ -642,7 +642,7 @@ Notice that $\binom{n}{r} = \binom{n}{n-r}$. Choosing which $r$ items to take is
 ---
 
 ## Example: evaluating a combination
-:: role=example kp=combinations
+:: role=example kp=combinations id=combinations-sec1
 
 Evaluate ${}_8C_6$.
 
@@ -692,7 +692,7 @@ Read $\binom{13}{11}$ as "13 choose 11". Two quick facts help: $\binom{n}{n} = 1
 ---
 
 ## Example: combination written as n choose r
-:: role=example kp=combinations
+:: role=example kp=combinations id=combinations-sec2
 
 Evaluate $\dbinom{13}{11}$.
 
@@ -736,7 +736,7 @@ The cue for a combination in a word problem is a **group, team, set or sample** 
 ---
 
 ## Example: forming a committee
-:: role=example kp=combinations
+:: role=example kp=combinations id=combinations-sec3
 
 A team has $9$ engineers, and $4$ of them are chosen for a design review panel. All panel members have the same role. How many different panels are possible?
 
@@ -778,7 +778,7 @@ For large pools do not expand the factorials. Write only $r$ factors on top, cou
 ---
 
 ## Example: sampling from a large lot
-:: role=example kp=combinations
+:: role=example kp=combinations id=combinations-sec4
 
 From a lot of $16$ VS-100 sensors, $5$ are picked for destructive testing. The order of picking does not matter. How many different samples of $5$ are possible?
 

@@ -1,4 +1,4 @@
-:: id=sample-spaces-01 kp=sample-spaces d=1
+:: id=sample-spaces-01 kp=sample-spaces d=1 section=sample-spaces-sec1
 ? Which of these are probability experiments?
 
 I. Reading the rated voltage printed on a power supply's label.
@@ -24,7 +24,7 @@ III. Evaluating $2x - 1$ at $x = 3$.
 
 ---
 
-:: id=sample-spaces-02 kp=sample-spaces d=1
+:: id=sample-spaces-02 kp=sample-spaces d=1 section=sample-spaces-sec1
 ? Which of these are probability experiments?
 
 I. Selecting $5$ chips at random from a lot and counting how many are defective.
@@ -50,7 +50,7 @@ III. Measuring the thickness of a randomly chosen coating.
 
 ---
 
-:: id=sample-spaces-03 kp=sample-spaces d=2
+:: id=sample-spaces-03 kp=sample-spaces d=2 section=sample-spaces-sec1
 ? Which of these are probability experiments?
 
 I. Computing the mean of the numbers $4, 8, 12$.
@@ -76,7 +76,7 @@ III. Calculating the mean of the five test scores that a lab has already recorde
 
 ---
 
-:: id=sample-spaces-04 kp=sample-spaces d=1
+:: id=sample-spaces-04 kp=sample-spaces d=1 section=sample-spaces-sec2
 ? A drawer holds $6$ grade-A resistors, $3$ grade-B resistors and $1$ grade-C resistor. One resistor is drawn at random and its grade is recorded. List the sample space.
 
 Enter one outcome per box, in any order.
@@ -97,7 +97,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-05 kp=sample-spaces d=1
+:: id=sample-spaces-05 kp=sample-spaces d=1 section=sample-spaces-sec2
 ? A tray holds $4$ units marked P (pass), $2$ marked R (retest) and $1$ marked F (fail). One unit is chosen at random and its mark is recorded. List the sample space.
 
 Enter one outcome per box, in any order.
@@ -118,7 +118,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-06 kp=sample-spaces d=2
+:: id=sample-spaces-06 kp=sample-spaces d=2 section=sample-spaces-sec2
 ? A cable carries wires coloured red (R), green (G), blue (B) and yellow (Y). One wire is chosen at random and its colour code is recorded. List the sample space.
 
 Enter one outcome per box, in any order.
@@ -141,7 +141,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-07 kp=sample-spaces d=2
+:: id=sample-spaces-07 kp=sample-spaces d=2 section=sample-spaces-sec2
 ? Three bits are sent over a noisy link, and we record the number of bits that arrive in error. List the sample space.
 
 Enter one outcome per box, in any order.
@@ -164,7 +164,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-08 kp=sample-spaces d=2
+:: id=sample-spaces-08 kp=sample-spaces d=2 section=sample-spaces-sec2
 ? A technician tests $2$ sensors and records the number that pass. List the sample space.
 
 Enter one outcome per box, in any order.
@@ -185,7 +185,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-09 kp=sample-spaces d=3
+:: id=sample-spaces-09 kp=sample-spaces d=3 section=sample-spaces-sec2
 ? Two dice are rolled and we record the **larger** of the two numbers (if they match, that number). List the sample space.
 
 Enter one outcome per box, in any order.
@@ -213,7 +213,7 @@ Enter one outcome per box, in any order.
 
 ---
 
-:: id=sample-spaces-10 kp=sample-spaces d=1
+:: id=sample-spaces-10 kp=sample-spaces d=1 section=sample-spaces-sec3
 ? A spinner has $8$ equal sections numbered $1$ to $8$, and the number it lands on is recorded. List the event that the number is divisible by $4$.
 
 Enter one outcome per box, in any order.
@@ -233,7 +233,7 @@ $$A = \{\text{outcomes of } S \text{ that match the description}\}, \qquad A \su
 
 ---
 
-:: id=sample-spaces-11 kp=sample-spaces d=2
+:: id=sample-spaces-11 kp=sample-spaces d=2 section=sample-spaces-sec3
 ? A spinner has $10$ equal sections numbered $1$ to $10$, and the number it lands on is recorded. List the event that the number is a perfect square.
 
 Enter one outcome per box, in any order.
@@ -255,7 +255,7 @@ $$A = \{\text{outcomes of } S \text{ that match the description}\}, \qquad A \su
 
 ---
 
-:: id=sample-spaces-12 kp=sample-spaces d=2
+:: id=sample-spaces-12 kp=sample-spaces d=2 section=sample-spaces-sec3
 ? Two fair dice are rolled and the sum is recorded, so $S = \{2, 3, \dots, 12\}$. List the event that the sum is greater than $9$.
 
 Enter one outcome per box, in any order.
@@ -277,7 +277,7 @@ $$A = \{\text{outcomes of } S \text{ that match the description}\}, \qquad A \su
 
 ---
 
-:: id=sample-spaces-13 kp=sample-spaces d=2
+:: id=sample-spaces-13 kp=sample-spaces d=2 section=sample-spaces-sec3
 ? Two sensors each report an integer from $1$ to $4$, and the total of the two readings is recorded, so $S = \{2, 3, \dots, 8\}$. List the event that the total is less than $5$.
 
 Enter one outcome per box, in any order.
@@ -299,7 +299,7 @@ $$A = \{\text{outcomes of } S \text{ that match the description}\}, \qquad A \su
 
 ---
 
-:: id=sample-spaces-14 kp=sample-spaces d=3
+:: id=sample-spaces-14 kp=sample-spaces d=3 section=sample-spaces-sec3
 ? Two fair dice are rolled and the sum is recorded, so $S = \{2, 3, \dots, 12\}$. List the event that the sum is a prime number.
 
 Enter one outcome per box, in any order.
@@ -326,7 +326,7 @@ $$A = \{\text{outcomes of } S \text{ that match the description}\}, \qquad A \su
 
 ---
 
-:: id=sample-spaces-15 kp=sample-spaces d=3
+:: id=sample-spaces-15 kp=sample-spaces d=3 section=sample-spaces-sec4
 ? A transmitter sends two bits, each $0$ or $1$. Complete the tree of the ordered results $(\text{first}, \text{second})$.
 
 **Tree:** \text{Bits}
@@ -347,7 +347,7 @@ $$N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=sample-spaces-16 kp=sample-spaces d=3
+:: id=sample-spaces-16 kp=sample-spaces d=3 section=sample-spaces-sec4
 ? A weld is inspected and the result is G (good) or R (rejected). A rejected weld is repaired and inspected one more time (G or R). A good weld is not inspected again. Complete the tree.
 
 **Tree:** \text{Weld}
@@ -365,7 +365,7 @@ $$N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=sample-spaces-17 kp=sample-spaces d=2
+:: id=sample-spaces-17 kp=sample-spaces d=2 section=sample-spaces-sec5
 ? Which experiment has a **discrete** sample space?
 
 1. The time, in milliseconds, for a sensor to settle
@@ -384,7 +384,7 @@ $$N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=sample-spaces-18 kp=sample-spaces d=4
+:: id=sample-spaces-18 kp=sample-spaces d=4 section=sample-spaces-sec4
 ? A monitor takes up to $3$ readings, each H (high) or L (low). If the first two readings are both H, it stops and takes no third reading. The readings are recorded in order. How many outcomes are in the sample space?
 
 **Answer:** 7
@@ -399,7 +399,7 @@ $$N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=sample-spaces-19 kp=sample-spaces d=4
+:: id=sample-spaces-19 kp=sample-spaces d=4 section=sample-spaces-sec4
 ? A packet is transmitted up to $3$ times and stops at the first success. Each attempt is recorded as S (success) or F (failure), in order. How many outcomes are in the sample space?
 
 **Answer:** 4
@@ -413,7 +413,7 @@ $$N = m_1 \times m_2 \times \cdots.$$
 
 ---
 
-:: id=sample-spaces-20 kp=sample-spaces d=5
+:: id=sample-spaces-20 kp=sample-spaces d=5 section=sample-spaces-sec4
 ? A packet is sent up to $3$ times. Each attempt is acknowledged (A) or lost (L). The sending stops at the first acknowledgement. Complete the tree, where each node shows the string of results so far.
 
 **Tree:** \text{Packet}

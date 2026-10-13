@@ -1,4 +1,4 @@
-:: id=discrete-uniform-01 kp=discrete-uniform d=1
+:: id=discrete-uniform-01 kp=discrete-uniform d=1 section=discrete-uniform-sec1
 ? Let $X \sim U\{1, 2, \dots, 8\}$. Find $P(X = 5)$.
 
 **Answer:** \frac{1}{8}
@@ -12,7 +12,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-02 kp=discrete-uniform d=1
+:: id=discrete-uniform-02 kp=discrete-uniform d=1 section=discrete-uniform-sec1
 ? Let $X \sim U\{3, 5, 8, 13\}$. Find $P(X = 8)$.
 
 **Answer:** \frac{1}{4}
@@ -26,7 +26,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-03 kp=discrete-uniform d=2
+:: id=discrete-uniform-03 kp=discrete-uniform d=2 section=discrete-uniform-sec1
 ? A sensor ID is drawn at random from $X \sim U\{20, 21, \dots, 59\}$. Find $P(X = 33)$.
 
 **Answer:** \frac{1}{40}
@@ -40,7 +40,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-04 kp=discrete-uniform d=2
+:: id=discrete-uniform-04 kp=discrete-uniform d=2 section=discrete-uniform-sec1
 ? Let $X \sim U\{-3, -2, \dots, 6\}$. Find $P(X = 0)$.
 
 **Answer:** \frac{1}{10}
@@ -54,7 +54,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-05 kp=discrete-uniform d=1
+:: id=discrete-uniform-05 kp=discrete-uniform d=1 section=discrete-uniform-sec1
 ? Let $X \sim U\{2, 4, 6, 8, 10, 12\}$. Find $P(X = 6)$.
 
 **Answer:** \frac{1}{6}
@@ -68,7 +68,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-06 kp=discrete-uniform d=2
+:: id=discrete-uniform-06 kp=discrete-uniform d=2 section=discrete-uniform-sec1
 ? Let $X \sim U\{10, 11, \dots, 30\}$. Find $P(X = 35)$.
 
 **Answer:** 0
@@ -82,7 +82,7 @@ $$f(x) = \begin{cases} \dfrac{1}{|S|} & x \in S,\\[4pt] 0 & x \notin S.\end{case
 
 ---
 
-:: id=discrete-uniform-07 kp=discrete-uniform d=2
+:: id=discrete-uniform-07 kp=discrete-uniform d=2 section=discrete-uniform-sec1
 ? A test rig picks one of its channels at random, with none favoured. The channels are numbered $41$ to $90$. What is the probability that it picks channel $60$?
 
 **Answer:** \frac{1}{50}
@@ -96,7 +96,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-08 kp=discrete-uniform d=1
+:: id=discrete-uniform-08 kp=discrete-uniform d=1 section=discrete-uniform-sec2
 ? Let $X \sim U\{1, 4, 6, 7, 10, 12\}$. Find $P(X > 6)$.
 
 **Answer:** \frac{1}{2}
@@ -111,7 +111,7 @@ the number of values that fit the event, over the total number of values.
 
 ---
 
-:: id=discrete-uniform-09 kp=discrete-uniform d=2
+:: id=discrete-uniform-09 kp=discrete-uniform d=2 section=discrete-uniform-sec2
 ? Let $X \sim U\{1, 2, \dots, 30\}$. Find $P(X \le 8)$.
 
 **Answer:** \frac{4}{15}
@@ -125,7 +125,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-10 kp=discrete-uniform d=2
+:: id=discrete-uniform-10 kp=discrete-uniform d=2 section=discrete-uniform-sec2
 ? Let $X \sim U\{10, 11, \dots, 49\}$. Find $P(X \ge 35)$.
 
 **Answer:** \frac{3}{8}
@@ -139,7 +139,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-11 kp=discrete-uniform d=2
+:: id=discrete-uniform-11 kp=discrete-uniform d=2 section=discrete-uniform-sec2
 ? Let $X \sim U\{-5, -4, \dots, 4\}$. Find $P(X < 0)$.
 
 **Answer:** \frac{1}{2}
@@ -153,7 +153,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-12 kp=discrete-uniform d=1
+:: id=discrete-uniform-12 kp=discrete-uniform d=1 section=discrete-uniform-sec2
 ? Let $X \sim U\{3, 6, 9, 12, 15\}$. Find $P(X \ge 9)$.
 
 **Answer:** \frac{3}{5}
@@ -167,7 +167,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-13 kp=discrete-uniform d=3
+:: id=discrete-uniform-13 kp=discrete-uniform d=3 section=discrete-uniform-sec2
 ? Let $X \sim U\{100, 101, \dots, 199\}$. Find $P(X > 172)$. Give a decimal.
 
 **Answer:** 0.27
@@ -182,7 +182,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-14 kp=discrete-uniform d=3
+:: id=discrete-uniform-14 kp=discrete-uniform d=3 section=discrete-uniform-sec2
 ? Let $X \sim U\{-10, -9, \dots, 10\}$. Find $P(X \ge -3)$.
 
 **Answer:** \frac{2}{3}
@@ -197,7 +197,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-15 kp=discrete-uniform d=2
+:: id=discrete-uniform-15 kp=discrete-uniform d=2 section=discrete-uniform-sec3
 ? Let $X \sim U\{1, 2, 4, 7, 8, 11, 13\}$. Find $P(2 < X < 11)$.
 
 **Answer:** \frac{3}{7}
@@ -211,7 +211,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-16 kp=discrete-uniform d=3
+:: id=discrete-uniform-16 kp=discrete-uniform d=3 section=discrete-uniform-sec3
 ? Let $X \sim U\{1, 2, \dots, 40\}$. Find $P(8 \le X < 20)$.
 
 **Answer:** \frac{3}{10}
@@ -226,7 +226,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-17 kp=discrete-uniform d=3
+:: id=discrete-uniform-17 kp=discrete-uniform d=3 section=discrete-uniform-sec3
 ? Let $X \sim U\{0, 1, \dots, 99\}$. Find $P(25 < X \le 60)$. Give a decimal.
 
 **Answer:** 0.35
@@ -241,7 +241,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-18 kp=discrete-uniform d=3
+:: id=discrete-uniform-18 kp=discrete-uniform d=3 section=discrete-uniform-sec3
 ? Let $X \sim U\{5, 6, \dots, 44\}$. Find $P(10 \le X \le 29)$.
 
 **Answer:** \frac{1}{2}
@@ -256,7 +256,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-19 kp=discrete-uniform d=2
+:: id=discrete-uniform-19 kp=discrete-uniform d=2 section=discrete-uniform-sec3
 ? Let $X \sim U\{2, 3, 5, 8, 9, 12, 14, 15\}$. Find $P(3 \le X \le 12)$.
 
 **Answer:** \frac{5}{8}
@@ -271,7 +271,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-20 kp=discrete-uniform d=3
+:: id=discrete-uniform-20 kp=discrete-uniform d=3 section=discrete-uniform-sec3
 ? Let $X \sim U\{-8, -7, \dots, 11\}$. Find $P(-3 < X \le 4)$.
 
 **Answer:** \frac{7}{20}
@@ -286,7 +286,7 @@ $$P(X = x) = \frac{1}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutive in
 
 ---
 
-:: id=discrete-uniform-21 kp=discrete-uniform d=1
+:: id=discrete-uniform-21 kp=discrete-uniform d=1 section=discrete-uniform-sec4
 ? Which of these can be modeled by a discrete uniform distribution?
 
 I. The number shown by a fair $20$-sided die labelled $1$ to $20$.
@@ -313,7 +313,7 @@ $$P(X = x) = \frac{1}{|S|} \quad\text{for every } x \in S.$$
 
 ---
 
-:: id=discrete-uniform-22 kp=discrete-uniform d=2
+:: id=discrete-uniform-22 kp=discrete-uniform d=2 section=discrete-uniform-sec4
 ? Which of these can be modeled by a discrete uniform distribution?
 
 I. The colour of a ball drawn at random from a bag with $5$ red balls and $1$ blue ball.
@@ -340,7 +340,7 @@ $$P(X = x) = \frac{1}{|S|} \quad\text{for every } x \in S.$$
 
 ---
 
-:: id=discrete-uniform-23 kp=discrete-uniform d=3
+:: id=discrete-uniform-23 kp=discrete-uniform d=3 section=discrete-uniform-sec4
 ? Which of these can be modeled by a discrete uniform distribution?
 
 I. The sector number obtained when a spinner stops on one of $12$ equal sectors numbered $1$ to $12$.
@@ -368,7 +368,7 @@ $$P(X = x) = \frac{1}{|S|} \quad\text{for every } x \in S.$$
 
 ---
 
-:: id=discrete-uniform-24 kp=discrete-uniform d=4
+:: id=discrete-uniform-24 kp=discrete-uniform d=4 section=discrete-uniform-sec4
 ? Which of these can be modeled by a discrete uniform distribution?
 
 I. The larger of the two numbers shown by two fair dice.
@@ -396,7 +396,7 @@ $$P(X = x) = \frac{1}{|S|} \quad\text{for every } x \in S.$$
 
 ---
 
-:: id=discrete-uniform-25 kp=discrete-uniform d=2
+:: id=discrete-uniform-25 kp=discrete-uniform d=2 section=discrete-uniform-sec5
 ? A contestant picks a box at random from boxes numbered $1$ to $30$. What is the probability that the number is at least $22$?
 
 **Answer:** \frac{3}{10}
@@ -410,7 +410,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-26 kp=discrete-uniform d=2
+:: id=discrete-uniform-26 kp=discrete-uniform d=2 section=discrete-uniform-sec5
 ? A stress test generates between $40$ and $95$ requests per second, inclusive, and every whole number in that range is equally likely. What is the probability of fewer than $60$ requests per second?
 
 **Answer:** \frac{5}{14}
@@ -424,7 +424,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-27 kp=discrete-uniform d=3
+:: id=discrete-uniform-27 kp=discrete-uniform d=3 section=discrete-uniform-sec5
 ? Wafers in a lot are numbered $101$ to $160$ and one is chosen at random. What is the probability that its number is at least $145$?
 
 **Answer:** \frac{4}{15}
@@ -439,7 +439,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-28 kp=discrete-uniform d=4
+:: id=discrete-uniform-28 kp=discrete-uniform d=4 section=discrete-uniform-sec5
 ? A retry delay, in whole milliseconds, is chosen so that every value from $150$ to $349$ inclusive is equally likely. What is the probability that the delay is between $200$ ms and $250$ ms, inclusive? Give a decimal.
 
 **Answer:** 0.255
@@ -454,7 +454,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-29 kp=discrete-uniform d=4
+:: id=discrete-uniform-29 kp=discrete-uniform d=4 section=discrete-uniform-sec5
 ? A signed $7$-bit offset is equally likely to be any integer from $-64$ to $63$. What is the probability that the offset is less than $-20$?
 
 **Answer:** \frac{11}{32}
@@ -469,7 +469,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-30 kp=discrete-uniform d=4
+:: id=discrete-uniform-30 kp=discrete-uniform d=4 section=discrete-uniform-sec5
 ? Each day of a $365$-day year is equally likely to be picked for a maintenance test, numbered $1$ to $365$. What is the probability that the day number is from $60$ to $151$, inclusive?
 
 **Answer:** \frac{92}{365}
@@ -484,7 +484,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-31 kp=discrete-uniform d=3
+:: id=discrete-uniform-31 kp=discrete-uniform d=3 section=discrete-uniform-sec4
 ? Which of these can be modeled by a discrete uniform distribution?
 
 I. A digit drawn at random from $0, 1, \dots, 9$, each digit equally likely.
@@ -511,7 +511,7 @@ $$P(X = x) = \frac{1}{|S|} \quad\text{for every } x \in S.$$
 
 ---
 
-:: id=discrete-uniform-32 kp=discrete-uniform d=5
+:: id=discrete-uniform-32 kp=discrete-uniform d=5 section=discrete-uniform-sec3
 ? Let $X \sim U\{-250, -249, \dots, 249\}$. Find $P(-100 \le X < 75)$. Give a decimal.
 
 **Answer:** 0.35
@@ -527,7 +527,7 @@ $$|S| = b - a + 1, \qquad P(X = x) = \frac{1}{|S|}.$$
 
 ---
 
-:: id=discrete-uniform-33 kp=discrete-uniform d=4
+:: id=discrete-uniform-33 kp=discrete-uniform d=4 section=discrete-uniform-sec2
 ? Let $X \sim U\{-40, -39, \dots, 215\}$. Find $P(X > 100)$.
 
 **Answer:** \frac{115}{256}
@@ -542,7 +542,7 @@ $$|S| = b - a + 1, \qquad P(X = x) = \frac{1}{|S|}.$$
 
 ---
 
-:: id=discrete-uniform-34 kp=discrete-uniform d=2
+:: id=discrete-uniform-34 kp=discrete-uniform d=2 section=discrete-uniform-sec3
 ? Fill in the count. For $X \sim U\{1, 2, \dots, 20\}$, write $P(6 \le X \le 15)$ as a fraction.
 
 **Template:** $P(6 \le X \le 15) = \dfrac{\blank{10}}{\blank{20}}$
@@ -556,7 +556,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-35 kp=discrete-uniform d=2
+:: id=discrete-uniform-35 kp=discrete-uniform d=2 section=discrete-uniform-sec2
 ? Fill in the count. For $X \sim U\{4, 5, \dots, 23\}$, write $P(X \ge 15)$ as a fraction.
 
 **Template:** $P(X \ge 15) = \dfrac{\blank{9}}{\blank{20}}$
@@ -570,7 +570,7 @@ $$P(X \in A) = \frac{|A|}{|S|}, \qquad |S| = b - a + 1 \text{ for the consecutiv
 
 ---
 
-:: id=discrete-uniform-36 kp=discrete-uniform d=2
+:: id=discrete-uniform-36 kp=discrete-uniform d=2 section=discrete-uniform-sec1
 ? Let $X \sim U\{1, 2, 3, 4, 5\}$. Draw the PMF as points. The points for $x = 1$ and $x = 2$ are drawn. Add the points for $x = 3, 4, 5$.
 
 **Plot:** x 0 to 6 step 1 "x"; y 0 to 0.5 step 0.1 "f(x)"; given (1,0.2) (2,0.2)
@@ -585,7 +585,7 @@ $$P(X = x) = \frac{1}{|S|}.$$
 
 ---
 
-:: id=discrete-uniform-37 kp=discrete-uniform d=3
+:: id=discrete-uniform-37 kp=discrete-uniform d=3 section=discrete-uniform-sec1
 ? Let $X \sim U\{1, 2, \dots, 8\}$. Draw the PMF as points. The points for $x = 1$ and $x = 2$ are drawn. Add the points for $x = 3, 4, 5, 6$.
 
 **Plot:** x 0 to 9 step 1 "x"; y 0 to 0.25 step 0.025 "f(x)"; given (1,0.125) (2,0.125)

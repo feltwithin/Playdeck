@@ -1,4 +1,4 @@
-:: id=sample-mean-01 kp=sample-mean d=1
+:: id=sample-mean-01 kp=sample-mean d=1 section=sample-mean-sec1
 ? A sample of $n = 9$ observations has $\displaystyle\sum_{i=1}^{9} x_i = 72$. Find $\bar{x}$.
 
 **Answer:** 8
@@ -11,7 +11,7 @@ $$\bar{x} = \frac{72}{9} = 8.$$
 
 ---
 
-:: id=sample-mean-02 kp=sample-mean d=1
+:: id=sample-mean-02 kp=sample-mean d=1 section=sample-mean-sec1
 ? A sample of $n = 14$ welding times has a total of $\displaystyle\sum_{i=1}^{14} x_i = 238$ seconds. Find the sample mean $\bar{x}$, in seconds.
 
 **Answer:** 17
@@ -24,7 +24,7 @@ $$\bar{x} = \frac{238}{14} = 17 \text{ seconds}.$$
 
 ---
 
-:: id=sample-mean-03 kp=sample-mean d=2
+:: id=sample-mean-03 kp=sample-mean d=2 section=sample-mean-sec1
 ? A sample of $n = 13$ observations has $\displaystyle\sum_{i=1}^{13} x_i = 97$. Find $\bar{x}$, rounded to one decimal place.
 
 **Answer:** 7.5
@@ -38,7 +38,7 @@ $$\bar{x} = \frac{97}{13} = 7.4615\ldots$$
 
 ---
 
-:: id=sample-mean-04 kp=sample-mean d=2
+:: id=sample-mean-04 kp=sample-mean d=2 section=sample-mean-sec1
 ? Seven batches of resin have a total cure time of $\displaystyle\sum_{i=1}^{7} x_i = 50$ minutes. Find the mean cure time, rounded to one decimal place.
 
 **Answer:** 7.1
@@ -52,7 +52,7 @@ $$\bar{x} = \frac{50}{7} = 7.142\ldots \text{ minutes}.$$
 
 ---
 
-:: id=sample-mean-05 kp=sample-mean d=1
+:: id=sample-mean-05 kp=sample-mean d=1 section=sample-mean-sec2
 ? Find the mean of the data set:
 
 $$14, \quad 9, \quad 12, \quad 17, \quad 8$$
@@ -70,7 +70,7 @@ $$14 + 9 + 12 + 17 + 8 = 60.$$
 
 ---
 
-:: id=sample-mean-06 kp=sample-mean d=2
+:: id=sample-mean-06 kp=sample-mean d=2 section=sample-mean-sec2
 ? Six temperature offsets of a sensor, in °C, are
 
 $$-3, \quad 4, \quad 0, \quad 7, \quad -1, \quad 5$$
@@ -90,7 +90,7 @@ $$\sum x_i = 16 - 4 = 12.$$
 
 ---
 
-:: id=sample-mean-07 kp=sample-mean d=2
+:: id=sample-mean-07 kp=sample-mean d=2 section=sample-mean-sec2
 ? The masses of six machined brackets, in kilograms, are
 
 $$5.2, \quad 4.8, \quad 6.1, \quad 5.5, \quad 4.9, \quad 5.3$$
@@ -111,7 +111,7 @@ $$10.0 + 10.4 + 11.4 = 31.8 \text{ kg}.$$
 
 ---
 
-:: id=sample-mean-08 kp=sample-mean d=2
+:: id=sample-mean-08 kp=sample-mean d=2 section=sample-mean-sec2
 ? A quality inspector scores seven finished panels out of 100:
 
 $$88, \quad 92, \quad 79, \quad 85, \quad 91, \quad 90, \quad 84$$
@@ -131,7 +131,7 @@ $$88 + 92 + 79 + 85 + 91 + 90 + 84 = 609.$$
 
 ---
 
-:: id=sample-mean-09 kp=sample-mean d=2
+:: id=sample-mean-09 kp=sample-mean d=2 section=sample-mean-sec2
 ? An operator records the number of parts packed in each of eight shifts:
 
 $$31, \quad 28, \quad 35, \quad 30, \quad 26, \quad 33, \quad 27, \quad 30$$
@@ -151,7 +151,7 @@ $$31 + 28 + 35 + 30 + 26 + 33 + 27 + 30 = 240.$$
 
 ---
 
-:: id=sample-mean-10 kp=sample-mean d=3
+:: id=sample-mean-10 kp=sample-mean d=3 section=sample-mean-sec2
 ? A tester records the response times of eight relays, in milliseconds:
 
 $$1.2, \quad 0.8, \quad 1.5, \quad 1.1, \quad 0.9, \quad 1.3, \quad 1.4, \quad 0.8$$
@@ -173,7 +173,7 @@ $$\bar{x} = \frac{9.0}{8} = 1.125 \text{ ms}.$$
 
 ---
 
-:: id=sample-mean-11 kp=sample-mean d=2
+:: id=sample-mean-11 kp=sample-mean d=2 section=sample-mean-sec3
 ? The mean of the data set below is $9$. Find $a$.
 
 $$12, \quad a, \quad 4, \quad a$$
@@ -192,7 +192,7 @@ $$\frac{16 + 2a}{4} = 9.$$
 
 ---
 
-:: id=sample-mean-12 kp=sample-mean d=2
+:: id=sample-mean-12 kp=sample-mean d=2 section=sample-mean-sec3
 ? The mean of the data set below is $6$. Find $a$.
 
 $$3, \quad a, \quad a, \quad a, \quad 12$$
@@ -210,7 +210,7 @@ $$\frac{15 + 3a}{5} = 6.$$
 
 ---
 
-:: id=sample-mean-13 kp=sample-mean d=3
+:: id=sample-mean-13 kp=sample-mean d=3 section=sample-mean-sec3
 ? The mean of the data set below is $4$. Find $a$.
 
 $$-2, \quad a, \quad 7, \quad a, \quad a, \quad 1$$
@@ -229,7 +229,7 @@ $$\frac{6 + 3a}{6} = 4 \quad\Longrightarrow\quad 6 + 3a = 24.$$
 
 ---
 
-:: id=sample-mean-14 kp=sample-mean d=4
+:: id=sample-mean-14 kp=sample-mean d=4 section=sample-mean-sec3
 ? The mean of the data set below is $10$. Find $a$.
 
 $$a, \quad 2a, \quad 7, \quad 13, \quad a + 4$$
@@ -249,7 +249,7 @@ $$\frac{4a + 24}{5} = 10 \quad\Longrightarrow\quad 4a + 24 = 50.$$
 
 ---
 
-:: id=sample-mean-15 kp=sample-mean d=4
+:: id=sample-mean-15 kp=sample-mean d=4 section=sample-mean-sec3
 ? The mean of the data set below is $3.5$. Find $a$.
 
 $$2, \quad a, \quad a, \quad 5, \quad a, \quad 1, \quad a, \quad 6$$
@@ -270,7 +270,7 @@ $$\frac{14 + 4a}{8} = 3.5 \quad\Longrightarrow\quad 14 + 4a = 28.$$
 
 ---
 
-:: id=sample-mean-16 kp=sample-mean d=4
+:: id=sample-mean-16 kp=sample-mean d=4 section=sample-mean-sec3
 ? Six consecutive readings of a drifting gauge are $a$, $a + 2$ and $a + 4$, followed by $20$, $12$ and $10$. The mean of all six readings is $15$. Find $a$.
 
 **Answer:** 14

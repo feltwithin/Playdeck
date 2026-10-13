@@ -35,7 +35,7 @@ $$P(X = 3) = \frac{4^3 e^{-4}}{3!} = \frac{64 \cdot 0.018316}{6} \approx 0.1954.
 ---
 
 ## Example: a probability at one value
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec1
 
 Let $X \sim \text{Po}(6)$. Find $P(X = 4)$ to $4$ decimal places.
 
@@ -100,7 +100,7 @@ Measurements such as a height, a temperature or a total weight are not counts of
 ---
 
 ## Example: which counts are Poisson?
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec2
 
 Which of these counts could be modelled by a Poisson distribution?
 
@@ -184,7 +184,7 @@ The picture depends on $\lambda$. When $\lambda$ is small the probability piles 
 ---
 
 ## Example: a probability from a story
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec3
 
 A bakery finds on average $5$ cracked loaves per batch, and cracks occur independently at a steady rate. What is the probability that the next batch has exactly $3$ cracked loaves? Give $4$ decimal places.
 
@@ -242,7 +242,7 @@ Read the inequality carefully, because the count starts at $0$ and only takes wh
 ---
 
 ## Example: a range from a given distribution
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec4
 
 Let $X \sim \text{Po}(4.5)$. Find $P(X \le 2)$ to $4$ decimal places.
 
@@ -283,7 +283,7 @@ $$f(0) \approx 0.01111, \quad f(1) = 4.5\,e^{-4.5} \approx 0.04999, \quad f(2) =
 ---
 
 ## Example: a range from a story
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec5
 
 A semiconductor wafer has on average $2.5$ scratches, appearing independently at a steady rate. What is the probability that a wafer has at most $2$ scratches? Give $4$ decimal places.
 
@@ -328,7 +328,7 @@ $$P(X \le 2) \approx 0.08208 + 0.20521 + 0.25652 = 0.54381 \approx 0.5438.$$
 ---
 
 ## Example: a range that does not start at zero
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec6
 
 The number of defects on a roll of tape is $X \sim \text{Po}(3.5)$. Find $P(1 < X < 5)$ to $4$ decimal places.
 
@@ -380,7 +380,7 @@ The complement is a short sum that starts at $0$. For example $P(X \ge 3) = 1 - 
 ---
 
 ## Example: an upper tail from a given distribution
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec7
 
 Let $X \sim \text{Po}(3.5)$. Find $P(X > 1)$ to $4$ decimal places.
 
@@ -419,7 +419,7 @@ $$f(0) \approx 0.03020, \qquad f(1) = 3.5\,e^{-3.5} \approx 0.10569.$$
 ---
 
 ## Example: at least some number
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec8
 
 A plant has on average $6$ machine faults per week, independent and at a steady rate. What is the probability of at least $3$ faults next week? Give $4$ decimal places.
 
@@ -475,7 +475,7 @@ For $9$ calls an hour, the number of calls in $10$ minutes has $\lambda = 9 \tim
 ---
 
 ## Example: asking about a different interval
-:: role=example kp=poisson-pmf
+:: role=example kp=poisson-pmf id=poisson-pmf-sec9
 
 A sensor logs on average $9$ glitches per hour, independently at a steady rate. What is the probability of exactly $2$ glitches in the next $10$ minutes? Give $4$ decimal places.
 
@@ -541,7 +541,7 @@ The entries increase, and every one is below $1$, because a Poisson count can al
 ---
 
 ## Example: filling a gap in a CDF table
-:: role=example kp=poisson-cumulative
+:: role=example kp=poisson-cumulative id=poisson-cumulative-sec1
 
 For $X \sim \text{Po}(4)$ part of the CDF table is below. Find the missing $F(5)$, to $4$ decimal places.
 
@@ -608,7 +608,7 @@ And because the count takes whole values only, a strict inequality is one step l
 ---
 
 ## Example: one probability from a table
-:: role=example kp=poisson-cumulative
+:: role=example kp=poisson-cumulative id=poisson-cumulative-sec2
 
 For $X \sim \text{Po}(5)$ use the table to find $P(X = 6)$.
 
@@ -668,7 +668,7 @@ Turn any range into this "above $a$, up to $b$" shape first by moving each end t
 ---
 
 ## Example: a range from a table
-:: role=example kp=poisson-cumulative
+:: role=example kp=poisson-cumulative id=poisson-cumulative-sec3
 
 For $X \sim \text{Po}(6)$ use the table to find $P(2 \le X \le 5)$.
 
@@ -730,7 +730,7 @@ If the question says "at least $k$", note that $X \ge k$ is the same as $X > k -
 ---
 
 ## Example: at least some number, from a table
-:: role=example kp=poisson-cumulative
+:: role=example kp=poisson-cumulative id=poisson-cumulative-sec4
 
 For $X \sim \text{Po}(3)$ use the table to find $P(X \ge 5)$.
 
@@ -794,7 +794,7 @@ The mean of a count over a longer or shorter interval scales with the length, ex
 ---
 
 ## Example: the mean count over a longer period
-:: role=example kp=poisson-mean-variance
+:: role=example kp=poisson-mean-variance id=poisson-mean-variance-sec1
 
 A web server logs failed logins as a Poisson count with $\lambda = 18$ per day. On average, how many failed logins occur in $30$ days?
 
@@ -829,7 +829,7 @@ A web server logs failed logins as a Poisson count with $\lambda = 18$ per day. 
 ---
 
 ## Example: variance and standard deviation
-:: role=example kp=poisson-mean-variance
+:: role=example kp=poisson-mean-variance id=poisson-mean-variance-sec2
 
 Let $X \sim \text{Po}\!\left(\dfrac{25}{4}\right)$. Find $\text{SD}[X]$.
 
@@ -879,7 +879,7 @@ The same idea, applied to $E[X^2]$, gives $E[X^2] = \lambda^2 + \lambda$. Then $
 ---
 
 ## Example: working back to the rate
-:: role=example kp=poisson-mean-variance
+:: role=example kp=poisson-mean-variance id=poisson-mean-variance-sec3
 
 The number of weekly breakdowns of a machine is Poisson with variance $2.5$. Find the probability of exactly $1$ breakdown next week, to $4$ decimal places.
 

@@ -1,5 +1,5 @@
 import type { Doc, Id } from "../../_generated/dataModel"
-import type { MutationCtx } from "../../_generated/server"
+import type { MutationCtx, QueryCtx } from "../../_generated/server"
 import { replayKp } from "../engine/replay"
 import type { ReplayEvent } from "../engine/replay"
 import { effectiveCourseView, progressCourseIdOf } from "./access"
@@ -9,6 +9,26 @@ import { modelToFields, toEngineItem, writeCard } from "./courseModel"
 const MAX_REPLAY_ATTEMPTS = 2000
 const MAX_REPLAY_PROGRESS = 200
 const MAX_REPLAY_OVERRIDES = 200
+
+/** A KP split again and again is still a short chain; this only stops a bad loop. */
+const MAX_LINEAGE = 20
+
+/**
+ * The KP and every KP it was split from, transitively (`from:` in the topic).
+ * Their logs make up this KP's log.
+ */
+export async function lineageOf(ctx: QueryCtx, kp: Doc<"dojoKps">): Promise<Id<"dojoKps">[]> {
+  const out: Id<"dojoKps">[] = [kp._id]
+  const queue = [...(kp.fromKpIds ?? [])]
+  while (queue.length > 0 && out.length < MAX_LINEAGE) {
+    const id = queue.shift()!
+    if (out.includes(id)) continue
+    out.push(id)
+    const row = await ctx.db.get("dojoKps", id)
+    queue.push(...(row?.fromKpIds ?? []))
+  }
+  return out
+}
 
 /**
  * Rebuilds `(uid, kpId)`'s state and card from the full log (engine.md §10),
@@ -33,27 +53,39 @@ export async function replayKpRow(
   const settings = view?.settings ?? course.settings
   const progressCourseId = progressCourseIdOf(course)
 
-  const attempts = await ctx.db
-    .query("dojoAttempts")
-    .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
-      q.eq("uid", uid).eq("kpId", kpId)
+  // The KP's own log, plus the logs of the KPs it was split from.
+  const attempts: Doc<"dojoAttempts">[] = []
+  const progress: Doc<"dojoLessonProgress">[] = []
+  const overrides: Doc<"dojoOverrides">[] = []
+  for (const logKpId of await lineageOf(ctx, kp)) {
+    attempts.push(
+      ...(await ctx.db
+        .query("dojoAttempts")
+        .withIndex("by_uid_and_kpId_and_answeredAtMs", (q) =>
+          q.eq("uid", uid).eq("kpId", logKpId)
+        )
+        .take(MAX_REPLAY_ATTEMPTS + 1 - attempts.length))
     )
-    .take(MAX_REPLAY_ATTEMPTS + 1)
-  if (attempts.length > MAX_REPLAY_ATTEMPTS) {
-    throw new Error(`Replay: ${uid} has more than ${MAX_REPLAY_ATTEMPTS} attempts on ${kp.key}.`)
+    if (attempts.length > MAX_REPLAY_ATTEMPTS) {
+      throw new Error(`Replay: ${uid} has more than ${MAX_REPLAY_ATTEMPTS} attempts on ${kp.key}.`)
+    }
+    progress.push(
+      ...(await ctx.db
+        .query("dojoLessonProgress")
+        .withIndex("by_uid_and_kpId_and_offeredAtMs", (q) =>
+          q.eq("uid", uid).eq("kpId", logKpId)
+        )
+        .take(MAX_REPLAY_PROGRESS))
+    )
+    overrides.push(
+      ...(await ctx.db
+        .query("dojoOverrides")
+        .withIndex("by_uid_and_kpId_and_atMs", (q) =>
+          q.eq("uid", uid).eq("kpId", logKpId)
+        )
+        .take(MAX_REPLAY_OVERRIDES))
+    )
   }
-  const progress = await ctx.db
-    .query("dojoLessonProgress")
-    .withIndex("by_uid_and_kpId_and_offeredAtMs", (q) =>
-      q.eq("uid", uid).eq("kpId", kpId)
-    )
-    .take(MAX_REPLAY_PROGRESS)
-  const overrides = await ctx.db
-    .query("dojoOverrides")
-    .withIndex("by_uid_and_kpId_and_atMs", (q) =>
-      q.eq("uid", uid).eq("kpId", kpId)
-    )
-    .take(MAX_REPLAY_OVERRIDES)
 
   const items = new Map<string, ReturnType<typeof toEngineItem>>()
   for (const a of attempts) {

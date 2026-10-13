@@ -375,8 +375,8 @@ dojoOverrides: defineTable({
 
 ## 6. Bounds
 
-- Class size ≤ 500 (`MAX_REVIEWS_PER_SET` precedent), course ≤ 60 topics,
-  ≤ 400 KPs, ≤ 20 000 items. The progress heatmap reads `dojoKpStates` per
+- Class size ≤ 500 (`MAX_REVIEWS_PER_SET` precedent), course ≤ 150 topics
+  (short topics, one lesson each), ≤ 400 KPs (retired included), ≤ 20 000 items. The progress heatmap reads `dojoKpStates` per
   class with pagination by student.
 - Item stats are counter documents. They are expected to have low contention at class scale. If
   `convex-advisor` shows OCC conflicts, switch to `@convex-dev/aggregate`.

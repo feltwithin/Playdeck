@@ -1,4 +1,4 @@
-:: id=coefficient-of-variation-01 kp=coefficient-of-variation d=1
+:: id=coefficient-of-variation-01 kp=coefficient-of-variation d=1 section=coefficient-of-variation-sec1
 ? A sample has mean $\bar{x} = 50$ and standard deviation $s = 4$. Find the coefficient of variation, as a percentage.
 
 **Answer:** 8
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=coefficient-of-variation-02 kp=coefficient-of-variation d=1
+:: id=coefficient-of-variation-02 kp=coefficient-of-variation d=1 section=coefficient-of-variation-sec1
 ? A sensor's output has mean $200$ mV and standard deviation $15$ mV. Find the coefficient of variation, as a percentage.
 
 **Answer:** 7.5
@@ -22,7 +22,7 @@
 
 ---
 
-:: id=coefficient-of-variation-03 kp=coefficient-of-variation d=2
+:: id=coefficient-of-variation-03 kp=coefficient-of-variation d=2 section=coefficient-of-variation-sec1
 ? A batch of shafts has a mean diameter of $12.5$ mm and a standard deviation of $0.5$ mm. Find the coefficient of variation, as a percentage.
 
 **Answer:** 4
@@ -34,7 +34,7 @@
 
 ---
 
-:: id=coefficient-of-variation-04 kp=coefficient-of-variation d=2
+:: id=coefficient-of-variation-04 kp=coefficient-of-variation d=2 section=coefficient-of-variation-sec1
 ? A sample has mean $80$ and variance $36$. Find the coefficient of variation, as a percentage.
 
 **Answer:** 7.5
@@ -49,7 +49,7 @@ where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 
 ---
 
-:: id=coefficient-of-variation-05 kp=coefficient-of-variation d=2
+:: id=coefficient-of-variation-05 kp=coefficient-of-variation d=2 section=coefficient-of-variation-sec2
 ? Machine A produces parts with mean length $40$ mm and standard deviation $3$ mm. Machine B produces longer parts with mean $120$ mm and standard deviation $6$ mm. Find the coefficient of variation of each, as a percentage.
 
 **Input:** $\text{CV}_A =$
@@ -64,7 +64,7 @@ where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 
 ---
 
-:: id=coefficient-of-variation-06 kp=coefficient-of-variation d=2
+:: id=coefficient-of-variation-06 kp=coefficient-of-variation d=2 section=coefficient-of-variation-sec3
 ? A process has mean $160$ and coefficient of variation $2.5\%$. Find the standard deviation.
 
 **Answer:** 4
@@ -76,7 +76,7 @@ where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 
 ---
 
-:: id=coefficient-of-variation-07 kp=coefficient-of-variation d=3
+:: id=coefficient-of-variation-07 kp=coefficient-of-variation d=3 section=coefficient-of-variation-sec1
 ? Five thickness readings are
 
 $$20, \quad 22, \quad 24, \quad 26, \quad 28.$$
@@ -96,7 +96,7 @@ $$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad s = \sqrt{\frac{\sum (x_i -
 
 ---
 
-:: id=coefficient-of-variation-08 kp=coefficient-of-variation d=3
+:: id=coefficient-of-variation-08 kp=coefficient-of-variation d=3 section=coefficient-of-variation-sec3
 ? A process has standard deviation $0.8$ and coefficient of variation $5\%$. Find the mean.
 
 **Answer:** 16
@@ -109,7 +109,7 @@ $$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad s = \sqrt{\frac{\sum (x_i -
 
 ---
 
-:: id=coefficient-of-variation-09 kp=coefficient-of-variation d=3
+:: id=coefficient-of-variation-09 kp=coefficient-of-variation d=3 section=coefficient-of-variation-sec2
 ? A set of lengths has mean $2.5$ cm and standard deviation $0.1$ cm. Converting to millimetres, the same lengths have mean $25$ mm and standard deviation $1$ mm. Find the coefficient of variation in each unit, as a percentage.
 
 **Input:** In centimetres:
@@ -125,7 +125,7 @@ $$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad s = \sqrt{\frac{\sum (x_i -
 
 ---
 
-:: id=coefficient-of-variation-10 kp=coefficient-of-variation d=3
+:: id=coefficient-of-variation-10 kp=coefficient-of-variation d=3 section=coefficient-of-variation-sec2
 ? Process A has variance $9$ and mean $30$. Process B has variance $4$ and mean $10$. Find the coefficient of variation of each, as a percentage.
 
 **Input:** $\text{CV}_A =$
@@ -144,7 +144,7 @@ where $s$ is the standard deviation and $\bar{x}$ the mean. A smaller CV means l
 
 ---
 
-:: id=coefficient-of-variation-11 kp=coefficient-of-variation d=4
+:: id=coefficient-of-variation-11 kp=coefficient-of-variation d=4 section=coefficient-of-variation-sec1
 ? A sample of $n = 10$ observations has $\sum x_i = 250$ and $\sum x_i^2 = 6400$. Find the coefficient of variation, as a percentage to one decimal place.
 
 **Answer:** 16.3
@@ -161,7 +161,7 @@ where $s$ is the sample standard deviation and $\bar{x}$ the sample mean.
 
 ---
 
-:: id=coefficient-of-variation-12 kp=coefficient-of-variation d=4
+:: id=coefficient-of-variation-12 kp=coefficient-of-variation d=4 section=coefficient-of-variation-sec1
 ? Twenty-one parts are grouped by length deviation:
 
 | class | $0 \le x < 20$ | $20 \le x < 40$ | $40 \le x < 60$ |
@@ -183,7 +183,7 @@ $$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad \bar{x} = \frac{\sum f_i m_
 
 ---
 
-:: id=coefficient-of-variation-13 kp=coefficient-of-variation d=4
+:: id=coefficient-of-variation-13 kp=coefficient-of-variation d=4 section=coefficient-of-variation-sec2
 ? Gauge A reads with mean $500$ and standard deviation $20$. Gauge B reads with mean $5$ and standard deviation $0.3$. Find the coefficient of variation of each, as a percentage.
 
 **Input:** $\text{CV}_A =$
@@ -202,7 +202,7 @@ where $s$ is the standard deviation and $\bar{x}$ the mean.
 
 ---
 
-:: id=coefficient-of-variation-14 kp=coefficient-of-variation d=5
+:: id=coefficient-of-variation-14 kp=coefficient-of-variation d=5 section=coefficient-of-variation-sec1
 ? A data set has mean $40$ and coefficient of variation $15\%$. Every value $x$ is converted by the rule $y = 2.5x + 10$. Find the coefficient of variation of the new values $y$, as a percentage to one decimal place.
 
 **Answer:** 13.6
@@ -219,7 +219,7 @@ $$\text{CV} = \frac{s}{\bar{x}} \times 100\%, \qquad \bar{y} = a\bar{x} + b, \qq
 
 ---
 
-:: id=coefficient-of-variation-15 kp=coefficient-of-variation d=4
+:: id=coefficient-of-variation-15 kp=coefficient-of-variation d=4 section=coefficient-of-variation-sec3
 ? Process 1 has mean $80$ and coefficient of variation $5\%$. Process 2 has mean $20$. What standard deviation must process 2 have to match the coefficient of variation of process 1?
 
 **Answer:** 1
@@ -235,7 +235,7 @@ where $s$ is the standard deviation and $\bar{x}$ the mean.
 
 ---
 
-:: id=coefficient-of-variation-16 kp=coefficient-of-variation d=5
+:: id=coefficient-of-variation-16 kp=coefficient-of-variation d=5 section=coefficient-of-variation-sec1
 ? A sample of $n = 12$ observations has mean $60$ and $\sum (x_i - \bar{x})^2 = 1320$. Find the coefficient of variation, as a percentage to one decimal place.
 
 **Answer:** 18.3

@@ -1,4 +1,4 @@
-:: id=geometric-mean-variance-01 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-01 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec1
 ? Given $X \sim \text{Geom}(0.25)$, find $E[X]$.
 
 **Answer:** 4
@@ -12,7 +12,7 @@ Intuitively, if each trial succeeds with probability $p$, the first success take
 
 ---
 
-:: id=geometric-mean-variance-02 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-02 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec1
 ? Given $X \sim \text{Geom}\left(\dfrac13\right)$, find $E[X]$.
 
 **Answer:** 3
@@ -24,7 +24,7 @@ Intuitively, if each trial succeeds with probability $p$, the first success take
 
 ---
 
-:: id=geometric-mean-variance-03 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-03 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec1
 ? Given $X \sim \text{Geom}(0.02)$, find $E[X]$.
 
 **Answer:** 50
@@ -36,7 +36,7 @@ Intuitively, if each trial succeeds with probability $p$, the first success take
 
 ---
 
-:: id=geometric-mean-variance-04 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-04 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec2
 ? A fair $8$-sided die is rolled until it shows a $5$. On average, how many rolls are needed?
 
 **Answer:** 8
@@ -48,7 +48,7 @@ Intuitively, if each trial succeeds with probability $p$, the first success take
 
 ---
 
-:: id=geometric-mean-variance-05 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-05 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec2
 ? A bag holds $3$ red beads and $9$ blue beads. Beads are drawn at random, with replacement, until a red bead appears. On average, how many draws are needed?
 
 **Answer:** 4
@@ -60,7 +60,7 @@ Intuitively, if each trial succeeds with probability $p$, the first success take
 
 ---
 
-:: id=geometric-mean-variance-06 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-06 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.2)$, find $\text{Var}[X]$.
 
 **Answer:** 20
@@ -73,7 +73,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}.$$
 
 ---
 
-:: id=geometric-mean-variance-07 kp=geometric-mean-variance d=1
+:: id=geometric-mean-variance-07 kp=geometric-mean-variance d=1 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.15)$, find $\text{Var}[X]$. Round to $1$ decimal place.
 
 **Answer:** 37.8
@@ -86,7 +86,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}.$$
 
 ---
 
-:: id=geometric-mean-variance-08 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-08 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}\left(\dfrac13\right)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 2.449
@@ -100,7 +100,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-09 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-09 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}\left(\dfrac56\right)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 0.490
@@ -113,7 +113,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-10 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-10 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec4
 ? A fair $6$-sided die is rolled until it shows a $2$. Find the variance of the number of rolls.
 
 **Answer:** 30
@@ -125,7 +125,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-11 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-11 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec4
 ? A fair $10$-sided die is rolled until it shows a $7$. Find the variance of the number of rolls.
 
 **Answer:** 90
@@ -137,7 +137,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-12 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-12 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec4
 ? A deck has $40$ cards, $4$ of which are aces. A card is drawn at random and put back, repeatedly, until an ace appears. Find the standard deviation of the number of draws. Round to $2$ decimal places.
 
 **Answer:** 9.49
@@ -150,7 +150,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-13 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-13 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec2
 ? Each packet on a link is lost with probability $0.02$, independently. On average, how many packets are sent until the first loss?
 
 **Answer:** 50
@@ -162,7 +162,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-14 kp=geometric-mean-variance d=2
+:: id=geometric-mean-variance-14 kp=geometric-mean-variance d=2 section=geometric-mean-variance-sec1
 ? Given $X \sim \text{Geom}(0.8)$, find $E[X]$.
 
 **Answer:** 1.25
@@ -174,7 +174,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-15 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-15 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec1
 ? Given $X \sim \text{Geom}(0.06)$, find $E[X]$. Round to $3$ decimal places.
 
 **Answer:** 16.667
@@ -188,7 +188,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-16 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-16 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.4)$, find $\text{Var}[X]$.
 
 **Answer:** 3.75
@@ -201,7 +201,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-17 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-17 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.04)$, find $\text{SD}[X]$. Round to $2$ decimal places.
 
 **Answer:** 24.49
@@ -215,7 +215,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-18 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-18 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec2
 ? Each board tested passes with probability $0.35$, independently. On average, how many boards must be tested until the first one passes? Round to $3$ decimal places.
 
 **Answer:** 2.857
@@ -229,7 +229,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-19 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-19 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec4
 ? A device fails in any given hour with probability $0.08$, independently. Find the variance of the number of hours until its first failure. Round to $2$ decimal places.
 
 **Answer:** 143.75
@@ -243,7 +243,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-20 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-20 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec4
 ? A box holds $6$ white and $2$ green balls. Balls are drawn at random with replacement until a green ball appears. Find the standard deviation of the number of draws. Round to $3$ decimal places.
 
 **Answer:** 3.464
@@ -257,7 +257,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-21 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-21 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.45)$, find $\text{Var}[X]$. Round to $3$ decimal places.
 
 **Answer:** 2.716
@@ -271,7 +271,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-22 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-22 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec2
 ? In a lot of $400$ items, $12$ are defective. Items are drawn at random with replacement until a defective one appears. On average, how many items are drawn? Round to $2$ decimal places.
 
 **Answer:** 33.33
@@ -285,7 +285,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-23 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-23 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}\left(\dfrac37\right)$, find $\text{Var}[X]$. Round to $3$ decimal places.
 
 **Answer:** 3.111
@@ -299,7 +299,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-24 kp=geometric-mean-variance d=3
+:: id=geometric-mean-variance-24 kp=geometric-mean-variance d=3 section=geometric-mean-variance-sec3
 ? Given $X \sim \text{Geom}(0.3)$, find $\text{SD}[X]$. Round to $3$ decimal places.
 
 **Answer:** 2.789
@@ -313,7 +313,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-25 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-25 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec2
 ? A part is accepted only if it passes two independent tests, with probabilities $0.9$ and $0.7$. Parts are tested one after another. On average, how many parts are tested until the first accepted one? Round to $3$ decimal places.
 
 **Answer:** 1.587
@@ -328,7 +328,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-26 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-26 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec4
 ? A message is received successfully only if both an encoder (success probability $0.6$) and a decoder (success probability $0.5$) work, independently. Messages are sent one at a time. Find the variance of the number of messages until the first success. Round to $3$ decimal places.
 
 **Answer:** 7.778
@@ -342,7 +342,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-27 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-27 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec4
 ? A unit is flagged if at least one of two independent faults is present, with probabilities $0.05$ and $0.10$. Units are checked one at a time. Find the standard deviation of the number of units checked until the first flagged one. Round to $3$ decimal places.
 
 **Answer:** 6.377
@@ -356,7 +356,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-28 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-28 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec2
 ? Each trial of an experiment succeeds with probability $0.2$, independently. Each trial costs $\$4$, and there is a one-time setup cost of $\$10$. Find the expected total cost until the first success, in dollars.
 
 **Answer:** 30
@@ -369,7 +369,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-29 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-29 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec4
 ? Each attempt of a handshake succeeds with probability $0.25$, independently, and each attempt takes $3$ seconds. Let $X$ be the number of attempts until the first success, and $T = 3X$ the total time. Find $\text{Var}[T]$.
 
 **Answer:** 108
@@ -382,7 +382,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-30 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-30 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec2
 ? An upload attempt succeeds with probability $0.3$, independently, and each attempt takes $15$ minutes. On average, how many hours does it take until the first successful upload? Round to $4$ decimal places.
 
 **Answer:** 0.8333
@@ -396,7 +396,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-31 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-31 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec4
 ? Two fair dice are rolled together repeatedly until their sum is $7$. Find the standard deviation of the number of rolls. Round to $3$ decimal places.
 
 **Answer:** 5.477
@@ -410,7 +410,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-32 kp=geometric-mean-variance d=5
+:: id=geometric-mean-variance-32 kp=geometric-mean-variance d=5 section=geometric-mean-variance-sec4
 ? Three fair dice are rolled together repeatedly until all three show the same number. Find the standard deviation of the number of rolls. Round to $2$ decimal places.
 
 **Answer:** 35.50
@@ -425,7 +425,7 @@ $$\text{Var}[X] = \frac{1-p}{p^{2}}, \qquad \text{SD}[X] = \frac{\sqrt{1-p}}{p}.
 
 ---
 
-:: id=geometric-mean-variance-33 kp=geometric-mean-variance d=4
+:: id=geometric-mean-variance-33 kp=geometric-mean-variance d=4 section=geometric-mean-variance-sec4
 ? Two fair dice are rolled together repeatedly until their sum is at least $11$. Find the variance of the number of rolls.
 
 **Answer:** 132

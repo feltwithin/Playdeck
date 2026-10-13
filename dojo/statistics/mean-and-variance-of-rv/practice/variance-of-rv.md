@@ -1,4 +1,4 @@
-:: id=variance-of-rv-01 kp=variance-of-rv d=1
+:: id=variance-of-rv-01 kp=variance-of-rv d=1 section=variance-of-rv-sec3
 ? A selector shows one of the nine values $1, 2, \dots, 9$, each equally likely. Let $X$ be the value shown. Find $\operatorname{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{20}{3}
@@ -16,7 +16,7 @@ $$\operatorname{Var}[X] = \frac{60}{9} = \frac{20}{3}.$$
 
 ---
 
-:: id=variance-of-rv-02 kp=variance-of-rv d=1
+:: id=variance-of-rv-02 kp=variance-of-rv d=1 section=variance-of-rv-sec1
 ? The number $X$ of retries before a sensor connects has this PMF.
 
 | $x$ | 0 | 1 | 2 |
@@ -40,7 +40,7 @@ $$\operatorname{Var}[X] = 1(0.25) + 0(0.5) + 1(0.25) = 0.5.$$
 
 ---
 
-:: id=variance-of-rv-03 kp=variance-of-rv d=1
+:: id=variance-of-rv-03 kp=variance-of-rv d=1 section=variance-of-rv-sec2
 ? $E[X] = 6$ and $E[X^2] = 40$. Find $\operatorname{Var}[X]$.
 
 **Answer:** 4
@@ -55,7 +55,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-04 kp=variance-of-rv d=1
+:: id=variance-of-rv-04 kp=variance-of-rv d=1 section=variance-of-rv-sec2
 ? $E[X] = \tfrac14$ and $E[X^2] = \tfrac12$. Find $\operatorname{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{7}{16}
@@ -73,7 +73,7 @@ $$\operatorname{Var}[X] = \frac{8}{16} - \frac{1}{16} = \frac{7}{16}.$$
 
 ---
 
-:: id=variance-of-rv-05 kp=variance-of-rv d=1
+:: id=variance-of-rv-05 kp=variance-of-rv d=1 section=variance-of-rv-sec3
 ? A selector shows one of the values $1, 2, 3$, each equally likely. Find $\operatorname{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{2}{3}
@@ -90,7 +90,7 @@ $$\operatorname{Var}[X] = \frac{14}{3} - 2^2 = \frac{14}{3} - \frac{12}{3} = \fr
 
 ---
 
-:: id=variance-of-rv-06 kp=variance-of-rv d=1
+:: id=variance-of-rv-06 kp=variance-of-rv d=1 section=variance-of-rv-sec3
 ? $X$ equals $1$ with probability $0.4$ and $2$ with probability $0.6$. Find $\operatorname{Var}[X]$.
 
 **Answer:** 0.24
@@ -105,7 +105,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-07 kp=variance-of-rv d=2
+:: id=variance-of-rv-07 kp=variance-of-rv d=2 section=variance-of-rv-sec3
 ? A fair four-sided die has faces $1, 2, 3, 4$. Let $X$ be the face rolled. Find $\operatorname{Var}[X]$.
 
 **Answer:** 1.25
@@ -123,7 +123,7 @@ $$\operatorname{Var}[X] = \frac{5}{4} = 1.25.$$
 
 ---
 
-:: id=variance-of-rv-08 kp=variance-of-rv d=2
+:: id=variance-of-rv-08 kp=variance-of-rv d=2 section=variance-of-rv-sec1
 ? The PMF of $X$ is shown below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -147,7 +147,7 @@ $$\operatorname{Var}[X] = 2.25(0.1) + 0.25(0.4) + 0.25(0.4) + 2.25(0.1).$$
 
 ---
 
-:: id=variance-of-rv-09 kp=variance-of-rv d=2
+:: id=variance-of-rv-09 kp=variance-of-rv d=2 section=variance-of-rv-sec2
 ? $E[X] = 3.5$ and $E[X^2] = 14$. Find $\operatorname{Var}[X]$.
 
 **Answer:** 1.75
@@ -162,7 +162,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-10 kp=variance-of-rv d=2
+:: id=variance-of-rv-10 kp=variance-of-rv d=2 section=variance-of-rv-sec2
 ? $E[X] = -1$ and $E[X^2] = 5$. Find $\operatorname{Var}[X]$.
 
 **Answer:** 4
@@ -175,7 +175,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-11 kp=variance-of-rv d=2
+:: id=variance-of-rv-11 kp=variance-of-rv d=2 section=variance-of-rv-sec3
 ? A selector shows one of the five values $0, 1, 2, 3, 4$, each equally likely. Find $\operatorname{Var}[X]$.
 
 **Answer:** 2
@@ -190,7 +190,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-12 kp=variance-of-rv d=2
+:: id=variance-of-rv-12 kp=variance-of-rv d=2 section=variance-of-rv-sec3
 ? The number $X$ of faulty pixels in a display has this PMF.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -211,7 +211,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-13 kp=variance-of-rv d=2
+:: id=variance-of-rv-13 kp=variance-of-rv d=2 section=variance-of-rv-sec4
 ? A selector shows one of the values $1, 2, 3$, each equally likely. Find $\operatorname{SD}[X]$. Give an exact value.
 
 **Answer:** \frac{\sqrt{6}}{3}
@@ -229,7 +229,7 @@ $$\operatorname{SD}[X] = \sqrt{\tfrac23} = \frac{\sqrt2}{\sqrt3} = \frac{\sqrt6}
 
 ---
 
-:: id=variance-of-rv-14 kp=variance-of-rv d=3
+:: id=variance-of-rv-14 kp=variance-of-rv d=3 section=variance-of-rv-sec4
 ? Six VS-100 sensors were tested and the number of failed joints on each was recorded: two sensors had $1$, three had $3$ and one had $5$. Let $X$ be the count on a randomly chosen sensor. Find $\operatorname{SD}[X]$. Give an exact value.
 
 **Answer:** \frac{\sqrt{17}}{3}
@@ -248,7 +248,7 @@ $$\operatorname{Var}[X] = 9 - \left(\frac83\right)^2 = 9 - \frac{64}{9} = \frac{
 
 ---
 
-:: id=variance-of-rv-15 kp=variance-of-rv d=3
+:: id=variance-of-rv-15 kp=variance-of-rv d=3 section=variance-of-rv-sec4
 ? A selector shows one of the five values $1, 2, 3, 4, 5$, each equally likely. Find $\operatorname{SD}[X]$. Give an exact value.
 
 **Answer:** \sqrt{2}
@@ -263,7 +263,7 @@ $$\sigma = \sqrt{\operatorname{Var}[X]}, \qquad \operatorname{Var}[X] = E[X^2] -
 
 ---
 
-:: id=variance-of-rv-16 kp=variance-of-rv d=3
+:: id=variance-of-rv-16 kp=variance-of-rv d=3 section=variance-of-rv-sec1
 ? Some of the probabilities of $X$ are shown below. The last one is missing.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -286,7 +286,7 @@ $$\operatorname{Var}[X] = 3.4 - 1.6^2 = 3.4 - 2.56 = 0.84.$$
 
 ---
 
-:: id=variance-of-rv-17 kp=variance-of-rv d=3
+:: id=variance-of-rv-17 kp=variance-of-rv d=3 section=variance-of-rv-sec3
 ? The PMF of $X$ is shown below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -309,7 +309,7 @@ $$\operatorname{Var}[X] = \frac{43}{6} - \frac{25}{4} = \frac{86}{12} - \frac{75
 
 ---
 
-:: id=variance-of-rv-18 kp=variance-of-rv d=3
+:: id=variance-of-rv-18 kp=variance-of-rv d=3 section=variance-of-rv-sec2
 ? $E[X] = 2.4$ and $E[X^2] = 6.5$. Find $\operatorname{Var}[X]$.
 
 **Answer:** 0.74
@@ -323,7 +323,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-19 kp=variance-of-rv d=3
+:: id=variance-of-rv-19 kp=variance-of-rv d=3 section=variance-of-rv-sec3
 ? Of the capacitors in a lot, $20\%$ measure $10$ units, $50\%$ measure $20$ units and $30\%$ measure $30$ units. Let $X$ be the measurement of a randomly chosen capacitor. Find $\operatorname{Var}[X]$.
 
 **Answer:** 49
@@ -338,7 +338,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-20 kp=variance-of-rv d=3
+:: id=variance-of-rv-20 kp=variance-of-rv d=3 section=variance-of-rv-sec4
 ? The number $X$ of failed units in a lot has PMF $f(x) = \dfrac{x}{10}$ for $x = 1, 2, 3, 4$. Find $\operatorname{SD}[X]$.
 
 **Answer:** 1
@@ -354,7 +354,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-21 kp=variance-of-rv d=3
+:: id=variance-of-rv-21 kp=variance-of-rv d=3 section=variance-of-rv-sec4
 ? A reading is $0$ or $10$, each with probability $0.5$. Find $\operatorname{SD}[X]$.
 
 **Answer:** 5
@@ -369,7 +369,7 @@ $$\sigma = \sqrt{\operatorname{Var}[X]}, \qquad \operatorname{Var}[X] = E[X^2] -
 
 ---
 
-:: id=variance-of-rv-22 kp=variance-of-rv d=3
+:: id=variance-of-rv-22 kp=variance-of-rv d=3 section=variance-of-rv-sec3
 ? A selector shows one of the four values $10, 20, 30, 40$, each equally likely. Find $\operatorname{Var}[X]$.
 
 **Answer:** 125
@@ -384,7 +384,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-23 kp=variance-of-rv d=3
+:: id=variance-of-rv-23 kp=variance-of-rv d=3 section=variance-of-rv-sec4
 ? Ten connectors were checked for bent pins: $5$ had $0$, $3$ had $1$ and $2$ had $2$. Let $X$ be the number of bent pins on a randomly chosen connector. Find $\operatorname{Var}[X]$.
 
 **Answer:** 0.61
@@ -399,7 +399,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-24 kp=variance-of-rv d=4
+:: id=variance-of-rv-24 kp=variance-of-rv d=4 section=variance-of-rv-sec1
 ? The PMF of $X$ is shown below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -424,7 +424,7 @@ $$\operatorname{Var}[X] = 13.8 - 3.4^2 = 13.8 - 11.56 = 2.24.$$
 
 ---
 
-:: id=variance-of-rv-25 kp=variance-of-rv d=4
+:: id=variance-of-rv-25 kp=variance-of-rv d=4 section=variance-of-rv-sec3
 ? The PMF of $X$ is shown below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -449,7 +449,7 @@ $$\operatorname{Var}[X] = 9.2 - 2.6^2 = 9.2 - 6.76 = 2.44.$$
 
 ---
 
-:: id=variance-of-rv-26 kp=variance-of-rv d=4
+:: id=variance-of-rv-26 kp=variance-of-rv d=4 section=variance-of-rv-sec4
 ? The number $X$ of failed units in a pack has PMF $f(x) = \dfrac{6 - x}{15}$ for $x = 1, 2, 3, 4, 5$. Find $\operatorname{SD}[X]$. Give an exact value.
 
 **Answer:** \frac{\sqrt{14}}{3}
@@ -468,7 +468,7 @@ $$\operatorname{Var}[X] = 7 - \frac{49}{9} = \frac{63 - 49}{9} = \frac{14}{9}.$$
 
 ---
 
-:: id=variance-of-rv-27 kp=variance-of-rv d=4
+:: id=variance-of-rv-27 kp=variance-of-rv d=4 section=variance-of-rv-sec4
 ? The number of bent pins was counted on $14$ connectors.
 
 | Bent pins | 1 | 3 | 5 | 7 | 9 |
@@ -490,7 +490,7 @@ $$\operatorname{Var}[X] = E[X^2] - (E[X])^2.$$
 
 ---
 
-:: id=variance-of-rv-28 kp=variance-of-rv d=5
+:: id=variance-of-rv-28 kp=variance-of-rv d=5 section=variance-of-rv-sec4
 ? The number $X$ of defective chips in a tray has PMF $f(x) = \dfrac{x}{21}$ for $x = 1, 2, \dots, 6$. Find $\operatorname{SD}[X]$. Give an exact value.
 
 **Answer:** \frac{2\sqrt{5}}{3}
@@ -509,7 +509,7 @@ $$\operatorname{Var}[X] = 21 - \left(\frac{13}{3}\right)^2 = \frac{189 - 169}{9}
 
 ---
 
-:: id=variance-of-rv-29 kp=variance-of-rv d=5
+:: id=variance-of-rv-29 kp=variance-of-rv d=5 section=variance-of-rv-sec1
 ? The number $X$ of failed units in a pack has $f(0) = 0.2$, $f(1) = p$, $f(2) = 2p$ and $f(3) = 0.2$, and $f(x) = 0$ otherwise. Find $\operatorname{Var}[X]$.
 
 **Answer:** 1.04
@@ -527,7 +527,7 @@ $$\operatorname{Var}[X] = 3.6 - 1.6^2 = 3.6 - 2.56 = 1.04.$$
 
 ---
 
-:: id=variance-of-rv-30 kp=variance-of-rv d=4
+:: id=variance-of-rv-30 kp=variance-of-rv d=4 section=variance-of-rv-sec3
 ? A selector shows one of the twelve values $1, 2, \dots, 12$, each equally likely. Find $\operatorname{Var}[X]$. Give an exact fraction.
 
 **Answer:** \frac{143}{12}

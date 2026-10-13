@@ -1,4 +1,4 @@
-:: id=bayes-two-events-01 kp=bayes-two-events d=1
+:: id=bayes-two-events-01 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? For two events, $P(B \mid A) = 0.2$, $P(A) = 0.3$ and $P(B) = 0.5$. Find $P(A \mid B)$.
 
 **Answer:** 0.12
@@ -15,7 +15,7 @@ $$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}.$$
 
 ---
 
-:: id=bayes-two-events-02 kp=bayes-two-events d=1
+:: id=bayes-two-events-02 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? For two events, $P(C \mid A) = 0.9$, $P(A) = 0.2$ and $P(C) = 0.6$. Find $P(A \mid C)$.
 
 **Answer:** 0.3
@@ -27,7 +27,7 @@ $$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}.$$
 
 ---
 
-:: id=bayes-two-events-03 kp=bayes-two-events d=1
+:: id=bayes-two-events-03 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? For two events, $P(X \mid Y) = 0.35$, $P(Y) = 0.4$ and $P(X) = 0.7$. Find $P(Y \mid X)$.
 
 **Answer:** 0.2
@@ -41,7 +41,7 @@ $$P(Y \mid X) = \frac{P(X \mid Y)\,P(Y)}{P(X)}, \qquad P(X) = P(X \mid Y)\,P(Y) 
 
 ---
 
-:: id=bayes-two-events-04 kp=bayes-two-events d=1
+:: id=bayes-two-events-04 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? For two events, $P(F \mid E) = 0.5$, $P(E) = 0.6$ and $P(F) = 0.75$. Find $P(E \mid F)$.
 
 **Answer:** 0.4
@@ -53,7 +53,7 @@ $$P(Y \mid X) = \frac{P(X \mid Y)\,P(Y)}{P(X)}, \qquad P(X) = P(X \mid Y)\,P(Y) 
 
 ---
 
-:: id=bayes-two-events-05 kp=bayes-two-events d=2
+:: id=bayes-two-events-05 kp=bayes-two-events d=2 section=bayes-two-events-sec1
 ? For two events, $P(B \mid A) = \dfrac12$, $P(A) = \dfrac13$ and $P(B) = \dfrac34$. Find $P(A \mid B)$ as an exact fraction.
 
 **Answer:** \frac{2}{9}
@@ -69,7 +69,7 @@ $$\frac{1/6}{3/4} = \frac16 \times \frac43 = \frac{4}{18} = \frac29.$$
 
 ---
 
-:: id=bayes-two-events-06 kp=bayes-two-events d=1
+:: id=bayes-two-events-06 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? Which expression equals $P(A \mid B)$?
 
 1. $\dfrac{P(A \mid B)\,P(B)}{P(A)}$
@@ -87,7 +87,7 @@ $$\frac{1/6}{3/4} = \frac16 \times \frac43 = \frac{4}{18} = \frac29.$$
 
 ---
 
-:: id=bayes-two-events-07 kp=bayes-two-events d=2
+:: id=bayes-two-events-07 kp=bayes-two-events d=2 section=bayes-two-events-sec1
 ? For two events, $P(A) = 0.2$, $P(B) = 0.5$ and $P(B \mid A) = 0.9$. Which statement about $P(A \mid B)$ is correct?
 
 1. $P(A \mid B) = 0.9$, since it equals $P(B \mid A)$
@@ -107,7 +107,7 @@ $$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}.$$
 
 ---
 
-:: id=bayes-two-events-08 kp=bayes-two-events d=2
+:: id=bayes-two-events-08 kp=bayes-two-events d=2 section=bayes-two-events-sec2
 ? Sixty percent of the units in a shipment come from line 1. Three percent of line-1 units are defective, and $4\%$ of all units in the shipment are defective. A defective unit is chosen at random. What is the probability it came from line 1?
 
 **Answer:** 0.45
@@ -122,7 +122,7 @@ $$P(L \mid D) = \frac{P(D \mid L)\,P(L)}{P(D)}, \qquad P(D) = P(D \mid L)\,P(L) 
 
 ---
 
-:: id=bayes-two-events-09 kp=bayes-two-events d=2
+:: id=bayes-two-events-09 kp=bayes-two-events d=2 section=bayes-two-events-sec2
 ? Thirty percent of VS-100 sensors are shipped to region N. Eight percent of sensors shipped there fail in the field. Overall, $5\%$ of sensors fail in the field. A failed sensor is chosen at random. What is the probability it was shipped to region N?
 
 **Answer:** 0.48
@@ -137,7 +137,7 @@ $$P(N \mid F) = \frac{P(F \mid N)\,P(N)}{P(F)}, \qquad P(F) = P(F \mid N)\,P(N) 
 
 ---
 
-:: id=bayes-two-events-10 kp=bayes-two-events d=2
+:: id=bayes-two-events-10 kp=bayes-two-events d=2 section=bayes-two-events-sec2
 ? One quarter of the circuit boards are rev B. Twelve percent of rev-B boards are returned. Overall, $6\%$ of boards are returned. A returned board is chosen at random. What percentage of such boards are rev B? Give the percentage without the % sign.
 
 **Answer:** 50
@@ -152,7 +152,7 @@ $$P(R \mid T) = \frac{P(T \mid R)\,P(R)}{P(T)}, \qquad P(T) = P(T \mid R)\,P(R) 
 
 ---
 
-:: id=bayes-two-events-11 kp=bayes-two-events d=2
+:: id=bayes-two-events-11 kp=bayes-two-events d=2 section=bayes-two-events-sec2
 ? Forty-five percent of packets travel over link A. Four percent of link-A packets are corrupted, and $3\%$ of all packets are corrupted. A corrupted packet is chosen at random. What is the probability it travelled over link A?
 
 **Answer:** 0.6
@@ -167,7 +167,7 @@ $$P(A \mid C) = \frac{P(C \mid A)\,P(A)}{P(C)}, \qquad P(C) = P(C \mid A)\,P(A) 
 
 ---
 
-:: id=bayes-two-events-12 kp=bayes-two-events d=3
+:: id=bayes-two-events-12 kp=bayes-two-events d=3 section=bayes-two-events-sec2
 ? The night shift makes $35\%$ of the parts. Six percent of night-shift parts are defective, and $4.8\%$ of all parts are defective. A defective part is chosen at random. What is the probability, to the nearest percent, that it came from the night shift? Give the percentage without the % sign.
 
 **Answer:** 44
@@ -186,7 +186,7 @@ $$P(N \mid D) = \frac{0.06 \times 0.35}{0.048} = \frac{0.021}{0.048} = 0.4375.$$
 
 ---
 
-:: id=bayes-two-events-13 kp=bayes-two-events d=1
+:: id=bayes-two-events-13 kp=bayes-two-events d=1 section=bayes-two-events-sec1
 ? In the formula
 
 $$P(\text{sensor is faulty} \mid \text{alarm}) = \frac{P(\text{alarm} \mid \text{faulty})\,P(\text{faulty})}{P(\text{alarm})},$$
@@ -210,7 +210,7 @@ $$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}.$$
 
 ---
 
-:: id=bayes-two-events-14 kp=bayes-two-events d=1
+:: id=bayes-two-events-14 kp=bayes-two-events d=1 section=bayes-two-events-sec3
 ? Bin 1 holds $3$ red and $1$ blue chip. Bin 2 holds $1$ red and $3$ blue chips. A bin is chosen at random and one chip is drawn from it. The chip is red. What is the probability it came from bin 1? Give an exact fraction.
 
 **Answer:** \frac{3}{4}
@@ -227,7 +227,7 @@ $$P(B_1 \mid R) = \frac{\tfrac34 \cdot \tfrac12}{\tfrac12} = \frac{3/8}{1/2} = \
 
 ---
 
-:: id=bayes-two-events-15 kp=bayes-two-events d=1
+:: id=bayes-two-events-15 kp=bayes-two-events d=1 section=bayes-two-events-sec3
 ? Tray 1 holds $2$ working and $2$ faulty chips. Tray 2 holds $3$ working and $1$ faulty chip. A tray is chosen at random and a chip is drawn from it. The chip is faulty. What is the probability it came from tray 1? Give an exact fraction.
 
 **Answer:** \frac{2}{3}
@@ -242,7 +242,7 @@ $$P(T_1 \mid F) = \frac{P(F \mid T_1)\,P(T_1)}{P(F \mid T_1)\,P(T_1) + P(F \mid 
 
 ---
 
-:: id=bayes-two-events-16 kp=bayes-two-events d=1
+:: id=bayes-two-events-16 kp=bayes-two-events d=1 section=bayes-two-events-sec3
 ? Bin 1 holds $1$ white and $4$ black balls. Bin 2 holds $3$ white and $2$ black balls. A bin is chosen at random and one ball is drawn from it. The ball is white. What is the probability it came from bin 2? Give an exact fraction.
 
 **Answer:** \frac{3}{4}
@@ -256,7 +256,7 @@ $$P(B_2 \mid W) = \frac{P(W \mid B_2)\,P(B_2)}{P(W \mid B_1)\,P(B_1) + P(W \mid 
 
 ---
 
-:: id=bayes-two-events-17 kp=bayes-two-events d=2
+:: id=bayes-two-events-17 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? The day shift makes $30\%$ of the parts and the night shift makes the rest. Twenty percent of day-shift parts and $5\%$ of night-shift parts are rejected. A rejected part is chosen at random. What is the probability it is from the day shift? Give your answer to 4 decimal places.
 
 **Answer:** 0.6316
@@ -271,7 +271,7 @@ $$P(D \mid J) = \frac{P(J \mid D)\,P(D)}{P(J)}, \qquad P(J) = P(J \mid D)\,P(D) 
 
 ---
 
-:: id=bayes-two-events-18 kp=bayes-two-events d=2
+:: id=bayes-two-events-18 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? Plant X makes $25\%$ of the chips and plant Y makes the rest. Eight percent of plant-X chips and $2\%$ of plant-Y chips are defective. A defective chip is chosen at random. What is the probability it came from plant X? Give your answer to 4 decimal places.
 
 **Answer:** 0.5714
@@ -287,7 +287,7 @@ $$P(X \mid D) = \frac{P(D \mid X)\,P(X)}{P(D)}, \qquad P(D) = P(D \mid X)\,P(X) 
 
 ---
 
-:: id=bayes-two-events-19 kp=bayes-two-events d=2
+:: id=bayes-two-events-19 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? Thirty percent of web sessions come from mobile devices. Five percent of mobile sessions time out, and $2\%$ of the other sessions time out. A session that timed out is chosen at random. What is the probability it was a mobile session? Give your answer to 4 decimal places.
 
 **Answer:** 0.5172
@@ -303,7 +303,7 @@ $$P(M \mid O) = \frac{P(O \mid M)\,P(M)}{P(O)}, \qquad P(O) = P(O \mid M)\,P(M) 
 
 ---
 
-:: id=bayes-two-events-20 kp=bayes-two-events d=3
+:: id=bayes-two-events-20 kp=bayes-two-events d=3 section=bayes-two-events-sec3
 ? A die is rolled. On a $1$ or $2$ bin 1 is used, and otherwise bin 2 is used. Bin 1 holds $3$ red and $2$ blue marbles, and bin 2 holds $1$ red and $3$ blue marbles. One marble is drawn from the chosen bin and it is red. What is the probability it came from bin 1? Give an exact fraction.
 
 **Answer:** \frac{6}{11}
@@ -319,7 +319,7 @@ $$P(B_1 \mid E) = \frac{P(E \mid B_1)\,P(B_1)}{P(E \mid B_1)\,P(B_1) + P(E \mid 
 
 ---
 
-:: id=bayes-two-events-21 kp=bayes-two-events d=1
+:: id=bayes-two-events-21 kp=bayes-two-events d=1 section=bayes-two-events-sec4
 ? A test detects $90\%$ of defective units and falsely flags $5\%$ of good units. Ten percent of units are defective. A unit is flagged. What is the probability it is defective? Give an exact fraction.
 
 **Answer:** \frac{2}{3}
@@ -334,7 +334,7 @@ $$P(D \mid T) = \frac{P(T \mid D)\,P(D)}{P(T)}, \qquad P(T) = P(T \mid D)\,P(D) 
 
 ---
 
-:: id=bayes-two-events-22 kp=bayes-two-events d=2
+:: id=bayes-two-events-22 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? A test flags $95\%$ of defective units and falsely flags $4\%$ of good units. Two percent of units are defective. A unit is flagged. What is the probability it is defective? Give your answer to 2 decimal places.
 
 **Answer:** 0.33
@@ -350,7 +350,7 @@ $$P(D \mid T) = \frac{P(T \mid D)\,P(D)}{P(T)}, \qquad P(T) = P(T \mid D)\,P(D) 
 
 ---
 
-:: id=bayes-two-events-23 kp=bayes-two-events d=2
+:: id=bayes-two-events-23 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? A test detects $80\%$ of defective units and falsely flags $10\%$ of good units. Twenty percent of units are defective. A unit is flagged. What is the probability it is **not** defective? Give an exact fraction.
 
 **Answer:** \frac{1}{3}
@@ -365,7 +365,7 @@ $$P(D' \mid T) = \frac{P(T \mid D')\,P(D')}{P(T \mid D)\,P(D) + P(T \mid D')\,P(
 
 ---
 
-:: id=bayes-two-events-24 kp=bayes-two-events d=4
+:: id=bayes-two-events-24 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A test detects $90\%$ of defective units and falsely flags $4\%$ of good units. Ten percent of units are defective. A unit is **not** flagged. What is the probability it is defective? Give your answer to 4 decimal places.
 
 **Answer:** 0.0114
@@ -382,7 +382,7 @@ $$P(D \mid T') = \frac{P(T' \mid D)\,P(D)}{P(T' \mid D)\,P(D) + P(T' \mid D')\,P
 
 ---
 
-:: id=bayes-two-events-25 kp=bayes-two-events d=3
+:: id=bayes-two-events-25 kp=bayes-two-events d=3 section=bayes-two-events-sec4
 ? A monitor raises an alarm for $92\%$ of faulty units and for $3\%$ of working units. Three percent of the units are faulty. An alarm sounds. What is the probability the unit is faulty? Give your answer to 4 decimal places.
 
 **Answer:** 0.4868
@@ -399,7 +399,7 @@ $$P(F \mid A) = \frac{P(A \mid F)\,P(F)}{P(A)}, \qquad P(A) = P(A \mid F)\,P(F) 
 
 ---
 
-:: id=bayes-two-events-26 kp=bayes-two-events d=4
+:: id=bayes-two-events-26 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A test detects $90\%$ of defective units and falsely flags $4\%$ of good units. Ten percent of units are defective. A unit is **not** flagged. What is the probability it is good (not defective)? Give your answer to 4 decimal places.
 
 **Answer:** 0.9886
@@ -416,7 +416,7 @@ $$P(D' \mid T') = \frac{P(T' \mid D')\,P(D')}{P(T' \mid D)\,P(D) + P(T' \mid D')
 
 ---
 
-:: id=bayes-two-events-27 kp=bayes-two-events d=4
+:: id=bayes-two-events-27 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A screening test finds $99\%$ of defective units and falsely flags $2\%$ of good units. Only $0.5\%$ of units are defective. A unit is flagged. What is the probability, to the nearest percent, that it is defective? Give the percentage without the % sign.
 
 **Answer:** 20
@@ -432,7 +432,7 @@ $$P(D \mid T) = \frac{P(T \mid D)\,P(D)}{P(T \mid D)\,P(D) + P(T \mid D')\,P(D')
 
 ---
 
-:: id=bayes-two-events-28 kp=bayes-two-events d=2
+:: id=bayes-two-events-28 kp=bayes-two-events d=2 section=bayes-two-events-sec4
 ? A test flags $90\%$ of defective units and falsely flags $5\%$ of good units. Ten percent of units are defective. The tree shows one unit. Fill in the missing branch and the path probabilities.
 
 **Tree:** \text{Unit}
@@ -453,7 +453,7 @@ $$P(H \mid E) = \frac{P(H)\,P(E \mid H)}{P(H)\,P(E \mid H) + P(H')\,P(E \mid H')
 
 ---
 
-:: id=bayes-two-events-29 kp=bayes-two-events d=4
+:: id=bayes-two-events-29 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A test detects $90\%$ of defective units and falsely flags $5\%$ of good units. Ten percent of units are defective. A unit is tested twice with the same test. The two results are independent for a given unit, and both are positive. What is the probability the unit is defective? Give your answer to 4 decimal places.
 
 **Answer:** 0.9730
@@ -470,7 +470,7 @@ $$P(D \mid T) = \frac{P(T \mid D)\,P(D)}{P(T \mid D)\,P(D) + P(T \mid D')\,P(D')
 
 ---
 
-:: id=bayes-two-events-30 kp=bayes-two-events d=4
+:: id=bayes-two-events-30 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A test has $P(\text{positive} \mid \text{defective}) = 0.95$ and $P(\text{positive} \mid \text{good}) = 0.05$. A unit that tests positive is defective with probability $0.5$. What fraction of all units are defective?
 
 **Answer:** 0.05
@@ -489,7 +489,7 @@ $$0.5 = \frac{0.95\,p}{0.95\,p + 0.05\,(1 - p)}.$$
 
 ---
 
-:: id=bayes-two-events-31 kp=bayes-two-events d=3
+:: id=bayes-two-events-31 kp=bayes-two-events d=3 section=bayes-two-events-sec4
 ? A test has $P(\text{positive} \mid \text{defective}) = 0.9$ and $P(\text{positive} \mid \text{good}) = 0.1$. Which statements are true?
 
 I. If $P(\text{defective}) = 0.5$, then $P(\text{defective} \mid \text{positive}) = 0.9$.
@@ -516,7 +516,7 @@ $$P(D \mid +) = \frac{P(+ \mid D)\,P(D)}{P(+ \mid D)\,P(D) + P(+ \mid D')\,P(D')
 
 ---
 
-:: id=bayes-two-events-32 kp=bayes-two-events d=4
+:: id=bayes-two-events-32 kp=bayes-two-events d=4 section=bayes-two-events-sec4
 ? A test finds $99\%$ of defective units and falsely flags $1\%$ of good units. One unit in a thousand is defective. A unit is flagged. What is the probability it is defective? Give your answer to 4 decimal places.
 
 **Answer:** 0.0902
@@ -533,7 +533,7 @@ $$P(D \mid T) = \frac{P(T \mid D)\,P(D)}{P(T \mid D)\,P(D) + P(T \mid D')\,P(D')
 
 ---
 
-:: id=bayes-two-events-33 kp=bayes-two-events d=2
+:: id=bayes-two-events-33 kp=bayes-two-events d=2 section=bayes-two-events-sec1
 ? Match the names: in $P(\text{has disease} \mid \text{65+}) = P(\text{has disease}) \cdot \dfrac{P(\text{65+} \mid \text{has disease})}{P(\text{65+})}$, which of the following is the **posterior**?
 
 1. $P(\text{has disease})$
@@ -553,7 +553,7 @@ $$P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}.$$
 
 ---
 
-:: id=bayes-two-events-34 kp=bayes-two-events d=3
+:: id=bayes-two-events-34 kp=bayes-two-events d=3 section=bayes-two-events-sec4
 ? A lot has $2000$ sensors. Of these, $100$ are defective. The test flags $90$ of the defective sensors and also flags $76$ of the good sensors. A sensor is flagged. What is the probability it is defective? Give your answer to 4 decimal places.
 
 **Answer:** 0.5422
@@ -569,7 +569,7 @@ $$P(H \mid E) = \frac{n(H \cap E)}{n(E)}.$$
 
 ---
 
-:: id=bayes-two-events-35 kp=bayes-two-events d=3
+:: id=bayes-two-events-35 kp=bayes-two-events d=3 section=bayes-two-events-sec4
 ? Machine A makes $55\%$ of the parts and machine B makes $45\%$. Two percent of A's parts and $3\%$ of B's parts are defective. A defective part is chosen at random. What is the probability it came from machine B? Give your answer to 4 decimal places.
 
 **Answer:** 0.5510
@@ -586,7 +586,7 @@ $$P(B \mid D) = \frac{P(D \mid B)\,P(B)}{P(D)}, \qquad P(D) = P(D \mid A)\,P(A) 
 
 ---
 
-:: id=bayes-two-events-36 kp=bayes-two-events d=5
+:: id=bayes-two-events-36 kp=bayes-two-events d=5 section=bayes-two-events-sec4
 ? Before a lot is shipped, a unit is tested by two different tests. Test 1 flags $90\%$ of defective units and $5\%$ of good ones. Test 2 flags $80\%$ of defective units and $10\%$ of good ones. Two percent of units are defective. For a given unit the two tests are independent. A unit is flagged by **both** tests. What is the probability it is defective? Give your answer to 4 decimal places.
 
 **Answer:** 0.7461

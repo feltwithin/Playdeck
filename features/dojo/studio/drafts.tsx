@@ -288,6 +288,20 @@ function CommitPanel({ draft, savedRev }: { draft: Draft; savedRev: number }) {
               : `Adds “${draft.topicKey}” to the course and publishes it.`}
           </p>
         ) : null}
+        {courseId && draft.acceptsWith.length > 0 ? (
+          <p className="text-xs font-medium">
+            Part of a split: accepting also accepts{" "}
+            {draft.acceptsWith.map((d, i) => (
+              <span key={d.id}>
+                {i > 0 ? ", " : ""}
+                <Link className="underline" href={`/studio/dojo/drafts/${d.id}`}>
+                  {d.topicKey}
+                </Link>
+              </span>
+            ))}
+            , in one publish.
+          </p>
+        ) : null}
         {result && result.alsoPublishes.length > 0 ? (
           <p className="text-xs text-muted-foreground">
             Also publishes unpublished changes in: {result.alsoPublishes.join(", ")}.

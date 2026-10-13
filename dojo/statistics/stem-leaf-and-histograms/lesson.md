@@ -44,7 +44,7 @@ The finished diagram looks like a histogram turned on its side: the length of a 
 ---
 
 ## Example: building a stem-and-leaf diagram
-:: role=example kp=stem-and-leaf
+:: role=example kp=stem-and-leaf id=stem-and-leaf-sec1
 
 Fifteen VS-100 units were timed from power-on until the output was steady. The times in seconds were
 
@@ -112,7 +112,7 @@ You never need to rewrite the data. Count leaves, and read off the stem for each
 ---
 
 ## Example: median and quartiles from a diagram
-:: role=example kp=stem-and-leaf
+:: role=example kp=stem-and-leaf id=stem-and-leaf-sec2
 
 Eighteen packets were timed crossing a network link. The ordered diagram is below, with key $1 \mid 2$ meaning $12$ ms.
 
@@ -177,7 +177,7 @@ The diagram is still a sorted list. Reading order is stem by stem, and within a 
 ---
 
 ## Example: a split-stem diagram with decimals
-:: role=example kp=stem-and-leaf
+:: role=example kp=stem-and-leaf id=stem-and-leaf-sec3
 
 Eighteen supply-voltage readings, in volts, are
 
@@ -245,7 +245,7 @@ The notation $40 \le x < 50$ means "from $40$ up to, but not including, $50$". E
 ---
 
 ## Example: choosing class intervals
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec1
 
 Forty wire-bond pull strengths range from $7.6$ N to $31.9$ N. Choose equal-width classes starting at a round number and say how many there are.
 
@@ -291,7 +291,7 @@ The only place people slip is a value that sits exactly on a boundary. Remember 
 ---
 
 ## Example: tallying data into classes
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec2
 
 Twelve solder-joint heights, in micrometres, are
 
@@ -350,7 +350,7 @@ Two further columns appear often. The **relative frequency** of a class is its f
 ---
 
 ## Example: finding a missing frequency
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec3
 
 Forty lengths are tallied below, but the frequency of the fourth class was smudged.
 
@@ -397,7 +397,7 @@ $$\text{missing} = 40 - 34 = 6.$$
 ---
 
 ## Example: relative and cumulative frequency
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec4
 
 Forty bit-rate measurements, in Mb/s, are tallied below. Add the relative and cumulative frequency, and find the fraction of the measurements below $40$.
 
@@ -454,7 +454,7 @@ Two features separate a histogram from an ordinary bar chart:
 ---
 
 ## Example: drawing a histogram from a frequency table
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec5
 
 Twenty-eight VS-100 settling times are tallied below. Describe the correct histogram.
 
@@ -524,7 +524,7 @@ For the class $40 \le x < 50$ with frequency $7$ the midpoint is $\dfrac{40 + 50
 ---
 
 ## Example: plotting a class on a frequency polygon
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec6
 
 A frequency polygon is drawn for the class $120 \le x < 130$, which has frequency $9$. Find the coordinates of its point.
 
@@ -580,7 +580,7 @@ Peaks are located by *midpoint*, because the polygon plots midpoints. The talles
 ---
 
 ## Example: reading a frequency polygon
-:: role=example kp=frequency-histograms
+:: role=example kp=frequency-histograms id=frequency-histograms-sec7
 
 The polygon below shows the start-up times, in seconds, of a batch of VS-100 sensors. Describe its peaks.
 
@@ -648,7 +648,7 @@ A clear sign of a potential outlier is a small bar on its own on the far side of
 ---
 
 ## Example: clusters, gaps and a potential outlier
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec1
 
 The histogram shows the daily downtime, in minutes, of a test server over $23$ days. Describe the clusters, the gap and any potential outlier.
 
@@ -716,7 +716,7 @@ A good description has two parts: the shape you see, and what it says in context
 ---
 
 ## Example: shape in context
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec2
 
 A histogram of the offset voltage, in mV, of $60$ VS-100 sensors is roughly symmetric with one central peak. Complete the description and say what it means for the sensors.
 
@@ -772,7 +772,7 @@ An outlier on a dot plot is a dot far to the left or right of the main group, us
 ---
 
 ## Example: finding outliers on a dot plot
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec3
 
 The dot plot shows the percentage yield of $14$ production lots. How many outliers does it have, and what is their value?
 
@@ -830,7 +830,7 @@ Compare the lengths of the two stretches beyond the tallest part of the plot. A 
 ---
 
 ## Example: identifying skew on a dot plot
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec4
 
 The dot plot shows the number of hours that each of $22$ engineers spent on a design review. Describe the shape.
 
@@ -898,7 +898,7 @@ The shortcut needs a distribution that really is symmetric. If it is skewed, the
 ---
 
 ## Example: mean and median of a symmetric dot plot
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec5
 
 The dot plot is perfectly symmetric. Find its mean and median.
 
@@ -963,7 +963,7 @@ The mean also reacts to the extreme values in the tail, which the median ignores
 ---
 
 ## Example: where does the mean fall?
-:: role=example kp=distribution-shape
+:: role=example kp=distribution-shape id=distribution-shape-sec6
 
 The dot plot shows how many minutes each of $22$ students spent on an exercise.
 

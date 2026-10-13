@@ -356,17 +356,16 @@ async function checkForks(
 export async function buildPlan(
   ctx: ActionCtx,
   courseId: Id<"dojoCourses">,
-  withSource?: { topicKey: string; markdown: string }
+  /** Drafts swapped in for their topics (a split accepts several at once). */
+  withSources: { topicKey: string; markdown: string }[] = []
 ): Promise<Plan> {
   const state: CourseState | null = await ctx.runQuery(internal.dojo.studio.publish.loadCourseState, {
     courseId,
   })
   if (!state) fail("Course not found.")
-  if (withSource) {
-    state.sources = [
-      ...state.sources.filter((src) => src.topicKey !== withSource.topicKey),
-      withSource,
-    ]
+  if (withSources.length > 0) {
+    const swapped = new Set(withSources.map((s) => s.topicKey))
+    state.sources = [...state.sources.filter((src) => !swapped.has(src.topicKey)), ...withSources]
   }
   const items: PublishedSnapshot["items"] = []
   let cursor: string | null = null
@@ -400,6 +399,20 @@ export async function buildPlan(
     })
     compiled.course = null
   }
+  // `from:` names a KP students may have progress on: it must be published (retired is fine).
+  const publishedKps = new Set(state.kps.map((k) => k.key))
+  for (const kp of compiled.course?.kps ?? []) {
+    for (const key of kp.fromKeys) {
+      if (publishedKps.has(key)) continue
+      const line = compiled.topics[kp.topicKey]?.kps.find((k) => k.key === kp.key)?.line ?? 0
+      compiled.errors.push({
+        topicKey: kp.topicKey,
+        line,
+        message: `KP "${kp.key}": \`from\` names "${key}", which was never published in this course.`,
+      })
+    }
+  }
+  if (compiled.errors.length > 0) compiled.course = null
   const snapshot: PublishedSnapshot = {
     topics: state.topics,
     kps: state.kps,
@@ -520,7 +533,7 @@ export async function runPublish(
     })
 
     const changedKps = new Set([...diff.kps.added, ...diff.kps.changed])
-    await ctx.runMutation(internal.dojo.studio.publish.writeKps, {
+    const carryOver: Id<"dojoKps">[] = await ctx.runMutation(internal.dojo.studio.publish.writeKps, {
       courseId,
       upserts: course.kps.filter((k) => changedKps.has(k.key)),
       retire: diff.kps.retired,
@@ -560,6 +573,9 @@ export async function runPublish(
       summary: { added: count("added"), changed: count("changed"), retired: count("retired") },
       answerKeyChangeKeys: diff.answerKeyChanges,
     })
+    if (carryOver.length > 0) {
+      await ctx.runMutation(internal.dojo.studio.publish.startCarryOver, { kpIds: carryOver })
+    }
     const fixedItemKeys = [...diff.items.changed, ...diff.items.retired]
     for (let i = 0; i < fixedItemKeys.length; i += ITEM_BATCH) {
       await ctx.runMutation(internal.dojo.studio.publish.closeFixedReports, {
@@ -671,6 +687,7 @@ const compiledKpValidator = v.object({
   title: v.string(),
   order: v.number(),
   prerequisiteKeys: v.array(v.string()),
+  fromKeys: v.array(v.string()),
   entryB: v.number(),
   passB: v.number(),
   contentHash: v.string(),
@@ -709,15 +726,32 @@ export const writeKps = internalMutation({
       }
     }
     const all = await contentByKey(ctx, args.courseId, kpsByKey)
+    const own = await kpsByKey(ctx, args.courseId)
+    // KPs whose `from:` gained a KP: their students' progress is carried over.
+    const carryOver: Id<"dojoKps">[] = []
     for (let i = 0; i < args.upserts.length; i++) {
+      const fromKpIds = args.upserts[i].fromKeys.map((k) => requireId(own, k, "KP"))
+      const before = new Set(existing.get(args.upserts[i].key)?.fromKpIds ?? [])
       await ctx.db.patch("dojoKps", written[i], {
         prerequisiteKpIds: args.upserts[i].prerequisiteKeys.map((k) => requireId(all, k, "KP")),
+        fromKpIds: fromKpIds.length > 0 ? fromKpIds : undefined,
       })
+      if (fromKpIds.some((id) => !before.has(id))) carryOver.push(written[i])
     }
-    const own = await kpsByKey(ctx, args.courseId)
     for (const key of args.retire) {
       const row = own.get(key)
       if (row) await ctx.db.patch("dojoKps", row._id, { retired: true })
+    }
+    return carryOver
+  },
+})
+
+/** Starts the carry-over replays, once the publish has written everything. */
+export const startCarryOver = internalMutation({
+  args: { kpIds: v.array(v.id("dojoKps")) },
+  handler: async (ctx, args) => {
+    for (const kpId of args.kpIds) {
+      await ctx.scheduler.runAfter(0, internal.dojo.jobs.carryOver.run, { kpId })
     }
     return null
   },

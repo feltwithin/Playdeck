@@ -1,4 +1,4 @@
-:: id=pmf-01 kp=pmf d=1
+:: id=pmf-01 kp=pmf d=1 section=pmf-sec1
 ? Which of these are discrete random variables?
 
 I. The number of sensors in a shipment of $200$ that arrive damaged.
@@ -24,7 +24,7 @@ III. The number of solder joints that fail inspection on a board.
 
 ---
 
-:: id=pmf-02 kp=pmf d=2
+:: id=pmf-02 kp=pmf d=2 section=pmf-sec1
 ? Which of these are discrete random variables?
 
 I. The number of alarms a monitor raises during one shift.
@@ -50,7 +50,7 @@ III. The number of test runs until a unit first passes.
 
 ---
 
-:: id=pmf-03 kp=pmf d=3
+:: id=pmf-03 kp=pmf d=3 section=pmf-sec1
 ? Which of these are discrete random variables?
 
 I. The number of bits received in error in a $64$-bit word.
@@ -76,7 +76,7 @@ III. The time, in microseconds, between two packet arrivals.
 
 ---
 
-:: id=pmf-04 kp=pmf d=1
+:: id=pmf-04 kp=pmf d=1 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \begin{cases} 0.5, & x = 1 \\ 0.6, & x = 2 \end{cases} \qquad g(x) = \begin{cases} 0.5, & x = 1 \\ 0.5, & x = 2 \end{cases} \qquad h(x) = \begin{cases} 1.5, & x = 1 \\ -0.5, & x = 2 \end{cases}$$
@@ -99,7 +99,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-05 kp=pmf d=2
+:: id=pmf-05 kp=pmf d=2 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \begin{cases} 0.2, & x = 0 \\ 0.5, & x = 1 \\ 0.3, & x = 2 \end{cases} \qquad g(x) = \begin{cases} 0.2, & x = 0 \\ 0.5, & x = 1 \\ 0.4, & x = 2 \end{cases} \qquad h(x) = \begin{cases} 0.2, & x = 0 \\ 0.5, & x = 1 \end{cases}$$
@@ -122,7 +122,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-06 kp=pmf d=2
+:: id=pmf-06 kp=pmf d=2 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \begin{cases} \tfrac14, & x = 3 \\ \tfrac12, & x = 4 \\ \tfrac14, & x = 5 \end{cases} \qquad g(x) = \begin{cases} 0, & x = 3 \\ \tfrac12, & x = 4 \\ \tfrac12, & x = 5 \end{cases} \qquad h(x) = \begin{cases} \tfrac14, & x = 3 \\ \tfrac12, & x = 4 \\ \tfrac12, & x = 5 \end{cases}$$
@@ -145,7 +145,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-07 kp=pmf d=3
+:: id=pmf-07 kp=pmf d=3 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \begin{cases} 0.1, & x = 0 \\ 0.2, & x = 1 \\ 0.3, & x = 2 \\ 0.4, & x = 3 \end{cases} \qquad g(x) = \begin{cases} 0.25, & x = 0 \\ 0.25, & x = 1 \\ 0.25, & x = 2 \\ 0.25, & x = 3 \end{cases} \qquad h(x) = \begin{cases} 0.1, & x = 0 \\ 0.2, & x = 1 \\ 0.3, & x = 2 \\ 0.3, & x = 3 \end{cases}$$
@@ -168,7 +168,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-08 kp=pmf d=4
+:: id=pmf-08 kp=pmf d=4 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \frac{x}{10}, \; x = 1, 2, 3, 4 \qquad g(x) = \frac{x}{6}, \; x = 1, 2, 3, 4 \qquad h(x) = \frac{2 - x}{2}, \; x = 0, 1, 2, 3$$
@@ -191,7 +191,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-09 kp=pmf d=4
+:: id=pmf-09 kp=pmf d=4 section=pmf-sec2
 ? Which of these functions are valid PMFs?
 
 $$f(x) = \frac{x}{21}, \; x = 1, \dots, 6 \qquad g(x) = \frac{x}{15}, \; x = 1, \dots, 6 \qquad h(x) = \frac{7 - x}{21}, \; x = 1, \dots, 6$$
@@ -214,7 +214,7 @@ $$0 \le f(x) \le 1 \text{ for every } x, \qquad \sum_x f(x) = 1.$$
 
 ---
 
-:: id=pmf-10 kp=pmf d=1
+:: id=pmf-10 kp=pmf d=1 section=pmf-sec3
 ? The number $X$ of failed sensors in a test has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -234,7 +234,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-11 kp=pmf d=1
+:: id=pmf-11 kp=pmf d=1 section=pmf-sec3
 ? The number $X$ of defective boards in a small lot has the PMF below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -254,7 +254,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-12 kp=pmf d=1
+:: id=pmf-12 kp=pmf d=1 section=pmf-sec3
 ? The number $Y$ of retries needed by a transmission has the PMF below.
 
 | $y$ | 10 | 20 | 30 |
@@ -274,7 +274,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-13 kp=pmf d=2
+:: id=pmf-13 kp=pmf d=2 section=pmf-sec3
 ? The number $X$ of faulty relays in a pack has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -294,7 +294,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-14 kp=pmf d=2
+:: id=pmf-14 kp=pmf d=2 section=pmf-sec3
 ? The number $X$ of rejected units in a sample has the PMF below.
 
 | $x$ | 1 | 2 | 3 | 4 |
@@ -314,7 +314,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-15 kp=pmf d=2
+:: id=pmf-15 kp=pmf d=2 section=pmf-sec3
 ? The sampled voltage level $X$ (in volts) of a signal has the PMF below.
 
 | $x$ | $\frac14$ | $\frac12$ | $\frac34$ | $1$ |
@@ -334,7 +334,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-16 kp=pmf d=3
+:: id=pmf-16 kp=pmf d=3 section=pmf-sec3
 ? The number $X$ of lost packets in a burst has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -355,7 +355,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-17 kp=pmf d=4
+:: id=pmf-17 kp=pmf d=4 section=pmf-sec3
 ? The number $X$ of bit errors in a short packet has the PMF
 
 $$f(x) = \frac{x}{15}, \quad x = 1, 2, 3, 4, 5.$$
@@ -374,7 +374,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-18 kp=pmf d=4
+:: id=pmf-18 kp=pmf d=4 section=pmf-sec3
 ? The number $X$ of cracked tiles in a panel has the PMF
 
 $$f(x) = \frac{6 - x}{15}, \quad x = 1, 2, 3, 4, 5.$$
@@ -393,7 +393,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-19 kp=pmf d=1
+:: id=pmf-19 kp=pmf d=1 section=pmf-sec4
 ? The number $X$ of failed tests in a run has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -414,7 +414,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-20 kp=pmf d=2
+:: id=pmf-20 kp=pmf d=2 section=pmf-sec4
 ? The number $X$ of retries before a link connects has the PMF below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 |
@@ -435,7 +435,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-21 kp=pmf d=2
+:: id=pmf-21 kp=pmf d=2 section=pmf-sec4
 ? The number $X$ of defects found on a wafer has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -456,7 +456,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-22 kp=pmf d=2
+:: id=pmf-22 kp=pmf d=2 section=pmf-sec4
 ? The number $X$ of seconds a unit takes to reset has the PMF below.
 
 | $x$ | 2 | 4 | 6 | 8 |
@@ -477,7 +477,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-23 kp=pmf d=2
+:: id=pmf-23 kp=pmf d=2 section=pmf-sec4
 ? The ratio $X$ of used to rated current has the PMF below.
 
 | $x$ | $\frac12$ | $1$ | $\frac32$ | $2$ |
@@ -498,7 +498,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-24 kp=pmf d=3
+:: id=pmf-24 kp=pmf d=3 section=pmf-sec4
 ? The number $X$ of failed units in a batch has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -520,7 +520,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-25 kp=pmf d=3
+:: id=pmf-25 kp=pmf d=3 section=pmf-sec4
 ? The number $X$ of bit flips in a block has the PMF below.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -542,7 +542,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-26 kp=pmf d=3
+:: id=pmf-26 kp=pmf d=3 section=pmf-sec4
 ? The number $X$ of faults in a module has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |
@@ -564,7 +564,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-27 kp=pmf d=3
+:: id=pmf-27 kp=pmf d=3 section=pmf-sec4
 ? The number $X$ of retries a connection needs has the PMF below.
 
 | $x$ | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -586,7 +586,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-28 kp=pmf d=4
+:: id=pmf-28 kp=pmf d=4 section=pmf-sec4
 ? The number $X$ of defective chips in a pack has the PMF
 
 $$f(x) = \frac{x}{21}, \quad x = 1, 2, 3, 4, 5, 6.$$
@@ -606,7 +606,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-29 kp=pmf d=4
+:: id=pmf-29 kp=pmf d=4 section=pmf-sec4
 ? The number $X$ of intermittent faults in a link has the PMF
 
 $$f(x) = \frac{5 - x}{10}, \quad x = 1, 2, 3, 4.$$
@@ -626,7 +626,7 @@ The signs $\le$ and $\ge$ include the end point; $<$ and $>$ leave it out.
 
 ---
 
-:: id=pmf-30 kp=pmf d=4
+:: id=pmf-30 kp=pmf d=4 section=pmf-sec4
 ? The number $X$ of defects on a panel has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
@@ -647,7 +647,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-31 kp=pmf d=3
+:: id=pmf-31 kp=pmf d=3 section=pmf-sec4
 ? The PMF of a count $X$ is given for $x = 1, 2, 3, 4, 5$. Fill in the sum that gives $P(2 \le X < 5)$.
 
 **Template:** $P(2 \le X < 5) = f(\blank{2}) + f(\blank{3}) + f(\blank{4})$
@@ -662,7 +662,7 @@ $$P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-32 kp=pmf d=1
+:: id=pmf-32 kp=pmf d=1 section=pmf-sec3
 ? The number $X$ of failed solder joints on a board has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 |
@@ -682,7 +682,7 @@ $$P(X \notin A) = 1 - P(X \in A), \qquad P(X \in A) = \sum_{x \in A} f(x).$$
 
 ---
 
-:: id=pmf-33 kp=pmf d=3
+:: id=pmf-33 kp=pmf d=3 section=pmf-sec4
 ? The number $X$ of faulty relays in a pack has the PMF below.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 |

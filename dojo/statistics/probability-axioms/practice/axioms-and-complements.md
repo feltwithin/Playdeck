@@ -1,4 +1,4 @@
-:: id=axioms-and-complements-01 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-01 kp=axioms-and-complements d=1 section=axioms-and-complements-sec2
 ? Two fair coins are tossed. Let $A$ be the event "we get exactly one head". Which description of $A'$ and value of $P(A')$ is correct?
 
 1. $A'$ is "two heads", $P(A') = 0.25$
@@ -18,7 +18,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=axioms-and-complements-02 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-02 kp=axioms-and-complements d=1 section=axioms-and-complements-sec2
 ? A fair die is rolled. Let $A$ be the event "the result is a multiple of $3$", and $P(A) = \dfrac13$. Which description of $A'$ and value of $P(A')$ is correct?
 
 1. $A'$ is "a multiple of $3$", $P(A') = \dfrac23$
@@ -38,7 +38,7 @@ $$P(A') = 1 - P(A).$$
 
 ---
 
-:: id=axioms-and-complements-03 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-03 kp=axioms-and-complements d=1 section=axioms-and-complements-sec3
 ? Three cards are dealt from a deck. Let $A$ be the event "none of the three cards is a heart", and suppose $P(A) = 0.41$. What is the probability that at least one of the three cards is a heart?
 
 **Answer:** 0.59
@@ -52,7 +52,7 @@ $$P(A') = 1 - P(A).$$
 
 ---
 
-:: id=axioms-and-complements-04 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-04 kp=axioms-and-complements d=1 section=axioms-and-complements-sec3
 ? A sample of $6$ units is inspected, and the probability that every unit passes is $0.37$. What is the probability that at least one unit fails?
 
 **Answer:** 0.63
@@ -66,7 +66,7 @@ $$P(A') = 1 - P(A).$$
 
 ---
 
-:: id=axioms-and-complements-05 kp=axioms-and-complements d=2
+:: id=axioms-and-complements-05 kp=axioms-and-complements d=2 section=axioms-and-complements-sec4
 ? A bag holds $4$ red and $4$ blue balls. A ball is drawn, put back, and a second ball is drawn. Let $A$ be the event "both balls are red". Which statements are true?
 
 I. $P(A) = 0.5$
@@ -92,7 +92,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=axioms-and-complements-06 kp=axioms-and-complements d=2
+:: id=axioms-and-complements-06 kp=axioms-and-complements d=2 section=axioms-and-complements-sec4
 ? One card is drawn from a standard $52$-card deck. Let $A$ be the event "the card is a spade". Which statements are true?
 
 I. $P(A) = 0.25$
@@ -118,7 +118,7 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=axioms-and-complements-07 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-07 kp=axioms-and-complements d=1 section=axioms-and-complements-sec1
 ? A controller is always in exactly one of four modes. The probabilities of three are $P(\text{idle}) = 0.45$, $P(\text{run}) = 0.30$ and $P(\text{test}) = 0.15$. Find $P(\text{error})$.
 
 **Answer:** 0.1
@@ -133,7 +133,7 @@ and when the outcomes are mutually exclusive and make up $S$, their probabilitie
 
 ---
 
-:: id=axioms-and-complements-08 kp=axioms-and-complements d=1
+:: id=axioms-and-complements-08 kp=axioms-and-complements d=1 section=axioms-and-complements-sec3
 ? A fault occurs in a test run with probability $P(A) = \dfrac{3}{8}$. What is the probability that no fault occurs? Give a fraction.
 
 **Answer:** \frac{5}{8}
@@ -147,7 +147,7 @@ $$P(A') = 1 - P(A).$$
 
 ---
 
-:: id=axioms-and-complements-09 kp=axioms-and-complements d=2
+:: id=axioms-and-complements-09 kp=axioms-and-complements d=2 section=axioms-and-complements-sec2
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit **passes both** tests.
 
 **Venn:** A, B
@@ -162,7 +162,7 @@ $$(A \cup B)' = A' \cap B', \qquad P\big((A \cup B)'\big) = 1 - P(A \cup B).$$
 
 ---
 
-:: id=axioms-and-complements-10 kp=axioms-and-complements d=2
+:: id=axioms-and-complements-10 kp=axioms-and-complements d=2 section=axioms-and-complements-sec1
 ? Which of these numbers can **not** be the probability of an event?
 
 1. $0.04$
@@ -182,7 +182,7 @@ $$0 \le P(A) \le 1.$$
 
 ---
 
-:: id=axioms-and-complements-11 kp=axioms-and-complements d=2
+:: id=axioms-and-complements-11 kp=axioms-and-complements d=2 section=axioms-and-complements-sec1
 ? A sensor reading falls in one of four ranges $a$, $b$, $c$, $d$. Which assignment of probabilities $(P(a), P(b), P(c), P(d))$ is valid?
 
 1. $(0.3,\ 0.3,\ 0.3,\ 0.3)$
@@ -202,7 +202,7 @@ $$0 \le P(\text{outcome}) \le 1 \quad\text{for each outcome}, \qquad P(S) = 1.$$
 
 ---
 
-:: id=axioms-and-complements-12 kp=axioms-and-complements d=3
+:: id=axioms-and-complements-12 kp=axioms-and-complements d=3 section=axioms-and-complements-sec3
 ? A box holds $12$ relays, of which $3$ are defective. Four relays are taken at random. What is the probability that at least one is defective? Give a fraction.
 
 **Answer:** \frac{41}{55}
@@ -217,7 +217,7 @@ $$P(A) = 1 - P(A').$$
 
 ---
 
-:: id=axioms-and-complements-13 kp=axioms-and-complements d=3
+:: id=axioms-and-complements-13 kp=axioms-and-complements d=3 section=axioms-and-complements-sec5
 ? Three people are chosen at random, and all three were born in June, which has $30$ days. Each birthday is equally likely to be any of the $30$ days. What is the probability that at least two of them share a birthday? Round to three decimal places.
 
 **Answer:** 0.098
@@ -233,7 +233,7 @@ $$P(A) = 1 - P(A').$$
 
 ---
 
-:: id=axioms-and-complements-14 kp=axioms-and-complements d=3
+:: id=axioms-and-complements-14 kp=axioms-and-complements d=3 section=axioms-and-complements-sec5
 ? Five babies are born during one week. Assume each is equally likely to be born on any of the $7$ days, independently. What is the probability that at least two of them share a birth day? Round to three decimal places.
 
 **Answer:** 0.85
@@ -249,7 +249,7 @@ $$P(A) = 1 - P(A').$$
 
 ---
 
-:: id=axioms-and-complements-15 kp=axioms-and-complements d=3
+:: id=axioms-and-complements-15 kp=axioms-and-complements d=3 section=axioms-and-complements-sec2
 ? Let $A$, $B$ and $C$ be the events that a unit fails the heat, vibration and humidity tests. Shade the event that the unit does **not** fail all three tests.
 
 **Venn:** A, B, C
@@ -264,7 +264,7 @@ $$P(A) = 1 - P(A').$$
 
 ---
 
-:: id=axioms-and-complements-16 kp=axioms-and-complements d=4
+:: id=axioms-and-complements-16 kp=axioms-and-complements d=4 section=axioms-and-complements-sec3
 ? A $4$-digit code uses the digits $0$ to $9$, and each digit is chosen at random with repeats allowed. What is the probability that the code contains at least one $7$? Round to three decimal places.
 
 **Answer:** 0.344
@@ -280,7 +280,7 @@ $$P(A) = 1 - P(A').$$
 
 ---
 
-:: id=axioms-and-complements-17 kp=axioms-and-complements d=4
+:: id=axioms-and-complements-17 kp=axioms-and-complements d=4 section=axioms-and-complements-sec3
 ? A lot has $20$ chips, of which $5$ are faulty. Six chips are taken at random. What is the probability that at least one is faulty? Round to three decimal places.
 
 **Answer:** 0.871
@@ -298,7 +298,7 @@ $$P(A') = \frac{5005}{38\,760} \approx 0.129.$$
 
 ---
 
-:: id=axioms-and-complements-18 kp=axioms-and-complements d=5
+:: id=axioms-and-complements-18 kp=axioms-and-complements d=5 section=axioms-and-complements-sec5
 ? Five people are chosen at random, and each birthday is equally likely to be any of the $365$ days of a year. What is the probability that at least two of them share a birthday? Round to four decimal places.
 
 **Answer:** 0.0271

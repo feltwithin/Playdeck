@@ -409,6 +409,37 @@ A topic that is still one large `.md` file: run `dojo.mjs split <file> --drop-ex
 Explain becomes the Solution's steps where the block has no Solution, and is deleted where it has
 one. The original file is removed only when every block survived the split.
 
+## Splitting a published topic
+
+A long topic becomes several short ones (one MA lesson each). Students keep their progress:
+
+- **Reuse the old topic key** for the first new topic, so no topic is left behind. (A published topic
+  can't be deleted; the key just gets a new title and content.)
+- **Keep a KP's key** when the KP survives whole: its row, and every student's progress, stay.
+- **A new KP that takes over part of an old one names it in `from:`**, as bare KP keys:
+  ```yaml
+    - key: binomial-cdf-tables
+      title: Binomial probabilities from CDF tables
+      prerequisites: [binomial-pmf]
+      from: [binomial-cumulative]
+  ```
+  Replay then reads the old KP's answers as this KP's own, and publish replays every student who
+  had progress on it. Several new KPs may name the same old KP. Never drop a `from:` once
+  published; it is what keeps that progress.
+- **Move items by keeping their ids** (attempts and stats stay with the row). New items get new ids.
+- Update every other topic whose prerequisites name a KP that moved or was renamed.
+
+Check and upload the whole split together, as one group. Studio accepts the group in one publish,
+so moved ids and KPs never sit in two topics at once:
+
+```bash
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs check dojo/<course>/<old-key> dojo/<course>/<new-1> … --course <course>
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload dojo/<course>/<old-key> dojo/<course>/<new-1> … \
+  --course <course> --group split-<old-key> --notes "…"
+```
+
+Include the topics whose prerequisites you updated in the same group.
+
 ## Dojo-ifying a TakeAway
 
 Map its cards to tutorial and example blocks and its checks to lesson checks, infer KPs from the

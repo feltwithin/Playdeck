@@ -34,7 +34,7 @@ Because the quartiles cut the sorted data into four parts of about equal size, e
 ---
 
 ## Example: reading values off a box plot
-:: role=example kp=five-number-summary
+:: role=example kp=five-number-summary id=five-number-summary-sec1
 
 The box plot shows the settling times of a batch of VS-100 sensors, in milliseconds. Find the median, then the other four numbers of the summary.
 
@@ -99,7 +99,7 @@ When describing a spread, prefer the IQR to the range. The IQR is hardly affecte
 ---
 
 ## Example: describing centre and spread
-:: role=example kp=five-number-summary
+:: role=example kp=five-number-summary id=five-number-summary-sec2
 
 The box plot shows the number of milliseconds that each of a set of packets spent in a buffer. Give a typical value and say how wide the middle half of the data is.
 
@@ -166,7 +166,7 @@ Because only positions matter, a box plot can be described by lengths: the box l
 ---
 
 ## Example: from the five numbers to the plot
-:: role=example kp=five-number-summary
+:: role=example kp=five-number-summary id=five-number-summary-sec3
 
 A data set has a minimum of $4$, a lower quartile of $8$, a median of $10$, an upper quartile of $16$ and a maximum of $20$. Draw its box plot.
 
@@ -219,7 +219,7 @@ Then draw the box plot from the five numbers.
 ---
 
 ## Example: five-number summary and box plot from data
-:: role=example kp=five-number-summary
+:: role=example kp=five-number-summary id=five-number-summary-sec4
 
 The numbers of defective chips found on seven wafers are
 
@@ -288,7 +288,7 @@ The median line is *closer to the short side*. When the median sits near the rig
 ---
 
 ## Example: skew from a box plot
-:: role=example kp=five-number-summary
+:: role=example kp=five-number-summary id=five-number-summary-sec5
 
 The box plot shows the number of seconds that a batch of units took to pass a self-test. Describe the skew.
 
@@ -360,7 +360,7 @@ Why $1.5$? The box already describes the typical spread, and a value more than o
 ---
 
 ## Example: finding a single outlier
-:: role=example kp=outlier-fences
+:: role=example kp=outlier-fences id=outlier-fences-sec1
 
 A technician logs the response times, in milliseconds, of seven requests:
 
@@ -413,7 +413,7 @@ What is the outlier?
 ---
 
 ## Example: finding several outliers
-:: role=example kp=outlier-fences
+:: role=example kp=outlier-fences id=outlier-fences-sec2
 
 Eight voltage readings, in volts, are
 
@@ -464,7 +464,7 @@ The data have two outliers, both large. What is the smaller of the two?
 ---
 
 ## Example: computing the fences
-:: role=example kp=outlier-fences
+:: role=example kp=outlier-fences id=outlier-fences-sec3
 
 A data set has $Q_1 = 34$ and $Q_3 = 46$. Which of the values $8$, $31$ and $70$ are outliers? Are any of them extreme?
 
@@ -526,7 +526,7 @@ This keeps one wild reading from stretching the whisker over a long empty stretc
 ---
 
 ## Example: a box plot with an outlier
-:: role=example kp=outlier-fences
+:: role=example kp=outlier-fences id=outlier-fences-sec4
 
 The numbers of dropped packets in eleven tests are
 

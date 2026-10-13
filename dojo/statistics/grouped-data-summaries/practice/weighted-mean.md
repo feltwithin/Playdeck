@@ -1,4 +1,4 @@
-:: id=weighted-mean-01 kp=weighted-mean d=1
+:: id=weighted-mean-01 kp=weighted-mean d=1 section=weighted-mean-sec1
 ? The number of defects found on each of $20$ boards is tallied below:
 
 | defects, $x_i$ | 0 | 1 | 2 | 3 |
@@ -19,7 +19,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-02 kp=weighted-mean d=1
+:: id=weighted-mean-02 kp=weighted-mean d=1 section=weighted-mean-sec1
 ? The cable lengths cut in a day, in centimetres, are tallied below:
 
 | length, $x_i$ | 10 | 20 | 30 |
@@ -40,7 +40,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-03 kp=weighted-mean d=2
+:: id=weighted-mean-03 kp=weighted-mean d=2 section=weighted-mean-sec1
 ? A link test counts the bit errors in each of $30$ packets:
 
 | bit errors, $x_i$ | 0 | 1 | 2 | 3 |
@@ -62,7 +62,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-04 kp=weighted-mean d=2
+:: id=weighted-mean-04 kp=weighted-mean d=2 section=weighted-mean-sec1
 ? The number of solder voids found in each of $30$ joints is tallied below:
 
 | voids, $x_i$ | 1 | 2 | 3 | 5 |
@@ -84,7 +84,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-05 kp=weighted-mean d=2
+:: id=weighted-mean-05 kp=weighted-mean d=2 section=weighted-mean-sec2
 ? A reliability index combines three test scores using weights. The scores are $80$, $90$ and $70$, and their weights are $50\%$, $30\%$ and $20\%$ respectively. Find the weighted mean score.
 
 **Answer:** 81
@@ -96,7 +96,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-06 kp=weighted-mean d=2
+:: id=weighted-mean-06 kp=weighted-mean d=2 section=weighted-mean-sec2
 ? A lot of $40$ units has a mean of $12.5$, and a second lot of $60$ units has a mean of $11.0$. Find the mean of all $100$ units.
 
 **Answer:** 11.6
@@ -110,7 +110,7 @@ $$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \cdots}{n_1 + n_2 + \cdots}.$$
 
 ---
 
-:: id=weighted-mean-07 kp=weighted-mean d=3
+:: id=weighted-mean-07 kp=weighted-mean d=3 section=weighted-mean-sec2
 ? A buyer orders $120$ units at $\$4.50$ each, $200$ units at $\$5.25$ each and $80$ units at $\$6.00$ each. Find the mean price paid per unit.
 
 **Answer:** 5.175
@@ -127,7 +127,7 @@ where $x_i$ are the values and $w_i$ is the weight of each (how much it counts).
 
 ---
 
-:: id=weighted-mean-08 kp=weighted-mean d=3
+:: id=weighted-mean-08 kp=weighted-mean d=3 section=weighted-mean-sec1
 ? The number of fan failures in each of $60$ months of service is tallied below:
 
 | failures, $x_i$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -150,7 +150,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-09 kp=weighted-mean d=3
+:: id=weighted-mean-09 kp=weighted-mean d=3 section=weighted-mean-sec2
 ? Three production lines have $15$, $25$ and $10$ parts in a sample, with mean masses of $8.2$ g, $7.4$ g and $9.0$ g respectively. Find the mean mass of all $50$ parts.
 
 **Answer:** 7.96
@@ -165,7 +165,7 @@ $$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \cdots}{n_1 + n_2 + \cdots}.$$
 
 ---
 
-:: id=weighted-mean-10 kp=weighted-mean d=3
+:: id=weighted-mean-10 kp=weighted-mean d=3 section=weighted-mean-sec2
 ? A design score is calculated from three criteria with scores $6.0$, $7.5$ and $8.0$, carrying weights $2$, $3$ and $5$. Find the weighted mean score.
 
 **Answer:** 7.45
@@ -178,7 +178,7 @@ $$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2 + \cdots}{n_1 + n_2 + \cdots}.$$
 
 ---
 
-:: id=weighted-mean-11 kp=weighted-mean d=4
+:: id=weighted-mean-11 kp=weighted-mean d=4 section=weighted-mean-sec3
 ? The table has one frequency missing, called $k$. The mean is $4.8$. Find $k$.
 
 | $x_i$ | 2 | 4 | 6 | 8 |
@@ -199,7 +199,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-12 kp=weighted-mean d=4
+:: id=weighted-mean-12 kp=weighted-mean d=4 section=weighted-mean-sec1
 ? The thickness errors of $30$ coated wafers, in micrometres, are tallied below:
 
 | error, $x_i$ | 0.5 | 0.8 | 1.0 | 1.2 | 1.5 | 2.0 |
@@ -222,7 +222,7 @@ where $x_i$ are the values, $f_i$ their frequencies, and $\sum f_i = n$ is the t
 
 ---
 
-:: id=weighted-mean-13 kp=weighted-mean d=4
+:: id=weighted-mean-13 kp=weighted-mean d=4 section=weighted-mean-sec2
 ? A lot of $30$ units has a mean of $20$. A second lot has a mean of $26$ but an unknown number of units, $n$. The mean of the two lots combined is $24$. Find $n$.
 
 **Answer:** 60
@@ -238,7 +238,7 @@ $$\bar{x} = \frac{n_1 \bar{x}_1 + n_2 \bar{x}_2}{n_1 + n_2}.$$
 
 ---
 
-:: id=weighted-mean-14 kp=weighted-mean d=5
+:: id=weighted-mean-14 kp=weighted-mean d=5 section=weighted-mean-sec2
 ? A final score is a weighted mean of two parts. Part one scored $70$ and has weight $w$. Part two scored $90$ and has weight $1 - w$. The final score is $78$. Find $w$.
 
 **Answer:** 0.6
@@ -255,7 +255,7 @@ where $x_i$ are the values and $w_i$ is the weight of each (how much it counts).
 
 ---
 
-:: id=weighted-mean-15 kp=weighted-mean d=2
+:: id=weighted-mean-15 kp=weighted-mean d=2 section=weighted-mean-sec1
 ? A distribution of component ratings has these relative frequencies:
 
 | rating, $x_i$ | 1 | 2 | 3 |
@@ -276,7 +276,7 @@ where $x_i$ are the values and $f_i$ their frequencies. Dividing each $f_i$ by $
 
 ---
 
-:: id=weighted-mean-16 kp=weighted-mean d=1
+:: id=weighted-mean-16 kp=weighted-mean d=1 section=weighted-mean-sec2
 ? A quiz score of $70$ carries weight $1$ and an exam score of $90$ carries weight $3$. Find the weighted mean.
 
 **Answer:** 85

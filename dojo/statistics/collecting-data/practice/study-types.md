@@ -1,4 +1,4 @@
-:: id=study-types-01 kp=study-types d=2
+:: id=study-types-01 kp=study-types d=2 section=study-types-sec1
 ? A researcher randomly assigns some solar panels to be **cleaned weekly** and the rest to be **cleaned monthly**, then records each panel's energy output. Which statements are true?
 
 I. The data are experimental, because a treatment was imposed on the panels.
@@ -23,7 +23,7 @@ III. The energy outputs were produced without any imposed change.
 
 ---
 
-:: id=study-types-02 kp=study-types d=2
+:: id=study-types-02 kp=study-types d=2 section=study-types-sec1
 ? An engineer randomly assigns some network switches to a **new firmware version** and the rest to the **current version**, then records each switch's number of dropped packets. Which statements are true?
 
 I. The number of dropped packets is the treatment that was assigned.
@@ -48,7 +48,7 @@ III. The firmware version is the treatment that was deliberately assigned.
 
 ---
 
-:: id=study-types-03 kp=study-types d=1
+:: id=study-types-03 kp=study-types d=1 section=study-types-sec1
 ? In which study are the data **experimental**, because a treatment was deliberately applied?
 
 1. A survey asks factory workers how many hours they slept last night.
@@ -66,7 +66,7 @@ III. The firmware version is the treatment that was deliberately assigned.
 
 ---
 
-:: id=study-types-04 kp=study-types d=1
+:: id=study-types-04 kp=study-types d=1 section=study-types-sec1
 ? In which study are the data **experimental**, because a treatment was deliberately applied?
 
 1. A lab randomly assigns some steel samples to quench in oil and the rest in water, then measures their hardness.
@@ -85,7 +85,7 @@ III. The firmware version is the treatment that was deliberately assigned.
 
 ---
 
-:: id=study-types-05 kp=study-types d=3
+:: id=study-types-05 kp=study-types d=3 section=study-types-sec1
 ? A hospital lab randomly assigns some blood analysers to a **new cleaning protocol** and leaves the rest on the **old protocol**, then records how many calibration errors each analyser reports over a month. Which statements are true?
 
 I. The data are observational, because the errors were only recorded, not caused.
@@ -111,7 +111,7 @@ III. The number of calibration errors is the outcome measured in response to the
 
 ---
 
-:: id=study-types-06 kp=study-types d=2
+:: id=study-types-06 kp=study-types d=2 section=study-types-sec2
 ? A researcher records the **screen time** and **eye-strain complaints** of office workers without asking anyone to change their habits. Which statements are true?
 
 I. The data are observational, because no treatment was assigned.
@@ -136,7 +136,7 @@ III. The researcher imposed a controlled intervention on the workers.
 
 ---
 
-:: id=study-types-07 kp=study-types d=2
+:: id=study-types-07 kp=study-types d=2 section=study-types-sec2
 ? An engineer records the **age** and **leak rate** of water mains across a city, without repairing or changing any of them. Which statements are true?
 
 I. The engineer imposed a controlled intervention on the water mains.
@@ -161,7 +161,7 @@ III. The age and leak rate were measured as they naturally occurred.
 
 ---
 
-:: id=study-types-08 kp=study-types d=1
+:: id=study-types-08 kp=study-types d=1 section=study-types-sec2
 ? In which study are the data **observational**, because variables were measured without assigning any treatment?
 
 1. A trainer assigns some apprentices to a simulator course and the rest to a classroom course, then compares their test scores.
@@ -179,7 +179,7 @@ III. The age and leak rate were measured as they naturally occurred.
 
 ---
 
-:: id=study-types-09 kp=study-types d=1
+:: id=study-types-09 kp=study-types d=1 section=study-types-sec2
 ? In which study are the data **observational**, because variables were measured without assigning any treatment?
 
 1. A researcher randomly assigns cyclists to a new helmet design or the old one and compares head temperatures.
@@ -197,7 +197,7 @@ III. The age and leak rate were measured as they naturally occurred.
 
 ---
 
-:: id=study-types-10 kp=study-types d=1
+:: id=study-types-10 kp=study-types d=1 section=study-types-sec3
 ? A study splits the machinists in a workshop into two groups, gives one group **new ergonomic gloves**, and later compares the two groups' rates of hand strain. Which best classifies the study's data?
 
 1. Observational, because hand strain was recorded for both groups.
@@ -216,7 +216,7 @@ III. The age and leak rate were measured as they naturally occurred.
 
 ---
 
-:: id=study-types-11 kp=study-types d=2
+:: id=study-types-11 kp=study-types d=2 section=study-types-sec3
 ? A study gives half of a city's buses a **new driver-assist system** and later compares the two halves' numbers of minor collisions. Which best classifies the study's data?
 
 1. Experimental, because a treatment (the driver-assist system) was deliberately assigned to half of the buses.
@@ -235,7 +235,7 @@ III. The age and leak rate were measured as they naturally occurred.
 
 ---
 
-:: id=study-types-12 kp=study-types d=3
+:: id=study-types-12 kp=study-types d=3 section=study-types-sec3
 ? A study asks 200 drivers how often they check their tyre pressure and how many punctures they had last year, without asking anyone to change anything. Which statements are true?
 
 I. The data should be classified as observational.
@@ -261,7 +261,7 @@ III. No condition was deliberately imposed on the drivers.
 
 ---
 
-:: id=study-types-13 kp=study-types d=4
+:: id=study-types-13 kp=study-types d=4 section=study-types-sec3
 ? A study recruits 60 volunteers who **already use** a standing desk and 60 who **don't**, and compares their reported back pain. Which statements are true?
 
 I. The data are experimental, because the volunteers were split into two groups.
@@ -288,7 +288,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 
 ---
 
-:: id=study-types-14 kp=study-types d=4
+:: id=study-types-14 kp=study-types d=4 section=study-types-sec1
 ? A company's engineers want to know whether a **new bearing grease** extends motor life. Which study would give **experimental** data?
 
 1. Compare the lifetimes of motors whose owners chose the new grease with those whose owners chose the old one.
@@ -307,7 +307,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 
 ---
 
-:: id=study-types-15 kp=study-types d=2
+:: id=study-types-15 kp=study-types d=2 section=study-types-sec4
 ? To study how **ambient temperature** affects the **error rate** of a data centre's servers, an engineer downloads three years of temperature and error logs from the monitoring system. Which kind of study is this?
 
 1. A designed experiment, because temperature can be controlled.
@@ -326,7 +326,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 
 ---
 
-:: id=study-types-16 kp=study-types d=2
+:: id=study-types-16 kp=study-types d=2 section=study-types-sec4
 ? To study how **line voltage** affects the **temperature** of a transformer, an engineer fits sensors and records both variables every minute for the next month while the transformer runs normally. Which kind of study is this?
 
 1. A retrospective study, because the data are recorded over time.
@@ -345,7 +345,7 @@ III. Standing-desk use is a treatment the researchers imposed.
 
 ---
 
-:: id=study-types-17 kp=study-types d=4
+:: id=study-types-17 kp=study-types d=4 section=study-types-sec4
 ? A semiconductor fab wants to learn how **etch time** affects **line width**. Which statements are true?
 
 I. Analysing last year's etch-time and line-width records would be a retrospective study.
@@ -372,7 +372,7 @@ III. Setting the etch time to three chosen values on test wafers and measuring l
 
 ---
 
-:: id=study-types-18 kp=study-types d=5
+:: id=study-types-18 kp=study-types d=5 section=study-types-sec4
 ? A refinery studies how **catalyst age** affects **conversion rate**. Its historian has five years of data, but the catalyst was always replaced at the same age, so catalyst age barely varies in the records. Which statements are true?
 
 I. A study of the historian data is retrospective, and it may not show the effect of catalyst age because age hardly varied.

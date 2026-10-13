@@ -1,4 +1,4 @@
-:: id=multiplication-rule-probability-01 kp=multiplication-rule-probability d=1
+:: id=multiplication-rule-probability-01 kp=multiplication-rule-probability d=1 section=multiplication-rule-probability-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = \dfrac{3}{8}$ and $P(A) = \dfrac{3}{4}$. Find $P(B \mid A)$. Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=multiplication-rule-probability-02 kp=multiplication-rule-probability d=1
+:: id=multiplication-rule-probability-02 kp=multiplication-rule-probability d=1 section=multiplication-rule-probability-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = 0.18$ and $P(B) = 0.45$. Find $P(A \mid B)$.
 
 **Answer:** 0.4
@@ -25,7 +25,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-03 kp=multiplication-rule-probability d=1
+:: id=multiplication-rule-probability-03 kp=multiplication-rule-probability d=1 section=multiplication-rule-probability-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = \dfrac{1}{5}$ and $P(B) = \dfrac{2}{3}$. Find $P(A \mid B)$. Give a fraction.
 
 **Answer:** \frac{3}{10}
@@ -37,7 +37,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-04 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-04 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = \dfrac{5}{12}$ and $P(A) = \dfrac{5}{8}$. Find $P(B \mid A)$. Give a fraction.
 
 **Answer:** \frac{2}{3}
@@ -49,7 +49,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-05 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-05 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec2
 ? The probability that a VS-100 sensor passes calibration is $0.8$. The probability that it passes calibration **and** the burn-in test is $0.52$. A sensor that passed calibration is chosen. What is the probability that it also passes the burn-in test?
 
 **Answer:** 0.65
@@ -64,7 +64,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-06 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-06 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec2
 ? A fair $12$-sided die is rolled and lands on an even number. What is the probability that the number is a multiple of $3$? Give a fraction.
 
 **Answer:** \frac{1}{3}
@@ -76,7 +76,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-07 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-07 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec2
 ? A number is chosen at random from the integers $1$ to $20$. Given that it is odd, what is the probability that it is prime? Give a fraction.
 
 **Answer:** \frac{7}{10}
@@ -88,7 +88,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-08 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-08 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec2
 ? At a fab, the probability that a wafer passes visual inspection is $\dfrac56$, and the probability that it passes visual inspection **and** the electrical test is $\dfrac12$. A wafer that passed visual inspection is chosen. What is the probability that it also passes the electrical test? Give a fraction.
 
 **Answer:** \frac{3}{5}
@@ -103,7 +103,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-09 kp=multiplication-rule-probability d=1
+:: id=multiplication-rule-probability-09 kp=multiplication-rule-probability d=1 section=multiplication-rule-probability-sec2
 ? The probability that a packet arrives is $0.9$, and the probability that it arrives **and** is decoded correctly is $0.72$. Given that a packet arrives, what is the probability that it is decoded correctly?
 
 **Answer:** 0.8
@@ -118,7 +118,7 @@ the overlap divided by the probability of the condition.
 
 ---
 
-:: id=multiplication-rule-probability-10 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-10 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.25$ and $P(B) = 0.4$. Find $P(A \cap B)$.
 
 **Answer:** 0.1
@@ -132,7 +132,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-11 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-11 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.45$, $P(A) = 0.5$ and $P(B) = 0.6$. Find $P(B \mid A)$.
 
 **Answer:** 0.54
@@ -146,7 +146,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A), \qquad P(B \mid A) = \fra
 
 ---
 
-:: id=multiplication-rule-probability-12 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-12 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.7$, $P(A) = 0.56$ and $P(B) = 0.32$. Find $P(B \mid A)$.
 
 **Answer:** 0.4
@@ -158,7 +158,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A), \qquad P(B \mid A) = \fra
 
 ---
 
-:: id=multiplication-rule-probability-13 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-13 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = \dfrac{3}{4}$ and $P(B) = \dfrac{1}{2}P(A)$. Find $P(B \mid A)$. Give a fraction.
 
 **Answer:** \frac{3}{8}
@@ -173,7 +173,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-14 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-14 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = \dfrac{2}{3}$ and $P(B) = \dfrac{1}{4}P(A)$. Find $P(B \mid A)$. Give a fraction.
 
 **Answer:** \frac{1}{6}
@@ -186,7 +186,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-15 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-15 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(B \mid A) = 0.6$, $P(A) = 0.5$ and $P(B) = 0.4$. Find $P(A \mid B)$.
 
 **Answer:** 0.75
@@ -199,7 +199,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-16 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-16 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? Two cards are dealt from a standard $52$-card deck, one after the other, without replacement. What is the probability that both are hearts? Give a fraction.
 
 **Answer:** \frac{1}{17}
@@ -211,7 +211,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-17 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-17 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? A box holds $4$ red and $6$ blue marbles. Two are drawn one after the other without replacement. What is the probability that both are blue? Give a fraction.
 
 **Answer:** \frac{1}{3}
@@ -223,7 +223,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-18 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-18 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? A tray holds $12$ chips, and $3$ of them are defective. Two chips are taken one after the other without replacement. What is the probability that both are defective? Give a fraction.
 
 **Answer:** \frac{1}{22}
@@ -235,7 +235,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-19 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-19 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? A box holds $5$ red and $3$ blue marbles. Three are drawn one after the other without replacement. What is the probability that all three are red? Give a fraction.
 
 **Answer:** \frac{5}{28}
@@ -248,7 +248,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-20 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-20 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? A box holds $4$ red, $3$ blue and $5$ green marbles. Two are drawn one after the other without replacement. What is the probability that the first is red and the second is green? Give a fraction.
 
 **Answer:** \frac{5}{33}
@@ -261,7 +261,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-21 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-21 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? Bag $X$ holds $3$ resistors and $1$ spare fuse. Bag $Y$ holds $5$ resistors and no fuses. A bag is chosen at random, then one item is taken from it at random. What is the probability that the item is the spare fuse? Give a fraction.
 
 **Answer:** \frac{1}{8}
@@ -275,7 +275,7 @@ $$P(A \cap B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-22 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-22 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? Drawer $1$ holds $2$ red and $3$ blue socks. Drawer $2$ holds $4$ green socks. A drawer is chosen at random, then one sock is taken from it at random. What is the probability that the sock is red? Give a fraction.
 
 **Answer:** \frac{1}{5}
@@ -289,7 +289,7 @@ $$P(A \cap B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-23 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-23 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ are in the same random experiment. Which of the following equal $P(A \cap B)$?
 
 I. $P(A \mid B)\,P(B)$
@@ -314,7 +314,7 @@ III. $P(A \mid B)\,P(A)$
 
 ---
 
-:: id=multiplication-rule-probability-24 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-24 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.3$ and $P(B \mid A) = 0.6$, and both $P(A)$ and $P(B)$ are positive. Which statements must be true?
 
 I. $P(B) > P(A)$
@@ -342,7 +342,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-25 kp=multiplication-rule-probability d=4
+:: id=multiplication-rule-probability-25 kp=multiplication-rule-probability d=4 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.2$, $P(B \mid A) = 0.5$ and $P(B) = 0.35$. Find $P(A)$.
 
 **Answer:** 0.14
@@ -357,7 +357,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-26 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-26 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? Two cards are dealt from a standard $52$-card deck without replacement. What is the probability that the first is a spade and the second is a heart? Give a fraction.
 
 **Answer:** \frac{13}{204}
@@ -370,7 +370,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A).$$
 
 ---
 
-:: id=multiplication-rule-probability-27 kp=multiplication-rule-probability d=4
+:: id=multiplication-rule-probability-27 kp=multiplication-rule-probability d=4 section=multiplication-rule-probability-sec4
 ? A box holds $5$ good and $3$ bad fuses. Two are drawn one after the other without replacement. What is the probability that exactly one of them is bad? Give a fraction.
 
 **Answer:** \frac{15}{28}
@@ -386,7 +386,7 @@ $$P(A \cap B) = P(A)\,P(B \mid A), \qquad P(E_1 \cup E_2) = P(E_1) + P(E_2).$$
 
 ---
 
-:: id=multiplication-rule-probability-28 kp=multiplication-rule-probability d=4
+:: id=multiplication-rule-probability-28 kp=multiplication-rule-probability d=4 section=multiplication-rule-probability-sec4
 ? A box holds $10$ parts, and $3$ of them are defective. Parts are taken one after the other without replacement. What is the probability that the first two are good and the third is defective? Give a fraction.
 
 **Answer:** \frac{7}{40}
@@ -402,7 +402,7 @@ $$P(A \cap B \cap C) = P(A)\,P(B \mid A)\,P(C \mid A \cap B).$$
 
 ---
 
-:: id=multiplication-rule-probability-29 kp=multiplication-rule-probability d=5
+:: id=multiplication-rule-probability-29 kp=multiplication-rule-probability d=5 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.4$, $P(B \mid A) = 0.5$ and $P(A \cup B) = 0.7$. Find $P(A)$.
 
 **Answer:** 0.4
@@ -418,7 +418,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A), \qquad P(A \cup B) = P(A)
 
 ---
 
-:: id=multiplication-rule-probability-30 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-30 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? A box holds $5$ red and $4$ blue marbles. Two are drawn one after the other without replacement. Which product gives the probability that both are red?
 
 1. $\dfrac59 \cdot \dfrac59$
@@ -437,7 +437,7 @@ $$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A), \qquad P(A \cup B) = P(A)
 
 ---
 
-:: id=multiplication-rule-probability-31 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-31 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? A box holds $3$ red and $5$ blue marbles. Two are drawn one after the other without replacement. Fill in the product that gives the probability that both are red.
 
 **Template:** $P(R_1 \cap R_2) = \dfrac{\blank{3}}{\blank{8}} \cdot \dfrac{\blank{2}}{\blank{7}}$
@@ -451,7 +451,7 @@ $$P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1).$$
 
 ---
 
-:: id=multiplication-rule-probability-32 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-32 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec3
 ? Events $A$ and $B$ have $P(B) = 0.6$ and $P(A \mid B) = 0.3$. Fill in the multiplication rule and the value of $P(A \cap B)$.
 
 **Template:** $P(A \cap B) = \blank{0.6|0.3} \times \blank{0.3|0.6} = \blank{0.18}$
@@ -463,7 +463,7 @@ $$P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1).$$
 
 ---
 
-:: id=multiplication-rule-probability-33 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-33 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? A box holds $5$ red and $3$ blue marbles. Three are drawn one after the other without replacement. Fill in the probabilities that all three are red.
 
 **Template:** $P(R_1 \cap R_2 \cap R_3) = \dfrac{5}{8} \cdot \dfrac{\blank{4}}{\blank{7}} \cdot \dfrac{\blank{3}}{\blank{6}} = \blank{\frac{5}{28}}$
@@ -478,7 +478,7 @@ $$P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1).$$
 
 ---
 
-:: id=multiplication-rule-probability-34 kp=multiplication-rule-probability d=2
+:: id=multiplication-rule-probability-34 kp=multiplication-rule-probability d=2 section=multiplication-rule-probability-sec4
 ? A box holds $4$ red and $6$ blue marbles. Two are drawn one after the other without replacement. The tree shows the draws. Fill in the missing probability on the branch after a red first draw, and the probability of each path.
 
 **Tree:** \text{Box}
@@ -499,7 +499,7 @@ $$P(R_1 \cap R_2) = P(R_1)\,P(R_2 \mid R_1), \qquad P(R_2 \mid R_1) + P(R_2' \mi
 
 ---
 
-:: id=multiplication-rule-probability-35 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-35 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec3
 ? A chip passes test $1$ with probability $0.9$. A chip that passes test $1$ then passes test $2$ with probability $0.8$. What is the probability that a chip passes both tests?
 
 **Answer:** 0.72
@@ -514,7 +514,7 @@ $$P(T_1 \cap T_2) = P(T_1)\,P(T_2 \mid T_1).$$
 
 ---
 
-:: id=multiplication-rule-probability-36 kp=multiplication-rule-probability d=3
+:: id=multiplication-rule-probability-36 kp=multiplication-rule-probability d=3 section=multiplication-rule-probability-sec4
 ? Box $1$ holds $2$ spare parts among $5$ items. Box $2$ holds $3$ spare parts among $4$ items. A box is chosen with probability $\dfrac13$ for box $1$ and $\dfrac23$ for box $2$, then one item is taken from the chosen box at random. What is the probability that box $2$ was chosen **and** the item is a spare part? Give a fraction.
 
 **Answer:** \frac{1}{2}

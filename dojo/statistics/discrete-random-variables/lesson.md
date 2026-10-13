@@ -45,7 +45,7 @@ One more condition matters: the value has to come from the outcome of an experim
 ---
 
 ## Example: spotting discrete random variables
-:: role=example kp=pmf
+:: role=example kp=pmf id=pmf-sec1
 
 Which of these are discrete random variables?
 
@@ -163,7 +163,7 @@ Check both tests every time. A table can add to exactly $1$ and still be invalid
 ---
 
 ## Example: checking whether a function is a PMF
-:: role=example kp=pmf
+:: role=example kp=pmf id=pmf-sec2
 
 Which of these are valid PMFs?
 
@@ -233,7 +233,7 @@ For example, $P(X \in \{1, 3\}) = f(1) + f(3)$.
 ---
 
 ## Example: the probability of a set of values
-:: role=example kp=pmf
+:: role=example kp=pmf id=pmf-sec3
 
 The number $X$ of defective boards in a small lot has this PMF:
 
@@ -290,7 +290,7 @@ Find $P(X \in \{4, 8\})$ as a fraction.
 ---
 
 ## Example: the probability over an interval
-:: role=example kp=pmf
+:: role=example kp=pmf id=pmf-sec4
 
 The number $X$ of faulty relays in a pack has this PMF:
 
@@ -395,7 +395,7 @@ The closed dot on each step shows that $F(x)$ **includes** the value at $x$ itse
 ---
 
 ## Example: building a CDF from a PMF
-:: role=example kp=cdf
+:: role=example kp=cdf id=cdf-sec1
 
 The PMF of $Y$ is
 
@@ -454,7 +454,7 @@ Build the graph of $F(x)$. The step at $x = 0$ is drawn. Add the points for $x =
 ---
 
 ## Example: recovering a probability from a CDF
-:: role=example kp=cdf
+:: role=example kp=cdf id=cdf-sec2
 
 The CDF of $X$ is
 
@@ -509,7 +509,7 @@ Find $P(X = 6)$ as a fraction.
 ---
 
 ## Example: an interval whose ends are included
-:: role=example kp=cdf
+:: role=example kp=cdf id=cdf-sec3
 
 The CDF of $Y$ is
 
@@ -579,7 +579,7 @@ If the inequality is $\ge$, first move the end point down to the previous value.
 ---
 
 ## Example: a probability with a "greater than" sign
-:: role=example kp=cdf
+:: role=example kp=cdf id=cdf-sec4
 
 The CDF of $X$ is
 

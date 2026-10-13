@@ -1,4 +1,4 @@
-:: id=permutations-01 kp=permutations d=1
+:: id=permutations-01 kp=permutations d=1 section=permutations-sec1
 ? Three different test signals are applied to a sensor one after another. In how many different orders can the three signals be applied?
 
 **Answer:** 6
@@ -16,7 +16,7 @@ $$3! = 3 \times 2 \times 1 = 6.$$
 
 ---
 
-:: id=permutations-02 kp=permutations d=2
+:: id=permutations-02 kp=permutations d=2 section=permutations-sec1
 ? Ten circuit boards are queued for testing, and they are tested one at a time. In how many different orders can the ten boards be tested?
 
 **Answer:** 3628800
@@ -34,7 +34,7 @@ $$10! = 10 \times 9 \times 8 \times 7 \times 6 \times 5 \times 4 \times 3 \times
 
 ---
 
-:: id=permutations-03 kp=permutations d=1
+:: id=permutations-03 kp=permutations d=1 section=permutations-sec2
 ? How many permutations are there of all the letters in the word MICROWAVE?
 
 **Answer:** 362880
@@ -50,7 +50,7 @@ $$P(n, r) = {}_nP_r = \frac{n!}{(n-r)!}.$$
 
 ---
 
-:: id=permutations-04 kp=permutations d=1
+:: id=permutations-04 kp=permutations d=1 section=permutations-sec3
 ? Evaluate ${}_{6}P_{3}$.
 
 **Answer:** 120
@@ -64,7 +64,7 @@ $$\frac{6!}{3!} = \frac{6 \cdot 5 \cdot 4 \cdot 3!}{3!} = 6 \cdot 5 \cdot 4.$$
 
 ---
 
-:: id=permutations-05 kp=permutations d=1
+:: id=permutations-05 kp=permutations d=1 section=permutations-sec4
 ? Evaluate $P(12, 4)$.
 
 **Answer:** 11880
@@ -78,7 +78,7 @@ $$\frac{12!}{8!} = 12 \cdot 11 \cdot 10 \cdot 9.$$
 
 ---
 
-:: id=permutations-06 kp=permutations d=2
+:: id=permutations-06 kp=permutations d=2 section=permutations-sec4
 ? Evaluate $P(9, 7)$.
 
 **Answer:** 181440
@@ -93,7 +93,7 @@ $$9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3.$$
 
 ---
 
-:: id=permutations-07 kp=permutations d=2
+:: id=permutations-07 kp=permutations d=2 section=permutations-sec3
 ? Evaluate ${}_{200}P_{0}$.
 
 **Answer:** 1
@@ -105,7 +105,7 @@ $$9 \cdot 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 \cdot 3.$$
 
 ---
 
-:: id=permutations-08 kp=permutations d=1
+:: id=permutations-08 kp=permutations d=1 section=permutations-sec5
 ? Eleven runners enter a race. Assuming there are no ties, in how many ways can the gold, silver and bronze medals be awarded?
 
 **Answer:** 990
@@ -121,7 +121,7 @@ $$P(11, 3) = 11 \cdot 10 \cdot 9.$$
 
 ---
 
-:: id=permutations-09 kp=permutations d=2
+:: id=permutations-09 kp=permutations d=2 section=permutations-sec5
 ? A technician has $8$ different test routines and must choose $4$ of them to run in a fixed sequence. How many different 4-routine sequences are possible?
 
 **Answer:** 1680
@@ -137,7 +137,7 @@ $$P(8, 4) = 8 \cdot 7 \cdot 6 \cdot 5.$$
 
 ---
 
-:: id=permutations-10 kp=permutations d=2
+:: id=permutations-10 kp=permutations d=2 section=permutations-sec6
 ? A dashboard has $3$ different panels, and a designer has $20$ widgets to choose from. Each panel shows one widget, and no widget is used twice. In how many ways can the panels be filled?
 
 **Answer:** 6840
@@ -153,7 +153,7 @@ $$P(20, 3) = 20 \cdot 19 \cdot 18.$$
 
 ---
 
-:: id=permutations-11 kp=permutations d=2
+:: id=permutations-11 kp=permutations d=2 section=permutations-sec5
 ? In a contest, $12$ teams compete. In how many different ways can the first, second and third prizes be awarded, if no two teams tie?
 
 **Answer:** 1320
@@ -169,7 +169,7 @@ $$12 \cdot 11 \cdot 10.$$
 
 ---
 
-:: id=permutations-12 kp=permutations d=3
+:: id=permutations-12 kp=permutations d=3 section=permutations-sec1
 ? A rack has $5$ pairs of connectors. Each pair always stays together, and the order of the two connectors inside a pair is fixed. In how many different ways can the $5$ pairs be arranged along the rack?
 
 **Answer:** 120
@@ -187,7 +187,7 @@ $$5! = 5 \times 4 \times 3 \times 2 \times 1 = 120.$$
 
 ---
 
-:: id=permutations-13 kp=permutations d=3
+:: id=permutations-13 kp=permutations d=3 section=permutations-sec6
 ? A factory schedules $4$ different products, in order, on its line. There are $15$ products to choose from. Fill in the setup for the number of schedules.
 
 **Template:** $\dfrac{\blank{15}!}{\blank{11}!}$
@@ -202,7 +202,7 @@ $$\frac{15!}{11!} = 15 \cdot 14 \cdot 13 \cdot 12.$$
 
 ---
 
-:: id=permutations-14 kp=permutations d=3
+:: id=permutations-14 kp=permutations d=3 section=permutations-sec5
 ? A committee ranks the top $3$ of $14$ designs: first, second and third. Fill in the number of options for each rank.
 
 **Template:** $\blank{14} \times \blank{13} \times \blank{12}$
@@ -219,7 +219,7 @@ $$14 \times 13 \times 12 = 182 \times 12 = 2184.$$
 
 ---
 
-:: id=permutations-15 kp=permutations d=4
+:: id=permutations-15 kp=permutations d=4 section=permutations-sec4
 ? Evaluate $P(18, 5)$.
 
 **Answer:** 1028160
@@ -234,7 +234,7 @@ $$P(18, 5) = 18 \cdot 17 \cdot 16 \cdot 15 \cdot 14.$$
 
 ---
 
-:: id=permutations-16 kp=permutations d=4
+:: id=permutations-16 kp=permutations d=4 section=permutations-sec6
 ? A scheduler has $24$ different jobs. The next shift will run $6$ of them, one in each of $6$ distinct time slots. How many different shift lineups are possible?
 
 **Answer:** 96909120
@@ -252,7 +252,7 @@ $$P(24, 6) = 24 \cdot 23 \cdot 22 \cdot 21 \cdot 20 \cdot 19.$$
 
 ---
 
-:: id=permutations-17 kp=permutations d=5
+:: id=permutations-17 kp=permutations d=5 section=permutations-sec1
 ? A technician must inspect all $4$ stations on line A and all $5$ stations on line B. The technician finishes line A completely before starting line B, and may visit the stations within each line in any order. How many different inspection routes are there?
 
 **Answer:** 2880
@@ -270,7 +270,7 @@ $$4! \times 5! = 24 \times 120 = 2880.$$
 
 ---
 
-:: id=permutations-18 kp=permutations d=4
+:: id=permutations-18 kp=permutations d=4 section=permutations-sec4
 ? Evaluate ${}_{25}P_4$.
 
 **Answer:** 303600

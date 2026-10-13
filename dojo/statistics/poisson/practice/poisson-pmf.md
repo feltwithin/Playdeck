@@ -1,4 +1,4 @@
-:: id=poisson-pmf-01 kp=poisson-pmf d=1
+:: id=poisson-pmf-01 kp=poisson-pmf d=1 section=poisson-pmf-sec1
 ? Given $X \sim \text{Po}(4)$, fill in the working for $P(X = 2)$.
 
 **Template:** $P(X = 2) = \dfrac{\blank{4}^{\blank{2}}\, e^{-\blank{4}}}{\blank{2}!}$
@@ -12,7 +12,7 @@ where $\lambda$ is the average count per interval and $x$ is the count we ask ab
 
 ---
 
-:: id=poisson-pmf-02 kp=poisson-pmf d=1
+:: id=poisson-pmf-02 kp=poisson-pmf d=1 section=poisson-pmf-sec1
 ? Given $X \sim \text{Po}(5)$, find $P(X = 2)$, to $4$ decimal places.
 
 **Answer:** 0.0842
@@ -26,7 +26,7 @@ $$P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}.$$
 
 ---
 
-:: id=poisson-pmf-03 kp=poisson-pmf d=1
+:: id=poisson-pmf-03 kp=poisson-pmf d=1 section=poisson-pmf-sec1
 ? Given $X \sim \text{Po}(1)$, find $P(X = 3)$, to $4$ decimal places.
 
 **Answer:** 0.0613
@@ -39,7 +39,7 @@ $$P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}.$$
 
 ---
 
-:: id=poisson-pmf-04 kp=poisson-pmf d=1
+:: id=poisson-pmf-04 kp=poisson-pmf d=1 section=poisson-pmf-sec1
 ? Given $X \sim \text{Po}(8)$, find $P(X = 8)$, to $4$ decimal places.
 
 **Answer:** 0.1396
@@ -53,7 +53,7 @@ $$P(X = x) = \frac{\lambda^x e^{-\lambda}}{x!}.$$
 
 ---
 
-:: id=poisson-pmf-05 kp=poisson-pmf d=2
+:: id=poisson-pmf-05 kp=poisson-pmf d=2 section=poisson-pmf-sec3
 ? A help desk receives on average $3$ urgent tickets per hour. Fill in the working for the probability of exactly $5$ urgent tickets in the next hour. Assume tickets arrive independently at a constant average rate.
 
 **Template:** $P(X = 5) = \dfrac{\blank{3}^{\blank{5}}\, e^{-\blank{3}}}{\blank{5}!}$
@@ -67,7 +67,7 @@ where $\lambda$ is the average count in the interval we ask about.
 
 ---
 
-:: id=poisson-pmf-06 kp=poisson-pmf d=2
+:: id=poisson-pmf-06 kp=poisson-pmf d=2 section=poisson-pmf-sec3
 ? A writer finds on average $6$ typos per page, occurring independently at a constant average rate. What is the probability that the next page has exactly $4$ typos? Give $3$ decimal places.
 
 **Answer:** 0.134
@@ -81,7 +81,7 @@ where $\lambda$ is the average count in the interval we ask about.
 
 ---
 
-:: id=poisson-pmf-07 kp=poisson-pmf d=2
+:: id=poisson-pmf-07 kp=poisson-pmf d=2 section=poisson-pmf-sec3
 ? A factory finds on average $7$ bottles per hour with a crooked cap, occurring independently at a constant average rate. What is the probability of exactly $9$ crooked caps next hour? Give $4$ decimal places.
 
 **Answer:** 0.1014
@@ -95,7 +95,7 @@ where $\lambda$ is the average count in the interval we ask about.
 
 ---
 
-:: id=poisson-pmf-08 kp=poisson-pmf d=2
+:: id=poisson-pmf-08 kp=poisson-pmf d=2 section=poisson-pmf-sec3
 ? A coating line leaves on average $2.5$ blemishes per panel, independently and at a constant average rate. What is the probability that a panel has no blemishes at all? Give $4$ decimal places.
 
 **Answer:** 0.0821
@@ -108,7 +108,7 @@ where $\lambda$ is the average count in the interval we ask about.
 
 ---
 
-:: id=poisson-pmf-09 kp=poisson-pmf d=1
+:: id=poisson-pmf-09 kp=poisson-pmf d=1 section=poisson-pmf-sec2
 ? Which of these counts could be modelled by a Poisson distribution?
 
 I. The number of defects along a $50$ m cable.
@@ -134,7 +134,7 @@ III. The number of calls to a switchboard in a $5$-minute period.
 
 ---
 
-:: id=poisson-pmf-10 kp=poisson-pmf d=1
+:: id=poisson-pmf-10 kp=poisson-pmf d=1 section=poisson-pmf-sec2
 ? Which of these counts could be modelled by a Poisson distribution?
 
 I. The mass of a casting.
@@ -160,7 +160,7 @@ III. The number of potholes in one kilometre of road.
 
 ---
 
-:: id=poisson-pmf-11 kp=poisson-pmf d=2
+:: id=poisson-pmf-11 kp=poisson-pmf d=2 section=poisson-pmf-sec2
 ? Which of these counts could be modelled by a Poisson distribution?
 
 I. The number of customers arriving at a bank between $9$ and $10$ am.
@@ -186,7 +186,7 @@ III. The number of failed bulbs among $8$ bulbs installed in a hallway.
 
 ---
 
-:: id=poisson-pmf-12 kp=poisson-pmf d=2
+:: id=poisson-pmf-12 kp=poisson-pmf d=2 section=poisson-pmf-sec2
 ? Which of these counts could be modelled by a Poisson distribution?
 
 I. The number of radioactive decays detected in one minute.
@@ -212,7 +212,7 @@ III. The number of misprints in a $200$-page manuscript.
 
 ---
 
-:: id=poisson-pmf-13 kp=poisson-pmf d=3
+:: id=poisson-pmf-13 kp=poisson-pmf d=3 section=poisson-pmf-sec2
 ? Which of these counts could be modelled by a Poisson distribution?
 
 I. The number of cars passing a point in an hour, when rush hour makes the rate climb steadily through that hour.
@@ -238,7 +238,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-14 kp=poisson-pmf d=2
+:: id=poisson-pmf-14 kp=poisson-pmf d=2 section=poisson-pmf-sec4
 ? Given $X \sim \text{Po}(5)$, find $P(X < 3)$, to $4$ decimal places.
 
 **Answer:** 0.1247
@@ -252,7 +252,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-15 kp=poisson-pmf d=1
+:: id=poisson-pmf-15 kp=poisson-pmf d=1 section=poisson-pmf-sec4
 ? Given $X \sim \text{Po}(4)$, find $P(X \le 1)$, to $4$ decimal places.
 
 **Answer:** 0.0916
@@ -266,7 +266,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-16 kp=poisson-pmf d=3
+:: id=poisson-pmf-16 kp=poisson-pmf d=3 section=poisson-pmf-sec6
 ? Given $X \sim \text{Po}(4.5)$, find $P(2 < X < 5)$, to $4$ decimal places.
 
 **Answer:** 0.3585
@@ -281,7 +281,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-17 kp=poisson-pmf d=3
+:: id=poisson-pmf-17 kp=poisson-pmf d=3 section=poisson-pmf-sec6
 ? Given $X \sim \text{Po}(3)$, find $P(3 \le X < 6)$, to $4$ decimal places.
 
 **Answer:** 0.4929
@@ -296,7 +296,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-18 kp=poisson-pmf d=2
+:: id=poisson-pmf-18 kp=poisson-pmf d=2 section=poisson-pmf-sec4
 ? Given $X \sim \text{Po}(6)$, find $P(1 \le X \le 3)$, to $4$ decimal places.
 
 **Answer:** 0.1487
@@ -310,7 +310,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-19 kp=poisson-pmf d=2
+:: id=poisson-pmf-19 kp=poisson-pmf d=2 section=poisson-pmf-sec5
 ? A road gets on average $3.5$ potholes per kilometre, independently at a constant average rate. What is the probability that the next kilometre has fewer than $3$ potholes? Give $4$ decimal places.
 
 **Answer:** 0.3208
@@ -324,7 +324,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-20 kp=poisson-pmf d=3
+:: id=poisson-pmf-20 kp=poisson-pmf d=3 section=poisson-pmf-sec6
 ? A workshop averages $3$ tool failures per day, independently and at a constant average rate. What is the probability of between $2$ and $4$ failures, inclusive, tomorrow? Give $4$ decimal places.
 
 **Answer:** 0.6161
@@ -338,7 +338,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-21 kp=poisson-pmf d=4
+:: id=poisson-pmf-21 kp=poisson-pmf d=4 section=poisson-pmf-sec6
 ? Given $X \sim \text{Po}(7)$, find $P(4 < X \le 8)$, to $4$ decimal places.
 
 **Answer:** 0.5561
@@ -353,7 +353,7 @@ III. The number of aftershocks in the day after an earthquake, when one shock te
 
 ---
 
-:: id=poisson-pmf-22 kp=poisson-pmf d=2
+:: id=poisson-pmf-22 kp=poisson-pmf d=2 section=poisson-pmf-sec7
 ? Given $X \sim \text{Po}(2.5)$, find $P(X \ge 2)$, to $4$ decimal places.
 
 **Answer:** 0.7127
@@ -368,7 +368,7 @@ $$P(X \ge 2) = 1 - P(X \le 1) = 1 - [f(0) + f(1)].$$
 
 ---
 
-:: id=poisson-pmf-23 kp=poisson-pmf d=3
+:: id=poisson-pmf-23 kp=poisson-pmf d=3 section=poisson-pmf-sec7
 ? Given $X \sim \text{Po}(3)$, find $P(X > 3)$, to $4$ decimal places.
 
 **Answer:** 0.3528
@@ -383,7 +383,7 @@ $$P(X > 3) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-24 kp=poisson-pmf d=3
+:: id=poisson-pmf-24 kp=poisson-pmf d=3 section=poisson-pmf-sec7
 ? Given $X \sim \text{Po}(1.5)$, find $P(X \ge 4)$, to $4$ decimal places.
 
 **Answer:** 0.0656
@@ -398,7 +398,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-25 kp=poisson-pmf d=3
+:: id=poisson-pmf-25 kp=poisson-pmf d=3 section=poisson-pmf-sec8
 ? A call centre receives on average $7.5$ calls per minute during a promotion, independently and at a constant average rate. What is the probability of more than $2$ calls in the next minute? Give $4$ decimal places.
 
 **Answer:** 0.9797
@@ -412,7 +412,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-26 kp=poisson-pmf d=3
+:: id=poisson-pmf-26 kp=poisson-pmf d=3 section=poisson-pmf-sec8
 ? A runway sees on average $3.5$ bird strikes per month, independently and at a constant average rate. What is the probability of at least $5$ strikes next month? Give $4$ decimal places.
 
 **Answer:** 0.2746
@@ -426,7 +426,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-27 kp=poisson-pmf d=4
+:: id=poisson-pmf-27 kp=poisson-pmf d=4 section=poisson-pmf-sec7
 ? Given $X \sim \text{Po}(6)$, find $P(X > 7)$, to $4$ decimal places.
 
 **Answer:** 0.256
@@ -441,7 +441,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-28 kp=poisson-pmf d=4
+:: id=poisson-pmf-28 kp=poisson-pmf d=4 section=poisson-pmf-sec7
 ? Given $X \sim \text{Po}(4.5)$, find $P(X \ge 6)$, to $4$ decimal places.
 
 **Answer:** 0.2971
@@ -457,7 +457,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-29 kp=poisson-pmf d=2
+:: id=poisson-pmf-29 kp=poisson-pmf d=2 section=poisson-pmf-sec9
 ? A sensor logs on average $6$ glitches per hour, independently and at a constant average rate. What is the probability of exactly $3$ glitches in the next $20$ minutes? Give $4$ decimal places.
 
 **Answer:** 0.1804
@@ -471,7 +471,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-30 kp=poisson-pmf d=2
+:: id=poisson-pmf-30 kp=poisson-pmf d=2 section=poisson-pmf-sec9
 ? A fibre has on average $1.2$ flaws per metre, independently and at a constant average rate. What is the probability of exactly $2$ flaws in a $2.5$ m length? Give $4$ decimal places.
 
 **Answer:** 0.224
@@ -485,7 +485,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-31 kp=poisson-pmf d=3
+:: id=poisson-pmf-31 kp=poisson-pmf d=3 section=poisson-pmf-sec9
 ? A printer jams on average $15$ times per hour of continuous printing, independently and at a constant average rate. What is the probability of at most $1$ jam in the next $20$ minutes? Give $4$ decimal places.
 
 **Answer:** 0.0404
@@ -499,7 +499,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-32 kp=poisson-pmf d=3
+:: id=poisson-pmf-32 kp=poisson-pmf d=3 section=poisson-pmf-sec9
 ? A bridge sensor records on average $3$ overload events per day, independently and at a constant average rate. What is the probability of at least $5$ events over the next $2$ days? Give $4$ decimal places.
 
 **Answer:** 0.7149
@@ -513,7 +513,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-33 kp=poisson-pmf d=4
+:: id=poisson-pmf-33 kp=poisson-pmf d=4 section=poisson-pmf-sec9
 ? A web server gets on average $4$ failed requests per hour, independently and at a constant average rate. What is the probability of more than $2$ failed requests in the next $45$ minutes? Give $4$ decimal places.
 
 **Answer:** 0.5768
@@ -528,7 +528,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-34 kp=poisson-pmf d=4
+:: id=poisson-pmf-34 kp=poisson-pmf d=4 section=poisson-pmf-sec6
 ? Given $X \sim \text{Po}(3.2)$, find $P(2 \le X \le 5)$, to $4$ decimal places.
 
 **Answer:** 0.7234
@@ -543,7 +543,7 @@ $$P(X \ge 4) = 1 - [f(0) + f(1) + f(2) + f(3)].$$
 
 ---
 
-:: id=poisson-pmf-35 kp=poisson-pmf d=5
+:: id=poisson-pmf-35 kp=poisson-pmf d=5 section=poisson-pmf-sec8
 ? A call line receives on average $1.5$ calls per hour, independently and at a constant average rate, and different hours are independent. What is the probability that there is at least one call in each of the next two hours? Give $4$ decimal places.
 
 **Answer:** 0.6035
@@ -559,7 +559,7 @@ $$P(\text{at least one in each hour}) = 0.77687^2 \approx 0.60353.$$
 
 ---
 
-:: id=poisson-pmf-36 kp=poisson-pmf d=5
+:: id=poisson-pmf-36 kp=poisson-pmf d=5 section=poisson-pmf-sec9
 ? A sensor logs on average $4$ events per hour, independently and at a constant average rate. What is the probability of exactly $2$ events in the first half hour and exactly $0$ events in the next half hour? Give $4$ decimal places.
 
 **Answer:** 0.0366
@@ -575,7 +575,7 @@ $$P(\text{at least one in each hour}) = 0.77687^2 \approx 0.60353.$$
 
 ---
 
-:: id=poisson-pmf-37 kp=poisson-pmf d=3
+:: id=poisson-pmf-37 kp=poisson-pmf d=3 section=poisson-pmf-sec1
 ? Let $X \sim \text{Po}(2)$. Which statements are true?
 
 I. $P(X = 1) = P(X = 2)$.
@@ -601,7 +601,7 @@ III. $P(X < 1) = P(X = 0)$.
 
 ---
 
-:: id=poisson-pmf-38 kp=poisson-pmf d=4
+:: id=poisson-pmf-38 kp=poisson-pmf d=4 section=poisson-pmf-sec4
 ? Let $X \sim \text{Po}(3)$. Which statements are true?
 
 I. $P(X = 0) = e^{-3}$.

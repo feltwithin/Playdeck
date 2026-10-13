@@ -38,7 +38,7 @@ When the outcomes are equally likely, the same idea works on counts: the number 
 ---
 
 ## Example: finding the probability of a union
-:: role=example kp=addition-rule-two-events
+:: role=example kp=addition-rule-two-events id=addition-rule-two-events-sec1
 
 A VS-100 sensor is tested. Let $F$ be the event that it fails the heat test and $V$ the event that it fails the vibration test. We know
 
@@ -85,7 +85,7 @@ $$P(F \cup V) = 0.35 + 0.42 - 0.18 = 0.59.$$
 ---
 
 ## Example: finding the overlap
-:: role=example kp=addition-rule-two-events
+:: role=example kp=addition-rule-two-events id=addition-rule-two-events-sec2
 
 A lot of wafers is inspected for two defects. Let $A$ be "has a scratch" and $B$ be "has a void". We are told
 
@@ -132,7 +132,7 @@ $$P(A \cap B) = 0.64 + 0.5 - 0.82 = 0.32.$$
 ---
 
 ## Example: the rule on a die
-:: role=example kp=addition-rule-two-events
+:: role=example kp=addition-rule-two-events id=addition-rule-two-events-sec3
 
 A fair $16$-sided die is numbered $1$ to $16$. What is the probability of rolling a prime number **or** an odd number?
 
@@ -177,7 +177,7 @@ $$P(R \cup D) = \frac{6}{16} + \frac{8}{16} - \frac{5}{16} = \frac{9}{16}.$$
 ---
 
 ## Example: drawing a card
-:: role=example kp=addition-rule-two-events
+:: role=example kp=addition-rule-two-events id=addition-rule-two-events-sec4
 
 A card is drawn at random from a standard $52$-card deck. What is the probability that it is an even-numbered card (a $2, 4, 6, 8$ or $10$) **or** a red card?
 
@@ -222,7 +222,7 @@ $$P(E \cup R) = \frac{20}{52} + \frac{26}{52} - \frac{10}{52} = \frac{36}{52} = 
 ---
 
 ## Example: "or" by counting directly
-:: role=example kp=addition-rule-two-events
+:: role=example kp=addition-rule-two-events id=addition-rule-two-events-sec5
 
 A box holds $15$ tags numbered $1$ to $15$. One tag is drawn at random. What is the probability that its number is odd **or** greater than $10$?
 
@@ -280,7 +280,7 @@ Be careful with the picture in words: "mutually exclusive" is about outcomes tha
 ---
 
 ## Example: testing for mutually exclusive events
-:: role=example kp=mutually-exclusive-events
+:: role=example kp=mutually-exclusive-events id=mutually-exclusive-events-sec1
 
 Events $A$ and $B$ have $P(A) = \dfrac25$, $P(B) = \dfrac13$ and $P(A \cup B) = \dfrac{11}{15}$. Are $A$ and $B$ mutually exclusive?
 
@@ -333,7 +333,7 @@ $$P(A \cap B) = \frac{6}{15} + \frac{5}{15} - \frac{11}{15} = 0.$$
 ---
 
 ## Example: finding a probability when events are exclusive
-:: role=example kp=mutually-exclusive-events
+:: role=example kp=mutually-exclusive-events id=mutually-exclusive-events-sec2
 
 Events $A$ and $B$ are mutually exclusive. Given $P(A) = 0.28$ and $P(A \cup B) = 0.5$, find $P(B)$.
 
@@ -374,7 +374,7 @@ $$0.5 = 0.28 + P(B) \quad\Rightarrow\quad P(B) = 0.5 - 0.28 = 0.22.$$
 ---
 
 ## Example: spotting that two events cannot overlap
-:: role=example kp=mutually-exclusive-events
+:: role=example kp=mutually-exclusive-events id=mutually-exclusive-events-sec3
 
 One tag is drawn at random from $30$ tags numbered $1$ to $30$. What is the probability that its number is a multiple of $6$ **or** a multiple of $7$?
 
@@ -435,7 +435,7 @@ Once the regions are filled, any event is a sum of regions. For example "$A$ but
 ---
 
 ## Example: building a Venn diagram from a description
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec1
 
 A lot has $60$ chips. Of these, $24$ fail the heat test, $18$ fail the vibration test and $7$ fail both. Fill in the Venn diagram: how many chips fail only the heat test, only the vibration test, and neither test?
 
@@ -474,7 +474,7 @@ A lot has $60$ chips. Of these, $24$ fail the heat test, $18$ fail the vibration
 ---
 
 ## Example: reading a probability from a Venn diagram
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec2
 
 The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A \cup B)$.
 
@@ -523,7 +523,7 @@ $$P(A \cup B) = \frac{55}{100} = 0.55.$$
 ---
 
 ## Example: from a survey to a probability
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec3
 
 A survey of $120$ programmers found that $70$ use Python, $55$ use C and $30$ use both. One programmer is chosen at random. What is the probability that they use at least one of the two languages?
 
@@ -564,7 +564,7 @@ $$P(P \cup C) = \frac{95}{120} = \frac{19}{24}.$$
 ---
 
 ## Example: a region with a complement
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec4
 
 Events $A$ and $B$ have $P(A) = 0.6$, $P(B) = 0.35$ and $P(A \cup B) = 0.75$. Find $P(A \cap B')$, the probability of $A$ but **not** $B$.
 
@@ -607,7 +607,7 @@ $$P(A \cap B') = 0.4.$$
 ---
 
 ## Example: a union that includes a complement
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec5
 
 Events $A$ and $B$ have $P(A) = 0.3$, $P(B) = 0.55$ and $P(A \cap B) = 0.2$. Find $P(A \cup B')$.
 
@@ -648,7 +648,7 @@ $$P(A \cup B') = 0.1 + 0.2 + 0.35 = 0.65.$$
 ---
 
 ## Example: finding the probability of a complement
-:: role=example kp=venn-probabilities
+:: role=example kp=venn-probabilities id=venn-probabilities-sec6
 
 Events $A$ and $B$ have $P(B) = 0.5$, $P(A \cap B) = 0.3$ and $P(A \cup B) = 0.85$. Find $P(A')$.
 
@@ -706,7 +706,7 @@ The same pattern works for counting. The size of $A \cup B \cup C$ is the sum of
 ---
 
 ## Example: counting with two sets
-:: role=example kp=addition-rule-three-events
+:: role=example kp=addition-rule-three-events id=addition-rule-three-events-sec1
 
 How many integers from $1$ to $120$ are divisible by $4$ or by $6$?
 
@@ -747,7 +747,7 @@ $$|A \cup B| = 30 + 20 - 10 = 40.$$
 ---
 
 ## Example: counting arrangements with a condition
-:: role=example kp=addition-rule-three-events
+:: role=example kp=addition-rule-three-events id=addition-rule-three-events-sec2
 
 All the arrangements of the five different letters in the word ROBIN are listed. How many of them have a vowel (an O or an I) in the first or the second position?
 
@@ -794,7 +794,7 @@ $$|A \cup B| = 48 + 48 - 12 = 84.$$
 ---
 
 ## Example: three events with probabilities
-:: role=example kp=addition-rule-three-events
+:: role=example kp=addition-rule-three-events id=addition-rule-three-events-sec3
 
 A VS-100 sensor is tested for heat $(A)$, vibration $(B)$ and humidity $(C)$ failures, with
 
@@ -843,7 +843,7 @@ $$P(A \cup B \cup C) = 0.75 - 0.19 + 0.02 = 0.58.$$
 ---
 
 ## Example: counting with three sets
-:: role=example kp=addition-rule-three-events
+:: role=example kp=addition-rule-three-events id=addition-rule-three-events-sec4
 
 How many integers from $1$ to $60$ are divisible by $2$, by $3$ or by $5$?
 

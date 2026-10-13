@@ -1,4 +1,4 @@
-:: id=combinations-01 kp=combinations d=1
+:: id=combinations-01 kp=combinations d=1 section=combinations-sec1
 ? Evaluate ${}_{12}C_3$.
 
 **Answer:** 220
@@ -12,7 +12,7 @@ $$\frac{12!}{9!\,3!} = \frac{12 \cdot 11 \cdot 10}{3 \cdot 2 \cdot 1}.$$
 
 ---
 
-:: id=combinations-02 kp=combinations d=1
+:: id=combinations-02 kp=combinations d=1 section=combinations-sec1
 ? Evaluate ${}_{7}C_5$.
 
 **Answer:** 21
@@ -26,7 +26,7 @@ $$\frac{7!}{2!\,5!} = \frac{7 \cdot 6}{2 \cdot 1}.$$
 
 ---
 
-:: id=combinations-03 kp=combinations d=1
+:: id=combinations-03 kp=combinations d=1 section=combinations-sec2
 ? Evaluate $\dbinom{6}{6}$.
 
 **Answer:** 1
@@ -40,7 +40,7 @@ $$\binom{n}{r} = {}_nC_r = \frac{n!}{(n-r)!\,r!}.$$
 
 ---
 
-:: id=combinations-04 kp=combinations d=1
+:: id=combinations-04 kp=combinations d=1 section=combinations-sec2
 ? Evaluate $\dbinom{9}{5}$.
 
 **Answer:** 126
@@ -56,7 +56,7 @@ $$\frac{9 \cdot 8 \cdot 7 \cdot 6}{4 \cdot 3 \cdot 2 \cdot 1} = \frac{3024}{24}.
 
 ---
 
-:: id=combinations-05 kp=combinations d=1
+:: id=combinations-05 kp=combinations d=1 section=combinations-sec3
 ? A technician can pick $2$ test probes from a tray of $6$ different probes. How many different pairs of probes can be picked?
 
 **Answer:** 15
@@ -72,7 +72,7 @@ $$\binom{6}{2} = \frac{6!}{4!\,2!} = \frac{6 \cdot 5}{2 \cdot 1}.$$
 
 ---
 
-:: id=combinations-06 kp=combinations d=1
+:: id=combinations-06 kp=combinations d=1 section=combinations-sec3
 ? A manager picks $3$ people from a pool of $11$ engineers to attend a conference. All three attend in the same role. How many different groups can be picked?
 
 **Answer:** 165
@@ -88,7 +88,7 @@ $$\binom{11}{3} = \frac{11 \cdot 10 \cdot 9}{3 \cdot 2 \cdot 1}.$$
 
 ---
 
-:: id=combinations-07 kp=combinations d=2
+:: id=combinations-07 kp=combinations d=2 section=combinations-sec3
 ? A coach picks $6$ starters from a squad of $11$ players. The order of picking does not matter. How many different starting groups are possible?
 
 **Answer:** 462
@@ -105,7 +105,7 @@ $$\binom{11}{5} = \frac{11 \cdot 10 \cdot 9 \cdot 8 \cdot 7}{5 \cdot 4 \cdot 3 \
 
 ---
 
-:: id=combinations-08 kp=combinations d=2
+:: id=combinations-08 kp=combinations d=2 section=combinations-sec3
 ? Ten engineers work in an office, and four of them must be chosen to attend a workshop. How many different groups of four can be chosen?
 
 **Answer:** 210
@@ -121,7 +121,7 @@ $$\binom{10}{4} = \frac{10 \cdot 9 \cdot 8 \cdot 7}{4 \cdot 3 \cdot 2 \cdot 1} =
 
 ---
 
-:: id=combinations-09 kp=combinations d=2
+:: id=combinations-09 kp=combinations d=2 section=combinations-sec1
 ? Evaluate ${}_{14}C_3$.
 
 **Answer:** 364
@@ -135,7 +135,7 @@ $$\frac{14 \cdot 13 \cdot 12}{3 \cdot 2 \cdot 1}.$$
 
 ---
 
-:: id=combinations-10 kp=combinations d=2
+:: id=combinations-10 kp=combinations d=2 section=combinations-sec2
 ? Evaluate $\dbinom{12}{8}$.
 
 **Answer:** 495
@@ -151,7 +151,7 @@ $$\binom{12}{4} = \frac{12 \cdot 11 \cdot 10 \cdot 9}{4 \cdot 3 \cdot 2 \cdot 1}
 
 ---
 
-:: id=combinations-11 kp=combinations d=2
+:: id=combinations-11 kp=combinations d=2 section=combinations-sec3
 ? A team of $14$ people must send $4$ of them to a trade fair. How many different delegations of $4$ are possible?
 
 **Answer:** 1001
@@ -167,7 +167,7 @@ $$\binom{14}{4} = \frac{14 \cdot 13 \cdot 12 \cdot 11}{4 \cdot 3 \cdot 2 \cdot 1
 
 ---
 
-:: id=combinations-12 kp=combinations d=3
+:: id=combinations-12 kp=combinations d=3 section=combinations-sec3
 ? A logger can record any $5$ of its $13$ input channels. Fill in the setup for the number of different sets of $5$ channels.
 
 **Template:** $\dfrac{\blank{13}!}{\blank{8}!\,\blank{5}!}$
@@ -182,7 +182,7 @@ $$\frac{13 \cdot 12 \cdot 11 \cdot 10 \cdot 9}{5 \cdot 4 \cdot 3 \cdot 2 \cdot 1
 
 ---
 
-:: id=combinations-13 kp=combinations d=3
+:: id=combinations-13 kp=combinations d=3 section=combinations-sec3
 ? A quality manager selects $6$ units from a batch of $15$ different units for a retest. In how many ways can the $6$ units be selected?
 
 **Answer:** 5005
@@ -199,7 +199,7 @@ $$\binom{15}{6} = \frac{15 \cdot 14 \cdot 13 \cdot 12 \cdot 11 \cdot 10}{6 \cdot
 
 ---
 
-:: id=combinations-14 kp=combinations d=3
+:: id=combinations-14 kp=combinations d=3 section=combinations-sec3
 ? A team of $16$ people will pick $4$ of its members to form a safety group. Fill in the setup for the number of different safety groups.
 
 **Template:** $\dbinom{\blank{16}}{\blank{4}}$
@@ -217,7 +217,7 @@ $$\binom{16}{4} = \frac{16 \cdot 15 \cdot 14 \cdot 13}{4 \cdot 3 \cdot 2 \cdot 1
 
 ---
 
-:: id=combinations-15 kp=combinations d=3
+:: id=combinations-15 kp=combinations d=3 section=combinations-sec2
 ? Evaluate $\dbinom{20}{17}$.
 
 **Answer:** 1140
@@ -234,7 +234,7 @@ $$\binom{20}{3} = \frac{20 \cdot 19 \cdot 18}{3 \cdot 2 \cdot 1} = \frac{6840}{6
 
 ---
 
-:: id=combinations-16 kp=combinations d=4
+:: id=combinations-16 kp=combinations d=4 section=combinations-sec3
 ? A company has $30$ employees. A group of $6$ must be chosen to join a pilot programme, with no roles inside the group. How many different groups are possible?
 
 **Answer:** 593775
@@ -254,7 +254,7 @@ $$29 \cdot 7 \cdot 9 \cdot 13 \cdot 25.$$
 
 ---
 
-:: id=combinations-17 kp=combinations d=4
+:: id=combinations-17 kp=combinations d=4 section=combinations-sec3
 ? A kit is built by choosing $3$ of $9$ different resistor types and $2$ of $7$ different capacitor types. Order inside each choice does not matter. How many different kits are possible?
 
 **Answer:** 1764
@@ -272,7 +272,7 @@ $$84 \times 21 = 1764.$$
 
 ---
 
-:: id=combinations-18 kp=combinations d=5
+:: id=combinations-18 kp=combinations d=5 section=combinations-sec3
 ? A lot of $12$ sensors contains $4$ defective ones and $8$ good ones. An inspector picks $3$ sensors from the lot. In how many ways can the $3$ sensors be picked so that exactly $1$ of them is defective?
 
 **Answer:** 112

@@ -31,7 +31,7 @@ When you meet a process, ask one question: *if I repeated it, could the result c
 ---
 
 ## Example: which of these are probability experiments?
-:: role=example kp=sample-spaces
+:: role=example kp=sample-spaces id=sample-spaces-sec1
 
 Decide which processes are probability experiments.
 
@@ -120,7 +120,7 @@ Two habits keep a sample space correct:
 ---
 
 ## Example: the sample space of a count
-:: role=example kp=sample-spaces
+:: role=example kp=sample-spaces id=sample-spaces-sec2
 
 Three sensors are taken from a batch and tested. We record the number that fail. Find the sample space.
 
@@ -195,7 +195,7 @@ An event may hold one outcome or several. We say the event **occurs** when the o
 ---
 
 ## Example: listing an event
-:: role=example kp=sample-spaces
+:: role=example kp=sample-spaces id=sample-spaces-sec3
 
 Two redundant sensors each report an integer from $1$ to $4$. We record the **total** of the two readings. Find the event that the total is odd.
 
@@ -264,7 +264,7 @@ For an ordered record we write the results in the order they happened, as a pair
 ---
 
 ## Example: a tree with an early stop
-:: role=example kp=sample-spaces
+:: role=example kp=sample-spaces id=sample-spaces-sec4
 
 A chip is tested at station 1 and records P (pass) or F (fail). A chip that fails is scrapped at once. A chip that passes is tested at station 2 and records P or F. We record the results in order. List the sample space.
 
@@ -328,7 +328,7 @@ Read "the set of all $t$ such that $t$ is at least $0$". A sample space we can l
 ---
 
 ## Example: a continuous sample space
-:: role=example kp=sample-spaces
+:: role=example kp=sample-spaces id=sample-spaces-sec5
 
 The time $t$, in hours, until a VS-100 sensor fails is recorded. Describe the sample space, then the event that the sensor lasts more than $5000$ hours.
 
@@ -393,7 +393,7 @@ A **Venn diagram** pictures this. The rectangle is the sample space, and each ci
 ---
 
 ## Example: the union from a Venn diagram
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec1
 
 Two test benches each flag some units by their serial number. Bench $P$ flags the units $\{3, 5, 8, 12\}$ and bench $Q$ flags $\{5, 8, 9\}$, as shown. Find $P \cup Q$, the units flagged by at least one bench.
 
@@ -466,7 +466,7 @@ Take $A = \{a, b, c\}$ and $B = \{b, d, f\}$. Start with $a, b, c$. Then $b$ is 
 ---
 
 ## Example: a union by going through the list
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec2
 
 Three groups of fault codes are $X = \{3, 4, 8, 11\}$, $Y = \{2, 4, 9\}$ and $Z = \{3, 6, 8, 12\}$. Find $X \cup Y$, $Y \cup Z$ and $Z \cup X$.
 
@@ -531,7 +531,7 @@ Enter one element per box, in any order.
 ---
 
 ## Example: a union of sets described in words
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec3
 
 Let $A$ be the set of positive multiples of $3$ that are at most $20$, and $B$ the set of positive multiples of $5$ that are at most $20$. Find $A \cup B$.
 
@@ -594,7 +594,7 @@ If two sets share no element at all, the intersection is the **empty set**, writ
 ---
 
 ## Example: the intersection from a Venn diagram
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec4
 
 Test bench $M$ flags the units $\{2, 4, 7, 11\}$ and bench $N$ flags $\{4, 7, 13, 15\}$, as shown. Find $M \cap N$, the units flagged by **both** benches.
 
@@ -656,7 +656,7 @@ Take $A = \{a, b, c\}$ and $B = \{b, d, f\}$. Is $a \in B$? No. Is $b \in B$? Ye
 ---
 
 ## Example: three intersections
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec5
 
 Fault-code groups are $X = \{3, 6, 9, 12\}$, $Y = \{2, 4, 6, 8, 10, 12\}$ and $Z = \{1, 5, 7, 11\}$. Find $X \cap Y$, $Y \cap Z$ and $Z \cap X$.
 
@@ -709,7 +709,7 @@ Enter one element per box, in any order.
 ---
 
 ## Example: an intersection of sets described in words
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec6
 
 Let $A$ be the positive multiples of $4$ that are at most $36$, and $B$ the positive multiples of $6$ that are at most $36$. Find $A \cap B$.
 
@@ -777,7 +777,7 @@ To shade a complicated event, work out which of the four regions satisfy the des
 ---
 
 ## Example: shading an event from its description
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec7
 
 Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Describe in regions the event "the unit fails the heat test but passes the vibration test".
 
@@ -816,7 +816,7 @@ $$A \cap B'.$$
 ---
 
 ## Example: are two events mutually exclusive?
-:: role=example kp=event-operations
+:: role=example kp=event-operations id=event-operations-sec8
 
 A sensor reports a reading from $1$ to $10$, so $S = \{1, 2, \dots, 10\}$. Let $A = \{1, 2, 3\}$, $B = \{4, 5\}$ and $C = \{3, 4, 6\}$. Which pairs of these events are mutually exclusive?
 

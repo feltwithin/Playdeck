@@ -1,4 +1,4 @@
-:: id=poisson-cumulative-01 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-01 kp=poisson-cumulative d=1 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(5)$ part of the CDF table is below. Find the missing $F(5)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -15,7 +15,7 @@
 
 ---
 
-:: id=poisson-cumulative-02 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-02 kp=poisson-cumulative d=1 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(7)$ part of the CDF table is below. Find the missing $F(6)$, to $4$ decimal places.
 
 | $x$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -32,7 +32,7 @@
 
 ---
 
-:: id=poisson-cumulative-03 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-03 kp=poisson-cumulative d=2 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(9)$ part of the CDF table is below. Find the missing $F(7)$, to $4$ decimal places.
 
 | $x$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -50,7 +50,7 @@
 
 ---
 
-:: id=poisson-cumulative-04 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-04 kp=poisson-cumulative d=2 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(3.5)$ part of the CDF table is below. Find the missing $F(4)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -67,7 +67,7 @@
 
 ---
 
-:: id=poisson-cumulative-05 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-05 kp=poisson-cumulative d=2 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(6)$ part of the CDF table is below. Find the missing $F(4)$ and $F(6)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -87,7 +87,7 @@
 
 ---
 
-:: id=poisson-cumulative-06 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-06 kp=poisson-cumulative d=3 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(4)$ part of the CDF table is below. Two neighbouring entries are missing. Find $F(5)$ and $F(6)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -108,7 +108,7 @@
 
 ---
 
-:: id=poisson-cumulative-07 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-07 kp=poisson-cumulative d=2 section=poisson-cumulative-sec1
 ? For $X \sim \text{Po}(2.5)$ the start of the CDF table is below. Find $F(0)$ and $F(1)$, to $4$ decimal places.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
@@ -128,7 +128,7 @@
 
 ---
 
-:: id=poisson-cumulative-08 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-08 kp=poisson-cumulative d=1 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(6)$ below, find $P(X \le 5)$.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -144,7 +144,7 @@
 
 ---
 
-:: id=poisson-cumulative-09 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-09 kp=poisson-cumulative d=1 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(4)$ below, find $P(X \le 4)$.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -160,7 +160,7 @@
 
 ---
 
-:: id=poisson-cumulative-10 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-10 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(7)$ below, find $P(X < 7)$.
 
 | $x$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -176,7 +176,7 @@
 
 ---
 
-:: id=poisson-cumulative-11 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-11 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(3.5)$ below, find $P(X < 5)$.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -192,7 +192,7 @@
 
 ---
 
-:: id=poisson-cumulative-12 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-12 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(8)$ below, find $P(X = 7)$, to $4$ decimal places.
 
 | $x$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -210,7 +210,7 @@ $$P(X = x) = F(x) - F(x-1).$$
 
 ---
 
-:: id=poisson-cumulative-13 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-13 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(9)$ below, find $P(X = 8)$, to $4$ decimal places.
 
 | $x$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -228,7 +228,7 @@ $$P(X = x) = F(x) - F(x-1).$$
 
 ---
 
-:: id=poisson-cumulative-14 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-14 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(5)$ below, find $P(X = 4)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -246,7 +246,7 @@ $$P(X = x) = F(x) - F(x-1).$$
 
 ---
 
-:: id=poisson-cumulative-15 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-15 kp=poisson-cumulative d=1 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(6)$ below, find $P(2 < X \le 5)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -264,7 +264,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-16 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-16 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(4)$ below, find $P(2 < X < 5)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -281,7 +281,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-17 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-17 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(8)$ below, find $P(4 \le X \le 7)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -299,7 +299,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-18 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-18 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(9)$ below, find $P(5 < X \le 10)$, to $4$ decimal places.
 
 | $x$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -318,7 +318,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-19 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-19 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(7)$ below, find $P(2 \le X < 6)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -336,7 +336,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-20 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-20 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Using the CDF table of $X \sim \text{Po}(5)$ below, find $P(3 \le X \le 7)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -355,7 +355,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-21 kp=poisson-cumulative d=1
+:: id=poisson-cumulative-21 kp=poisson-cumulative d=1 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(6)$ below, find $P(X > 4)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -371,7 +371,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-22 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-22 kp=poisson-cumulative d=2 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(4)$ below, find $P(X \ge 3)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -387,7 +387,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-23 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-23 kp=poisson-cumulative d=2 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(7)$ below, find $P(X > 6)$, to $4$ decimal places.
 
 | $x$ | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
@@ -403,7 +403,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-24 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-24 kp=poisson-cumulative d=2 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(3.5)$ below, find $P(X \ge 6)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -419,7 +419,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-25 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-25 kp=poisson-cumulative d=3 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(9)$ below, find $P(X \ge 8)$, to $4$ decimal places.
 
 | $x$ | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
@@ -436,7 +436,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-26 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-26 kp=poisson-cumulative d=3 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(8)$ below, find $P(X > 5)$, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -453,7 +453,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-27 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-27 kp=poisson-cumulative d=3 section=poisson-cumulative-sec4
 ? A press has on average $5$ stoppages per day, independently and at a constant average rate. Using the CDF table of $\text{Po}(5)$ below, find the probability of more than $7$ stoppages tomorrow, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -470,7 +470,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-28 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-28 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? A kiln has on average $6$ cracked tiles per firing, independently and at a constant average rate. Using the CDF table of $\text{Po}(6)$ below, find the probability of fewer than $4$ cracked tiles in the next firing, to $4$ decimal places.
 
 | $x$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
@@ -486,7 +486,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-29 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-29 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Fill in the working to write $P(3 \le X \le 6)$ using the CDF $F$.
 
 **Template:** $P(3 \le X \le 6) = F(\blank{6}) - F(\blank{2})$
@@ -498,7 +498,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-30 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-30 kp=poisson-cumulative d=2 section=poisson-cumulative-sec4
 ? Fill in the working to write $P(X \ge 5)$ using the CDF $F$.
 
 **Template:** $P(X \ge 5) = 1 - F(\blank{4})$
@@ -510,7 +510,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-31 kp=poisson-cumulative d=2
+:: id=poisson-cumulative-31 kp=poisson-cumulative d=2 section=poisson-cumulative-sec3
 ? Fill in the working to write $P(X = 7)$ using the CDF $F$.
 
 **Template:** $P(X = 7) = F(\blank{7}) - F(\blank{6})$
@@ -522,7 +522,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-32 kp=poisson-cumulative d=3
+:: id=poisson-cumulative-32 kp=poisson-cumulative d=3 section=poisson-cumulative-sec3
 ? Fill in the working to write $P(2 < X < 8)$ using the CDF $F$.
 
 **Template:** $P(2 < X < 8) = F(\blank{7}) - F(\blank{2})$
@@ -535,7 +535,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-33 kp=poisson-cumulative d=4
+:: id=poisson-cumulative-33 kp=poisson-cumulative d=4 section=poisson-cumulative-sec4
 ? Using the CDF table of $X \sim \text{Po}(6)$ below, find $P(X \le 2 \text{ or } X \ge 7)$, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -554,7 +554,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-34 kp=poisson-cumulative d=4
+:: id=poisson-cumulative-34 kp=poisson-cumulative d=4 section=poisson-cumulative-sec4
 ? A call line receives on average $2$ calls per hour, independently and at a constant average rate. Use the CDF table of $\text{Po}(4)$ below to find the probability of more than $5$ calls in the next two hours, to $4$ decimal places.
 
 | $x$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -572,7 +572,7 @@ $$P(a < X \le b) = F(b) - F(a).$$
 
 ---
 
-:: id=poisson-cumulative-35 kp=poisson-cumulative d=5
+:: id=poisson-cumulative-35 kp=poisson-cumulative d=5 section=poisson-cumulative-sec4
 ? The number of faults on a machine each day is $\text{Po}(3)$, and different days are independent. Use the CDF table below to find the probability of at least $2$ faults on each of the next $2$ days, to $4$ decimal places.
 
 | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |

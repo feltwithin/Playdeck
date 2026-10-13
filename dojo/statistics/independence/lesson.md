@@ -38,7 +38,7 @@ $$P(E_1 \cap E_2 \cap \dots \cap E_n) = P(E_1)\,P(E_2)\cdots P(E_n).$$
 ---
 
 ## Example: testing independence with the product
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec1
 
 For a VS-100 sensor, let $C$ be "passes calibration" and $T$ be "passes the thermal test". We know $P(C) = 0.8$, $P(T) = 0.75$ and $P(C \cap T) = 0.6$. Are $C$ and $T$ independent?
 
@@ -89,7 +89,7 @@ $$P(C)\,P(T) = 0.8 \times 0.75 = 0.6.$$
 ---
 
 ## Example: testing independence with a conditional probability
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec2
 
 Events $A$ and $B$ have $P(A) = 0.6$, $P(B) = 0.25$ and $P(A \cap B) = 0.15$. Find $P(A \mid B)$ and decide whether the events are independent.
 
@@ -126,7 +126,7 @@ $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} = \frac{0.15}{0.25} = 0.6.$$
 ---
 
 ## Example: using independence to find a union
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec3
 
 Events $A$ and $B$ are independent, with $P(A) = 0.7$ and $P(B) = 0.2$. Find $P(A \cup B)$.
 
@@ -167,7 +167,7 @@ $$P(A \cup B) = 0.7 + 0.2 - 0.14 = 0.76.$$
 ---
 
 ## Example: mutually exclusive is not independent
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec4
 
 Events $A$ and $B$ are mutually exclusive, with $P(A) = 0.3$ and $P(B) = 0.4$. Find $P(A)P(B) - P(A \cap B)$, and say whether $A$ and $B$ are independent.
 
@@ -208,7 +208,7 @@ Mutually exclusive events with positive probabilities are always dependent. Do n
 ---
 
 ## Example: independence for three events
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec5
 
 Three sensors are tested separately and independently. Each one passes with probability $0.9$. Find the probability that all three pass.
 
@@ -245,7 +245,7 @@ $$P(E_1 \cap E_2 \cap E_3) = 0.9 \times 0.9 \times 0.9 = 0.729.$$
 ---
 
 ## Example: drawing with and without replacement
-:: role=example kp=test-independence
+:: role=example kp=test-independence id=test-independence-sec6
 
 A box holds $10$ units, $3$ of them defective. Two units are drawn one after the other **without replacement**. Find the probability that both are defective.
 
@@ -315,7 +315,7 @@ More parallel components make the system more reliable than any single part.
 ---
 
 ## Example: a series system
-:: role=example kp=series-parallel-reliability
+:: role=example kp=series-parallel-reliability id=series-parallel-reliability-sec1
 
 A VS-100 board has three stages in series, with reliabilities $0.9$, $0.95$ and $0.8$. Find the probability that the board works.
 
@@ -356,7 +356,7 @@ $$0.9 \times 0.95 \times 0.8 = 0.855 \times 0.8 = 0.684.$$
 ---
 
 ## Example: a parallel system
-:: role=example kp=series-parallel-reliability
+:: role=example kp=series-parallel-reliability id=series-parallel-reliability-sec2
 
 Two backup power supplies are connected in parallel, with reliabilities $0.8$ and $0.7$. Find the probability that the system works.
 
@@ -401,7 +401,7 @@ $$P(\text{system works}) = 1 - 0.06 = 0.94.$$
 ---
 
 ## Example: a series component with a parallel pair
-:: role=example kp=series-parallel-reliability
+:: role=example kp=series-parallel-reliability id=series-parallel-reliability-sec3
 
 Component $A$ has reliability $0.95$. It is in series with a parallel pair $B$ and $C$, with reliabilities $0.8$ and $0.7$. Find the probability that the system works.
 
@@ -446,7 +446,7 @@ $$0.95 \times 0.94 = 0.893.$$
 ---
 
 ## Example: a parallel pair followed by a component
-:: role=example kp=series-parallel-reliability
+:: role=example kp=series-parallel-reliability id=series-parallel-reliability-sec4
 
 A parallel pair $A$ and $B$, with reliabilities $0.9$ and $0.8$, is in series with component $C$ of reliability $0.95$. Find the probability that the system works.
 
@@ -491,7 +491,7 @@ $$0.98 \times 0.95 = 0.931.$$
 ---
 
 ## Example: how many parallel components are needed
-:: role=example kp=series-parallel-reliability
+:: role=example kp=series-parallel-reliability id=series-parallel-reliability-sec5
 
 Identical components each have reliability $0.9$. How many must be placed in parallel so that the system works with probability at least $0.999$?
 

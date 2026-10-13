@@ -3,10 +3,12 @@
 //
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs courses
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs outline <course-slug> [--out file.json]
-//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs check <topic-dir | topic.md> --course <slug>
-//        validate + (with MA briefs in .sources/manifest.json) originality + fidelity
-//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic-dir | topic.md> --course <slug>
-//        [--notes "what it was written from"] [--draft <draftId>]
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs check <topic-dir | topic.md>… --course <slug>
+//        validate + (with MA briefs in .sources/manifest.json) originality + fidelity;
+//        several topics (a split) compile together
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs upload <topic-dir | topic.md>… --course <slug>
+//        [--group <name>] [--notes "what it was written from"] [--draft <draftId>]
+//        several topics need --group: Studio accepts them together, in one publish
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs split <topic.md> [--drop-explain]
 //        turns one topic file into <topic>/lesson.md + <topic>/practice/<kp>.md
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs figure <fig.py | fig.svg> [--alt "…"]
@@ -32,6 +34,10 @@ function flag(name) {
   const i = argv.indexOf(`--${name}`)
   return i >= 0 ? argv[i + 1] : undefined
 }
+
+/** Every topic path after the command (a split checks and uploads several together). */
+const VALUE_FLAGS = new Set(["--course", "--notes", "--draft", "--group", "--out", "--alt", "--source"])
+const positionals = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !VALUE_FLAGS.has(all[i - 1]))
 
 function studioUrl(path) {
   const base = target === "prod" ? process.env.PLAYDECK_PROD_URL ?? "https://play.joshing.us" : "http://localhost:3000"
@@ -77,29 +83,38 @@ try {
       console.log(`\nDrafts in review: ${outline.pendingDrafts.map((d) => `${d.topicKey} (${d.id})`).join(", ")}`)
     }
   } else if (command === "upload") {
-    if (!positional || !fs.existsSync(positional)) {
-      throw new Error("usage: dojo.mjs upload <topic-dir | topic.md> --course <slug> [--notes …] [--draft id]")
+    const group = flag("group")
+    if (positionals.length === 0 || !positionals.every((p) => fs.existsSync(p))) {
+      throw new Error(
+        "usage: dojo.mjs upload <topic-dir | topic.md>… --course <slug> [--group <name>] [--notes …] [--draft id]"
+      )
     }
+    if (positionals.length > 1 && !group) throw new Error("Several topics go up as one --group <name> (a split).")
     const course = flag("course")
     if (!course) throw new Error("--course <slug> is required")
-    const { markdown } = readTopic(positional)
     const notes = flag("notes")
     const draftId = flag("draft")
-    const result = runConvex(
-      "dojo/studio/drafts:uploadDraft",
-      {
-        courseSlug: course,
-        markdown,
-        ...(notes ? { sourceNotes: notes } : {}),
-        ...(draftId ? { draftId } : {}),
-      },
-      target
-    )
-    console.log(
-      `${draftId ? "Updated" : "Uploaded"} draft ${result.draftId}: ${result.title} (${result.topicKey}) · ` +
-        `${result.kpCount} KPs, ${result.lessonCount} lessons, ${result.itemCount} items`
-    )
-    console.log(`Review it at ${studioUrl(`/studio/dojo/drafts/${result.draftId}`)}`)
+    if (draftId && positionals.length > 1) throw new Error("--draft updates one draft; upload one topic.")
+    for (const topicPath of positionals) {
+      const { markdown } = readTopic(topicPath)
+      const result = runConvex(
+        "dojo/studio/drafts:uploadDraft",
+        {
+          courseSlug: course,
+          markdown,
+          ...(notes ? { sourceNotes: notes } : {}),
+          ...(draftId ? { draftId } : {}),
+          ...(group ? { group } : {}),
+        },
+        target
+      )
+      console.log(
+        `${draftId ? "Updated" : "Uploaded"} draft ${result.draftId}: ${result.title} (${result.topicKey}) · ` +
+          `${result.kpCount} KPs, ${result.lessonCount} lessons, ${result.itemCount} items`
+      )
+      console.log(`Review it at ${studioUrl(`/studio/dojo/drafts/${result.draftId}`)}`)
+    }
+    if (group) console.log(`Group "${group}": accepting any one of these drafts accepts them all, in one publish.`)
   } else if (command === "figure") {
     // A .py figure script is rendered first and kept as the figure's source.
     if (!positional || !fs.existsSync(positional) || !/\.(py|svg)$/.test(positional)) {
@@ -125,32 +140,45 @@ try {
     console.log(`![${flag("alt") ?? ""}](${result.url})`)
   } else if (command === "check") {
     // Every check in one call: validate, then originality and fidelity when the topic has MA briefs.
+    // Several topics (a split) are checked together: each compiles with the others swapped in.
     const course = flag("course")
-    if (!positional || !course) throw new Error("usage: dojo.mjs check <topic-dir | topic.md> --course <slug> [--dev]")
+    if (positionals.length === 0 || !course) {
+      throw new Error("usage: dojo.mjs check <topic-dir | topic.md>… --course <slug> [--dev]")
+    }
     const scripts = path.join(repo, ".claude/skills/playdeck-dojo/scripts")
-    const topic = readTopic(positional)
-    const joined = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "dojo-")), `${topic.topicKey}.md`)
-    fs.writeFileSync(joined, topic.markdown)
-    const sources = path.join(topic.courseDir, ".sources")
-    const ids = manifestIds(sources, topic.topicKey)
-    const runs = [["validate", ["validate.mjs", joined, "--course", course, ...(target === "dev" ? ["--dev"] : [])]]]
-    if (ids.length) {
-      runs.push(["originality", ["originality.mjs", joined, ...ids.map((id) => briefPath(sources, id))]])
-      runs.push(["fidelity", ["fidelity.mjs", joined, "--links", path.join(sources, `${topic.topicKey}.links.json`)]])
-    }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dojo-"))
+    const topics = positionals.map((p) => {
+      const topic = readTopic(p)
+      const joined = path.join(tmp, `${topic.topicKey}.md`)
+      fs.writeFileSync(joined, topic.markdown)
+      return { topic, joined }
+    })
     let failed = false
-    for (const [name, [script, ...args]] of runs) {
-      const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8" })
-      if (res.status === 0) {
-        // Commit order and warnings still matter when the check passes.
-        const extra = res.stdout.split("\n").filter((l) => /^\s+(note|warn)\s/.test(l))
-        console.log([`${name}: OK`, ...extra].join("\n"))
-      } else {
-        failed = true
-        console.log(`${name}: FAILED\n${relabelLines((res.stdout + res.stderr).trim(), topic.where)}\n`)
+    for (const { topic, joined } of topics) {
+      if (topics.length > 1) console.log(`\n== ${topic.topicKey}`)
+      const sources = path.join(topic.courseDir, ".sources")
+      const ids = manifestIds(sources, topic.topicKey)
+      const others = topics.filter((t) => t.joined !== joined).flatMap((t) => ["--with", t.joined])
+      const runs = [
+        ["validate", ["validate.mjs", joined, "--course", course, ...others, ...(target === "dev" ? ["--dev"] : [])]],
+      ]
+      if (ids.length) {
+        runs.push(["originality", ["originality.mjs", joined, ...ids.map((id) => briefPath(sources, id))]])
+        runs.push(["fidelity", ["fidelity.mjs", joined, "--links", path.join(sources, `${topic.topicKey}.links.json`)]])
       }
+      for (const [name, [script, ...args]] of runs) {
+        const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8" })
+        if (res.status === 0) {
+          // Commit order and warnings still matter when the check passes.
+          const extra = res.stdout.split("\n").filter((l) => /^\s+(note|warn)\s/.test(l))
+          console.log([`${name}: OK`, ...extra].join("\n"))
+        } else {
+          failed = true
+          console.log(`${name}: FAILED\n${relabelLines((res.stdout + res.stderr).trim(), topic.where)}\n`)
+        }
+      }
+      if (!ids.length) console.log(`(no MA briefs for ${topic.topicKey} in ${sources}/manifest.json; skipped originality and fidelity)`)
     }
-    if (!ids.length) console.log(`(no MA briefs for ${topic.topicKey} in ${sources}/manifest.json; skipped originality and fidelity)`)
     if (failed) process.exit(1)
   } else if (command === "split") {
     if (!positional || !positional.endsWith(".md") || !fs.existsSync(positional)) {
