@@ -1,4 +1,4 @@
-:: id=event-operations-01 kp=event-operations d=1 section=event-operations-sec2
+:: id=event-operations-01 kp=union-intersection d=1 section=union-and-intersection-sec2
 ? Two fault logs list the error codes $A = \{p, q, r, s\}$ and $B = \{r, s, u, v\}$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -27,7 +27,7 @@ the event that at least one of $A$, $B$ happens.
 
 ---
 
-:: id=event-operations-02 kp=event-operations d=1 section=event-operations-sec2
+:: id=event-operations-02 kp=union-intersection d=1 section=union-and-intersection-sec2
 ? Two test benches flag the units $X = \{2, 5, 7, 9\}$ and $Y = \{5, 8, 9, 12\}$. Find $X \cup Y$.
 
 Enter one element per box, in any order.
@@ -56,7 +56,7 @@ the event that at least one of $X$, $Y$ happens.
 
 ---
 
-:: id=event-operations-03 kp=event-operations d=2 section=event-operations-sec2
+:: id=event-operations-03 kp=union-intersection d=2 section=union-and-intersection-sec2
 ? Two groups of fault codes are $S = \{3, 6\}$ and $T = \{1, 4, 8\}$. Find $S \cup T$.
 
 Enter one element per box, in any order.
@@ -83,7 +83,7 @@ the event that at least one of $S$, $T$ happens.
 
 ---
 
-:: id=event-operations-04 kp=event-operations d=1 section=event-operations-sec2
+:: id=event-operations-04 kp=union-intersection d=1 section=union-and-intersection-sec2
 ? Two logs list the register names $A = \{w, x, y, z\}$ and $B = \{y, z, u\}$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -110,7 +110,7 @@ the event that at least one of $A$, $B$ happens.
 
 ---
 
-:: id=event-operations-05 kp=event-operations d=2 section=event-operations-sec3
+:: id=event-operations-05 kp=union-intersection d=2 section=union-and-intersection-sec3
 ? Let $A$ be the positive multiples of $3$ that are at most $12$, and $B$ the positive multiples of $4$ that are at most $12$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -138,7 +138,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-06 kp=event-operations d=2 section=event-operations-sec3
+:: id=event-operations-06 kp=union-intersection d=2 section=union-and-intersection-sec3
 ? Let $A$ be the positive multiples of $2$ that are at most $12$, and $B$ the positive multiples of $6$ that are at most $12$. Find $A \cup B$.
 
 Enter one element per box, in any order.
@@ -166,7 +166,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-07 kp=event-operations d=1 section=event-operations-sec5
+:: id=event-operations-07 kp=union-intersection d=1 section=union-and-intersection-sec5
 ? Two fault logs list the codes $A = \{b, c, d, f, g\}$ and $B = \{d, f, g, h, k\}$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -189,7 +189,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-08 kp=event-operations d=1 section=event-operations-sec4
+:: id=event-operations-08 kp=union-intersection d=1 section=union-and-intersection-sec4
 ? Two test benches flag the units $S = \{3, 5, 8, 11\}$ and $T = \{2, 5, 8, 9\}$. Find $S \cap T$, the units flagged by both benches.
 
 Enter one element per box, in any order.
@@ -210,7 +210,7 @@ the event that both $S$ and $T$ happen.
 
 ---
 
-:: id=event-operations-09 kp=event-operations d=1 section=event-operations-sec5
+:: id=event-operations-09 kp=union-intersection d=1 section=union-and-intersection-sec5
 ? Two logs list the register names $A = \{g, h, j, k, m, n\}$ and $B = \{h, m, p, q\}$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -231,7 +231,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-10 kp=event-operations d=1 section=event-operations-sec5
+:: id=event-operations-10 kp=union-intersection d=1 section=union-and-intersection-sec5
 ? Two fault-code groups are $S = \{3, 6, 12, 18, 24, 36\}$ and $T = \{7, 12, 36, 48\}$. Find $S \cap T$.
 
 Enter one element per box, in any order.
@@ -252,7 +252,7 @@ the event that both $S$ and $T$ happen.
 
 ---
 
-:: id=event-operations-11 kp=event-operations d=2 section=event-operations-sec6
+:: id=event-operations-11 kp=union-intersection d=2 section=union-and-intersection-sec6
 ? Let $A$ be the positive multiples of $2$ that are at most $30$, and $B$ the positive multiples of $5$ that are at most $30$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -275,7 +275,7 @@ the event that both $A$ and $B$ happen.
 
 ---
 
-:: id=event-operations-12 kp=event-operations d=2 section=event-operations-sec6
+:: id=event-operations-12 kp=union-intersection d=2 section=union-and-intersection-sec6
 ? Let $A$ be the positive multiples of $5$ that are at most $40$, and $B$ the positive multiples of $10$ that are at most $40$. Find $A \cap B$.
 
 Enter one element per box, in any order.
@@ -299,7 +299,7 @@ $$A \cup B = \{x : x \in A \text{ or } x \in B\}, \qquad A \cap B = \{x : x \in 
 
 ---
 
-:: id=event-operations-13 kp=event-operations d=3 section=event-operations-sec1
+:: id=event-operations-13 kp=union-intersection d=3 section=union-and-intersection-sec1
 ? Event $A$ has $6$ outcomes, event $B$ has $5$ outcomes, and exactly $2$ outcomes are in both. How many outcomes are in $A \cup B$?
 
 **Answer:** 9
@@ -314,152 +314,189 @@ $$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
 
 ---
 
-:: id=event-operations-14 kp=event-operations d=2 section=event-operations-sec7
-? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit fails vibration but **passes** heat.
 
-**Venn:** A, B
-**Answer:** A' \cap B
+:: id=union-and-intersection-01 kp=union-intersection d=1 section=union-and-intersection-sec1
+? Event $A$ has $8$ outcomes, event $B$ has $5$ outcomes, and exactly $3$ outcomes are in both. How many outcomes are in $A \cup B$?
+
+**Answer:** 10
 
 **Solution:**
-**Step:** Recall the dictionary between words and set symbols: "$A$ or $B$" is the union $A \cup B$, "$A$ and $B$" is the intersection $A \cap B$, and "not $A$" is the complement $A'$.
-**Step:** Translate each part of the description. "Fails vibration" is being in $B$. "Passes heat" is not failing heat, so being outside $A$, which is $A'$.
-**Step:** The word "but" means both conditions hold, which is an intersection, so the event is $A' \cap B$.
-**Step:** The region is the part of circle $B$ that does not overlap circle $A$, the crescent of $B$. The overlap fails both tests, so it is not shaded.
+**Step:** Recall how to count a union so that shared outcomes are counted once:
+$$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
+**Step:** Adding $8 + 5 = 13$ counts the $3$ shared outcomes twice, once in $A$ and once in $B$. We subtract the overlap once.
+**Step:** $8 + 5 - 3 = 10$. Check: $A$ only has $5$, $B$ only has $2$ and both have $3$, and $5 + 2 + 3 = 10$.
 
 ---
 
-:: id=event-operations-15 kp=event-operations d=2 section=event-operations-sec7
-? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit fails **at least one** of the two tests.
-
-**Venn:** A, B
-**Answer:** A \cup B
-
-**Solution:**
-**Step:** Recall the dictionary between words and set symbols: "$A$ or $B$" is the union $A \cup B$, "$A$ and $B$" is the intersection $A \cap B$, and "not $A$" is the complement $A'$.
-**Step:** "At least one" means one test or the other or both, which is an "or" and so a union.
-**Step:** The event is $A \cup B$: everything inside circle $A$, everything inside circle $B$, and the overlap.
-**Step:** The only unshaded region is the outside of both circles, the units that pass both tests. That region is $(A \cup B)'$, the opposite event.
-
----
-
-:: id=event-operations-16 kp=event-operations d=3 section=event-operations-sec7
-? A unit is tested for heat, vibration and humidity. Let $A$, $B$ and $C$ be the events that it fails heat, vibration and humidity respectively. Shade the event that the unit fails heat and vibration but **passes** humidity.
-
-**Venn:** A, B, C
-**Answer:** A \cap B \cap C'
-
-**Solution:**
-**Step:** Recall the dictionary between words and set symbols: "$A$ or $B$" is the union $A \cup B$, "$A$ and $B$" is the intersection $A \cap B$, and "not $A$" is the complement $A'$.
-**Step:** Translate piece by piece. "Fails heat" is $A$, "fails vibration" is $B$ and "passes humidity" is not failing it, so $C'$.
-**Step:** All three conditions must hold at once, so we intersect them: $A \cap B \cap C'$.
-**Step:** On the diagram, $A \cap B$ is the overlap of the two upper circles. Inside that overlap, we keep only the part that is outside circle $C$.
-**Step:** The part of $A \cap B$ that lies inside $C$ is the middle of the diagram, and it is not shaded because those units fail humidity too.
-
----
-
-:: id=event-operations-17 kp=event-operations d=4 section=event-operations-sec7
-? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that the unit does **not** fail both tests (it passes at least one).
-
-**Venn:** A, B
-**Answer:** (A \cap B)'
-
-**Solution:**
-**Step:** Recall the dictionary between words and set symbols: "$A$ or $B$" is the union $A \cup B$, "$A$ and $B$" is the intersection $A \cap B$, and "not $A$" is the complement $A'$.
-**Step:** "Fails both" is the intersection $A \cap B$, the overlap of the two circles. The event we want is the opposite of that, so it is the complement $(A \cap B)'$.
-**Step:** The complement is everything in the sample space except the overlap. So three of the four regions are shaded: the crescent of $A$, the crescent of $B$, and the outside of both circles.
-**Step:** Check by wording. A unit that fails only heat passes vibration, so it passes at least one test and belongs to the event. A unit outside both passes both, so it belongs too. Only a unit that fails both is left out.
-**Step:** The same event can be written $A' \cup B'$: passes heat, or passes vibration. The two descriptions shade the same three regions, which is De Morgan's rule $(A \cap B)' = A' \cup B'$.
-
----
-
-:: id=event-operations-18 kp=event-operations d=5 section=event-operations-sec7
-? A unit is tested for heat, vibration and humidity. Let $A$, $B$ and $C$ be the events that it fails heat, vibration and humidity respectively. Shade the event that the unit fails **at least two** of the three tests.
-
-**Venn:** A, B, C
-**Answer:** (A \cap B) \cup (A \cap C) \cup (B \cap C)
-
-**Solution:**
-**Step:** Recall the dictionary between words and set symbols: "$A$ or $B$" is the union $A \cup B$, "$A$ and $B$" is the intersection $A \cap B$, and "not $A$" is the complement $A'$.
-**Step:** "At least two" means exactly two or all three. A unit fails at least two tests when it is in some pair of the circles together, whichever pair it is.
-**Step:** The three pairs give three overlaps: $A \cap B$, $A \cap C$ and $B \cap C$. A unit in any one of them fails at least two tests, so we join them with "or".
-**Step:** Each overlap of two circles is made of two regions: the middle region where all three circles meet, and a lens that is outside the third circle. Put together, the three overlaps cover the three lenses and the middle.
-**Step:** The regions that are left unshaded are the three crescents that lie in only one circle, and the outside of all three circles. Those are the units that fail one test or none.
-**Step:** A check by counting regions: of the eight regions, one fails none, three fail exactly one, three fail exactly two and one fails all three. The at-least-two event is the last four, matching the shading.
-
----
-
-:: id=event-operations-19 kp=event-operations d=2 section=event-operations-sec8
-? A sensor reading is recorded from $1$ to $9$. Let $A = \{1, 2, 3\}$, $B = \{4, 5, 6\}$ and $C = \{3, 6, 9\}$. Which pairs of events are mutually exclusive?
-
-1. $A$ and $B$ only
-2. $A$ and $C$ only
-3. $B$ and $C$ only
-4. $A$ and $B$, and also $A$ and $C$
-5. All three pairs
-
-**Correct:** 1
-
-**Solution:**
-**Step:** Recall the definition. Events $A$ and $B$ are **mutually exclusive** when they cannot both happen:
-$$A \cap B = \emptyset.$$
-**Step:** Two events are mutually exclusive when they share no outcome, so we compute each intersection and see whether it is empty.
-**Step:** $A \cap B$: $A = \{1, 2, 3\}$ and $B = \{4, 5, 6\}$ have nothing in common, so $A \cap B = \emptyset$ and these are mutually exclusive.
-**Step:** $A \cap C = \{3\}$ and $B \cap C = \{6\}$. Each pair shares one outcome, and one shared outcome is enough to make them not mutually exclusive.
-**Step:** Only $A$ and $B$ are mutually exclusive, which is option 1.
-
----
-
-:: id=event-operations-20 kp=event-operations d=3 section=event-operations-sec8
-? Events $A$ and $B$ are mutually exclusive. $A$ has $7$ outcomes and $B$ has $4$ outcomes. How many outcomes are in $A \cup B$?
-
-**Answer:** 11
-
-**Solution:**
-**Step:** Recall the definition. Events $A$ and $B$ are **mutually exclusive** when they cannot both happen:
-$$A \cap B = \emptyset, \qquad n(A \cap B) = 0.$$
-**Step:** Mutually exclusive means that $A$ and $B$ have no outcome in common, so $A \cap B = \emptyset$ and the intersection has $0$ elements.
-**Step:** The size of a union is the size of $A$ plus the size of $B$ minus the size of the overlap. Here the overlap is empty, so nothing needs to be subtracted.
-**Step:** Substituting, $7 + 4 - 0 = 11$.
-**Step:** Check: the two sets can be placed side by side with no double counting, so the union simply has all $7$ outcomes of $A$ and all $4$ of $B$, which is $11$.
-
----
-
-:: id=event-operations-21 kp=event-operations d=4 section=event-operations-sec1
-? A sample space has $12$ outcomes. Event $A$ has $5$ outcomes, event $B$ has $4$ outcomes, and $2$ outcomes are in both. How many outcomes are in $(A \cup B)'$?
+:: id=union-and-intersection-02 kp=union-intersection d=2 section=union-and-intersection-sec1
+? Event $A$ has $12$ outcomes and event $B$ has $9$ outcomes. The union $A \cup B$ has $16$ outcomes. How many outcomes are in $A \cap B$?
 
 **Answer:** 5
 
 **Solution:**
-**Step:** Recall the complement and the counting rule for a union:
-$$n(A') = n(S) - n(A), \qquad n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
-**Step:** The complement $(A \cup B)'$ holds every outcome of the sample space that is not in $A \cup B$. So we first need the size of the union, then subtract it from the size of the sample space.
-**Step:** Count the union without counting the shared outcomes twice: $5 + 4 - 2 = 7$ outcomes in $A \cup B$.
-**Step:** The outcomes outside the union are the rest of the sample space: $12 - 7 = 5$.
-**Step:** Check with the four regions of the diagram: $A$ only has $5 - 2 = 3$, $B$ only has $4 - 2 = 2$, both have $2$, and outside has $5$. The regions add to $3 + 2 + 2 + 5 = 12$, the whole sample space.
+**Step:** Recall the counting rule for a union:
+$$n(A \cup B) = n(A) + n(B) - n(A \cap B).$$
+**Step:** Only the overlap is unknown, so we solve for it: $n(A \cap B) = n(A) + n(B) - n(A \cup B)$.
+**Step:** Substitute: $12 + 9 - 16 = 5$. Check: $12 + 9 - 5 = 16$, which matches the given union.
 
 ---
 
-:: id=event-operations-22 kp=event-operations d=3 section=event-operations-sec2
-? The sample space is $S = \{1, 2, 3, \dots, 10\}$ and the event $A = \{2, 4, 6, 8, 10\}$. List the complement $A'$.
+:: id=union-and-intersection-03 kp=union-intersection d=1 section=union-and-intersection-sec2
+? Two fault logs list the error codes $A = \{a, c, e\}$ and $B = \{c, d, e, f\}$. Find $A \cup B$.
 
 Enter one element per box, in any order.
 
 **Input:**
-**Answer:** 1
+**Answer:** a
 **Input:**
-**Answer:** 3
+**Answer:** c
 **Input:**
-**Answer:** 5
+**Answer:** d
 **Input:**
-**Answer:** 7
+**Answer:** e
 **Input:**
-**Answer:** 9
+**Answer:** f
 **Order:** any
 
 **Solution:**
-**Step:** Recall the complement of an event $A$ in the sample space $S$:
-$$A' = \{x \in S : x \notin A\}, \qquad n(A') = n(S) - n(A).$$
-**Step:** The complement $A'$ is the event that $A$ does not occur. It contains every outcome of the sample space that is not in $A$, so we must look at $S$, not only at $A$.
-**Step:** Go through $S = \{1, 2, \dots, 10\}$ and drop each element that is in $A$: $2, 4, 6, 8$ and $10$ are in $A$, so they are dropped.
-**Step:** The elements left over are $1, 3, 5, 7, 9$, so $A' = \{1, 3, 5, 7, 9\}$.
-**Step:** Check: $A$ and $A'$ together contain every outcome of $S$ exactly once, since $5 + 5 = 10$ and they share nothing.
+**Step:** Recall that the union $A \cup B$ holds every element that is in $A$, or in $B$, or in both, each listed once.
+**Step:** Start with all of $A$: $a, c, e$. Now go through $B$: $c$ is already there, $d$ is new, $e$ is already there and $f$ is new.
+**Step:** Add $d$ and $f$ to get $A \cup B = \{a, c, d, e, f\}$. The shared codes $c$ and $e$ appear once.
+
+---
+
+:: id=union-and-intersection-04 kp=union-intersection d=2 section=union-and-intersection-sec3
+? Let $A$ be the positive multiples of $4$ that are at most $20$, and $B$ the positive multiples of $10$ that are at most $20$. Find $A \cup B$.
+
+Enter one element per box, in any order.
+
+**Input:**
+**Answer:** 4
+**Input:**
+**Answer:** 8
+**Input:**
+**Answer:** 10
+**Input:**
+**Answer:** 12
+**Input:**
+**Answer:** 16
+**Input:**
+**Answer:** 20
+**Order:** any
+
+**Solution:**
+**Step:** Recall that $A \cup B = \{x : x \in A \text{ or } x \in B\}$. The sets are described in words, so we write each out first.
+**Step:** $A = \{4, 8, 12, 16, 20\}$ and $B = \{10, 20\}$.
+**Step:** Start from $A$. Going through $B$, $10$ is new and $20$ is already in $A$.
+**Step:** The union is $\{4, 8, 10, 12, 16, 20\}$. The number $20$ is a multiple of both $4$ and $10$, and it is written once.
+
+---
+
+:: id=union-and-intersection-05 kp=union-intersection d=2 section=union-and-intersection-sec6
+? Let $A$ be the positive multiples of $3$ that are at most $30$, and $B$ the positive multiples of $4$ that are at most $30$. Find $A \cap B$.
+
+Enter one element per box, in any order.
+
+**Input:**
+**Answer:** 12
+**Input:**
+**Answer:** 24
+**Order:** any
+
+**Solution:**
+**Step:** Recall that $A \cap B = \{x : x \in A \text{ and } x \in B\}$, the numbers in both lists.
+**Step:** $B = \{4, 8, 12, 16, 20, 24, 28\}$ is the shorter list, so we test each element of $B$ for being a multiple of $3$.
+**Step:** $4$ no, $8$ no, $12$ yes, $16$ no, $20$ no, $24$ yes, $28$ no.
+**Step:** So $A \cap B = \{12, 24\}$. These are the multiples of $12$, the smallest number divisible by both $3$ and $4$.
+
+---
+
+:: id=union-and-intersection-06 kp=union-intersection d=2 section=union-and-intersection-sec4
+? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Which phrase describes $A \cap B$?
+
+1. The unit fails at least one of the two tests
+2. The unit fails both tests
+3. The unit fails heat but passes vibration
+4. The unit passes both tests
+5. The unit fails heat or fails vibration, but not both
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that $A \cap B$ is the event that both $A$ and $B$ happen, the overlap of the two circles.
+**Step:** "Fails at least one" is the union $A \cup B$, which is option 1. "Fails heat but passes vibration" is $A \cap B'$, and "passes both" is $(A \cup B)'$.
+**Step:** Only "fails both tests" needs the unit to be in $A$ and in $B$, so the answer is option 2.
+
+---
+
+:: id=union-and-intersection-07 kp=union-intersection d=3 section=union-and-intersection-sec5
+? Let $A = \{1, 2, 3, 4\}$ and $B = \{3, 4, 5\}$. Which statement is correct?
+
+1. $A \cup B = \{3, 4\}$ and $A \cap B = \{1, 2, 3, 4, 5\}$
+2. $A \cup B = \{1, 2, 3, 4, 5\}$ and $A \cap B = \{3, 4\}$
+3. $A \cup B = \{1, 2, 5\}$ and $A \cap B = \{3, 4\}$
+4. $A \cup B = \{1, 2, 3, 4, 5\}$ and $A \cap B = \{1, 2, 5\}$
+5. $A \cup B = \{1, 2, 3, 4\}$ and $A \cap B = \{3, 4, 5\}$
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that the union keeps every element that is in either set, and the intersection keeps only the elements that are in both.
+**Step:** The elements in $A$ or $B$ are $1, 2, 3, 4, 5$, so $A \cup B = \{1, 2, 3, 4, 5\}$. Options 1 and 3 get the union wrong.
+**Step:** The elements in both are $3$ and $4$, so $A \cap B = \{3, 4\}$. Option 4 lists the elements that are in only one set instead.
+**Step:** The correct statement is option 2. Check the sizes: $5 = 4 + 3 - 2$.
+
+---
+
+:: id=union-and-intersection-08 kp=union-intersection d=4 section=union-and-intersection-sec1
+? A lot of $40$ wafers is inspected. Exactly $22$ have a scratch, $18$ have a void, and $9$ have neither defect. How many wafers have both defects?
+
+**Answer:** 9
+
+**Solution:**
+**Step:** Recall the counting rule for a union, $n(A \cup B) = n(A) + n(B) - n(A \cap B)$, where $A$ is "has a scratch" and $B$ is "has a void". We want $n(A \cap B)$.
+**Step:** The union is the wafers with at least one defect. Nine of the $40$ wafers have neither, so $n(A \cup B) = 40 - 9 = 31$.
+**Step:** Solve the counting rule for the overlap: $n(A \cap B) = n(A) + n(B) - n(A \cup B) = 22 + 18 - 31 = 9$.
+**Step:** Check with the regions: scratch only has $22 - 9 = 13$, void only has $18 - 9 = 9$, both have $9$ and neither has $9$, and $13 + 9 + 9 + 9 = 40$.
+
+---
+
+:: id=union-and-intersection-09 kp=union-intersection d=4 section=union-and-intersection-sec3
+? How many of the integers from $1$ to $50$ are multiples of $4$ or multiples of $6$ (or both)?
+
+**Answer:** 16
+
+**Solution:**
+**Step:** Recall that the numbers in the union of two sets are counted once each, so $n(A \cup B) = n(A) + n(B) - n(A \cap B)$. Let $A$ be the multiples of $4$ and $B$ the multiples of $6$.
+**Step:** Count each set: the multiples of $4$ up to $50$ are $4, 8, \dots, 48$, so $n(A) = 12$. The multiples of $6$ are $6, 12, \dots, 48$, so $n(B) = 8$.
+**Step:** The overlap is the numbers divisible by both $4$ and $6$, which are the multiples of $12$: $12, 24, 36, 48$. So $n(A \cap B) = 4$.
+**Step:** Combine: $12 + 8 - 4 = 16$. The four multiples of $12$ were counted in both lists, so they are taken away once.
+
+---
+
+:: id=union-and-intersection-10 kp=union-intersection d=4 section=union-and-intersection-sec6
+? Let $A$ be the positive multiples of $6$ that are at most $100$, and $B$ the positive multiples of $8$ that are at most $100$. How many outcomes are in $A \cap B$?
+
+**Answer:** 4
+
+**Solution:**
+**Step:** Recall that $A \cap B$ holds the numbers that are in both lists, so each number must be a multiple of $6$ and of $8$.
+**Step:** A number divisible by both $6$ and $8$ is divisible by their least common multiple. Since $6 = 2 \cdot 3$ and $8 = 2^3$, the least common multiple is $2^3 \cdot 3 = 24$.
+**Step:** List the multiples of $24$ up to $100$: $24, 48, 72, 96$. The next one, $120$, is too large.
+**Step:** So $A \cap B = \{24, 48, 72, 96\}$ has $4$ outcomes. Check: $24 = 4 \cdot 6 = 3 \cdot 8$, so it is in both lists.
+
+---
+
+:: id=union-and-intersection-11 kp=union-intersection d=5 section=union-and-intersection-sec1
+? Event $A$ has $3$ more outcomes than event $B$. The overlap $A \cap B$ has $5$ outcomes and the union $A \cup B$ has $22$ outcomes. How many outcomes are in $B$?
+
+**Answer:** 12
+
+**Solution:**
+**Step:** Recall the counting rule $n(A \cup B) = n(A) + n(B) - n(A \cap B)$. Let $b$ be the number of outcomes in $B$, so $A$ has $b + 3$.
+**Step:** Substitute the known values into the rule: $22 = (b + 3) + b - 5$.
+**Step:** Simplify the right side by combining the like terms, $b + 3 + b - 5 = 2b - 2$, so $22 = 2b - 2$.
+**Step:** Add $2$ to both sides to get $2b = 24$, and divide by $2$: $b = 12$.
+**Step:** Check: $A$ has $15$ outcomes, and $15 + 12 - 5 = 22$, which is the given union.
+
+---

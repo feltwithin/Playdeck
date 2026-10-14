@@ -8,7 +8,7 @@ kps:
     prerequisites: [sample-spaces-and-events/sample-spaces, combinations/combinations]
   - key: axioms-and-complements
     title: The axioms and the complement rule
-    prerequisites: [equally-likely-outcomes, sample-spaces-and-events/event-operations]
+    prerequisites: [equally-likely-outcomes, complements-and-exclusive-events/complement-and-exclusive]
 ---
 
 # Lesson: full
