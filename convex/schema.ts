@@ -557,6 +557,8 @@ export default defineSchema({
     /** The section of the pending lesson to open: the missed item's example. */
     pendingSectionKey: v.optional(v.string()),
     lastAttemptMs: v.optional(v.number()),
+    /** Last graded answer (skips excluded): the drift clock. */
+    lastGradedMs: v.optional(v.number()),
     passedAtMs: v.optional(v.number()),
     /** Bumped by each replay. */
     replayVersion: v.number(),

@@ -49,11 +49,15 @@ export const DRIFT = { learnSd: 0.15, daySd: 0.06, maxDays: 60 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** The drift sd before a graded answer at `atMs`; 0 before the first. */
+/**
+ * The drift sd before a graded answer at `atMs`; 0 before the first. Time away
+ * runs from the last graded answer, so a skip after a break doesn't hide it.
+ */
 export function driftSd(model: KpModel, atMs: number): number {
   if (model.nAttempts === 0) return 0
+  const since = model.lastGradedMs ?? model.lastAttemptMs ?? atMs
   const days = Math.min(
-    Math.max(atMs - (model.lastAttemptMs ?? atMs), 0) / DAY_MS,
+    Math.max(atMs - since, 0) / DAY_MS,
     DRIFT.maxDays
   )
   return Math.sqrt(DRIFT.learnSd ** 2 + DRIFT.daySd ** 2 * days)
@@ -87,5 +91,6 @@ export function applyAttempt(
       attempt.responseType === "dont_know" ? model.consecutiveDontKnow + 1 : 0,
     easyRemaining,
     lastAttemptMs: attempt.atMs,
+    lastGradedMs: attempt.atMs,
   }
 }

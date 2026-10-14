@@ -62,6 +62,21 @@ describe("applyAttempt", () => {
     expect(m.lastAttemptMs).toBe(NOW)
   })
 
+  test("a skip after a break doesn't reset the drift clock", () => {
+    const back = NOW + 30 * DAY_MS
+    const before = applyAttempt(confident(), answer(true), item)
+    const skipped = applyAttempt(
+      before,
+      { atMs: back, mode: "practice", responseType: "skip" },
+      item
+    )
+    expect(skipped.lastAttemptMs).toBe(back)
+    expect(skipped.lastGradedMs).toBe(NOW)
+    const direct = applyAttempt(before, answer(false, back + 60_000), item)
+    const viaSkip = applyAttempt(skipped, answer(false, back + 60_000), item)
+    expect(viaSkip.posterior).toEqual(direct.posterior)
+  })
+
   test("dont_know counts as incorrect and builds a streak; answer resets it", () => {
     const m1 = applyAttempt(initialModel(), dontKnow(), item)
     const wrong = applyAttempt(initialModel(), answer(false), item)

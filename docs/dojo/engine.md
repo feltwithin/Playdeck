@@ -104,7 +104,7 @@ should weigh less than recent ones. Before every graded update (not before the K
 first), the posterior is convolved with Normal(0, s) (`grid.ts drift`, `update.ts driftSd`):
 
 ```
-s² = learnSd² + daySd² · min(days since the last attempt, maxDays)
+s² = learnSd² + daySd² · min(days since the last graded answer, maxDays)
 learnSd = 0.15, daySd = 0.06, maxDays = 60          (update.ts DRIFT)
 ```
 

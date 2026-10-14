@@ -62,6 +62,8 @@ export type KpModel = {
   consecutiveReviewIncorrect: number
   easyRemaining: number
   lastAttemptMs?: number
+  /** Last graded answer (skips excluded): the drift clock. */
+  lastGradedMs?: number
   passedAtMs?: number
   /** Last completed lesson slice for this KP (rule A, "didn't help"). */
   lastLessonCompletedMs?: number
