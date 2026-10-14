@@ -5,7 +5,7 @@ order: 74
 kps:
   - key: sample-correlation
     title: The correlation coefficient
-    prerequisites: [scatter-diagrams/scatter-diagrams, mean-and-variance/sample-variance]
+    prerequisites: [scatter-diagrams/scatter-diagrams, sample-variance/variance-sd-range]
 ---
 
 # Lesson: full

@@ -5,7 +5,7 @@ order: 44
 kps:
   - key: coefficient-of-variation
     title: The coefficient of variation
-    prerequisites: [mean-and-variance/sample-variance]
+    prerequisites: [sample-variance/variance-sd-range]
 ---
 
 # Lesson: full

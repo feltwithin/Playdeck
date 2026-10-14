@@ -285,3 +285,69 @@ the sum of the $n$ observations divided by how many there are.
 $$\frac{3a + 48}{6} = 15 \quad\Longrightarrow\quad 3a + 48 = 90.$$
 **Step:** Subtract $48$: $3a = 42$, so $a = 14$.
 **Step:** Check: the readings are $14, 16, 18, 20, 12, 10$, which add up to $90$, and $\tfrac{90}{6} = 15$. ✓
+
+---
+
+:: id=sample-mean-17 kp=sample-mean d=1 section=sample-mean-sec1
+? Five tensile tests give strengths of $48$, $52$, $50$, $47$ and $53$ MPa. Find the sample mean in MPa.
+
+**Answer:** 50
+
+**Solution:**
+**Step:** Recall that the sample mean is the sum of the observations divided by how many there are: $\bar{x} = \dfrac{1}{n}\sum x_i$.
+**Step:** There are $n = 5$ readings, and they add up to $48 + 52 + 50 + 47 + 53 = 250$.
+**Step:** Divide the sum by the count: $\bar{x} = \dfrac{250}{5} = 50$ MPa, in the same units as the data.
+
+---
+
+:: id=sample-mean-18 kp=sample-mean d=2 section=sample-mean-sec1
+? A sample of $8$ resistors has a mean resistance of $120\ \Omega$. What is the sum of the $8$ resistances, in ohms?
+
+**Answer:** 960
+
+**Solution:**
+**Step:** Start from the definition $\bar{x} = \dfrac{\sum x_i}{n}$, which links the mean, the sum and the count.
+**Step:** Rearrange it to get the sum: $\sum x_i = n\bar{x}$.
+**Step:** Substitute $n = 8$ and $\bar{x} = 120$: $\sum x_i = 8 \times 120 = 960$.
+**Step:** So the eight resistances add up to $960\ \Omega$, which is eight times the typical value of $120\ \Omega$.
+
+---
+
+:: id=sample-mean-19 kp=sample-mean d=2 section=sample-mean-sec2
+? Daily pump flow rates (litres per minute) were $12.5$, $13.0$, $11.5$, $12.0$ and $13.5$. Find the sample mean.
+
+**Answer:** 12.5
+**Tolerance:** 0.0005
+
+**Solution:**
+**Step:** Recall that $\bar{x}$ is the sum of the values divided by the number of values.
+**Step:** Add the five readings: $12.5 + 13.0 + 11.5 + 12.0 + 13.5 = 62.5$.
+**Step:** Divide by $n = 5$: $\bar{x} = \dfrac{62.5}{5} = 12.5$ litres per minute.
+**Step:** Check: the mean lies between the smallest value $11.5$ and the largest $13.5$, as a mean must.
+
+---
+
+:: id=sample-mean-20 kp=sample-mean d=3 section=sample-mean-sec2
+? Four readings have a mean of $10$. A fifth reading of $20$ is added. What is the mean of all five readings?
+
+**Answer:** 12
+
+**Solution:**
+**Step:** We don't know the four readings, but their sum follows from the mean: $\sum x_i = n\bar{x} = 4 \times 10 = 40$.
+**Step:** Add the new reading: the sum of all five is $40 + 20 = 60$.
+**Step:** Divide by the new count $n = 5$: $\bar{x} = \dfrac{60}{5} = 12$.
+**Step:** The mean rose by $2$, which is reasonable since the new reading is well above the old mean.
+
+---
+
+:: id=sample-mean-21 kp=sample-mean d=4 section=sample-mean-sec3
+? Five readings are $a$, $2a$, $9$, $11$ and $14$, and their mean is $14$. Find $a$.
+
+**Answer:** 12
+
+**Solution:**
+**Step:** Recall $\bar{x} = \dfrac{1}{n}\sum x_i$, with $n = 5$ readings here.
+**Step:** Add the readings: $a + 2a + 9 + 11 + 14 = 3a + 34$.
+**Step:** Set the mean equal to $14$ and multiply by $5$: $\dfrac{3a + 34}{5} = 14$, so $3a + 34 = 70$.
+**Step:** Subtract $34$ from both sides to isolate the term in $a$: $3a = 36$, so $a = 12$.
+**Step:** Check: the readings are $12, 24, 9, 11, 14$, which add up to $70$, and $\tfrac{70}{5} = 14$. ✓

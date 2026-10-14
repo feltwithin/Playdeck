@@ -5,7 +5,7 @@ order: 40
 kps:
   - key: grouped-mean-and-variance
     title: Mean and variance from grouped data
-    prerequisites: [weighted-mean/weighted-mean, mean-and-variance/sample-variance]
+    prerequisites: [weighted-mean/weighted-mean, sample-variance/variance-sd-range]
 ---
 
 # Lesson: full
