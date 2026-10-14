@@ -19,6 +19,7 @@
     "build-storybook": "zero-icons && storybook build",
     "format": "prettier --write \"app/**/*.{ts,tsx}\" \"components/**/*.{ts,tsx}\" \"design-system/**/*.{ts,tsx}\" \"features/**/*.{ts,tsx}\" \"hooks/**/*.{ts,tsx}\" \"lib/**/*.{ts,tsx}\"",
     "dojo:simulate": "tsx scripts/dojo-simulate.ts",
+    "dojo:simulate-course": "tsx scripts/dojo-simulate-course.ts",
     "dojo:seed": "tsx scripts/dojo-seed.ts"
   },
   "pnpm": {

@@ -46,6 +46,31 @@ export function pAtLeast(post: readonly number[], b: number): number {
 }
 
 /**
+ * Random-walk diffusion: convolve with Normal(0, sd) on the grid (engine.md
+ * §2, drift). θ moves while a student learns and while they're away, so old
+ * evidence should count for less. Mass that would leave the grid stays at
+ * the edge it was heading for, so the mean doesn't jump toward 0.
+ */
+export function drift(post: readonly number[], driftSd: number): number[] {
+  if (driftSd <= 0) return [...post]
+  const step = GRID[1] - GRID[0]
+  const reach = Math.ceil((4 * driftSd) / step)
+  const kernel = Array.from({ length: 2 * reach + 1 }, (_, k) =>
+    Math.exp(-0.5 * (((k - reach) * step) / driftSd) ** 2)
+  )
+  const kTotal = kernel.reduce((s, w) => s + w, 0)
+  const out = new Array<number>(GRID_SIZE).fill(0)
+  for (let i = 0; i < GRID_SIZE; i++) {
+    if (post[i] === 0) continue
+    for (let k = 0; k < kernel.length; k++) {
+      const j = Math.min(Math.max(i + k - reach, 0), GRID_SIZE - 1)
+      out[j] += (post[i] * kernel[k]) / kTotal
+    }
+  }
+  return normalise(out)
+}
+
+/**
  * Lesson completion (SPEC decision 5): mix with a wider Normal around the
  * same mean, so the spread grows and the mean stays.
  */

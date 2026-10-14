@@ -128,6 +128,7 @@ export function toEngineItem(row: Doc<"dojoItems">): EngineItem {
     kpId: row.kpId,
     b: row.b,
     format: row.format,
+    ...(row.sectionKey ? { sectionKey: row.sectionKey } : {}),
   }
 }
 

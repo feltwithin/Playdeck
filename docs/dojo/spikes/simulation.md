@@ -23,6 +23,67 @@ swept combination of `pBelow` ∈ {0.6, 0.65, 0.7}, `minAttempts` ∈ {3, 4} and
 | θ* ≥ passB + 0.5: median attempts to pass | ≤ 7 | 6 ✅ | 6 ✅ |
 | False passes (θ* < passB − 0.5) | ≤ 5.0% | 1.1% ✅ | 1.6% ✅ |
 
+## Course simulation (2026-10-14)
+
+Run: `pnpm dojo:simulate-course --students 600 --seed 2` (engine.md §13a): synthetic 6 × 4
+course, 90 days, 15 items per study day. "HEAD" is the engine before the 2026-10-14 changes,
+run under the same simulated students.
+
+| Metric | HEAD | Now |
+|---|---|---|
+| Finished the course in 90 days | 46.3% | **82.3%** |
+| Median day finished (finishers) | 49 | 54 |
+| Graded items per KP passed | 38.7 | **31.0** |
+| Review items per study day | 1.23 | **1.14** |
+| False passes (θ\* < passB − 0.5) | 1.8% | 2.2% |
+| Lessons offered to a student already at passB | 13.6% | **8.4%** |
+| Students stranded by "All caught up" with KPs unpassed | 28.0% | **0%** |
+| Knowledge on the last day (every KP) | 66.8% | **71.5%** |
+| Retention on the last day (passed KPs only) | 81.0% | 73.5% |
+| True skill above passB at the pass | 1.44 | 0.99 |
+
+The median day rises only because nearly twice as many students finish: the new finishers
+are the slower ones. Retention over *passed* KPs falls for the same reason, and because HEAD
+over-drilled: its students passed 1.44 above the bar. Knowledge over every KP, which doesn't
+depend on who passes, rose 4.7 points.
+
+What each change did (600 students unless noted, cumulative):
+
+| Change | Effect |
+|---|---|
+| Stale learning KPs come back (select.ts) | stranded 26% → 0%, finished 48% → 62% (300 students) |
+| Drift `learnSd` 0.15, `daySd` 0.06 (update.ts) | finished 61% → 80%, items per pass 38.7 → 31.8 (200 students) |
+| Predictive pick + decision information + section penalty | unneeded lessons 11% → 9%; §13 near band 9.1% → 6.0% |
+| Review order by coverage | reviews per day 1.46 → 1.14, retention 74.8 → 73.5% |
+
+Drift sweep (200 students; § = the §13 near-band share, target ≤ 10%):
+
+| learnSd / daySd | finished | items per pass | false passes | honest § | stubborn § |
+|---|---|---|---|---|---|
+| 0 / 0 | 61% | 38.7 | 1.7% | 5.3% | 5.8% |
+| 0.10 / 0.03 | 75% | 33.1 | 2.1% | 8.5% | 5.4% |
+| **0.15 / 0.06** | 80% | 31.8 | 2.1% | 9.1% | 6.2% |
+| 0.20 / 0.06 | 87% | 29.7 | 2.3% | 10.4% ❌ | 9.3% |
+| 0.30 / 0.10 | 90% | 27.5 | 2.5% | 16.2% ❌ | 15.0% ❌ |
+
+Tried and not adopted:
+
+- **Informed priors** (a new KP's prior from the student's offset on their other KPs,
+  prerequisites double, shrunk): 800 students, seed 2. With full carry, false passes rose
+  2.0% → 3.2%, with no gain in finishing (81% → 80%) or items per pass (31.5 → 31.5).
+  Discounting the carry only removed the effect. A passed KP's posterior measures the
+  *practised* skill, which says little about a fresh one.
+- **Fractional implicit review** (a dependent's correct answer counts 0.5ʰ⁻¹ of a review
+  for an ancestor h hops down): decay 1 / 0.5 / 0.25 gave reviews 1.46 / 1.56 / 1.64 a
+  day and retention 74.8 / 75.3 / 75.6%. More reviews for half a point.
+- **Practice stands in for reviews** (`REVIEW_COMPRESSION.practiceCovers`, off): reviews
+  1.14 → 0.42–0.65 a day and finishing 82% → 85–88%, but retention −2.5 to −3.5 points,
+  for every recall floor tried (0, 0.8, 0.85). A product call between workload and
+  retention, so it's left off.
+
+§13 targets with the 2026-10-14 engine (2000 per band): honest 1 / 6.0% / 6 / 2.0%,
+stubborn 5 / 6.7% / 6 / 1.9%. All met.
+
 Everything below is the original M2 run (old defaults), kept as history.
 
 ## Setup

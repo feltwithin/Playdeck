@@ -84,6 +84,7 @@ export function simulateStudent(
       exposedKeys: new Set(),
       nowMs: t,
       seed: `${config.seed}:${studentKey}:${t}`,
+      kp,
     })
     if (!pick) break
     const { item } = pick

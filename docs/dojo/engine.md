@@ -24,6 +24,7 @@ convex/dojo/engine/
   replay.ts      replayKp(log) → { kpState, card }
   random.ts      mulberry32, seeded shuffle
   simulate.ts    §13 harness core (CLI and Studio tuning page share it)
+  simulateCourse.ts  §13a whole-course harness (learning, forgetting, breaks)
 ```
 
 Decisions made while building M2 (2026-10-10):
@@ -47,6 +48,21 @@ Decisions made 2026-10-11 (FSRS-native scheduling):
 - **Reviews mix into learning** in Continue (§4). **Exam-aware retention** brings dues
   forward as an exam nears (§11). Both are read-time only, so replay is unaffected.
 - Existing cards were rebuilt by `jobs/reschedule.ts rescheduleAll` (a full replay).
+
+Decisions made 2026-10-14 (engine tuning against the course simulation, §13a):
+- **Drift** (§2): θ is no longer fixed. The posterior diffuses before every graded
+  update. It changes the fold, so existing states need `rescheduleAll` after deploy.
+- **Stale learning KPs** come back through Continue (§4). Before, a KP left in `learning`
+  for over 7 days, and its whole subtree, never came back: 26–28% of simulated students
+  hit "All caught up" with KPs unpassed.
+- **Picking** (§5) uses the posterior-predictive P(correct), ranks on-target items by
+  what they tell about the pass/lesson decision, and avoids repeating a worked example.
+- **Review order** (§4) prefers the due review that covers the most other due KPs.
+- Tried and **not adopted** (no gain, or a cost, in the simulation; spikes/simulation.md):
+  informed priors from the student's other KPs (more false passes, no speed-up),
+  fractional implicit credit by graph distance (neutral), and practice standing in
+  for reviews (`REVIEW_COMPRESSION.practiceCovers`, off: −55% reviews but −3 points
+  of retention).
 
 ## 1. Item response model
 
@@ -73,6 +89,22 @@ The discrimination is fixed at 1. Difficulty comes only from the author (SPEC de
   After 3 consecutive skips in a KP, the player shows the "Don't know" button
   more prominently (UI only).
 - Review-mode attempts update the posterior exactly as practice does.
+
+### Drift (decided 2026-10-14)
+
+Students learn while they practise and forget while they're away, so old answers
+should weigh less than recent ones. Before every graded update (not before the KP's
+first), the posterior is convolved with Normal(0, s) (`grid.ts drift`, `update.ts driftSd`):
+
+```
+s² = learnSd² + daySd² · min(days since the last attempt, maxDays)
+learnSd = 0.15, daySd = 0.06, maxDays = 60          (update.ts DRIFT)
+```
+
+Mass that would leave the grid stays on its edge. It is a pure function of the log, so
+replay is unchanged in shape. In the course simulation it raised the share of students
+finishing from 61% to 80% and cut items per pass by 18%, with every §13 target still met
+(the near band, the tightest, at 6–9% against 10%).
 
 ### Widen (lesson completion, SPEC decision 5)
 
@@ -116,14 +148,24 @@ leaves `passed` through a trigger during review (§6, rule R).
    has an exam within 14 days. Exam topics first, then lowest R.
 4. **Other due reviews interleave with practice.** If practice is open (the pool below
    isn't empty) and the student's last `REVIEW_RUN = 2` graded attempts were both
-   reviews, serve practice. Otherwise serve the lowest-R due review. A backlog then
+   reviews, serve practice. Otherwise serve the first due review. A backlog then
    runs `review, review, practice, …` instead of a wall of reviews before any new
    learning. With nothing to practise, reviews keep coming.
+
+   **Review order** (3 and 4): urgent first, then exam-soon, then the review that
+   **covers the most other due KPs** (its due ancestors, which a correct answer
+   reviews implicitly, §4a), then lowest R. In the simulation this cut reviews per
+   day by about 22% at the same retention.
+   `REVIEW_COMPRESSION.practiceCovers` (off) would also let a non-urgent review wait
+   while open practice builds on it and its R ≥ 0.8.
 5. **Interleaved practice** over a pool of open KPs:
    - the pool is the relearning KPs, then the learning KPs with an attempt in the
-     last 7 days (most recent first), then **frontier KPs** (not started, enabled,
-     all prerequisites passed; ordered by nearest-exam membership, topic order,
-     KP order) added until the pool holds `MAX_OPEN_KPS = 3` KPs;
+     last 7 days (most recent first), then **stale** learning / `needs_lesson` KPs
+     (no attempt for 7 days; most recent first), then **frontier KPs** (not started,
+     enabled, all prerequisites passed; ordered by nearest-exam membership, topic
+     order, KP order). Stale and frontier KPs are added until the pool holds
+     `MAX_OPEN_KPS = 3` KPs. A stale KP isn't frontier (it has a state), and
+     everything above it waits on it, so it comes back before new KPs open;
    - the **streak** is the KP of the latest attempts and how many answers in a row
      it got (skips and voided attempts don't count; a lesson in between starts a
      new run);
@@ -183,17 +225,32 @@ above a KP keeps it fresh, so passed roots don't come back as a pile of direct r
 target = easyRemaining > 0 ? postLessonTargetSuccess   (0.8)
        : mode == review    ? 0.85
        : effective targetSuccess                       (0.7)
-θ̂ = mean(post)
 candidates = active items in KP
   minus items attempted by this uid in this KP in the last 30 days
   minus lesson-exposed items (dojoExposures) — unless that leaves < 3
   if empty: allow items attempted > 3 days ago; if still empty: any active item
-score(item) = |pCorrect(θ̂, item.b, item.c) − target|
+pred(item)  = Σ post[i] · pCorrect(θᵢ, item.b, item.c)     (posterior-predictive)
+score(item) = |pred(item) − target|
+            + 0.05 if item.sectionKey = the last attempted item's sectionKey
 if the best score > 0.15: candidates = active items in KP
   minus the 5 items this uid attempted most recently in this KP (unless that leaves none),
   and rescore (repeat an on-target item rather than serve a far-off one)
-pick uniformly at random among the 3 lowest scores (seeded by uid+servedAtMs)
+practice on an unpassed KP (not review, not exam prep):
+  band = candidates scoring within 0.05 of the best
+  rank the band by decisionInformation (below), keep the top 3
+otherwise: keep the 3 lowest scores
+pick uniformly at random among those 3 (seeded by uid+servedAtMs)
 ```
+
+`decisionInformation(item)` is the expected drop in entropy of the two decisions the
+engine makes about the KP, P(θ ≥ passB) (pass) and P(θ ≥ entryB) (rule C), from one
+answer to the item. On-target items near the bar the student is closest to are the most
+informative.
+
+Why the predictive: P(correct) at the posterior mean overstates certainty when the
+posterior is wide (a new KP), so early items came out too hard or too easy. Together
+with the information ranking it cut the lessons offered to students already at passB
+from 11% to 9%, and the near band's trigger share from 9.1% to 6.0%.
 
 When an item is served after a lesson completion, decrement `easyRemaining`. Record
 `afterLessonId` on the attempt while `easyRemaining > 0`, and on up to 5 attempts
@@ -528,6 +585,32 @@ M2 results and the settled proposals: `docs/dojo/spikes/simulation.md`.
 
 Studio's Tuning page (studio.md §2.7) runs the same code in the browser, because the engine
 is pure TS.
+
+## 13a. Course simulation (`scripts/dojo-simulate-course.ts`, `pnpm dojo:simulate-course`)
+
+§13 checks one KP with a fixed θ\*. The course harness (`engine/simulateCourse.ts`) drives
+whole courses through the same calls the app makes: `nextActivity`, `pickItem`,
+`stepAttempt`, routing, lessons, implicit review and inferred credit.
+
+- **Course:** synthetic (6 topics × 4 KPs, a prerequisite chain plus random extra edges, 25
+  items per KP), or a real export (`--graph course.json`).
+- **Student:** an ability g ~ N(0, 1). Each KP's skill starts at passB − 1 + g + N(0, 0.6),
+  grows by 0.06 per item and by U(0.3, 1.2) per lesson (less for repeats), and fades
+  between uses (up to 1.5, at a rate set by a stability that grows with spaced, successful
+  use). Answering a KP also uses its prerequisites, less per hop. The student presses
+  Don't know below P = 0.25, studies 15 items on 85% of days, and 40% of students take
+  one 7–16 day break.
+- **Metrics:**
+  - share finishing the course in 90 days, and the median day;
+  - graded items per KP passed;
+  - review items per study day;
+  - false passes;
+  - lessons offered to a student already at passB;
+  - students stranded by "All caught up" with KPs unpassed;
+  - retention (passed KPs) and knowledge (every KP) on the last day;
+  - true skill above passB at the pass.
+
+Results: spikes/simulation.md, "Course simulation".
 
 ## 14. `submitAttempt` (one mutation, one transaction)
 

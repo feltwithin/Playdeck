@@ -9,12 +9,14 @@ import {
   EXAM_EXPOSURE_TARGET,
   EXAM_PREP_MAX_TRIED,
   EXAM_PREP_TARGET,
+  decisionInformation,
   type ExamExposure,
   examPrepProgress,
   examReadyOf,
   INTERLEAVE_RUN,
   nextActivity,
   pickItem,
+  predictCorrect,
   REVIEW_RUN,
   type PickInput,
 } from "./select"
@@ -240,11 +242,42 @@ describe("nextActivity", () => {
       why: "relearning",
     })
 
+    // Left alone for over a week: still comes back, before new KPs open
+    // (it isn't frontier, and everything above it waits on it).
     const stale = new Map([["b", state("learning", NOW - 8 * DAY_MS)]])
     expect(nextActivity({ ...base, states: stale })).toMatchObject({
-      kpId: "a",
-      why: "frontier",
+      kpId: "b",
+      why: "learning",
     })
+  })
+
+  test("stale learning KPs share the open-KP budget with the frontier", () => {
+    const many = [
+      kp("s1", 0, 0),
+      kp("s2", 0, 1),
+      kp("s3", 0, 2),
+      kp("s4", 0, 3),
+      kp("f", 1, 0),
+    ]
+    const states = new Map(
+      ["s1", "s2", "s3", "s4"].map((id, i) => [
+        id,
+        state("learning", NOW - (8 + i) * DAY_MS),
+      ])
+    )
+    const seen = new Set<string>()
+    for (let i = 0; i < 40; i++) {
+      const next = nextActivity({
+        ...base,
+        kps: many,
+        states,
+        streak: { kpId: "s1", count: 5 },
+        seed: `${i}`,
+      })
+      if (next.kind === "practice") seen.add(next.kpId)
+    }
+    // The 3 most recent stale KPs fill the pool; the frontier waits.
+    expect([...seen].sort()).toEqual(["s2", "s3"])
   })
 
   test("frontier needs passed prerequisites and prefers exam topics", () => {
@@ -601,5 +634,72 @@ describe("nextActivity", () => {
     })
     const off = kps.map((k) => ({ ...k, enabled: false }))
     expect(nextActivity({ ...base, kps: off })).toEqual({ kind: "caught_up" })
+  })
+
+  test("review compression: a due review that covers other due KPs goes first", () => {
+    // b builds on a; both passed and equally overdue.
+    const overdue = {
+      ...initCard(NOW - 6 * DAY_MS, settings.fsrsRequestRetention),
+      dueMs: NOW - 1,
+    }
+    const states = new Map([
+      ["a", state("passed")],
+      ["b", state("passed")],
+    ])
+    const cards = new Map([
+      ["a", overdue],
+      ["b", overdue],
+    ])
+    // Not urgent at the default recall cutoff? Lower it so both are plain due.
+    const lenient = { ...settings, recallThreshold: 0 }
+    expect(
+      nextActivity({ ...base, states, cards, settings: lenient })
+    ).toEqual({ kind: "review", kpId: "b" })
+  })
+})
+
+describe("posterior-aware picking", () => {
+  const input = { b: 0, format: "input" as const }
+
+  test("predictCorrect averages over the posterior", () => {
+    const point = discreteNormal(1, 0.05)
+    expect(predictCorrect(point, input)).toBeCloseTo(pCorrect(1, 0, 0), 2)
+    // A wide posterior is less sure either way: closer to 1/2 than the point.
+    const wide = discreteNormal(1, 1.5)
+    expect(predictCorrect(wide, input)).toBeLessThan(pCorrect(1, 0, 0))
+    expect(predictCorrect(wide, input)).toBeGreaterThan(0.5)
+  })
+
+  test("items near the pass bar tell the most about passing", () => {
+    const kp = { entryB: -1, passB: 0 }
+    const post = discreteNormal(0, 0.8)
+    const near = decisionInformation(post, { b: 0, format: "input" }, kp)
+    const far = decisionInformation(post, { b: 3, format: "input" }, kp)
+    expect(near).toBeGreaterThan(far)
+    // A 5-option MCQ at the same b is weaker evidence (guessing floor).
+    expect(decisionInformation(post, { b: 0, format: "mcq" }, kp)).toBeLessThan(near)
+  })
+
+  test("with the KP given, the pick stays on target", () => {
+    const { item, targetP } = pick({ kp: { entryB: -1, passB: 0 } })
+    expect(Math.abs(predictCorrect(initialModel().posterior, item) - targetP)).toBeLessThan(0.15)
+  })
+
+  test("avoids the last item's worked example when an equal item exists", () => {
+    const bank = syntheticBank().map((i, n) => ({ ...i, sectionKey: `ex-${n % 2}` }))
+    const last = bank[12]
+    for (let s = 0; s < 20; s++) {
+      const picked = pickItem({
+        items: bank,
+        model: initialModel(),
+        mode: "practice",
+        settings,
+        attempts: [{ itemId: last.id, atMs: NOW - 60_000 }],
+        exposedKeys: new Set(),
+        nowMs: NOW,
+        seed: `u:${s}`,
+      })!
+      expect(picked.item.sectionKey).not.toBe(last.sectionKey)
+    }
   })
 })

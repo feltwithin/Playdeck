@@ -2,12 +2,14 @@
 
 import type { CourseSettings } from "../../../features/dojo/content/settings"
 
+import { ancestorsOf } from "./credit"
 import { retrievability } from "./fsrs"
-import { mean } from "./grid"
+import { GRID, pAtLeast } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
 import { mulberry32, pickOne, seedFrom } from "./random"
 import { EXAM_FOCUS_MS, type ExamWindow, kpReviewDueMs } from "./retention"
 import type { EngineItem, EngineKp, KpModel, Mode, StoredCard } from "./types"
+import { updatePosterior } from "./update"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const REVIEW_TARGET = 0.85
@@ -44,7 +46,53 @@ export type PickInput = {
   seed: string
   /** Replaces the mode's target success (exam prep). */
   targetOverride?: number
+  /**
+   * The KP's pass and entry difficulty. With it, near-target items are
+   * ranked by how much they'd tell about the pass / lesson decision.
+   */
+  kp?: Pick<EngineKp, "entryB" | "passB">
 }
+
+/** P(correct) averaged over the posterior, not at its mean (engine.md §5). */
+export function predictCorrect(
+  post: readonly number[],
+  item: Pick<EngineItem, "b" | "format">
+): number {
+  const c = guessFloor(item.format)
+  return post.reduce((s, p, i) => s + p * pCorrect(GRID[i], item.b, c), 0)
+}
+
+function entropy(q: number): number {
+  if (q <= 0 || q >= 1) return 0
+  return -(q * Math.log2(q) + (1 - q) * Math.log2(1 - q))
+}
+
+/**
+ * Expected drop in uncertainty about "θ ≥ passB" and "θ < entryB" (the pass
+ * and lesson decisions) from answering `item`.
+ */
+export function decisionInformation(
+  post: readonly number[],
+  item: Pick<EngineItem, "b" | "format">,
+  kp: Pick<EngineKp, "entryB" | "passB">
+): number {
+  const pc = predictCorrect(post, item)
+  const right = updatePosterior(post, item, true)
+  const wrong = updatePosterior(post, item, false)
+  let gain = 0
+  for (const b of [kp.passB, kp.entryB]) {
+    gain +=
+      entropy(pAtLeast(post, b)) -
+      pc * entropy(pAtLeast(right, b)) -
+      (1 - pc) * entropy(pAtLeast(wrong, b))
+  }
+  return gain
+}
+
+/** Same worked example as the last item served in the KP: a small handicap. */
+const SAME_SECTION_PENALTY = 0.05
+/** Items this close to the best score count as on target. */
+const TARGET_BAND = 0.05
 
 export function pickItem(
   input: PickInput
@@ -73,14 +121,18 @@ export function pickItem(
   const targetP =
     input.targetOverride ??
     targetSuccess(input.model, input.mode, input.settings)
-  const theta = mean(input.model.posterior)
+  const post = input.model.posterior
+  const latest = [...input.attempts].sort((a, b) => b.atMs - a.atMs)[0]
+  const lastSection = items.find((i) => i.id === latest?.itemId)?.sectionKey
   const score = (list: readonly EngineItem[]) =>
     list
       .map((item) => ({
         item,
-        score: Math.abs(
-          pCorrect(theta, item.b, guessFloor(item.format)) - targetP
-        ),
+        score:
+          Math.abs(predictCorrect(post, item) - targetP) +
+          (lastSection !== undefined && item.sectionKey === lastSection
+            ? SAME_SECTION_PENALTY
+            : 0),
       }))
       .sort((a, b) => a.score - b.score || (a.item.id < b.item.id ? -1 : 1))
   let scored = score(candidates)
@@ -97,7 +149,16 @@ export function pickItem(
     const repeats = items.filter((i) => !recent.has(i.id))
     scored = score(repeats.length > 0 ? repeats : items)
   }
-  const best = scored.slice(0, TOP_K)
+  let best = scored.slice(0, TOP_K)
+  const kp = input.kp
+  if (kp) {
+    // Among on-target items, the ones that best settle pass / lesson.
+    const band = scored.filter((s) => s.score <= scored[0].score + TARGET_BAND)
+    best = band
+      .map((s) => ({ ...s, info: decisionInformation(post, s.item, kp) }))
+      .sort((a, b) => b.info - a.info || a.score - b.score)
+      .slice(0, TOP_K)
+  }
   const rng = mulberry32(seedFrom(input.seed))
   return { item: pickOne(rng, best).item, targetP }
 }
@@ -291,6 +352,13 @@ export const INTERLEAVE_RUN = 2
 export const MAX_OPEN_KPS = 3
 /** Non-urgent reviews in a row before a practice item (engine.md §4). */
 export const REVIEW_RUN = 2
+/**
+ * Practice standing in for reviews (engine.md §4): a due, non-urgent review
+ * of a KP that open practice builds on waits while its R ≥ `minR`. Off: in
+ * the course simulation it cuts reviews ~55% and finishes the course sooner,
+ * but costs ~3 points of retention (spikes/simulation.md, course runs).
+ */
+export const REVIEW_COMPRESSION = { practiceCovers: false, minR: 0.8 }
 
 /** engine.md §4: the first match wins. Pending lessons are never forced. */
 export function nextActivity(input: NextActivityInput): Activity {
@@ -337,17 +405,24 @@ export function nextActivity(input: NextActivityInput): Activity {
 
   // Due reviews (FSRS, exam-aware). Urgent ones (fading below the recall
   // cutoff, or in an exam soon) go first; the rest interleave with practice.
-  const due = enabled
-    .filter((kp) => (reviewDue(kp) ?? Infinity) <= nowMs)
+  // Review compression (engine.md §4): a correct review also counts for the
+  // due KPs it builds on, so among equally pressing reviews the one that
+  // covers the most other due KPs goes first.
+  const kpById = new Map(input.kps.map((k) => [k.id, k]))
+  const dueKps = enabled.filter((kp) => (reviewDue(kp) ?? Infinity) <= nowMs)
+  const dueIds = new Set(dueKps.map((k) => k.id))
+  const due = dueKps
     .map((kp) => {
       const r = retrievability(cards.get(kp.id), nowMs, base)
       const soon = inExamSoon(kp)
-      return { kp, r, soon, urgent: soon || r < input.settings.recallThreshold }
+      const covers = [...ancestorsOf(kp.id, kpById)].filter((a) => dueIds.has(a)).length
+      return { kp, r, soon, covers, urgent: soon || r < input.settings.recallThreshold }
     })
     .sort(
       (a, b) =>
         Number(b.urgent) - Number(a.urgent) ||
         Number(b.soon) - Number(a.soon) ||
+        b.covers - a.covers ||
         a.r - b.r
     )
   // The fading-topics quest asks for every due review first.
@@ -385,6 +460,11 @@ export function nextActivity(input: NextActivityInput): Activity {
       RECENT_LEARNING_MS
     ).map(({ kp }) => ({ kp, why: "learning" as const })),
   ]
+  // Started KPs left alone for a week come back before new ones open: they
+  // aren't frontier (they have a state), and their subtree waits on them.
+  const stale = byRecent(
+    (s) => s.status === "learning" || s.status === "needs_lesson"
+  ).filter(({ s }) => (s!.lastAttemptMs ?? -Infinity) <= nowMs - RECENT_LEARNING_MS)
   const frontier = enabled
     .filter(
       (kp) =>
@@ -398,13 +478,17 @@ export function nextActivity(input: NextActivityInput): Activity {
         a.order - b.order
     )
   const later: { kp: EngineKp; why: Why }[] = []
-  for (const kp of frontier) {
-    if (deferred(kp)) {
-      if (later.length < MAX_OPEN_KPS) later.push({ kp, why: "frontier" })
+  const open: { kp: EngineKp; why: Why }[] = [
+    ...stale.map(({ kp }) => ({ kp, why: "learning" as const })),
+    ...frontier.map((kp) => ({ kp, why: "frontier" as const })),
+  ]
+  for (const entry of open) {
+    if (deferred(entry.kp)) {
+      if (later.length < MAX_OPEN_KPS) later.push(entry)
       continue
     }
     if (pool.length >= MAX_OPEN_KPS) break
-    pool.push({ kp, why: "frontier" })
+    pool.push(entry)
   }
 
   // Exam prep: varied problems on KPs already passed (engine.md §11a). After
@@ -425,8 +509,15 @@ export function nextActivity(input: NextActivityInput): Activity {
     recent.length >= REVIEW_RUN &&
     recent.slice(0, REVIEW_RUN).every((m) => m === "review")
   const anyPractice = pool.length + prep.length + later.length > 0
-  if (due.length > 0 && (!anyPractice || !reviewRun)) {
-    return { kind: "review", kpId: due[0].kp.id }
+  // Optionally, a non-urgent review of a KP that open practice builds on
+  // waits: a correct practice answer counts as its review (§4a).
+  let waiting = due
+  if (REVIEW_COMPRESSION.practiceCovers) {
+    const practised = new Set(pool.flatMap(({ kp }) => [...ancestorsOf(kp.id, kpById)]))
+    waiting = due.filter((d) => !practised.has(d.kp.id) || d.r < REVIEW_COMPRESSION.minR)
+  }
+  if (waiting.length > 0 && (!anyPractice || !reviewRun)) {
+    return { kind: "review", kpId: waiting[0].kp.id }
   }
 
   const streakTopicId = enabled.find((k) => k.id === input.streak?.kpId)?.topicId

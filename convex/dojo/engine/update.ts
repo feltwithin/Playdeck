@@ -1,4 +1,4 @@
-import { GRID, normalise, prior } from "./grid"
+import { drift, GRID, normalise, prior } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
 import type { AttemptInput, EngineItem, KpModel } from "./types"
 
@@ -40,9 +40,30 @@ export function updatePosterior(
 }
 
 /**
+ * How far θ can move between two graded answers (engine.md §2, drift):
+ * `learnSd` per answer (learning while practising) plus `daySd` per √day
+ * away (forgetting, or learning elsewhere), with the time capped. Tuned with
+ * the course simulation (spikes/simulation.md).
+ */
+export const DRIFT = { learnSd: 0.15, daySd: 0.06, maxDays: 60 }
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** The drift sd before a graded answer at `atMs`; 0 before the first. */
+export function driftSd(model: KpModel, atMs: number): number {
+  if (model.nAttempts === 0) return 0
+  const days = Math.min(
+    Math.max(atMs - (model.lastAttemptMs ?? atMs), 0) / DAY_MS,
+    DRIFT.maxDays
+  )
+  return Math.sqrt(DRIFT.learnSd ** 2 + DRIFT.daySd ** 2 * days)
+}
+
+/**
  * Posterior and counters only. Status, pass, card and triggers live in
  * `step.ts`. A skip doesn't update or count; every attempt (skips included)
- * uses up one post-lesson easier item, since each one was a serve.
+ * uses up one post-lesson easier item, since each one was a serve. Before a
+ * graded update the posterior drifts (θ isn't fixed).
  */
 export function applyAttempt(
   model: KpModel,
@@ -56,7 +77,11 @@ export function applyAttempt(
   }
   return {
     ...model,
-    posterior: updatePosterior(model.posterior, item, correct),
+    posterior: updatePosterior(
+      drift(model.posterior, driftSd(model, attempt.atMs)),
+      item,
+      correct
+    ),
     nAttempts: model.nAttempts + 1,
     consecutiveDontKnow:
       attempt.responseType === "dont_know" ? model.consecutiveDontKnow + 1 : 0,

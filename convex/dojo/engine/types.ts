@@ -24,6 +24,8 @@ export type EngineItem = {
   kpId: string
   b: number
   format: ItemFormat
+  /** The worked example it practises (`ex=`); the picker avoids back-to-back repeats. */
+  sectionKey?: string
 }
 
 export type EngineKp = {

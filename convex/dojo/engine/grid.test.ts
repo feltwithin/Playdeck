@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 
 import {
   discreteNormal,
+  drift,
   GRID,
   GRID_SIZE,
   mean,
@@ -13,7 +14,7 @@ import {
   widen,
 } from "./grid"
 import { guessFloor, pCorrect } from "./irt"
-import { updatePosterior } from "./update"
+import { DRIFT, driftSd, initialModel, updatePosterior } from "./update"
 
 const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0)
 
@@ -91,4 +92,45 @@ describe("widen", () => {
       expect(sum(wide)).toBeCloseTo(1, 12)
     }
   )
+})
+
+describe("drift", () => {
+  const DAY_MS = 24 * 60 * 60 * 1000
+
+  test("spreads the posterior, keeps its mean and stays normalised", () => {
+    const narrow = discreteNormal(0.4, 0.3)
+    const moved = drift(narrow, 0.5)
+    expect(sd(moved)).toBeCloseTo(Math.sqrt(0.3 ** 2 + 0.5 ** 2), 1)
+    expect(mean(moved)).toBeCloseTo(mean(narrow), 2)
+    expect(sum(moved)).toBeCloseTo(1, 12)
+    expect(drift(narrow, 0)).toEqual(narrow)
+  })
+
+  test("mass near an edge stays there instead of pulling the mean to 0", () => {
+    const high = discreteNormal(3.8, 0.2)
+    expect(mean(drift(high, 1))).toBeGreaterThan(3.4)
+  })
+
+  test("driftSd: nothing before the first answer, then learning plus time away", () => {
+    const fresh = initialModel()
+    expect(driftSd(fresh, 0)).toBe(0)
+    const started = { ...fresh, nAttempts: 3, lastAttemptMs: 0 }
+    expect(driftSd(started, 0)).toBeCloseTo(DRIFT.learnSd, 12)
+    expect(driftSd(started, 10 * DAY_MS)).toBeGreaterThan(driftSd(started, DAY_MS))
+    // Time away is capped.
+    expect(driftSd(started, 1000 * DAY_MS)).toBe(
+      driftSd(started, DRIFT.maxDays * DAY_MS)
+    )
+  })
+
+  test("recent answers outweigh old ones: a later run of correct answers recovers faster", () => {
+    const item = { b: 0, format: "input" as const }
+    let fixed = prior()
+    let moving = prior()
+    for (const correct of [false, false, false, true, true, true]) {
+      fixed = updatePosterior(fixed, item, correct)
+      moving = updatePosterior(drift(moving, DRIFT.learnSd), item, correct)
+    }
+    expect(mean(moving)).toBeGreaterThan(mean(fixed))
+  })
 })

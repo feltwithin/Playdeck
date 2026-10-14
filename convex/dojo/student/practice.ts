@@ -452,6 +452,11 @@ async function pickAndServe(
     nowMs,
     seed: `${uid}:${nowMs}`,
     ...(examPrep ? { targetOverride: EXAM_PREP_TARGET } : {}),
+    // Learning: rank on-target items by what they'd settle. Reviews, exam
+    // prep and practice on a passed KP just want an on-target, varied item.
+    ...(mode === "practice" && !examPrep && stateRow?.status !== "passed"
+      ? { kp: model.engineKpById.get(kpId) }
+      : {}),
   })
   if (!picked) return { kind: "no_items", kpId }
   const item = items.find((i) => i._id === picked.item.id)!
