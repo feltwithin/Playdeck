@@ -1,4 +1,4 @@
-:: id=total-probability-two-events-01 kp=total-probability-two-events d=1 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-01 kp=total-probability-cases d=1 section=total-probability-two-events-sec1
 ? Shipment $X$ has $18$ chips, of which $3$ are faulty. Shipment $Y$ has $12$ chips, of which $2$ are faulty. The chips are mixed and one is chosen at random. What is the probability that it is faulty? Give a fraction.
 
 **Answer:** \frac{1}{6}
@@ -12,7 +12,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-02 kp=total-probability-two-events d=1 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-02 kp=total-probability-cases d=1 section=total-probability-two-events-sec1
 ? Box $A$ has $20$ marbles, of which $6$ are red. Box $B$ has $30$ marbles, of which $9$ are red. The marbles are mixed and one is chosen at random. What is the probability that it is red? Give a decimal.
 
 **Answer:** 0.3
@@ -26,7 +26,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-03 kp=total-probability-two-events d=1 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-03 kp=total-probability-cases d=1 section=total-probability-two-events-sec1
 ? A plant ran a morning shift that made $22$ boards, of which $4$ had a fault, and a night shift that made $18$ boards, of which $5$ had a fault. One of the $40$ boards is chosen at random. What is the probability that it has a fault? Give a fraction.
 
 **Answer:** \frac{9}{40}
@@ -40,7 +40,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-04 kp=total-probability-two-events d=1 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-04 kp=total-probability-cases d=1 section=total-probability-two-events-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = 0.12$ and $P(A \cap B') = 0.31$. Find $P(A)$.
 
 **Answer:** 0.43
@@ -54,7 +54,7 @@ $$P(A) = P(A \cap B) + P(A \cap B').$$
 
 ---
 
-:: id=total-probability-two-events-05 kp=total-probability-two-events d=1 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-05 kp=total-probability-cases d=1 section=total-probability-two-events-sec1
 ? Events $A$ and $B$ have $P(A \cap B) = \dfrac16$ and $P(A \cap B') = \dfrac14$. Find $P(A)$. Give a fraction.
 
 **Answer:** \frac{5}{12}
@@ -66,7 +66,7 @@ $$P(A) = P(A \cap B) + P(A \cap B').$$
 
 ---
 
-:: id=total-probability-two-events-06 kp=total-probability-two-events d=2 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-06 kp=total-probability-cases d=2 section=total-probability-two-events-sec1
 ? Events $A$ and $B$ have $P(A) = 0.7$ and $P(A \cap B) = 0.45$. Find $P(A \cap B')$.
 
 **Answer:** 0.25
@@ -78,7 +78,7 @@ $$P(A) = P(A \cap B) + P(A \cap B').$$
 
 ---
 
-:: id=total-probability-two-events-07 kp=total-probability-two-events d=2 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-07 kp=total-probability-cases d=2 section=total-probability-two-events-sec1
 ? The table shows how many units each line made and how many were defective. One of the $200$ units is chosen at random. What is the probability that it is defective? Give a decimal.
 
 | | units made | defective |
@@ -97,7 +97,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-08 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-08 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? One third of the boards come from line $1$ and two thirds from line $2$. One sixth of line $1$'s boards are defective, and one quarter of line $2$'s boards are defective. What is the probability that a randomly chosen board is defective? Give a fraction.
 
 **Answer:** \frac{2}{9}
@@ -110,7 +110,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-09 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-09 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? Forty percent of a lab's readings come from sensor type $S_1$ and the rest from type $S_2$. Three percent of $S_1$ readings are faulty and $5\%$ of $S_2$ readings are faulty. What is the probability that a randomly chosen reading is faulty?
 
 **Answer:** 0.042
@@ -125,7 +125,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-10 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-10 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? One tenth of the units in a population have a fault. A test is positive for nine tenths of the units that have the fault and for one fifth of the units that do not. What is the probability that a randomly chosen unit tests positive?
 
 **Answer:** 0.27
@@ -140,7 +140,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-11 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-11 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? Events $A$ and $B$ have $P(B) = 0.3$, $P(A \mid B) = 0.5$ and $P(A \mid B') = 0.2$. Find $P(A)$.
 
 **Answer:** 0.29
@@ -152,7 +152,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-12 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-12 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? Two fifths of a day's records were made at night and three fifths during the day. One tenth of the night records contain an error, and one twentieth of the day records contain an error. What is the probability that a randomly chosen record contains an error? Give a fraction.
 
 **Answer:** \frac{7}{100}
@@ -167,7 +167,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-13 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-13 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? A drone fleet is $70\%$ model $M_1$ and $30\%$ model $M_2$. In one season, $2\%$ of the $M_1$ drones fail and $6\%$ of the $M_2$ drones fail. What is the probability that a randomly chosen drone fails?
 
 **Answer:** 0.032
@@ -182,7 +182,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-14 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-14 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? A quarter of the bolts in a warehouse come from supplier $P$, and $6\%$ of those are cracked. The rest come from other suppliers, and $2\%$ of those are cracked. What is the probability that a randomly chosen bolt is cracked?
 
 **Answer:** 0.03
@@ -197,7 +197,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-15 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-15 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? A coin is chosen at random from two coins. The first is fair. The second lands heads with probability $0.8$. The chosen coin is tossed once. What is the probability that it lands heads?
 
 **Answer:** 0.65
@@ -212,7 +212,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-16 kp=total-probability-two-events d=3 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-16 kp=total-probability-cases d=3 section=total-probability-two-events-sec3
 ? Three quarters of a plant's parts come from line $1$, and one tenth of line $1$'s parts are defective. Overall, one eighth of all parts are defective. What fraction of line $2$'s parts are defective? Give a fraction.
 
 **Answer:** \frac{1}{5}
@@ -228,7 +228,7 @@ where the weights $P(L)$ and $P(L')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-17 kp=total-probability-two-events d=3 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-17 kp=total-probability-cases d=3 section=total-probability-two-events-sec3
 ? Machine $A$ makes $55\%$ of the components and machine $B$ makes the rest. Four percent of machine $A$'s components are defective. Overall, $6.7\%$ of all components are defective. What percentage of machine $B$'s components are defective?
 
 **Answer:** 10
@@ -244,7 +244,7 @@ where the weights $P(A)$ and $P(B)$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-18 kp=total-probability-two-events d=3 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-18 kp=total-probability-cases d=3 section=total-probability-two-events-sec3
 ? A trainer splits a class into group $A$ ($40\%$ of the class) and group $B$ ($60\%$). Of group $A$, $25\%$ pass with distinction. Overall, $31\%$ of the class pass with distinction. What is the probability that a student chosen from group $B$ passes with distinction?
 
 **Answer:** 0.35
@@ -260,7 +260,7 @@ where the weights $P(A)$ and $P(B)$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-19 kp=total-probability-two-events d=3 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-19 kp=total-probability-cases d=3 section=total-probability-two-events-sec3
 ? Events $A$ and $B$ have $P(B) = \dfrac23$, $P(A \mid B) = \dfrac14$ and $P(A) = \dfrac13$. Find $P(A \mid B')$. Give a fraction.
 
 **Answer:** \frac{1}{2}
@@ -273,7 +273,7 @@ where the weights $P(A)$ and $P(B)$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-20 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-20 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Events $A$ and $B$ are in the same random experiment. Which of the following equal $P(A)$?
 
 I. $P(A \mid B)\,P(B) + P(A \mid B')\,P(B')$
@@ -300,7 +300,7 @@ $$P(A) = P(A \cap B) + P(A \cap B') = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-21 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-21 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Events $A$ and $B$ have $P(B) = 0.4$, $P(A \mid B) = 0.5$ and $P(A \mid B') = 0.3$. Which statements are true?
 
 I. $P(A) = 0.8$
@@ -328,7 +328,7 @@ $$P(A) = P(A \cap B) + P(A \cap B'), \qquad P(A \cap B) = P(A \mid B)\,P(B).$$
 
 ---
 
-:: id=total-probability-two-events-22 kp=total-probability-two-events d=4 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-22 kp=total-probability-cases d=4 section=total-probability-two-events-sec2
 ? Events $A$ and $B$ have $P(A \mid B) = 0.3$, $P(A \mid B') = 0.3$ and $P(B) = 0.35$. Find $P(A)$.
 
 **Answer:** 0.3
@@ -341,7 +341,7 @@ $$P(A) = P(A \cap B) + P(A \cap B'), \qquad P(A \cap B) = P(A \mid B)\,P(B).$$
 
 ---
 
-:: id=total-probability-two-events-23 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-23 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Machine $A$ makes $60\%$ of the parts and machine $B$ makes $40\%$. Five percent of $A$'s parts and $10\%$ of $B$'s parts are defective. The tree shows one part. Fill in the missing branch probabilities and the path probabilities.
 
 **Tree:** \text{Part}
@@ -362,7 +362,7 @@ $$P(A) = P(B)\,P(A \mid B) + P(B')\,P(A \mid B').$$
 
 ---
 
-:: id=total-probability-two-events-24 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-24 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Thirty percent of the units come from machine $M$, and $2\%$ of those are defective. The other $70\%$ come from other machines, and $5\%$ of those are defective. Fill in the law of total probability.
 
 **Template:** $P(D) = P(D \mid M)P(M) + P(D \mid M')P(M') = \blank{0.02} \cdot \blank{0.3} + \blank{0.05} \cdot \blank{0.7} = \blank{0.041}$
@@ -377,7 +377,7 @@ $$P(A) = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-25 kp=total-probability-two-events d=2 section=total-probability-two-events-sec1
+:: id=total-probability-two-events-25 kp=total-probability-cases d=2 section=total-probability-two-events-sec1
 ? Box $A$ has $19$ marbles, of which $7$ are green. Box $B$ has $21$ marbles, of which $8$ are green. The marbles are mixed and one is chosen at random. Fill in the probability that it is green.
 
 **Template:** $P(G) = \dfrac{\blank{7}}{\blank{40}} + \dfrac{\blank{8}}{\blank{40}}$
@@ -391,7 +391,7 @@ $$P(G) = P(G \cap A) + P(G \cap B), \qquad P(G \cap A) = P(A)\,P(G \mid A).$$
 
 ---
 
-:: id=total-probability-two-events-26 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-26 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Forty percent of a logger's readings come from sensor $S$, and $5\%$ of those readings are errors. The other readings come from other sensors and $1\%$ of them are errors. Fill in the law of total probability.
 
 **Template:** $P(E) = 0.05 \cdot 0.4 + \blank{0.01} \cdot \blank{0.6} = \blank{0.026}$
@@ -406,7 +406,7 @@ $$P(A) = P(A \mid B)\,P(B) + P(A \mid B')\,P(B').$$
 
 ---
 
-:: id=total-probability-two-events-27 kp=total-probability-two-events d=4 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-27 kp=total-probability-cases d=4 section=total-probability-two-events-sec2
 ? Bag $1$ holds $3$ red and $2$ blue marbles. Bag $2$ holds $1$ red and $4$ blue marbles. One marble is taken at random from bag $1$ and put into bag $2$. Then one marble is taken at random from bag $2$. What is the probability that this marble is red? Give a fraction.
 
 **Answer:** \frac{4}{15}
@@ -421,7 +421,7 @@ $$P(A) = P(A \mid M)\,P(M) + P(A \mid M')\,P(M').$$
 
 ---
 
-:: id=total-probability-two-events-28 kp=total-probability-two-events d=4 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-28 kp=total-probability-cases d=4 section=total-probability-two-events-sec2
 ? A box holds $4$ red and $6$ blue marbles. Two are drawn one after the other without replacement. What is the probability that the second marble is red? Give a fraction.
 
 **Answer:** \frac{2}{5}
@@ -436,7 +436,7 @@ $$P(A) = P(A \mid R_1)\,P(R_1) + P(A \mid R_1')\,P(R_1').$$
 
 ---
 
-:: id=total-probability-two-events-29 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-29 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Two percent of a batch of units have a fault. A test is positive for $95\%$ of the faulty units and for $4\%$ of the units without the fault. What is the probability that a randomly chosen unit tests positive?
 
 **Answer:** 0.0582
@@ -452,7 +452,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-30 kp=total-probability-two-events d=3 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-30 kp=total-probability-cases d=3 section=total-probability-two-events-sec2
 ? Thirty percent of a factory's units are reworked. Twelve percent of the reworked units fail inspection, and $4\%$ of the units that are not reworked fail inspection. What is the probability that a randomly chosen unit fails inspection?
 
 **Answer:** 0.064
@@ -468,7 +468,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-31 kp=total-probability-two-events d=5 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-31 kp=total-probability-cases d=5 section=total-probability-two-events-sec3
 ? Events $A$ and $B$ have $P(B) = 0.3$ and $P(A) = 0.5$, and $P(A \mid B)$ is twice $P(A \mid B')$. Find $P(A \mid B')$. Give a fraction.
 
 **Answer:** \frac{5}{13}
@@ -485,7 +485,7 @@ where the weights $P(B)$ and $P(B')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-32 kp=total-probability-two-events d=4 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-32 kp=total-probability-cases d=4 section=total-probability-two-events-sec3
 ? Events $A$ and $B$ have $P(A \mid B) = 0.2$, $P(A \mid B') = 0.6$ and $P(A) = 0.4$. Find $P(B)$.
 
 **Answer:** 0.5
@@ -501,7 +501,7 @@ where the weights $P(B)$ and $P(B') = 1 - P(B)$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-33 kp=total-probability-two-events d=3 section=total-probability-two-events-sec3
+:: id=total-probability-two-events-33 kp=total-probability-cases d=3 section=total-probability-two-events-sec3
 ? Thirty percent of the students are in group $A$, and $10\%$ of them get the top grade. The rest are in group $B$. Overall, $20.5\%$ of the students get the top grade. What is the probability that a student chosen from group $B$ gets the top grade?
 
 **Answer:** 0.25
@@ -517,7 +517,7 @@ where the weights $P(A)$ and $P(B)$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-34 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-34 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? Sixty percent of the orders ship by air. Ten percent of the air orders arrive late, and $25\%$ of the orders that do not ship by air arrive late. What is the probability that a randomly chosen order arrives late?
 
 **Answer:** 0.16
@@ -532,7 +532,7 @@ where the weights $P(A)$ and $P(A')$ add to $1$.
 
 ---
 
-:: id=total-probability-two-events-35 kp=total-probability-two-events d=2 section=total-probability-two-events-sec2
+:: id=total-probability-two-events-35 kp=total-probability-cases d=2 section=total-probability-two-events-sec2
 ? One third of the servers are in rack $A$, and one ninth of those fail in a year. One sixth of the servers not in rack $A$ fail in a year. What is the probability that a randomly chosen server fails in a year? Give a fraction.
 
 **Answer:** \frac{4}{27}

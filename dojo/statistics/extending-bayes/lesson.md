@@ -5,7 +5,7 @@ order: 162
 kps:
   - key: bayes-partition
     title: Bayes' theorem over a partition
-    prerequisites: [bayes-theorem/bayes-two-events, multiplication-and-total-probability/total-probability-partition]
+    prerequisites: [bayes-theorem/bayes-two-events, extending-total-probability/partition-total-probability]
 ---
 
 # Lesson: full

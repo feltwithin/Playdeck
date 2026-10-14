@@ -5,7 +5,7 @@ order: 160
 kps:
   - key: bayes-two-events
     title: Bayes' theorem for two events
-    prerequisites: [multiplication-and-total-probability/total-probability-two-events]
+    prerequisites: [law-of-total-probability/total-probability-cases]
 ---
 
 # Lesson: full

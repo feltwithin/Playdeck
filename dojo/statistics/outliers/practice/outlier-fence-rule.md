@@ -1,4 +1,4 @@
-:: id=outlier-fences-01 kp=outlier-fences d=1 section=outlier-fences-sec1
+:: id=outlier-fences-01 kp=outlier-fence-rule d=1 section=outlier-fences-sec1
 ? Seven readings of a sensor output, in millivolts, are
 
 $$8, \quad 11, \quad 9, \quad 10, \quad 12, \quad 95, \quad 7.$$
@@ -17,7 +17,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-02 kp=outlier-fences d=1 section=outlier-fences-sec1
+:: id=outlier-fences-02 kp=outlier-fence-rule d=1 section=outlier-fences-sec1
 ? Seven pull strengths, in newtons, are
 
 $$31, \quad 28, \quad 33, \quad 30, \quad 2, \quad 29, \quad 32.$$
@@ -36,7 +36,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-03 kp=outlier-fences d=3 section=outlier-fences-sec1
+:: id=outlier-fences-03 kp=outlier-fence-rule d=3 section=outlier-fences-sec1
 ? A technician logged the length, in minutes, of eight support calls:
 
 $$6, \quad 5, \quad 7, \quad 6, \quad 7, \quad 61, \quad 5, \quad 6.$$
@@ -56,7 +56,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-04 kp=outlier-fences d=3 section=outlier-fences-sec1
+:: id=outlier-fences-04 kp=outlier-fence-rule d=3 section=outlier-fences-sec1
 ? The thicknesses, in micrometres, of eight coatings are
 
 $$47, \quad 52, \quad 49, \quad 50, \quad 48, \quad 51, \quad 15, \quad 49.$$
@@ -76,7 +76,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-05 kp=outlier-fences d=1 section=outlier-fences-sec2
+:: id=outlier-fences-05 kp=outlier-fence-rule d=1 section=outlier-fences-sec2
 ? Ten response times, in milliseconds, are
 
 $$18, \quad 330, \quad 10, \quad 12, \quad 15, \quad 520, \quad 14, \quad 13, \quad 16, \quad 17.$$
@@ -101,7 +101,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-06 kp=outlier-fences d=2 section=outlier-fences-sec2
+:: id=outlier-fences-06 kp=outlier-fence-rule d=2 section=outlier-fences-sec2
 ? Twelve voltage readings, in volts, are
 
 $$3, \quad 62, \quad 55, \quad 58, \quad 60, \quad 57, \quad 59, \quad 61, \quad 56, \quad 58, \quad 60, \quad 120.$$
@@ -126,7 +126,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-07 kp=outlier-fences d=2 section=outlier-fences-sec2
+:: id=outlier-fences-07 kp=outlier-fence-rule d=2 section=outlier-fences-sec2
 ? Ten cycle times, in seconds, are
 
 $$80, \quad 78, \quad 82, \quad 81, \quad 79, \quad 83, \quad 12, \quad 77, \quad 80, \quad 10.$$
@@ -151,7 +151,7 @@ and a value beyond either fence is an outlier. Here we judge by eye first: an ou
 
 ---
 
-:: id=outlier-fences-08 kp=outlier-fences d=2 section=outlier-fences-sec2
+:: id=outlier-fences-08 kp=outlier-fence-rule d=2 section=outlier-fences-sec2
 ? Eight lengths, in millimetres, are
 
 $$20, \quad 22, \quad 25, \quad 27, \quad 30, \quad 33, \quad 35, \quad 40.$$
@@ -171,7 +171,7 @@ and a value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-09 kp=outlier-fences d=2 section=outlier-fences-sec3
+:: id=outlier-fences-09 kp=outlier-fence-rule d=2 section=outlier-fences-sec3
 ? A data set has $Q_1 = 40$ and $Q_3 = 52$. Find the two fences.
 
 **Input:** Lower fence:
@@ -189,7 +189,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-10 kp=outlier-fences d=2 section=outlier-fences-sec3
+:: id=outlier-fences-10 kp=outlier-fence-rule d=2 section=outlier-fences-sec3
 ? A data set has $Q_1 = 3.2$ and $Q_3 = 4.6$. Find the two fences.
 
 **Input:** Lower fence:
@@ -207,7 +207,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-11 kp=outlier-fences d=3 section=outlier-fences-sec3
+:: id=outlier-fences-11 kp=outlier-fence-rule d=3 section=outlier-fences-sec3
 ? Nine readings, in volts, are
 
 $$14, \quad 18, \quad 15, \quad 17, \quad 16, \quad 19, \quad 13, \quad 40, \quad 15.$$
@@ -230,7 +230,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-12 kp=outlier-fences d=3 section=outlier-fences-sec3
+:: id=outlier-fences-12 kp=outlier-fence-rule d=3 section=outlier-fences-sec3
 ? A data set has $Q_1 = 62$ and $Q_3 = 78$. Using the $1.5 \times \text{IQR}$ rule, is the value $108$ an outlier?
 
 1. Yes, because $108$ is above the upper fence of $102$.
@@ -252,7 +252,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-13 kp=outlier-fences d=3 section=outlier-fences-sec3
+:: id=outlier-fences-13 kp=outlier-fence-rule d=3 section=outlier-fences-sec3
 ? A data set has $Q_1 = 20$ and $Q_3 = 30$. Its values include
 
 $$4, \quad 5, \quad 45, \quad 46, \quad 22, \quad 30, \quad 12.$$
@@ -272,7 +272,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-14 kp=outlier-fences d=4 section=outlier-fences-sec3
+:: id=outlier-fences-14 kp=outlier-fence-rule d=4 section=outlier-fences-sec3
 ? A data set has $Q_1 = 30$ and $Q_3 = 40$. It contains the values $62$ and $80$. Which statement is true? An extreme outlier is a value more than $3 \times \text{IQR}$ beyond a quartile.
 
 1. Both are outliers, and neither is extreme.
@@ -294,7 +294,7 @@ A value beyond either fence is an outlier. Some questions also use a stricter, e
 
 ---
 
-:: id=outlier-fences-15 kp=outlier-fences d=4 section=outlier-fences-sec4
+:: id=outlier-fences-15 kp=outlier-fence-rule d=4 section=outlier-fences-sec4
 ? Eleven readings, in volts, are
 
 $$8, \quad 31, \quad 33, \quad 34, \quad 35, \quad 36, \quad 37, \quad 38, \quad 40, \quad 41, \quad 42.$$
@@ -316,7 +316,7 @@ A value beyond either fence is an outlier. The quartiles are the medians of the 
 
 ---
 
-:: id=outlier-fences-16 kp=outlier-fences d=4 section=outlier-fences-sec3
+:: id=outlier-fences-16 kp=outlier-fence-rule d=4 section=outlier-fences-sec3
 ? The upper fence of a data set is $70$ and its interquartile range is $12$. Find the upper quartile.
 
 **Answer:** 52
@@ -331,7 +331,7 @@ $$\text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
 
 ---
 
-:: id=outlier-fences-17 kp=outlier-fences d=5 section=outlier-fences-sec2
+:: id=outlier-fences-17 kp=outlier-fence-rule d=5 section=outlier-fences-sec2
 ? Ten readings, in milliseconds, are
 
 $$4, \quad 21, \quad 23, \quad 24, \quad 25, \quad 26, \quad 27, \quad 29, \quad 30, \quad 62.$$
@@ -356,7 +356,7 @@ A value beyond either fence is an outlier.
 
 ---
 
-:: id=outlier-fences-18 kp=outlier-fences d=3 section=outlier-fences-sec4
+:: id=outlier-fences-18 kp=outlier-fence-rule d=3 section=outlier-fences-sec4
 ? The box plot marks outliers with open dots.
 
 ![Box plot with whiskers at 10 and 40, box from 20 to 30, median at 25, and open dots at 55 and 65](https://posh-nightingale-269.convex.site/dojo/figures/23deb1026c647450.svg)
@@ -379,7 +379,7 @@ and any value beyond a fence is drawn as a separate dot.
 
 ---
 
-:: id=outlier-fences-19 kp=outlier-fences d=3 section=outlier-fences-sec4
+:: id=outlier-fences-19 kp=outlier-fence-rule d=3 section=outlier-fences-sec4
 ? Eleven coating thicknesses, in micrometres, are
 
 $$14, \quad 16, \quad 17, \quad 18, \quad 19, \quad 20, \quad 21, \quad 22, \quad 23, \quad 25, \quad 48.$$
@@ -397,3 +397,26 @@ A value beyond either fence is an outlier.
 **Step:** $\text{IQR} = 23 - 17 = 6$ and $1.5 \times 6 = 9$, so the fences are $17 - 9 = 8$ and $23 + 9 = 32$.
 **Step:** Only $48$ is outside the fences, so it is the one outlier. It is drawn as a separate dot and is not joined to the plot by a whisker.
 **Step:** The lower whisker goes to $14$ and the upper whisker goes to the largest value inside the fences, $25$. Place the box from $17$ to $23$, the median at $20$, the fences at $8$ and $32$, and the outlier at $48$.
+
+---
+
+:: id=outlier-fences-20 kp=outlier-fence-rule d=4 section=outlier-fences-sec2
+? Nine pressure readings, in kilopascals, are
+
+$$3, \quad 5, \quad 6, \quad 7, \quad 8, \quad 9, \quad 10, \quad 12, \quad 31.$$
+
+Find the upper fence, and the number of readings outside the fences.
+
+**Input:** Upper fence:
+**Answer:** 19.25
+**Input:** Number of outliers:
+**Answer:** 1
+
+**Solution:**
+**Step:** Recall the outlier fences, which sit $1.5$ interquartile ranges beyond each quartile:
+$$\text{lower fence} = Q_1 - 1.5\,\text{IQR}, \qquad \text{upper fence} = Q_3 + 1.5\,\text{IQR}, \qquad \text{IQR} = Q_3 - Q_1.$$
+A value strictly outside the fences is an outlier.
+**Step:** The data are sorted and there are nine values, so the median is the fifth value, $8$. It is left out of the halves. The lower half is $3, 5, 6, 7$, so $Q_1 = 5.5$, and the upper half is $9, 10, 12, 31$, so $Q_3 = 11$.
+**Step:** $\text{IQR} = 11 - 5.5 = 5.5$ and $1.5 \times 5.5 = 8.25$. The upper fence is $11 + 8.25 = 19.25$, and the lower fence is $5.5 - 8.25 = -2.75$.
+**Step:** The smallest reading, $3$, is above $-2.75$, and $31$ is above $19.25$. No other reading is near either fence, so only $31$ is outside them.
+**Step:** So the upper fence is $19.25$ and there is $1$ outlier. The gap from $12$ to $31$ is far larger than the box, which agrees with the rule.
