@@ -437,3 +437,65 @@ Which of these samples would be biased?
 **Step:** Sample II: the register lists every bridge maintained today, so it is a full sampling frame. A random pick gives every bridge the same chance, so II is representative.
 **Step:** Sample III is chosen by complaints. Bridges with many pothole reports are likely in worse condition, or on busier roads, than a typical bridge. It is biased.
 **Step:** The biased samples are I and III, so the answer is "I and III only". Sample I is the subtle one: random selection only removes bias when the sampling frame covers the whole population.
+
+---
+
+:: id=populations-and-samples-19 kp=populations-and-samples d=1 section=populations-and-samples-sec1
+? A plant wants to know the average breaking load of **all steel cables it made in March**. It tests 30 cables from the March batch. In this study, what is the population?
+
+1. The 30 cables that were tested.
+2. All steel cables the plant made in March.
+3. The average breaking load.
+4. Every steel cable ever made.
+5. The testing machine and its operators.
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that the population is the whole collection of items we want to learn about, and a sample is the part of it we actually measure.
+**Step:** The plant wants a conclusion about every cable it made in March, so that whole group is the population.
+**Step:** The 30 tested cables are only the sample, and the average breaking load is a number computed from them, not a group of items.
+
+---
+
+:: id=populations-and-samples-20 kp=populations-and-samples d=2 section=populations-and-samples-sec2
+? A lab tests the **fatigue life** of springs by cycling each one until it snaps. Which statement best explains why the lab uses a sample instead of a census?
+
+1. A sample is always more accurate than a census.
+2. Testing destroys each spring, so a census would leave nothing to sell.
+3. A census cannot be written down as a list.
+4. Springs in a sample never differ from each other.
+5. A census is illegal for physical products.
+
+**Correct:** 2
+
+**Solution:**
+**Step:** Recall that a census measures every unit, which is complete but slow and costly, while a sample measures only some of them.
+**Step:** Cycling a spring until it snaps destroys it, so measuring all of the springs would destroy the whole production run.
+**Step:** That is the standard reason for sampling: when testing destroys the item, a census defeats its own purpose. A sample is not "more accurate", so option 1 is wrong; it is only cheaper and leaves stock to use.
+
+---
+
+:: id=populations-and-samples-21 kp=populations-and-samples d=4 section=populations-and-samples-sec3
+? A call centre wants the typical waiting time of **all callers this month**. Which plans give a biased sample?
+
+I. Survey the first 50 callers each morning, when the lines are quietest.
+
+II. Draw 50 call numbers at random from the month's complete call log.
+
+III. Email a survey to 50 callers and use only the replies, which come mostly from very annoyed callers.
+
+1. I only
+2. II only
+3. I and III only
+4. II and III only
+5. I, II and III
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall that a sample is biased when some units had a smaller chance of being chosen than others, or when the way units end up in the sample favours a feature that the population doesn't share.
+**Step:** Plan I: the first callers of each morning all phoned at the quietest time, so their waits are shorter than a typical wait during the day. Busy-hour callers had no chance of being picked, so it is biased.
+**Step:** Plan II: a random draw from the complete log gives every call the same chance, so it is representative.
+**Step:** Plan III: only callers annoyed enough to reply are in the sample, and they are likely the ones who waited longest. The sample over-represents long waits, so it is biased.
+**Step:** The biased plans are I and III, so the answer is "I and III only".

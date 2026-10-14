@@ -1,4 +1,4 @@
-:: id=mechanistic-vs-empirical-models-01 kp=mechanistic-vs-empirical-models d=1 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-01 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec1
 ? The extension of a spring is modelled as $x = \dfrac{F}{k} + \epsilon$, from Hooke's law. What kind of model is this?
 
 1. Empirical, because it has an error term $\epsilon$.
@@ -16,7 +16,7 @@
 
 ---
 
-:: id=mechanistic-vs-empirical-models-02 kp=mechanistic-vs-empirical-models d=1 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-02 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec1
 ? The monthly energy use of a building is modelled as $Y = \beta_0 + \beta_1(\text{floor area}) + \beta_2(\text{occupants}) + \epsilon$, with the $\beta$s estimated from data on 80 buildings. What kind of model is this?
 
 1. Mechanistic, because it has two factors.
@@ -35,7 +35,7 @@
 
 ---
 
-:: id=mechanistic-vs-empirical-models-03 kp=mechanistic-vs-empirical-models d=2 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-03 kp=model-kinds d=2 section=mechanistic-vs-empirical-models-sec1
 ? The time for a pendulum to swing back and forth is modelled as $T = 2\pi\sqrt{\dfrac{L}{g}} + \epsilon$, from the physics of a simple pendulum. What kind of model is this?
 
 1. Mechanistic, because its form comes from the physics of a pendulum.
@@ -53,7 +53,7 @@
 
 ---
 
-:: id=mechanistic-vs-empirical-models-04 kp=mechanistic-vs-empirical-models d=2 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-04 kp=model-kinds d=2 section=mechanistic-vs-empirical-models-sec1
 ? A plant models the **tensile strength** of a paper as $Y = \beta_0 + \beta_1(\text{hardwood \%}) + \epsilon$, after plotting strength against hardwood content for 50 batches and seeing a roughly straight trend. What kind of model is this?
 
 1. Mechanistic, because it has one factor.
@@ -72,7 +72,7 @@
 
 ---
 
-:: id=mechanistic-vs-empirical-models-05 kp=mechanistic-vs-empirical-models d=3 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-05 kp=model-kinds d=3 section=mechanistic-vs-empirical-models-sec1
 ? Which statements are true?
 
 I. A mechanistic model is built from known physical or chemical laws.
@@ -98,7 +98,7 @@ III. The coefficients of an empirical model are estimated from data.
 
 ---
 
-:: id=mechanistic-vs-empirical-models-06 kp=mechanistic-vs-empirical-models d=4 section=mechanistic-vs-empirical-models-sec1
+:: id=mechanistic-vs-empirical-models-06 kp=model-kinds d=4 section=mechanistic-vs-empirical-models-sec1
 ? Which statements are true?
 
 I. Adding an error term $\epsilon$ to a physical law turns it into an empirical model.
@@ -123,7 +123,7 @@ III. Both mechanistic and empirical models can be written with an error term, be
 
 ---
 
-:: id=mechanistic-vs-empirical-models-07 kp=mechanistic-vs-empirical-models d=1 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-07 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec2
 ? An empirical model for the **cutting force** (N) of a lathe is $\hat{y} = 50 + 4x_1 + 2x_2$, where $x_1$ is the depth of cut (mm) and $x_2$ is the feed (mm/rev × 100). Predict the cutting force for $x_1 = 5$ and $x_2 = 10$.
 
 **Answer:** 90
@@ -137,7 +137,7 @@ $$\hat{y} = 50 + 4(5) + 2(10).$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-08 kp=mechanistic-vs-empirical-models d=2 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-08 kp=model-kinds d=2 section=mechanistic-vs-empirical-models-sec2
 ? An empirical model for the **pull strength** (N) of a wire bond is $\hat{y} = 2.4 + 2.8x_1 + 0.015x_2$, where $x_1$ is the wire length (mm) and $x_2$ is the die height (µm). Predict the pull strength for a 5 mm wire on a die of height 200 µm.
 
 **Answer:** 19.4
@@ -153,7 +153,7 @@ $$\hat{y} = 2.4 + 2.8(5) + 0.015(200).$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-09 kp=mechanistic-vs-empirical-models d=2 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-09 kp=model-kinds d=2 section=mechanistic-vs-empirical-models-sec2
 ? An empirical model for the **battery life** (hours) of a handheld scanner is $\hat{y} = 14 - 0.05x_1 - 0.2x_2$, where $x_1$ is the screen brightness (%) and $x_2$ is the number of scans per minute. Predict the battery life at 60% brightness and 10 scans per minute.
 
 **Answer:** 9
@@ -168,7 +168,7 @@ $$\hat{y} = 14 - 0.05(60) - 0.2(10).$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-10 kp=mechanistic-vs-empirical-models d=3 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-10 kp=model-kinds d=3 section=mechanistic-vs-empirical-models-sec2
 ? An empirical model for the **yield** (%) of a reaction is $\hat{y} = 20 + 0.3x_1 + 1.5x_2$, where $x_1$ is the temperature (°C) and $x_2$ is the reaction time (h). Predict the yield at 150 °C after 4 hours. Then a run at those settings gives a yield of 71%. Find the error $\epsilon$ for that run (observed minus predicted).
 
 **Input:** Predicted yield $\hat{y}$:
@@ -187,7 +187,7 @@ $$\epsilon = 71 - 71 = 0.$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-11 kp=mechanistic-vs-empirical-models d=1 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-11 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec2
 ? By Ohm's law, the current through a resistor is $I = \dfrac{E}{R}$. Find the current, in amperes, predicted for a voltage of $E = 9$ V across a resistance of $R = 30\ \Omega$.
 
 **Answer:** 0.3
@@ -202,7 +202,7 @@ $$I = \frac{9}{30}.$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-12 kp=mechanistic-vs-empirical-models d=3 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-12 kp=model-kinds d=3 section=mechanistic-vs-empirical-models-sec2
 ? In the model $I = \dfrac{E}{R} + \epsilon$, a resistor of $R = 25\ \Omega$ under $E = 5$ V gives a measured current of $0.207$ A. Find the error $\epsilon$.
 
 **Answer:** 0.007
@@ -219,7 +219,7 @@ $$\frac{E}{R} = \frac{5}{25} = 0.2 \text{ A}.$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-13 kp=mechanistic-vs-empirical-models d=4 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-13 kp=model-kinds d=4 section=mechanistic-vs-empirical-models-sec2
 ? A test rig checks a 40 Ω resistor at $E = 10$ V three times. The measured currents are $0.251$, $0.247$ and $0.252$ A. In the model $I = \dfrac{E}{R} + \epsilon$, find the error $\epsilon$ for each measurement.
 
 **Input:** First:
@@ -240,7 +240,7 @@ $$\frac{E}{R} = \frac{10}{40} = 0.25 \text{ A}.$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-14 kp=mechanistic-vs-empirical-models d=4 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-14 kp=model-kinds d=4 section=mechanistic-vs-empirical-models-sec2
 ? An empirical model for the **flow rate** (L/min) of a pump is $\hat{y} = 8 + 0.02x_1 - 1.6x_2$, where $x_1$ is the motor speed (rpm) and $x_2$ is the head (m). At a head of 5 m, what motor speed gives a predicted flow of 40 L/min?
 
 **Answer:** 2000
@@ -257,7 +257,7 @@ $$x_1 = \frac{40}{0.02} = 2000 \text{ rpm}.$$
 
 ---
 
-:: id=mechanistic-vs-empirical-models-15 kp=mechanistic-vs-empirical-models d=5 section=mechanistic-vs-empirical-models-sec2
+:: id=mechanistic-vs-empirical-models-15 kp=model-kinds d=5 section=mechanistic-vs-empirical-models-sec2
 ? An engineer has two models for the **voltage drop** (V) across a cable carrying current $x$ (A):
 
 A. $\hat{y} = 0.12x$, from Ohm's law with the cable's rated resistance of $0.12\ \Omega$.
@@ -282,3 +282,121 @@ $$\hat{y} = 0.12(20) = 2.4 \text{ V}.$$
 $$\hat{y} = 0.05 + 0.115(20) = 0.05 + 2.3 = 2.35 \text{ V}.$$
 **Step:** Compare each prediction with the measured 2.41 V. Model A is off by $2.41 - 2.4 = 0.01$ V and model B by $2.41 - 2.35 = 0.06$ V, so model A predicts better here.
 **Step:** The error of model A is $\epsilon = 2.41 - 2.4 = 0.01$ V. A fitted model isn't automatically better than a law: here the mechanistic model, built on the cable's real resistance, lands closer to this measurement.
+
+---
+
+:: id=mechanistic-vs-empirical-models-16 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec1
+? The distance fallen by a dropped object is modelled as $d = \tfrac{1}{2}gt^2 + \epsilon$, from the laws of motion. What kind of model is this?
+
+1. Empirical, because time is measured with a clock.
+2. Empirical, because it has a squared term.
+3. Mechanistic, because it has a constant $g$.
+4. Mechanistic, because its form comes from the laws of motion.
+5. Empirical, because it has an error term.
+
+**Correct:** 4
+
+**Solution:**
+**Step:** To classify a model, ask where its form comes from: a physical law (mechanistic) or the data (empirical).
+**Step:** The form $\tfrac{1}{2}gt^2$ comes from the laws of motion under gravity, so the model is mechanistic.
+**Step:** Having an error term or a squared term doesn't decide the type; both kinds of model carry $\epsilon$ and can contain powers.
+
+---
+
+:: id=mechanistic-vs-empirical-models-17 kp=model-kinds d=1 section=mechanistic-vs-empirical-models-sec1
+? A statistician plots the yield of a process against temperature for 40 runs and fits $Y = \beta_0 + \beta_1 x + \beta_2 x^2 + \epsilon$ by choosing the curve that fits best. What kind of model is this?
+
+1. Mechanistic, because it has a squared term.
+2. Mechanistic, because it has one factor.
+3. Empirical, because the curve was chosen to fit the data.
+4. Empirical, because yield is measured.
+5. Mechanistic, because $\epsilon$ is included.
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall that an empirical model has a form chosen to fit observed data, with coefficients estimated from the data.
+**Step:** No law says yield is quadratic in temperature. The quadratic was picked because it follows the 40 points well, and $\beta_0, \beta_1, \beta_2$ are estimated from them.
+**Step:** That makes it empirical. The error term appears in both kinds, so it doesn't help decide.
+
+---
+
+:: id=mechanistic-vs-empirical-models-18 kp=model-kinds d=2 section=mechanistic-vs-empirical-models-sec2
+? A fitted model is $\hat{y} = 3 + 2x_1 - 0.5x_2$. What does it predict when $x_1 = 4$ and $x_2 = 6$?
+
+1. $8$
+2. $14$
+3. $11$
+4. $5$
+5. $17$
+
+**Correct:** 1
+
+**Solution:**
+**Step:** To predict, substitute the factor values into the fitted equation: $\hat{y} = 3 + 2(4) - 0.5(6)$.
+**Step:** Evaluate each term: $2(4) = 8$ and $0.5(6) = 3$, so $\hat{y} = 3 + 8 - 3$.
+**Step:** Adding gives $\hat{y} = 8$. The prediction has no error term, because $\hat{y}$ is the fitted value and $\epsilon$ is what is left over.
+
+---
+
+:: id=mechanistic-vs-empirical-models-19 kp=model-kinds d=3 section=mechanistic-vs-empirical-models-sec2
+? A resistor obeys $I = \dfrac{E}{R} + \epsilon$ with $E = 9$ V and $R = 30\ \Omega$. A meter reads $I = 0.31$ A. What is the error $\epsilon$, measured minus predicted?
+
+1. $0.01$
+2. $-0.01$
+3. $0.30$
+4. $0.03$
+5. $-0.31$
+
+**Correct:** 1
+
+**Solution:**
+**Step:** The law predicts the current $\dfrac{E}{R} = \dfrac{9}{30} = 0.30$ A.
+**Step:** The error is what the law leaves out, measured minus predicted: $\epsilon = 0.31 - 0.30$.
+**Step:** Subtract: $0.31 - 0.30 = 0.01$, so $\epsilon = 0.01$ A.
+**Step:** The sign is positive because the meter read slightly above the law's prediction, and it is small because the law explains almost all of the reading.
+
+---
+
+:: id=mechanistic-vs-empirical-models-20 kp=model-kinds d=4 section=mechanistic-vs-empirical-models-sec1
+? Which statements are true?
+
+I. A mechanistic model has a form derived from a physical or chemical law.
+
+II. An empirical model has no error term, because it was fitted to the data.
+
+III. Two engineers fitting the same data may choose different empirical forms, but they can't choose different mechanistic laws for the same system.
+
+1. I only
+2. I and II only
+3. I and III only
+4. II and III only
+5. I, II and III
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall that a mechanistic model takes its form from a law, an empirical model takes its form from the data, and both carry an error term $\epsilon$.
+**Step:** Statement I is the definition of a mechanistic model, so it is true.
+**Step:** Statement II is false: a fitted model never matches every point exactly, so an empirical model has an error term too.
+**Step:** Statement III is true. The form of an empirical model is a choice that fits the data (line, curve, extra factors), while a mechanistic form is fixed by the law that governs the system.
+**Step:** Statements I and III are true, so the answer is "I and III only".
+
+---
+
+:: id=mechanistic-vs-empirical-models-21 kp=model-kinds d=3 section=mechanistic-vs-empirical-models-sec1
+? A cooling coffee is modelled in two ways. Model A is $T = T_{room} + (T_0 - T_{room})e^{-kt}$ derived from Newton's law of cooling. Model B is $T = \beta_0 + \beta_1 t + \beta_2 t^2$ fitted to 12 readings. Which statement is correct?
+
+1. Both are mechanistic.
+2. Both are empirical.
+3. A is empirical and B is mechanistic.
+4. A is mechanistic and B is empirical.
+5. Neither has an error term.
+
+**Correct:** 4
+
+**Solution:**
+**Step:** Ask for each model where its form comes from.
+**Step:** Model A comes from Newton's law of cooling, so its form is dictated by a physical law and it is mechanistic.
+**Step:** Model B is a quadratic chosen to fit 12 readings, with coefficients estimated from them, so it is empirical.
+**Step:** So A is mechanistic and B is empirical. Either could be used to predict, and both would still carry an error term.
