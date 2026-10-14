@@ -5,7 +5,7 @@ order: 130
 kps:
   - key: conditional-probability
     title: Conditional probability from Venn diagrams, tables and the formula
-    prerequisites: [addition-rules/venn-probabilities]
+    prerequisites: [venn-probabilities/venn-region-probabilities]
 ---
 
 # Lesson: full

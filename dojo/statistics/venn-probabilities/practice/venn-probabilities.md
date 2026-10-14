@@ -1,4 +1,4 @@
-:: id=venn-probabilities-01 kp=venn-probabilities d=1 section=venn-probabilities-sec1
+:: id=venn-probabilities-01 kp=venn-region-probabilities d=1 section=venn-probabilities-sec1
 ? A language school has $80$ students. Of these, $52$ study French, $31$ study German and $14$ study both. How many students study **only** German?
 
 **Answer:** 17
@@ -13,7 +13,7 @@ and the four regions add to the total $n(S)$.
 
 ---
 
-:: id=venn-probabilities-02 kp=venn-probabilities d=1 section=venn-probabilities-sec1
+:: id=venn-probabilities-02 kp=venn-region-probabilities d=1 section=venn-probabilities-sec1
 ? A lot has $90$ chips. Of these, $36$ fail test $A$, $41$ fail test $B$ and $12$ fail both tests. How many chips fail **neither** test?
 
 **Answer:** 25
@@ -28,7 +28,7 @@ and the four regions add to the total $n(S)$.
 
 ---
 
-:: id=venn-probabilities-03 kp=venn-probabilities d=1 section=venn-probabilities-sec1
+:: id=venn-probabilities-03 kp=venn-region-probabilities d=1 section=venn-probabilities-sec1
 ? A team of $45$ technicians is certified as follows: $28$ in welding, $20$ in soldering and $9$ in both. How many are certified in welding **only**?
 
 **Answer:** 19
@@ -43,7 +43,7 @@ and the four regions add to the total $n(S)$.
 
 ---
 
-:: id=venn-probabilities-04 kp=venn-probabilities d=2 section=venn-probabilities-sec1
+:: id=venn-probabilities-04 kp=venn-region-probabilities d=2 section=venn-probabilities-sec1
 ? Of $64$ cars inspected, $29$ have a dent, $18$ have a scratch and $7$ have both. How many cars have **neither** a dent nor a scratch?
 
 **Answer:** 24
@@ -58,7 +58,7 @@ and the four regions add to the total $n(S)$.
 
 ---
 
-:: id=venn-probabilities-05 kp=venn-probabilities d=1 section=venn-probabilities-sec2
+:: id=venn-probabilities-05 kp=venn-region-probabilities d=1 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A \cap B)$.
 
 ![Venn diagram of A and B: 14 only in the first circle, 8 in the overlap, 22 only in the second circle, 56 outside both](https://posh-nightingale-269.convex.site/dojo/figures/d98dbfa70fff17cb.svg)
@@ -74,7 +74,7 @@ $$P(E) = \frac{n(E)}{n(S)}.$$
 
 ---
 
-:: id=venn-probabilities-06 kp=venn-probabilities d=1 section=venn-probabilities-sec2
+:: id=venn-probabilities-06 kp=venn-region-probabilities d=1 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A \cup B)$.
 
 ![Venn diagram of A and B: 11 only in the first circle, 6 in the overlap, 19 only in the second circle, 64 outside both](https://posh-nightingale-269.convex.site/dojo/figures/74801fce4e920443.svg)
@@ -90,7 +90,7 @@ $$P(E) = \frac{n(E)}{n(S)}.$$
 
 ---
 
-:: id=venn-probabilities-07 kp=venn-probabilities d=2 section=venn-probabilities-sec2
+:: id=venn-probabilities-07 kp=venn-region-probabilities d=2 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A)$.
 
 ![Venn diagram of A and B: 12 only in the first circle, 5 in the overlap, 23 only in the second circle, 60 outside both](https://posh-nightingale-269.convex.site/dojo/figures/252f4cf200ee20e2.svg)
@@ -106,7 +106,7 @@ $$P(E) = \frac{n(E)}{n(S)}.$$
 
 ---
 
-:: id=venn-probabilities-08 kp=venn-probabilities d=2 section=venn-probabilities-sec2
+:: id=venn-probabilities-08 kp=venn-region-probabilities d=2 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(B)$. Give a fraction.
 
 ![Venn diagram of A and B: 15 only in the first circle, 10 in the overlap, 25 only in the second circle, 30 outside both](https://posh-nightingale-269.convex.site/dojo/figures/eefc0d5888349745.svg)
@@ -122,7 +122,7 @@ $$P(E) = \frac{n(E)}{n(S)}.$$
 
 ---
 
-:: id=venn-probabilities-09 kp=venn-probabilities d=2 section=venn-probabilities-sec3
+:: id=venn-probabilities-09 kp=venn-region-probabilities d=2 section=venn-probabilities-sec3
 ? A survey of $100$ households found that $38$ have solar panels, $29$ have an electric vehicle and $11$ have both. One household is chosen at random. What is the probability that it has at least one of the two? Give a decimal.
 
 **Answer:** 0.56
@@ -137,7 +137,7 @@ and $P(E) = n(E)/n(S)$ for equally likely outcomes.
 
 ---
 
-:: id=venn-probabilities-10 kp=venn-probabilities d=2 section=venn-probabilities-sec3
+:: id=venn-probabilities-10 kp=venn-region-probabilities d=2 section=venn-probabilities-sec3
 ? A survey of $100$ engineers found that $61$ know Python, $34$ know MATLAB and $18$ know both. One engineer is chosen at random. What is the probability that they know at least one of the two? Give a decimal.
 
 **Answer:** 0.77
@@ -152,7 +152,7 @@ and $P(E) = n(E)/n(S)$ for equally likely outcomes.
 
 ---
 
-:: id=venn-probabilities-11 kp=venn-probabilities d=1 section=venn-probabilities-sec4
+:: id=venn-probabilities-11 kp=venn-region-probabilities d=1 section=venn-probabilities-sec4
 ? Given $P(A) = 0.48$, $P(B) = 0.35$ and $P(A \cup B) = 0.7$, find $P(A \cap B')$.
 
 **Answer:** 0.35
@@ -166,7 +166,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B) \quad\Longrightarrow\quad P(A \cap B) 
 
 ---
 
-:: id=venn-probabilities-12 kp=venn-probabilities d=1 section=venn-probabilities-sec4
+:: id=venn-probabilities-12 kp=venn-region-probabilities d=1 section=venn-probabilities-sec4
 ? Given $P(A) = 0.4$, $P(A \cap B) = 0.15$ and $P(A \cup B) = 0.75$, find $P(A' \cap B)$.
 
 **Answer:** 0.35
@@ -180,7 +180,7 @@ $$P(A' \cap B) = P(B) - P(A \cap B), \qquad P(A \cap B') = P(A) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-13 kp=venn-probabilities d=2 section=venn-probabilities-sec5
+:: id=venn-probabilities-13 kp=venn-region-probabilities d=2 section=venn-probabilities-sec5
 ? Given $P(A) = 0.35$, $P(A \cap B) = 0.15$ and $P(A \cup B) = 0.6$, find $P(A' \cup B)$.
 
 **Answer:** 0.8
@@ -194,7 +194,7 @@ $$P(E) = 1 - P(E'), \qquad (A' \cup B)' = A \cap B'.$$
 
 ---
 
-:: id=venn-probabilities-14 kp=venn-probabilities d=2 section=venn-probabilities-sec6
+:: id=venn-probabilities-14 kp=venn-region-probabilities d=2 section=venn-probabilities-sec6
 ? Given $P(A) = 0.5$, $P(A \cap B) = 0.2$ and $P(A \cup B) = 0.65$, find $P(B')$.
 
 **Answer:** 0.65
@@ -208,7 +208,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(E') = 1 - P(E).$$
 
 ---
 
-:: id=venn-probabilities-15 kp=venn-probabilities d=2 section=venn-probabilities-sec4
+:: id=venn-probabilities-15 kp=venn-region-probabilities d=2 section=venn-probabilities-sec4
 ? Let $A$ be the event that a unit fails the heat test and $B$ the event that it fails the vibration test. Shade the event that a unit fails the heat test but **passes** the vibration test.
 
 **Venn:** A, B
@@ -223,7 +223,7 @@ $$P(A \cap B') = P(A) - P(A \cap B), \qquad P(A' \cap B) = P(B) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-16 kp=venn-probabilities d=3 section=venn-probabilities-sec5
+:: id=venn-probabilities-16 kp=venn-region-probabilities d=3 section=venn-probabilities-sec5
 ? Given $P(A) = \dfrac25$, $P(B) = \dfrac13$ and $P(A \cap B) = \dfrac1{10}$, find $P(A' \cup B)$. Give a fraction.
 
 **Answer:** \frac{7}{10}
@@ -238,7 +238,7 @@ $$P(E) = 1 - P(E'), \qquad (A' \cup B)' = A \cap B'.$$
 
 ---
 
-:: id=venn-probabilities-17 kp=venn-probabilities d=3 section=venn-probabilities-sec6
+:: id=venn-probabilities-17 kp=venn-region-probabilities d=3 section=venn-probabilities-sec6
 ? Given $P(B) = \dfrac12$, $P(A \cap B) = \dfrac16$ and $P(A \cup B) = \dfrac34$, find $P(A')$. Give a fraction.
 
 **Answer:** \frac{7}{12}
@@ -253,7 +253,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(E') = 1 - P(E).$$
 
 ---
 
-:: id=venn-probabilities-18 kp=venn-probabilities d=3 section=venn-probabilities-sec2
+:: id=venn-probabilities-18 kp=venn-region-probabilities d=3 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A \cap B')$.
 
 ![Venn diagram of A and B: 18 only in the first circle, 12 in the overlap, 6 only in the second circle, 24 outside both](https://posh-nightingale-269.convex.site/dojo/figures/0186bff713658d27.svg)
@@ -270,7 +270,7 @@ $$P(E) = \frac{n(E)}{n(S)}.$$
 
 ---
 
-:: id=venn-probabilities-19 kp=venn-probabilities d=3 section=venn-probabilities-sec2
+:: id=venn-probabilities-19 kp=venn-region-probabilities d=3 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ and the number of equally likely outcomes in each region. Find $P(A' \cup B)$.
 
 ![Venn diagram of A and B: 20 only in the first circle, 9 in the overlap, 16 only in the second circle, 35 outside both](https://posh-nightingale-269.convex.site/dojo/figures/8ee4646b2f1698bf.svg)
@@ -289,7 +289,7 @@ $$P(E) = 1 - P(E'), \qquad (A' \cup B)' = A \cap B'.$$
 
 ---
 
-:: id=venn-probabilities-20 kp=venn-probabilities d=3 section=venn-probabilities-sec4
+:: id=venn-probabilities-20 kp=venn-region-probabilities d=3 section=venn-probabilities-sec4
 ? Given $P(A) = \dfrac38$, $P(A \cap B) = \dfrac18$ and $P(A \cup B) = \dfrac34$, find $P(A' \cap B)$. Give a fraction.
 
 **Answer:** \frac{3}{8}
@@ -304,7 +304,7 @@ $$P(A' \cap B) = P(B) - P(A \cap B), \qquad P(A \cap B') = P(A) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-21 kp=venn-probabilities d=3 section=venn-probabilities-sec3
+:: id=venn-probabilities-21 kp=venn-region-probabilities d=3 section=venn-probabilities-sec3
 ? A survey of $120$ users found that $75$ use tool $A$, $52$ use tool $B$ and $31$ use both. One user is chosen at random. What is the probability that they use **neither** tool? Give a decimal.
 
 **Answer:** 0.2
@@ -320,7 +320,7 @@ and $P(E) = n(E)/n(S)$ for equally likely outcomes.
 
 ---
 
-:: id=venn-probabilities-22 kp=venn-probabilities d=3 section=venn-probabilities-sec3
+:: id=venn-probabilities-22 kp=venn-region-probabilities d=3 section=venn-probabilities-sec3
 ? A sample of $60$ boards was checked twice. Of these, $28$ failed test $X$, $21$ failed test $Y$ and $9$ failed both. One board is chosen at random. What is the probability that it failed at least one of the two tests? Give a fraction.
 
 **Answer:** \frac{2}{3}
@@ -336,7 +336,7 @@ and $P(E) = n(E)/n(S)$ for equally likely outcomes.
 
 ---
 
-:: id=venn-probabilities-23 kp=venn-probabilities d=3 section=venn-probabilities-sec4
+:: id=venn-probabilities-23 kp=venn-region-probabilities d=3 section=venn-probabilities-sec4
 ? Let $A$ and $B$ be the events that a board fails test $X$ and test $Y$. Shade the event that a board fails **exactly one** of the two tests.
 
 **Venn:** A, B
@@ -352,7 +352,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(\text{exactly one}) = P(A \c
 
 ---
 
-:: id=venn-probabilities-24 kp=venn-probabilities d=3 section=venn-probabilities-sec4
+:: id=venn-probabilities-24 kp=venn-region-probabilities d=3 section=venn-probabilities-sec4
 ? Given $P(A) = 0.55$ and $P(A \cap B) = 0.2$, fill in the working for the probability of $A$ but not $B$.
 
 **Template:** $P(A \cap B') = \blank{0.55} - \blank{0.2} = \blank{0.35}$
@@ -367,7 +367,7 @@ $$P(A \cap B') = P(A) - P(A \cap B), \qquad P(A' \cap B) = P(B) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-25 kp=venn-probabilities d=3 section=venn-probabilities-sec4
+:: id=venn-probabilities-25 kp=venn-region-probabilities d=3 section=venn-probabilities-sec4
 ? Given $P(A) = 0.62$, $P(B) = 0.5$ and $P(A \cup B) = 0.8$, find $P(A \cap B')$.
 
 **Answer:** 0.3
@@ -382,7 +382,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B) \quad\Longrightarrow\quad P(A \cap B) 
 
 ---
 
-:: id=venn-probabilities-26 kp=venn-probabilities d=3 section=venn-probabilities-sec3
+:: id=venn-probabilities-26 kp=venn-region-probabilities d=3 section=venn-probabilities-sec3
 ? A survey of $200$ homes found that $120$ have a heat pump, $90$ have solar panels and $45$ have both. One home is chosen at random. What is the probability that it has a heat pump but **no** solar panels? Give a decimal.
 
 **Answer:** 0.375
@@ -397,7 +397,7 @@ $$P(A \cap B') = P(A) - P(A \cap B), \qquad P(A' \cap B) = P(B) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-27 kp=venn-probabilities d=4 section=venn-probabilities-sec2
+:: id=venn-probabilities-27 kp=venn-region-probabilities d=4 section=venn-probabilities-sec2
 ? The diagram shows two events $A$ and $B$ with the probability of each region. Find the probability that **exactly one** of the two events happens.
 
 ![Venn diagram with region probabilities: 0.22 only in A, 0.18 in the overlap, 0.31 only in B, 0.29 outside](https://posh-nightingale-269.convex.site/dojo/figures/626c4ab9dcf832f9.svg)
@@ -414,7 +414,7 @@ $$P(\text{exactly one}) = P(A \cap B') + P(A' \cap B) = P(A) + P(B) - 2P(A \cap 
 
 ---
 
-:: id=venn-probabilities-28 kp=venn-probabilities d=4 section=venn-probabilities-sec5
+:: id=venn-probabilities-28 kp=venn-region-probabilities d=4 section=venn-probabilities-sec5
 ? Given $P(A) = 0.52$, $P(B) = 0.4$ and $P(A \cap B) = 0.18$, find $P(A \cup B')$.
 
 **Answer:** 0.78
@@ -429,7 +429,7 @@ $$P(E) = 1 - P(E'), \qquad (A \cup B')' = A' \cap B.$$
 
 ---
 
-:: id=venn-probabilities-29 kp=venn-probabilities d=4 section=venn-probabilities-sec6
+:: id=venn-probabilities-29 kp=venn-region-probabilities d=4 section=venn-probabilities-sec6
 ? Given $P(A) = 0.58$, $P(A \cap B) = 0.27$ and $P(A \cup B) = 0.8$, find $P(B')$.
 
 **Answer:** 0.51
@@ -444,7 +444,7 @@ $$P(A \cup B) = P(A) + P(B) - P(A \cap B), \qquad P(E') = 1 - P(E).$$
 
 ---
 
-:: id=venn-probabilities-30 kp=venn-probabilities d=4 section=venn-probabilities-sec6
+:: id=venn-probabilities-30 kp=venn-region-probabilities d=4 section=venn-probabilities-sec6
 ? Given $P(A) = 0.4$, $P(B) = 0.5$ and $P(A \cup B) = 0.7$, find $P((A \cap B)')$.
 
 **Answer:** 0.8
@@ -459,7 +459,7 @@ $$P\big((A \cap B)'\big) = 1 - P(A \cap B), \qquad P(A \cap B) = P(A) + P(B) - P
 
 ---
 
-:: id=venn-probabilities-31 kp=venn-probabilities d=4 section=venn-probabilities-sec6
+:: id=venn-probabilities-31 kp=venn-region-probabilities d=4 section=venn-probabilities-sec6
 ? Given $P(A) = 0.37$, $P(B) = 0.29$ and $P(A \cap B) = 0.11$, find $P(A' \cap B')$.
 
 **Answer:** 0.45
@@ -474,7 +474,7 @@ $$P(A' \cap B') = P\big((A \cup B)'\big) = 1 - P(A \cup B).$$
 
 ---
 
-:: id=venn-probabilities-32 kp=venn-probabilities d=4 section=venn-probabilities-sec3
+:: id=venn-probabilities-32 kp=venn-region-probabilities d=4 section=venn-probabilities-sec3
 ? In a sample of VS-100 units, $64\%$ show a drift fault, $55\%$ show a noise fault, and $20\%$ show neither. What is the probability that a unit shows **both** faults? Give a decimal.
 
 **Answer:** 0.39
@@ -489,7 +489,7 @@ $$P(D' \cap N') = 1 - P(D \cup N), \qquad P(D \cup N) = P(D) + P(N) - P(D \cap N
 
 ---
 
-:: id=venn-probabilities-33 kp=venn-probabilities d=4 section=venn-probabilities-sec3
+:: id=venn-probabilities-33 kp=venn-region-probabilities d=4 section=venn-probabilities-sec3
 ? Of $200$ units, $120$ fail test $A$, $90$ fail test $B$, and $40$ pass both tests. One unit is chosen at random. What is the probability that it fails **both** tests? Give a decimal.
 
 **Answer:** 0.25
@@ -504,7 +504,7 @@ $$n(A \cup B) = n(S) - n(\text{neither}), \qquad n(A \cup B) = n(A) + n(B) - n(A
 
 ---
 
-:: id=venn-probabilities-34 kp=venn-probabilities d=4 section=venn-probabilities-sec2
+:: id=venn-probabilities-34 kp=venn-region-probabilities d=4 section=venn-probabilities-sec2
 ? Events $A$ and $B$ have $P(A \cap B') = 0.25$, $P(A' \cap B) = 0.15$ and $P(A' \cap B') = 0.3$. Find $P(A \cap B)$.
 
 **Answer:** 0.3
@@ -519,7 +519,7 @@ $$P(A \text{ only}) + P(B \text{ only}) + P(A \cap B) + P(\text{neither}) = 1.$$
 
 ---
 
-:: id=venn-probabilities-35 kp=venn-probabilities d=5 section=venn-probabilities-sec4
+:: id=venn-probabilities-35 kp=venn-region-probabilities d=5 section=venn-probabilities-sec4
 ? Events $A$ and $B$ satisfy $P(A) = 0.6$, $P(A' \cap B') = 0.1$ and $P(A \cap B') = 2P(A \cap B)$. Find $P(B)$.
 
 **Answer:** 0.5
@@ -536,7 +536,7 @@ and that the four regions add to $1$.
 
 ---
 
-:: id=venn-probabilities-36 kp=venn-probabilities d=2 section=venn-probabilities-sec4
+:: id=venn-probabilities-36 kp=venn-region-probabilities d=2 section=venn-probabilities-sec4
 ? Which expression is equal to $P(A \cap B')$?
 
 1. $P(A) - P(A \cap B)$
@@ -556,7 +556,7 @@ $$P(A \cap B') = P(A) - P(A \cap B).$$
 
 ---
 
-:: id=venn-probabilities-37 kp=venn-probabilities d=3 section=venn-probabilities-sec5
+:: id=venn-probabilities-37 kp=venn-region-probabilities d=3 section=venn-probabilities-sec5
 ? Which statements are true for any two events $A$ and $B$?
 
 I. $P((A \cup B)') = P(A' \cap B')$

@@ -1,4 +1,4 @@
-:: id=addition-rule-three-events-01 kp=addition-rule-three-events d=1 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-01 kp=three-event-union d=1 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $60$ are divisible by $3$ or by $5$?
 
 **Answer:** 28
@@ -10,7 +10,7 @@
 
 ---
 
-:: id=addition-rule-three-events-02 kp=addition-rule-three-events d=1 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-02 kp=three-event-union d=1 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $50$ are divisible by $2$ or by $5$?
 
 **Answer:** 30
@@ -22,7 +22,7 @@
 
 ---
 
-:: id=addition-rule-three-events-03 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-03 kp=three-event-union d=2 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $80$ are divisible by $4$ or by $6$?
 
 **Answer:** 27
@@ -37,7 +37,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-04 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-04 kp=three-event-union d=2 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $120$ are divisible by $6$ or by $10$?
 
 **Answer:** 28
@@ -52,7 +52,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-05 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-05 kp=three-event-union d=2 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $200$ are divisible by $3$ or by $7$?
 
 **Answer:** 85
@@ -67,7 +67,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-06 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-06 kp=three-event-union d=2 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $150$ are divisible by $5$ or by $12$?
 
 **Answer:** 40
@@ -82,7 +82,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-07 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-07 kp=three-event-union d=2 section=addition-rule-three-events-sec3
 ? Events $A$, $B$, $C$ have $P(A) = 0.3$, $P(B) = 0.2$, $P(C) = 0.1$, $P(A \cap B) = 0.05$, $P(A \cap C) = 0.04$, $P(B \cap C) = 0.02$ and $P(A \cap B \cap C) = 0.01$. Find $P(A \cup B \cup C)$.
 
 **Answer:** 0.5
@@ -96,7 +96,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-08 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-08 kp=three-event-union d=2 section=addition-rule-three-events-sec3
 ? Events $A$, $B$, $C$ have $P(A) = 0.4$, $P(B) = 0.3$, $P(C) = 0.2$, $P(A \cap B) = 0.1$, $P(A \cap C) = 0.08$, $P(B \cap C) = 0.05$ and $P(A \cap B \cap C) = 0.02$. Fill in the three-event rule.
 
 **Template:** $P(A \cup B \cup C) = 0.4 + 0.3 + 0.2 - \blank{0.1} - \blank{0.08} - \blank{0.05} + \blank{0.02} = \blank{0.69}$
@@ -111,7 +111,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-09 kp=addition-rule-three-events d=1 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-09 kp=three-event-union d=1 section=addition-rule-three-events-sec3
 ? Which expression gives $P(A \cup B \cup C)$ for any three events?
 
 1. $P(A) + P(B) + P(C)$
@@ -131,7 +131,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-10 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec2
+:: id=addition-rule-three-events-10 kp=three-event-union d=2 section=addition-rule-three-events-sec2
 ? All arrangements of the four letters $P, O, R, T$ (each used once) are listed. How many have an $O$ or an $R$ in the first or the last position?
 
 **Answer:** 20
@@ -144,7 +144,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-11 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec2
+:: id=addition-rule-three-events-11 kp=three-event-union d=3 section=addition-rule-three-events-sec2
 ? All arrangements of the digits $1, 2, 3, 4, 5$ (each used once) are listed as five-digit numbers. How many have a $1$ or a $2$ as the first or the last digit?
 
 **Answer:** 84
@@ -157,7 +157,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-12 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec2
+:: id=addition-rule-three-events-12 kp=three-event-union d=3 section=addition-rule-three-events-sec2
 ? All arrangements of the seven letters of the word $\text{COMPUTE}$ (all seven letters are different) are listed. How many have a $\text{C}$ or an $\text{E}$ as the first or the last letter?
 
 **Answer:** 2640
@@ -170,7 +170,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-13 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec2
+:: id=addition-rule-three-events-13 kp=three-event-union d=3 section=addition-rule-three-events-sec2
 ? All arrangements of the digits $1, 2, 3, 4, 5, 6$ (each used once) are listed as six-digit numbers. How many start with $1$ or end with $6$?
 
 **Answer:** 216
@@ -183,7 +183,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-14 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-14 kp=three-event-union d=3 section=addition-rule-three-events-sec3
 ? Events $A$, $B$, $C$ have $P(A) = 0.45$, $P(B) = 0.4$, $P(C) = 0.35$, $P(A \cap B) = 0.15$, $P(A \cap C) = 0.12$, $P(B \cap C) = 0.1$ and $P(A \cup B \cup C) = 0.9$. Find $P(A \cap B \cap C)$.
 
 **Answer:** 0.07
@@ -198,7 +198,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-15 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec4
+:: id=addition-rule-three-events-15 kp=three-event-union d=3 section=addition-rule-three-events-sec4
 ? How many integers from $1$ to $30$ are divisible by $2$, by $3$ or by $5$?
 
 **Answer:** 22
@@ -214,7 +214,7 @@ A number divisible by several of the values is divisible by their least common m
 
 ---
 
-:: id=addition-rule-three-events-16 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec4
+:: id=addition-rule-three-events-16 kp=three-event-union d=3 section=addition-rule-three-events-sec4
 ? How many integers from $1$ to $70$ are divisible by $2$, by $3$ or by $7$?
 
 **Answer:** 50
@@ -230,7 +230,7 @@ A number divisible by several of the values is divisible by their least common m
 
 ---
 
-:: id=addition-rule-three-events-17 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec4
+:: id=addition-rule-three-events-17 kp=three-event-union d=3 section=addition-rule-three-events-sec4
 ? How many integers from $1$ to $100$ are divisible by $3$, by $4$ or by $5$?
 
 **Answer:** 60
@@ -246,7 +246,7 @@ A number divisible by several of the values is divisible by their least common m
 
 ---
 
-:: id=addition-rule-three-events-18 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-18 kp=three-event-union d=3 section=addition-rule-three-events-sec3
 ? A sensor is tested for heat $(A)$, vibration $(B)$ and humidity $(C)$ failures. Given $P(A) = 0.2$, $P(B) = 0.15$, $P(C) = 0.1$, $P(A \cap B) = 0.03$, $P(A \cap C) = 0.02$, $P(B \cap C) = 0.01$ and $P(A \cap B \cap C) = 0.005$, find the probability that a sensor fails at least one test.
 
 **Answer:** 0.395
@@ -261,7 +261,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-19 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-19 kp=three-event-union d=3 section=addition-rule-three-events-sec3
 ? Let $A$, $B$ and $C$ be the events that a unit fails the heat, vibration and humidity tests. Shade the event that a unit fails the heat and vibration tests but **passes** the humidity test.
 
 **Venn:** A, B, C
@@ -277,7 +277,7 @@ $$P(A \cap B) = P(A \cap B \cap C) + P(A \cap B \cap C').$$
 
 ---
 
-:: id=addition-rule-three-events-20 kp=addition-rule-three-events d=3 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-20 kp=three-event-union d=3 section=addition-rule-three-events-sec3
 ? A sensor is tested for three kinds of failure. Given $P(A) = 0.25$, $P(B) = 0.3$, $P(C) = 0.2$, $P(A \cap B) = 0.1$, $P(A \cap C) = 0.05$, $P(B \cap C) = 0.06$ and $P(A \cap B \cap C) = 0.02$, find the probability that a sensor has **none** of the three failures.
 
 **Answer:** 0.44
@@ -292,7 +292,7 @@ $$P(\text{none}) = 1 - P(A \cup B \cup C), \qquad P(A \cup B \cup C) = \textstyl
 
 ---
 
-:: id=addition-rule-three-events-21 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-21 kp=three-event-union d=4 section=addition-rule-three-events-sec3
 ? Let $A$, $B$ and $C$ be the events that a unit fails the heat, vibration and humidity tests. Shade the event that a unit fails **exactly one** of the three tests.
 
 **Venn:** A, B, C
@@ -308,7 +308,7 @@ $$P(A \text{ only}) = P(A) - P(A \cap B) - P(A \cap C) + P(A \cap B \cap C).$$
 
 ---
 
-:: id=addition-rule-three-events-22 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec2
+:: id=addition-rule-three-events-22 kp=three-event-union d=4 section=addition-rule-three-events-sec2
 ? All arrangements of the digits $1, 2, 3, 4, 5, 6$ (each used once) are listed as six-digit numbers. How many start with an even digit or end with an even digit?
 
 **Answer:** 576
@@ -323,7 +323,7 @@ $$|A \cup B| = |A| + |B| - |A \cap B|.$$
 
 ---
 
-:: id=addition-rule-three-events-23 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec4
+:: id=addition-rule-three-events-23 kp=three-event-union d=4 section=addition-rule-three-events-sec4
 ? How many integers from $1$ to $100$ are divisible by **none** of $2$, $3$ and $5$?
 
 **Answer:** 26
@@ -338,7 +338,7 @@ $$|A'| = |S| - |A|, \qquad |A \cup B \cup C| = \textstyle\sum |\text{singles}| -
 
 ---
 
-:: id=addition-rule-three-events-24 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-24 kp=three-event-union d=4 section=addition-rule-three-events-sec3
 ? Events $A$, $B$ and $C$ have $P(A) = 0.3$, $P(B) = 0.2$, $P(C) = 0.4$, $P(A \cap C) = 0.1$ and $P(B \cap C) = 0.05$. The events $A$ and $B$ are mutually exclusive. Find $P(A \cup B \cup C)$.
 
 **Answer:** 0.75
@@ -353,7 +353,7 @@ $$P(A \cup B \cup C) = \textstyle\sum P(\text{singles}) - \sum P(\text{pairs}) +
 
 ---
 
-:: id=addition-rule-three-events-25 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-25 kp=three-event-union d=4 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $500$ are divisible by $12$ or by $18$?
 
 **Answer:** 55
@@ -369,7 +369,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-26 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-26 kp=three-event-union d=4 section=addition-rule-three-events-sec3
 ? Three events each have $P(A) = P(B) = P(C) = 0.4$, and every pairwise overlap is $0.15$. Given $P(A \cup B \cup C) = 0.8$, find $P(A \cap B \cap C)$.
 
 **Answer:** 0.05
@@ -386,7 +386,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-27 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-27 kp=three-event-union d=4 section=addition-rule-three-events-sec3
 ? Which statements are true for any events $A$, $B$ and $C$?
 
 I. $P(A \cup B \cup C) \le P(A) + P(B) + P(C)$
@@ -413,7 +413,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-28 kp=addition-rule-three-events d=5 section=addition-rule-three-events-sec4
+:: id=addition-rule-three-events-28 kp=three-event-union d=5 section=addition-rule-three-events-sec4
 ? How many integers from $1$ to $300$ are divisible by $4$, by $5$ or by $6$?
 
 **Answer:** 140
@@ -430,7 +430,7 @@ A number divisible by several of the values is divisible by their least common m
 
 ---
 
-:: id=addition-rule-three-events-29 kp=addition-rule-three-events d=5 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-29 kp=three-event-union d=5 section=addition-rule-three-events-sec3
 ? Events $A$, $B$ and $C$ each have probability $x$. Every pairwise overlap has probability $0.15$, the triple overlap has probability $0.05$, and $P(A \cup B \cup C) = 0.8$. Find $x$.
 
 **Answer:** 0.4
@@ -446,7 +446,7 @@ $$P(A \cup B \cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap
 
 ---
 
-:: id=addition-rule-three-events-30 kp=addition-rule-three-events d=5 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-30 kp=three-event-union d=5 section=addition-rule-three-events-sec1
 ? A $3$-digit code is made by choosing each digit from $0$ to $9$ independently, with leading zeros allowed. How many of the $1000$ codes contain **at least one** $7$?
 
 **Answer:** 271
@@ -462,7 +462,7 @@ $$|A \cup B \cup C| = |A| + |B| + |C| - |A \cap B| - |A \cap C| - |B \cap C| + |
 
 ---
 
-:: id=addition-rule-three-events-31 kp=addition-rule-three-events d=4 section=addition-rule-three-events-sec3
+:: id=addition-rule-three-events-31 kp=three-event-union d=4 section=addition-rule-three-events-sec3
 ? Three sensors each fail with probability $0.2$. Every pair fails together with probability $0.05$, and all three fail together with probability $0.01$. What is the probability that **none** of the three sensors fails? Give a decimal.
 
 **Answer:** 0.54
@@ -477,7 +477,7 @@ $$P(\text{none}) = 1 - P(A \cup B \cup C), \qquad P(A \cup B \cup C) = \textstyl
 
 ---
 
-:: id=addition-rule-three-events-32 kp=addition-rule-three-events d=2 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-32 kp=three-event-union d=2 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $90$ are divisible by $2$ or by $9$?
 
 **Answer:** 50
@@ -492,7 +492,7 @@ A number divisible by both $k$ and $m$ is divisible by their least common multip
 
 ---
 
-:: id=addition-rule-three-events-33 kp=addition-rule-three-events d=1 section=addition-rule-three-events-sec1
+:: id=addition-rule-three-events-33 kp=three-event-union d=1 section=addition-rule-three-events-sec1
 ? How many integers from $1$ to $40$ are divisible by $3$ or by $4$?
 
 **Answer:** 20
