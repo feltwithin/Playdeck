@@ -63,6 +63,13 @@ Decisions made 2026-10-14 (engine tuning against the course simulation, §13a):
   fractional implicit credit by graph distance (neutral), and practice standing in
   for reviews (`REVIEW_COMPRESSION.practiceCovers`, off: −55% reviews but −3 points
   of retention).
+- **Retention, measured the Anki way** (§13a): recall at review is about 95% at the default
+  `fsrsRequestRetention` 0.90. Raising the setting barely moves it: 0.97 gives +0.2
+  points for +25% reviews. Pass depth does move it: `passProbability` 0.85 gives about 97%,
+  at a cost of 4–6 points of course finishing. **The default stays 0.80 / 0.90**; a course
+  that wants 95%+ sets `passProbability` 0.85 (§13 gates still pass). Tried and not adopted:
+  holding back the FSRS grade of a first review miss until a confirmation review
+  (neutral).
 
 ## 1. Item response model
 
@@ -607,8 +614,21 @@ whole courses through the same calls the app makes: `nextActivity`, `pickItem`,
   - false passes;
   - lessons offered to a student already at passB;
   - students stranded by "All caught up" with KPs unpassed;
-  - retention (passed KPs) and knowledge (every KP) on the last day;
+  - **recall at review**: the share of reviews served while the true skill was still at
+    passB. This is the number Anki calls "true retention", and what `fsrsRequestRetention`
+    aims at;
+  - review answers correct, and the FSRS-predicted R at those reviews, with a calibration
+    table (predicted R against the true at-bar share, in 0.05 buckets);
+  - **mastery kept**: the share of passed KPs still at passB, sampled every study day;
+  - bar-item score (P(correct) on a passB item) over passed KPs and over every KP on the
+    last day. A student exactly at the bar scores 50% on it, so it isn't a retention
+    figure;
   - true skill above passB at the pass.
+- **Flags:** `--retention` and `--pass-probability` override the settings for a sweep;
+  `pnpm dojo:simulate --pass-probability` checks the §13 gates at the same value.
+- **Reading review accuracy:** a review item is aimed at 85% success (§5
+  `REVIEW_TARGET`), so the share of review answers correct stays near 90% whatever the
+  memory. Recall is judged by recall at review and mastery kept, not by review accuracy.
 
 Results: spikes/simulation.md, "Course simulation".
 

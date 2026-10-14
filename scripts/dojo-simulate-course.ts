@@ -4,6 +4,7 @@
  *   pnpm dojo:simulate-course                       synthetic 6 topics × 4 KPs
  *   pnpm dojo:simulate-course --graph course.json   a real course export
  *   pnpm dojo:simulate-course --students 400 --days 90 --items-per-day 15 --seed 1
+ *   pnpm dojo:simulate-course --retention 0.95 --pass-probability 0.85
  *
  * `course.json`: { kps: [{ id, topicId, prerequisiteIds, entryB, passB, order,
  * topicOrder, items: [{ id, b, format, sectionKey? }] }] }
@@ -19,7 +20,10 @@ import {
   type SimCourse,
 } from "../convex/dojo/engine/simulateCourse"
 import type { EngineItem, EngineKp } from "../convex/dojo/engine/types"
-import { DEFAULT_COURSE_SETTINGS } from "../features/dojo/content/settings"
+import {
+  DEFAULT_COURSE_SETTINGS,
+  type CourseSettings,
+} from "../features/dojo/content/settings"
 
 const { values } = parseArgs({
   options: {
@@ -28,6 +32,8 @@ const { values } = parseArgs({
     days: { type: "string", default: "90" },
     "items-per-day": { type: "string", default: "15" },
     seed: { type: "string", default: "1" },
+    retention: { type: "string" },
+    "pass-probability": { type: "string" },
     out: { type: "string" },
   },
 })
@@ -65,9 +71,16 @@ function loadGraph(path: string): SimCourse {
 }
 
 const course = values.graph ? loadGraph(values.graph) : syntheticCourse()
+const settings: CourseSettings = {
+  ...DEFAULT_COURSE_SETTINGS,
+  ...(values.retention ? { fsrsRequestRetention: Number(values.retention) } : {}),
+  ...(values["pass-probability"]
+    ? { passProbability: Number(values["pass-probability"]) }
+    : {}),
+}
 const report: CourseSimReport = runCourseSimulation({
   course,
-  settings: DEFAULT_COURSE_SETTINGS,
+  settings,
   students: Number(values.students),
   days: Number(values.days),
   itemsPerDay: Number(values["items-per-day"]),
@@ -83,17 +96,28 @@ const rows: [string, string][] = [
   ["False passes (θ* < passB − 0.5)", pct(report.falsePassShare)],
   ["Lessons the student didn't need", pct(report.unneededLessonShare)],
   ["Students orphaned (caught up, KPs unpassed)", pct(report.orphanedShare)],
-  ["Retention on the last day (passed KPs)", pct(report.retention)],
-  ["Knowledge on the last day (every KP)", pct(report.knowledge)],
+  ["Recall at review (true skill still at passB)", pct(report.recallAtReview)],
+  ["Review answers correct", pct(report.reviewAccuracy)],
+  ["FSRS-predicted R at review", pct(report.predictedRecall)],
+  ["Mastery kept (passed KPs at passB, every study day)", pct(report.masteryKept)],
+  ["Bar-item score on the last day (passed KPs)", pct(report.barScorePassed)],
+  ["Bar-item score on the last day (every KP)", pct(report.barScoreAll)],
   ["True skill above passB at the pass", report.marginAtPass.toFixed(2)],
 ]
 const summary = [
   `Course: ${values.graph ?? "synthetic 6 topics × 4 KPs"} (${course.kps.length} KPs)`,
   `Students: ${values.students}; days: ${values.days}; items/day: ${values["items-per-day"]}; seed: ${values.seed}`,
+  `Settings: retention ${settings.fsrsRequestRetention}; pass probability ${settings.passProbability}`,
   "",
   "| Metric | Value |",
   "|---|---|",
   ...rows.map(([k, v]) => `| ${k} | ${v} |`),
+  "",
+  "| FSRS-predicted R | Reviews | Still at passB |",
+  "|---|---|---|",
+  ...report.calibration.map(
+    (c) => `| ${pct(c.predicted)} | ${c.reviews} | ${pct(c.atBar)} |`
+  ),
 ].join("\n")
 
 console.log(summary)

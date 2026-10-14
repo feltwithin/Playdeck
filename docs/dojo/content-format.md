@@ -248,3 +248,8 @@ items, a KP with no item at d ≤ 2, or a KP with no item at d ≥ 4.
 
 Settings that teachers can't override can only be changed by the admin, and only after
 running the simulation (studio.md §2.7).
+
+For 95%+ recall at review, raise `passProbability` to 0.85, not `fsrsRequestRetention`.
+The defaults already give about 95% in the course simulation. A higher retention mostly adds
+reviews, while a deeper pass keeps more students above the bar (spikes/simulation.md,
+"Retention, measured the Anki way").

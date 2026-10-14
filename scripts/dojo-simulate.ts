@@ -4,6 +4,7 @@
  *   pnpm dojo:simulate                     synthetic 25-item bank
  *   pnpm dojo:simulate --bank items.json   real items: [{ id, b, format }]
  *   pnpm dojo:simulate --students 2000 --seed 1 --out docs/dojo/spikes/simulation.md
+ *   pnpm dojo:simulate --pass-probability 0.85   a course's stricter pass
  */
 
 import { readFileSync, writeFileSync } from "node:fs"
@@ -26,6 +27,7 @@ const { values } = parseArgs({
     students: { type: "string", default: "2000" },
     seed: { type: "string", default: "1" },
     "max-attempts": { type: "string", default: "40" },
+    "pass-probability": { type: "string" },
     out: { type: "string" },
   },
 })
@@ -41,7 +43,12 @@ const items: EngineItem[] = values.bank
 
 const bs = items.map((i) => i.b).sort((a, b) => a - b)
 const kp = { entryB: percentile(bs, 0.25), passB: percentile(bs, 0.5) }
-const settings = DEFAULT_COURSE_SETTINGS
+const settings = {
+  ...DEFAULT_COURSE_SETTINGS,
+  ...(values["pass-probability"]
+    ? { passProbability: Number(values["pass-probability"]) }
+    : {}),
+}
 
 const reports: SimReport[] = (["honest", "stubborn"] as Policy[]).map(
   (policy) =>

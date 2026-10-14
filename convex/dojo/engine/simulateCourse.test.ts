@@ -38,4 +38,18 @@ describe("course simulation", () => {
     // engine.md §4: a started KP left alone still comes back (no orphans).
     expect(report.orphanedShare).toBe(0)
   })
+
+  test("measures retention the Anki way: recall at review time", () => {
+    const report = runCourseSimulation(config)
+    expect(report.recallAtReview).toBeGreaterThan(0.8)
+    expect(report.recallAtReview).toBeLessThanOrEqual(1)
+    expect(report.masteryKept).toBeGreaterThan(0.8)
+    expect(report.reviewAccuracy).toBeGreaterThan(0)
+    expect(report.predictedRecall).toBeGreaterThan(0)
+    for (const c of report.calibration) {
+      expect(c.reviews).toBeGreaterThanOrEqual(50)
+      expect(c.atBar).toBeGreaterThanOrEqual(0)
+      expect(c.atBar).toBeLessThanOrEqual(1)
+    }
+  })
 })

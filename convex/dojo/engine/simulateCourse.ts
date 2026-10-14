@@ -12,6 +12,7 @@ import {
 } from "../../../features/dojo/content/settings"
 
 import { implicitReviews, inferredCredit } from "./credit"
+import { retrievability } from "./fsrs"
 import { guessFloor, pCorrect } from "./irt"
 import { mulberry32, normal } from "./random"
 import { kpReviewDueMs } from "./retention"
@@ -73,10 +74,21 @@ export type StudentResult = {
   unneededLessons: number
   /** Study sessions ended by `caught_up` with an unpassed KP left. */
   orphanedSessions: number
+  /** Reviews served while the true skill was still at passB (Anki's "true retention"). */
+  reviewsAtBar: number
+  reviewsCorrect: number
+  /** Sum of FSRS-predicted R over served reviews. */
+  reviewsPredictedR: number
+  /** Per predicted-R bucket (0.05 wide): reviews served, and those still at the bar. */
+  calibrationServed: number[]
+  calibrationAtBar: number[]
+  /** Passed-KP samples (one per passed KP per study day) and those still at passB. */
+  masterySamples: number
+  masteryKept: number
   /** Mean P(correct on a passB item) over passed KPs, on the last day. */
-  retention: number
+  barScorePassed: number
   /** The same over every KP, passed or not: what the student can do. */
-  knowledge: number
+  barScoreAll: number
   /** Mean true skill above passB at the pass moment. */
   marginAtPass: number
 }
@@ -95,10 +107,22 @@ export type CourseSimReport = {
   unneededLessonShare: number
   /** Share of students with at least one orphaned session. */
   orphanedShare: number
-  retention: number
-  knowledge: number
+  /** Share of reviews served while the true skill was still at passB. */
+  recallAtReview: number
+  /** Share of review answers that were correct. */
+  reviewAccuracy: number
+  /** Mean FSRS-predicted R at the reviews served. */
+  predictedRecall: number
+  /** Share of passed KPs still at passB, sampled every study day. */
+  masteryKept: number
+  /** Predicted-R buckets with at least 50 reviews: the true at-bar share in each. */
+  calibration: { predicted: number; reviews: number; atBar: number }[]
+  barScorePassed: number
+  barScoreAll: number
   marginAtPass: number
 }
+
+const CALIBRATION_BUCKETS = 20
 
 /** Hops from `kpId` down to each KP it builds on (a direct prerequisite is 1). */
 function ancestorHops(
@@ -187,8 +211,15 @@ export function simulateCourseStudent(
     lessons: 0,
     unneededLessons: 0,
     orphanedSessions: 0,
-    retention: 0,
-    knowledge: 0,
+    reviewsAtBar: 0,
+    reviewsCorrect: 0,
+    reviewsPredictedR: 0,
+    calibrationServed: Array<number>(CALIBRATION_BUCKETS).fill(0),
+    calibrationAtBar: Array<number>(CALIBRATION_BUCKETS).fill(0),
+    masterySamples: 0,
+    masteryKept: 0,
+    barScorePassed: 0,
+    barScoreAll: 0,
     marginAtPass: 0,
   }
   let marginSum = 0
@@ -233,6 +264,11 @@ export function simulateCourseStudent(
     if (rng() < 0.15) continue
     result.studyDays++
     let t = START_MS + day * DAY_MS + 17 * 60 * MINUTE_MS
+    for (const k of course.kps) {
+      if (states.get(k.id)?.status !== "passed") continue
+      result.masterySamples++
+      if (effectiveTheta(truth, k.id, t) >= k.passB) result.masteryKept++
+    }
 
     for (let n = 0; n < config.itemsPerDay; n++, t += ITEM_MINUTES * MINUTE_MS) {
       const activity = nextActivity({
@@ -276,6 +312,18 @@ export function simulateCourseStudent(
       const p = pCorrect(theta, item.b, guessFloor(item.format))
       const dontKnow = p < 0.25
       const correct = dontKnow ? false : rng() < p
+      if (mode === "review") {
+        const predicted = retrievability(before.card, t, settings.fsrsRequestRetention)
+        const bucket = Math.min(Math.floor(predicted * CALIBRATION_BUCKETS), CALIBRATION_BUCKETS - 1)
+        const atBar = theta >= kp.passB
+        result.reviewsPredictedR += predicted
+        result.calibrationServed[bucket]++
+        if (atBar) {
+          result.reviewsAtBar++
+          result.calibrationAtBar[bucket]++
+        }
+        if (correct) result.reviewsCorrect++
+      }
       const step = stepAttempt(
         before,
         {
@@ -349,14 +397,14 @@ export function simulateCourseStudent(
 
   const endMs = START_MS + config.days * DAY_MS
   const passed = course.kps.filter((k) => states.get(k.id)?.status === "passed")
-  result.retention =
+  result.barScorePassed =
     passed.length === 0
       ? 0
       : passed.reduce(
           (s, k) => s + pCorrect(effectiveTheta(truth, k.id, endMs), k.passB, 0),
           0
         ) / passed.length
-  result.knowledge =
+  result.barScoreAll =
     course.kps.reduce(
       (s, k) => s + pCorrect(effectiveTheta(truth, k.id, endMs), k.passB, 0),
       0
@@ -382,6 +430,7 @@ export function runCourseSimulation(config: CourseSimConfig): CourseSimReport {
   const finishers = results.filter((r) => r.finishedDay !== undefined)
   const passes = sum((r) => r.passes)
   const lessons = sum((r) => r.lessons)
+  const reviews = sum((r) => r.reviewItems)
   return {
     students: config.students,
     finishedShare: finishers.length / results.length,
@@ -391,8 +440,20 @@ export function runCourseSimulation(config: CourseSimConfig): CourseSimReport {
     falsePassShare: passes === 0 ? 0 : sum((r) => r.falsePasses) / passes,
     unneededLessonShare: lessons === 0 ? 0 : sum((r) => r.unneededLessons) / lessons,
     orphanedShare: results.filter((r) => r.orphanedSessions > 0).length / results.length,
-    retention: sum((r) => r.retention) / results.length,
-    knowledge: sum((r) => r.knowledge) / results.length,
+    recallAtReview: reviews === 0 ? 0 : sum((r) => r.reviewsAtBar) / reviews,
+    reviewAccuracy: reviews === 0 ? 0 : sum((r) => r.reviewsCorrect) / reviews,
+    predictedRecall: reviews === 0 ? 0 : sum((r) => r.reviewsPredictedR) / reviews,
+    masteryKept:
+      sum((r) => r.masteryKept) / Math.max(sum((r) => r.masterySamples), 1),
+    calibration: Array.from({ length: CALIBRATION_BUCKETS }, (_, b) => ({
+      predicted: (b + 0.5) / CALIBRATION_BUCKETS,
+      reviews: sum((r) => r.calibrationServed[b]),
+      atBar: sum((r) => r.calibrationAtBar[b]),
+    }))
+      .filter((c) => c.reviews >= 50)
+      .map((c) => ({ ...c, atBar: c.atBar / c.reviews })),
+    barScorePassed: sum((r) => r.barScorePassed) / results.length,
+    barScoreAll: sum((r) => r.barScoreAll) / results.length,
     marginAtPass: passes === 0 ? 0 : sum((r) => r.marginAtPass * r.passes) / passes,
   }
 }

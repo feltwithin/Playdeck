@@ -84,6 +84,54 @@ Tried and not adopted:
 §13 targets with the 2026-10-14 engine (2000 per band): honest 1 / 6.0% / 6 / 2.0%,
 stubborn 5 / 6.7% / 6 / 1.9%. All met.
 
+## Retention, measured the Anki way (2026-10-14)
+
+The "retention 73.5%" above is a bar-item score: P(correct) on a passB item on the last
+day. A student exactly at the bar scores 50% on it with perfect memory, so it isn't
+comparable to Anki's 90%. The harness now measures **recall at review** (the share of
+reviews served while the true skill was still at passB: Anki's "true retention") and
+**mastery kept** (the share of passed KPs still at passB, sampled every study day).
+
+600 students; seed 2 unless noted (seed 3 in brackets):
+
+| `fsrsRequestRetention` / `passProbability` | finished | items per pass | reviews per day | false passes | recall at review | mastery kept |
+|---|---|---|---|---|---|---|
+| 0.85 / 0.80 | 80.5% | 31.8 | 1.11 | 2.0% | 94.5% | 94.2% |
+| **0.90 / 0.80 (default)** | 82.3% (81.3%) | 31.0 | 1.14 | 2.2% | **94.8% (94.7%)** | 94.5% |
+| 0.93 / 0.80 | 84.0% | 31.0 | 1.26 | 2.1% | 94.9% | 94.2% |
+| 0.95 / 0.80 | 80.7% (79.8%) | 32.1 | 1.33 | 2.2% | 95.0% (95.2%) | 94.3% |
+| 0.97 / 0.80 | 82.5% | 31.2 | 1.43 | 2.1% | 95.0% | 94.7% |
+| **0.90 / 0.85** | 78.2% (75.3%) | 33.6 | 1.14 | 1.1% | **96.6% (97.0%)** | 96.6% |
+| 0.90 / 0.90 | 66.2% | 37.5 | 1.11 | 0.5% | 98.5% | 98.3% |
+| 0.95 / 0.85 | 74.0% (73.7%) | 34.8 | 1.32 | 1.0% | 97.0% (97.5%) | 96.6% |
+
+- **The default already delivers about 95% recall.** Review answers come back 90% correct,
+  the same as Anki's default target.
+- **Desired retention is nearly flat.** 0.85 → 0.97 adds 29% more reviews for +0.5 points.
+  The calibration table shows why: in this forgetting model, FSRS's default weights are
+  *under*-confident. At reviews it predicted R ≈ 87%, while 95% of students were still at the bar,
+  and the at-bar share hardly changes across predicted-R buckets (90–97%). The reviews
+  already come before real forgetting.
+- **Pass depth is the lever.** The few percent lost are students who passed just above the
+  bar, or below it (false passes), and fell under it after a short fade. `passProbability` 0.85
+  lifts recall to 97% and halves false passes. It costs 8% more items per pass and 4–6
+  points of finishing in 90 days. §13 gates at 0.85: honest 1 / 7.3% / 6 / 1.1%, stubborn
+  5 / 7.1% / 6 / 1.0%, all met.
+- **Review answers correct stays near 90% in every row.** Review items are aimed at 85%
+  success, so in the app this share reflects the item target, not memory. Don't tune
+  `fsrsRequestRetention` by it.
+- **Not adopted, review confirmation:** hold back the FSRS grade of a first wrong review answer
+  until the next review (right: Hard, wrong: Again). Reviews per day 1.14 → 1.14, recall at review
+  94.8% → 94.3%. Neutral, so reverted.
+- **Not built, an online calibration loop** (raise the effective retention when observed
+  recall runs below FSRS's prediction). The simulation can't test it: FSRS is
+  under-confident here, so the loop never fires. In the app, the only observed signal is
+  review accuracy, which the item target pins near 90%. The real check needs real reviews:
+  once a course has about 1k, fit FSRS weights to them.
+- The forgetting model is synthetic (an exponential fade up to 1.5 with a stability that
+  grows with spaced use). How flat the retention row really is depends on how fast real
+  skills fade, so treat these rows as directions, not promises.
+
 Everything below is the original M2 run (old defaults), kept as history.
 
 ## Setup
