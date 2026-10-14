@@ -5,7 +5,7 @@ order: 170
 kps:
   - key: pmf
     title: Probability mass functions
-    prerequisites: [probability-axioms/axioms-and-complements]
+    prerequisites: [probability-axioms/equally-likely-outcomes]
 ---
 
 # Lesson: full

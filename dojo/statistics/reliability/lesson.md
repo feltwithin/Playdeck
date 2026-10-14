@@ -5,7 +5,7 @@ order: 152
 kps:
   - key: series-parallel-reliability
     title: Series and parallel system reliability
-    prerequisites: [independence/test-independence, probability-axioms/axioms-and-complements]
+    prerequisites: [independence/test-independence, complement-of-an-event/complement-rule]
 ---
 
 # Lesson: full

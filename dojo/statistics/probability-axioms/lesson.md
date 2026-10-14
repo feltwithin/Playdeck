@@ -1,18 +1,15 @@
 ---
 topic: probability-axioms
-title: Probability and Its Axioms
+title: Single Events in Probability
 order: 110
 kps:
   - key: equally-likely-outcomes
-    title: Probability by counting equally likely outcomes
-    prerequisites: [sample-spaces-and-events/sample-spaces, combinations/combinations]
-  - key: axioms-and-complements
-    title: The axioms and the complement rule
-    prerequisites: [equally-likely-outcomes, complements-and-exclusive-events/complement-and-exclusive]
+    title: Probability of a single event
+    prerequisites: [sample-spaces-and-events/sample-spaces]
 ---
 
 # Lesson: full
-:: id=probability-axioms-lesson minutes=70 title="Probability and its axioms"
+:: id=probability-axioms-lesson minutes=40 title="Single events in probability"
 
 ## From counting to probability
 :: role=tutorial kp=equally-likely-outcomes
@@ -221,154 +218,8 @@ $$P = \frac{8}{52} = \frac{2}{13}.$$
 
 ---
 
-## When the outcomes are arrangements
-:: role=tutorial kp=equally-likely-outcomes
-
-Often the experiment is "make a code" or "pick several items", and the outcomes are too many to list. We still count $N$ and $n$, now with the tools from the counting lesson.
-
-- **Order matters** (codes, passwords, ranked lists): count with the product rule or with $P(n, r) = \dfrac{n!}{(n-r)!}$. If repeats are allowed, each of the $r$ slots has all $n$ options: $n^r$.
-- **Order does not matter** (a committee, a hand of cards, a sample from a lot): count with combinations $\dbinom{n}{r}$.
-
-The key is to use the **same kind of count** for $N$ and for $n$. If you count the whole sample space as ordered, count the favourable outcomes as ordered too.
-
----
-
-## Example: a code with no repeated letters
-:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec5
-
-A device is protected by a $3$-letter code made from the letters A to F. Letters may repeat, and every code is equally likely. What is the probability that the code has no repeated letter?
-
-**Count the whole sample space.** Order matters and each slot can be any of $6$ letters:
-
-$$N = 6 \cdot 6 \cdot 6 = 6^3 = 216.$$
-
-**Count the favourable codes.** With no repeats, the first slot has $6$ choices, the second $5$, the third $4$. This is a permutation:
-
-$$n = P(6, 3) = 6 \cdot 5 \cdot 4 = 120.$$
-
-**Divide.**
-
-$$P = \frac{120}{216} = \frac{5}{9}.$$
-
-**Conclusion.** The probability is $\dfrac{5}{9}$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-5
-? A $3$-digit code uses digits $1$ to $8$, and digits may repeat. What is the probability that the code has no repeated digit? Give a fraction.
-
-**Answer:** \frac{21}{32}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with the counts found by the rule of product (one factor per slot). With repeats, $N = 8^3 = 512$. With no repeats, $n = 8 \cdot 7 \cdot 6 = 336$. $P = \dfrac{336}{512} = \dfrac{21}{32}$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-5b
-? A $4$-letter code is made from the letters A to E, and letters may repeat. What is the probability that all four letters are different? Give a fraction.
-
-**Answer:** \frac{24}{125}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$, with the counts found by the rule of product (one factor per slot). Allowing repeats, $N = 5^4 = 625$. All different means $n = 5 \cdot 4 \cdot 3 \cdot 2 = 120$. $P = \dfrac{120}{625} = \dfrac{24}{125}$.
-
----
-
-## Example: choosing a group (order does not matter)
-:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec6
-
-A design review team has $5$ junior and $7$ senior engineers. Two of the $12$ are chosen at random to present. What is the probability that both are junior?
-
-**Count the whole sample space.** The two presenters are a group, and the order of choosing does not matter, so we use combinations:
-
-$$N = \binom{12}{2} = \frac{12 \cdot 11}{2} = 66.$$
-
-**Count the favourable groups.** Both must come from the $5$ juniors:
-
-$$n = \binom{5}{2} = \frac{5 \cdot 4}{2} = 10.$$
-
-**Divide.**
-
-$$P = \frac{10}{66} = \frac{5}{33}.$$
-
-**Conclusion.** The probability is $\dfrac{5}{33}$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-6
-? A box holds $9$ capacitors, $4$ of which are faulty. Three are taken at random. What is the probability that all three are faulty? Give a fraction.
-
-**Answer:** \frac{1}{21}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. The order of the three does not matter, so $N = \dbinom{9}{3} = 84$. All three faulty means choosing $3$ of the $4$ faulty ones, so $n = \dbinom{4}{3} = 4$. $P = \dfrac{4}{84} = \dfrac{1}{21}$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-6b
-? A lot has $14$ sensors, $6$ of which are out of calibration. Two sensors are tested at random. What is the probability that both are out of calibration? Give a fraction.
-
-**Answer:** \frac{15}{91}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{14}{2} = 91$ pairs, and the favourable pairs come from the $6$ bad sensors, $n = \dbinom{6}{2} = 15$. $P = \dfrac{15}{91}$.
-
----
-
-## Choosing from two or more groups
-:: role=tutorial kp=equally-likely-outcomes
-
-What if the group we draw must contain a mix, such as "exactly $2$ red and $2$ blue"? Choose from each group separately, then **multiply** (the rule of product):
-
-$$n = \binom{\text{reds}}{\text{red chosen}} \cdot \binom{\text{blues}}{\text{blue chosen}}.$$
-
-The denominator is still the number of ways to choose the whole sample from the whole lot, ignoring colours. Check that the numbers chosen add up to the sample size.
-
----
-
-## Example: exactly so many of each kind
-:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec7
-
-A drawer holds $6$ red, $5$ blue and $4$ green cables. Four cables are taken at random. What is the probability of getting exactly $2$ red and $2$ blue cables?
-
-**Count the whole sample space.** There are $6 + 5 + 4 = 15$ cables and we take $4$, order irrelevant:
-
-$$N = \binom{15}{4} = 1365.$$
-
-**Count the favourable samples.** Choose $2$ of the $6$ reds *and* $2$ of the $5$ blues. That makes $4$ cables and no green, so we multiply:
-
-$$n = \binom{6}{2}\binom{5}{2} = 15 \cdot 10 = 150.$$
-
-**Divide.**
-
-$$P = \frac{150}{1365} = \frac{10}{91}.$$
-
-**Conclusion.** The probability is $\dfrac{10}{91} \approx 0.110$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-7
-? A bag holds $5$ red and $6$ green beads. Four beads are drawn at random. What is the probability of exactly $3$ red and $1$ green? Give a fraction.
-
-**Answer:** \frac{2}{11}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{11}{4} = 330$. Choose $3$ of $5$ reds and $1$ of $6$ greens, so $n = \dbinom{5}{3}\dbinom{6}{1} = 10 \cdot 6 = 60$. $P = \dfrac{60}{330} = \dfrac{2}{11}$.
-
----
-
-:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-7b
-? A tray holds $8$ chips, of which $3$ are defective and $5$ are good. Three chips are taken at random. What is the probability that exactly one is defective? Give a fraction.
-
-**Answer:** \frac{15}{28}
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the number of combinations $\dbinom{a}{b} = \dfrac{a!}{(a-b)!\,b!}$. $N = \dbinom{8}{3} = 56$. Exactly one defective means one of the $3$ defective and the other two from the $5$ good, so $n = \dbinom{3}{1}\dbinom{5}{2} = 3 \cdot 10 = 30$. $P = \dfrac{30}{56} = \dfrac{15}{28}$.
-
----
-
 ## Not every outcome is equally likely
-:: role=tutorial kp=axioms-and-complements
+:: role=tutorial kp=equally-likely-outcomes
 
 A real sensor may report "ok" most of the time and "fault" rarely. The outcomes are then not equally likely and we cannot count. Instead each outcome $o$ is given a probability $P(o)$ directly (from a model or from long-run data). These numbers follow two rules, called the **axioms** of probability:
 
@@ -380,7 +231,7 @@ The probability of an event is then the sum of the probabilities of the outcomes
 ---
 
 ## Example: a missing outcome probability
-:: role=example kp=axioms-and-complements id=axioms-and-complements-sec1
+:: role=example kp=equally-likely-outcomes id=equally-likely-outcomes-sec5
 
 A monitor reports one of four status codes. The probabilities of three of them are known:
 
@@ -406,7 +257,7 @@ $$0.21 + 0.08 + 0.09 = 0.38.$$
 
 ---
 
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-1
+:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-5
 ? A die is loaded so that faces $1$ to $5$ have probabilities $0.10$, $0.15$, $0.20$, $0.25$ and $0.05$. Find the probability of rolling a $6$.
 
 **Answer:** 0.25
@@ -416,7 +267,7 @@ $$0.21 + 0.08 + 0.09 = 0.38.$$
 
 ---
 
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-1b
+:: role=check kp=equally-likely-outcomes id=equally-likely-outcomes-lesson-check-5b
 ? A router logs a packet as delivered, delayed, or dropped, with $P(\text{delivered}) = 0.88$ and $P(\text{delayed}) = 0.07$. What is $P(\text{dropped})$?
 
 **Answer:** 0.05
@@ -426,249 +277,17 @@ $$0.21 + 0.08 + 0.09 = 0.38.$$
 
 ---
 
-## The complement of an event
-:: role=tutorial kp=axioms-and-complements
-
-The **complement** of an event $A$, written $A'$, is the opposite event: it contains every outcome of $S$ that is **not** in $A$. If $A$ is "the part passes", then $A'$ is "the part fails".
-
-Every outcome is either in $A$ or in $A'$, never both, so their probabilities fill up the whole sample space:
-
-$$P(A) + P(A') = 1 \qquad\Longleftrightarrow\qquad P(A') = 1 - P(A).$$
-
-This is the **complement rule**. It is most useful for the phrase **"at least one"**. Counting "at least one defective" directly means counting one, two, three, ... defectives. Its complement is just "none defective", a single case. So find the probability of the complement and subtract it from $1$.
-
----
-
-## Example: the complement in words and symbols
-:: role=example kp=axioms-and-complements id=axioms-and-complements-sec2
-
-Three fair coins are tossed. Let $A$ be the event "all three land the same". Describe $A'$ in words and find $P(A')$.
-
-**List the sample space.** There are $2^3 = 8$ equally likely outcomes:
-
-$$\{HHH, HHT, HTH, HTT, THH, THT, TTH, TTT\}.$$
-
-**Find $A$.** All three the same means $HHH$ or $TTT$, so $P(A) = \dfrac{2}{8} = \dfrac14$.
-
-**Describe $A'$.** It is the opposite of "all three the same": the three coins are **not** all the same, which means at least one head and at least one tail.
-
-**Apply the complement rule.**
-
-$$P(A') = 1 - P(A) = 1 - \frac14 = \frac34.$$
-
-**Conclusion.** $A'$ is "not all three the same", and $P(A') = \dfrac34$. Counting agrees: $6$ of the $8$ outcomes are in $A'$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-2
-? Two fair dice are rolled. Let $A$ be the event "the sum is $7$", for which $P(A) = \dfrac{1}{6}$. Find $P(A')$ as a fraction.
-
-**Answer:** \frac{5}{6}
-
-**Solution:**
-**Step:** Recall the complement rule $P(A') = 1 - P(A)$. $A'$ is the event "the sum is not $7$". By the complement rule, $P(A') = 1 - P(A) = 1 - \dfrac16 = \dfrac56$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-2b
-? A fair coin is tossed twice. Let $A$ be the event "at least one head". Which description of $A'$ and value of $P(A')$ is correct?
-
-1. $A'$ is "at least one tail", $P(A') = \dfrac14$
-2. $A'$ is "no heads", $P(A') = \dfrac14$
-3. $A'$ is "no heads", $P(A') = \dfrac34$
-4. $A'$ is "exactly one head", $P(A') = \dfrac12$
-5. $A'$ is "two tails or two heads", $P(A') = \dfrac12$
-
-**Correct:** 2
-
-**Solution:**
-**Step:** Recall the complement rule $P(A) = 1 - P(A')$. The opposite of "at least one head" is "no heads", which means $TT$. Only $1$ of the $4$ equally likely outcomes is $TT$, so $P(A') = \dfrac14$, option 2. Check with the rule: $P(A) = \dfrac34$ and $1 - \dfrac34 = \dfrac14$.
-
----
-
-## Example: a probability given for the opposite event
-:: role=example kp=axioms-and-complements id=axioms-and-complements-sec3
-
-Five cables are drawn from a lot. Let $A$ be the event "none of the five is faulty", and suppose $P(A) = 0.58$. What is the probability that **at least one** of the five is faulty?
-
-**Spot the complement.** The opposite of "none is faulty" is "at least one is faulty". So the event we want is exactly $A'$.
-
-**Apply the rule.**
-
-$$P(A') = 1 - P(A) = 1 - 0.58 = 0.42.$$
-
-**Conclusion.** The probability that at least one cable is faulty is $0.42$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-3
-? Three cards are drawn from a deck. Let $A$ be the event "no heart is drawn", and suppose $P(A) = 0.41$. What is the probability that at least one heart is drawn?
-
-**Answer:** 0.59
-
-**Solution:**
-**Step:** Recall the complement rule $P(A') = 1 - P(A)$. "At least one heart" is the opposite of "no heart", so it is $A'$. $P(A') = 1 - 0.41 = 0.59$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-3b
-? In a production run, the probability that every unit in a sample of $6$ passes inspection is $0.37$. What is the probability that at least one unit in the sample fails?
-
-**Answer:** 0.63
-
-**Solution:**
-**Step:** Recall the complement rule $P(A') = 1 - P(A)$. "At least one fails" is the opposite of "all pass". The complement rule gives $1 - 0.37 = 0.63$.
-
----
-
-## Example: checking statements about an event and its complement
-:: role=example kp=axioms-and-complements id=axioms-and-complements-sec4
-
-A box holds $20$ bulbs, of which $4$ are dim. One bulb is picked at random. Let $A$ be the event "the bulb is not dim". Which statements are true?
-
-I. $P(A) = 0.8$
-
-II. $A'$ is the event "the bulb is dim"
-
-III. $P(A') = 0.8$
-
-**Statement I.** There are $16$ bulbs that are not dim, so $P(A) = \dfrac{16}{20} = 0.8$. True.
-
-**Statement II.** $A'$ is the opposite of "not dim", which is "dim". True.
-
-**Statement III.** $P(A') = 1 - 0.8 = 0.2$, not $0.8$. False. (Check: $4$ dim bulbs out of $20$ is $0.2$.)
-
-**Conclusion.** Statements I and II are true, and III is false.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-4
-? A fair coin is tossed twice. Let $A$ be the event "two heads". Which statements are true?
-
-I. $P(A) = 0.5$
-
-II. $A'$ is the event "two tails"
-
-III. $P(A') = 0.75$
-
-1. I only
-2. II only
-3. III only
-4. I and III only
-5. II and III only
-
-**Correct:** 3
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the complement rule $P(A') = 1 - P(A)$. I: only $HH$ of the four outcomes is in $A$, so $P(A) = 0.25$, not $0.5$. False.
-**Step:** II: the opposite of "two heads" is "at least one tail", which also includes $HT$ and $TH$. False. III: $P(A') = 1 - 0.25 = 0.75$. True. Only III is true, option 3.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-4b
-? A fair die is rolled. Let $A$ be the event "the result is more than $4$". Which statements are true?
-
-I. $P(A) = \dfrac13$
-
-II. $A'$ is the event "the result is less than $4$"
-
-III. $P(A') = \dfrac23$
-
-1. I only
-2. I and III only
-3. II and III only
-4. III only
-5. I, II and III
-
-**Correct:** 2
-
-**Solution:**
-**Step:** Recall the equally-likely rule $P(A) = \dfrac{n}{N}$ and the complement rule $P(A') = 1 - P(A)$. I: the faces $5$ and $6$ are in $A$, so $P(A) = \dfrac26 = \dfrac13$. True.
-**Step:** II: the opposite of "more than $4$" is "at most $4$", which includes the face $4$. "Less than $4$" leaves it out, so II is false. III: $P(A') = 1 - \dfrac13 = \dfrac23$, true. I and III only, option 2.
-
----
-
-## Counting the complement: "at least two the same"
-:: role=tutorial kp=axioms-and-complements
-
-The complement rule combines with counting for the classic "at least two share" problems. The event "at least two items match" is hard to count directly, but its opposite "all items are different" is a single permutation count. So:
-
-1. Count $N$, all the ways to assign values (repeats allowed): $N = n^r$.
-2. Count $n_{\text{all different}} = P(n, r)$.
-3. Compute $P(A') = \dfrac{P(n, r)}{n^r}$, then $P(A) = 1 - P(A')$.
-
----
-
-## Example: at least two sensors on the same channel
-:: role=example kp=axioms-and-complements id=axioms-and-complements-sec5
-
-Four sensors are each assigned at random to one of $6$ radio channels, and several sensors may share a channel. What is the probability that at least two sensors share a channel? Round to three decimal places.
-
-**Name the events.** Let $A$ be "at least two sensors share a channel". Its complement $A'$ is "all four sensors are on different channels", which is easier to count.
-
-**Count all assignments.** Each of the $4$ sensors independently has $6$ options:
-
-$$N = 6^4 = 1296.$$
-
-**Count the assignments with no sharing.** The first sensor has $6$ channels, the second $5$, the third $4$ and the fourth $3$:
-
-$$n = P(6, 4) = 6 \cdot 5 \cdot 4 \cdot 3 = 360.$$
-
-**Find the complement, then subtract.**
-
-$$P(A') = \frac{360}{1296} \approx 0.278, \qquad P(A) = 1 - 0.278 = 0.722.$$
-
-**Conclusion.** The probability is about $0.722$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-5
-? Three technicians each pick a time slot at random from $10$ slots. Slots may be shared. What is the probability that at least two pick the same slot?
-
-**Answer:** 0.28
-
-**Solution:**
-**Step:** Recall the complement rule $P(A) = 1 - P(A')$ and the equally-likely rule $P(A') = \dfrac{n}{N}$. Let $A'$ be "all three slots differ". $N = 10^3 = 1000$ and $n = 10 \cdot 9 \cdot 8 = 720$, so $P(A') = 0.72$. Then $P(A) = 1 - 0.72 = 0.28$.
-
----
-
-:: role=check kp=axioms-and-complements id=axioms-and-complements-lesson-check-5b
-? Five chips are each placed at random in one of $8$ bins, and bins may hold several chips. What is the probability that at least two chips share a bin? Round to three decimal places.
-
-**Answer:** 0.795
-
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall the complement rule $P(A) = 1 - P(A')$ and the equally-likely rule $P(A') = \dfrac{n}{N}$. The complement is "all five chips in different bins": $N = 8^5 = 32768$ and $n = 8 \cdot 7 \cdot 6 \cdot 5 \cdot 4 = 6720$, so $P(A') = \dfrac{6720}{32768} \approx 0.205$. Then $P(A) = 1 - 0.205 = 0.795$.
-
----
-
 # Lesson: recap
-:: id=probability-axioms-recap minutes=8 title="Probability and its axioms: recap"
+:: id=probability-axioms-recap minutes=5 title="Single events in probability: recap"
 
-## Probability by counting
+## Probability of a single event
 :: role=tutorial kp=equally-likely-outcomes
 
-When the outcomes are **equally likely**, $P(A) = \dfrac{n}{N}$, the number of favourable outcomes over the number of outcomes in $S$. Count $N$ and $n$ in the same way: with the product rule or permutations when order matters (and $n^r$ if repeats are allowed), and with combinations when it does not. For a mix such as "exactly $2$ red and $2$ blue", multiply the combinations from each group. "Or" adds counts only when the events share no outcome.
+When the outcomes are **equally likely**, $P(A) = \dfrac{n}{N}$, the number of favourable outcomes over the number of outcomes in $S$. Read $n$ and $N$ from a table or a list, and check that no outcome is favoured. "Not" counts everything outside $A$, and "or" adds counts only when the events share no outcome. When outcomes are not equally likely, each has its own probability between $0$ and $1$ and all of them add to $1$, so a missing one is $1$ minus the rest.
 
 ---
 
-## Example: counting a probability
+## Example: a probability from a table
 :: role=example kp=equally-likely-outcomes
 
-A bag has $5$ red and $6$ green beads and $4$ are drawn. For exactly $3$ red and $1$ green, $N = \dbinom{11}{4} = 330$ and $n = \dbinom{5}{3}\dbinom{6}{1} = 60$, so $P = \dfrac{60}{330} = \dfrac{2}{11}$.
-
----
-
-## The axioms and the complement
-:: role=tutorial kp=axioms-and-complements
-
-Probabilities lie between $0$ and $1$, and the probabilities of all the outcomes in $S$ add up to $1$. So a missing outcome probability is $1$ minus the rest. The complement rule is $P(A') = 1 - P(A)$. Use it for "at least one": find the probability of "none" and subtract from $1$. For "at least two share", count the all-different case with a permutation, divide by $n^r$, and subtract.
-
----
-
-## Example: the complement rule
-:: role=example kp=axioms-and-complements
-
-If the probability that no unit in a sample fails is $0.37$, then the probability that at least one fails is $1 - 0.37 = 0.63$.
+A box holds $6$ red, $9$ blue and $5$ green markers. One is picked at random, so $P(\text{blue}) = \dfrac{9}{20}$ and $P(\text{red or green}) = \dfrac{11}{20}$.

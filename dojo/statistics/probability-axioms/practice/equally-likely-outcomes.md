@@ -110,96 +110,6 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-08 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec5
-? A $4$-digit lock code uses the digits $0$ to $9$, and digits may repeat. Every code is equally likely. What is the probability that the code has no repeated digit? Give a decimal.
-
-**Answer:** 0.504
-
-**Solution:**
-**Step:** Recall the equally-likely rule, with $N$ counted by the rule of product (one factor per slot):
-$$P(A) = \frac{n}{N}, \qquad N = m_1 \times m_2 \times \cdots.$$
-**Step:** The code is ordered and each of the $4$ slots takes any of $10$ digits, so the whole sample space has $N = 10^4 = 10\,000$ codes.
-**Step:** With no repeated digit, the first slot has $10$ choices, the second $9$, the third $8$ and the fourth $7$. That is a permutation: $n = P(10, 4) = 10 \cdot 9 \cdot 8 \cdot 7 = 5040$.
-**Step:** $P = \dfrac{5040}{10\,000} = 0.504$.
-
----
-
-:: id=equally-likely-outcomes-09 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec5
-? A phone PIN has $3$ digits chosen from $0$ to $9$ with no repeated digit. Someone guesses the PIN at random. What is the probability that the first guess is correct? Give a fraction.
-
-**Answer:** \frac{1}{720}
-
-**Solution:**
-**Step:** Recall the equally-likely rule: if the sample space has $N$ equally likely outcomes and event $A$ contains $n$ of them, then
-$$P(A) = \frac{n}{N}.$$
-**Step:** There is exactly one correct PIN, so the number of favourable outcomes is $n = 1$.
-**Step:** The number of possible PINs is the number of ordered, no-repeat choices of $3$ digits from $10$: $N = 10 \cdot 9 \cdot 8 = 720$.
-**Step:** Every PIN is equally likely to be guessed, so $P = \dfrac{1}{720}$.
-
----
-
-:: id=equally-likely-outcomes-10 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec6
-? A deck of $30$ cards contains $5$ jokers. Two cards are drawn at random. What is the probability that both are jokers? Give a fraction.
-
-**Answer:** \frac{2}{87}
-
-**Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The two cards form a group and the order does not matter, so both counts use combinations.
-**Step:** The whole sample space is every pair from $30$ cards: $N = \dbinom{30}{2} = \dfrac{30 \cdot 29}{2} = 435$.
-**Step:** Both jokers means a pair chosen from the $5$ jokers: $n = \dbinom{5}{2} = 10$.
-**Step:** $P = \dfrac{10}{435} = \dfrac{2}{87}$.
-
----
-
-:: id=equally-likely-outcomes-11 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec6
-? A box holds $15$ components, of which $4$ are faulty. Three components are taken at random. Fill in the setup for the probability that all three are faulty.
-
-**Template:** $P=\dfrac{\dbinom{\blank{4}}{\blank{3}}}{\dbinom{\blank{15}}{\blank{3}}}$
-
-**Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The order of the three components does not matter, so each count is a combination, and $P = n/N$ is the ratio of the two.
-**Step:** The denominator counts all the samples: choose $3$ components from all $15$, so $N = \dbinom{15}{3}$.
-**Step:** The numerator counts the samples with all three faulty: choose $3$ from the $4$ faulty ones, so $n = \dbinom{4}{3}$.
-**Step:** Evaluate: $\dfrac{4}{455} \approx 0.0088$.
-
----
-
-:: id=equally-likely-outcomes-12 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec7
-? A bag holds $7$ white and $5$ black marbles. Four marbles are drawn at random. What is the probability of exactly $2$ white and $2$ black marbles? Round to three decimal places.
-
-**Answer:** 0.424
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The order of drawing does not matter, so we count groups of marbles. The whole sample space is every group of $4$ from the $12$ marbles: $N = \dbinom{12}{4} = 495$.
-**Step:** For the favourable groups we choose the whites and the blacks separately. Choose $2$ of the $7$ whites: $\dbinom{7}{2} = 21$. Choose $2$ of the $5$ blacks: $\dbinom{5}{2} = 10$.
-**Step:** Both choices happen together, so multiply: $n = 21 \cdot 10 = 210$.
-**Step:** $P = \dfrac{210}{495} \approx 0.424$.
-
----
-
-:: id=equally-likely-outcomes-13 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec7
-? A tray holds $5$ steel bolts and $4$ brass bolts. Three bolts are taken at random. What is the probability of exactly $1$ steel and $2$ brass bolts? Round to three decimal places.
-
-**Answer:** 0.357
-**Tolerance:** 0.0005
-
-**Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The bolts are taken as a group, so use combinations. The sample space is every group of $3$ from $9$ bolts: $N = \dbinom{9}{3} = 84$.
-**Step:** For the favourable groups, choose $1$ of the $5$ steel bolts, $\dbinom{5}{1} = 5$ ways, and $2$ of the $4$ brass bolts, $\dbinom{4}{2} = 6$ ways.
-**Step:** The two choices go together, so $n = 5 \cdot 6 = 30$.
-**Step:** $P = \dfrac{30}{84} \approx 0.357$.
-
----
-
 :: id=equally-likely-outcomes-14 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec1
 ? Two fair dice are rolled. Each point on the grid is an outcome (first die, second die), and all $36$ outcomes are equally likely. The outcomes where the sum is $8$ are marked except for two. Add the two missing points.
 
@@ -215,74 +125,219 @@ $$P(A) = \frac{n}{N}.$$
 
 ---
 
-:: id=equally-likely-outcomes-15 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
-? A tray holds $20$ chips, of which $4$ are defective. Five chips are taken at random. What is the probability that none of them is defective? Round to three decimal places.
+:: id=axioms-and-complements-07 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec5
+? A controller is always in exactly one of four modes. The probabilities of three are $P(\text{idle}) = 0.45$, $P(\text{run}) = 0.30$ and $P(\text{test}) = 0.15$. Find $P(\text{error})$.
 
-**Answer:** 0.282
-**Tolerance:** 0.0005
+**Answer:** 0.1
 
 **Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The five chips are a group, so we count groups with combinations. The sample space is every group of $5$ chips from $20$: $N = \dbinom{20}{5} = 15\,504$.
-**Step:** None defective means all five come from the $20 - 4 = 16$ good chips, so the number of favourable groups is $n = \dbinom{16}{5} = 4368$.
-**Step:** Divide:
-
-$$P = \frac{4368}{15\,504} = \frac{91}{323}.$$
-**Step:** As a decimal, $\dfrac{91}{323} \approx 0.282$.
+**Step:** Recall the second axiom: the whole sample space $S$ is certain, so
+$$P(S) = 1,$$
+and when the outcomes are mutually exclusive and make up $S$, their probabilities add to $1$.
+**Step:** The four modes make up the whole sample space, so their probabilities add to $1$ (the second axiom).
+**Step:** The three known probabilities add to $0.45 + 0.30 + 0.15 = 0.90$, so the missing mode takes whatever is left.
+**Step:** The remainder is $P(\text{error}) = 1 - 0.90 = 0.10$.
 
 ---
 
-:: id=equally-likely-outcomes-16 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
-? A drawer holds $7$ white socks and $5$ black socks. Two socks are pulled out at random. Which expression gives the probability that they are the same colour?
+:: id=axioms-and-complements-10 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec5
+? Which of these numbers can **not** be the probability of an event?
 
-1. $\dfrac{\binom{7}{2} + \binom{5}{2}}{\binom{12}{2}}$
-2. $\dfrac{\binom{7}{2}\binom{5}{2}}{\binom{12}{2}}$
-3. $\dfrac{\binom{7}{1} + \binom{5}{1}}{\binom{12}{2}}$
-4. $\dfrac{\binom{12}{2}}{\binom{7}{2} + \binom{5}{2}}$
-5. $\dfrac{\binom{7}{2} + \binom{5}{2}}{12^2}$
+1. $0.04$
+2. $1$
+3. $\dfrac{4}{3}$
+4. $0$
+5. $\dfrac{5}{100}$
 
-**Correct:** 1
+**Correct:** 3
 
 **Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The two socks are a group, so the whole sample space is every pair from the $12$ socks. This gives the denominator $\dbinom{12}{2}$. Option 4 puts it upside down, and option 5 divides by $12^2$, which counts ordered pairs with repeats.
-**Step:** "The same colour" means both white **or** both black. These are two separate ways with no overlap, so the counts add.
-**Step:** Both white: $\dbinom{7}{2} = 21$ pairs. Both black: $\dbinom{5}{2} = 10$ pairs. Together $21 + 10 = 31$. Option 2 multiplies, which would count one white pair *and* one black pair, a different event.
-**Step:** The probability is $\dfrac{31}{66}$, and the expression is option 1.
+**Step:** Recall the first axiom: for any event $A$,
+$$0 \le P(A) \le 1.$$
+**Step:** The first axiom says every probability lies between $0$ and $1$ inclusive. Zero means the event is impossible and one means it is certain.
+**Step:** Check each option. $0.04$, $\dfrac{5}{100} = 0.05$, $0$ and $1$ are all in the interval $[0, 1]$.
+**Step:** $\dfrac43 \approx 1.33$ is larger than $1$. No event can happen more than certainly, so option 3 is not a probability.
 
 ---
 
-:: id=equally-likely-outcomes-17 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec6
-? Two cards are drawn at random from a standard $52$-card deck. What is the probability that both are face cards (jack, queen or king)? Give a fraction.
+:: id=axioms-and-complements-11 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec5
+? A sensor reading falls in one of four ranges $a$, $b$, $c$, $d$. Which assignment of probabilities $(P(a), P(b), P(c), P(d))$ is valid?
 
-**Answer:** \frac{11}{221}
+1. $(0.3,\ 0.3,\ 0.3,\ 0.3)$
+2. $(0.5,\ 0.2,\ 0.2,\ 0.1)$
+3. $(0.4,\ 0.4,\ 0.4,\ -0.2)$
+4. $(0.25,\ 0.25,\ 0.25,\ 0.15)$
+5. $(0.6,\ 0.3,\ 0.2,\ 0.1)$
+
+**Correct:** 2
 
 **Solution:**
-**Step:** Recall the equally-likely rule, with both counts found as combinations when a group is chosen and order does not matter:
-$$P(A) = \frac{n}{N}, \qquad \binom{a}{b} = \frac{a!}{(a-b)!\,b!}.$$
-**Step:** The two cards form a group, so use combinations. The sample space is every pair of the $52$ cards: $N = \dbinom{52}{2} = \dfrac{52 \cdot 51}{2} = 1326$.
-**Step:** A deck has $3$ face cards in each of $4$ suits, so $12$ face cards. A favourable pair is chosen from these: $n = \dbinom{12}{2} = \dfrac{12 \cdot 11}{2} = 66$.
-**Step:** Divide:
-
-$$P = \frac{66}{1326}.$$
-**Step:** Both $66$ and $1326$ are divisible by $6$, which gives $\dfrac{11}{221}$.
+**Step:** Recall the axioms. For outcomes that make up a sample space $S$, a valid assignment satisfies
+$$0 \le P(\text{outcome}) \le 1 \quad\text{for each outcome}, \qquad P(S) = 1.$$
+**Step:** A valid assignment needs two things: every value between $0$ and $1$, and a total of exactly $1$.
+**Step:** Option 3 adds to $1$, but $-0.2$ is not a probability. Options 1 and 5 add to $1.2$, which is too much. Option 4 adds to $0.9$, which leaves $0.1$ unassigned.
+**Step:** Option 2: $0.5 + 0.2 + 0.2 + 0.1 = 1.0$ and each value is in $[0, 1]$. It is the valid one.
 
 ---
 
-:: id=equally-likely-outcomes-18 kp=equally-likely-outcomes d=5 section=equally-likely-outcomes-sec5
-? The six letters of the word SENSOR are arranged in a random order, and every distinct arrangement is equally likely. What is the probability that the two S's end up next to each other? Give a fraction.
+:: id=probability-axioms-12 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec1
+? A parcel depot sorted $60$ parcels by size: small $24$, medium $27$, large $9$. One parcel is chosen at random. What is the probability that it is medium? Give a fraction.
+
+**Answer:** \frac{9}{20}
+
+**Solution:**
+**Step:** The parcels are the outcomes and each is equally likely to be chosen, so the equally-likely rule applies: $P(A) = \dfrac{n}{N}$.
+**Step:** The total is given as $N = 60$, and the groups confirm it: $24 + 27 + 9 = 60$.
+**Step:** The favourable outcomes are the medium parcels, so $n = 27$.
+**Step:** Divide and simplify: $P(\text{medium}) = \dfrac{27}{60} = \dfrac{9}{20}$, which is $0.45$.
+
+---
+
+:: id=probability-axioms-13 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec1
+? A bag holds tiles numbered $1$ to $15$, one tile for each number. One tile is drawn at random. What is the probability that its number is a multiple of $4$? Give a fraction.
+
+**Answer:** \frac{1}{5}
+
+**Solution:**
+**Step:** Each tile is equally likely to be drawn, so $P(A) = \dfrac{n}{N}$ with $N$ the number of tiles and $n$ the number in the event.
+**Step:** The sample space is $\{1, 2, \dots, 15\}$, so $N = 15$.
+**Step:** The multiples of $4$ up to $15$ are $4$, $8$ and $12$, so $n = 3$.
+**Step:** $P = \dfrac{3}{15} = \dfrac{1}{5}$.
+
+---
+
+:: id=probability-axioms-14 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec2
+? A fair $20$-sided die, numbered $1$ to $20$, is rolled once. What is the probability that the number is **not** a multiple of $5$? Give a fraction.
+
+**Answer:** \frac{4}{5}
+
+**Solution:**
+**Step:** The faces are equally likely, so $P(A) = \dfrac{n}{N}$, and "not" means every outcome outside the stated event.
+**Step:** The sample space has $N = 20$ faces. The multiples of $5$ are $5, 10, 15, 20$, which is $4$ faces.
+**Step:** The faces that are not multiples of $5$ number $n = 20 - 4 = 16$.
+**Step:** $P = \dfrac{16}{20} = \dfrac{4}{5}$.
+
+---
+
+:: id=probability-axioms-15 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec3
+? A box holds $30$ cables: $11$ are red, $9$ are blue, $6$ are white and $4$ are black. One cable is picked at random. What is the probability that it is white or black? Give a fraction.
 
 **Answer:** \frac{1}{3}
 
 **Solution:**
-**Step:** Recall the equally-likely rule, with $N$ counted by arrangements of objects that are partly identical:
-$$P(A) = \frac{n}{N}, \qquad \frac{N_{\text{objects}}!}{m_1!\,m_2!\cdots}.$$
-**Step:** The word has the letter S twice and four other different letters, so the number of distinct arrangements is the permutations of similar objects: $N = \dfrac{6!}{2!} = \dfrac{720}{2} = 360$.
-**Step:** For the favourable arrangements, glue the two S's into one block, SS. Now we arrange $5$ items, the block and the letters E, N, O and R, which are all different.
-**Step:** Five different items can be arranged in $n = 5! = 120$ ways. The two S's inside the block are identical, so the block has no extra internal order to count.
-**Step:** Divide:
+**Step:** Every cable is equally likely to be picked, so $P(A) = \dfrac{n}{N}$ with $N = 30$ cables in the box.
+**Step:** A cable has only one colour, so the white and black groups share no cable and we may add their counts.
+**Step:** The favourable count is $n = 6 + 4 = 10$.
+**Step:** $P(\text{white or black}) = \dfrac{10}{30} = \dfrac{1}{3}$.
 
-$$P = \frac{120}{360} = \frac{1}{3}.$$
-**Step:** Check with a different count. Of the $\dbinom{6}{2} = 15$ ways to choose the two positions for the S's, exactly $5$ are neighbours (positions $1$-$2$, $2$-$3$, $3$-$4$, $4$-$5$ or $5$-$6$), and $\dfrac{5}{15} = \dfrac13$ agrees.
+---
+
+:: id=probability-axioms-16 kp=equally-likely-outcomes d=1 section=equally-likely-outcomes-sec4
+? One card is drawn from a well-shuffled standard $52$-card deck. What is the probability that it is a heart? Give a fraction.
+
+**Answer:** \frac{1}{4}
+
+**Solution:**
+**Step:** The deck is well shuffled, so each of the $52$ cards is equally likely and $P(A) = \dfrac{n}{N}$ with $N = 52$.
+**Step:** The deck has $4$ suits of $13$ cards each, and hearts are one suit.
+**Step:** So the favourable count is the size of one suit, $n = 13$ cards out of the $52$ in the deck.
+**Step:** $P(\text{heart}) = \dfrac{13}{52} = \dfrac{1}{4}$.
+
+---
+
+:: id=probability-axioms-17 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec4
+? One card is drawn from a standard $52$-card deck. What is the probability that it is a face card or an ace? Give a fraction.
+
+**Answer:** \frac{4}{13}
+
+**Solution:**
+**Step:** The $52$ cards are equally likely, so $P(A) = \dfrac{n}{N}$ with $N = 52$.
+**Step:** There are $3 \times 4 = 12$ face cards (jack, queen, king in each suit) and $4$ aces.
+**Step:** No card is both a face card and an ace, so the groups do not overlap and $n = 12 + 4 = 16$.
+**Step:** $P = \dfrac{16}{52} = \dfrac{4}{13}$.
+
+---
+
+:: id=probability-axioms-18 kp=equally-likely-outcomes d=2 section=equally-likely-outcomes-sec4
+? Two fair six-sided dice are rolled together. What is the probability that the two numbers add to $7$? Give a fraction.
+
+**Answer:** \frac{1}{6}
+
+**Solution:**
+**Step:** List outcomes as ordered pairs, so that each is equally likely. Each die has $6$ faces, so the product rule gives $N = 6 \times 6 = 36$ pairs.
+**Step:** Write the pairs with total $7$: $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$.
+**Step:** That is $n = 6$ favourable pairs. Note that $(1,6)$ and $(6,1)$ are different outcomes.
+**Step:** $P = \dfrac{6}{36} = \dfrac{1}{6}$.
+
+---
+
+:: id=probability-axioms-19 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec3
+? Two fair six-sided dice are rolled together. What is the probability that the larger number shown is at most $2$? Give a fraction.
+
+**Answer:** \frac{1}{9}
+
+**Solution:**
+**Step:** Use ordered pairs so that every outcome is equally likely. The product rule gives $N = 6 \times 6 = 36$.
+**Step:** The larger number is at most $2$ exactly when both dice show $1$ or $2$, so each die has $2$ allowed faces.
+**Step:** The favourable pairs are $(1,1), (1,2), (2,1), (2,2)$, so $n = 2 \times 2 = 4$.
+**Step:** $P = \dfrac{4}{36} = \dfrac{1}{9}$.
+
+---
+
+:: id=probability-axioms-20 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec1
+? Two fair six-sided dice are rolled together. What is the probability that the sum is a prime number? Give a fraction.
+
+**Answer:** \frac{5}{12}
+
+**Solution:**
+**Step:** Ordered pairs are equally likely, so $P(A) = \dfrac{n}{N}$ with $N = 6 \times 6 = 36$.
+**Step:** The possible sums run from $2$ to $12$, and the primes among them are $2, 3, 5, 7, 11$.
+**Step:** Count the pairs for each prime sum: sum $2$ has $1$ pair, sum $3$ has $2$, sum $5$ has $4$, sum $7$ has $6$, sum $11$ has $2$.
+**Step:** These sums are different, so no pair is counted twice: $n = 1 + 2 + 4 + 6 + 2 = 15$.
+**Step:** $P = \dfrac{15}{36} = \dfrac{5}{12}$.
+
+---
+
+:: id=probability-axioms-21 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec4
+? One card is drawn from a standard $52$-card deck. What is the probability that it is a heart or a face card? Give a fraction.
+
+**Answer:** \frac{11}{26}
+
+**Solution:**
+**Step:** The $52$ cards are equally likely, so $P(A) = \dfrac{n}{N}$ with $N = 52$. This time the two groups overlap, so adding the counts would count some cards twice.
+**Step:** There are $13$ hearts and $12$ face cards. The cards in both groups are the jack, queen and king of hearts, which is $3$ cards.
+**Step:** Count each card once: $n = 13 + 12 - 3 = 22$.
+**Step:** Check by listing: the $13$ hearts plus the $9$ face cards of the other suits gives $22$ cards.
+**Step:** $P = \dfrac{22}{52} = \dfrac{11}{26}$.
+
+---
+
+:: id=probability-axioms-22 kp=equally-likely-outcomes d=3 section=equally-likely-outcomes-sec5
+? A sensor reports one of four states. The probabilities are $P(\text{ok}) = 0.55$, $P(\text{warn}) = 0.30$ and $P(\text{fault}) = P(\text{offline})$. What is $P(\text{offline})$? Give a decimal.
+
+**Answer:** 0.075
+**Tolerance:** 0.0005
+
+**Solution:**
+**Step:** The outcomes are not equally likely, so we cannot count. Instead we use the axiom that the probabilities of all outcomes in $S$ add up to $1$.
+**Step:** The two known probabilities add to $0.55 + 0.30 = 0.85$, so the last two states share $1 - 0.85 = 0.15$.
+**Step:** The two remaining states have the same probability $p$, so $2p = 0.15$.
+**Step:** $p = 0.075$, so $P(\text{offline}) = 0.075$.
+
+---
+
+:: id=probability-axioms-23 kp=equally-likely-outcomes d=4 section=equally-likely-outcomes-sec5
+? A loaded die shows $6$ with probability $0.25$, and each of the other five faces is equally likely. What is the probability of rolling an even number? Give a decimal.
+
+**Answer:** 0.55
+**Tolerance:** 0.0005
+
+**Solution:**
+**Step:** The faces are not equally likely, so we use the axiom that all outcome probabilities add to $1$, and we add the probabilities of the outcomes inside the event.
+**Step:** The faces $1$ to $5$ share the remaining probability: $1 - 0.25 = 0.75$.
+**Step:** Each of those five faces is equally likely, so each has probability $\dfrac{0.75}{5} = 0.15$.
+**Step:** The even faces are $2, 4, 6$, with probabilities $0.15$, $0.15$ and $0.25$.
+**Step:** Add them: $0.15 + 0.15 + 0.25 = 0.55$.
+
+---
+

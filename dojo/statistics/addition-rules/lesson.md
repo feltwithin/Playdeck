@@ -5,7 +5,7 @@ order: 120
 kps:
   - key: addition-rule-two-events
     title: The addition rule for two events
-    prerequisites: [probability-axioms/axioms-and-complements]
+    prerequisites: [complement-of-an-event/complement-rule]
 ---
 
 # Lesson: full

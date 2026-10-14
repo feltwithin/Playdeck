@@ -360,3 +360,73 @@ $$\text{range} = \max - \min, \qquad \text{median} = \begin{cases} x_{((n+1)/2)}
 **Step:** A stem-and-leaf diagram keeps each value's digits: the stem gives the leading digits and the leaf gives the last digit, so putting the stem and leaf back together recovers the value. That makes option 1 correct, and it is the main advantage over a histogram.
 **Step:** Options 2 to 5 each state a rule backwards. The leaf is the *last* digit. An empty stem *is* listed, so that gaps in the data stay visible. A repeated value is written once for *each* time it occurs, so the leaf count equals $n$. And because the leaves are ordered, the median can be found by counting leaves.
 **Step:** So only option 1 is a true statement about the diagram.
+
+---
+
+:: id=stem-and-leaf-19 kp=stem-and-leaf d=1 section=stem-and-leaf-sec1
+? Eight cable lengths in centimetres are
+
+$$52, \quad 47, \quad 58, \quad 63, \quad 45, \quad 51, \quad 49, \quad 60.$$
+
+Use the tens digit as the stem. How many leaves are on the row for stem $5$?
+
+**Answer:** 3
+
+**Solution:**
+**Step:** Recall that in a stem-and-leaf diagram each value is split into a stem (its tens digit here) and a leaf (its ones digit), and every leaf is one observation.
+**Step:** The row for stem $5$ holds the values from $50$ to $59$, so we scan the list for values in the $50$s.
+**Step:** The values in the fifties are $52$, $58$ and $51$. The others are in the $40$s or $60$s.
+**Step:** Their leaves are $2$, $8$ and $1$, which is $3$ leaves, so the row for stem $5$ is $1\ 2\ 8$ when sorted.
+
+---
+
+:: id=stem-and-leaf-20 kp=stem-and-leaf d=2 section=stem-and-leaf-sec2
+? The ordered diagram shows the times in minutes of ten test runs, with key $2 \mid 1$ meaning $21$.
+
+$$\begin{array}{r|l} 2 & 1\ 4\ 6 \\ 3 & 0\ 2\ 5\ 7\ 8 \\ 4 & 1\ 3 \end{array}$$
+
+What is the median time?
+
+**Answer:** 33.5
+
+**Solution:**
+**Step:** Recall that a stem-and-leaf diagram lists the data in order, so the median can be read by counting leaves from either end. There are $3 + 5 + 2 = 10$ leaves.
+**Step:** With $n = 10$ values the median is the mean of the $5$th and $6$th values, which sit at positions $\dfrac{n}{2}$ and $\dfrac{n}{2} + 1$.
+**Step:** Count along the diagram: the first row has $3$ values, so the $4$th and $5$th are the first two of stem $3$, namely $30$ and $32$. The $6$th is the next leaf in that row, $35$.
+**Step:** The $5$th value is $32$ and the $6$th value is $35$, so the median is $\dfrac{32 + 35}{2} = 33.5$.
+
+---
+
+:: id=stem-and-leaf-21 kp=stem-and-leaf d=2 section=stem-and-leaf-sec3
+? A split-stem diagram of voltages in volts uses the key $1 \mid 2$ meaning $1.2$. Each stem appears twice: leaves $0$ to $4$ in the first row and leaves $5$ to $9$ in the second.
+
+$$\begin{array}{r|l} 1 & 2\ 4 \\ 1 & 5\ 7\ 8\ 9 \\ 2 & 0\ 1\ 3 \\ 2 & 6\ 8 \end{array}$$
+
+How many readings are at least $1.5$ and less than $2.5$?
+
+**Answer:** 7
+
+**Solution:**
+**Step:** Recall that in a split-stem diagram the lower row of each stem holds leaves $0$ to $4$ and the upper row holds leaves $5$ to $9$, so a stem such as $1$ covers $1.0$ to $1.9$ in two rows.
+**Step:** The values from $1.5$ up to $1.9$ are in the second row, the upper row of stem $1$, which has $4$ leaves: $1.5, 1.7, 1.8, 1.9$.
+**Step:** The values from $2.0$ to $2.4$ are in the lower row of stem $2$, which has $3$ leaves: $2.0, 2.1, 2.3$. The last row starts at $2.5$, so it is excluded.
+**Step:** Add the counts: $4 + 3 = 7$ readings.
+
+---
+
+:: id=stem-and-leaf-22 kp=stem-and-leaf d=2 section=stem-and-leaf-sec2
+? The ordered diagram shows the masses of several parts in grams, with key $6 \mid 4$ meaning $64$.
+
+$$\begin{array}{r|l} 6 & 1\ 4\ 7 \\ 7 & 0\ 3\ 3\ 8 \\ 8 & 2\ 5\ 9 \end{array}$$
+
+What is the range of the masses?
+
+**Answer:** 28
+
+**Solution:**
+**Step:** Recall that the range is the largest value minus the smallest value, $\text{range} = \max - \min$, and the ordered diagram shows both ends directly.
+**Step:** The smallest value is the first leaf of the first row, stem $6$ and leaf $1$, which reads $61$ with the key.
+**Step:** The largest value is the last leaf of the last row, stem $8$ and leaf $9$, which reads $89$.
+**Step:** The range is $89 - 61 = 28$ grams.
+
+---

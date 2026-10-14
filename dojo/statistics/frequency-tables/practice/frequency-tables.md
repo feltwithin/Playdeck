@@ -1,4 +1,4 @@
-:: id=frequency-histograms-01 kp=frequency-histograms d=2 section=frequency-histograms-sec1
+:: id=frequency-histograms-01 kp=frequency-table-building d=2 section=frequency-tables-sec1
 ? Pull strengths of wire bonds range from $7.4$ N to $34.6$ N. Which set of class intervals covers the whole range with no gaps and no overlaps?
 
 1. $10 \le x < 20$, $20 \le x < 30$, $30 \le x < 40$
@@ -19,7 +19,7 @@ $$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qqu
 
 ---
 
-:: id=frequency-histograms-02 kp=frequency-histograms d=3 section=frequency-histograms-sec1
+:: id=frequency-histograms-02 kp=frequency-table-building d=3 section=frequency-tables-sec1
 ? Response times of a sensor range from $0.82$ s to $3.47$ s. Which set of equal-width classes covers the whole range with no gaps and no overlaps?
 
 1. $1.0 \le x < 1.5$, $1.5 \le x < 2.0$, $2.0 \le x < 2.5$, $2.5 \le x < 3.0$, $3.0 \le x < 3.5$
@@ -39,7 +39,7 @@ $$\text{number of classes} \approx \frac{\text{range}}{\text{class width}}, \qqu
 
 ---
 
-:: id=frequency-histograms-03 kp=frequency-histograms d=1 section=frequency-histograms-sec1
+:: id=frequency-histograms-03 kp=frequency-table-building d=1 section=frequency-tables-sec1
 ? A test engineer has $12$ measured delays, ranging from $0$ s to $100$ s, and groups them into classes of width $2$ s. Which statement best explains why this is a poor choice?
 
 1. Continuous data cannot be grouped into classes of equal width.
@@ -60,7 +60,7 @@ and a common rule of thumb is to use about $\sqrt{n}$ classes for $n$ observatio
 
 ---
 
-:: id=frequency-histograms-04 kp=frequency-histograms d=3 section=frequency-histograms-sec2
+:: id=frequency-histograms-04 kp=frequency-table-building d=3 section=frequency-tables-sec2
 ? Eleven cycle times, in seconds, are
 
 $$7, \quad 10, \quad 14, \quad 20, \quad 5, \quad 22, \quad 10, \quad 29, \quad 19, \quad 20, \quad 3.$$
@@ -84,7 +84,7 @@ Tally them into the classes $0 \le x < 10$, $10 \le x < 20$ and $20 \le x < 30$.
 
 ---
 
-:: id=frequency-histograms-05 kp=frequency-histograms d=3 section=frequency-histograms-sec2
+:: id=frequency-histograms-05 kp=frequency-table-building d=3 section=frequency-tables-sec2
 ? Ten reaction times, in seconds, are
 
 $$2.0, \quad 2.5, \quad 3.0, \quad 3.0, \quad 4.1, \quad 3.9, \quad 4.0, \quad 2.9, \quad 4.0, \quad 3.5.$$
@@ -108,7 +108,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 
 ---
 
-:: id=frequency-histograms-06 kp=frequency-histograms d=2 section=frequency-histograms-sec2
+:: id=frequency-histograms-06 kp=frequency-table-building d=2 section=frequency-tables-sec2
 ? Classes of width $5$ start at $20$: $20 \le x < 25$, $25 \le x < 30$, $30 \le x < 35$, and so on. A value on a boundary belongs to the class that starts there. Give the lower boundary of the class that contains each value.
 
 **Input:** The value $25$:
@@ -127,7 +127,7 @@ Tally them into the classes $2 \le x < 3$, $3 \le x < 4$ and $4 \le x < 5$. Find
 
 ---
 
-:: id=frequency-histograms-07 kp=frequency-histograms d=2 section=frequency-histograms-sec3
+:: id=frequency-histograms-07 kp=frequency-table-building d=2 section=frequency-tables-sec3
 ? A frequency table for $25$ measured lengths shows the frequencies $4, 7, 6, 5$ in its four classes. To check the table, find how many measurements the frequencies account for, and how many of the $25$ are missing from the table.
 
 **Input:** Measurements accounted for:
@@ -144,7 +144,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-08 kp=frequency-histograms d=2 section=frequency-histograms-sec3
+:: id=frequency-histograms-08 kp=frequency-table-building d=2 section=frequency-tables-sec3
 ? A frequency table for $30$ temperatures has these classes. The frequency of the last class is missing.
 
 | temperature $x$ ($^\circ$C) | frequency |
@@ -168,7 +168,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-09 kp=frequency-histograms d=2 section=frequency-histograms-sec3
+:: id=frequency-histograms-09 kp=frequency-table-building d=2 section=frequency-tables-sec3
 ? A frequency table for $48$ readings has six classes with frequencies $2, 9, 15, ?, 6, 3$. Find the missing frequency.
 
 **Answer:** 13
@@ -182,197 +182,7 @@ $$\sum_i f_i = n.$$
 
 ---
 
-:: id=frequency-histograms-10 kp=frequency-histograms d=1 section=frequency-histograms-sec5
-? Thirty settling times are tallied as follows.
-
-| time $x$ (ms) | frequency |
-|---|---|
-| $0 \le x < 10$ | 2 |
-| $10 \le x < 20$ | 6 |
-| $20 \le x < 30$ | 10 |
-| $30 \le x < 40$ | 7 |
-| $40 \le x < 50$ | 5 |
-
-Which description matches the histogram of this table?
-
-1. Bars separated by gaps, with heights $2, 6, 10, 7, 5$ from left to right.
-2. Touching bars with heights $5, 7, 10, 6, 2$ from left to right.
-3. Touching bars with heights $2, 8, 18, 25, 30$ from left to right.
-4. Touching bars with heights $2, 6, 10, 7, 5$ from left to right.
-5. Touching bars with heights $6, 10, 7, 5, 2$ from left to right.
-
-**Correct:** 4
-
-**Solution:**
-**Step:** Recall how a histogram is drawn: the measurement scale runs along the horizontal axis, there is one bar per class over its interval, the bars touch, and each bar's height is the class frequency $f_i$.
-**Step:** A histogram of a frequency table has touching bars over the classes, in order, with each height equal to that class's own frequency. The heights should read $2, 6, 10, 7, 5$ from left to right.
-**Step:** Option 1 has the right heights but gaps, which would make the classes look like separate categories. Option 2 reverses the order, so the tallest bar would be in the wrong place relative to the data.
-**Step:** Option 3 plots the running totals $2, 2 + 6, 2 + 6 + 10, \ldots$, which are cumulative frequencies, not class frequencies. Option 5 shifts every bar one class to the left.
-**Step:** Option 4 has touching bars with exactly the table's heights in order, so it is the answer.
-
----
-
-:: id=frequency-histograms-11 kp=frequency-histograms d=1 section=frequency-histograms-sec5
-? A histogram has been drawn from a frequency table of continuous measurements. Which of the following statements are true?
-
-I. The class intervals are placed on the horizontal axis.
-
-II. Neighbouring bars are separated by gaps so the classes are not confused.
-
-III. The height of each bar equals the frequency of its class.
-
-1. I only
-2. I and III only
-3. II and III only
-4. I, II and III
-5. III only
-
-**Correct:** 2
-
-**Solution:**
-**Step:** Recall how a histogram is drawn: the measurement scale runs along the horizontal axis, there is one bar per class over its interval, the bars touch, and each bar's height is the class frequency $f_i$.
-**Step:** Statement I: the measurement scale runs along the horizontal axis, and each class is an interval on it. So I is true.
-**Step:** Statement II: classes of continuous data join end to end, so the bars touch. A gap would show that no data lies there, so II is false.
-**Step:** Statement III: the height of each bar is its class frequency. So III is true.
-**Step:** I and III are true and II is false, which is option 2.
-
----
-
-:: id=frequency-histograms-12 kp=frequency-histograms d=1 section=frequency-histograms-sec6
-? A frequency polygon is drawn for continuous data. What is the midpoint of the class $45 \le x < 55$, which is the $x$-coordinate of the point plotted for it?
-
-**Answer:** 50
-
-**Solution:**
-**Step:** Recall how a frequency polygon is drawn: one point per class at (midpoint, frequency), joined by line segments, where
-$$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
-**Step:** A polygon plots one point per class at its midpoint, and the midpoint is the mean of the class's lower and upper boundaries.
-**Step:** Here the boundaries are $45$ and $55$, so the midpoint is $\dfrac{45 + 55}{2} = \dfrac{100}{2} = 50$.
-**Step:** The result must lie inside the class, and halfway between its ends. $50$ does, since $45 < 50 < 55$.
-
----
-
-:: id=frequency-histograms-13 kp=frequency-histograms d=1 section=frequency-histograms-sec6
-? To draw a frequency polygon, a student plots each class at its midpoint. What midpoint should be used for the class $0.6 \le x < 1.0$?
-
-**Answer:** 0.8
-
-**Solution:**
-**Step:** Recall the midpoint of a class:
-$$\text{midpoint} = \frac{\text{lower boundary} + \text{upper boundary}}{2}.$$
-**Step:** The midpoint of a class is the average of its two boundaries, because it is the point halfway between them.
-**Step:** The boundaries are $0.6$ and $1.0$, so the midpoint is $\dfrac{0.6 + 1.0}{2} = \dfrac{1.6}{2} = 0.8$.
-**Step:** The class width is $0.4$, and $0.8$ is $0.2$ from each end, which confirms that it is halfway.
-
----
-
-:: id=frequency-histograms-14 kp=frequency-histograms d=2 section=frequency-histograms-sec7
-? The frequency polygon approximates the distribution of a set of measurements.
-
-![Frequency polygon with its peak at 15 and a tail stretching right](https://posh-nightingale-269.convex.site/dojo/figures/98b8a2d36e5041fe.svg)
-
-Which of the following statements are true?
-
-I. The distribution has a single peak.
-
-II. The peak is near the centre of the range of the data.
-
-III. The distribution is roughly symmetric.
-
-1. I only
-2. I and II only
-3. I and III only
-4. II and III only
-5. I, II and III
-
-**Correct:** 1
-
-**Solution:**
-**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
-**Step:** Statement I: the polygon rises to one high point, at midpoint $15$ with frequency $12$, and falls steadily on both sides. It has a single peak, so I is true.
-**Step:** Statement II: the data run from about $0$ to $60$, so the centre of the range is about $30$. The peak at $15$ is well to the left of that, so II is false.
-**Step:** Statement III: the left side drops from the peak to $3$ in one step, while the right side tails off gradually through $9$, $5$, $2$ and $1$. The two sides are not mirror images, so III is false.
-**Step:** Only I is true, which is option 1.
-
----
-
-:: id=frequency-histograms-15 kp=frequency-histograms d=2 section=frequency-histograms-sec7
-? The frequency polygon approximates the distribution of a set of measurements.
-
-![Frequency polygon, symmetric with a single peak at 35](https://posh-nightingale-269.convex.site/dojo/figures/f2001248b61468a9.svg)
-
-Which of the following statements are true?
-
-I. The distribution has a single peak near its centre.
-
-II. The distribution is roughly symmetric.
-
-III. The tallest point lies above $50$.
-
-1. I only
-2. I and II only
-3. II and III only
-4. I, II and III
-5. III only
-
-**Correct:** 2
-
-**Solution:**
-**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
-**Step:** Statement I: the polygon has one high point, at midpoint $35$ with frequency $13$, and the data span about $0$ to $70$, whose centre is $35$. So I is true.
-**Step:** Statement II: the heights on the left, $1, 4, 9$, mirror the heights on the right, $9, 4, 1$, so the two sides are matching mirror images. II is true.
-**Step:** Statement III: the tallest point is at $35$, which is below $50$, so III is false.
-**Step:** I and II are true and III is false, which is option 2.
-
----
-
-:: id=frequency-histograms-16 kp=frequency-histograms d=1 section=frequency-histograms-sec7
-? The frequency polygon represents a set of start-up times.
-
-![Frequency polygon with peaks at 15 and 55](https://posh-nightingale-269.convex.site/dojo/figures/387a9b7477b2648f.svg)
-
-Which statement best describes its shape?
-
-1. Skewed to the left, with most values high and a long tail toward low values.
-2. Skewed to the right, with most values low and a long tail toward high values.
-3. Roughly symmetric, with values spread evenly around one central peak.
-4. Approximately uniform, with about the same frequency in every class.
-5. Bimodal, with two clearly separated peaks.
-
-**Correct:** 5
-
-**Solution:**
-**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
-**Step:** Look at the peaks. The polygon rises to a high point at $15$, falls to a low point near $35$, and rises again to a second high point at $55$.
-**Step:** Two separated peaks mean the distribution is bimodal, which is option 5. The valley between them rules out a single central peak and a uniform shape.
-**Step:** A single long tail would make it skewed, but here the heights fall away on both outer sides, so options 1 and 2 do not fit either.
-
----
-
-:: id=frequency-histograms-17 kp=frequency-histograms d=2 section=frequency-histograms-sec7
-? The frequency polygon represents a set of battery lifetimes.
-
-![Frequency polygon with its peak at 45 and a tail stretching left](https://posh-nightingale-269.convex.site/dojo/figures/cb3d98126bdb236f.svg)
-
-Which statement best describes its shape?
-
-1. Skewed to the left, with most values high and a long tail toward low values.
-2. Skewed to the right, with most values low and a long tail toward high values.
-3. Roughly symmetric, with values spread evenly around one central peak.
-4. Approximately uniform, with about the same frequency in every class.
-5. Bimodal, with two clearly separated peaks.
-
-**Correct:** 1
-
-**Solution:**
-**Step:** Recall how to read the shape of a frequency polygon: its peaks mark where values are most common. One peak is **unimodal**, two peaks are **bimodal**, and a long tail on one side makes the distribution **skewed** toward that side.
-**Step:** Find the peak first. The highest point is at $45$ with frequency $12$, toward the right end of the data, and there is only one peak, which rules out option 5.
-**Step:** Look at the tails. To the right of the peak the polygon drops steeply to $3$ and stops. To the left it descends gradually through $9$, $5$, $2$ and $1$, which is a long tail toward the low values.
-**Step:** The skew is named by the longer tail, so the distribution is skewed to the left, which is option 1.
-
----
-
-:: id=frequency-histograms-18 kp=frequency-histograms d=2 section=frequency-histograms-sec4
+:: id=frequency-histograms-18 kp=frequency-table-building d=2 section=frequency-tables-sec4
 ? Forty readings are tallied into four classes with frequencies $8, 15, 12, 5$. Find the relative frequency of the second class.
 
 **Answer:** 0.375
@@ -389,7 +199,7 @@ $$\frac{15}{40} = 0.375.$$
 
 ---
 
-:: id=frequency-histograms-19 kp=frequency-histograms d=3 section=frequency-histograms-sec4
+:: id=frequency-histograms-19 kp=frequency-table-building d=3 section=frequency-tables-sec4
 ? Thirty-five stress readings are tallied below.
 
 | stress $x$ (MPa) | frequency |
@@ -417,7 +227,7 @@ $$4 + 9 + 13 = 26.$$
 
 ---
 
-:: id=frequency-histograms-20 kp=frequency-histograms d=3 section=frequency-histograms-sec4
+:: id=frequency-histograms-20 kp=frequency-table-building d=3 section=frequency-tables-sec4
 ? Forty readings of tensile strength are tallied below.
 
 | strength $x$ (MPa) | frequency |
@@ -445,7 +255,7 @@ $$\frac{8}{40} = 0.2.$$
 
 ---
 
-:: id=frequency-histograms-21 kp=frequency-histograms d=4 section=frequency-histograms-sec4
+:: id=frequency-histograms-21 kp=frequency-table-building d=4 section=frequency-tables-sec4
 ? Some readings are tallied into five classes with frequencies $6, ?, 15, 9, 4$. The relative frequency of the third class, the one with frequency $15$, is $0.30$. Find the missing frequency.
 
 **Answer:** 16
@@ -464,7 +274,7 @@ $$n = \frac{15}{0.30} = 50.$$
 
 ---
 
-:: id=frequency-histograms-22 kp=frequency-histograms d=4 section=frequency-histograms-sec4
+:: id=frequency-histograms-22 kp=frequency-table-building d=4 section=frequency-tables-sec4
 ? The histogram shows the diameters, in millimetres, of $36$ pins.
 
 ![Histogram over 20 to 50 with the tallest bar over 35 to 40](https://posh-nightingale-269.convex.site/dojo/figures/235c06f3768fce55.svg)
@@ -486,7 +296,7 @@ $$\frac{15}{36} = \frac{5}{12}.$$
 
 ---
 
-:: id=frequency-histograms-23 kp=frequency-histograms d=5 section=frequency-histograms-sec4
+:: id=frequency-histograms-23 kp=frequency-table-building d=5 section=frequency-tables-sec4
 ? Five classes have frequencies $8, 14, x, 9, 5$. The cumulative relative frequency at the end of the third class is $0.72$. That is, $72\%$ of all the readings are in the first three classes. Find $x$.
 
 **Answer:** 14
@@ -502,3 +312,107 @@ $$\frac{22 + x}{36 + x} = 0.72.$$
 **Step:** Clear the fraction by multiplying both sides by $36 + x$: $22 + x = 0.72(36 + x) = 25.92 + 0.72x$.
 **Step:** Collect the $x$ terms on the left and the numbers on the right: $x - 0.72x = 25.92 - 22$, so $0.28x = 3.92$ and $x = \dfrac{3.92}{0.28} = 14$.
 **Step:** Check: $n = 50$ and $8 + 14 + 14 = 36$, so the cumulative relative frequency is $\dfrac{36}{50} = 0.72$, as given.
+
+---
+
+:: id=frequency-tables-24 kp=frequency-table-building d=1 section=frequency-tables-sec1
+? Readings run from $12$ to $47$. Classes of width $5$ are used, starting at $10$ (so $10 \le x < 15$, $15 \le x < 20$, and so on). How many classes are needed to cover all the readings?
+
+**Answer:** 8
+
+**Solution:**
+**Step:** Recall that the classes must start at or below the minimum, end at or above the maximum, leave no gaps and have equal width.
+**Step:** The first class $10 \le x < 15$ contains the smallest reading $12$, so the start is fine.
+**Step:** The class that contains the largest reading $47$ is $45 \le x < 50$, so the classes must run from $10$ up to $50$.
+**Step:** The span is $50 - 10 = 40$, and $\dfrac{40}{5} = 8$ classes.
+
+---
+
+:: id=frequency-tables-25 kp=frequency-table-building d=2 section=frequency-tables-sec1
+? Readings run from $3.1$ to $9.8$. Which set of classes is a valid choice for a frequency table?
+
+1. $3 \le x < 5$, $5 \le x < 7$, $7 \le x < 9$
+2. $3 \le x < 5$, $6 \le x < 8$, $8 \le x < 10$
+3. $3 \le x < 5$, $5 \le x < 7$, $7 \le x < 9$, $9 \le x < 11$
+4. $3 \le x \le 5$, $5 \le x \le 7$, $7 \le x \le 9$, $9 \le x \le 11$
+5. $3 \le x < 4$, $4 \le x < 6$, $6 \le x < 8$, $8 \le x < 10$
+
+**Correct:** 3
+
+**Solution:**
+**Step:** Recall the rules: classes of equal width, no gaps, no overlaps, starting at or below the minimum and ending above the maximum.
+**Step:** Option 1 stops at $9$, so the reading $9.8$ is not covered. Option 2 skips the interval from $5$ to $6$, which leaves a gap.
+**Step:** Option 4 uses $\le$ at both ends, so a reading of exactly $5$ would fit two classes. Option 5 has unequal widths ($1$ and $2$).
+**Step:** Option 3 starts at $3$, ends at $11$, has width $2$ throughout, and each reading belongs to exactly one class, so it is the answer.
+
+---
+
+:: id=frequency-tables-26 kp=frequency-table-building d=1 section=frequency-tables-sec2
+? A frequency table uses the classes $20 \le x < 30$ and $30 \le x < 40$. A reading of exactly $30$ is tallied. What is the upper boundary of the class it goes in?
+
+**Answer:** 40
+
+**Solution:**
+**Step:** Recall that a class $a \le x < b$ includes its lower boundary $a$ but not its upper boundary $b$.
+**Step:** The class $20 \le x < 30$ does not include $30$, because its upper boundary is excluded.
+**Step:** The class $30 \le x < 40$ includes its lower boundary $30$, so the reading belongs there.
+**Step:** The upper boundary of that class is $40$.
+
+---
+
+:: id=frequency-tables-27 kp=frequency-table-building d=2 section=frequency-tables-sec2
+? Twelve readings are tallied into classes of width $10$:
+
+$$14, \; 22, \; 27, \; 31, \; 20, \; 18, \; 29, \; 35, \; 22, \; 40, \; 26, \; 30.$$
+
+What is the frequency of the class $20 \le x < 30$?
+
+**Answer:** 6
+
+**Solution:**
+**Step:** Recall that the frequency of a class is the number of readings in it, and the lower boundary is included while the upper boundary is not.
+**Step:** The class $20 \le x < 30$ takes readings from $20$ up to but not including $30$.
+**Step:** Go through the list: $22, 27, 20, 29, 22, 26$ qualify. The reading $30$ is excluded, and $14$, $18$, $31$, $35$, $40$ are outside.
+**Step:** That is $6$ readings, so the frequency is $6$.
+
+---
+
+:: id=frequency-tables-28 kp=frequency-table-building d=2 section=frequency-tables-sec3
+? Sixty readings are tallied into five classes with frequencies $8$, $15$, $?$, $12$ and $9$. What is the missing frequency?
+
+**Answer:** 16
+
+**Solution:**
+**Step:** Recall that the frequencies of all the classes add up to the total number of readings, $\sum f = n$.
+**Step:** The known frequencies add to $8 + 15 + 12 + 9 = 44$.
+**Step:** The missing frequency is whatever is left of the total, $60 - 44$.
+**Step:** So the missing frequency is $16$, and a check gives $44 + 16 = 60$.
+
+---
+
+:: id=frequency-tables-29 kp=frequency-table-building d=2 section=frequency-tables-sec4
+? In a table of $60$ readings, one class has frequency $18$. What is the relative frequency of that class? Give a decimal.
+
+**Answer:** 0.3
+**Tolerance:** 0.0005
+
+**Solution:**
+**Step:** Recall that the relative frequency of a class is its frequency divided by the total, $\dfrac{f}{n}$.
+**Step:** The class frequency is $f = 18$ and the total is $n = 60$.
+**Step:** Divide: $\dfrac{18}{60} = 0.3$.
+**Step:** So $30\%$ of the readings are in that class, and the relative frequencies of all classes together add to $1$.
+
+---
+
+:: id=frequency-tables-30 kp=frequency-table-building d=3 section=frequency-tables-sec4
+? Four classes have frequencies $5$, $8$, $11$ and $6$, in increasing order of reading. What is the cumulative frequency at the end of the third class?
+
+**Answer:** 24
+
+**Solution:**
+**Step:** Recall that the cumulative frequency at the end of a class is the running total of the frequencies up to and including that class.
+**Step:** The first class contributes $5$ and the second adds $8$, so the running total is $5 + 8 = 13$.
+**Step:** The third class adds $11$, so the total becomes $13 + 11 = 24$.
+**Step:** The fourth class is not counted yet, so the cumulative frequency is $24$, and the last class would bring it to $30$.
+
+---
