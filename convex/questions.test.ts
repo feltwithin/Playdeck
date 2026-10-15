@@ -261,6 +261,36 @@ describe("question lifecycle", () => {
     expect(all).toHaveLength(2)
   })
 
+  test("presenter still sees new answers after the session passes the row cap", async () => {
+    const { t, asPresenter, asA, sessionId } = await setup()
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 1000; i++) {
+        await ctx.db.insert("questionSubmissions", {
+          sessionId,
+          uid: `old-${i}`,
+          questionKey: "old_question",
+          optionIndex: 0,
+          submittedAtMs: i,
+        })
+      }
+    })
+    await asPresenter.mutation(api.questions.start, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      correctOptionIndex: 1,
+    })
+    await asA.mutation(api.questions.submit, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      optionIndex: 1,
+      optionCount: 4,
+    })
+    const all = await asPresenter.query(api.questions.listSubmissions, {
+      sessionId,
+    })
+    expect(all.some((row) => row.questionKey === QUESTION_KEY)).toBe(true)
+  })
+
   test("restart clears answers and results and reopens the question", async () => {
     const { asPresenter, asA, sessionId, startQuestion } = await setup()
     await startQuestion()

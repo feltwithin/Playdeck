@@ -41,6 +41,8 @@ export const listStates = query({
 
 /**
  * Presenter sees every answer; guests only see their own rows.
+ * Session-wide reads keep the newest rows, so a session past the cap still
+ * shows answers to the question that is open now.
  */
 export const listSubmissions = query({
   args: {
@@ -77,6 +79,7 @@ export const listSubmissions = query({
       return await ctx.db
         .query("questionSubmissions")
         .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+        .order("desc")
         .take(MAX_SUBMISSIONS)
     }
     return await ctx.db
@@ -84,6 +87,7 @@ export const listSubmissions = query({
       .withIndex("by_sessionId_and_uid", (q) =>
         q.eq("sessionId", args.sessionId).eq("uid", user.uid)
       )
+      .order("desc")
       .take(MAX_SUBMISSIONS)
   },
 })

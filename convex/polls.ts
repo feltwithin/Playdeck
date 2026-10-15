@@ -24,6 +24,7 @@ export const listVotes = query({
     return await ctx.db
       .query("pollVotes")
       .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .order("desc")
       .take(MAX_VOTES)
   },
 })
