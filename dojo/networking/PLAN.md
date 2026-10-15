@@ -33,5 +33,19 @@ Prerequisites are direct only, and always point to an earlier topic.
 Upload order: 10 first and accept it in Studio → Drafts, then 20, then 30 (their prerequisites point into earlier topics).
 Exercise candidates for 20 and 30 are in their `EXERCISES.md`, waiting for approval.
 
-**40 `delay-loss-throughput`** (1.4), **50 `protocol-layers`** (1.5), **60 `networks-under-attack`** (1.6): transcripts received (in `~/Desktop/Networking Chapter 1 Transcripts`), not written yet.
+**40 `delay-loss-throughput`** (1.4, KC: 10 questions): written (6 sections, 20 + 20 items). Q1 (matching) became 4 items; Q2–Q10 are in, cited. Q4–Q6 had a figure, so the needed numbers are stated in the prompt. Q7–Q10 (typed in K&R) are MCQs here.
+| KP | Prerequisites |
+|---|---|
+| `packet-delay` (four delays, caravan, traffic intensity, traceroute) | packet-switching, links-and-media |
+| `throughput` (bottleneck link, sharing, utilisation) | packet-delay |
+
+**50 `protocol-layers`** (1.5, KC: 4 questions): written (4 sections, 20 + 20 items). Q1 (5 rows), Q2 (5 rows) and Q3 (3 rows) became one item per row; Q4 is one item.
+| KP | Prerequisites |
+|---|---|
+| `layering` (airline analogy, five layers and their scope, best effort) | protocols |
+| `encapsulation` (message, segment, datagram, frame; headers; routers use lower layers only) | layering, packet-switching |
+
+Upload order continues: 40 after 30, then 50.
+
+**60 `networks-under-attack`** (1.6): transcript received (in `~/Desktop/Networking Chapter 1 Transcripts`), not written yet.
 Sections 1.7–1.8 become recap cards.
