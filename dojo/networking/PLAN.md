@@ -47,5 +47,16 @@ Exercise candidates for 20 and 30 are in their `EXERCISES.md`, waiting for appro
 
 Upload order continues: 40 after 30, then 50.
 
-**60 `networks-under-attack`** (1.6): transcript received (in `~/Desktop/Networking Chapter 1 Transcripts`), not written yet.
-Sections 1.7–1.8 become recap cards.
+**60 `networks-under-attack`** (1.6, KC: 1 question): written (5 sections, 20 + 20 items). Q1 (matching, 5 rows) became one item per row, cited.
+| KP | Prerequisites |
+|---|---|
+| `network-threats` (trusting design, sniffing, spoofing, DoS and DDoS) | layering |
+| `network-defenses` (authentication, encryption, digital signatures, access control, firewalls, security by design) | network-threats |
+
+**70 `internet-history`** (1.7 plus the Chapter 1 wrap-up, no Knowledge Check): written (5 sections, 20 + 20 items, all our own). The wrap-up is in the recap.
+| KP | Prerequisites |
+|---|---|
+| `packet-switching-origins` (bursty traffic, 1961 to 1980, ARPANET, Cerf and Kahn's four principles) | circuit-switching |
+| `internet-growth` (1980s protocols, the Web and commercialisation, since 2000) | packet-switching-origins, internet-structure |
+
+Upload order ends: 60 after 50, then 70.
