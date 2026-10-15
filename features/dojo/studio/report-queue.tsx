@@ -178,7 +178,9 @@ function GroupCard({
                   <code>
                     {r.response.kind === "option"
                       ? `option ${r.response.index + 1}`
-                      : JSON.stringify(r.response.value)}
+                      : r.response.kind === "options"
+                        ? `options ${r.response.indices.map((i) => i + 1).join(", ")}`
+                        : JSON.stringify(r.response.value)}
                   </code>
                   {r.attemptCorrect === false ? ", marked wrong" : ""}
                 </span>

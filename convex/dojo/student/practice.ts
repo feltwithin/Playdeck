@@ -81,6 +81,8 @@ export type ServedItemPayload = {
   /** Canonical order; the client shuffles. */
   options?: { markdown: string; mistake?: string; mistakeMessage?: string }[]
   correctIndex?: number
+  /** A "select all that apply" item: every correct option. */
+  correctIndices?: number[]
   answerSpec?: Doc<"dojoItems">["answerSpec"]
   explanation: string
   solutionSteps?: string[]
@@ -109,6 +111,7 @@ export function payload(
     prompt: item.prompt,
     options: item.options,
     correctIndex: item.correctIndex,
+    ...(item.correctIndices ? { correctIndices: item.correctIndices } : {}),
     answerSpec: item.answerSpec,
     explanation: item.explanation,
     solutionSteps: item.solutionSteps,
@@ -567,6 +570,7 @@ export const submitAttempt = mutation({
         const options = item.options ?? []
         if (
           item.format !== "mcq" ||
+          item.correctIndices ||
           !Number.isInteger(args.response.index) ||
           args.response.index < 0 ||
           args.response.index >= options.length
@@ -574,6 +578,19 @@ export const submitAttempt = mutation({
           fail("Invalid option.")
         }
         mistake = options[args.response.index].mistake
+      } else if (args.response.kind === "options") {
+        // A multi-select: distinct, in-range picks on a multi-select item. No mistake tag.
+        const options = item.options ?? []
+        const picks = args.response.indices
+        if (
+          item.format !== "mcq" ||
+          !item.correctIndices ||
+          picks.length === 0 ||
+          new Set(picks).size !== picks.length ||
+          picks.some((i) => !Number.isInteger(i) || i < 0 || i >= options.length)
+        ) {
+          fail("Invalid options.")
+        }
       } else if (item.format !== "input") {
         fail("Invalid response for this question.")
       }
@@ -889,7 +906,11 @@ async function bumpItemStats(
   ctx: MutationCtx,
   item: Doc<"dojoItems">,
   responseType: "answer" | "skip" | "dont_know",
-  response: { kind: "option"; index: number } | { kind: "math"; value: unknown } | undefined,
+  response:
+    | { kind: "option"; index: number }
+    | { kind: "options"; indices: number[] }
+    | { kind: "math"; value: unknown }
+    | undefined,
   correct: boolean | undefined,
   mistake: string | undefined
 ) {
@@ -901,6 +922,10 @@ async function bumpItemStats(
     item.format === "mcq" ? (row?.optionCounts ?? item.options?.map(() => 0) ?? []) : undefined
   if (optionCounts && response?.kind === "option") {
     optionCounts[response.index] = (optionCounts[response.index] ?? 0) + 1
+  }
+  // A multi-select counts every option ticked.
+  if (optionCounts && response?.kind === "options") {
+    for (const i of response.indices) optionCounts[i] = (optionCounts[i] ?? 0) + 1
   }
   const mistakeCounts = { ...(row?.mistakeCounts ?? {}) }
   if (mistake) mistakeCounts[mistake] = (mistakeCounts[mistake] ?? 0) + 1

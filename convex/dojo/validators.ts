@@ -59,6 +59,7 @@ export const lessonBlockValidator = v.union(
     // A 5-tuple in TS; Convex has no tuple validator.
     options: v.array(v.string()),
     correctIndex: v.number(),
+    correctIndices: v.optional(v.array(v.number())),
     explanation: v.string(),
   }),
   v.object({
@@ -118,6 +119,8 @@ export const inputResponseValidator = mathAnswerValidator
 
 export const attemptResponseValidator = v.union(
   v.object({ kind: v.literal("option"), index: v.number() }),
+  /** A multi-select: every option ticked, canonical indices. */
+  v.object({ kind: v.literal("options"), indices: v.array(v.number()) }),
   v.object({ kind: v.literal("math"), value: v.array(inputResponseValidator) })
 )
 

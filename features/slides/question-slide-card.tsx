@@ -664,6 +664,13 @@ type QuestionSlideCardProps = {
   /** When set, that option is omitted from the audience answer grid (e.g. 1/4 power-up). */
   audienceHideCanonicalOptionIndex?: number | null
   onSubmit?: (canonicalIndex: number) => void
+  /**
+   * Multi-select (2+ correct options, Dojo): the student ticks options and
+   * presses Check, which submits every ticked canonical index.
+   */
+  onSubmitMany?: (canonicalIndices: number[]) => void
+  /** Multi-select: the viewer's ticked options once answered. */
+  myAnswers?: readonly number[] | null
   /** Typed-answer questions: submit what the student entered. */
   onSubmitInput?: (responses: MathAnswer[]) => void
   /** Typed-answer questions: the viewer's submitted LaTeX. */
@@ -703,6 +710,8 @@ export function QuestionSlideCard({
   audienceAccountId,
   audienceHideCanonicalOptionIndex,
   onSubmit,
+  onSubmitMany,
+  myAnswers,
   onSubmitInput,
   myAnswerLatex,
   myAnswerRaw,
@@ -743,27 +752,36 @@ export function QuestionSlideCard({
     )
   }, [audienceHideCanonicalOptionIndex, orderedRows])
 
+  // Multi-select: more than one correct option ("select all that apply").
+  const multi =
+    !block.input && block.options.filter((o) => o.isCorrect).length > 1
+  const [picks, setPicks] = useState<number[]>([])
+  const hasAnswered = myAnswer != null || myAnswers != null
+  const isMine = (canonicalIndex: number) =>
+    myAnswers ? myAnswers.includes(canonicalIndex) : myAnswer === canonicalIndex
+
   const showPreview = variant === "preview"
   const showIdle = variant !== "preview" && state === "idle"
   const showAudienceSelection =
-    variant === "audience" && state === "open" && myAnswer == null
+    variant === "audience" && state === "open" && !hasAnswered
   const showResults = resultsVisible ?? state === "revealed"
   const showAudienceSelfResult =
     variant === "audience" &&
     state === "open" &&
-    myAnswer != null &&
+    hasAnswered &&
     instantFeedback &&
     !showResults
   const showAudienceLocked =
     variant === "audience" &&
     state === "open" &&
-    myAnswer != null &&
+    hasAnswered &&
     !showAudienceSelfResult
   const showPresenterQuestion = variant === "presenter" && state === "open"
   const showPresenterIdle = variant === "presenter" && state === "idle"
   const totalAnswers = counts.reduce((sum, count) => sum + count, 0)
 
-  const canSubmit = Boolean(onSubmit) && accountReady && !submitPending
+  const canSubmit =
+    Boolean(multi ? onSubmitMany : onSubmit) && accountReady && !submitPending
   const submitDisabled = !canSubmit
   // Audience uses filtered rows (power-ups); everyone else uses canonical order.
   const displayRows = variant === "audience" ? audienceAnswerRows : orderedRows
@@ -929,7 +947,7 @@ export function QuestionSlideCard({
                 {displayRows.map((row, displayIndex) => {
                   const count = counts[row.canonicalIndex] ?? 0
                   const isMyPick =
-                    variant === "audience" && myAnswer === row.canonicalIndex
+                    variant === "audience" && isMine(row.canonicalIndex)
                   return (
                     <li key={row.canonicalIndex} className="relative">
                       <QuestionResultsRow
@@ -947,6 +965,74 @@ export function QuestionSlideCard({
                 })}
               </ul>
             </div>
+          ) : showAudienceSelection && multi ? (
+            <fieldset className="mb-6 w-full">
+              <legend className="mb-3 text-sm font-extrabold text-muted-foreground">
+                Select all that apply
+              </legend>
+              <ul className="w-full space-y-3 text-left">
+                {displayRows.map((row, displayIndex) => {
+                  const ticked = picks.includes(row.canonicalIndex)
+                  return (
+                    <li key={row.canonicalIndex}>
+                      <button
+                        type="button"
+                        disabled={submitDisabled}
+                        aria-pressed={ticked}
+                        aria-label={`Option ${displayIndex + 1}`}
+                        data-tone={ticked ? "selected" : undefined}
+                        onClick={() =>
+                          setPicks((prev) =>
+                            prev.includes(row.canonicalIndex)
+                              ? prev.filter((i) => i !== row.canonicalIndex)
+                              : [...prev, row.canonicalIndex]
+                          )
+                        }
+                        className={cn(
+                          "answer-tile",
+                          submitDisabled && "cursor-not-allowed"
+                        )}
+                      >
+                        <span className="relative z-10 flex items-center gap-3 px-4 py-3.5">
+                          <span className="answer-key">
+                            {ticked ? (
+                              <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                            ) : (
+                              displayIndex + 1
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className="block text-base leading-snug font-medium text-foreground"
+                              data-question-option-text
+                            >
+                              <InlineMd
+                                markdown={row.text}
+                                className="[&_p]:mb-0 [&_p]:inline"
+                              />
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className="mt-4 flex justify-end">
+                <Button
+                  type="button"
+                  size="lg"
+                  className="min-w-36"
+                  disabled={submitDisabled || picks.length === 0}
+                  onClick={() => {
+                    if (submitDisabled || !onSubmitMany || picks.length === 0) return
+                    onSubmitMany([...picks].sort((a, b) => a - b))
+                  }}
+                >
+                  Check
+                </Button>
+              </div>
+            </fieldset>
           ) : showAudienceSelection ? (
             <fieldset className="mb-6 w-full">
               <legend className="sr-only">Question options — pick one</legend>
@@ -994,7 +1080,7 @@ export function QuestionSlideCard({
             >
               <ul aria-label="Your result" className="space-y-3">
                 {displayRows.map((row, displayIndex) => {
-                  const isMyPick = myAnswer === row.canonicalIndex
+                  const isMyPick = isMine(row.canonicalIndex)
                   const wrongPick = isMyPick && !row.isCorrect
                   return (
                     <li
@@ -1050,7 +1136,7 @@ export function QuestionSlideCard({
             >
               <ul aria-label="Your answer is locked in" className="space-y-3">
                 {displayRows.map((row, displayIndex) => {
-                  const isMyPick = myAnswer === row.canonicalIndex
+                  const isMyPick = isMine(row.canonicalIndex)
                   return (
                     <li key={row.canonicalIndex}>
                       <div

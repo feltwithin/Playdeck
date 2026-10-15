@@ -7,7 +7,11 @@ import type { MathAnswer } from "@/features/math-input/answer"
 import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import { gradeInput } from "@/features/math-input/math-equivalence"
 import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
-import type { LessonBlock } from "@/features/takeaway/parse-lesson-blocks"
+import {
+  isMcqPickCorrect,
+  mcqAnswerKey,
+  type LessonBlock,
+} from "@/features/takeaway/parse-lesson-blocks"
 import { renderLessonBlock } from "@/features/takeaway/render-lesson-blocks"
 import { Button, cn } from "@/design-system"
 
@@ -19,7 +23,8 @@ type InputLessonBlock = Extract<LessonBlock, { type: "input" }>
 type InputStatus = "idle" | "checking" | "correct" | "incorrect"
 
 type McqUiState = {
-  selected: number | null
+  /** Picked options: at most one, or any number on a multi-select. */
+  selected: number[]
   submitted: boolean
 }
 
@@ -31,7 +36,12 @@ type QuestionMeta = {
   answerShown: boolean
 }
 
-const EMPTY_MCQ_STATE: McqUiState = { selected: null, submitted: false }
+const EMPTY_MCQ_STATE: McqUiState = { selected: [], submitted: false }
+
+/** A checked MCQ whose picks are exactly the answer key. */
+function isMcqStateCorrect(block: McqLessonBlock, mcq: McqUiState | undefined) {
+  return mcq?.submitted === true && isMcqPickCorrect(mcqAnswerKey(block), mcq.selected)
+}
 const EMPTY_META: QuestionMeta = { misses: 0, answerShown: false }
 
 const MD_BASE =
@@ -235,12 +245,12 @@ const McqCard = memo(function McqCard({
   block: McqLessonBlock
   index: number
   name: string
-  selected: number | null
+  selected: number[]
   submitted: boolean
   /** Show the question already solved: correct option marked, Why open, no controls. */
   answered?: boolean
   meta: QuestionMeta
-  onSelect: (blockIndex: number, option: number) => void
+  onSelect: (blockIndex: number, option: number, multi: boolean) => void
   onSubmit: (blockIndex: number) => void
   onRetry: (blockIndex: number) => void
   onShowAnswer: (blockIndex: number) => void
@@ -249,10 +259,10 @@ const McqCard = memo(function McqCard({
   const rendered = useMemo(() => renderLessonBlock(block), [block])
   const [whyShown, setWhyShown] = useState(false)
   const submitted = answered || wasSubmitted
-  const selected = answered ? rendered.correctIndex : pickedIndex
-  const correct = submitted && selected === rendered.correctIndex
-  const wrong =
-    submitted && selected != null && selected !== rendered.correctIndex
+  const multi = rendered.multi
+  const selected = answered ? rendered.answerKey : pickedIndex
+  const correct = submitted && isMcqPickCorrect(rendered.answerKey, selected)
+  const wrong = submitted && selected.length > 0 && !correct
   const revealCorrect = correct || (wrong && meta.answerShown)
   const feedback: Feedback = answered
     ? null
@@ -274,12 +284,18 @@ const McqCard = memo(function McqCard({
       <SafeHtml html={rendered.promptHtml} className={MD_PROMPT} />
 
       <fieldset>
-        <legend className="sr-only">Pick one answer</legend>
+        <legend
+          className={
+            multi ? "mb-3 text-sm font-extrabold text-muted-foreground" : "sr-only"
+          }
+        >
+          {multi ? "Select all that apply" : "Pick one answer"}
+        </legend>
         <ul className={cn("grid gap-3", shortOptions && "grid-cols-2")}>
           {rendered.optionHtml.map((optionHtml, i) => {
             const id = `${name}-opt-${i}`
-            const isPicked = selected === i
-            const isAnswer = i === rendered.correctIndex
+            const isPicked = selected.includes(i)
+            const isAnswer = rendered.answerKey.includes(i)
             const tone =
               submitted && isPicked && isAnswer
                 ? "correct"
@@ -304,12 +320,12 @@ const McqCard = memo(function McqCard({
                   )}
                 >
                   <input
-                    type="radio"
+                    type={multi ? "checkbox" : "radio"}
                     id={id}
                     name={name}
                     checked={isPicked}
                     disabled={submitted}
-                    onChange={() => onSelect(index, i)}
+                    onChange={() => onSelect(index, i, multi)}
                     className="sr-only"
                   />
                   <span className="answer-key" aria-hidden>
@@ -333,7 +349,7 @@ const McqCard = memo(function McqCard({
             type="button"
             size="lg"
             className="min-w-36"
-            disabled={selected == null}
+            disabled={selected.length === 0}
             onClick={() => onSubmit(index)}
           >
             Check
@@ -364,7 +380,9 @@ const McqCard = memo(function McqCard({
           title="Not quite"
           line={
             meta.answerShown
-              ? "The right answer is marked in green."
+              ? multi
+                ? "The right answers are marked in green."
+                : "The right answer is marked in green."
               : "Have another go, or see the answer."
           }
         >
@@ -676,17 +694,26 @@ export function useLessonBlockState({
       })
     }
     return {
-      mcqSelect: (blockIndex: number, option: number) => {
+      mcqSelect: (blockIndex: number, option: number, multi = false) => {
         setMcqMap((prev) => {
           const base = prev[blockIndex] ?? EMPTY_MCQ_STATE
-          if (base.submitted || base.selected === option) return prev
-          return { ...prev, [blockIndex]: { ...base, selected: option } }
+          if (base.submitted) return prev
+          // A multi-select toggles the option; a single pick replaces it.
+          const selected = multi
+            ? base.selected.includes(option)
+              ? base.selected.filter((i) => i !== option)
+              : [...base.selected, option]
+            : [option]
+          if (!multi && base.selected.length === 1 && base.selected[0] === option) {
+            return prev
+          }
+          return { ...prev, [blockIndex]: { ...base, selected } }
         })
       },
       mcqSubmit: (blockIndex: number) => {
         setMcqMap((prev) => {
           const base = prev[blockIndex] ?? EMPTY_MCQ_STATE
-          if (base.submitted || base.selected == null) return prev
+          if (base.submitted || base.selected.length === 0) return prev
           return { ...prev, [blockIndex]: { ...base, submitted: true } }
         })
       },
@@ -774,7 +801,16 @@ export function isBlockDone(
   }
   const mcq = state.mcqMap[index] ?? EMPTY_MCQ_STATE
   if (!mcq.submitted) return false
-  return mcq.selected === block.correctIndex || meta.answerShown
+  return isMcqStateCorrect(block, mcq) || meta.answerShown
+}
+
+/** Whether this MCQ block has been checked and answered right. */
+export function isMcqAnsweredCorrectly(
+  block: McqLessonBlock,
+  index: number,
+  state: LessonBlockState
+): boolean {
+  return isMcqStateCorrect(block, state.mcqMap[index])
 }
 
 /** Questions answered correctly with no wrong attempt before. */
@@ -792,8 +828,7 @@ export function countFirstTryCorrect(
     const correct =
       block.type === "input"
         ? state.inputMap[index] === "correct"
-        : state.mcqMap[index]?.submitted === true &&
-          state.mcqMap[index]?.selected === block.correctIndex
+        : isMcqStateCorrect(block, state.mcqMap[index])
     if (correct) firstTry += 1
   })
   return { firstTry, questions }
@@ -817,16 +852,16 @@ export function LessonBlockCard({
   onContinue?: () => void
 }) {
   const { handlers, recordResult } = state
-  const correctIndex = block.type === "mcq" ? block.correctIndex : -1
   const mcq = state.mcqMap[index] ?? EMPTY_MCQ_STATE
+  const mcqBlock = block.type === "mcq" ? block : null
 
   const onMcqSubmit = useCallback(
     (blockIndex: number) => {
-      if (mcq.submitted || mcq.selected == null) return
+      if (!mcqBlock || mcq.submitted || mcq.selected.length === 0) return
       handlers.mcqSubmit(blockIndex)
-      recordResult(blockIndex, mcq.selected === correctIndex)
+      recordResult(blockIndex, isMcqPickCorrect(mcqAnswerKey(mcqBlock), mcq.selected))
     },
-    [handlers, recordResult, mcq.submitted, mcq.selected, correctIndex]
+    [handlers, recordResult, mcq.submitted, mcq.selected, mcqBlock]
   )
 
   if (block.type === "content") {

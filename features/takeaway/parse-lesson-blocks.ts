@@ -41,8 +41,36 @@ export type McqBlock = {
   title?: string
   prompt: string
   options: [string, string, string, string, string]
+  /** The correct option; for a multi-select, the first of `correctIndices`. */
   correctIndex: number
+  /** Set only on a "select all that apply" MCQ: every correct option, ascending (2+). */
+  correctIndices?: number[]
   explanation: string
+}
+
+/** The options a right answer picks, ascending: one, or several for a multi-select. */
+export function mcqAnswerKey(block: {
+  correctIndex?: number
+  correctIndices?: readonly number[]
+}): number[] {
+  if (block.correctIndices && block.correctIndices.length > 0) {
+    return [...block.correctIndices]
+  }
+  return block.correctIndex == null ? [] : [block.correctIndex]
+}
+
+/** A multi-select is right only when the picks are exactly the key (order ignored). */
+export function isMcqPickCorrect(
+  key: readonly number[],
+  picks: readonly number[]
+): boolean {
+  const picked = new Set(picks)
+  return (
+    key.length > 0 &&
+    picked.size === picks.length &&
+    picked.size === key.length &&
+    key.every((i) => picked.has(i))
+  )
 }
 
 export type RevealBlock = {
@@ -324,26 +352,39 @@ function parseMcqSegment(
   while (i < lines.length && lines[i].trim() === "") i++
 
   const correctLine = lines[i]?.trim() ?? ""
+  // One option, or a comma list ("1, 3") for a "select all that apply" MCQ.
   const correctMatch =
-    /^\*\*Correct:\*\*\s*([1-5]|[A-Ea-e])\b/.exec(correctLine) ??
-    /^Correct:\s*([1-5]|[A-Ea-e])\b/i.exec(correctLine)
+    /^\*\*Correct:\*\*\s*((?:[1-5]|[A-Ea-e])(?:\s*,\s*(?:[1-5]|[A-Ea-e]))*)(?![\w,])/.exec(
+      correctLine
+    ) ??
+    /^Correct:\s*((?:[1-5]|[A-Ea-e])(?:\s*,\s*(?:[1-5]|[A-Ea-e]))*)(?![\w,])/i.exec(
+      correctLine
+    )
   if (!correctMatch) {
     return {
       ok: false,
-      reason: "Expected **Correct:** 1–5 or A–E after options.",
+      reason: "Expected **Correct:** 1–5 or A–E (or a list like 1, 3) after options.",
     }
   }
-  const token = correctMatch[1].toUpperCase()
-  let correctIndex: number
-  if (token >= "A" && token <= "E") {
-    correctIndex = token.charCodeAt(0) - "A".charCodeAt(0)
-  } else {
-    const num = parseInt(token, 10)
-    if (num < 1 || num > 5) {
-      return { ok: false, reason: "Correct index must be between 1 and 5." }
-    }
-    correctIndex = num - 1
+  const correctIndices = correctMatch[1]
+    .split(",")
+    .map((t) => t.trim().toUpperCase())
+    .map((token) =>
+      token >= "A" && token <= "E"
+        ? token.charCodeAt(0) - "A".charCodeAt(0)
+        : parseInt(token, 10) - 1
+    )
+  if (new Set(correctIndices).size !== correctIndices.length) {
+    return { ok: false, reason: "**Correct:** lists an option twice." }
   }
+  if (correctIndices.length === options.length) {
+    return {
+      ok: false,
+      reason: "A multi-select needs at least one wrong option.",
+    }
+  }
+  correctIndices.sort((a, b) => a - b)
+  const correctIndex = correctIndices[0]
   i++
 
   while (i < lines.length && lines[i].trim() === "") i++
@@ -377,6 +418,7 @@ function parseMcqSegment(
     prompt,
     options: options as [string, string, string, string, string],
     correctIndex,
+    ...(correctIndices.length > 1 ? { correctIndices } : {}),
     explanation,
   }
   return { ok: true, block }

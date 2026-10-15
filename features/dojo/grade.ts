@@ -6,6 +6,7 @@ import {
   type QuestionBlock,
 } from "@/features/decks/parse-slide-question"
 import { fieldsToLatex } from "@/features/math-input/answer"
+import { isMcqPickCorrect } from "@/features/takeaway/parse-lesson-blocks"
 import {
   gradeInput,
   type InputResponse,
@@ -18,7 +19,10 @@ import {
  */
 
 export type DojoResponse =
-  { kind: "option"; index: number } | { kind: "math"; value: InputResponse[] }
+  | { kind: "option"; index: number }
+  /** A multi-select: every option ticked (canonical indices). */
+  | { kind: "options"; indices: number[] }
+  | { kind: "math"; value: InputResponse[] }
 
 export type DojoGrade = {
   correct: boolean
@@ -30,7 +34,7 @@ export type DojoGrade = {
 export async function gradeServedItem(
   item: Pick<
     ServedItemPayload,
-    "format" | "correctIndex" | "options" | "answerSpec"
+    "format" | "correctIndex" | "correctIndices" | "options" | "answerSpec"
   >,
   response: DojoResponse
 ): Promise<DojoGrade> {
@@ -38,7 +42,19 @@ export async function gradeServedItem(
     if (item.format !== "mcq" || item.correctIndex === undefined) {
       throw new Error("This question takes a typed answer.")
     }
+    if (item.correctIndices) {
+      throw new Error("This question takes every option that applies.")
+    }
     return savedGrade(item, response, response.index === item.correctIndex)
+  }
+  if (response.kind === "options") {
+    if (item.format !== "mcq" || !item.correctIndices) {
+      throw new Error("This question takes a single answer.")
+    }
+    // All or nothing: exactly the correct options, no more and no fewer.
+    return {
+      correct: isMcqPickCorrect(item.correctIndices, response.indices),
+    }
   }
   if (item.format !== "input" || !item.answerSpec) {
     throw new Error("This question takes a multiple-choice answer.")
@@ -99,7 +115,9 @@ export function servedItemToQuestionBlock(
       ? INPUT_OPTIONS
       : (item.options ?? []).map((o, i) => ({
           text: o.markdown,
-          isCorrect: i === item.correctIndex,
+          isCorrect: item.correctIndices
+            ? item.correctIndices.includes(i)
+            : i === item.correctIndex,
         })),
     correctOptionIndex: typed ? INPUT_CORRECT_INDEX : (item.correctIndex ?? 0),
     explanation: item.explanation || undefined,

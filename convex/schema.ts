@@ -486,13 +486,15 @@ export default defineSchema({
     options: v.optional(v.array(itemOptionValidator)),
     // Answer key: shipped with the served item; the client grades (SPEC decision 6).
     correctIndex: v.optional(v.number()),
+    /** mcq "select all that apply": every correct option (2+); correctIndex is the first. */
+    correctIndices: v.optional(v.array(v.number())),
     answerSpec: v.optional(mathAnswerSpecValidator),
     explanation: v.string(),
     solutionSteps: v.optional(v.array(v.string())),
     status: v.union(v.literal("active"), v.literal("paused"), v.literal("retired")),
     pausedReason: v.optional(v.union(v.literal("author"), v.literal("reports"))),
     contentHash: v.string(),
-    /** Hash of correctIndex/answerSpec only. */
+    /** Hash of correctIndex/correctIndices/answerSpec only. */
     answerHash: v.string(),
   })
     .index("by_kpId_and_status", ["kpId", "status"])
@@ -667,7 +669,7 @@ export default defineSchema({
     itemId: v.id("dojoItems"),
     mode: v.union(v.literal("practice"), v.literal("review")),
     responseType: v.union(v.literal("answer"), v.literal("skip"), v.literal("dont_know")),
-    /** Raw response: canonical option index, or the typed math fields. */
+    /** Raw response: canonical option index (or indices, multi-select), or the typed math fields. */
     response: v.optional(attemptResponseValidator),
     /** Client-graded; undefined for skip. */
     correct: v.optional(v.boolean()),

@@ -235,6 +235,12 @@ Allowed formats:
     lines. The node label may be empty (`- 0.5 =>`). Use it for probability trees: branch
     probabilities, the complement branch, and the path products that feed the total-probability and
     Bayes rules. Leave some labels given so the student fills only the informative ones.
+- **multi-select mcq** ("select all that apply"): the same block with a list,
+  `**Correct:** 1, 3` (or `A, C`). Two or more correct options and at least one wrong one;
+  still exactly 5 options. Graded all or nothing: the student must tick exactly the correct
+  set. The card prints "Select all that apply" itself, so leave that out of the prompt (the
+  validator warns). Use it where the real ask is "which of these are true"; a lone true
+  statement among four stays a single-answer MCQ. Works in lesson checks too.
 - **mcq** (TakeAway MCQ block, exactly 5 options). No `{mistake=…}` tags and no
   `mistakes:` front matter: a wrong pick is simply wrong, and the Solution teaches.
 - **reveal** blocks are **not allowed** in `# Practice`, because they can't be graded.

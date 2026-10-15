@@ -43,6 +43,65 @@ Hello.
     }
   })
 
+  it("parses a multi-select MCQ from a **Correct:** list", () => {
+    const md = `? Which are application-layer protocols?
+
+1. HTTP
+2. TCP
+3. DNS
+4. IP
+5. Ethernet
+
+**Correct:** 3, 1
+**Explain:** HTTP and DNS.`
+
+    const result = parseLessonMarkdownToBlocks(md)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.blocks[0]).toMatchObject({
+      type: "mcq",
+      correctIndex: 0,
+      correctIndices: [0, 2],
+    })
+  })
+
+  it("keeps a single-answer MCQ free of correctIndices", () => {
+    const md = `? Pick one
+
+1. a
+2. b
+3. c
+4. d
+5. e
+
+**Correct:** C
+**Explain:** c.`
+
+    const result = parseLessonMarkdownToBlocks(md)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.blocks[0]).toMatchObject({ correctIndex: 2 })
+    expect(result.blocks[0]).not.toHaveProperty("correctIndices")
+  })
+
+  it.each([
+    ["1, 1", "an option listed twice"],
+    ["1, 2, 3, 4, 5", "every option correct"],
+  ])("rejects **Correct:** %s (%s)", (list) => {
+    const md = `? Pick
+
+1. a
+2. b
+3. c
+4. d
+5. e
+
+**Correct:** ${list}
+**Explain:** x.`
+
+    expect(parseLessonMarkdownToBlocks(md).ok).toBe(false)
+  })
+
   it("rejects incomplete MCQ (missing options)", () => {
     const md = `## Bad
 

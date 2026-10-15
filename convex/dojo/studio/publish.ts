@@ -837,6 +837,7 @@ const compiledItemValidator = v.object({
   prompt: v.string(),
   options: v.optional(v.array(itemOptionValidator)),
   correctIndex: v.optional(v.number()),
+  correctIndices: v.optional(v.array(v.number())),
   answerSpec: v.optional(mathAnswerSpecValidator),
   explanation: v.string(),
   solutionSteps: v.optional(v.array(v.string())),

@@ -87,6 +87,7 @@ export type CompiledItem = {
   prompt: string
   options?: ItemOption[]
   correctIndex?: number
+  correctIndices?: number[]
   answerSpec?: MathAnswerSpec
   explanation: string
   solutionSteps?: string[]
@@ -265,6 +266,7 @@ export function compileCourse(
           return message ? { ...o, mistakeMessage: message } : o
         }),
         correctIndex: it.correctIndex,
+        ...(it.correctIndices ? { correctIndices: it.correctIndices } : {}),
         answerSpec: it.answerSpec,
         explanation: it.explanation,
         solutionSteps: it.solutionSteps,
@@ -276,7 +278,12 @@ export function compileCourse(
         ...content,
         b: difficultyToB(it.difficulty),
         contentHash: hashValue(content),
-        answerHash: hashValue({ correctIndex: it.correctIndex, answerSpec: it.answerSpec }),
+        // Single-answer items hash as before, so existing keys don't look changed.
+        answerHash: hashValue({
+          correctIndex: it.correctIndex,
+          ...(it.correctIndices ? { correctIndices: it.correctIndices } : {}),
+          answerSpec: it.answerSpec,
+        }),
       }
     })
     course.items.push(...items)

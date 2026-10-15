@@ -1,11 +1,12 @@
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { expectedAnswerLatex } from "@/features/math-input/answer"
-import type {
-  ContentBlock,
-  InputBlock,
-  LessonBlock,
-  McqBlock,
-  RevealBlock,
+import {
+  mcqAnswerKey,
+  type ContentBlock,
+  type InputBlock,
+  type LessonBlock,
+  type McqBlock,
+  type RevealBlock,
 } from "@/features/takeaway/parse-lesson-blocks"
 
 export type RenderedContentBlock = {
@@ -20,7 +21,9 @@ export type RenderedMcqBlock = {
   promptHtml: string
   optionHtml: [string, string, string, string, string]
   explanationHtml: string
-  correctIndex: number
+  /** Every correct option, ascending: one, or several for a multi-select. */
+  answerKey: number[]
+  multi: boolean
 }
 
 export type RenderedRevealBlock = {
@@ -98,6 +101,7 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
       string,
     ],
     explanationHtml: htmlFor(block.explanation),
-    correctIndex: block.correctIndex,
+    answerKey: mcqAnswerKey(block),
+    multi: (block.correctIndices?.length ?? 0) > 1,
   }
 }

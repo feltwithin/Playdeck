@@ -586,6 +586,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
 
   // The card shows an own-result state once the student has answered or given up.
   let myAnswer: number | null = null
+  let myAnswers: number[] | null = null
   let myAnswerLatex: string | null = null
   let myAnswerRaw: MathAnswer[] | null = null
   if (item && round) {
@@ -595,6 +596,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         : round.response.kind === "option"
           ? round.response.index
           : null
+      if (round.response.kind === "options") myAnswers = round.response.indices
       myAnswerLatex = responseLatex(item, round.response)
       myAnswerRaw = responseRaw(round.response)
     } else if (round.phase === "gave_up") {
@@ -691,12 +693,16 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             counts={block.options.map(() => 0)}
                             answeredCount={0}
                             myAnswer={myAnswer}
+                            myAnswers={myAnswers}
                             myAnswerLatex={myAnswerLatex}
                             myAnswerRaw={myAnswerRaw}
                             audienceAccountId={user?.uid}
                             accountReady
                             onSubmit={(index) =>
                               void answer({ kind: "option", index })
+                            }
+                            onSubmitMany={(indices) =>
+                              void answer({ kind: "options", indices })
                             }
                             onSubmitInput={(value) =>
                               void answer({ kind: "math", value })

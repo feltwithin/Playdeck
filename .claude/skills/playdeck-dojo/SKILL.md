@@ -1,6 +1,6 @@
 ---
 name: playdeck-dojo
-description: Turn a lesson and a few sample exercises into PlayDeck Dojo content — rewrites the lesson in new words with the same flow, writes a large pool of derivative practice items (difficulty-spread, fully explained, keys computed with Compute Engine), redraws any graphs (pasted TikZ, images) as minimal PlayDeck-style SVG figures hosted on Convex, wires the knowledge points into the target course's prerequisite graph, validates against the app's real Dojo parser and compiler, and uploads the topic as a draft to PROD for review in Studio → Drafts. Can pull its own source lessons from the user's Math Academy account (by topic id, URL or name) so the user only has to name them. Use when the user gives lesson content, sample exercises or a Math Academy lesson/topic for Dojo, asks for a Dojo topic, practice pool or derivative exercises, wants to "dojo-ify" a TakeAway, or wants a graph/figure for a Dojo lesson.
+description: Turn a lesson and a few sample exercises into PlayDeck Dojo content — rewrites the lesson in new words with the same flow, writes a large pool of derivative practice items (difficulty-spread, fully explained, keys computed with Compute Engine), redraws any graphs (pasted TikZ, images) as minimal PlayDeck-style SVG figures hosted on Convex, wires the knowledge points into the target course's prerequisite graph, validates against the app's real Dojo parser and compiler, and uploads the topic as a draft to PROD for review in Studio → Drafts. Can pull its own source lessons from the user's Math Academy account (by topic id, URL or name) so the user only has to name them. Use when the user gives lesson content, sample exercises or a Math Academy lesson/topic for Dojo, asks for a Dojo topic, practice pool or derivative exercises, wants to "dojo-ify" a TakeAway, or wants a graph/figure for a Dojo lesson. Also covers conceptual courses (Networking / Kurose & Ross): lessons from lecture transcripts, cited K&R Knowledge Check questions, high-quality single- and multi-select conceptual MCQs, and exercises brainstormed for approval.
 ---
 
 # PlayDeck Dojo topics
@@ -92,6 +92,43 @@ of question.
 3. **Widgets** (box plot, plot grid, Venn, tree) are rare: use one **only when it is clearly the best
    way to learn that skill**, i.e. when acting on the object teaches more than a number or a choice
    would. Typically 0–3 per KP, and none if typing or an MCQ does the job. "It's fun" is not a reason.
+
+## Conceptual courses (Networking): MCQs first
+
+Some courses teach ideas, not methods: **Networking** (Kurose & Ross, 9th ed.) is the first. The
+rest of this skill still applies (directory layout, sections, Solutions, check, upload), with these changes:
+
+- **Sources.** The user's **lecture transcripts** (`dojo/<course>/.sources/transcript-<ch>.<sec>.md`)
+  replace the MA brief, and the official **Knowledge Checks** replace MA's sample questions:
+  `https://gaia.cs.umass.edu/kurose_ross/knowledgechecks/problem.php?c=<ch>&s=<sec>`, saved as
+  `.sources/kc-<ch>.<sec>.md` (question text, options, the right answer(s), our own Solution notes).
+  There is no MA fidelity check. The lesson follows the transcript's flow in our own words.
+- **One topic = one K&R section** (one Knowledge Check page), 1–2 KPs. Each worked example is a traced
+  scenario (what happens, step by step, when a packet meets a full queue), with its two checks.
+- **The pool is conceptual MCQs**, single-answer and multi-select (`format.md` §4), 20–25 per KP:
+  1. **Every Knowledge Check question for the section comes first**, cited at the start of the prompt:
+     `? **From K&R Knowledge Check §1.3 Q5.** …`. Keep the ask and the stem (minus "check all that apply").
+     Adapt the form: a multi-select stays multi-select; anything with fewer than 5 options gets
+     misconception options added to reach 5; a matching item becomes one MCQ per row; a numeric
+     fill-in becomes a typed item, any other fill-in an MCQ. The KC site has no explanations, so every
+     KC item gets a full Solution like any other.
+  2. **Then our own MCQs**: about 30% "what is" (a definition applied to a concrete case, never bare
+     recall), 30% predict what happens, 20% diagnose the cause from symptoms, 20% compare or choose a
+     design and say why. Use multi-select where "which of these are true" is the real ask.
+- **What makes a good conceptual MCQ:**
+  - Every wrong option is a **real misconception** a student holds, e.g. propagation delay grows with
+    packet size, or a router stores the whole path. Never filler or a joke.
+  - Options are parallel and similar in length; the right one isn't the longest or the most hedged.
+  - Settings are concrete and varied (campus Wi-Fi, a home router, a video call, a data centre).
+  - No "all/none of the above", no trick negations, exactly one defensible answer (or answer set).
+  - Difficulty: d1–2 recognise the idea in a plain case; d3 apply it to one scenario; d4–5 combine
+    two ideas or overturn a common assumption.
+  - The Solution states the idea, applies it to the scenario, then says **why each tempting wrong
+    option fails**, one line per statement.
+- **Exercises only after approval.** Don't write typed or template exercises (delays, RTT counts,
+  throughput, subnetting) by default. Brainstorm them in `dojo/<course>/<topic-key>/EXERCISES.md`:
+  one line per candidate (the ask, typed or template, why it helps), and **stop for the user's
+  approval**. Write only the ones they approve, keeping to the grader's limits (numbers and single letters).
 
 ## Widgets: brainstorm first, then use them where they teach best
 
@@ -465,4 +502,7 @@ examples, then **write new practice items** (TakeAway checks never become practi
 - [ ] From a Math Academy brief: briefs in `.sources/`, manifest updated, `links.json` written;
       every item repeats an MA ask, ≥ 70% typed; the tree was planned from our outline (not the
       source's order or prerequisites)
+- [ ] Conceptual course: every Knowledge Check question for the section is in, cited
+      `**From K&R Knowledge Check §c.s Qn.**`; distractors are real misconceptions; exercises
+      only from an approved `EXERCISES.md`
 - [ ] Saved under `dojo/<course>/<topic-key>/`, uploaded, and draft URL reported

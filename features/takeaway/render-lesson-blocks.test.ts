@@ -61,7 +61,8 @@ describe("renderLessonBlock", () => {
       promptHtml: "<p>What is $2+2$?</p>",
       optionHtml: ["<p>3</p>", "<p>4</p>", "<p>5</p>", "<p>6</p>", "<p>7</p>"],
       explanationHtml: "<p>Two plus two</p>",
-      correctIndex: 1,
+      answerKey: [1],
+      multi: false,
     })
     expect(renderMock).toHaveBeenCalledTimes(8)
   })

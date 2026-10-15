@@ -13,6 +13,7 @@ import { isMap, isSeq, LineCounter, parseDocument } from "yaml"
 
 import type { MathAnswerSpec } from "@/features/math-input/answer"
 import {
+  mcqAnswerKey,
   parseLessonMarkdownToBlocks,
   type LessonBlock,
 } from "@/features/takeaway/parse-lesson-blocks"
@@ -78,6 +79,8 @@ export type ParsedItem = {
   /** mcq only, canonical order. */
   options?: ItemOption[]
   correctIndex?: number
+  /** mcq only: every correct option of a "select all that apply" item (2+). */
+  correctIndices?: number[]
   answerSpec?: MathAnswerSpec
   explanation: string
   solutionSteps?: string[]
@@ -762,7 +765,7 @@ function parseItemChunk(
     }
     return { ...base, format: "input", answerSpec }
   }
-  if (mistakesByOption.has(block.correctIndex)) {
+  if (mcqAnswerKey(block).some((n) => mistakesByOption.has(n))) {
     errors.push({ line, message: "The correct option can't carry a `{mistake=…}` tag." })
     return null
   }
@@ -774,6 +777,7 @@ function parseItemChunk(
       return mistake ? { markdown, mistake } : { markdown }
     }),
     correctIndex: block.correctIndex,
+    ...(block.correctIndices ? { correctIndices: block.correctIndices } : {}),
   }
 }
 

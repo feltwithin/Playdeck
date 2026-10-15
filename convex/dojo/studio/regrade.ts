@@ -50,6 +50,7 @@ export const listJobs = query({
           title: item.title ?? item.key,
           format: item.format,
           correctIndex: item.correctIndex,
+          ...(item.correctIndices ? { correctIndices: item.correctIndices } : {}),
           options: item.options,
           answerSpec: item.answerSpec,
           answerHash: item.answerHash,

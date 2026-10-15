@@ -17,6 +17,7 @@ import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
 import {
   countFirstTryCorrect,
   isBlockDone,
+  isMcqAnsweredCorrectly,
   LessonBlockCard,
   useLessonBlockState,
   type LessonBlockState,
@@ -96,8 +97,7 @@ function sectionStatus(
   const correct =
     block.type === "input"
       ? state.inputMap[index] === "correct"
-      : state.mcqMap[index]?.submitted === true &&
-        state.mcqMap[index]?.selected === block.correctIndex
+      : isMcqAnsweredCorrectly(block, index, state)
   if (correct) return "correct"
   if (misses > 0) return "missed"
   return "todo"

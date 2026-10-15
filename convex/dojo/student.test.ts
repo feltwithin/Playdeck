@@ -337,6 +337,45 @@ describe("practice loop", () => {
     expect(servedRows).toHaveLength(1)
   })
 
+  test("a multi-select item takes distinct option picks and counts each one", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "656565", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const first = await as.mutation(api.dojo.student.practice.serveNext, { courseId: s.courseId })
+    if (first.kind !== "item") throw new Error("expected item")
+    // Make the served item a "select all that apply" MCQ.
+    await s.t.run((ctx) =>
+      ctx.db.patch("dojoItems", first.item.itemId, {
+        format: "mcq",
+        options: ["A", "B", "C", "D", "E"].map((markdown) => ({ markdown })),
+        correctIndex: 0,
+        correctIndices: [0, 2],
+        answerSpec: undefined,
+      })
+    )
+    const submit = (response: { kind: "option"; index: number } | { kind: "options"; indices: number[] }) =>
+      as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: first.item.itemId,
+        responseType: "answer",
+        response,
+        correct: true,
+        answerHash: first.item.answerHash,
+      })
+    await expect(submit({ kind: "option", index: 0 })).rejects.toThrow(/Invalid option/)
+    await expect(submit({ kind: "options", indices: [0, 0] })).rejects.toThrow(/Invalid options/)
+    await expect(submit({ kind: "options", indices: [0, 5] })).rejects.toThrow(/Invalid options/)
+    await expect(submit({ kind: "options", indices: [] })).rejects.toThrow(/Invalid options/)
+
+    vi.setSystemTime(T0 + 3000)
+    await submit({ kind: "options", indices: [2, 0] })
+    const [attempt] = await s.t.run((ctx) => ctx.db.query("dojoAttempts").collect())
+    expect(attempt.response).toEqual({ kind: "options", indices: [2, 0] })
+    expect(attempt.mistake).toBeUndefined()
+    const stats = await s.t.run((ctx) => ctx.db.query("dojoItemStats").first())
+    expect(stats?.optionCounts).toEqual([1, 0, 1, 0, 0])
+  })
+
   test("an answered item stays on screen until advance, which moves once", async () => {
     const s = await setup()
     await classWith(s, "Period 3", "676767", ["student"])

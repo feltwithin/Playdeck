@@ -428,6 +428,20 @@ describe("parseTopic: practice items", () => {
     })
   })
 
+  it("parses a multi-select mcq item and keeps mistake tags off its correct options", () => {
+    const options = (tag2: string) =>
+      `? Which apply?\n\n1. A\n2. B${tag2}\n3. C\n4. D\n5. E\n\n**Correct:** 1, 2\n**Explain:** A and B.`
+    const r = parse(item(":: id=m1 kp=a d=3", options("")))
+    expect(r.errors).toEqual([])
+    expect(r.topic!.items[0]).toMatchObject({
+      format: "mcq",
+      correctIndex: 0,
+      correctIndices: [0, 1],
+    })
+    expect(parse(item(":: id=m1 kp=a d=3", options(" {mistake=oops}"))).errors.map((e) => e.message))
+      .toContain("The correct option can't carry a `{mistake=…}` tag.")
+  })
+
   it("validates item meta", () => {
     const msgs = (meta: string) => parse(item(meta)).errors.map((e) => e.message)
     expect(msgs("? no meta")).toContain("A practice item must start with `:: id=… kp=… d=…`.")

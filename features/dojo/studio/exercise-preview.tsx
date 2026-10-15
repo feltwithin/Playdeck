@@ -138,6 +138,7 @@ function toServed(item: ParsedItem): ServedItemPayload {
     prompt: item.prompt,
     ...(item.options ? { options: item.options } : {}),
     ...(item.correctIndex != null ? { correctIndex: item.correctIndex } : {}),
+    ...(item.correctIndices ? { correctIndices: item.correctIndices } : {}),
     ...(item.answerSpec ? { answerSpec: item.answerSpec } : {}),
     explanation: item.explanation,
     ...(item.solutionSteps ? { solutionSteps: item.solutionSteps } : {}),
@@ -192,11 +193,13 @@ function PreviewPlayer({ item }: { item: ParsedItem }) {
           counts={block.options.map(() => 0)}
           answeredCount={0}
           myAnswer={myAnswer}
+          myAnswers={answered?.response.kind === "options" ? answered.response.indices : null}
           myAnswerLatex={answered ? responseLatex(served, answered.response) : null}
           myAnswerRaw={answered ? responseRaw(answered.response) : null}
           audienceAccountId="preview"
           accountReady
           onSubmit={(index) => void answer({ kind: "option", index })}
+          onSubmitMany={(indices) => void answer({ kind: "options", indices })}
           onSubmitInput={(value) => void answer({ kind: "math", value })}
         />
       </div>

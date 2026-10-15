@@ -223,6 +223,10 @@ it("validates the topic", async () => {
           r.errors.push(`${where}: the grader does not accept the item's own answer.`)
         }
       }
+      // The card already says "Select all that apply" on a multi-select.
+      if (item.correctIndices && /(select|check|choose|pick) all/i.test(item.prompt)) {
+        r.warnings.push(`${where}: a multi-select shows "Select all that apply" itself; drop it from the prompt.`)
+      }
       if (item.options) {
         const seen = new Set<string>()
         for (const o of item.options) {

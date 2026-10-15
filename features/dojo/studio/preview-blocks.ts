@@ -10,6 +10,7 @@ export function itemToLessonBlock(item: ParsedItem): LessonBlock {
       prompt: item.prompt,
       options: item.options!.map((o) => o.markdown) as [string, string, string, string, string],
       correctIndex: item.correctIndex!,
+      ...(item.correctIndices ? { correctIndices: item.correctIndices } : {}),
       explanation: item.explanation,
     }
   }

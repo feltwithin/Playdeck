@@ -67,6 +67,18 @@ describe("gradeServedItem", () => {
     expect((await gradeServedItem(typed, { kind: "math", value: wrong })).correct).toBe(false)
   })
 
+  it("grades a multi-select all or nothing, in any order", async () => {
+    const multi: ServedItemPayload = { ...mcq, correctIndex: 0, correctIndices: [0, 2] }
+    const grade = (indices: number[]) =>
+      gradeServedItem(multi, { kind: "options", indices }).then((g) => g.correct)
+    expect(await grade([2, 0])).toBe(true)
+    expect(await grade([0])).toBe(false)
+    expect(await grade([0, 1, 2])).toBe(false)
+    expect(await grade([0, 0])).toBe(false)
+    await expect(gradeServedItem(multi, { kind: "option", index: 0 })).rejects.toThrow()
+    await expect(gradeServedItem(mcq, { kind: "options", indices: [1] })).rejects.toThrow()
+  })
+
   it("refuses a response of the wrong kind", async () => {
     await expect(gradeServedItem(typed, { kind: "option", index: 0 })).rejects.toThrow()
     await expect(
@@ -85,6 +97,11 @@ describe("servedItemToQuestionBlock", () => {
     expect(servedItemToQuestionBlock({ ...mcq, servedAtMs: 2000 }).questionKey).not.toBe(
       block.questionKey
     )
+  })
+
+  it("marks every correct option of a multi-select", () => {
+    const block = servedItemToQuestionBlock({ ...mcq, correctIndex: 0, correctIndices: [0, 2] })
+    expect(block.options.map((o) => o.isCorrect)).toEqual([true, false, true])
   })
 
   it("maps typed items to the card's input form", () => {
