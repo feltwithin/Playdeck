@@ -687,7 +687,10 @@ export default defineSchema({
         paid: v.array(v.union(v.literal("fresh"), v.literal("exam"))),
       })
     ),
-  }).index("by_uid_and_day", ["uid", "day"]),
+  })
+    .index("by_uid_and_day", ["uid", "day"])
+    /** Studio's date-range XP leaderboard. */
+    .index("by_day", ["day"]),
 
   /** A student's Dojo preferences. A missing row means the defaults. */
   dojoStudentSettings: defineTable({

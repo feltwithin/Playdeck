@@ -24,6 +24,7 @@ import {
 import { toErrorMessage } from "@/features/live/mutation-errors"
 
 import { DraftsLink } from "./drafts"
+import { XpLeaderboard } from "./leaderboard"
 import { courseStatusTone, Pill, StudioHeader } from "./studio-ui"
 import { SketchLoader } from "../sketch-loader"
 
@@ -80,6 +81,7 @@ export function DojoCoursesPage() {
           </table>
         </div>
       )}
+      {courses && courses.length > 0 ? <XpLeaderboard courses={courses} /> : null}
     </div>
   )
 }
