@@ -20,6 +20,8 @@ describe("expressionsEquivalent", () => {
     ["\\frac{1}{2}", "50\\%"],
     ["-3", "−3"],
     ["12", "3\\cdot 4"],
+    ["9+k", "k+9"],
+    ["\\frac{k(k+9)}{2}", "\\frac{\\left.k\\left(9+k\\right.\\right)}{2}"],
   ])("accepts %s ≡ %s", async (expected, student) => {
     expect(await expressionsEquivalent(expected, student)).toBe(true)
   })
@@ -34,6 +36,7 @@ describe("expressionsEquivalent", () => {
     ["1", "\\frac{"],
     ["1", "\\sqrt{-1}"],
     ["2", "\\frac{1}{0}"],
+    ["k(k+9)", "k\\left(9+k"],
   ])("rejects %s vs %s", async (expected, student) => {
     expect(await expressionsEquivalent(expected, student)).toBe(false)
   })

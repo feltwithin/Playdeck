@@ -85,12 +85,27 @@ function close(a: number, b: number, tolerance?: number): boolean {
   )
 }
 
+/**
+ * The math field can leave invisible delimiters (`\left.`, `\right.`) around
+ * mis-nested parens, e.g. `\left.k\left(9+k\right.\right)` for `k(9+k)`,
+ * which Compute Engine rejects. Drop them and unwrap sized parens/brackets.
+ */
+function normalizeDelimiters(latex: string): string {
+  return latex
+    .replace(/\\left\.|\\right\./g, "")
+    .replace(/\\left\s*([([])/g, "$1")
+    .replace(/\\right\s*([)\]])/g, "$1")
+}
+
 function parse(ce: ComputeEngine, latex: string): Expression | null {
   const trimmed = latex.trim()
   if (!trimmed) return null
   const expr = ce.parse(trimmed)
-  if (hasError(expr)) return null
-  return expr
+  if (!hasError(expr)) return expr
+  const normalized = normalizeDelimiters(trimmed)
+  if (normalized === trimmed) return null
+  const retry = ce.parse(normalized)
+  return hasError(retry) ? null : retry
 }
 
 /** Synchronous core; `ce` must already be loaded. */
