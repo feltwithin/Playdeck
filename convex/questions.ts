@@ -43,17 +43,23 @@ export const listStates = query({
  * Presenter sees every answer; guests only see their own rows.
  * Session-wide reads keep the newest rows, so a session past the cap still
  * shows answers to the question that is open now.
+ * `mine` (students) returns only the caller's rows without reading the
+ * session, so session patches (every slide change) don't re-run it.
  */
 export const listSubmissions = query({
   args: {
     sessionId: v.id("liveSessions"),
     questionKey: v.optional(v.string()),
+    mine: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
-    const session = await ctx.db.get("liveSessions", args.sessionId)
-    if (!session) return []
-    const isPresenter = session.presenterId === user.uid
+    let isPresenter = false
+    if (!args.mine) {
+      const session = await ctx.db.get("liveSessions", args.sessionId)
+      if (!session) return []
+      isPresenter = session.presenterId === user.uid
+    }
     if (args.questionKey) {
       if (isPresenter) {
         return await ctx.db

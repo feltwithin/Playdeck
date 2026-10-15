@@ -192,6 +192,8 @@ export function reviewDueFn(
   }
 }
 
+const ENROLLMENT_TOUCH_MS = 60 * 60 * 1000
+
 /**
  * Public-only students get an enrolment row on first use so the course shows
  * under "Your courses"; class students don't need one.
@@ -210,7 +212,10 @@ export async function touchEnrollment(
     )
     .first()
   if (row) {
-    await ctx.db.patch("dojoEnrollments", row._id, { lastActiveMs: nowMs })
+    // Hourly at most: every patch re-runs the catalog queries that read it.
+    if (nowMs - row.lastActiveMs >= ENROLLMENT_TOUCH_MS) {
+      await ctx.db.patch("dojoEnrollments", row._id, { lastActiveMs: nowMs })
+    }
   } else if (view.classIds.length === 0) {
     await ctx.db.insert("dojoEnrollments", {
       uid,

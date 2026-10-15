@@ -224,13 +224,6 @@ export const getCourse = query({
       nowMs: args.nowMs,
     })
 
-    const served = await ctx.db
-      .query("dojoServed")
-      .withIndex("by_uid_and_courseId", (q) =>
-        q.eq("uid", user.uid).eq("courseId", course._id)
-      )
-      .first()
-
     return {
       course: {
         id: course._id,
@@ -240,7 +233,6 @@ export const getCourse = query({
       },
       totals: { passed: passedCount, total: enabledKps.length },
       next,
-      servedKpId: served?.kpId ?? null,
       topics,
       reviews: {
         due: dueCount,

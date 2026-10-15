@@ -291,6 +291,39 @@ describe("question lifecycle", () => {
     expect(all.some((row) => row.questionKey === QUESTION_KEY)).toBe(true)
   })
 
+  test("mine returns only the caller's own answers", async () => {
+    const { asPresenter, asA, asB, sessionId, startQuestion } = await setup()
+    await startQuestion()
+    for (const [as, optionIndex] of [
+      [asA, 1],
+      [asB, 2],
+    ] as const) {
+      await as.mutation(api.questions.submit, {
+        sessionId,
+        questionKey: QUESTION_KEY,
+        optionIndex,
+        optionCount: 4,
+      })
+    }
+    const mineA = await asA.query(api.questions.listSubmissions, {
+      sessionId,
+      mine: true,
+    })
+    expect(mineA.map((row) => row.optionIndex)).toEqual([1])
+    const scoped = await asB.query(api.questions.listSubmissions, {
+      sessionId,
+      questionKey: QUESTION_KEY,
+      mine: true,
+    })
+    expect(scoped.map((row) => row.optionIndex)).toEqual([2])
+    // Even the presenter gets only their own (none) with `mine`.
+    const presenterMine = await asPresenter.query(api.questions.listSubmissions, {
+      sessionId,
+      mine: true,
+    })
+    expect(presenterMine).toEqual([])
+  })
+
   test("restart clears answers and results and reopens the question", async () => {
     const { asPresenter, asA, sessionId, startQuestion } = await setup()
     await startQuestion()

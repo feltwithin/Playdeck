@@ -66,6 +66,7 @@ function JoinLiveSessionView({
   const collections = useLiveSessionCollections(sessionId, {
     activePollKey,
     skipPollVotes: activePollKey == null,
+    mineOnly: true,
   })
 
   if (sessionState.loading) {

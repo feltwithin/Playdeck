@@ -89,6 +89,11 @@ export type LiveSessionCollectionsOpts = {
    * Without a key the presenter would get every answer in the session.
    */
   skipSubmissions?: boolean
+  /**
+   * Only the viewer's own answers (students). The server then skips the
+   * session read, so slide changes don't re-run the query for everyone.
+   */
+  mineOnly?: boolean
   /** @deprecated Server scopes submissions by the authenticated identity. */
   viewerUid?: string | null
   /** @deprecated Server derives presenter status from the identity. */
@@ -116,7 +121,11 @@ export function useLiveSessionCollections(
   const submissionRows = useQuery(
     api.questions.listSubmissions,
     id && submissionsEnabled
-      ? { ...id, questionKey: activeQuestionKey }
+      ? {
+          ...id,
+          questionKey: activeQuestionKey,
+          ...(opts?.mineOnly ? { mine: true } : {}),
+        }
       : "skip"
   )
   const resultRows = useQuery(api.questions.listResults, id ?? "skip")

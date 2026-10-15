@@ -68,7 +68,10 @@ vi.mock("convex/react", async () => {
     h.store.set({ ...h.store.current!, answered: { responseType, response, correct, result } })
     return result
   }
+  // `useStableQuery` uses the uncached hook: same fake as the cached one.
+  const { useQuery } = await import("convex-helpers/react/cache/hooks")
   return {
+    useQuery,
     useMutation: (ref: Parameters<typeof getFunctionName>[0]) => {
       const name = getFunctionName(ref)
       if (name.endsWith(":serveNext")) return serveNext
@@ -93,7 +96,6 @@ const map = {
   course: { id: "course1", slug: "statistics", title: "Statistics", passRingTarget: 0.8 },
   totals: { passed: 1, total: 4 },
   next: { kind: "practice", kpId: "kp2", label: "Keep going: Using the complement" },
-  servedKpId: null,
   reviews: { due: 0 },
   exams: [],
   topics: [
