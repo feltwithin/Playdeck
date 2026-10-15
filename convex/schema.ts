@@ -428,6 +428,41 @@ export default defineSchema({
     .index("by_topicId_and_kind", ["topicId", "kind"])
     .index("by_courseId_and_key", ["courseId", "key"]),
 
+  /**
+   * One course's live (non-retired) topics, KPs and lessons, with only the
+   * fields the engine and course map read. Rebuilt at the end of each
+   * publish, so a practice click reads this one row instead of every row.
+   */
+  dojoCourseGraphs: defineTable({
+    courseId: v.id("dojoCourses"),
+    topics: v.array(
+      v.object({
+        id: v.id("dojoTopics"),
+        key: v.string(),
+        title: v.string(),
+        order: v.number(),
+      })
+    ),
+    kps: v.array(
+      v.object({
+        id: v.id("dojoKps"),
+        topicId: v.id("dojoTopics"),
+        title: v.string(),
+        order: v.number(),
+        prerequisiteKpIds: v.array(v.id("dojoKps")),
+        entryB: v.number(),
+        passB: v.number(),
+      })
+    ),
+    lessons: v.array(
+      v.object({
+        id: v.id("dojoLessons"),
+        topicId: v.id("dojoTopics"),
+        kind: v.union(v.literal("full"), v.literal("recap"), v.literal("alternative")),
+      })
+    ),
+  }).index("by_courseId", ["courseId"]),
+
   /** A lesson's compiled blocks. Lesson checks are client-graded, so answers may ship. */
   dojoLessonBodies: defineTable({
     lessonId: v.id("dojoLessons"),

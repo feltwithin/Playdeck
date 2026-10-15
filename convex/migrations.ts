@@ -2,6 +2,7 @@ import { v } from "convex/values"
 
 import { internal } from "./_generated/api"
 import { internalMutation } from "./_generated/server"
+import { rebuildCourseGraph } from "./dojo/lib/courseModel"
 
 const BATCH = 50
 
@@ -135,6 +136,23 @@ export const sessionDecks = internalMutation({
     }
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.migrations.sessionDecks, {
+        cursor: page.continueCursor,
+      })
+    }
+    return null
+  },
+})
+
+/** Writes each course's graph row (`dojoCourseGraphs`), one course per run. */
+export const courseGraphs = internalMutation({
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
+  handler: async (ctx, args) => {
+    const page = await ctx.db
+      .query("dojoCourses")
+      .paginate({ numItems: 1, cursor: args.cursor ?? null })
+    for (const course of page.page) await rebuildCourseGraph(ctx, course._id)
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.courseGraphs, {
         cursor: page.continueCursor,
       })
     }

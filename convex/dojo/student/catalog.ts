@@ -12,9 +12,9 @@ import {
   requireDojoStudent,
 } from "../lib/access"
 import { loadCatalog, MAX_LINKS_PER_CLASS } from "../lib/catalog"
-import { loadCourseTree } from "../lib/courseTree"
+import { loadCourseOutline } from "../lib/courseTree"
 
-/** `loadCourseTree` bounds a fork's KPs per content course, so allow both. */
+/** `loadCourseOutline` bounds a fork's KPs per content course, so allow both. */
 const MAX_KPS = 802
 
 /**
@@ -28,7 +28,7 @@ export const listCourses = query({
     const { mine, explore } = await loadCatalog(ctx, user.uid)
 
     async function summarise(course: Doc<"dojoCourses">) {
-      const tree = await loadCourseTree(ctx, course._id)
+      const tree = await loadCourseOutline(ctx, course._id)
       const kpIds = new Set<string>(tree.kps.map((k) => k._id))
       return { kpIds, topics: tree.topics.length }
     }

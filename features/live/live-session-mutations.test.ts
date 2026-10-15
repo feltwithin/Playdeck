@@ -7,8 +7,11 @@ import type { Id } from "@/convex/_generated/dataModel"
 import {
   gradeTypedQuestionResponse,
   mapLiveSessionDoc,
+  optimisticPollVote,
+  optimisticSlideIndex,
   optimisticStartQuestion,
   optimisticStopQuestion,
+  optimisticSubmitAnswer,
 } from "@/features/live/live-session-mutations"
 import {
   INPUT_CORRECT_INDEX,
@@ -75,20 +78,27 @@ describe("gradeTypedQuestionResponse", () => {
 
 /** In-memory stand-in for Convex's optimistic local store. */
 function fakeStore(): OptimisticLocalStore & {
-  peek: (name: string) => unknown
+  peek: (name: string, args?: unknown) => unknown
 } {
-  const values = new Map<string, unknown>()
+  const values = new Map<string, { name: string; args: unknown; value: unknown }>()
   const key = (query: unknown, args: unknown) =>
     `${getFunctionName(query as never)}:${JSON.stringify(args)}`
   return {
     getQuery: (query: unknown, args?: unknown) =>
-      values.get(key(query, args ?? {})),
+      values.get(key(query, args ?? {}))?.value,
     setQuery: (query: unknown, args: unknown, value: unknown) => {
-      values.set(key(query, args), value)
+      values.set(key(query, args), {
+        name: getFunctionName(query as never),
+        args,
+        value,
+      })
     },
-    getAllQueries: () => [],
-    peek: (name: string) =>
-      values.get(`${name}:${JSON.stringify({ sessionId: SESSION })}`),
+    getAllQueries: (query: unknown) =>
+      [...values.values()]
+        .filter((entry) => entry.name === getFunctionName(query as never))
+        .map(({ args, value }) => ({ args, value })),
+    peek: (name: string, args: unknown = { sessionId: SESSION }) =>
+      values.get(`${name}:${JSON.stringify(args)}`)?.value,
   } as never
 }
 
@@ -153,5 +163,70 @@ describe("optimistic question updates", () => {
     const store = fakeStore()
     optimisticStartQuestion(store, { sessionId: SESSION, questionKey: "q1" })
     expect(store.peek("questions:listStates")).toBeUndefined()
+  })
+})
+
+describe("optimistic student updates", () => {
+  const POLL_ARGS = { sessionId: SESSION, pollKey: "p1" }
+  const SUB_ARGS = { sessionId: SESSION, mine: true }
+
+  test("a vote is added, then changed in place", () => {
+    const store = fakeStore()
+    const other = { uid: "u2", pollKey: "p1", optionIndex: 0 }
+    store.setQuery(api.polls.listVotes, POLL_ARGS as never, [other] as never)
+    // A different poll's tally is left alone.
+    store.setQuery(
+      api.polls.listVotes,
+      { sessionId: SESSION, pollKey: "p2" } as never,
+      [] as never
+    )
+    const vote = { ...POLL_ARGS, optionIndex: 2, optionCount: 3 }
+    optimisticPollVote(store, vote, "u1")
+    expect(store.peek("polls:listVotes", POLL_ARGS)).toMatchObject([
+      other,
+      { uid: "u1", pollKey: "p1", optionIndex: 2 },
+    ])
+    expect(
+      store.peek("polls:listVotes", { sessionId: SESSION, pollKey: "p2" })
+    ).toEqual([])
+
+    optimisticPollVote(store, { ...vote, optionIndex: 1 }, "u1")
+    const rows = store.peek("polls:listVotes", POLL_ARGS) as {
+      uid: string
+      optionIndex: number
+    }[]
+    expect(rows).toHaveLength(2)
+    expect(rows[1]).toMatchObject({ uid: "u1", optionIndex: 1 })
+  })
+
+  test("an answer shows as submitted once, keeping a typed answer's LaTeX", () => {
+    const store = fakeStore()
+    store.setQuery(api.questions.listSubmissions, SUB_ARGS as never, [] as never)
+    const answer = {
+      sessionId: SESSION,
+      questionKey: "q1",
+      optionIndex: 0,
+      optionCount: 2,
+      answerLatex: "\\frac{1}{2}",
+    }
+    optimisticSubmitAnswer(store, answer, "u1")
+    optimisticSubmitAnswer(store, { ...answer, optionIndex: 1 }, "u1")
+    expect(store.peek("questions:listSubmissions", SUB_ARGS)).toMatchObject([
+      { uid: "u1", questionKey: "q1", optionIndex: 0, answerLatex: "\\frac{1}{2}" },
+    ])
+  })
+
+  test("a slide change moves the session, clamped like the server", () => {
+    const store = fakeStore()
+    store.setQuery(
+      api.liveSessions.getState,
+      { sessionId: SESSION } as never,
+      { _id: SESSION, activeSlideIndex: 0 } as never
+    )
+    optimisticSlideIndex(store, { sessionId: SESSION, index: 9, slideCount: 4 })
+    expect(
+      (store.peek("liveSessions:getState") as { activeSlideIndex: number })
+        .activeSlideIndex
+    ).toBe(3)
   })
 })

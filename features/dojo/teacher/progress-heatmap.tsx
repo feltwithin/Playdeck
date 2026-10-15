@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation, usePaginatedQuery, useQuery } from "convex/react"
+import { useMutation, useQuery } from "convex/react"
 import { useMemo, useState } from "react"
 
 import { api } from "@/convex/_generated/api"
@@ -17,6 +17,7 @@ import {
 } from "@/design-system"
 import { formatRelativeTimeShort } from "@/lib/format-relative-time"
 
+import { usePolledHeatmap } from "./use-polled-heatmap"
 import { agoFromMs, useRun } from "./use-run"
 import { SketchLoader } from "../sketch-loader"
 
@@ -41,11 +42,7 @@ const STATUS_LABEL: Record<string, string> = {
 /** studio.md §3.4: students × skills, plus the student drawer. */
 export function ProgressHeatmap({ classId, courseId }: Props) {
   const columns = useQuery(api.dojo.teacher.progress.heatmapColumns, { classId, courseId })
-  const { results, status, loadMore } = usePaginatedQuery(
-    api.dojo.teacher.progress.classHeatmap,
-    { classId, courseId },
-    { initialNumItems: 25 }
-  )
+  const { results, status, loadMore, error } = usePolledHeatmap(classId, courseId)
   const [sort, setSort] = useState<Sort>("name")
   const [topic, setTopic] = useState<string>("all")
   const [open, setOpen] = useState<{ uid: string; name: string } | null>(null)
@@ -65,6 +62,9 @@ export function ProgressHeatmap({ classId, courseId }: Props) {
     return r
   }, [results, sort])
 
+  if (status === "LoadingFirstPage" && error) {
+    return <EmptyState title="Couldn't load progress" description={error.message} />
+  }
   if (columns === undefined || status === "LoadingFirstPage") {
     return <SketchLoader className="h-48" />
   }
@@ -178,7 +178,7 @@ export function ProgressHeatmap({ classId, courseId }: Props) {
         </table>
       </div>
       {status === "CanLoadMore" ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => loadMore(25)}>
+        <Button type="button" variant="outline" size="sm" onClick={loadMore}>
           Load more students
         </Button>
       ) : null}

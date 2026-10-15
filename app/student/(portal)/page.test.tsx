@@ -29,12 +29,6 @@ vi.mock("@/features/live/convex-provider", () => ({
 }))
 
 vi.mock("@/features/live/use-live-session", () => ({
-  useJoinSessionPlayers: () => ({
-    data: [],
-    loading: false,
-    error: null,
-    retry: vi.fn(),
-  }),
   useLiveSession: (sessionId: string | null) => ({
     ...liveSession.value,
     sessionId,

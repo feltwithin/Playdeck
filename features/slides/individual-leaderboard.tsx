@@ -1,4 +1,8 @@
+"use client"
+
 import { cn } from "@/design-system"
+import { useIndividualLeaderboard } from "@/features/live/live-session-state"
+import { useSessionPlayers } from "@/features/live/use-live-session"
 
 export type IndividualLeaderboardRowInput = {
   uid: string
@@ -66,4 +70,24 @@ export function IndividualLeaderboard({
       })}
     </ol>
   )
+}
+
+/**
+ * The audience's leaderboard. It follows the whole class list only while
+ * mounted (the board is open), so joins and reveals don't re-send every
+ * player to every student the rest of the time.
+ */
+export function SessionLeaderboard({
+  sessionId,
+  highlightUid,
+}: {
+  sessionId: string
+  highlightUid?: string
+}) {
+  const players = useSessionPlayers(sessionId)
+  const rows = useIndividualLeaderboard(players.data)
+  if (players.loading) {
+    return <p className="text-xs text-muted-foreground">Loading…</p>
+  }
+  return <IndividualLeaderboard rows={rows} highlightUid={highlightUid} />
 }

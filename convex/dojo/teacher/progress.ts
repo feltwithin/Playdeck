@@ -10,9 +10,9 @@ import {
   requireLinkedClass,
 } from "../lib/access"
 import { rowToCard, rowToModel } from "../lib/courseModel"
-import { enabledKpIds, loadCourseTree } from "../lib/courseTree"
+import { enabledKpIds, loadCourseOutline, loadCourseTree } from "../lib/courseTree"
 import { pPass } from "../engine/pass"
-import { loadStudentState } from "../student/state"
+import { loadKpStates, loadStudentState } from "../student/state"
 
 const MAX_ATTEMPTS = 30
 const MAX_PROGRESS_ROWS = 100
@@ -24,7 +24,7 @@ export const heatmapColumns = query({
   args: { classId: v.id("classes"), courseId: v.id("dojoCourses") },
   handler: async (ctx, args) => {
     const { link } = await requireLinkedClass(ctx, args.classId, args.courseId)
-    const tree = await loadCourseTree(ctx, args.courseId)
+    const tree = await loadCourseOutline(ctx, args.courseId)
     const enabled = enabledKpIds(tree, link)
     const noTopic = new Set<string>(link.disabledTopicIds)
     return tree.topics
@@ -50,7 +50,7 @@ export const classHeatmap = query({
   },
   handler: async (ctx, args) => {
     const { link } = await requireLinkedClass(ctx, args.classId, args.courseId)
-    const tree = await loadCourseTree(ctx, args.courseId)
+    const tree = await loadCourseOutline(ctx, args.courseId)
     const enabled = enabledKpIds(tree, link)
     const kpById = new Map(tree.kps.map((k) => [k._id as string, k]))
     const progressCourseId = await progressCourseIdFor(ctx, args.courseId)
@@ -62,14 +62,14 @@ export const classHeatmap = query({
 
     const rows = []
     for (const member of page.page) {
-      const { states } = await loadStudentState(ctx, member.uid, progressCourseId)
+      const states = await loadKpStates(ctx, member.uid, progressCourseId)
       const cells: Record<string, { status: Doc<"dojoKpStates">["status"]; pPass: number }> = {}
       let lastActiveMs = 0
-      for (const [kpId, row] of states) {
+      for (const row of states) {
         lastActiveMs = Math.max(lastActiveMs, row.lastAttemptMs ?? 0)
-        const kp = kpById.get(kpId)
-        if (!kp || !enabled.has(kpId)) continue
-        cells[kpId] = { status: row.status, pPass: pPass(rowToModel(row), kp) }
+        const kp = kpById.get(row.kpId)
+        if (!kp || !enabled.has(row.kpId)) continue
+        cells[row.kpId] = { status: row.status, pPass: pPass(rowToModel(row), kp) }
       }
       rows.push({
         uid: member.uid,

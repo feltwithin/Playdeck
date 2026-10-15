@@ -19,6 +19,40 @@ export const list = query({
   },
 })
 
+/**
+ * The caller's own player row. Students follow this instead of `list`, so a
+ * classmate joining or the points update at a reveal re-runs only the rows
+ * that changed for them, not the whole class for everyone.
+ */
+export const me = query({
+  args: { sessionId: v.id("liveSessions") },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx)
+    return await ctx.db
+      .query("players")
+      .withIndex("by_sessionId_and_uid", (q) =>
+        q.eq("sessionId", args.sessionId).eq("uid", user.uid)
+      )
+      .first()
+  },
+})
+
+/** Whether another player in the session already uses this name. */
+export const nameTaken = query({
+  args: { sessionId: v.id("liveSessions"), name: v.string() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx)
+    const wanted = args.name.trim().toLowerCase()
+    const rows = await ctx.db
+      .query("players")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .take(MAX_PLAYERS)
+    return rows.some(
+      (p) => p.uid !== user.uid && p.name.trim().toLowerCase() === wanted
+    )
+  },
+})
+
 /** Recent player rows checked when looking for a session to rejoin. */
 const RESUME_LOOKBACK = 20
 

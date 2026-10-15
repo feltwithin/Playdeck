@@ -224,10 +224,30 @@ export async function updateLiveSlideIndex(
   slideCount: number
 ): Promise<void> {
   if (!db) return
-  await db.mutation(api.liveSessions.updateSlideIndex, {
-    sessionId: sessionId(sessionIdValue),
-    index,
-    slideCount,
+  await db.mutation(
+    api.liveSessions.updateSlideIndex,
+    {
+      sessionId: sessionId(sessionIdValue),
+      index,
+      slideCount,
+    },
+    { optimisticUpdate: optimisticSlideIndex }
+  )
+}
+
+/** Move the cached session to the new slide on click. */
+export function optimisticSlideIndex(
+  store: OptimisticLocalStore,
+  args: FunctionArgs<typeof api.liveSessions.updateSlideIndex>
+): void {
+  if (args.slideCount < 1) return
+  const queryArgs = { sessionId: args.sessionId }
+  const session = store.getQuery(api.liveSessions.getState, queryArgs)
+  if (!session) return
+  store.setQuery(api.liveSessions.getState, queryArgs, {
+    ...session,
+    // Same clamp as the server.
+    activeSlideIndex: Math.min(Math.max(0, args.index), args.slideCount - 1),
   })
 }
 
@@ -356,20 +376,63 @@ export async function closePoll(
   }
 }
 
+/**
+ * Show the viewer's vote in every cached tally for this poll on click; the
+ * server result replaces it (or rolls it back if the vote is refused).
+ */
+export function optimisticPollVote(
+  store: OptimisticLocalStore,
+  args: FunctionArgs<typeof api.polls.upsertVote>,
+  uid: string
+): void {
+  for (const { args: queryArgs, value } of store.getAllQueries(
+    api.polls.listVotes
+  )) {
+    if (value === undefined || queryArgs.sessionId !== args.sessionId) continue
+    if (queryArgs.pollKey != null && queryArgs.pollKey !== args.pollKey) continue
+    const mine = value.find(
+      (row) => row.uid === uid && row.pollKey === args.pollKey
+    )
+    const next = mine
+      ? value.map((row) =>
+          row === mine ? { ...row, optionIndex: args.optionIndex } : row
+        )
+      : [
+          ...value,
+          {
+            _id: `optimistic:${args.pollKey}` as Id<"pollVotes">,
+            _creationTime: Date.now(),
+            sessionId: args.sessionId,
+            uid,
+            pollKey: args.pollKey,
+            optionIndex: args.optionIndex,
+          },
+        ]
+    store.setQuery(api.polls.listVotes, queryArgs, next)
+  }
+}
+
 export async function upsertPollVote(
   db: Db,
   sessionIdValue: string,
-  _uid: string,
+  uid: string,
   args: { pollKey: string; optionIndex: number; optionCount: number }
 ): Promise<{ ok: true; warnings?: string[] } | { ok: false; error: string }> {
   if (!db) return { ok: false, error: NOT_CONNECTED }
   try {
-    await db.mutation(api.polls.upsertVote, {
-      sessionId: sessionId(sessionIdValue),
-      pollKey: args.pollKey,
-      optionIndex: args.optionIndex,
-      optionCount: args.optionCount,
-    })
+    await db.mutation(
+      api.polls.upsertVote,
+      {
+        sessionId: sessionId(sessionIdValue),
+        pollKey: args.pollKey,
+        optionIndex: args.optionIndex,
+        optionCount: args.optionCount,
+      },
+      {
+        optimisticUpdate: (store, mutationArgs) =>
+          optimisticPollVote(store, mutationArgs, uid),
+      }
+    )
     return { ok: true }
   } catch (e) {
     return { ok: false, error: toErrorMessage(e) ?? "Could not record your vote." }
@@ -660,10 +723,45 @@ export async function restartQuestion(
   }
 }
 
+/**
+ * Show the viewer's answer as submitted on click; the server result
+ * replaces it (or rolls it back if the answer is refused).
+ */
+export function optimisticSubmitAnswer(
+  store: OptimisticLocalStore,
+  args: FunctionArgs<typeof api.questions.submit>,
+  uid: string
+): void {
+  for (const { args: queryArgs, value } of store.getAllQueries(
+    api.questions.listSubmissions
+  )) {
+    if (value === undefined || queryArgs.sessionId !== args.sessionId) continue
+    if (queryArgs.questionKey != null && queryArgs.questionKey !== args.questionKey) {
+      continue
+    }
+    if (value.some((row) => row.uid === uid && row.questionKey === args.questionKey)) {
+      continue
+    }
+    store.setQuery(api.questions.listSubmissions, queryArgs, [
+      {
+        _id: `optimistic:${args.questionKey}` as Id<"questionSubmissions">,
+        _creationTime: Date.now(),
+        sessionId: args.sessionId,
+        uid,
+        questionKey: args.questionKey,
+        optionIndex: args.optionIndex,
+        submittedAtMs: Date.now(),
+        ...(args.answerLatex != null ? { answerLatex: args.answerLatex } : {}),
+      },
+      ...value,
+    ])
+  }
+}
+
 export async function submitQuestionAnswer(
   db: Db,
   sessionIdValue: string,
-  _uid: string,
+  uid: string,
   args: {
     questionKey: string
     optionIndex: number
@@ -674,13 +772,20 @@ export async function submitQuestionAnswer(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!db) return { ok: false, error: NOT_CONNECTED }
   try {
-    await db.mutation(api.questions.submit, {
-      sessionId: sessionId(sessionIdValue),
-      questionKey: args.questionKey,
-      optionIndex: args.optionIndex,
-      optionCount: args.optionCount,
-      ...(args.answerLatex != null ? { answerLatex: args.answerLatex } : {}),
-    })
+    await db.mutation(
+      api.questions.submit,
+      {
+        sessionId: sessionId(sessionIdValue),
+        questionKey: args.questionKey,
+        optionIndex: args.optionIndex,
+        optionCount: args.optionCount,
+        ...(args.answerLatex != null ? { answerLatex: args.answerLatex } : {}),
+      },
+      {
+        optimisticUpdate: (store, mutationArgs) =>
+          optimisticSubmitAnswer(store, mutationArgs, uid),
+      }
+    )
     return { ok: true }
   } catch (e) {
     return {

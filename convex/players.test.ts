@@ -111,3 +111,38 @@ describe("players.myActiveSession", () => {
     ).resolves.toBeNull()
   })
 })
+
+describe("players.me and players.nameTaken", () => {
+  test("me returns only the caller's row, and null once kicked", async () => {
+    const { t, asPresenter, asStudent, sessionId } = await setup()
+    const asOther = t.withIdentity({ subject: "other" })
+    await asStudent.mutation(api.players.join, { sessionId, name: "Ada" })
+    await asOther.mutation(api.players.join, { sessionId, name: "Bo" })
+    await expect(
+      asStudent.query(api.players.me, { sessionId })
+    ).resolves.toMatchObject({ uid: "https://convex.test|student", name: "Ada" })
+    await asPresenter.mutation(api.players.kick, {
+      sessionId,
+      targetUid: "https://convex.test|student",
+    })
+    await expect(asStudent.query(api.players.me, { sessionId })).resolves.toBeNull()
+    await expect(
+      asOther.query(api.players.me, { sessionId })
+    ).resolves.toMatchObject({ name: "Bo" })
+  })
+
+  test("nameTaken ignores case and the caller's own name", async () => {
+    const { t, asStudent, sessionId } = await setup()
+    const asOther = t.withIdentity({ subject: "other" })
+    await asStudent.mutation(api.players.join, { sessionId, name: "Ada" })
+    await expect(
+      asOther.query(api.players.nameTaken, { sessionId, name: " ada " })
+    ).resolves.toBe(true)
+    await expect(
+      asStudent.query(api.players.nameTaken, { sessionId, name: "Ada" })
+    ).resolves.toBe(false)
+    await expect(
+      asOther.query(api.players.nameTaken, { sessionId, name: "Bo" })
+    ).resolves.toBe(false)
+  })
+})

@@ -1,6 +1,7 @@
 import type { Doc, Id } from "../../_generated/dataModel"
 import type { AppCtx } from "../../lib/identity"
 import { contentCourseIdsOf } from "./access"
+import { courseGraph, type ModelKp, type ModelTopic } from "./courseModel"
 
 /** Same bounds as `courseModel.ts` (+1 so overflow is detectable). */
 const MAX_TOPICS = 151
@@ -65,9 +66,43 @@ export async function loadCourseTree(
   return { topics, kps, lessons }
 }
 
+export type CourseOutline = { topics: ModelTopic[]; kps: ModelKp[] }
+
+/**
+ * `loadCourseTree`'s topics and KPs, from the course graphs: one row per
+ * content course instead of every row, for readers that need no lesson or
+ * full-row fields (catalog, heatmap).
+ */
+export async function loadCourseOutline(
+  ctx: AppCtx,
+  courseId: Id<"dojoCourses">
+): Promise<CourseOutline> {
+  const course = await ctx.db.get("dojoCourses", courseId)
+  if (!course) return { topics: [], kps: [] }
+  const off = new Set<string>([
+    ...(course.fork?.disabledTopicIds ?? []),
+    ...(course.fork?.disabledKpIds ?? []),
+  ])
+  const topics: ModelTopic[] = []
+  const kps: ModelKp[] = []
+  for (const id of contentCourseIdsOf(course)) {
+    const graph = await courseGraph(ctx, id)
+    for (const { id: _id, ...t } of graph.topics) {
+      if (!off.has(_id)) topics.push({ _id, ...t })
+    }
+    for (const { id: _id, ...k } of graph.kps) kps.push({ _id, ...k })
+  }
+  topics.sort((a, b) => a.order - b.order)
+  const topicIds = new Set<string>(topics.map((t) => t._id))
+  return {
+    topics,
+    kps: kps.filter((k) => !off.has(k._id) && topicIds.has(k.topicId)),
+  }
+}
+
 /** KPs a class's overlay leaves enabled: not disabled directly or via topic. */
 export function enabledKpIds(
-  tree: CourseTree,
+  tree: { kps: readonly Pick<ModelKp, "_id" | "topicId">[] },
   link: Pick<Doc<"dojoClassLinks">, "disabledKpIds" | "disabledTopicIds">
 ): Set<Id<"dojoKps">> {
   const noKp = new Set<string>(link.disabledKpIds)

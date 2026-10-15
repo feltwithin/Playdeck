@@ -16,6 +16,20 @@ import { rowToCard } from "../lib/courseModel"
 const MAX_STATES = 401
 
 /** A student's rows for one course, keyed by KP. */
+/** The student's KP states in a course, without the review cards. */
+export async function loadKpStates(
+  ctx: AppCtx,
+  uid: string,
+  courseId: Id<"dojoCourses">
+): Promise<Doc<"dojoKpStates">[]> {
+  return await ctx.db
+    .query("dojoKpStates")
+    .withIndex("by_uid_and_courseId_and_status", (q) =>
+      q.eq("uid", uid).eq("courseId", courseId)
+    )
+    .take(MAX_STATES)
+}
+
 export async function loadStudentState(
   ctx: AppCtx,
   uid: string,
@@ -24,12 +38,7 @@ export async function loadStudentState(
   states: Map<Id<"dojoKps">, Doc<"dojoKpStates">>
   cards: Map<Id<"dojoKps">, Doc<"dojoCards">>
 }> {
-  const stateRows = await ctx.db
-    .query("dojoKpStates")
-    .withIndex("by_uid_and_courseId_and_status", (q) =>
-      q.eq("uid", uid).eq("courseId", courseId)
-    )
-    .take(MAX_STATES)
+  const stateRows = await loadKpStates(ctx, uid, courseId)
   const cardRows = await ctx.db
     .query("dojoCards")
     .withIndex("by_uid_and_courseId_and_dueMs", (q) =>

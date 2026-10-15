@@ -8,6 +8,7 @@ import combinationsMd from "../../features/dojo/content/fixtures/combinations.md
 import { api } from "../_generated/api"
 import type { Id } from "../_generated/dataModel"
 import schema from "../schema"
+import { buildCourseGraph } from "./lib/courseModel"
 
 const modules = import.meta.glob("/convex/**/*.ts")
 
@@ -248,6 +249,19 @@ describe("dojo publish (M1 acceptance)", () => {
       const publishes = await ctx.db.query("dojoPublishes").collect()
       expect(publishes).toHaveLength(1)
       expect(publishes[0].summary.answerKeyChanges).toEqual([])
+    })
+  })
+
+  test("publish writes the course graph the engine reads", async () => {
+    const { t, courseId } = await publishedCourse()
+    await t.run(async (ctx) => {
+      const stored = await ctx.db
+        .query("dojoCourseGraphs")
+        .withIndex("by_courseId", (q) => q.eq("courseId", courseId))
+        .unique()
+      expect(stored).toMatchObject(await buildCourseGraph(ctx, courseId))
+      expect(stored!.kps).toHaveLength(5)
+      expect(stored!.lessons).toHaveLength(4)
     })
   })
 

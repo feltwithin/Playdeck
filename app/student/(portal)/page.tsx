@@ -7,7 +7,6 @@ import { useQuery } from "convex-helpers/react/cache/hooks"
 
 import { Button, buttonVariants, GlassLoader } from "@/design-system"
 import {
-  FormError,
   GlassField,
   PrimaryButton,
 } from "@/features/auth/components/glass-auth-ui"
@@ -17,6 +16,7 @@ import {
   parseMarkdownDocumentToSlides,
 } from "@/features/decks/slide-markdown-document"
 import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import { FullNameGate } from "@/features/live/full-name-gate"
 import { GlassPanel, JoinShell } from "@/features/live/join-shell"
 import { PinInput } from "@/features/live/pin-input"
@@ -28,7 +28,6 @@ import { resolveJoinCode } from "@/features/live/live-session-mutations"
 import { clearJoinViewerSessionStorage } from "@/features/live/join-session-storage"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import {
-  useJoinSessionPlayers,
   useLiveSession,
   useLiveSessionCollections,
   useMyActiveJoinSession,
@@ -277,13 +276,6 @@ export default function JoinPage() {
     }
   }, [resumed])
 
-  // Pre-join step only needs players for the username-taken check.
-  // The full bundle mounts in JoinLiveSessionView after join,
-  // so we subscribe to players-only here to avoid double listeners.
-  const players = useJoinSessionPlayers(
-    step === 2 && !sessionId ? resolvedSessionId : null
-  )
-
   const uid = user?.uid ?? ""
   const accountReady = !!user
 
@@ -392,31 +384,30 @@ export default function JoinPage() {
       return
     }
 
-    if (players.error) {
-      setError(`Lost connection to session: ${players.error.message}`)
-      return
-    }
-
-    if (players.loading) {
-      setError("Connecting to session... try again.")
-      return
-    }
-
-    const isTaken = players.data.some(
-      (p) =>
-        p.uid !== user.uid &&
-        p.name.trim().toLowerCase() === trimmedName.toLowerCase()
-    )
-
-    if (isTaken) {
-      setError("That username is already taken in this session.")
-      return
-    }
-
     // Inside the join click: lets the "you were picked" sound play later.
     unlockAudio()
     setBusy(true)
     try {
+      // One read at join time instead of following the whole class list.
+      const db = getConvexDb()
+      if (db) {
+        let isTaken: boolean
+        try {
+          isTaken = await db.query(api.players.nameTaken, {
+            sessionId: resolvedSessionId as Id<"liveSessions">,
+            name: trimmedName,
+          })
+        } catch (err) {
+          setError(
+            `Lost connection to session: ${err instanceof Error ? err.message : "try again."}`
+          )
+          return
+        }
+        if (isTaken) {
+          setError("That username is already taken in this session.")
+          return
+        }
+      }
       setDisplayName(trimmedName)
       setSessionId(resolvedSessionId)
     } finally {
@@ -450,10 +441,6 @@ export default function JoinPage() {
   }
 
   if (step === 2) {
-    const connectionError =
-      players.error && !error
-        ? `Lost connection to session: ${players.error.message}`
-        : null
     return (
       <JoinShell className="max-w-md">
         <GlassPanel className="flex flex-col gap-6 p-6 sm:p-8">
@@ -478,19 +465,6 @@ export default function JoinPage() {
               error={error}
               className="h-12 text-base font-semibold"
             />
-            <FormError>{connectionError}</FormError>
-            {players.error ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null)
-                  players.retry()
-                }}
-                className="h-10 rounded-xl bg-white/70 text-sm font-semibold text-[#1c2740] transition-colors hover:bg-white/85"
-              >
-                Retry connection
-              </button>
-            ) : null}
             <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
               <button
                 type="button"

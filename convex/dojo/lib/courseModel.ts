@@ -18,9 +18,13 @@ const MAX_KPS = 401
 const MAX_LESSONS = 501
 const MAX_ITEMS_PER_KP = 201
 
+type GraphDoc = Omit<Doc<"dojoCourseGraphs">, "_id" | "_creationTime">
+export type ModelTopic = { _id: Id<"dojoTopics"> } & Omit<GraphDoc["topics"][number], "id">
+export type ModelKp = { _id: Id<"dojoKps"> } & Omit<GraphDoc["kps"][number], "id">
+
 export type CourseModel = {
-  topics: Doc<"dojoTopics">[]
-  kps: Doc<"dojoKps">[]
+  topics: ModelTopic[]
+  kps: ModelKp[]
   /** Every non-retired KP, disabled ones flagged (routing follows them). */
   engineKps: EngineKp[]
   engineKpById: Map<string, EngineKp>
@@ -37,31 +41,94 @@ async function rowsOf<T>(
   return rows
 }
 
+/** One course's live topics, KPs and lessons, read from its rows. */
+export async function buildCourseGraph(
+  ctx: AppCtx,
+  courseId: Id<"dojoCourses">
+): Promise<GraphDoc> {
+  const topics = await ctx.db
+    .query("dojoTopics")
+    .withIndex("by_courseId_and_order", (q) => q.eq("courseId", courseId))
+    .take(MAX_TOPICS)
+  const kps = await ctx.db
+    .query("dojoKps")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+    .take(MAX_KPS)
+  const lessons = await ctx.db
+    .query("dojoLessons")
+    .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
+    .take(MAX_LESSONS)
+  return {
+    courseId,
+    topics: topics
+      .filter((t) => !t.retired)
+      .map((t) => ({ id: t._id, key: t.key, title: t.title, order: t.order })),
+    kps: kps
+      .filter((k) => !k.retired)
+      .map((k) => ({
+        id: k._id,
+        topicId: k.topicId,
+        title: k.title,
+        order: k.order,
+        prerequisiteKpIds: k.prerequisiteKpIds,
+        entryB: k.entryB,
+        passB: k.passB,
+      })),
+    lessons: lessons
+      .filter((l) => !l.retired)
+      .map((l) => ({ id: l._id, topicId: l.topicId, kind: l.kind })),
+  }
+}
+
+/** Writes (or replaces) a course's graph row from its current rows. */
+export async function rebuildCourseGraph(
+  ctx: MutationCtx,
+  courseId: Id<"dojoCourses">
+): Promise<void> {
+  const graph = await buildCourseGraph(ctx, courseId)
+  const existing = await ctx.db
+    .query("dojoCourseGraphs")
+    .withIndex("by_courseId", (q) => q.eq("courseId", courseId))
+    .unique()
+  if (existing) await ctx.db.replace("dojoCourseGraphs", existing._id, graph)
+  else await ctx.db.insert("dojoCourseGraphs", graph)
+}
+
+/** The stored graph, or one built from rows for a course published before graphs. */
+export async function courseGraph(
+  ctx: AppCtx,
+  courseId: Id<"dojoCourses">
+): Promise<GraphDoc> {
+  const stored = await ctx.db
+    .query("dojoCourseGraphs")
+    .withIndex("by_courseId", (q) => q.eq("courseId", courseId))
+    .unique()
+  return stored ?? (await buildCourseGraph(ctx, courseId))
+}
+
 /**
- * Rows → engine shapes for one course, as the student's overlay sees them.
- * A fork's model is its parent's rows plus its own (`view.contentCourseIds`).
+ * Course graphs → engine shapes for one course, as the student's overlay
+ * sees them. A fork's model is its parent's graph plus its own
+ * (`view.contentCourseIds`).
  */
 export async function loadCourseModel(
   ctx: AppCtx,
   view: CourseView
 ): Promise<CourseModel> {
-  const ids = view.contentCourseIds
-  const allTopics = await rowsOf(ids, (courseId) =>
-    ctx.db
-      .query("dojoTopics")
-      .withIndex("by_courseId_and_order", (q) => q.eq("courseId", courseId))
-      .take(MAX_TOPICS)
-  )
-  const topics = allTopics.filter((t) => !t.retired).sort((a, b) => a.order - b.order)
+  const graphs: GraphDoc[] = []
+  for (const courseId of view.contentCourseIds) {
+    graphs.push(await courseGraph(ctx, courseId))
+  }
+  const topics = graphs
+    .flatMap((g) => g.topics)
+    .map(({ id, ...t }): ModelTopic => ({ _id: id, ...t }))
+    .sort((a, b) => a.order - b.order)
   const topicById = new Map(topics.map((t) => [t._id as string, t]))
 
-  const allKps = await rowsOf(ids, (courseId) =>
-    ctx.db
-      .query("dojoKps")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-      .take(MAX_KPS)
-  )
-  const kps = allKps.filter((k) => !k.retired && topicById.has(k.topicId))
+  const kps = graphs
+    .flatMap((g) => g.kps)
+    .filter((k) => topicById.has(k.topicId))
+    .map(({ id, ...k }): ModelKp => ({ _id: id, ...k }))
   const kpIds = new Set<string>(kps.map((k) => k._id))
 
   const engineKps = kps.map((k): EngineKp => {
@@ -80,21 +147,16 @@ export async function loadCourseModel(
     }
   })
 
-  const lessonRows = await rowsOf(ids, (courseId) =>
-    ctx.db
-      .query("dojoLessons")
-      .withIndex("by_courseId_and_key", (q) => q.eq("courseId", courseId))
-      .take(MAX_LESSONS)
-  )
-  const lessons = lessonRows
-    .filter((l) => !l.retired && topicById.has(l.topicId))
+  const lessons = graphs
+    .flatMap((g) => g.lessons)
+    .filter((l) => topicById.has(l.topicId))
     .map(
       (l): EngineLesson => ({
-        id: l._id,
+        id: l.id,
         topicId: l.topicId,
         kind: l.kind,
         enabled:
-          !view.disabledLessonIds.has(l._id) &&
+          !view.disabledLessonIds.has(l.id) &&
           !view.disabledTopicIds.has(l.topicId),
       })
     )

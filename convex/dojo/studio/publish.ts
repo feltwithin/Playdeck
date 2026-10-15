@@ -26,7 +26,7 @@ import {
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { contentCourseIdsOf, requireDojoAdmin } from "../lib/access"
-import { lessonBlocks } from "../lib/courseModel"
+import { lessonBlocks, rebuildCourseGraph } from "../lib/courseModel"
 import {
   itemOptionValidator,
   lessonBlockValidator,
@@ -1018,6 +1018,7 @@ export const finalize = internalMutation({
     const course = await ctx.db.get("dojoCourses", args.courseId)
     if (!course) throw new Error("Publish: course disappeared.")
     await markPublished(ctx, course._id, args.sourceHashes)
+    await rebuildCourseGraph(ctx, course._id)
     const answerKeyChanges: Id<"dojoItems">[] = []
     for (const key of args.answerKeyChangeKeys) {
       const row = await itemRow(ctx, course._id, key)

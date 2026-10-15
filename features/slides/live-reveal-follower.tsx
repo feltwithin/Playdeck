@@ -29,7 +29,6 @@ import {
   isPollClosed,
   myQuestionAnswer,
   questionStatus,
-  useIndividualLeaderboard,
   useMyPollVote,
   usePollTally,
 } from "@/features/live/live-session-state"
@@ -48,7 +47,7 @@ import { MemoRevealSlideBody } from "@/features/slides/deck-reveal-presenter"
 import { InteractiveErrorCard } from "@/features/slides/interactive-error-card"
 import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
-import { IndividualLeaderboard } from "@/features/slides/individual-leaderboard"
+import { SessionLeaderboard } from "@/features/slides/individual-leaderboard"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import { GlassPanel } from "@/features/live/join-shell"
 import { liveFollowerPresenceAction } from "@/features/slides/live-follower-presence"
@@ -324,8 +323,8 @@ export function LiveRevealFollower({
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null
   const playPoints = myPlayerRecord?.playPoints ?? 0
 
-  // Audience leaderboard visibility is local UI state only.
-  const individualRows = useIndividualLeaderboard(players)
+  // Audience leaderboard visibility is local UI state only. The board loads
+  // the class list itself while open; `players` holds only this viewer.
   const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   useEffect(() => {
@@ -647,8 +646,8 @@ export function LiveRevealFollower({
                     <p className="mb-2 px-2 pt-1 text-sm font-semibold">
                       Leaderboard
                     </p>
-                    <IndividualLeaderboard
-                      rows={individualRows}
+                    <SessionLeaderboard
+                      sessionId={sessionId}
                       highlightUid={userId}
                     />
                   </motion.div>

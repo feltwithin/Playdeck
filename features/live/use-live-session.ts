@@ -110,7 +110,17 @@ export function useLiveSessionCollections(
     ? ({ sessionId: sessionId as Id<"liveSessions"> } as const)
     : null
 
-  const playersRows = useQuery(api.players.list, id ?? "skip")
+  // Students only need their own row; the leaderboard loads the class when
+  // it is opened (`useSessionPlayers`).
+  const mineOnly = opts?.mineOnly === true
+  const allPlayerRows = useQuery(api.players.list, id && !mineOnly ? id : "skip")
+  const myPlayerRow = useQuery(api.players.me, id && mineOnly ? id : "skip")
+  const myPlayerRows = useMemo(
+    () =>
+      myPlayerRow === undefined ? undefined : myPlayerRow ? [myPlayerRow] : [],
+    [myPlayerRow]
+  )
+  const playersRows = mineOnly ? myPlayerRows : allPlayerRows
   const votesEnabled = id !== null && opts?.skipPollVotes !== true
   const voteRows = useQuery(
     api.polls.listVotes,
@@ -198,9 +208,10 @@ export function useLiveSessionCollections(
 }
 
 /**
- * Lightweight pre-join subscription: only players (username-taken check).
+ * Every player in the session. Students mount this only while their
+ * leaderboard is open.
  */
-export function useJoinSessionPlayers(
+export function useSessionPlayers(
   sessionId: string | null | undefined
 ) {
   const rows = useQuery(
