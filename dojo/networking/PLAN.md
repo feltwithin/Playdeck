@@ -17,6 +17,21 @@ Prerequisites are direct only, and always point to an earlier topic.
 | `internet-components` (hosts, packet switches, links, networks; nuts-and-bolts and services views) | — |
 | `protocols` (format, order, actions; human analogy) | internet-components |
 
-**20 `network-edge`** (1.2), **30 `network-core`** (1.3), **40 `delay-loss-throughput`** (1.4),
-**50 `protocol-layers`** (1.5), **60 `networks-under-attack`** (1.6): waiting on transcripts.
+**20 `network-edge`** (1.2, KC: 2 questions, Q1 matching → 5 items, Q2): written (4 sections, 20 + 20 items), checks pass except the cross-topic prerequisite (needs topic 10 accepted in the course first)
+| KP | Prerequisites |
+|---|---|
+| `access-networks` (cable, DSL, home, Wi-Fi, cellular, enterprise) | internet-components |
+| `links-and-media` (packet L/R, guided and unguided media) | access-networks |
+
+**30 `network-core`** (1.3, KC: 7 questions): written (6 sections, 20 + 20 + 18 items). KC Q1–Q4, Q6, Q7 are in, cited; Q5 (traceroute to gaia.cs.umass.edu) is skipped because its answer depends on the student's network. Multi-select KC items with 7 options were trimmed to 5.
+| KP | Prerequisites |
+|---|---|
+| `packet-switching` (forwarding vs routing, store-and-forward, queueing, loss) | internet-components |
+| `circuit-switching` (circuits, FDM/TDM, statistical multiplexing) | packet-switching |
+| `internet-structure` (network of networks, tiers, peering) | packet-switching, access-networks |
+
+Upload order: 10 first and accept it in Studio → Drafts, then 20, then 30 (their prerequisites point into earlier topics).
+Exercise candidates for 20 and 30 are in their `EXERCISES.md`, waiting for approval.
+
+**40 `delay-loss-throughput`** (1.4), **50 `protocol-layers`** (1.5), **60 `networks-under-attack`** (1.6): transcripts received (in `~/Desktop/Networking Chapter 1 Transcripts`), not written yet.
 Sections 1.7–1.8 become recap cards.
