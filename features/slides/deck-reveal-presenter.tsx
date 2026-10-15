@@ -16,13 +16,12 @@ import { INPUT_CORRECT_INDEX } from "@/features/decks/parse-slide-question"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import {
-  countQuestionAnswers,
   findQuestionState,
   isPollClosed,
   questionStatus,
   useIndividualLeaderboard,
   usePollTally,
-  useQuestionTally,
+  useQuestionAnswerTally,
   validateQuestionDuration,
 } from "@/features/live/live-session-state"
 import {
@@ -628,8 +627,12 @@ export function DeckRevealPresenter({
     presenterPoll?.options.length ?? 0
   )
   const presenterQuestion = slides[activeIndex]?.question ?? null
-  const presenterQuestionCountsRaw = useQuestionTally(
+  const {
+    counts: presenterQuestionCountsRaw,
+    answeredCount: presenterQuestionAnswered,
+  } = useQuestionAnswerTally(
     liveBundle?.questionSubmissions,
+    liveBundle?.questionResults,
     presenterQuestion?.questionKey ?? "",
     presenterQuestion?.options.length ?? 0
   )
@@ -646,13 +649,6 @@ export function DeckRevealPresenter({
         correct: row.optionIndex === INPUT_CORRECT_INDEX,
       }))
   }, [presenterQuestion, presenterSubmissions, presenterQuestionKey])
-  const presenterQuestionAnswered = useMemo(
-    () =>
-      presenterSubmissions && presenterQuestionKey
-        ? countQuestionAnswers(presenterSubmissions, presenterQuestionKey)
-        : 0,
-    [presenterSubmissions, presenterQuestionKey]
-  )
   // Individual points board (local UI state only; see showPointsBoard).
   // Rows come from useIndividualLeaderboard (playPoints desc, name tiebreak).
   const individualRows = useIndividualLeaderboard(liveBundle?.players)

@@ -4,6 +4,7 @@ import type {
   PlayerDoc,
   PollVoteDoc,
   QuestionLiveStatus,
+  QuestionResultDoc,
   QuestionStateDoc,
   QuestionSubmissionDoc,
 } from "@/features/live/types"
@@ -209,6 +210,42 @@ export function useQuestionTally(
     () => aggregateQuestionCounts(subs, questionKey, optionCount),
     [subs, questionKey, optionCount]
   )
+}
+
+/**
+ * Option counts and answered count for one question. Uses live answer rows
+ * when this question's answers are subscribed (presenters only subscribe
+ * to one question), else the counts saved when it was revealed.
+ */
+export function useQuestionAnswerTally(
+  subs:
+    | Pick<QuestionSubmissionDoc, "uid" | "questionKey" | "optionIndex">[]
+    | undefined
+    | null,
+  results: QuestionResultDoc[] | undefined | null,
+  questionKey: string,
+  optionCount: number
+): { counts: number[]; answeredCount: number } {
+  return useMemo(() => {
+    const answeredCount = countQuestionAnswers(subs, questionKey)
+    const result =
+      answeredCount === 0 && questionKey
+        ? results?.find((row) => row.questionKey === questionKey)
+        : undefined
+    if (!result) {
+      return {
+        counts: aggregateQuestionCounts(subs, questionKey, optionCount),
+        answeredCount,
+      }
+    }
+    return {
+      counts: Array.from(
+        { length: optionCount },
+        (_, i) => result.counts[i] ?? 0
+      ),
+      answeredCount: result.answeredCount,
+    }
+  }, [subs, results, questionKey, optionCount])
 }
 
 /** Memoized lookup of the current user's vote for a poll. */

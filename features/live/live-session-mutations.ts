@@ -1,7 +1,9 @@
+import type { OptimisticLocalStore } from "convex/browser"
 import type { ConvexReactClient } from "convex/react"
+import type { FunctionArgs } from "convex/server"
 
 import { api } from "@/convex/_generated/api"
-import type { Id } from "@/convex/_generated/dataModel"
+import type { Doc, Id } from "@/convex/_generated/dataModel"
 import {
   INPUT_CORRECT_INDEX,
   INPUT_INCORRECT_INDEX,
@@ -77,6 +79,11 @@ export function mapLiveSessionDoc(
           (x): x is string => typeof x === "string"
         )
       : [],
+    openQuestionKey:
+      typeof data.openQuestionKey === "string" &&
+      data.openQuestionKey.length > 0
+        ? data.openQuestionKey
+        : null,
     joinCode:
       typeof data.joinCode === "string" && data.joinCode.length > 0
         ? data.joinCode
@@ -373,6 +380,96 @@ export async function upsertPollVote(
 // Questions
 // ---------------------------------------------------------------------------
 
+type QuestionStateRow = Doc<"questionStates">
+
+/** Rewrite one cached question state (inserting a placeholder if missing). */
+function patchLocalQuestionState(
+  store: OptimisticLocalStore,
+  sessionIdValue: Id<"liveSessions">,
+  questionKey: string,
+  fields: Partial<QuestionStateRow>
+): void {
+  const args = { sessionId: sessionIdValue }
+  const rows = store.getQuery(api.questions.listStates, args)
+  if (rows === undefined) return
+  const existing = rows.find((row) => row.questionKey === questionKey)
+  const next: QuestionStateRow[] = existing
+    ? rows.map((row) => (row === existing ? { ...row, ...fields } : row))
+    : [
+        ...rows,
+        {
+          _id: `optimistic:${questionKey}` as Id<"questionStates">,
+          _creationTime: Date.now(),
+          sessionId: sessionIdValue,
+          questionKey,
+          status: "open",
+          ...fields,
+        },
+      ]
+  store.setQuery(api.questions.listStates, args, next)
+}
+
+function patchLocalOpenQuestionKey(
+  store: OptimisticLocalStore,
+  sessionIdValue: Id<"liveSessions">,
+  openQuestionKey: string | undefined
+): void {
+  const args = { sessionId: sessionIdValue }
+  const session = store.getQuery(api.liveSessions.getState, args)
+  if (!session) return
+  store.setQuery(api.liveSessions.getState, args, {
+    ...session,
+    openQuestionKey,
+  })
+}
+
+/** Show the question as open on click; the server result replaces it. */
+export function optimisticStartQuestion(
+  store: OptimisticLocalStore,
+  args: FunctionArgs<typeof api.questions.start>
+): void {
+  const openedAtMs = Date.now()
+  patchLocalQuestionState(store, args.sessionId, args.questionKey, {
+    status: "open",
+    openedAtMs,
+    deadlineMs:
+      args.durationSec != null
+        ? openedAtMs + args.durationSec * 1000
+        : undefined,
+    durationSec: args.durationSec,
+    correctOptionIndex: args.correctOptionIndex,
+    awardsSettled: false,
+    revealedAtMs: undefined,
+  })
+  patchLocalOpenQuestionKey(store, args.sessionId, args.questionKey)
+}
+
+/** Show the question as revealed on click; the server result replaces it. */
+export function optimisticStopQuestion(
+  store: OptimisticLocalStore,
+  args: FunctionArgs<typeof api.questions.stop>
+): void {
+  const rows = store.getQuery(api.questions.listStates, {
+    sessionId: args.sessionId,
+  })
+  const existing = rows?.find((row) => row.questionKey === args.questionKey)
+  if (!existing) return
+  patchLocalQuestionState(store, args.sessionId, args.questionKey, {
+    status: "revealed",
+    revealedAtMs: Date.now(),
+    awardsSettled: true,
+    ...(args.correctOptionIndex != null
+      ? { correctOptionIndex: args.correctOptionIndex }
+      : {}),
+  })
+  const session = store.getQuery(api.liveSessions.getState, {
+    sessionId: args.sessionId,
+  })
+  if (session?.openQuestionKey === args.questionKey) {
+    patchLocalOpenQuestionKey(store, args.sessionId, undefined)
+  }
+}
+
 export async function startQuestion(
   db: Db,
   sessionIdValue: string,
@@ -382,12 +479,16 @@ export async function startQuestion(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   if (!db) return { ok: false, error: NOT_CONNECTED }
   try {
-    await db.mutation(api.questions.start, {
-      sessionId: sessionId(sessionIdValue),
-      questionKey,
-      durationSec: opts?.durationSec,
-      correctOptionIndex: opts?.correctOptionIndex,
-    })
+    await db.mutation(
+      api.questions.start,
+      {
+        sessionId: sessionId(sessionIdValue),
+        questionKey,
+        durationSec: opts?.durationSec,
+        correctOptionIndex: opts?.correctOptionIndex,
+      },
+      { optimisticUpdate: optimisticStartQuestion }
+    )
     return { ok: true }
   } catch (e) {
     return {
@@ -409,11 +510,15 @@ export async function stopQuestion(
 > {
   if (!db) return { ok: false, error: NOT_CONNECTED }
   try {
-    const result = await db.mutation(api.questions.stop, {
-      sessionId: sessionId(sessionIdValue),
-      questionKey,
-      correctOptionIndex,
-    })
+    const result = await db.mutation(
+      api.questions.stop,
+      {
+        sessionId: sessionId(sessionIdValue),
+        questionKey,
+        correctOptionIndex,
+      },
+      { optimisticUpdate: optimisticStopQuestion }
+    )
     return { ok: true, awardedCount: result.awardedCount }
   } catch (e) {
     return { ok: false, error: toErrorMessage(e) ?? "Could not stop the question." }

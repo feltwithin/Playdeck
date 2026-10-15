@@ -40,6 +40,8 @@ export interface LiveSessionDoc {
   isLobbyVisible: boolean
   presenterUid: string
   closedPollKeys: string[]
+  /** The question taking answers right now, if any. */
+  openQuestionKey: string | null
   joinCode: string | null
   /** Students must save a full name before joining. */
   requireFullNames: boolean

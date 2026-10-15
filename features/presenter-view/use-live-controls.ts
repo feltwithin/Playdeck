@@ -28,6 +28,7 @@ import {
   updateLiveSlideIndex,
 } from "@/features/live/live-session-mutations"
 import {
+  deckSlidesToRevealModels,
   parseMarkdownDocumentToSlides,
   slidesToMarkdownDocument,
 } from "@/features/decks/slide-markdown-document"
@@ -85,14 +86,25 @@ export function useLiveControls({
   const joinCode = deckLive.data?.joinCode ?? null
 
   const sessionState = useLiveSession(liveSessionId)
-  const isPresenterView = role !== "audience"
-  const viewerIsPresenter =
-    sessionState.data == null
-      ? isPresenterView
-      : user != null && sessionState.data.presenterUid === user.uid
+  const liveMarkdown = sessionState.data?.markdown
+  const liveSlides = useMemo(
+    () =>
+      liveMarkdown
+        ? deckSlidesToRevealModels(parseMarkdownDocumentToSlides(liveMarkdown))
+        : [],
+    [liveMarkdown]
+  )
+  // Subscribe to one question's answers, not the whole session's: the open
+  // question, else the one on the slide this window shows.
+  const viewedSlideIndex =
+    role === "audience" ? (channelSlideIndex ?? presenterIndex) : presenterIndex
+  const activeQuestionKey =
+    sessionState.data?.openQuestionKey ??
+    liveSlides[viewedSlideIndex]?.question?.questionKey ??
+    null
   const cols = useLiveSessionCollections(liveSessionId, {
-    viewerUid: user?.uid ?? null,
-    viewerIsPresenter: viewerIsPresenter,
+    activeQuestionKey,
+    skipSubmissions: activeQuestionKey == null,
   })
 
   useEffect(() => {
@@ -178,15 +190,8 @@ export function useLiveControls({
     ]
   )
 
-  const liveMarkdown = bundle?.session?.markdown
-
-  const liveSlideCount = useMemo(() => {
-    if (liveMarkdown) {
-      const parsed = parseMarkdownDocumentToSlides(liveMarkdown)
-      if (parsed.length > 0) return parsed.length
-    }
-    return viewsLength
-  }, [liveMarkdown, viewsLength])
+  const liveSlideCount =
+    liveSlides.length > 0 ? liveSlides.length : viewsLength
 
   const runGoLive = useCallback(
     async (currentSlideIndex: number) => {

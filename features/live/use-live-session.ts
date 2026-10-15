@@ -84,6 +84,11 @@ export type LiveSessionCollectionsOpts = {
   skipPollVotes?: boolean
   /** When set, submissions are filtered server-side to this question. */
   activeQuestionKey?: string | null
+  /**
+   * Skip the submissions subscription (presenter off a question slide).
+   * Without a key the presenter would get every answer in the session.
+   */
+  skipSubmissions?: boolean
   /** @deprecated Server scopes submissions by the authenticated identity. */
   viewerUid?: string | null
   /** @deprecated Server derives presenter status from the identity. */
@@ -107,9 +112,12 @@ export function useLiveSessionCollections(
     id && votesEnabled ? { ...id, pollKey: activePollKey } : "skip"
   )
   const stateRows = useQuery(api.questions.listStates, id ?? "skip")
+  const submissionsEnabled = id !== null && opts?.skipSubmissions !== true
   const submissionRows = useQuery(
     api.questions.listSubmissions,
-    id ? { ...id, questionKey: activeQuestionKey } : "skip"
+    id && submissionsEnabled
+      ? { ...id, questionKey: activeQuestionKey }
+      : "skip"
   )
   const resultRows = useQuery(api.questions.listResults, id ?? "skip")
 
@@ -162,7 +170,7 @@ export function useLiveSessionCollections(
     submissionRows,
     mapSubmissions,
     EMPTY_ARRAY as QuestionSubmissionDoc[],
-    enabled
+    submissionsEnabled
   )
   const questionResults = useMappedQuery(
     resultRows,

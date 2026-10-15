@@ -1,8 +1,14 @@
+import type { OptimisticLocalStore } from "convex/browser"
+import { getFunctionName } from "convex/server"
 import { describe, expect, test } from "vitest"
 
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
 import {
   gradeTypedQuestionResponse,
   mapLiveSessionDoc,
+  optimisticStartQuestion,
+  optimisticStopQuestion,
 } from "@/features/live/live-session-mutations"
 import {
   INPUT_CORRECT_INDEX,
@@ -26,6 +32,7 @@ describe("mapLiveSessionDoc", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     })
     expect(doc.joinCode).toBeNull()
+    expect(doc.openQuestionKey).toBeNull()
     expect(doc.deckId).toBe("deck-1")
   })
 
@@ -63,5 +70,88 @@ describe("gradeTypedQuestionResponse", () => {
       { kind: "expression", latex: "3x" },
     ])
     expect(graded.optionIndex).toBe(INPUT_INCORRECT_INDEX)
+  })
+})
+
+/** In-memory stand-in for Convex's optimistic local store. */
+function fakeStore(): OptimisticLocalStore & {
+  peek: (name: string) => unknown
+} {
+  const values = new Map<string, unknown>()
+  const key = (query: unknown, args: unknown) =>
+    `${getFunctionName(query as never)}:${JSON.stringify(args)}`
+  return {
+    getQuery: (query: unknown, args?: unknown) =>
+      values.get(key(query, args ?? {})),
+    setQuery: (query: unknown, args: unknown, value: unknown) => {
+      values.set(key(query, args), value)
+    },
+    getAllQueries: () => [],
+    peek: (name: string) =>
+      values.get(`${name}:${JSON.stringify({ sessionId: SESSION })}`),
+  } as never
+}
+
+const SESSION = "sess-1" as Id<"liveSessions">
+
+describe("optimistic question updates", () => {
+  test("start shows a new question as open with its deadline", () => {
+    const store = fakeStore()
+    store.setQuery(
+      api.questions.listStates,
+      { sessionId: SESSION } as never,
+      [] as never
+    )
+    store.setQuery(
+      api.liveSessions.getState,
+      { sessionId: SESSION } as never,
+      { _id: SESSION, openQuestionKey: undefined } as never
+    )
+    optimisticStartQuestion(store, {
+      sessionId: SESSION,
+      questionKey: "q1",
+      durationSec: 30,
+      correctOptionIndex: 2,
+    })
+    const rows = store.peek("questions:listStates") as {
+      questionKey: string
+      status: string
+      deadlineMs?: number
+      openedAtMs?: number
+    }[]
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.status).toBe("open")
+    expect(rows[0]!.deadlineMs! - rows[0]!.openedAtMs!).toBe(30_000)
+    expect(
+      (store.peek("liveSessions:getState") as { openQuestionKey?: string })
+        .openQuestionKey
+    ).toBe("q1")
+  })
+
+  test("stop reveals the open question and clears the session's key", () => {
+    const store = fakeStore()
+    store.setQuery(
+      api.questions.listStates,
+      { sessionId: SESSION } as never,
+      [{ _id: "s1", questionKey: "q1", status: "open" }] as never
+    )
+    store.setQuery(
+      api.liveSessions.getState,
+      { sessionId: SESSION } as never,
+      { _id: SESSION, openQuestionKey: "q1" } as never
+    )
+    optimisticStopQuestion(store, { sessionId: SESSION, questionKey: "q1" })
+    const rows = store.peek("questions:listStates") as { status: string }[]
+    expect(rows[0]?.status).toBe("revealed")
+    expect(
+      (store.peek("liveSessions:getState") as { openQuestionKey?: string })
+        .openQuestionKey
+    ).toBeUndefined()
+  })
+
+  test("does nothing when the states query isn't loaded", () => {
+    const store = fakeStore()
+    optimisticStartQuestion(store, { sessionId: SESSION, questionKey: "q1" })
+    expect(store.peek("questions:listStates")).toBeUndefined()
   })
 })

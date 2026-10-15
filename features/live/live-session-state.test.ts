@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react"
 import { describe, expect, test } from "vitest"
 
 import {
@@ -14,6 +15,7 @@ import {
   myPollVote,
   myQuestionAnswer,
   questionStatus,
+  useQuestionAnswerTally,
   validateQuestionDuration,
 } from "@/features/live/live-session-state"
 
@@ -155,5 +157,30 @@ describe("jazz live-session pure state", () => {
     expect(
       computeExtendedDeadline({ openedAtMs: 0, deadlineMs: 27_000, extraSec: 2.5 }).ok,
     ).toBe(false)
+  })
+})
+
+describe("useQuestionAnswerTally", () => {
+  const results = [
+    { id: "r1", questionKey: "old", counts: [3, 5], answeredCount: 8 },
+  ]
+
+  test("uses live rows for the subscribed question", () => {
+    const subs = [
+      { uid: "a", questionKey: "now", optionIndex: 1 },
+      { uid: "b", questionKey: "now", optionIndex: 1 },
+    ]
+    const { result } = renderHook(() =>
+      useQuestionAnswerTally(subs, results, "now", 3)
+    )
+    expect(result.current).toEqual({ counts: [0, 2, 0], answeredCount: 2 })
+  })
+
+  test("falls back to saved results for other questions", () => {
+    const subs = [{ uid: "a", questionKey: "now", optionIndex: 1 }]
+    const { result } = renderHook(() =>
+      useQuestionAnswerTally(subs, results, "old", 3)
+    )
+    expect(result.current).toEqual({ counts: [3, 5, 0], answeredCount: 8 })
   })
 })

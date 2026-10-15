@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useMemo, type ReactNode } from "react"
+import { memo, type ReactNode } from "react"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import type { LiveBundle } from "@/features/live/live-bundle"
@@ -11,11 +11,10 @@ import { PollSlideCard } from "@/features/slides/poll-slide-card"
 import { QuestionSlideCard } from "@/features/slides/question-slide-card"
 import { CodeSlideCard } from "@/features/slides/code-slide-card"
 import {
-  countQuestionAnswers,
   isPollClosed,
   questionStatus,
   usePollTally,
-  useQuestionTally,
+  useQuestionAnswerTally,
 } from "@/features/live/live-session-state"
 import {
   REVEAL_HEIGHT,
@@ -94,8 +93,12 @@ export const GridSlideThumbnail = memo(function GridSlideThumbnail({
   const questionOptionCount = slide.question?.options.length ?? 0
   const pollKey = slide.poll?.pollKey ?? ""
   const pollOptionCount = slide.poll?.options.length ?? 0
-  const questionCountsRaw = useQuestionTally(
+  const {
+    counts: questionCountsRaw,
+    answeredCount: thumbAnsweredCount,
+  } = useQuestionAnswerTally(
     liveBundle?.questionSubmissions,
+    liveBundle?.questionResults,
     questionKey,
     questionOptionCount,
   )
@@ -103,14 +106,6 @@ export const GridSlideThumbnail = memo(function GridSlideThumbnail({
     liveBundle?.pollVotes,
     pollKey,
     pollOptionCount,
-  )
-  const thumbSubmissions = liveBundle?.questionSubmissions
-  const thumbAnsweredCount = useMemo(
-    () =>
-      thumbSubmissions && questionKey
-        ? countQuestionAnswers(thumbSubmissions, questionKey)
-        : 0,
-    [thumbSubmissions, questionKey],
   )
 
   if (slide.interactiveError) {
