@@ -13,6 +13,7 @@ import {
   type ExamExposure,
   examPrepProgress,
   examReadyOf,
+  focusScope,
   INTERLEAVE_RUN,
   nextActivity,
   pickItem,
@@ -284,6 +285,50 @@ describe("nextActivity", () => {
     expect(nextActivity(base)).toMatchObject({ kpId: "a", why: "frontier" })
     const exams = [{ dateMs: NOW + 30 * DAY_MS, topicIds: ["t1"] }]
     expect(nextActivity({ ...base, exams })).toMatchObject({ kpId: "c" })
+  })
+
+  describe("focus group", () => {
+    const focus = { topicIds: new Set(["t1"]) }
+
+    test("new learning stays in the group's topics", () => {
+      expect(nextActivity(base)).toMatchObject({ kind: "practice", kpId: "a" })
+      expect(nextActivity({ ...base, focus })).toMatchObject({
+        kind: "practice",
+        kpId: "c",
+        why: "frontier",
+      })
+    })
+
+    test("an unpassed prerequisite outside the group comes in first", () => {
+      const chain = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0, ["a"])]
+      expect(nextActivity({ ...base, kps: chain, focus })).toMatchObject({
+        kind: "practice",
+        kpId: "a",
+      })
+      // Passed, it drops out of scope; `b` (outside, not a prerequisite) never opens.
+      const states = new Map([["a", state("passed", NOW - DAY_MS)]])
+      expect(nextActivity({ ...base, kps: chain, states, focus })).toMatchObject({
+        kind: "practice",
+        kpId: "c",
+      })
+    })
+
+    test("due reviews outside the group still come", () => {
+      const due = initCard(NOW - 30 * DAY_MS, settings.fsrsRequestRetention)
+      const states = new Map([["a", state("passed")]])
+      const cards = new Map([["a", { ...due, dueMs: NOW - 1 }]])
+      expect(nextActivity({ ...base, states, cards, focus })).toEqual({
+        kind: "review",
+        kpId: "a",
+      })
+    })
+
+    test("focusScope adds only unpassed ancestors", () => {
+      const chain = [kp("a", 0, 0), kp("b", 0, 1, ["a"]), kp("c", 1, 0, ["b"])]
+      const byId = new Map(chain.map((k) => [k.id, k]))
+      const states = new Map([["a", state("passed")]])
+      expect([...focusScope(focus, chain, states, byId)].sort()).toEqual(["b", "c"])
+    })
   })
 
   describe("interleaving", () => {

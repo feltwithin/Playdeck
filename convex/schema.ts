@@ -5,6 +5,7 @@ import {
   attemptResponseValidator,
   courseSettingsValidator,
   courseStatusValidator,
+  focusGroupsValidator,
   itemOptionValidator,
   lessonBlockValidator,
   mathAnswerSpecValidator,
@@ -312,6 +313,8 @@ export default defineSchema({
         disabledItemIds: v.array(v.id("dojoItems")),
       })
     ),
+    /** "Change focus" groups; a fork without its own uses its parent's. */
+    focusGroups: v.optional(focusGroupsValidator),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
@@ -557,6 +560,15 @@ export default defineSchema({
     .index("by_courseId_and_classId_and_dateMs", ["courseId", "classId", "dateMs"]),
 
   // ── Dojo ── student state (data-model.md §3)
+
+  /** The focus group a student picked in "Change focus"; no row = Auto. */
+  dojoFocus: defineTable({
+    uid: v.string(),
+    /** The course the student is on (a fork's own id, since groups are per course). */
+    courseId: v.id("dojoCourses"),
+    groupKey: v.string(),
+    updatedAt: v.string(),
+  }).index("by_uid_and_courseId", ["uid", "courseId"]),
 
   /** A student opted into a public course (class access is implicit). */
   dojoEnrollments: defineTable({

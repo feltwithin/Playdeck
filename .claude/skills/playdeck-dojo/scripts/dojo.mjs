@@ -13,6 +13,8 @@
 //        turns one topic file into <topic>/lesson.md + <topic>/practice/<kp>.md
 //   node .claude/skills/playdeck-dojo/scripts/dojo.mjs figure <fig.py | fig.svg> [--alt "…"]
 //        renders a figure script (if .py), uploads the SVG, prints `![alt](url)`
+//   node .claude/skills/playdeck-dojo/scripts/dojo.mjs focus <course-slug> [--set groups.json] [--enable | --disable]
+//        shows or replaces the course's "Change focus" groups (chapters, lectures)
 //
 // A topic directory is joined into one Markdown file for checking and upload
 // (topic-files.mjs); check reports errors as practice/<kp>.md:<line>.
@@ -36,7 +38,7 @@ function flag(name) {
 }
 
 /** Every topic path after the command (a split checks and uploads several together). */
-const VALUE_FLAGS = new Set(["--course", "--notes", "--draft", "--group", "--out", "--alt", "--source"])
+const VALUE_FLAGS = new Set(["--course", "--notes", "--draft", "--group", "--out", "--alt", "--source", "--set"])
 const positionals = argv.slice(1).filter((a, i, all) => !a.startsWith("--") && !VALUE_FLAGS.has(all[i - 1]))
 
 function studioUrl(path) {
@@ -180,6 +182,31 @@ try {
       if (!ids.length) console.log(`(no MA briefs for ${topic.topicKey} in ${sources}/manifest.json; skipped originality and fidelity)`)
     }
     if (failed) process.exit(1)
+  } else if (command === "focus") {
+    // "Change focus" groups: show them, or replace them from a JSON file of
+    // [{ "title": "Chapter 4: …", "topics": ["topic-key", …] }, …] in display order.
+    if (!positional) throw new Error("usage: dojo.mjs focus <course-slug> [--set groups.json] [--enable | --disable]")
+    const file = flag("set")
+    const enabled = argv.includes("--enable") ? true : argv.includes("--disable") ? false : undefined
+    const result =
+      file || enabled !== undefined
+        ? runConvex(
+            "dojo/studio/focusGroups:setFromSkill",
+            {
+              slug: positional,
+              ...(enabled !== undefined ? { enabled } : {}),
+              groups: file
+                ? JSON.parse(fs.readFileSync(file, "utf8"))
+                : runConvex("dojo/studio/focusGroups:listForSkill", { slug: positional }, target).groups.map(
+                    (g) => ({ key: g.key, title: g.title, topics: g.topicKeys })
+                  ),
+            },
+            target
+          )
+        : runConvex("dojo/studio/focusGroups:listForSkill", { slug: positional }, target)
+    console.log(`Focus groups ${result.enabled ? "on" : "off"}${result.inherited ? " (the parent's)" : ""}`)
+    for (const g of result.groups) console.log(`  ${g.key.padEnd(28)} ${g.title}: ${g.topicKeys.join(", ")}`)
+    if (result.groups.length === 0) console.log("  (none)")
   } else if (command === "split") {
     if (!positional || !positional.endsWith(".md") || !fs.existsSync(positional)) {
       throw new Error("usage: dojo.mjs split <topic.md> [--drop-explain]")
@@ -197,7 +224,7 @@ try {
     for (const [kp, n] of kps) console.log(`${dir}/practice/${kp}.md  (${n} items)`)
   } else {
     console.error(
-      "usage: dojo.mjs courses | outline <slug> | check <topic> --course <slug> | upload <topic> --course <slug> | split <topic.md> [--drop-explain] | figure <fig.py|fig.svg>  [--dev]"
+      "usage: dojo.mjs courses | outline <slug> | check <topic> --course <slug> | upload <topic> --course <slug> | split <topic.md> [--drop-explain] | figure <fig.py|fig.svg> | focus <slug> [--set groups.json] [--enable|--disable]  [--dev]"
     )
     process.exit(1)
   }

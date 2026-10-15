@@ -55,6 +55,21 @@ items, no easy items, no example), open reports, open flags, last publish, and a
 - **Exams** (any published course): course-level exams with no class, seen by every student
   who can reach the course. Class exams add to them. Same dialog as the teacher's.
 
+### 2.2c Focus groups
+
+**Focus groups** (any course) are the choices students get in "Change focus" besides Auto,
+such as textbook chapters or class lectures:
+- A switch turns them on for students. They are off by default.
+- Each group has a title and its topics, chosen by key. Topics still in a draft or source can
+  be listed before they're published.
+- Groups can be added, edited, reordered and deleted. A muted line lists the topics no group
+  covers.
+- A fork uses its parent's groups until it saves its own.
+- The playdeck-dojo agent sets them with `dojo.mjs focus <slug> --set groups.json`
+  (`focusGroups:setFromSkill`).
+
+Engine behaviour is in engine.md §4b.
+
 ### 2.3 Curriculum graph
 - A DAG of KPs grouped into topic swimlanes (use a layered layout such as
   `elkjs` or `dagre`, rendered as SVG; read-only, because edits happen in Markdown).

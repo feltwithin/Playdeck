@@ -12,6 +12,8 @@ export type FocusInfo = {
   /** The pass threshold, so the bar can show where "passed" sits. */
   passAt: number
   passed: boolean
+  /** Replaces the bar's "Progress to passing" label (a focus group's "4 of 9 skills passed"). */
+  progressLabel?: string
 }
 
 /**
@@ -85,9 +87,10 @@ export function FocusHeader({
               value={focus ? Math.round(focus.pPass * 100) : 0}
               max={100}
               label={
-                focus?.passed
+                focus?.progressLabel ??
+                (focus?.passed
                   ? "Topic passed"
-                  : `Progress to passing: ${Math.round((focus?.pPass ?? 0) * 100)}%`
+                  : `Progress to passing: ${Math.round((focus?.pPass ?? 0) * 100)}%`)
               }
             />
           </div>

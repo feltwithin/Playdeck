@@ -175,6 +175,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const serveNext = useMutation(api.dojo.student.practice.serveNext)
   const advance = useMutation(api.dojo.student.practice.advance)
   const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
+  const setFocus = useMutation(api.dojo.student.focus.setFocus)
 
   const focusParam = params.get("kp") as Id<"dojoKps"> | null
   // `?start=` (after a lesson) serves that KP once and is then dropped, so it
@@ -308,7 +309,21 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     : focusParam
       ? kpById.get(focusParam)
       : undefined
-  const focus: FocusInfo | null = focusKp
+  // A picked focus group heads the screen with the group's own progress,
+  // unless `?kp=` pins one KP.
+  const group =
+    !focusParam && map?.focus?.current
+      ? map.focus.groups.find((g) => g.key === map.focus?.current)
+      : undefined
+  const focus: FocusInfo | null = group
+    ? {
+        title: group.title,
+        pPass: group.passed / Math.max(group.total, 1),
+        passAt: 1,
+        passed: group.passed >= group.total,
+        progressLabel: `${group.passed} of ${group.total} skills passed`,
+      }
+    : focusKp
     ? {
         title: focusKp.title,
         pPass: focusKp.pPass,
@@ -325,7 +340,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     (lastFocus?.title !== focus.title ||
       lastFocus.pPass !== focus.pPass ||
       lastFocus.passed !== focus.passed ||
-      lastFocus.passAt !== focus.passAt)
+      lastFocus.passAt !== focus.passAt ||
+      lastFocus.progressLabel !== focus.progressLabel)
   ) {
     setLastFocus(focus)
   }
@@ -530,12 +546,23 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     }
   }
 
-  function changeFocus(kpId: Id<"dojoKps"> | null) {
+  /**
+   * Auto (null) or a focus group, saved on the server. Its unanswered item is
+   * dropped there, so the serve effect picks again for the new focus.
+   */
+  async function changeFocus(groupKey: string | null) {
     setFocusOpen(false)
-    if (kpId === focusParam) return
-    setEnded(null)
+    if (!courseId) return
+    const current = map?.focus?.current ?? null
+    if (groupKey === current && !focusParam && ended?.kind !== "focus_done") return
     setServeError(null)
-    router.replace(kpId ? `/dojo/${slug}?kp=${kpId}` : `/dojo/${slug}`)
+    try {
+      await setFocus({ courseId, groupKey })
+      setEnded(null)
+      if (focusParam) router.replace(`/dojo/${slug}`)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    }
   }
 
   // ── Render ──
@@ -888,6 +915,47 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           </div>
                         ) : null}
                       </div>
+                    ) : ended?.kind === "focus_done" ? (
+                      <div className="flex flex-col items-center gap-4 py-4 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
+                          <svg
+                            viewBox="0 0 24 24"
+                            className="size-8 text-[#3b6fd8]"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={2.4}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M5 12.5l4.5 4.5L19 7.5" />
+                          </svg>
+                        </div>
+                        <div className="space-y-2">
+                          <h2 className="font-display text-2xl font-medium text-[#1c2740]">
+                            {ended.title} is done
+                          </h2>
+                          <p className="text-[#1c2740]/70">
+                            Every skill in it is passed. Choose what to practise
+                            next.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-2">
+                          <Button
+                            type="button"
+                            onClick={() => void changeFocus(null)}
+                          >
+                            Back to Auto
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setFocusOpen(true)}
+                          >
+                            Pick another focus
+                          </Button>
+                        </div>
+                      </div>
                     ) : ended?.kind === "no_items" ? (
                       <div className="space-y-2 text-left">
                         <h2 className="font-display text-2xl font-medium text-[#1c2740]">
@@ -932,8 +1000,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         open={focusOpen}
         onOpenChange={setFocusOpen}
         map={map}
-        focusKpId={focusParam}
-        onPick={changeFocus}
+        current={focusParam ? undefined : (map.focus?.current ?? null)}
+        onPick={(key) => void changeFocus(key)}
       />
     </div>
   )

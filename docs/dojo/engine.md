@@ -200,6 +200,24 @@ KP and topic (SPEC flow: "Do not force the lesson").
 The student may also open any enabled KP directly. If its prerequisites aren't passed,
 show a soft warning ("Builds on X; practise that first?") and let them proceed.
 
+## 4b. Focus groups ("Change focus")
+
+A course can offer **focus groups**: the author's chapters or lectures, each a set of topics
+(studio.md §2.2c). A student picks Auto or one group, never a single topic. The choice is
+saved per student and course (`dojoFocus`) and holds until they change it.
+
+With a group picked, `nextActivity` gets `focus` and narrows practice to its **scope**: the
+group's enabled KPs plus every prerequisite of theirs that isn't passed (`focusScope`), so an
+earlier chapter the student skipped never blocks this one. The scope restricts relearning,
+learning, stale, frontier and exam-prep KPs. The exam-prep deferral of new topics doesn't
+apply, because the student chose. **Reviews stay course-wide** (follow-ups, urgent and
+interleaved), so retention keeps working.
+
+When every enabled KP in the group is passed, serving returns `focus_done`, before any review.
+The practice screen says the group is done and lets the student pick Auto or another group.
+Nothing switches on its own. A `?kp=` / `?start=` KP wins over the group. A group that is
+deleted or turned off falls back to Auto.
+
 ## 4a. Implicit credit
 
 Every new student starts at the roots and passes each one (`passMinAttempts` answers)

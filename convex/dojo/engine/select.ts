@@ -198,6 +198,11 @@ export type NextActivityInput = {
   extraPrep?: boolean
   /** The fading-topics quest: every due review before anything else. */
   reviewsFirst?: boolean
+  /**
+   * A focus group the student picked (engine.md §4b): new learning stays in
+   * these topics plus their unpassed prerequisites. Reviews stay course-wide.
+   */
+  focus?: { topicIds: ReadonlySet<string> }
   /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
   seed?: string
 }
@@ -430,8 +435,13 @@ export function nextActivity(input: NextActivityInput): Activity {
     return { kind: "review", kpId: due[0].kp.id }
   }
 
+  // A focus group narrows practice to its KPs and their unpassed
+  // prerequisites (engine.md §4b); reviews above stay course-wide.
+  const scope = input.focus ? focusScope(input.focus, enabled, states, kpById) : null
+  const practicable = scope ? enabled.filter((kp) => scope.has(kp.id)) : enabled
+
   const byRecent = (status: (s: KpModel) => boolean, withinMs = Infinity) =>
-    enabled
+    practicable
       .map((kp) => ({ kp, s: states.get(kp.id) }))
       .filter(
         ({ s }) =>
@@ -442,12 +452,13 @@ export function nextActivity(input: NextActivityInput): Activity {
       .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
 
   // With an exam in the prep window, new topics outside it wait behind exam
-  // prep (engine.md §11a); "Change focus" still opens them.
+  // prep (engine.md §11a); "Change focus" still opens them, and a picked
+  // focus group never waits.
   const prepTopics = new Set(
     examsInPrep(input.exams, nowMs).flatMap((e) => e.topicIds)
   )
   const deferred = (kp: EngineKp) =>
-    prepTopics.size > 0 && !prepTopics.has(kp.topicId)
+    !scope && prepTopics.size > 0 && !prepTopics.has(kp.topicId)
 
   type Why = "relearning" | "learning" | "frontier"
   const pool: { kp: EngineKp; why: Why }[] = [
@@ -465,7 +476,7 @@ export function nextActivity(input: NextActivityInput): Activity {
   const stale = byRecent(
     (s) => s.status === "learning" || s.status === "needs_lesson"
   ).filter(({ s }) => (s!.lastAttemptMs ?? -Infinity) <= nowMs - RECENT_LEARNING_MS)
-  const frontier = enabled
+  const frontier = practicable
     .filter(
       (kp) =>
         !states.has(kp.id) &&
@@ -494,7 +505,7 @@ export function nextActivity(input: NextActivityInput): Activity {
   // Exam prep: varied problems on KPs already passed (engine.md §11a). After
   // learning and reviews, before new topics outside the exam.
   const prep = examPrepKps(
-    enabled,
+    practicable,
     states,
     cards,
     input.exams,
@@ -551,6 +562,28 @@ export function nextActivity(input: NextActivityInput): Activity {
   return nextDue.length > 0
     ? { kind: "caught_up", nextReviewMs: Math.min(...nextDue) }
     : { kind: "caught_up" }
+}
+
+/**
+ * A focus group's practice scope (engine.md §4b): its enabled KPs plus every
+ * prerequisite of theirs not yet passed, so a chapter is never blocked by an
+ * earlier one the student skipped.
+ */
+export function focusScope(
+  focus: { topicIds: ReadonlySet<string> },
+  enabled: readonly EngineKp[],
+  states: ReadonlyMap<string, KpModel>,
+  kpById: ReadonlyMap<string, EngineKp>
+): Set<string> {
+  const scope = new Set<string>()
+  for (const kp of enabled) {
+    if (!focus.topicIds.has(kp.topicId)) continue
+    scope.add(kp.id)
+    for (const id of ancestorsOf(kp.id, kpById)) {
+      if (states.get(id)?.status !== "passed") scope.add(id)
+    }
+  }
+  return scope
 }
 
 /**

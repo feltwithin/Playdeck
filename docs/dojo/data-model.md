@@ -25,6 +25,10 @@ dojoCourses: defineTable({
     parentCourseId: v.id("dojoCourses"),
     disabledTopicIds, disabledKpIds, disabledLessonIds, disabledItemIds,
   })),
+  focusGroups: v.optional(v.object({ // "Change focus" groups (engine.md §4b); a fork without
+    enabled: v.boolean(),            // its own uses the parent's
+    groups: v.array(v.object({ key: v.string(), title: v.string(), topicKeys: v.array(v.string()) })),
+  })),
   createdAt: v.string(),
   updatedAt: v.string(),
 })
@@ -175,10 +179,16 @@ teacher when they disable a KP that enabled KPs depend on.
 
 **Forks (forks.md §4):** every student-state row below, plus `dojoOverrides` and `dojoFlags`,
 carries the **progress course** (`CourseView.progressCourseId`, the parent for a fork), so
-progress is shared between a course and its forks. `dojoServed` and `dojoEnrollments`
-carry the course being viewed.
+progress is shared between a course and its forks. `dojoServed`, `dojoEnrollments` and
+`dojoFocus` carry the course being viewed.
 
 ```ts
+/** The focus group picked in "Change focus" (engine.md §4b); no row = Auto. */
+dojoFocus: defineTable({
+  uid: v.string(), courseId: v.id("dojoCourses"),
+  groupKey: v.string(), updatedAt: v.string(),
+}).index("by_uid_and_courseId", ["uid", "courseId"]),
+
 /** A student opted into a public course (class access is implicit). */
 dojoEnrollments: defineTable({
   uid: v.string(), courseId: v.id("dojoCourses"),

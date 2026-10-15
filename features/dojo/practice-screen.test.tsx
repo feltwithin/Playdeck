@@ -20,6 +20,7 @@ const h = vi.hoisted(() => {
     serve: vi.fn(),
     advance: vi.fn(),
     submit: vi.fn(),
+    setFocus: vi.fn(),
     replace: vi.fn(),
   }
 })
@@ -68,6 +69,12 @@ vi.mock("convex/react", async () => {
     h.store.set({ ...h.store.current!, answered: { responseType, response, correct, result } })
     return result
   }
+  // Like the server: a new focus drops the unanswered item.
+  const setFocus = async (args: unknown) => {
+    await h.setFocus(args)
+    if (h.store.current && !h.store.current.answered) h.store.set(null)
+    return null
+  }
   // `useStableQuery` uses the uncached hook: same fake as the cached one.
   const { useQuery } = await import("convex-helpers/react/cache/hooks")
   return {
@@ -76,6 +83,7 @@ vi.mock("convex/react", async () => {
       const name = getFunctionName(ref)
       if (name.endsWith(":serveNext")) return serveNext
       if (name.endsWith(":advance")) return advance
+      if (name.endsWith(":setFocus")) return setFocus
       return submitAttempt
     },
   }
@@ -154,6 +162,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ kind: "item", item: { ...mcqItem, itemId: "item2", servedAtMs: 2000 } })
   h.submit.mockReset()
+  h.setFocus.mockReset().mockResolvedValue(null)
   h.replace.mockReset()
 })
 
@@ -386,6 +395,51 @@ describe("DojoPracticeScreen", () => {
     expect(
       screen.queryByRole("button", { name: /Probability at a point/ })
     ).not.toBeInTheDocument()
+  })
+
+  const focusGroups = {
+    current: null as string | null,
+    groups: [
+      { key: "ch1", title: "Chapter 1", passed: 1, total: 3 },
+      { key: "ch2", title: "Chapter 2", passed: 2, total: 2 },
+    ],
+  }
+
+  it("Change focus lists the course's groups; picking one re-serves for it", async () => {
+    h.map = { ...map, focus: focusGroups }
+    await showItem()
+    fireEvent.click(screen.getByRole("button", { name: "Change focus" }))
+    expect(await screen.findByText("1/3 passed")).toBeInTheDocument()
+    expect(screen.queryByText("Advanced Settings Coming Soon")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Chapter 2/ })).toBeDisabled()
+    expect(screen.getByRole("button", { name: /Auto/ })).toHaveAttribute("aria-pressed", "true")
+
+    h.serve.mockClear()
+    fireEvent.click(screen.getByRole("button", { name: /Chapter 1/ }))
+    await waitFor(() =>
+      expect(h.setFocus).toHaveBeenCalledWith({ courseId: "course1", groupKey: "ch1" })
+    )
+    await waitFor(() => expect(h.serve).toHaveBeenCalled())
+  })
+
+  it("a picked group heads the screen with its progress", async () => {
+    h.map = { ...map, focus: { ...focusGroups, current: "ch1" } }
+    await showItem()
+    expect(screen.getByText("Chapter 1")).toBeInTheDocument()
+    expect(screen.getByLabelText("1 of 3 skills passed")).toBeInTheDocument()
+  })
+
+  it("a finished group says so and lets the student choose", async () => {
+    h.map = { ...map, focus: { ...focusGroups, current: "ch1" } }
+    h.serve.mockResolvedValue({ kind: "focus_done", groupKey: "ch1", title: "Chapter 1" })
+    render(<DojoPracticeScreen slug="statistics" />)
+    expect(await screen.findByText("Chapter 1 is done")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Pick another focus" }))
+    expect(await screen.findByText("1/3 passed")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: /Auto/ }))
+    await waitFor(() =>
+      expect(h.setFocus).toHaveBeenCalledWith({ courseId: "course1", groupKey: null })
+    )
   })
 
   it("shows an honest empty state when everything is caught up", async () => {

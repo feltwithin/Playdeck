@@ -44,7 +44,14 @@ course linked to that class, and a Dojo entry in the student portal nav.
 
 One item per screen:
 
-- Header: KP title, the progress ring, and an exit button.
+- Header: KP title, the progress ring, and an exit button. With a focus group picked, the
+  header shows the group's title and "n of m skills passed".
+- **Change focus**: **Auto (recommended)**, with what Auto would do next, and, when the course
+  offers them, its focus groups (chapters or lectures) with "n/m passed". Finished groups
+  show "Done" and can't be picked. Students never pick a single topic. The choice is saved
+  on the server. When a group is finished, the screen says "⟨group⟩ is done" with **Back to
+  Auto** and **Pick another focus** (engine.md §4b). Without groups, the dialog shows Auto
+  only.
 - Item: the prompt (KaTeX). Input: the existing math input. MCQ: the 5 answer tiles reused from
   TakeAway.
 - Actions: **Submit**, **Skip**, **I don't know**. "I don't know" is always

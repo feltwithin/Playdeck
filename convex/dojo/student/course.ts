@@ -13,6 +13,7 @@ import {
 import type { KpStatus } from "../engine/types"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadPendingLessons, studentExamReadiness } from "../lib/examReadiness"
+import { groupProgress, resolveFocus, resolveGroups } from "../lib/focusGroups"
 import {
   loadCourseModel,
   rowToCard,
@@ -215,6 +216,21 @@ export const getCourse = query({
       }))
       .filter((t) => t.kps.length > 0)
 
+    // "Change focus" groups; null when the course doesn't offer them.
+    const groups = resolveGroups(view, model)
+    const current = groups.length > 0 ? await resolveFocus(ctx, user.uid, view, model) : null
+    const focus =
+      groups.length > 0
+        ? {
+            current: current?.key ?? null,
+            groups: groups.map((g) => ({
+              key: g.key,
+              title: g.title,
+              ...groupProgress(g, states),
+            })),
+          }
+        : null
+
     const exams = await studentExamReadiness(ctx, {
       view,
       model,
@@ -241,6 +257,7 @@ export const getCourse = query({
       exams,
       /** Exam-prep progress (engine.md §11a); null without an upcoming exam. */
       examPrep,
+      focus,
     }
   },
 })

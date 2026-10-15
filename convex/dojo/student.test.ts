@@ -1406,3 +1406,158 @@ describe("daily goal", () => {
     })
   })
 })
+
+describe("focus groups (student-experience.md §2)", () => {
+  async function withGroups(s: Setup) {
+    await s.asAdmin.mutation(api.dojo.studio.focusGroups.saveGroups, {
+      courseId: s.courseId,
+      groups: [
+        { title: "Chapter 1: Counting", topicKeys: ["combinations"] },
+        { title: "Chapter 2: Binomial", topicKeys: ["binomial"] },
+      ],
+    })
+    await s.asAdmin.mutation(api.dojo.studio.focusGroups.setEnabled, {
+      courseId: s.courseId,
+      enabled: true,
+    })
+  }
+
+  test("off until enabled; a picked group drops the unanswered item and persists", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "131313", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    const map = () =>
+      as.query(api.dojo.student.course.getCourse, { slug: "statistics", nowMs: T0 })
+
+    expect((await map())!.focus).toBeNull()
+    await expect(
+      as.mutation(api.dojo.student.focus.setFocus, { courseId: s.courseId, groupKey: "x" })
+    ).rejects.toThrow("That focus isn't available.")
+
+    await withGroups(s)
+    const focus = (await map())!.focus!
+    expect(focus.current).toBeNull()
+    expect(focus.groups).toEqual([
+      { key: "chapter-1-counting", title: "Chapter 1: Counting", passed: 0, total: 1 },
+      { key: "chapter-2-binomial", title: "Chapter 2: Binomial", passed: 0, total: 4 },
+    ])
+
+    // Binomial needs the formula first: it comes in as an unpassed prerequisite.
+    const point = await kpId(s, "binom-point")
+    await as.mutation(api.dojo.student.practice.serveNext, { courseId: s.courseId, kpId: point })
+    await as.mutation(api.dojo.student.focus.setFocus, {
+      courseId: s.courseId,
+      groupKey: "chapter-2-binomial",
+    })
+    expect(await as.query(api.dojo.student.practice.getCurrent, { courseId: s.courseId })).toBeNull()
+    const served = await next(as, { courseId: s.courseId })
+    if (served.kind !== "item") throw new Error("expected an item")
+    expect(served.item.kpId).toBe(await kpId(s, "comb-formula"))
+    expect((await map())!.focus!.current).toBe("chapter-2-binomial")
+
+    await as.mutation(api.dojo.student.focus.setFocus, { courseId: s.courseId, groupKey: null })
+    expect((await map())!.focus!.current).toBeNull()
+  })
+
+  test("a passed group ends with focus_done until the student picks again", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "141414", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await withGroups(s)
+    await as.mutation(api.dojo.student.focus.setFocus, {
+      courseId: s.courseId,
+      groupKey: "chapter-1-counting",
+    })
+    await practiseToPass(s, "student", await kpId(s, "comb-formula"))
+    expect(await next(as, { courseId: s.courseId })).toEqual({
+      kind: "focus_done",
+      groupKey: "chapter-1-counting",
+      title: "Chapter 1: Counting",
+    })
+    // Back to Auto: practice goes on.
+    await as.mutation(api.dojo.student.focus.setFocus, { courseId: s.courseId, groupKey: null })
+    const served = await next(as, { courseId: s.courseId })
+    expect(served.kind).toBe("item")
+  })
+
+  test("a deleted group or turning groups off falls back to Auto", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "151515", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await withGroups(s)
+    await as.mutation(api.dojo.student.focus.setFocus, {
+      courseId: s.courseId,
+      groupKey: "chapter-2-binomial",
+    })
+    await s.asAdmin.mutation(api.dojo.studio.focusGroups.setEnabled, {
+      courseId: s.courseId,
+      enabled: false,
+    })
+    const map = await as.query(api.dojo.student.course.getCourse, {
+      slug: "statistics",
+      nowMs: T0,
+    })
+    expect(map!.focus).toBeNull()
+    expect((await next(as, { courseId: s.courseId })).kind).toBe("item")
+  })
+})
+
+describe("focus groups in Studio", () => {
+  test("validation, stable keys on rename, and the skill's setter", async () => {
+    const s = await setup()
+    const save = (groups: { key?: string; title: string; topicKeys: string[] }[]) =>
+      s.asAdmin.mutation(api.dojo.studio.focusGroups.saveGroups, {
+        courseId: s.courseId,
+        groups,
+      })
+    await expect(save([{ title: "Ch 1", topicKeys: ["nope"] }])).rejects.toThrow(
+      'there\'s no topic "nope"'
+    )
+    await expect(save([{ title: "Ch 1", topicKeys: [] }])).rejects.toThrow("at least one topic")
+    await expect(save([{ title: " ", topicKeys: ["binomial"] }])).rejects.toThrow("title")
+
+    await save([
+      { title: "Ch 1", topicKeys: ["combinations"] },
+      { title: "Ch 1", topicKeys: ["binomial"] },
+    ])
+    let got = await s.asAdmin.query(api.dojo.studio.focusGroups.get, { courseId: s.courseId })
+    expect(got.groups.map((g) => g.key)).toEqual(["ch-1", "ch-1-2"])
+    expect(got.enabled).toBe(false)
+
+    // Renamed and reordered, each keeps its key.
+    await save([
+      { key: "ch-1-2", title: "Lecture 2", topicKeys: ["binomial"] },
+      { key: "ch-1", title: "Lecture 1", topicKeys: ["combinations"] },
+    ])
+    got = await s.asAdmin.query(api.dojo.studio.focusGroups.get, { courseId: s.courseId })
+    expect(got.groups.map((g) => [g.key, g.title])).toEqual([
+      ["ch-1-2", "Lecture 2"],
+      ["ch-1", "Lecture 1"],
+    ])
+
+    // The skill matches by title, so "Lecture 1" keeps its key.
+    const saved = await s.t.mutation(internal.dojo.studio.focusGroups.setFromSkill, {
+      slug: "statistics",
+      enabled: true,
+      groups: [
+        { title: "Lecture 1", topics: ["combinations", "binomial"] },
+        { title: "Review", topics: ["binomial"] },
+      ],
+    })
+    expect(saved).toEqual({
+      enabled: true,
+      groups: [
+        { key: "ch-1", title: "Lecture 1", topicKeys: ["combinations", "binomial"] },
+        { key: "review", title: "Review", topicKeys: ["binomial"] },
+      ],
+    })
+
+    // Students can't edit groups.
+    await expect(
+      s.t.withIdentity({ tokenIdentifier: "student" }).mutation(
+        api.dojo.studio.focusGroups.saveGroups,
+        { courseId: s.courseId, groups: [] }
+      )
+    ).rejects.toThrow()
+  })
+})

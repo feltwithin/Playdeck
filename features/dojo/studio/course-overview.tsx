@@ -34,6 +34,7 @@ import {
   ForksSection,
   InheritedEditor,
 } from "./fork-panels"
+import { FocusGroupsPanel } from "./focus-groups-panel"
 import { courseStatusTone, Pill, StudioHeader, useCourseBySlug } from "./studio-ui"
 import { SketchLoader } from "../sketch-loader"
 
@@ -178,6 +179,8 @@ function Overview({ course }: { course: Doc<"dojoCourses"> }) {
       {course.status === "published" ? <ClassLinksSection courseId={course._id} /> : null}
 
       {course.publishedVersion > 0 ? <ExamsPanel courseId={course._id} /> : null}
+
+      <FocusGroupsPanel courseId={course._id} />
 
       <SettingsSummary settings={course.settings} />
     </div>

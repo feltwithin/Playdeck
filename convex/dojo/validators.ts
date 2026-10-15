@@ -92,6 +92,23 @@ export const courseSettingsValidator = v.object({
   reportAutoPauseCount: v.number(),
 })
 
+/**
+ * Focus groups (student-experience.md §2): author-made sets of topics, such
+ * as textbook chapters or lectures, a student can pick in "Change focus".
+ * Topics are named by key, so a group survives republishing.
+ */
+export const focusGroupsValidator = v.object({
+  enabled: v.boolean(),
+  groups: v.array(
+    v.object({
+      /** Stable across renames: a student's saved choice points here. */
+      key: v.string(),
+      title: v.string(),
+      topicKeys: v.array(v.string()),
+    })
+  ),
+})
+
 export const itemOptionValidator = v.object({
   markdown: v.string(),
   mistake: v.optional(v.string()),

@@ -24,6 +24,7 @@ import {
 } from "../lib/courseModel"
 import type { CourseModel } from "../lib/courseModel"
 import { applyCredit } from "../lib/credit"
+import { groupProgress, resolveFocus } from "../lib/focusGroups"
 import { addDaily } from "../lib/daily"
 import { implicitReviews, inferredCredit } from "../engine/credit"
 import { pPass } from "../engine/pass"
@@ -182,6 +183,8 @@ export type ServeResult =
   | { kind: "item"; item: ServedItemPayload }
   | { kind: "caught_up"; nextReviewMs?: number; examReady?: ExamReady }
   | { kind: "no_items"; kpId: Id<"dojoKps"> }
+  /** Every KP of the student's focus group is passed; they choose what's next. */
+  | { kind: "focus_done"; groupKey: string; title: string }
 
 async function requireView(
   ctx: MutationCtx,
@@ -384,6 +387,13 @@ async function pickAndServe(
       examPrep = true
     }
   } else {
+    const focus = await resolveFocus(ctx, uid, view, model)
+    if (focus) {
+      const { passed, total } = groupProgress(focus, states)
+      if (passed >= total) {
+        return { kind: "focus_done", groupKey: focus.key, title: focus.title }
+      }
+    }
     const engineStates = new Map(
       [...states].map(([id, row]) => [id as string, rowToModel(row)])
     )
@@ -407,6 +417,7 @@ async function pickAndServe(
       examExposure,
       extraPrep: args.extraPrep === true,
       reviewsFirst: args.reviewsFirst === true,
+      ...(focus ? { focus } : {}),
       ...(await loadStreak(ctx, uid, states)),
     })
     if (activity.kind === "caught_up") {

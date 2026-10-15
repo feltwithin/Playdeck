@@ -78,6 +78,8 @@ export type CourseView = {
     topics: { topicId: string; weight: number }[]
     aggregation: "min" | "weighted"
   }[]
+  /** "Change focus" groups: the course's own, else a fork's parent's. */
+  focusGroups: Doc<"dojoCourses">["focusGroups"] | null
 }
 
 // ── Forks (docs/dojo/forks.md) ──
@@ -148,9 +150,11 @@ export async function effectiveCourseView(
   if (!course || course.status !== "published" || course.publishedVersion < 1) {
     return null
   }
+  let focusGroups = course.focusGroups ?? null
   if (course.fork) {
     const parent = await ctx.db.get("dojoCourses", course.fork.parentCourseId)
     if (!parent || parent.publishedVersion < 1) return null
+    focusGroups ??= parent.focusGroups ?? null
   }
   const links = await classLinksFor(ctx, courseId, await memberClassIds(ctx, uid))
   const isAdmin = (await dojoAdminUid(ctx)) != null
@@ -213,6 +217,7 @@ export async function effectiveCourseView(
     disabledLessonIds: hiddenByAll((l) => l.disabledLessonIds, course.fork?.disabledLessonIds),
     disabledItemIds: new Set<string>(course.fork?.disabledItemIds ?? []),
     exams,
+    focusGroups,
   }
 }
 

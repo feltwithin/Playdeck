@@ -432,6 +432,30 @@ topic, even in the same series: two drafts that need each other can never be com
 KP in a topic after both. `check` errors on such a loop, warns on a forward prerequisite, and prints
 the commit order as a `note`. Report that order with the draft URL.
 
+## Focus groups (chapters, lectures)
+
+Students pick what to practise in **Change focus**: Auto or one *focus group*, never a single
+topic. The groups are the course author's: textbook chapters or class lectures, as the user lists
+them. Write them to `dojo/<course-slug>/focus-groups.json` (the archive), in display order, each
+naming its topics by key:
+
+```json
+[
+  { "title": "Chapter 4: Continuous random variables", "topics": ["continuous-uniform", "continuous-expected-value"] },
+  { "title": "Lecture 5", "topics": ["standard-normal"] }
+]
+```
+
+```bash
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs focus <course-slug>                       # show
+node .claude/skills/playdeck-dojo/scripts/dojo.mjs focus <course-slug> --set dojo/<course-slug>/focus-groups.json [--enable]
+```
+
+`--set` replaces the whole list. A group keeps its key, and so students' saved choices survive,
+when its title is unchanged (or the file gives its `"key"`). Topics in drafts can be listed before
+they're published. A topic may sit in several groups. Groups stay off for students until
+`--enable` (or the Studio switch). Ask before enabling them on prod.
+
 ## Adding to an existing topic
 
 If the new material belongs in a topic the course already has, work in its directory under
