@@ -322,6 +322,8 @@ Which statement best describes its shape?
 :: id=histograms-and-polygons-10 kp=histograms-polygons d=1 section=histograms-and-polygons-sec3
 ? A frequency polygon passes through the points $(5, 3)$, $(15, 9)$, $(25, 12)$, $(35, 6)$. At which midpoint is the data most common?
 
+![Frequency polygon through (5, 3), (15, 9), (25, 12) and (35, 6)](https://posh-nightingale-269.convex.site/dojo/figures/783e66672b05dcbe.svg)
+
 **Answer:** 25
 
 **Solution:**
@@ -335,6 +337,8 @@ Which statement best describes its shape?
 :: id=histograms-and-polygons-11 kp=histograms-polygons d=2 section=histograms-and-polygons-sec3
 ? A frequency polygon passes through $(15, 4)$, $(25, 10)$, $(35, 14)$, $(45, 7)$, $(55, 2)$. How many readings does it represent?
 
+![Frequency polygon through (15, 4), (25, 10), (35, 14), (45, 7) and (55, 2)](https://posh-nightingale-269.convex.site/dojo/figures/0f04cc0a25e02c1d.svg)
+
 **Answer:** 37
 
 **Solution:**
@@ -347,6 +351,8 @@ Which statement best describes its shape?
 
 :: id=histograms-and-polygons-12 kp=histograms-polygons d=3 section=histograms-and-polygons-sec3
 ? A frequency polygon passes through $(5, 6)$, $(15, 12)$, $(25, 5)$, $(35, 3)$, $(45, 11)$, $(55, 4)$. Which description fits the distribution?
+
+![Frequency polygon through (5, 6), (15, 12), (25, 5), (35, 3), (45, 11) and (55, 4)](https://posh-nightingale-269.convex.site/dojo/figures/6466c1d10ce04a23.svg)
 
 1. Unimodal with its peak at $15$
 2. Unimodal with its peak at $45$
@@ -367,6 +373,8 @@ Which statement best describes its shape?
 :: id=histograms-and-polygons-13 kp=histograms-polygons d=4 section=histograms-and-polygons-sec3
 ? A frequency polygon passes through $(10, 5)$, $(20, 8)$, $(30, 14)$, $(40, 9)$, $(50, 4)$. What fraction of the readings are in classes with midpoint at least $30$? Give a fraction.
 
+![Frequency polygon through (10, 5), (20, 8), (30, 14), (40, 9) and (50, 4)](https://posh-nightingale-269.convex.site/dojo/figures/35131abbeba6c3e9.svg)
+
 **Answer:** \frac{27}{40}
 
 **Solution:**
@@ -380,6 +388,8 @@ Which statement best describes its shape?
 
 :: id=histograms-and-polygons-14 kp=histograms-polygons d=5 section=histograms-and-polygons-sec3
 ? A frequency polygon passes through $(10, 2)$, $(20, 6)$, $(30, 10)$, $(40, 4)$, $(50, 3)$. Treating every reading in a class as lying at its midpoint, what is the mean of the readings?
+
+![Frequency polygon through (10, 2), (20, 6), (30, 10), (40, 4) and (50, 3)](https://posh-nightingale-269.convex.site/dojo/figures/c6113ab044501843.svg)
 
 **Answer:** 30
 
