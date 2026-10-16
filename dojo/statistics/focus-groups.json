@@ -1,0 +1,77 @@
+[
+  {
+    "title": "Lecture 1: Collecting engineering data",
+    "topics": ["collecting-data", "study-types", "factorial-designs", "mechanistic-vs-empirical-models"]
+  },
+  {
+    "title": "Lecture 2: Summarizing and displaying data",
+    "topics": [
+      "mean-and-variance", "sample-variance", "coefficient-of-variation",
+      "median-and-quartiles", "mode", "range-and-iqr", "quartile-location", "percentiles",
+      "grouped-data-summaries", "weighted-mean", "sample-proportion",
+      "stem-leaf-and-histograms", "frequency-tables", "histograms-and-polygons", "distribution-shape",
+      "box-plots", "outliers",
+      "time-and-scatter-plots", "scatter-diagrams", "correlation",
+      "normal-probability-plots"
+    ]
+  },
+  {
+    "title": "Lecture 3: Probability",
+    "topics": [
+      "sample-spaces-and-events", "union-and-intersection", "complements-and-exclusive-events",
+      "counting", "ordering-objects", "permutations", "permutations-with-repetition", "combinations",
+      "probability-axioms", "probability-with-counting", "complement-of-an-event",
+      "addition-rules", "mutually-exclusive-events", "venn-probabilities", "addition-rule-three-events",
+      "conditional-probability", "conditional-probability-tables",
+      "multiplication-and-total-probability", "law-of-total-probability", "extending-total-probability",
+      "independence", "reliability",
+      "bayes-theorem", "extending-bayes"
+    ]
+  },
+  {
+    "title": "Lecture 4: Discrete random variables",
+    "topics": [
+      "discrete-random-variables", "discrete-cdf",
+      "mean-and-variance-of-rv", "variance-of-rv", "expectation-properties", "variance-properties",
+      "discrete-uniform", "discrete-uniform-modeling", "discrete-uniform-mean-variance",
+      "bernoulli", "bernoulli-mean-variance",
+      "binomial", "binomial-cdf", "binomial-modeling", "binomial-mean-variance",
+      "geometric-and-negative-binomial", "geometric-modeling", "geometric-memoryless", "geometric-mean-variance",
+      "negative-binomial", "negative-binomial-modeling", "negative-binomial-mean-variance",
+      "hypergeometric", "hypergeometric-full-pmf", "hypergeometric-modeling",
+      "poisson", "poisson-modeling", "poisson-cdf", "poisson-mean-variance"
+    ]
+  },
+  {
+    "title": "Lecture 5: Continuous random variables",
+    "topics": [
+      "continuous-random-variables", "pdf-probabilities", "pdf-infinite-domains", "continuous-cdf", "continuous-percentiles",
+      "continuous-expected-value", "continuous-moments", "continuous-variance",
+      "continuous-uniform", "continuous-uniform-modeling", "continuous-uniform-mean-variance",
+      "standard-normal", "standard-normal-symmetry", "z-score", "normal-distribution",
+      "normal-percentiles", "normal-mean-variance", "empirical-rule", "normal-modeling"
+    ]
+  },
+  {
+    "title": "Lecture 6: Joint distributions",
+    "topics": [
+      "joint-discrete", "joint-continuous", "marginal-discrete", "marginal-continuous",
+      "independence-discrete", "conditional-discrete", "independence-continuous", "conditional-continuous",
+      "joint-expectation", "lotus-two-variables", "covariance", "rv-correlation",
+      "trinomial", "multinomial",
+      "expectation-of-sums", "variance-of-independent-sums", "variance-of-sums", "variance-of-sample-mean",
+      "combining-two-normals", "combining-normals", "bivariate-normal"
+    ]
+  },
+  {
+    "title": "Calculus toolkit (Lectures 5 and 6)",
+    "topics": [
+      "antiderivatives", "integral-constant-multiple", "integral-sum-rule", "integrating-exponentials",
+      "fundamental-theorem", "definite-integral-rules", "definite-integral-limits", "piecewise-definite-integrals",
+      "ftc-exponentials", "exponential-linear-substitution", "improper-integrals", "improper-exponential-integrals",
+      "power-rule-derivatives", "exponential-derivatives", "second-fundamental-theorem",
+      "integration-by-parts", "integration-by-parts-twice",
+      "rectangular-double-integrals", "type-i-ii-regions", "type-i-double-integrals", "type-ii-double-integrals"
+    ]
+  }
+]
