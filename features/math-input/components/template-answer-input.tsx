@@ -47,6 +47,7 @@ export const TemplateAnswerInput = memo(function TemplateAnswerInput({
       if (cancelled || !host) return
       field = new MathfieldElement()
       field.mathVirtualKeyboardPolicy = "auto"
+      field.smartSuperscript = false
       field.readOnly = true
       field.value = fillTemplate(template, (i) => `\\placeholder[${templatePromptId(i)}]{}`)
       field.setAttribute("aria-label", `Formula with ${blankCount} blanks`)
@@ -96,7 +97,7 @@ export const TemplateAnswerInput = memo(function TemplateAnswerInput({
         className
       )}
     >
-      {!ready ? <Skeleton className="h-12 w-full" /> : null}
+      {!ready ? <Skeleton className="h-16 w-full" /> : null}
     </div>
   )
 })

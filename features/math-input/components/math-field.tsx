@@ -59,6 +59,8 @@ export const MathField = memo(function MathField({
       const init = initialRef.current
       field = new MathfieldElement()
       field.mathVirtualKeyboardPolicy = "auto"
+      // Stay in an exponent after typing a digit (x^{2x+1}); → or Tab leaves.
+      field.smartSuperscript = false
       field.value = init.value
       field.readOnly = init.disabled
       field.setAttribute("aria-label", init.ariaLabel)
@@ -112,7 +114,9 @@ export const MathField = memo(function MathField({
         className
       )}
     >
-      {!ready ? <Skeleton className="h-9 w-full" /> : null}
+      {!ready ? (
+        <Skeleton className={keyboardToggle ? "h-16 w-full" : "h-10 w-full"} />
+      ) : null}
     </div>
   )
 })

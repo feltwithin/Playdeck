@@ -804,13 +804,14 @@
 .lesson-math-field math-field {
   display: block;
   width: 100%;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.5rem;
+  min-height: 4rem;
+  padding: 0.75rem 1rem;
   border: none;
   outline: none;
   background: transparent;
   color: inherit;
-  font-size: 1.05rem;
+  font-size: 1.6rem;
+  line-height: 1.4;
   --caret-color: currentColor;
   --selection-background-color: color-mix(in oklab, currentColor 18%, transparent);
   --contains-highlight-background-color: transparent;
@@ -820,7 +821,13 @@
   display: none;
 }
 
-/* Matrix cells are too narrow for the keyboard toggle. */
+/* Matrix cells and tree blanks: compact, and too narrow for the keyboard toggle. */
+.lesson-math-field-no-keyboard math-field {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.5rem;
+  font-size: 1.2rem;
+}
+
 .lesson-math-field-no-keyboard math-field::part(virtual-keyboard-toggle) {
   display: none;
 }
