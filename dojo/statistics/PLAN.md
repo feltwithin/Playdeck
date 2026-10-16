@@ -1,6 +1,6 @@
-# Dojo plan: Statistics (lectures 1–5)
+# Dojo plan: Statistics (lectures 1–6)
 
-Source: Prof Thach's 61CSE214 slides, lectures 1–4 (Montgomery & Runger, engineering statistics),
+Source: Prof Thach's 61CSE214 slides, lectures 1–6 (Montgomery & Runger, engineering statistics),
 with a running case study (Vantage Sensors, VS-100).
 
 | Lecture | Covers |
@@ -10,6 +10,8 @@ with a running case study (Vantage Sensors, VS-100).
 | 3 | Sample spaces, events, Venn and tree diagrams, multiplication rule, permutations, combinations, axioms, addition rule (2 and 3 events), conditional probability, multiplication and total probability rules, independence, series/parallel reliability, Bayes |
 | 4 | PMF, CDF, mean and variance, discrete uniform, Bernoulli and binomial, geometric (memoryless) and negative binomial, hypergeometric, Poisson process |
 | 5 | PDF, continuous CDF, median, continuous mean and variance, continuous uniform, normal (Φ, standardizing, empirical rule, percentiles), normal approximation with continuity correction, exponential (memoryless), Erlang and gamma, Weibull, lognormal, beta, choosing a model |
+| 6 | Joint pmf and pdf, marginals, conditional distributions, independence (rectangular-support trap), covariance, correlation (ρ = 0 ≠ independent), multinomial, bivariate normal (qualitative), mean and variance of linear combinations, E(X̄) and V(X̄), reproductive property of the normal |
+| Calculus | The integration and differentiation that lectures 5–6 assume, from MA Calculus I (105), Calculus II (106) and, for double integrals only, Multivariable Calculus (54) |
 
 ## Course setup
 
@@ -17,7 +19,8 @@ with a running case study (Vantage Sensors, VS-100).
   fork for Prof Thach's class, the same as `calculus` → `van-calculus-26`.
 - MA sources: most lessons are in **Probability & Statistics (73)**. The early material isn't in 73, so
   some briefs come from **Ontario Data Management (188)**, **Prealgebra (99)**, **Mathematical
-  Foundations II (111)**, **III (136)** and **Discrete Mathematics (137)**. AP Statistics (168) has the
+  Foundations II (111)**, **III (136)** and **Discrete Mathematics (137)**. The calculus toolkit uses **Calculus I (105)**,
+  **Calculus II (106)** and **Multivariable Calculus (54)**. AP Statistics (168) has the
   closest topic names, but its briefs come back empty (example titles only), so we don't use it. `.sources/manifest.json` keeps `maCourse: 73` and adds a `course`
   to each entry from another course. Fetch with `ma.py brief <id> --course <course> --out dojo/statistics/.sources/`.
 - The lessons and items repeat MA's asks in engineering settings, like the slides' examples (defects,
@@ -200,6 +203,49 @@ and 1154 to `addition-rules`.
 | `poisson-cumulative` | 73: 3274 | poisson-pmf, → cdf |
 | `poisson-mean-variance` | 73: 2991 | poisson-pmf, → variance-of-rv |
 
+### Calculus toolkit (planned 2026-10-15)
+
+Lectures 5–6 assume integration. These topics let the Dojo drill an operation when a student
+fails a step that needs it. Each topic is one MA lesson with one KP of the same key. They don't depend on any statistics topic,
+so they sit in the free orders 221–238. That places them between Lecture 4 and Lecture 5 in the course order.
+Items stay bare (no engineering story), the same as MA's. Trig, hyperbolic and radical examples in the source lessons are
+left out: the course never integrates those.
+
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 221 `antiderivatives` (power rule, xⁿ → xⁿ⁺¹/(n + 1), 1/x → ln\|x\|) | 105: 308 | — |
+| 222 `integral-constant-multiple` | 105: 43 | antiderivatives |
+| 223 `integral-sum-rule` (polynomials) | 105: 3769 | integral-constant-multiple |
+| 224 `integrating-exponentials` (eˣ, aˣ) | 105: 312 | integral-sum-rule |
+| 225 `fundamental-theorem` (definite integrals of polynomials) | 105: 283 | integral-sum-rule |
+| 226 `definite-integral-rules` (sum and constant multiple) | 105: 1685 | fundamental-theorem |
+| 227 `definite-integral-limits` (zero width, reversed limits, adjacent intervals) | 105: 632 | fundamental-theorem |
+| 228 `piecewise-definite-integrals` | 105: 626 | definite-integral-limits |
+| 229 `ftc-exponentials` (exponential part only) | 105: 3575 | fundamental-theorem, integrating-exponentials |
+| 231 `exponential-linear-substitution` (∫ e^(−λx) dx) | 106: 1112 | integrating-exponentials |
+| 232 `improper-integrals` (∫ to ∞ as a limit, divergence) | 106: 758 | fundamental-theorem |
+| 233 `improper-exponential-integrals` (∫₀^∞ λe^(−λx) dx) | 106: 4004 | improper-integrals, exponential-linear-substitution, ftc-exponentials |
+| 234 `power-rule-derivatives` (incl. sum and constant multiple) | 105: 35 | — |
+| 235 `exponential-derivatives` | 105: 1114 | power-rule-derivatives |
+| 236 `second-fundamental-theorem` (d/dx ∫ₐˣ f = f(x)) | 105: 613 | fundamental-theorem, power-rule-derivatives |
+| 237 `integration-by-parts` (∫ x e^(−λx) dx) | 106: 317 | exponential-linear-substitution, power-rule-derivatives |
+| 238 `integration-by-parts-twice` (∫ x² e^(−λx) dx) | 106: 416 | integration-by-parts |
+
+**Rewiring Lecture 5** (an extra direct prerequisite on each KP; 240–244 are live, so they need republishing):
+| Lecture 5 KP | Gains |
+|---|---|
+| 240 `pdf` | → integral-sum-rule, → fundamental-theorem |
+| 241 `pdf-probabilities` | → piecewise-definite-integrals |
+| 242 `pdf-infinite-domains` | → improper-exponential-integrals |
+| 243 `continuous-cdf` | → second-fundamental-theorem, → exponential-derivatives |
+| 250 `continuous-expected-value` | → integration-by-parts |
+| 251 `continuous-moments` | → integration-by-parts-twice |
+| 290 `exponential-mean-variance` | → integration-by-parts-twice (written with it from the start) |
+
+Left out on purpose: 105: 333 (accumulation functions; 613 covers F(x) = ∫ f), 105: 278 (folded into the
+power rule lesson), 106: 1141 (tabular method; parts twice is enough), 106: 1382 (no pdf in the slides
+spans the whole real line except the normal, which uses Φ), u-substitution beyond linear exponents (only the lognormal needs it, and its lesson leaves the derivation out).
+
 ### Lecture 5
 
 History slides and formal proofs are left out of the lessons (as MA does). A short "where the formula
@@ -215,25 +261,31 @@ answer opens its `section=`)
 | 243 `continuous-cdf` · `continuous-cdf` (F from f, F(b) − F(a), piecewise, f = F′) | 73: 2163 | pdf-infinite-domains, → cdf |
 | 244 `continuous-percentiles` · `continuous-percentiles` (median and percentiles from F(m) = p) | 73: 3024 | continuous-cdf |
 
-**250 `mean-and-variance-continuous`**: Mean and Variance of a Continuous Random Variable
-| KP | MA | Prerequisites |
+**250–252**: Mean, moments and variance, one topic per MA lesson (uploaded as drafts 2026-10-15, group `lecture5-mean-variance`)
+| Topic · KP | MA | Prerequisites |
 |---|---|---|
-| `continuous-expected-value` (incl. E[h(X)]) | 73: 4012, 2987 | → pdf, → expected-value |
-| `continuous-variance` (incl. aX + b) | 73: 2988 | continuous-expected-value, → linear-functions-of-rv |
+| 250 `continuous-expected-value` · `continuous-expected-value` (E[X], piecewise, E[aX + b]) | 73: 4012 | → pdf-infinite-domains, → expected-value, → linear-expectation |
+| 251 `continuous-moments` · `continuous-moments` (E[X^n], E[aX² + bX + c]) | 73: 2987 | continuous-expected-value |
+| 252 `continuous-variance` · `continuous-variance` (V = E[X²] − μ², V(aX + b), σ) | 73: 2988 | continuous-moments, → variance-of-rv, → linear-functions-of-rv |
 
-**260 `continuous-uniform`**: The Continuous Uniform Distribution
-| KP | MA | Prerequisites |
+**260–262**: The continuous uniform distribution, one topic per MA lesson (260, 261, 262 uploaded as drafts 2026-10-15)
+| Topic · KP | MA | Prerequisites |
 |---|---|---|
-| `continuous-uniform` (pdf, cdf, probabilities by length) | 73: 791, 2990 | → continuous-cdf |
-| `continuous-uniform-mean-variance` | 73: 3277 | continuous-uniform, → continuous-variance |
+| 260 `continuous-uniform` · `continuous-uniform` (pdf 1/(b − a), probabilities by length) | 73: 791 | → continuous-cdf |
+| 261 `continuous-uniform-modeling` · `continuous-uniform-modeling` (probability, E and V in context) | 73: 2990 | continuous-uniform, → continuous-variance |
+| 262 `continuous-uniform-mean-variance` · `continuous-uniform-mean-variance` ((a+b)/2, (b−a)²/12, σ) | 73: 3277 | continuous-uniform, → continuous-variance |
 
-**270 `normal-distribution`**: The Normal Distribution
-| KP | MA | Prerequisites |
+**270–277**: The normal distribution, one topic per MA lesson (270 uploaded as a draft 2026-10-15)
+| Topic · KP | MA | Prerequisites |
 |---|---|---|
-| `standard-normal` (Φ lookups, Φ(−z) = 1 − Φ(z), between, greater than) | 73: 265, 4420 | → continuous-cdf |
-| `standardizing` (z-score, any N(μ, σ²) probability) | 73: 711, 1843, 788, 1470 | standard-normal |
-| `empirical-rule` (68–95–99.7) | 73: 3594 | standardizing |
-| `normal-percentiles` (inverse: x = μ + zσ) | 73: 3214 | standardizing |
+| 270 `standard-normal` · `standard-normal` (Φ from the table: lower, upper, between) | 73: 265 | → continuous-cdf |
+| 271 `standard-normal-symmetry` (Φ(−z) = 1 − Φ(z)) | 73: 4420 | standard-normal |
+| 272 `z-score` (z = (x − μ)/σ, solve for x, μ or σ) | 73: 711 | → mean-and-variance |
+| 273 `normal-distribution` · `standardizing` (any N(μ, σ²) probability) | 73: 1843 | standard-normal, z-score |
+| 274 `normal-percentiles` (inverse: x = μ + zσ, percentage-points table) | 73: 3214 | standard-normal-symmetry |
+| 275 `normal-mean-variance` (read μ and σ² from a model, symmetry) | 73: 1470 | standardizing |
+| 276 `empirical-rule` (68–95–99.7) | 73: 3594 | standardizing |
+| 277 `normal-modeling` (is it normal, find a probability or an unknown parameter) | 73: 788 | standardizing, normal-percentiles |
 
 **280 `normal-approximation`**: Normal Approximation to the Binomial and Poisson
 | KP | MA | Prerequisites |
@@ -274,6 +326,69 @@ Lecture 5 conventions (defaults until changed):
 - **Γ values**: items quote any non-integer Γ value they need (e.g. Γ(1.67) ≈ 0.9033).
 - **Erlang probabilities**: kept as their own KP, even though the slides only use the Poisson-count method in a derivation.
 
+### Lecture 6 (planned 2026-10-15)
+
+One topic per MA lesson, in MA's order. MA covers independence before conditionals, and the slides cover them the other way round.
+We follow MA because 3003 builds on 3048. History slides, the variance-of-a-sum proof and the
+MGF/change-of-variables preview stay out of the lessons. The slides' worked tables (signal bars and response time, help-desk tickets,
+shifts, battery lines, wafers, Vantage Sensors T × C) become the lessons' engineering settings.
+
+**321–324**: Double integrals (MA Multivariable Calculus 54). Calculus I and II have no double integrals, but the continuous joint lessons need them.
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 321 `rectangular-double-integrals` (repeated integrals, either order) | 54: 1992 | → definite-integral-rules, → ftc-exponentials |
+| 322 `type-i-ii-regions` (describe a region by its bounds) | 54: 1979 | rectangular-double-integrals |
+| 323 `type-i-double-integrals` | 54: 2151 | type-i-ii-regions |
+| 324 `type-ii-double-integrals` | 54: 2152 | type-i-ii-regions |
+
+**330–337**: Joint, marginal and conditional distributions
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 330 `joint-discrete` (joint pmf table, P over a region) | 73: 3001 | → pmf |
+| 331 `joint-continuous` (valid joint pdf, find k, P over a rectangle or a triangle) | 73: 3052 | joint-discrete, → pdf-infinite-domains, → type-i-double-integrals, → type-ii-double-integrals |
+| 332 `marginal-discrete` (row and column sums, E(X) from the margin) | 73: 3002 | joint-discrete, → total-probability-cases |
+| 333 `marginal-continuous` (f_X = ∫ f dy, non-rectangular supports, marginal cdf) | 73: 3636 | joint-continuous, marginal-discrete, → continuous-cdf |
+| 334 `independence-discrete` (f = f_X f_Y check, the rectangular-support trap, Vantage Sensors) | 73: 3048 | marginal-discrete, → test-independence |
+| 335 `conditional-discrete` (f_{Y\|x}, P(Y ∈ A \| X = x)) | 73: 3003 | independence-discrete, → conditional-probability |
+| 336 `independence-continuous` (factoring f, joint from marginals) | 73: 3863 | independence-discrete, marginal-continuous |
+| 337 `conditional-continuous` (f_{Y\|x} = f/f_X, conditional probability) | 73: 3022 | conditional-discrete, independence-continuous |
+
+**340–343**: Expectation, covariance and correlation
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 340 `joint-expectation` (E(X) from a joint table or pdf) | 73: 3856 | marginal-continuous, → expected-value, → continuous-expected-value |
+| 341 `lotus-two-variables` (E[h(X, Y)], E(XY)) | 73: 3061 | joint-expectation |
+| 342 `covariance` (definition, E(XY) − μ_Xμ_Y, sign) | 73: 3049 | lotus-two-variables, → variance-of-rv, → continuous-variance |
+| 343 `rv-correlation` (ρ = σ_XY/(σ_Xσ_Y), −1 ≤ ρ ≤ 1, ρ = 0 doesn't mean independent) | 73: 3050 · ours (circle example, slide Ex 8) | covariance, → sample-correlation |
+
+**350–351**: The multinomial distribution
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 350 `trinomial` (point, interval, in context) | 73: 2989 | → permutations-of-similar-objects, → binomial-modeling, independence-discrete |
+| 351 `multinomial` (k categories, each X_i ~ Bin(n, p_i)) | 73: 5394 | trinomial |
+
+**360–363**: Linear functions of random variables
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 360 `expectation-of-sums` (E of a linear combination, no independence needed; E(XY) = E(X)E(Y) if independent) | 73: 3292 | lotus-two-variables, → linear-expectation |
+| 361 `variance-of-independent-sums` (Σcᵢ²V(Xᵢ), stacked tolerances, inspection cost) | 73: 3062 | expectation-of-sums, independence-discrete, → linear-functions-of-rv |
+| 362 `variance-of-sums` (the 2cᵢcⱼCov cross term) | 73: 3940 | variance-of-independent-sums, covariance |
+| 363 `variance-of-sample-mean` (E(X̄) = μ, V(X̄) = σ²/n, standard error, sample size) | 73: 3013 | variance-of-independent-sums |
+
+**370–372**: Normal linear combinations and the bivariate normal
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 370 `combining-two-normals` (aX ± bY is normal, then Φ) | 73: 3009 | variance-of-independent-sums, → standardizing |
+| 371 `combining-normals` (reproductive property, slide Ex 15) | 73: 3638 | combining-two-normals |
+| 372 `bivariate-normal` (5 parameters, elliptical contours, ρ = 0 ⇔ independent here) | ours (slides only; 73: 918 needs the covariance matrix) | rv-correlation, combining-normals |
+
+Lecture 6 conventions (defaults until changed):
+- **Joint tables** are LaTeX `array`s in the stem. Items that fill in a margin use `\blank{}` in the array, as planned for PMF tables.
+- **Regions** for continuous joint pdfs are static figures: a shaded rectangle or triangle with its bounds labelled. Bubble plots and the T × C heatmap are figures too.
+- **Correlation** answers take a `**Tolerance:**` of 0.001. The MA lessons ask for exact fractions where they can, and we keep those.
+- **Conceptual slides** (Ex 8 ρ = 0 vs independence, Ex 12 margin of error shrinks with n) become MCQs, not free text.
+- **n, not p**, for the sample size in 363. The slides use p, which clashes with probabilities.
+
 ## Widgets
 
 Built and ready (see `/studio/dojo/preview`): fill-in template, box plot, tap-the-grid plot,
@@ -301,7 +416,10 @@ Built and ready (see `/studio/dojo/preview`): fill-in template, box plot, tap-th
 - Combinations with repetition (73: 1343), Poisson approximation to the binomial (73: 2840): not in the slides.
 - Lecture 5: mode of a continuous RV (73: 3025), change of variables (73: 3056), moment-generating functions
   (73: 3601, 3648): not asked in the slides. The lognormal's change of variables and MGF proof stay out of the lesson.
-- Lecture 5: integration techniques (calculus): assumed, as in the slides.
+- Lecture 5: integration techniques (calculus): now drilled by the Calculus toolkit (221–238) and topics 321–324.
+- Lecture 6: joint CDFs (73: 3004, 3640), conditional expectation (73: 3053), the covariance matrix (73: 3939),
+  linear combinations of binomial and Poisson RVs (73: 3295, 3296), MGFs and change of variables: not asked in the slides.
+  I.I.D normals (73: 3859) and sampling distributions (73: 3864) wait for Lecture 7.
 
 ## Order of work
 

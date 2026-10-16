@@ -5,7 +5,7 @@ order: 241
 kps:
   - key: pdf-probabilities
     title: "Probabilities from a pdf: bounded intervals, the support, piecewise densities"
-    prerequisites: [continuous-random-variables/pdf]
+    prerequisites: [continuous-random-variables/pdf, piecewise-definite-integrals/piecewise-definite-integrals]
 ---
 
 # Lesson: full

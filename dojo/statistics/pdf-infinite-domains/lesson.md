@@ -5,7 +5,7 @@ order: 242
 kps:
   - key: pdf-infinite-domains
     title: "Densities on infinite domains: validity, constants and tail probabilities"
-    prerequisites: [pdf-probabilities/pdf-probabilities]
+    prerequisites: [pdf-probabilities/pdf-probabilities, improper-exponential-integrals/improper-exponential-integrals]
 ---
 
 # Lesson: full

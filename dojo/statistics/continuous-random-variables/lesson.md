@@ -5,7 +5,7 @@ order: 240
 kps:
   - key: pdf
     title: "Probability density functions: continuous variables, valid densities, finding k"
-    prerequisites: [discrete-random-variables/pmf]
+    prerequisites: [discrete-random-variables/pmf, integral-sum-rule/integral-sum-rule, fundamental-theorem/fundamental-theorem]
 ---
 
 # Lesson: full

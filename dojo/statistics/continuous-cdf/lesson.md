@@ -5,7 +5,7 @@ order: 243
 kps:
   - key: continuous-cdf
     title: "The CDF of a continuous random variable"
-    prerequisites: [pdf-infinite-domains/pdf-infinite-domains, discrete-cdf/cdf]
+    prerequisites: [pdf-infinite-domains/pdf-infinite-domains, discrete-cdf/cdf, second-fundamental-theorem/second-fundamental-theorem, exponential-derivatives/exponential-derivatives]
 ---
 
 # Lesson: full
