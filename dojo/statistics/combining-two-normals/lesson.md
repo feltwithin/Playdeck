@@ -5,7 +5,7 @@ order: 370
 kps:
   - key: combining-two-normals
     title: "aX₁ + bX₂ is normal with mean aμ₁ + bμ₂ and variance a²σ₁² + b²σ₂² for independent normals, and probabilities from the standard normal table"
-    prerequisites: [standard-normal/standard-normal, variance-of-independent-sums/variance-of-independent-sums]
+    prerequisites: [normal-distribution/standardizing, variance-of-independent-sums/variance-of-independent-sums]
 ---
 
 # Lesson: full

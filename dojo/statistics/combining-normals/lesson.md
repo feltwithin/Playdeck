@@ -5,7 +5,7 @@ order: 371
 kps:
   - key: combining-normals
     title: "a₁X₁ + … + aₙXₙ is normal with mean Σaᵢμᵢ and variance Σaᵢ²σᵢ² for independent normals, and probabilities for the combination"
-    prerequisites: [combining-two-normals/combining-two-normals]
+    prerequisites: [combining-two-normals/combining-two-normals, normal-distribution/standardizing]
 ---
 
 # Lesson: full
