@@ -1,0 +1,10 @@
+from geo_fig import Geo, BLUE, ORANGE
+g = Geo(xlim=(-0.5, 6.4), ylim=(-0.5, 3.8), size=(4.8, 3.2))
+A, B, C = (0, 0), (5.6, 0), (3.6, 3.1)
+H = (3.6, 0)
+g.poly([A, B, C])
+g.seg(A, B); g.seg(A, C); g.seg(B, C)
+g.seg(C, H, color=ORANGE, lw=2.0)
+g.right_angle(H, (-1, 0), (0, 1), s=0.24)
+g.dot(A, "A", dx=-9, dy=-9); g.dot(B, "B", dx=9, dy=-9); g.dot(C, "C", dx=0, dy=12); g.dot(H, "H", dx=0, dy=-13)
+g.save()

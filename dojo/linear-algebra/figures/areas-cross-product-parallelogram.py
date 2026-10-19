@@ -1,0 +1,15 @@
+import math
+from geo_fig import Geo, BLUE, ORANGE
+g = Geo(xlim=(-0.4, 6.6), ylim=(-0.5, 3.3), size=(5.0, 3.0))
+O, a, b = (0, 0), (4.2, 0), (1.6, 2.6)
+S = (a[0] + b[0], a[1] + b[1])
+g.poly([O, a, S, b])
+g.seg(b, S, dashed=True); g.seg(a, S, dashed=True)
+g.seg((1.6, 0), b, dashed=True)
+g.right_angle((1.6, 0), (1, 0), (0, 1), s=0.22)
+g.arrow(O, a, r"\vec{a}", dy=-13)
+g.arrow(O, b, r"\vec{b}", color=BLUE, dx=-13, dy=2)
+g.arc(O, 0.8, 0, math.degrees(math.atan2(b[1], b[0])), r"\theta", lr=1.15)
+g.label(1.6, 1.3, r"h", dx=-9)
+g.dot(O)
+g.save()
