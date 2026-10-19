@@ -1513,7 +1513,6 @@ describe("focus groups in Studio", () => {
     await expect(save([{ title: "Ch 1", topicKeys: ["nope"] }])).rejects.toThrow(
       'there\'s no topic "nope"'
     )
-    await expect(save([{ title: "Ch 1", topicKeys: [] }])).rejects.toThrow("at least one topic")
     await expect(save([{ title: " ", topicKeys: ["binomial"] }])).rejects.toThrow("title")
 
     await save([

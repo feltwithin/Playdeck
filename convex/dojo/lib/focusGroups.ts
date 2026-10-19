@@ -85,7 +85,6 @@ export async function validateGroups(
     const title = g.title.trim()
     if (!title) fail("Give every group a title.")
     if (title.length > MAX_TITLE) fail(`Keep group titles under ${MAX_TITLE} characters.`)
-    if (g.topicKeys.length === 0) fail(`"${title}" needs at least one topic.`)
     const seen = new Set<string>()
     for (const key of g.topicKeys) {
       if (!known.has(key) && !listed.has(key)) fail(`"${title}": there's no topic "${key}" in this course.`)
