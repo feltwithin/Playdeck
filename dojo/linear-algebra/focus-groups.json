@@ -5,5 +5,5 @@
   {"title":"Part 4. Determinants","topics":["determinant-2x2","determinant-area","determinant-3x3","laplace-expansion","determinant-properties","determinant-products-inverses","determinant-row-operations","determinant-zero","determinant-by-elimination","area-volume-scaling","cramers-rule-2x2","cramers-rule-3x3"]},
   {"title":"Part 5. Inverse matrices","topics":["inverse-intro","inverse-2x2","inverse-3x3-row-operations","inverse-nxn-row-operations","easy-inverses","inverse-cofactor-method","solving-with-inverses","inverse-properties"]},
   {"title":"Part 6. Vector spaces","topics":["linear-combinations","span","linear-independence","subspaces","column-space","null-space","basis-of-span","basis-of-column-space","basis-of-null-space","dimension-of-span","rank","nullity","rank-nullity","invertible-matrix-theorem","four-fundamental-subspaces","solution-structure","abstract-vector-spaces","abstract-subspaces","abstract-independence","abstract-bases"]},
-  {"title":"Part 7. Linear maps","topics":["linear-transformations","standard-matrix","rotations","composing-transformations"]}
+  {"title":"Part 7. Linear maps","topics":["linear-transformations","standard-matrix","rotations","composing-transformations","kernel","image-and-rank","rank-nullity-maps"]}
 ]
