@@ -1,7 +1,7 @@
 import { v } from "convex/values"
 
 import { DEFAULT_COURSE_SETTINGS } from "../../../features/dojo/content/settings"
-import { type MutationCtx, mutation, query } from "../../_generated/server"
+import { type MutationCtx, internalMutation, mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { requireDojoAdmin } from "../lib/access"
@@ -129,6 +129,23 @@ export const setPublic = mutation({
       fail("Only a published course can be public.")
     }
     await ctx.db.patch("dojoCourses", course._id, { isPublic: args.isPublic, updatedAt: nowIso() })
+    return null
+  },
+})
+
+/** Rename a course by slug, for the playdeck-dojo skill's CLI (no admin session). */
+export const renameFromSkill = internalMutation({
+  args: { slug: v.string(), title: v.string() },
+  handler: async (ctx, args) => {
+    const course = await ctx.db
+      .query("dojoCourses")
+      .filter((q) => q.eq(q.field("slug"), args.slug))
+      .unique()
+    if (!course) fail("Course not found.")
+    await ctx.db.patch("dojoCourses", course._id, {
+      title: cleanText(args.title, "Title", 120),
+      updatedAt: nowIso(),
+    })
     return null
   },
 })
