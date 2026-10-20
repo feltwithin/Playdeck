@@ -741,6 +741,18 @@ export default defineSchema({
     /** Studio's date-range XP leaderboard. */
     .index("by_day", ["day"]),
 
+  /**
+   * A student's public Dojo leaderboard name (full names stay private).
+   * Unique by `usernameKey`, the lowercased username.
+   */
+  dojoUsernames: defineTable({
+    uid: v.string(),
+    username: v.string(),
+    usernameKey: v.string(),
+  })
+    .index("by_uid", ["uid"])
+    .index("by_usernameKey", ["usernameKey"]),
+
   /** A student's Dojo preferences. A missing row means the defaults. */
   dojoStudentSettings: defineTable({
     uid: v.string(),

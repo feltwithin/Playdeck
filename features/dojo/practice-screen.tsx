@@ -15,11 +15,7 @@ import type {
 } from "@/convex/dojo/student/practice"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import {
-  Alert,
-  AlertDescription,
-  Button,
-} from "@/design-system"
+import { Alert, AlertDescription, Button, cn } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
 import { Confetti } from "@/features/feedback/confetti"
@@ -34,6 +30,7 @@ import { attemptXp } from "@/convex/dojo/engine/xp"
 
 import { localDay } from "./day"
 import { FocusHeader, type FocusInfo } from "./focus-header"
+import { LeaderboardView } from "./leaderboard-view"
 import { OfferPanel } from "./offer-panel"
 import { XpPill } from "./xp-pill"
 import { ReportSheet } from "./report-sheet"
@@ -192,6 +189,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const [serveError, setServeError] = useState<string | null>(null)
   const [local, setLocal] = useState<LocalAnswer | null>(null)
   const [focusOpen, setFocusOpen] = useState(false)
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false)
+  const closeLeaderboard = useCallback(() => setLeaderboardOpen(false), [])
   const [reportOpen, setReportOpen] = useState(false)
 
   // Make sure something is served: on the first visit, when nothing is, and
@@ -324,13 +323,13 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         progressLabel: `${group.passed} of ${group.total} skills passed`,
       }
     : focusKp
-    ? {
-        title: focusKp.title,
-        pPass: focusKp.pPass,
-        passAt: map?.course.passRingTarget ?? 0.8,
-        passed: focusKp.status === "passed",
-      }
-    : null
+      ? {
+          title: focusKp.title,
+          pPass: focusKp.pPass,
+          passAt: map?.course.passRingTarget ?? 0.8,
+          passed: focusKp.status === "passed",
+        }
+      : null
 
   // While the next item loads `focus` goes null; hold the last one so the
   // header bar stays put and then moves, instead of emptying and refilling.
@@ -432,7 +431,10 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
       response,
       grade,
       payload,
-      predictedXp: attemptXp({ responseType: "answer", correct: grade.correct }),
+      predictedXp: attemptXp({
+        responseType: "answer",
+        correct: grade.correct,
+      }),
       baseXp: daily?.xp ?? null,
     })
     void save(payload, item)
@@ -554,7 +556,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     setFocusOpen(false)
     if (!courseId) return
     const current = map?.focus?.current ?? null
-    if (groupKey === current && !focusParam && ended?.kind !== "focus_done") return
+    if (groupKey === current && !focusParam && ended?.kind !== "focus_done")
+      return
     setServeError(null)
     try {
       await setFocus({ courseId, groupKey })
@@ -652,332 +655,363 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         reviewLeft={lastReviewLeft}
         examPrep={lastExamPrep}
         onChangeFocus={() => setFocusOpen(true)}
+        leaderboardOpen={leaderboardOpen}
+        onToggleLeaderboard={() => setLeaderboardOpen((o) => !o)}
         soundEnabled={sound.enabled}
         onToggleSound={sound.toggle}
       />
 
       <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 sm:px-6 sm:pb-6">
         <div className="glass-panel frost-stage relative min-h-0 flex-1 overflow-hidden">
-          {mine && pillXp > 0 ? (
-            <XpPill
-              key={`${mine.servedAtMs}`}
-              id={`${mine.servedAtMs}`}
-              xp={pillXp}
-            />
-          ) : null}
-          <AnimatePresence initial={false} mode="wait">
-            <StageOverlay
-              key={
-                loading
-                  ? "loading"
-                  : item
-                    ? `${item.itemId}:${item.servedAtMs}`
-                    : (ended?.kind ?? "error")
-              }
-            >
-              {loading ? (
-                <SketchLoader
-                  label="Loading next question"
-                  className="absolute inset-0"
-                  tone="blue"
+          <AnimatePresence initial={false}>
+            {leaderboardOpen && courseId ? (
+              <motion.div
+                key="leaderboard"
+                className="absolute inset-0 z-30 flex flex-col"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{
+                  opacity: 0,
+                  transition: { duration: 0.12, ease: "easeOut" },
+                }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              >
+                <LeaderboardView
+                  courseId={courseId}
+                  onClose={closeLeaderboard}
                 />
-              ) : (
-                <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
-                  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">
-                    {serveError ? (
-                      <Alert variant="error">
-                        <AlertDescription>{serveError}</AlertDescription>
-                      </Alert>
-                    ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+          {/* Hidden, not unmounted, under the leaderboard: a half-typed answer survives. */}
+          <div
+            className={cn(
+              "absolute inset-0 flex flex-col",
+              leaderboardOpen && "invisible"
+            )}
+            inert={leaderboardOpen}
+          >
+            {mine && pillXp > 0 ? (
+              <XpPill
+                key={`${mine.servedAtMs}`}
+                id={`${mine.servedAtMs}`}
+                xp={pillXp}
+              />
+            ) : null}
+            <AnimatePresence initial={false} mode="wait">
+              <StageOverlay
+                key={
+                  loading
+                    ? "loading"
+                    : item
+                      ? `${item.itemId}:${item.servedAtMs}`
+                      : (ended?.kind ?? "error")
+                }
+              >
+                {loading ? (
+                  <SketchLoader
+                    label="Loading next question"
+                    className="absolute inset-0"
+                    tone="blue"
+                  />
+                ) : (
+                  <div className="flex min-h-0 flex-1 flex-col overflow-auto px-5 pt-8 pb-20 md:px-10">
+                    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-5">
+                      {serveError ? (
+                        <Alert variant="error">
+                          <AlertDescription>{serveError}</AlertDescription>
+                        </Alert>
+                      ) : null}
 
-                    {item && block ? (
-                      <>
-                        {showPrepIntro && prep ? (
-                          <p className="self-start rounded-2xl bg-white/60 px-4 py-2 text-sm text-pretty text-[#1c2740]/80 ring-1 ring-white/80">
-                            <span className="font-semibold text-[#1c2740]">
-                              {prep.allPassed
-                                ? `Everything for ${prep.examTitle ?? "your exam"} is passed.`
-                                : `Exam prep for ${prep.examTitle ?? "your exam"}.`}
-                            </span>{" "}
-                            Now mixed problems on skills you&apos;ve passed, to
-                            build range
-                            {prep.remainingKps > 0
-                              ? `: ${prep.total - prep.done} to go across ${prep.remainingKps} ${prep.remainingKps === 1 ? "skill" : "skills"}.`
-                              : "."}
-                          </p>
-                        ) : null}
-                        {/* Block wrapper: the overlay card has m-auto, which in this
+                      {item && block ? (
+                        <>
+                          {showPrepIntro && prep ? (
+                            <p className="self-start rounded-2xl bg-white/60 px-4 py-2 text-sm text-pretty text-[#1c2740]/80 ring-1 ring-white/80">
+                              <span className="font-semibold text-[#1c2740]">
+                                {prep.allPassed
+                                  ? `Everything for ${prep.examTitle ?? "your exam"} is passed.`
+                                  : `Exam prep for ${prep.examTitle ?? "your exam"}.`}
+                              </span>{" "}
+                              Now mixed problems on skills you&apos;ve passed,
+                              to build range
+                              {prep.remainingKps > 0
+                                ? `: ${prep.total - prep.done} to go across ${prep.remainingKps} ${prep.remainingKps === 1 ? "skill" : "skills"}.`
+                                : "."}
+                            </p>
+                          ) : null}
+                          {/* Block wrapper: the overlay card has m-auto, which in this
                             flex column soaks up free space as a gap below it. */}
-                        <div className="[&_.mb-6:last-child]:mb-0">
-                          <QuestionSlideCard
-                            layout="overlay"
-                            variant="audience"
-                            block={block}
-                            state="open"
-                            instantFeedback
-                            showExplanation={!showSteps}
-                            selfResultFootnote={null}
-                            counts={block.options.map(() => 0)}
-                            answeredCount={0}
-                            myAnswer={myAnswer}
-                            myAnswers={myAnswers}
-                            myAnswerLatex={myAnswerLatex}
-                            myAnswerRaw={myAnswerRaw}
-                            audienceAccountId={user?.uid}
-                            accountReady
-                            onSubmit={(index) =>
-                              void answer({ kind: "option", index })
-                            }
-                            onSubmitMany={(indices) =>
-                              void answer({ kind: "options", indices })
-                            }
-                            onSubmitInput={(value) =>
-                              void answer({ kind: "math", value })
-                            }
-                          />
-                        </div>
+                          <div className="[&_.mb-6:last-child]:mb-0">
+                            <QuestionSlideCard
+                              layout="overlay"
+                              variant="audience"
+                              block={block}
+                              state="open"
+                              instantFeedback
+                              showExplanation={!showSteps}
+                              selfResultFootnote={null}
+                              counts={block.options.map(() => 0)}
+                              answeredCount={0}
+                              myAnswer={myAnswer}
+                              myAnswers={myAnswers}
+                              myAnswerLatex={myAnswerLatex}
+                              myAnswerRaw={myAnswerRaw}
+                              audienceAccountId={user?.uid}
+                              accountReady
+                              onSubmit={(index) =>
+                                void answer({ kind: "option", index })
+                              }
+                              onSubmitMany={(indices) =>
+                                void answer({ kind: "options", indices })
+                              }
+                              onSubmitInput={(value) =>
+                                void answer({ kind: "math", value })
+                              }
+                            />
+                          </div>
 
-                        {round?.grade?.mistakeMessage ? (
-                          <Alert variant="warning">
-                            <AlertDescription>
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: slideMarkdownToSafeHtml(
-                                    round.grade.mistakeMessage
-                                  ),
-                                }}
-                              />
-                            </AlertDescription>
-                          </Alert>
-                        ) : null}
+                          {round?.grade?.mistakeMessage ? (
+                            <Alert variant="warning">
+                              <AlertDescription>
+                                <span
+                                  dangerouslySetInnerHTML={{
+                                    __html: slideMarkdownToSafeHtml(
+                                      round.grade.mistakeMessage
+                                    ),
+                                  }}
+                                />
+                              </AlertDescription>
+                            </Alert>
+                          ) : null}
 
-                        {showSteps ? (
-                          <SolutionSteps steps={solutionSteps} />
-                        ) : null}
+                          {showSteps ? (
+                            <SolutionSteps steps={solutionSteps} />
+                          ) : null}
 
-                        {result?.passedNow ? (
-                          <Alert variant="success">
-                            <AlertDescription>
-                              <strong>Passed!</strong>{" "}
-                              {focus?.title ?? "This topic"} is done. Dojo will
-                              bring it back for review before you forget it.
-                            </AlertDescription>
-                          </Alert>
-                        ) : null}
+                          {result?.passedNow ? (
+                            <Alert variant="success">
+                              <AlertDescription>
+                                <strong>Passed!</strong>{" "}
+                                {focus?.title ?? "This topic"} is done. Dojo
+                                will bring it back for review before you forget
+                                it.
+                              </AlertDescription>
+                            </Alert>
+                          ) : null}
 
-                        {goalMetNow && daily ? (
-                          <Alert variant="success">
-                            <AlertDescription>
-                              <strong>Daily goal met!</strong>{" "}
-                              Come back tomorrow, or keep practising for extra
-                              XP.
-                            </AlertDescription>
-                          </Alert>
-                        ) : null}
+                          {goalMetNow && daily ? (
+                            <Alert variant="success">
+                              <AlertDescription>
+                                <strong>Daily goal met!</strong> Come back
+                                tomorrow, or keep practising for extra XP.
+                              </AlertDescription>
+                            </Alert>
+                          ) : null}
 
-                        {result && panelOffer ? (
-                          <OfferPanel
-                            offer={panelOffer}
-                            slug={slug}
-                            onKeepPracticing={next}
-                            keepPracticingDisabled={
-                              round?.save.status !== "saved"
-                            }
-                            onReviewFirst={(kpId) => void startReview(kpId)}
-                          />
-                        ) : null}
+                          {result && panelOffer ? (
+                            <OfferPanel
+                              offer={panelOffer}
+                              slug={slug}
+                              onKeepPracticing={next}
+                              keepPracticingDisabled={
+                                round?.save.status !== "saved"
+                              }
+                              onReviewFirst={(kpId) => void startReview(kpId)}
+                            />
+                          ) : null}
 
-                        {round?.save.status === "error" ? (
-                          <Alert variant="error">
-                            <AlertDescription>
-                              {round.save.message}{" "}
-                              <button
+                          {round?.save.status === "error" ? (
+                            <Alert variant="error">
+                              <AlertDescription>
+                                {round.save.message}{" "}
+                                <button
+                                  type="button"
+                                  className="font-bold underline"
+                                  onClick={retrySave}
+                                >
+                                  Retry
+                                </button>
+                              </AlertDescription>
+                            </Alert>
+                          ) : null}
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            {round && panelOffer ? null : round ? (
+                              <Button
                                 type="button"
-                                className="font-bold underline"
-                                onClick={retrySave}
+                                size="lg"
+                                className="w-full"
+                                onClick={next}
+                                disabled={round.save.status !== "saved"}
+                                pending={round.save.status === "saving"}
                               >
-                                Retry
-                              </button>
-                            </AlertDescription>
-                          </Alert>
-                        ) : null}
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          {round && panelOffer ? null : round ? (
-                            <Button
-                              type="button"
-                              size="lg"
-                              className="w-full"
-                              onClick={next}
-                              disabled={round.save.status !== "saved"}
-                              pending={round.save.status === "saving"}
-                            >
-                              Continue
-                            </Button>
-                          ) : (
-                            <>
-                              {item.review?.skipsLeft === 0 ? null : (
+                                Continue
+                              </Button>
+                            ) : (
+                              <>
+                                {item.review?.skipsLeft === 0 ? null : (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => void skip()}
+                                  >
+                                    Skip
+                                  </Button>
+                                )}
                                 <Button
                                   type="button"
                                   variant="outline"
-                                  onClick={() => void skip()}
+                                  onClick={giveUp}
+                                  title="Counts like a wrong answer and helps Dojo find the right lesson"
                                 >
-                                  Skip
+                                  I don&apos;t know
                                 </Button>
-                              )}
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              className="ml-auto text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
+                              onClick={() => setReportOpen(true)}
+                            >
+                              Report a problem
+                            </button>
+                          </div>
+                        </>
+                      ) : ended?.kind === "caught_up" ? (
+                        <div className="flex flex-col items-center gap-4 py-4 text-center">
+                          <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="size-8 text-[#3b6fd8]"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2.4}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12.5l4.5 4.5L19 7.5" />
+                            </svg>
+                          </div>
+                          {ended.examReady ? (
+                            <>
+                              <h2 className="font-display text-3xl font-medium text-balance text-[#1c2740]">
+                                Ready for {ended.examReady.title ?? "your exam"}{" "}
+                                {daysUntil(ended.examReady.examMs, nowMs)}
+                              </h2>
+                              <p className="max-w-md text-balance text-[#1c2740]/70">
+                                You solved {ended.examReady.solved} exam-prep
+                                problems. Reviews will keep it fresh until exam
+                                day.
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <h2 className="font-display text-3xl font-medium text-[#1c2740]">
+                                You&apos;re all caught up
+                              </h2>
+                              <p className="max-w-md text-balance text-[#1c2740]/70">
+                                Great work. Everything is fresh in your mind
+                                right now, so take a well-earned break.
+                              </p>
+                            </>
+                          )}
+                          {ended.nextReviewMs ? (
+                            <p className="rounded-full bg-white/60 px-4 py-1.5 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
+                              Next review{" "}
+                              {formatNextReview(ended.nextReviewMs, nowMs)}
+                            </p>
+                          ) : null}
+                          {daily ? (
+                            <p className="text-sm text-[#1c2740]/65 tabular-nums">
+                              Today: {daily.xp} / {daily.goalXp} XP
+                            </p>
+                          ) : null}
+                          {ended.examReady ? (
+                            <div className="flex flex-wrap justify-center gap-2">
+                              <Button
+                                type="button"
+                                onClick={() => {
+                                  setExtraPrep(true)
+                                  setEnded(null)
+                                }}
+                              >
+                                Keep practising
+                              </Button>
                               <Button
                                 type="button"
                                 variant="outline"
-                                onClick={giveUp}
-                                title="Counts like a wrong answer and helps Dojo find the right lesson"
+                                onClick={() => router.push("/dojo")}
                               >
-                                I don&apos;t know
+                                Take a break
                               </Button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            className="ml-auto text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50"
-                            onClick={() => setReportOpen(true)}
-                          >
-                            Report a problem
-                          </button>
+                            </div>
+                          ) : null}
                         </div>
-                      </>
-                    ) : ended?.kind === "caught_up" ? (
-                      <div className="flex flex-col items-center gap-4 py-4 text-center">
-                        <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="size-8 text-[#3b6fd8]"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2.4}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                          </svg>
-                        </div>
-                        {ended.examReady ? (
-                          <>
-                            <h2 className="font-display text-3xl font-medium text-balance text-[#1c2740]">
-                              Ready for {ended.examReady.title ?? "your exam"}{" "}
-                              {daysUntil(ended.examReady.examMs, nowMs)}
+                      ) : ended?.kind === "focus_done" ? (
+                        <div className="flex flex-col items-center gap-4 py-4 text-center">
+                          <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="size-8 text-[#3b6fd8]"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={2.4}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M5 12.5l4.5 4.5L19 7.5" />
+                            </svg>
+                          </div>
+                          <div className="space-y-2">
+                            <h2 className="font-display text-2xl font-medium text-[#1c2740]">
+                              {ended.title} is done
                             </h2>
-                            <p className="max-w-md text-balance text-[#1c2740]/70">
-                              You solved {ended.examReady.solved} exam-prep
-                              problems. Reviews will keep it fresh until exam
-                              day.
+                            <p className="text-[#1c2740]/70">
+                              Every skill in it is passed. Choose what to
+                              practise next.
                             </p>
-                          </>
-                        ) : (
-                          <>
-                            <h2 className="font-display text-3xl font-medium text-[#1c2740]">
-                              You&apos;re all caught up
-                            </h2>
-                            <p className="max-w-md text-balance text-[#1c2740]/70">
-                              Great work. Everything is fresh in your mind right
-                              now, so take a well-earned break.
-                            </p>
-                          </>
-                        )}
-                        {ended.nextReviewMs ? (
-                          <p className="rounded-full bg-white/60 px-4 py-1.5 text-sm font-semibold text-[#1c2740]/80 ring-1 ring-white/80">
-                            Next review{" "}
-                            {formatNextReview(ended.nextReviewMs, nowMs)}
-                          </p>
-                        ) : null}
-                        {daily ? (
-                          <p className="text-sm text-[#1c2740]/65 tabular-nums">
-                            Today: {daily.xp} / {daily.goalXp} XP
-                          </p>
-                        ) : null}
-                        {ended.examReady ? (
+                          </div>
                           <div className="flex flex-wrap justify-center gap-2">
                             <Button
                               type="button"
-                              onClick={() => {
-                                setExtraPrep(true)
-                                setEnded(null)
-                              }}
+                              onClick={() => void changeFocus(null)}
                             >
-                              Keep practising
+                              Back to Auto
                             </Button>
                             <Button
                               type="button"
                               variant="outline"
-                              onClick={() => router.push("/dojo")}
+                              onClick={() => setFocusOpen(true)}
                             >
-                              Take a break
+                              Pick another focus
                             </Button>
                           </div>
-                        ) : null}
-                      </div>
-                    ) : ended?.kind === "focus_done" ? (
-                      <div className="flex flex-col items-center gap-4 py-4 text-center">
-                        <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="size-8 text-[#3b6fd8]"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2.4}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                          </svg>
                         </div>
-                        <div className="space-y-2">
+                      ) : ended?.kind === "no_items" ? (
+                        <div className="space-y-2 text-left">
                           <h2 className="font-display text-2xl font-medium text-[#1c2740]">
-                            {ended.title} is done
+                            No practice here yet
                           </h2>
                           <p className="text-[#1c2740]/70">
-                            Every skill in it is passed. Choose what to practise
-                            next.
+                            This topic has no questions available right now.
+                            Pick another.
                           </p>
-                        </div>
-                        <div className="flex flex-wrap justify-center gap-2">
                           <Button
                             type="button"
-                            onClick={() => void changeFocus(null)}
-                          >
-                            Back to Auto
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
                             onClick={() => setFocusOpen(true)}
                           >
-                            Pick another focus
+                            Change focus
                           </Button>
                         </div>
-                      </div>
-                    ) : ended?.kind === "no_items" ? (
-                      <div className="space-y-2 text-left">
-                        <h2 className="font-display text-2xl font-medium text-[#1c2740]">
-                          No practice here yet
-                        </h2>
-                        <p className="text-[#1c2740]/70">
-                          This topic has no questions available right now. Pick
-                          another.
-                        </p>
-                        <Button
-                          type="button"
-                          onClick={() => setFocusOpen(true)}
-                        >
-                          Change focus
-                        </Button>
-                      </div>
-                    ) : null}
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              )}
-            </StageOverlay>
-          </AnimatePresence>
+                )}
+              </StageOverlay>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 

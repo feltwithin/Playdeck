@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowLeft, Volume2, VolumeX } from "@react-zero-ui/icon-sprite"
+import { ArrowLeft, Trophy, Volume2, VolumeX } from "@react-zero-ui/icon-sprite"
 
 import { FrostProgress } from "@/features/slides/frost-stage"
 
@@ -29,6 +29,8 @@ export function FocusHeader({
   reviewLeft = null,
   examPrep = null,
   onChangeFocus,
+  leaderboardOpen,
+  onToggleLeaderboard,
   soundEnabled,
   onToggleSound,
 }: {
@@ -41,6 +43,9 @@ export function FocusHeader({
   /** "Midterm prep · 14/32" while an exam-prep item is being served. */
   examPrep?: { exam: string; progress: string } | null
   onChangeFocus: () => void
+  /** The leaderboard is showing in place of the stage. */
+  leaderboardOpen: boolean
+  onToggleLeaderboard: () => void
   soundEnabled: boolean
   onToggleSound: () => void
 }) {
@@ -120,6 +125,17 @@ export function FocusHeader({
           onClick={onChangeFocus}
         >
           Change focus
+        </button>
+        <button
+          type="button"
+          aria-label="Leaderboard"
+          aria-pressed={leaderboardOpen}
+          title={leaderboardOpen ? "Back to practice" : "Leaderboard"}
+          className={`frost-chip flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-bold whitespace-nowrap transition-[background-color,color,transform] duration-200 ease-(--ease-smooth) outline-none focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95 sm:px-4 [&_svg]:size-4 ${leaderboardOpen ? "bg-[#1c2740]! text-white" : "text-[#1c2740] hover:bg-white/80"}`}
+          onClick={onToggleLeaderboard}
+        >
+          <Trophy aria-hidden />
+          <span className="hidden sm:inline">Leaderboard</span>
         </button>
         <button
           type="button"

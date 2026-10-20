@@ -73,6 +73,22 @@ export function shiftDay(day: string, by: number): string {
 
 export const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
+/** The leaderboard's week runs Monday to Sunday in Vietnam time (UTC+7). */
+const LEADERBOARD_OFFSET_MS = 7 * 60 * 60 * 1000
+
+/** The leaderboard week holding `nowMs`: its Monday, Sunday and the next Monday's midnight. */
+export function leaderboardWeek(nowMs: number): { from: string; till: string; endsAtMs: number } {
+  const local = new Date(nowMs + LEADERBOARD_OFFSET_MS)
+  const today = local.toISOString().slice(0, 10)
+  const from = shiftDay(today, -((local.getUTCDay() + 6) % 7))
+  return { from, till: shiftDay(from, 6), endsAtMs: dayToMs(shiftDay(from, 7)) - LEADERBOARD_OFFSET_MS }
+}
+
+/** True for a "YYYY-MM-DD" that is a Monday. */
+export function isMonday(day: string): boolean {
+  return DAY_KEY.test(day) && new Date(dayToMs(day)).getUTCDay() === 1
+}
+
 /**
  * The student's local day as the client named it, if it's plausible for
  * `nowMs` (time zones run UTC−12 to UTC+14); otherwise the UTC day.
