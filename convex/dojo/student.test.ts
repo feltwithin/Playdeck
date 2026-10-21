@@ -14,7 +14,7 @@ import { replayKp } from "./engine/replay"
 import type { ReplayEvent } from "./engine/replay"
 import { GRID_SIZE } from "./engine/grid"
 import { QUEST_XP } from "./engine/xp"
-import { toEngineItem } from "./lib/courseModel"
+import { loadActiveItemCounts, loadActiveItems, toEngineItem } from "./lib/courseModel"
 
 const modules = import.meta.glob("/convex/**/*.ts")
 
@@ -1558,5 +1558,87 @@ describe("focus groups in Studio", () => {
         { courseId: s.courseId, groups: [] }
       )
     ).rejects.toThrow()
+  })
+})
+
+describe("active item counts", () => {
+  /** Counts from the rows next to counts from the items, for every KP. */
+  async function bothCounts(s: Setup, disabledItemIds: string[] = []) {
+    return await s.t.run(async (ctx) => {
+      const view = { contentCourseIds: [s.courseId], disabledItemIds: new Set(disabledItemIds) }
+      const kps = await ctx.db
+        .query("dojoKps")
+        .withIndex("by_courseId_and_key", (q) => q.eq("courseId", s.courseId))
+        .take(100)
+      const ids = kps.map((k) => k._id)
+      const fromRows = await loadActiveItemCounts(ctx, ids, view)
+      const fromItems = new Map<string, number>()
+      for (const id of ids) fromItems.set(id, (await loadActiveItems(ctx, id, view)).length)
+      return { fromRows: Object.fromEntries(fromRows), fromItems: Object.fromEntries(fromItems) }
+    })
+  }
+
+  async function firstItem(s: Setup, kp: Id<"dojoKps">) {
+    return await s.t.run(async (ctx) =>
+      (await ctx.db
+        .query("dojoItems")
+        .withIndex("by_kpId_and_status", (q) => q.eq("kpId", kp).eq("status", "active"))
+        .first())!
+    )
+  }
+
+  test("publish, pause, unpause, retire and disabling keep counts equal to the items", async () => {
+    const s = await setup()
+    let counts = await bothCounts(s)
+    expect(counts.fromRows).toEqual(counts.fromItems)
+    expect(Object.values(counts.fromRows).some((n) => n > 0)).toBe(true)
+
+    const kp = await kpId(s, "binom-point")
+    const item = await firstItem(s, kp)
+    const before = counts.fromRows[kp]
+
+    await s.asAdmin.mutation(api.dojo.studio.reports.setItemStatus, {
+      itemId: item._id,
+      status: "paused",
+    })
+    counts = await bothCounts(s)
+    expect(counts.fromRows[kp]).toBe(before - 1)
+    expect(counts.fromRows).toEqual(counts.fromItems)
+
+    await s.asAdmin.mutation(api.dojo.studio.reports.setItemStatus, {
+      itemId: item._id,
+      status: "active",
+    })
+    expect((await bothCounts(s)).fromRows[kp]).toBe(before)
+
+    const other = await firstItem(s, kp)
+    counts = await bothCounts(s, [other._id])
+    expect(counts.fromRows[kp]).toBe(before - 1)
+    expect(counts.fromRows).toEqual(counts.fromItems)
+
+    await s.t.mutation(internal.dojo.studio.publish.retireItems, {
+      courseId: s.courseId,
+      keys: [other.key],
+    })
+    counts = await bothCounts(s)
+    expect(counts.fromRows[kp]).toBe(before - 1)
+    expect(counts.fromRows).toEqual(counts.fromItems)
+  })
+
+  test("without rows a KP falls back to its items; the backfill writes them", async () => {
+    const s = await setup()
+    const expected = (await bothCounts(s)).fromItems
+    await s.t.run(async (ctx) => {
+      for (const row of await ctx.db.query("dojoKpItemCounts").take(1000)) {
+        await ctx.db.delete("dojoKpItemCounts", row._id)
+      }
+    })
+    expect((await bothCounts(s)).fromRows).toEqual(expected)
+
+    await s.t.mutation(internal.migrations.kpItemCounts, {})
+    await s.t.finishAllScheduledFunctions(vi.runAllTimers)
+    const rows = await s.t.run(async (ctx) => await ctx.db.query("dojoKpItemCounts").take(1000))
+    expect(rows.length).toBeGreaterThanOrEqual(Object.keys(expected).length)
+    expect((await bothCounts(s)).fromRows).toEqual(expected)
   })
 })

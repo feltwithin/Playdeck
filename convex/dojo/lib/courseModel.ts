@@ -214,6 +214,119 @@ export async function loadActiveItems(
   return items.filter((i) => !view.disabledItemIds.has(i._id))
 }
 
+/**
+ * How many items `loadActiveItems` would return for each KP, from the
+ * `dojoKpItemCounts` rows instead of the items. A missing row is a course
+ * with no active items for the KP; a KP with no rows at all (not backfilled)
+ * falls back to loading its items.
+ */
+export async function loadActiveItemCounts(
+  ctx: AppCtx,
+  kpIds: readonly Id<"dojoKps">[],
+  view: Pick<CourseView, "contentCourseIds" | "disabledItemIds">
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>()
+  if (kpIds.length === 0) return counts
+  // Active items the view disables, per KP: the rows count them.
+  const disabled = new Map<string, number>()
+  for (const id of view.disabledItemIds) {
+    const item = await ctx.db.get("dojoItems", id as Id<"dojoItems">)
+    if (item?.status === "active" && view.contentCourseIds.includes(item.courseId)) {
+      disabled.set(item.kpId, (disabled.get(item.kpId) ?? 0) + 1)
+    }
+  }
+  for (const kpId of kpIds) {
+    let active = 0
+    let found = false
+    for (const courseId of view.contentCourseIds) {
+      const row = await itemCountRow(ctx, kpId, courseId)
+      if (!row) continue
+      found = true
+      active += row.active
+    }
+    counts.set(
+      kpId,
+      found
+        ? Math.max(0, active - (disabled.get(kpId) ?? 0))
+        : (await loadActiveItems(ctx, kpId, view)).length
+    )
+  }
+  return counts
+}
+
+async function itemCountRow(
+  ctx: AppCtx,
+  kpId: Id<"dojoKps">,
+  courseId: Id<"dojoCourses">
+): Promise<Doc<"dojoKpItemCounts"> | null> {
+  return await ctx.db
+    .query("dojoKpItemCounts")
+    .withIndex("by_kpId_and_courseId", (q) =>
+      q.eq("kpId", kpId).eq("courseId", courseId)
+    )
+    .unique()
+}
+
+/** Recounts one KP's active items from one course and writes its count row. */
+export async function writeItemCount(
+  ctx: MutationCtx,
+  kpId: Id<"dojoKps">,
+  courseId: Id<"dojoCourses">
+): Promise<void> {
+  const active = (
+    await ctx.db
+      .query("dojoItems")
+      .withIndex("by_kpId_and_courseId_and_status", (q) =>
+        q.eq("kpId", kpId).eq("courseId", courseId).eq("status", "active")
+      )
+      .take(MAX_ITEMS_PER_KP)
+  ).length
+  const row = await itemCountRow(ctx, kpId, courseId)
+  if (row) await ctx.db.patch("dojoKpItemCounts", row._id, { active })
+  else await ctx.db.insert("dojoKpItemCounts", { courseId, kpId, active })
+}
+
+type ItemSlot = Pick<Doc<"dojoItems">, "courseId" | "kpId" | "status">
+
+/**
+ * Keeps `dojoKpItemCounts` in step with an item write. Call it after the
+ * write, with the row before (null if new) and after (null if deleted).
+ */
+export async function adjustActiveItemCount(
+  ctx: MutationCtx,
+  before: ItemSlot | null,
+  after: ItemSlot | null
+): Promise<void> {
+  const wasActive = before?.status === "active"
+  const isActive = after?.status === "active"
+  if (
+    wasActive &&
+    isActive &&
+    before.kpId === after.kpId &&
+    before.courseId === after.courseId
+  ) {
+    return
+  }
+  if (wasActive) await bumpItemCount(ctx, before, -1)
+  if (isActive) await bumpItemCount(ctx, after, 1)
+}
+
+async function bumpItemCount(
+  ctx: MutationCtx,
+  slot: ItemSlot,
+  delta: number
+): Promise<void> {
+  const row = await itemCountRow(ctx, slot.kpId, slot.courseId)
+  if (row) {
+    await ctx.db.patch("dojoKpItemCounts", row._id, {
+      active: Math.max(0, row.active + delta),
+    })
+  } else {
+    // No row yet: count from the items, which already include this write.
+    await writeItemCount(ctx, slot.kpId, slot.courseId)
+  }
+}
+
 /** The view serves this item: active, from its content courses, not disabled. */
 export function isServable(
   item: Doc<"dojoItems">,

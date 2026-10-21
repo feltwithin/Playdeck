@@ -2,7 +2,7 @@ import { v } from "convex/values"
 
 import { internal } from "./_generated/api"
 import { internalMutation } from "./_generated/server"
-import { rebuildCourseGraph } from "./dojo/lib/courseModel"
+import { rebuildCourseGraph, writeItemCount } from "./dojo/lib/courseModel"
 
 const BATCH = 50
 
@@ -13,6 +13,7 @@ const BATCH = 50
  *   npx convex run migrations:sessionDecks --prod
  *   npx convex run migrations:takeawayBodies --prod
  *   npx convex run migrations:totalXp --prod
+ *   npx convex run migrations:kpItemCounts --prod
  */
 
 /**
@@ -136,6 +137,33 @@ export const sessionDecks = internalMutation({
     }
     if (!page.isDone) {
       await ctx.scheduler.runAfter(0, internal.migrations.sessionDecks, {
+        cursor: page.continueCursor,
+      })
+    }
+    return null
+  },
+})
+
+/**
+ * Writes `dojoKpItemCounts` for every KP: one row per course with active
+ * items on it, and always one for the KP's own course (0 if none).
+ */
+export const kpItemCounts = internalMutation({
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
+  handler: async (ctx, args) => {
+    const page = await ctx.db
+      .query("dojoKps")
+      .paginate({ numItems: 10, cursor: args.cursor ?? null })
+    for (const kp of page.page) {
+      const items = await ctx.db
+        .query("dojoItems")
+        .withIndex("by_kpId_and_status", (q) => q.eq("kpId", kp._id).eq("status", "active"))
+        .take(1000)
+      const courseIds = new Set([kp.courseId, ...items.map((i) => i.courseId)])
+      for (const courseId of courseIds) await writeItemCount(ctx, kp._id, courseId)
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.kpItemCounts, {
         cursor: page.continueCursor,
       })
     }

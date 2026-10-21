@@ -4,7 +4,7 @@ import { courseReadiness } from "../engine/readiness"
 import type { KpModel, StoredCard } from "../engine/types"
 
 import type { CourseView } from "./access"
-import { loadActiveItems, type CourseModel } from "./courseModel"
+import { loadActiveItemCounts, type CourseModel } from "./courseModel"
 
 /**
  * Pending lessons this view can serve, keyed both ways. Progress is shared
@@ -32,9 +32,29 @@ export async function loadPendingLessons(
 }
 
 /**
+ * Active item counts for the KPs of `weighted` exams, the only aggregation
+ * that uses them; empty without one.
+ */
+export async function loadExamItemCounts(
+  ctx: AppCtx,
+  view: CourseView,
+  model: CourseModel
+): Promise<ReadonlyMap<string, number>> {
+  const examTopicIds = new Set(
+    view.exams
+      .filter((e) => e.aggregation === "weighted")
+      .flatMap((e) => e.topicIds)
+  )
+  const kpIds = model.engineKps
+    .filter((kp) => kp.enabled && examTopicIds.has(kp.topicId))
+    .map((kp) => kp.id as Id<"dojoKps">)
+  return await loadActiveItemCounts(ctx, kpIds, view)
+}
+
+/**
  * Exam readiness and the daily plan (engine.md §11) for one student and
- * course, with KP titles on the weakest list. Item counts only matter to
- * `weighted` aggregation, so they're loaded only for those exams.
+ * course, with KP titles on the weakest list. Pass `itemCounts` when calling
+ * more than once for the same course.
  */
 export async function studentExamReadiness(
   ctx: AppCtx,
@@ -45,21 +65,12 @@ export async function studentExamReadiness(
     cards: ReadonlyMap<string, StoredCard>
     lessonMinutesByKp: ReadonlyMap<string, number>
     nowMs: number
+    itemCounts?: ReadonlyMap<string, number>
   }
 ) {
   const { view, model } = input
   const kpTitle = new Map(model.kps.map((k) => [k._id as string, k.title]))
-  const examTopicIds = new Set(
-    view.exams
-      .filter((e) => e.aggregation === "weighted")
-      .flatMap((e) => e.topicIds)
-  )
-  const itemCounts = new Map<string, number>()
-  for (const kp of model.engineKps) {
-    if (kp.enabled && examTopicIds.has(kp.topicId)) {
-      itemCounts.set(kp.id, (await loadActiveItems(ctx, kp.id as Id<"dojoKps">, view)).length)
-    }
-  }
+  const itemCounts = input.itemCounts ?? (await loadExamItemCounts(ctx, view, model))
   return courseReadiness({
     kps: model.engineKps.map((k) => ({
       id: k.id,

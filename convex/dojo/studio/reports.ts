@@ -5,6 +5,7 @@ import { type QueryCtx, mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { requireDojoAdmin } from "../lib/access"
 import { logAudit } from "../lib/audit"
+import { adjustActiveItemCount } from "../lib/courseModel"
 
 /** Admin Studio: the report queue (docs/dojo/studio.md §2.6). */
 
@@ -241,6 +242,7 @@ export const setItemStatus = mutation({
       status: args.status,
       pausedReason: args.status === "paused" ? "author" : undefined,
     })
+    await adjustActiveItemCount(ctx, item, { ...item, status: args.status })
     await logAudit(ctx, {
       actorUid: adminUid,
       action: args.status === "paused" ? "item.pause" : "item.unpause",

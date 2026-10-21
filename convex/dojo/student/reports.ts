@@ -7,7 +7,7 @@ import { mutation, query } from "../../_generated/server"
 import { fail } from "../../lib/identity"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { logAudit } from "../lib/audit"
-import { lessonBlocks } from "../lib/courseModel"
+import { adjustActiveItemCount, lessonBlocks } from "../lib/courseModel"
 import { reportCategoryValidator } from "../validators"
 
 /** data-model.md §6: ≤ 20 reports a day per student. */
@@ -152,6 +152,7 @@ export const fileReport = mutation({
           status: "paused",
           pausedReason: "reports",
         })
+        await adjustActiveItemCount(ctx, item, { ...item, status: "paused" })
         await logAudit(ctx, {
           actorUid: "system:auto-pause",
           action: "item.pause",

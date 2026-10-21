@@ -26,7 +26,11 @@ import {
 import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { contentCourseIdsOf, requireDojoAdmin } from "../lib/access"
-import { lessonBlocks, rebuildCourseGraph } from "../lib/courseModel"
+import {
+  adjustActiveItemCount,
+  lessonBlocks,
+  rebuildCourseGraph,
+} from "../lib/courseModel"
 import {
   itemOptionValidator,
   lessonBlockValidator,
@@ -871,6 +875,7 @@ export const writeItems = internalMutation({
       const row = await itemRow(ctx, args.courseId, item.key)
       if (row) await ctx.db.replace("dojoItems", row._id, doc)
       else await ctx.db.insert("dojoItems", doc)
+      await adjustActiveItemCount(ctx, row, doc)
     }
     return null
   },
@@ -881,7 +886,9 @@ export const retireItems = internalMutation({
   handler: async (ctx, args) => {
     for (const key of args.keys) {
       const row = await itemRow(ctx, args.courseId, key)
-      if (row) await ctx.db.patch("dojoItems", row._id, { status: "retired", pausedReason: undefined })
+      if (!row) continue
+      await ctx.db.patch("dojoItems", row._id, { status: "retired", pausedReason: undefined })
+      await adjustActiveItemCount(ctx, row, { ...row, status: "retired" })
     }
     return null
   },

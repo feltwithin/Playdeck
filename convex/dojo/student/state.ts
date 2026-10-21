@@ -3,6 +3,7 @@ import type { AppCtx } from "../../lib/identity"
 import type { MutationCtx } from "../../_generated/server"
 import type { CourseView } from "../lib/access"
 import {
+  EXAM_PREP_MAX_TRIED,
   type ExamExposure,
   examsInPrep,
   INTERLEAVE_RUN,
@@ -130,8 +131,8 @@ async function loadRecentModes(
     .map((a) => a.mode)
 }
 
-/** Attempts read per KP when counting exam-prep exposure. */
-const MAX_EXPOSURE_ATTEMPTS = 50
+/** Attempts read per KP when counting exam-prep exposure (room for skips past the cap). */
+const MAX_EXPOSURE_ATTEMPTS = 2 * EXAM_PREP_MAX_TRIED
 
 /**
  * Exam-prep work since each passed KP passed (engine.md §11a): distinct

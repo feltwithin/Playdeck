@@ -504,6 +504,17 @@ export default defineSchema({
     .index("by_kpId_and_courseId_and_status", ["kpId", "courseId", "status"])
     .index("by_courseId_and_key", ["courseId", "key"]),
 
+  /**
+   * Active items per KP and item course (a fork can add items to a parent
+   * KP), kept in step with every item status write. Weighted exam readiness
+   * reads these instead of the items.
+   */
+  dojoKpItemCounts: defineTable({
+    courseId: v.id("dojoCourses"),
+    kpId: v.id("dojoKps"),
+    active: v.number(),
+  }).index("by_kpId_and_courseId", ["kpId", "courseId"]),
+
   /** Running counters for Studio. One row per item; updated in submit. */
   dojoItemStats: defineTable({
     itemId: v.id("dojoItems"),

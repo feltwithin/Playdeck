@@ -5,7 +5,11 @@ import { query } from "../../_generated/server"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadCatalog } from "../lib/catalog"
 import { loadCourseModel, rowToCard, rowToModel } from "../lib/courseModel"
-import { loadPendingLessons, studentExamReadiness } from "../lib/examReadiness"
+import {
+  loadExamItemCounts,
+  loadPendingLessons,
+  studentExamReadiness,
+} from "../lib/examReadiness"
 import { examPrepProgress } from "../engine/select"
 import { dailyGoalXp } from "../engine/xp"
 
@@ -71,6 +75,8 @@ export const getStatus = query({
         states: engineStates,
         cards: new Map([...cards].map(([id, row]) => [id as string, rowToCard(row)!])),
         lessonMinutesByKp,
+        // Loaded once: both readiness runs weight by the same items.
+        itemCounts: await loadExamItemCounts(ctx, view, model),
       }
       const readiness = await studentExamReadiness(ctx, {
         ...readinessInput,
