@@ -41,6 +41,12 @@ vi.mock("@/features/takeaway/use-takeaway", () => ({
     error: null,
     retry: vi.fn(),
   }),
+  useTakeawayFolders: () => ({
+    data: [],
+    loading: false,
+    error: null,
+    retry: vi.fn(),
+  }),
 }))
 
 import { StudentClassCatalog } from "@/features/takeaway/components/student-class-catalog"

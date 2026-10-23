@@ -8,7 +8,6 @@ import {
   Copy,
   Plus,
   RefreshCw,
-  Trash2,
   Users,
 } from "@react-zero-ui/icon-sprite"
 
@@ -16,14 +15,15 @@ import { useAuthUser } from "@/features/live/auth-provider"
 import { getConvexDb } from "@/features/live/convex-provider"
 import { DojoLink } from "@/features/dojo/teacher/dojo-link"
 import { ClassReviewsSection } from "@/features/reviews/components/class-reviews-section"
+import { ClassLessonOrganizer } from "@/features/takeaway/components/class-lesson-organizer"
 import {
   changeClassJoinCode,
   createTakeawayFromTitle,
-  deleteTakeawayById,
 } from "@/features/takeaway/takeaway-mutations"
 import {
   useClass,
   useClassMembers,
+  useTakeawayFolders,
   useTakeaways,
 } from "@/features/takeaway/use-takeaway"
 import type { ClassDoc } from "@/features/takeaway/types"
@@ -36,11 +36,9 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  EmptyState,
   Input,
   Skeleton,
   cn,
@@ -190,24 +188,14 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
   const { user } = useAuthUser()
   const membersState = useClassMembers(user?.uid, classId)
   const takeawaysState = useTakeaways(user?.uid, classId)
+  const foldersState = useTakeawayFolders(classId)
   const [codePending, startCodeTransition] = useTransition()
-  const [deleteId, setDeleteId] = useState<string | null>(null)
-  const [deletePending, startDeleteTransition] = useTransition()
 
   const members = useMemo(() => {
     const items = [...membersState.data]
     items.sort((a, b) => a.name.localeCompare(b.name))
     return items
   }, [membersState.data])
-
-  const takeaways = useMemo(() => {
-    const items = [...takeawaysState.data]
-    items.sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    )
-    return items
-  }, [takeawaysState.data])
 
   function copyCode() {
     void navigator.clipboard.writeText(klass.joinCode).then(
@@ -226,20 +214,6 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
         return
       }
       toast.success("New join code", { description: r.code })
-    })
-  }
-
-  function onDeleteTakeaway() {
-    const db = getConvexDb()
-    if (!db || !user || !deleteId) return
-    startDeleteTransition(async () => {
-      const r = await deleteTakeawayById(db, user.uid, deleteId)
-      if (!r.ok) {
-        toast.error("Could not delete", { description: r.error })
-      } else {
-        toast.success("TakeAway deleted")
-      }
-      setDeleteId(null)
     })
   }
 
@@ -328,13 +302,11 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
         )}
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">
-          TakeAways ({takeaways.length})
-        </h2>
-        {takeawaysState.loading ? (
-          <Skeleton className="h-24 w-full" />
-        ) : takeawaysState.error ? (
+      {takeawaysState.loading || foldersState.loading ? (
+        <Skeleton className="h-24 w-full" />
+      ) : takeawaysState.error ? (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold">TakeAways</h2>
           <Alert variant="error">
             <AlertTitle>Could not load TakeAways</AlertTitle>
             <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -350,80 +322,18 @@ function ClassDetailContent({ classId, klass }: ContentProps) {
               </Button>
             </AlertDescription>
           </Alert>
-        ) : takeaways.length === 0 ? (
-          <EmptyState
-            title="No TakeAways yet"
-            description="Create a Markdown lesson for this class."
-          />
-        ) : (
-          <ul className="divide-y divide-border rounded-sm border border-border">
-            {takeaways.map((t) => (
-              <li
-                key={t.id}
-                className={cn("group flex items-center gap-2 px-3 py-2.5")}
-              >
-                <Link
-                  href={`/presenter/takeaway/${classId}/${t.id}`}
-                  className="min-w-0 flex-1 hover:underline"
-                >
-                  <span className="block truncate text-sm font-medium">
-                    {t.title}
-                  </span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {formatRelativeTimeShort(t.updatedAt)}
-                  </span>
-                </Link>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="opacity-100 md:opacity-0 md:group-hover:opacity-100"
-                  aria-label={`Delete ${t.title}`}
-                  onClick={() => setDeleteId(t.id)}
-                >
-                  <Trash2 className="size-3.5 text-destructive" />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        </section>
+      ) : (
+        <ClassLessonOrganizer
+          classId={classId}
+          folders={foldersState.data}
+          takeaways={takeawaysState.data}
+        />
+      )}
 
       <ClassReviewsSection classId={classId} />
 
       <DojoLink classId={classId} />
-
-      <Dialog
-        open={deleteId != null}
-        onOpenChange={(o) => {
-          if (!o) setDeleteId(null)
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete this TakeAway?</DialogTitle>
-            <DialogDescription>This cannot be undone.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={deletePending}
-              onClick={() => setDeleteId(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={deletePending}
-              onClick={onDeleteTakeaway}
-            >
-              {deletePending ? "Deleting…" : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

@@ -57,6 +57,12 @@ vi.mock("@/features/takeaway/use-takeaway", () => ({
   }),
   useClassMembers: () => mocks.members,
   useTakeaways: () => mocks.takeaways,
+  useTakeawayFolders: () => ({
+    data: [],
+    loading: false,
+    error: null,
+    retry: vi.fn(),
+  }),
 }))
 
 import { ClassDetailClient } from "@/features/takeaway/components/class-detail-client"

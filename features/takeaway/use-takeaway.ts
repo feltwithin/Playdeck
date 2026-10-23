@@ -10,11 +10,13 @@ import {
   mapClassDoc,
   mapClassMemberDoc,
   mapTakeawayDoc,
+  mapTakeawayFolderDoc,
 } from "@/features/takeaway/takeaway-mutations"
 import type {
   ClassDoc,
   ClassMemberDoc,
   TakeawayDoc,
+  TakeawayFolder,
   TakeawaySummary,
 } from "@/features/takeaway/types"
 
@@ -93,6 +95,20 @@ export function useTakeaways(
     []
   )
   return useMappedQuery(rows, map, EMPTY_ARRAY as TakeawaySummary[], !!classId)
+}
+
+/** A class's folders in teacher order. */
+export function useTakeawayFolders(classId: string | null | undefined) {
+  const rows = useQuery(
+    api.takeawayFolders.listFolders,
+    classId ? { classId: classId as Id<"classes"> } : "skip"
+  )
+  const map = useCallback(
+    (docs: NonNullable<typeof rows>): TakeawayFolder[] =>
+      docs.map((row) => mapTakeawayFolderDoc(row._id, row)),
+    []
+  )
+  return useMappedQuery(rows, map, EMPTY_ARRAY as TakeawayFolder[], !!classId)
 }
 
 export function useTakeaway(takeawayId: string | null | undefined) {

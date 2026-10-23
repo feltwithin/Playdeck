@@ -21,6 +21,21 @@ export type TakeawayDoc = {
   ownerId: string
   title: string
   markdown: string
+  folderId: string | null
+  sectionId: string | null
+  position: number | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type TakeawaySection = { id: string; title: string }
+
+export type TakeawayFolder = {
+  id: string
+  classId: string
+  name: string
+  position: number
+  sections: TakeawaySection[]
   createdAt: string
   updatedAt: string
 }

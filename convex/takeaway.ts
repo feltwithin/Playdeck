@@ -7,6 +7,7 @@ import { type AppCtx, fail, requireUser } from "./lib/identity"
 import { generateJoinCode, normalizeJoinCode } from "./lib/joinCodes"
 import { nowIso } from "./lib/time"
 import { deleteClassReviews } from "./reviews"
+import { deleteClassFolders } from "./takeawayFolders"
 
 const MAX_CLASSES = 100
 const MAX_MEMBERS = 500
@@ -107,6 +108,9 @@ export const listTakeaways = query({
       classId: takeaway.classId,
       ownerId: takeaway.ownerId,
       title: takeaway.title,
+      folderId: takeaway.folderId,
+      sectionId: takeaway.sectionId,
+      position: takeaway.position,
       createdAt: takeaway.createdAt,
       updatedAt: takeaway.updatedAt,
     }))
@@ -280,6 +284,7 @@ export const deleteClass = mutation({
     for (const takeaway of takeaways) {
       await deleteTakeaway(ctx, takeaway._id)
     }
+    await deleteClassFolders(ctx, args.classId)
     await deleteClassReviews(ctx, args.classId)
     await ctx.db.delete("classes", args.classId)
     return null
@@ -338,18 +343,46 @@ export const join = mutation({
 })
 
 export const createTakeaway = mutation({
-  args: { classId: v.id("classes"), title: v.string() },
+  args: {
+    classId: v.id("classes"),
+    title: v.string(),
+    folderId: v.optional(v.id("takeawayFolders")),
+    sectionId: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx)
     const title = args.title.trim()
     if (!title) fail("Title is required.")
     const klass = await ctx.db.get("classes", args.classId)
     if (!klass || klass.ownerId !== user.uid) fail("Class not found.")
+    let sectionId: string | undefined
+    if (args.folderId) {
+      const folder = await ctx.db.get("takeawayFolders", args.folderId)
+      if (!folder || folder.classId !== args.classId) fail("Folder not found.")
+      if (folder.sections.some((section) => section.id === args.sectionId)) {
+        sectionId = args.sectionId
+      }
+    }
+    const siblings = await ctx.db
+      .query("takeaways")
+      .withIndex("by_classId_and_updatedAt", (q) =>
+        q.eq("classId", args.classId)
+      )
+      .take(MAX_TAKEAWAYS)
+    let last = -1
+    for (const row of siblings) {
+      if (row.folderId === args.folderId && row.sectionId === sectionId) {
+        last = Math.max(last, row.position ?? -1)
+      }
+    }
     const now = nowIso()
     const takeawayId = await ctx.db.insert("takeaways", {
       classId: args.classId,
       ownerId: user.uid,
       title,
+      folderId: args.folderId,
+      sectionId,
+      position: last + 1,
       createdAt: now,
       updatedAt: now,
     })

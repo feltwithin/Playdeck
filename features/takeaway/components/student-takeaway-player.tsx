@@ -6,7 +6,11 @@ import { useAuthUser } from "@/features/live/auth-provider"
 import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 import { TakeawayLesson } from "@/features/takeaway/components/takeaway-lesson"
 import { lessonBlocksForDisplay } from "@/features/takeaway/parse-lesson-blocks"
-import { useClass, useTakeaway } from "@/features/takeaway/use-takeaway"
+import {
+  useClass,
+  useTakeaway,
+  useTakeawayFolders,
+} from "@/features/takeaway/use-takeaway"
 import {
   Alert,
   AlertDescription,
@@ -23,6 +27,11 @@ export function StudentTakeawayPlayer({ classId, takeawayId }: Props) {
   const { user } = useAuthUser()
   const classState = useClass(user?.uid, classId)
   const takeawayState = useTakeaway(takeawayId)
+  const foldersState = useTakeawayFolders(classId)
+  const folderId = takeawayState.data?.folderId
+  const folder = folderId
+    ? (foldersState.data.find((f) => f.id === folderId) ?? null)
+    : null
 
   const markdown = takeawayState.data?.markdown
   const blocks = useMemo(() => {
@@ -65,8 +74,12 @@ export function StudentTakeawayPlayer({ classId, takeawayId }: Props) {
       blocks={blocks}
       lessonId={takeawayId}
       title={takeawayState.data.title}
-      backHref={`/takeaway/${classId}`}
-      backLabel={classState.data?.name ?? "Class"}
+      backHref={
+        folder
+          ? `/takeaway/${classId}/folder/${folder.id}`
+          : `/takeaway/${classId}`
+      }
+      backLabel={folder?.name ?? classState.data?.name ?? "Class"}
     />
   )
 }

@@ -201,11 +201,28 @@ export default defineSchema({
     title: v.string(),
     /** Rows from before `takeawayBodies` only; lists read these rows, so the lesson lives apart. */
     markdown: v.optional(v.string()),
+    /** The folder it sits in; none means the class's top level. */
+    folderId: v.optional(v.id("takeawayFolders")),
+    /** A section id from its folder's `sections`; none means above the sections. */
+    sectionId: v.optional(v.string()),
+    /** Teacher-set order within its folder/section; unset rows follow, oldest first. */
+    position: v.optional(v.number()),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
     .index("by_classId_and_updatedAt", ["classId", "updatedAt"])
     .index("by_ownerId", ["ownerId"]),
+
+  /** A folder of TakeAways in a class, split into ordered sections. */
+  takeawayFolders: defineTable({
+    classId: v.id("classes"),
+    ownerId: v.string(),
+    name: v.string(),
+    position: v.number(),
+    sections: v.array(v.object({ id: v.string(), title: v.string() })),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  }).index("by_classId_and_position", ["classId", "position"]),
 
   /** A TakeAway's lesson markdown. */
   takeawayBodies: defineTable({

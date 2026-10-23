@@ -14,7 +14,19 @@ import {
   STUDENT_ROW_CLASS,
   StudentTakeawayShell,
 } from "@/features/takeaway/components/student-takeaway-shell"
-import { useClass, useTakeaways } from "@/features/takeaway/use-takeaway"
+import {
+  FolderCard,
+  folderMeta,
+} from "@/features/takeaway/components/folder-card"
+import {
+  buildClassTree,
+  folderUpdatedAt,
+} from "@/features/takeaway/folder-structure"
+import {
+  useClass,
+  useTakeawayFolders,
+  useTakeaways,
+} from "@/features/takeaway/use-takeaway"
 import {
   Alert,
   AlertDescription,
@@ -37,16 +49,16 @@ export function StudentClassCatalog({ classId }: Props) {
     classId: classId as Id<"classes">,
   })
 
-  const takeaways = useMemo(() => {
-    const items = [...takeawaysState.data]
-    items.sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    )
-    return items
-  }, [takeawaysState.data])
+  const foldersState = useTakeawayFolders(classId)
+  const tree = useMemo(
+    () => buildClassTree(foldersState.data, takeawaysState.data),
+    [foldersState.data, takeawaysState.data]
+  )
+  // Empty folders stay hidden from students until they hold a lesson.
+  const folders = tree.folders.filter((f) => f.lessons.length > 0)
+  const takeaways = tree.loose
 
-  if (classState.loading || takeawaysState.loading) {
+  if (classState.loading || takeawaysState.loading || foldersState.loading) {
     return (
       <StudentTakeawayShell
         backHref="/takeaway"
@@ -102,12 +114,33 @@ export function StudentClassCatalog({ classId }: Props) {
             <AlertTitle>Could not load TakeAways</AlertTitle>
             <AlertDescription>{takeawaysState.error.message}</AlertDescription>
           </Alert>
-        ) : takeaways.length === 0 ? (
+        ) : takeaways.length === 0 && folders.length === 0 ? (
           <EmptyState
             title="No lessons yet"
             description="Your teacher hasn't published any TakeAways for this class."
           />
-        ) : (
+        ) : null}
+        {folders.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-3">
+            {folders.map((f) => (
+              <li key={f.folder.id}>
+                <FolderCard
+                  href={`/takeaway/${classId}/folder/${f.folder.id}`}
+                  seed={f.folder.id}
+                  name={f.folder.name}
+                  meta={folderMeta(f.lessons.length, folderUpdatedAt(f))}
+                  previewTitles={f.lessons.slice(0, 2).map((l) => l.title)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {takeaways.length > 0 && folders.length > 0 ? (
+          <h3 className="pt-3 text-sm font-semibold tracking-wide text-white/90 uppercase [text-shadow:0_1px_8px_rgb(60_80_140/0.35)]">
+            More lessons
+          </h3>
+        ) : null}
+        {takeaways.length > 0 ? (
           <ul className="space-y-3">
             {takeaways.map((t) => (
               <li key={t.id}>
@@ -136,7 +169,7 @@ export function StudentClassCatalog({ classId }: Props) {
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </section>
 
       {dojoCourses && dojoCourses.length > 0 ? (
