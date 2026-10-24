@@ -15,7 +15,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { cn } from "@/design-system"
 import { ClearSkyBackground } from "@/design-system/components/clear-sky-background"
 import Link from "next/link"
-import { Star, Trophy, Volume2, VolumeX } from "@react-zero-ui/icon-sprite"
+import {
+  Bookmark,
+  BookmarkCheck,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Trophy,
+  Volume2,
+  VolumeX,
+} from "@react-zero-ui/icon-sprite"
 
 import type { RevealSlideModel } from "@/features/decks/slide-timeline"
 import { importedSlideRevealBackgroundUrl } from "@/features/decks/parse-slide-import"
@@ -34,10 +43,15 @@ import {
 } from "@/features/live/live-session-state"
 import {
   joinLiveSession,
+  saveQuestionToTakeaway,
   submitQuestionAnswer,
   submitTypedQuestionAnswer,
+  unsaveQuestionFromTakeaway,
   upsertPollVote,
 } from "@/features/live/live-session-mutations"
+import { api } from "@/convex/_generated/api"
+import type { Id } from "@/convex/_generated/dataModel"
+import { useQuery } from "convex-helpers/react/cache/hooks"
 import type { LiveBundle } from "@/features/live/live-bundle"
 import { resultForQuestion } from "@/features/live/live-bundle"
 import { getConvexDb } from "@/features/live/convex-provider"
@@ -66,6 +80,9 @@ const TRANSPARENT_REVEAL_STYLE = {
   "--r-background-color": "transparent",
 } as CSSProperties
 
+const NAV_CHIP_CLASS =
+  "frost-chip flex size-9 shrink-0 items-center justify-center rounded-full text-[#1c2740]/70 transition-[color,transform,opacity] duration-150 outline-none hover:text-[#1c2740] focus-visible:ring-4 focus-visible:ring-white/50 active:scale-95 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4"
+
 export type LiveRevealFollowerProps = {
   /** Keys the Reveal subtree so Strict Mode / destroy() get a fresh DOM per session. */
   sessionId: string
@@ -73,7 +90,11 @@ export type LiveRevealFollowerProps = {
   displayName: string
   deckTitle: string
   slides: RevealSlideModel[]
-  activeSlideIndex: number
+  /** The presenter's slide: the furthest the student may go. */
+  liveSlideIndex: number
+  /** The slide this student is looking at (≤ `liveSlideIndex`). */
+  viewSlideIndex: number
+  onNavigate: (index: number) => void
   bundle: LiveBundle
 }
 
@@ -83,7 +104,9 @@ export function LiveRevealFollower({
   displayName,
   deckTitle,
   slides,
-  activeSlideIndex,
+  liveSlideIndex,
+  viewSlideIndex,
+  onNavigate,
   bundle,
 }: LiveRevealFollowerProps) {
   const { user } = useAuthUser()
@@ -103,7 +126,7 @@ export function LiveRevealFollower({
   const viewportRef = useRef<HTMLDivElement>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
   const deckApiRef = useRef<RevealApi | null>(null)
-  const activeSlideIndexRef = useRef(activeSlideIndex)
+  const viewSlideIndexRef = useRef(viewSlideIndex)
   const numSlides = slides.length
   const activeQuestionKey = slides[revealIndex]?.question?.questionKey ?? null
   const questionError =
@@ -320,6 +343,42 @@ export function LiveRevealFollower({
         : "incorrect"
       : null
 
+  // Saving to the student's "Saved" TakeAway shows the solution, so it opens
+  // once the question ends: revealed, or a past slide that isn't open.
+  const savedKeyRows = useQuery(api.savedTakeaways.savedKeysForSession, {
+    sessionId: sessionId as Id<"liveSessions">,
+  })
+  const savedKeys = useMemo(() => new Set(savedKeyRows ?? []), [savedKeyRows])
+  const [savePending, startSave] = useTransition()
+  const [saveErrorState, setSaveErrorState] = useState<{
+    questionKey: string
+    message: string
+  } | null>(null)
+  const saveError =
+    saveErrorState && saveErrorState.questionKey === activeQuestion?.questionKey
+      ? saveErrorState.message
+      : null
+  const activeQuestionSaved =
+    activeQuestion != null && savedKeys.has(activeQuestion.questionKey)
+  const canSaveActiveQuestion =
+    activeQuestion != null &&
+    (activeQuestionState === "revealed" ||
+      (revealIndex < liveSlideIndex && activeQuestionState !== "open"))
+  const toggleSaveActiveQuestion = () => {
+    if (!activeQuestion) return
+    const questionKey = activeQuestion.questionKey
+    const slideIndex = revealIndex
+    const saved = activeQuestionSaved
+    setSaveErrorState(null)
+    startSave(async () => {
+      const db = getConvexDb()
+      const result = saved
+        ? await unsaveQuestionFromTakeaway(db, sessionId, questionKey)
+        : await saveQuestionToTakeaway(db, sessionId, { slideIndex, questionKey })
+      if (!result.ok) setSaveErrorState({ questionKey, message: result.error })
+    })
+  }
+
   const myPlayerRecord = players.find((p) => p.uid === uid) ?? null
   const playPoints = myPlayerRecord?.playPoints ?? 0
 
@@ -328,8 +387,34 @@ export function LiveRevealFollower({
   const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   useEffect(() => {
-    activeSlideIndexRef.current = activeSlideIndex
-  }, [activeSlideIndex])
+    viewSlideIndexRef.current = viewSlideIndex
+  }, [viewSlideIndex])
+
+  // ← / → page through the slides the presenter has shown, never past
+  // theirs. Typing in an answer field keeps its own arrow keys.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, math-field, [contenteditable]"))
+      ) {
+        return
+      }
+      const next =
+        e.key === "ArrowLeft"
+          ? Math.max(0, viewSlideIndex - 1)
+          : Math.min(liveSlideIndex, viewSlideIndex + 1)
+      if (next === viewSlideIndex) return
+      e.preventDefault()
+      onNavigate(next)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [liveSlideIndex, onNavigate, viewSlideIndex])
 
   const requestRevealLayout = useCallback(() => {
     deckApiRef.current?.layout()
@@ -386,7 +471,7 @@ export function LiveRevealFollower({
         await deck.initialize()
         if (cancelled || !deck) return
         const h = Math.min(
-          Math.max(0, activeSlideIndexRef.current),
+          Math.max(0, viewSlideIndexRef.current),
           Math.max(0, numSlides - 1),
         )
         deck.slide(h, 0)
@@ -435,7 +520,7 @@ export function LiveRevealFollower({
   useEffect(() => {
     const deck = deckApiRef.current
     if (!deck || numSlides < 1) return
-    const h = Math.min(Math.max(0, activeSlideIndex), numSlides - 1)
+    const h = Math.min(Math.max(0, viewSlideIndex), numSlides - 1)
     const cur = deck.getIndices?.().h
     if (cur !== h) {
       deck.slide(h, 0)
@@ -443,7 +528,7 @@ export function LiveRevealFollower({
     }
     // Repair stale overlay index even when Reveal already caught up —
     // otherwise the old question's results overlay keeps covering the deck.
-    // Reveal moves asynchronously, so trust the clamped host index, not a
+    // Reveal moves asynchronously, so trust the clamped view index, not a
     // synchronous getIndices() read (still the old slide here).
     // Deferred via microtask so this stays an external-system sync effect.
     if (revealIndex !== h) {
@@ -451,7 +536,7 @@ export function LiveRevealFollower({
         setRevealIndex(h)
       })
     }
-  }, [activeSlideIndex, numSlides, revealIndex])
+  }, [viewSlideIndex, numSlides, revealIndex])
 
   useEffect(() => {
     deckApiRef.current?.layout()
@@ -511,11 +596,35 @@ export function LiveRevealFollower({
           <h1 className="hidden max-w-[14rem] shrink-0 truncate text-sm font-semibold tracking-[-0.01em] md:block">
             {deckTitle}
           </h1>
+          <button
+            type="button"
+            aria-label="Previous slide"
+            title="Previous slide (←)"
+            disabled={viewSlideIndex <= 0}
+            className={NAV_CHIP_CLASS}
+            onClick={() => onNavigate(viewSlideIndex - 1)}
+          >
+            <ChevronLeft />
+          </button>
           <FrostProgress
             value={revealIndex + 1}
             max={numSlides}
-            label={`Slide ${revealIndex + 1} of ${numSlides}`}
+            label={
+              viewSlideIndex < liveSlideIndex
+                ? `Slide ${revealIndex + 1} of ${numSlides} · live on ${liveSlideIndex + 1}`
+                : `Slide ${revealIndex + 1} of ${numSlides}`
+            }
           />
+          <button
+            type="button"
+            aria-label="Next slide"
+            title="Next slide (→)"
+            disabled={viewSlideIndex >= liveSlideIndex}
+            className={NAV_CHIP_CLASS}
+            onClick={() => onNavigate(viewSlideIndex + 1)}
+          >
+            <ChevronRight />
+          </button>
           <AnimatePresence initial={false}>
             {(() => {
               const q = activeSlide?.question
@@ -653,6 +762,47 @@ export function LiveRevealFollower({
                   </motion.div>
                 ) : null}
               </AnimatePresence>
+              {saveError ? (
+                <p
+                  role="alert"
+                  className="frost-chip rounded-2xl px-3 py-2 text-xs font-medium text-[#b03a2e]"
+                >
+                  {saveError}
+                </p>
+              ) : null}
+              <div className="flex items-center gap-2">
+              {activeQuestion ? (
+                <button
+                  type="button"
+                  aria-pressed={activeQuestionSaved}
+                  aria-label={
+                    activeQuestionSaved
+                      ? "Remove from Saved TakeAway"
+                      : "Save question to TakeAway"
+                  }
+                  title={
+                    activeQuestionSaved
+                      ? "Saved to TakeAway. Tap to remove."
+                      : canSaveActiveQuestion
+                        ? "Save to your TakeAway to practise later"
+                        : "Save after the question ends"
+                  }
+                  disabled={
+                    savePending || (!activeQuestionSaved && !canSaveActiveQuestion)
+                  }
+                  className="frost-chip inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-[background-color,transform,opacity] duration-200 ease-(--ease-smooth) outline-none hover:bg-white/80 focus-visible:ring-4 focus-visible:ring-white/50 active:scale-[0.98] disabled:opacity-45 [&_svg]:size-4"
+                  onClick={toggleSaveActiveQuestion}
+                >
+                  {activeQuestionSaved ? (
+                    <BookmarkCheck className="text-[#4a7fd4]" aria-hidden />
+                  ) : (
+                    <Bookmark aria-hidden />
+                  )}
+                  <span className="hidden sm:inline">
+                    {activeQuestionSaved ? "Saved" : "Save"}
+                  </span>
+                </button>
+              ) : null}
               <button
                 type="button"
                 aria-expanded={showLeaderboard}
@@ -664,7 +814,19 @@ export function LiveRevealFollower({
                 <Trophy className="text-[#e09a12]" aria-hidden />
                 Leaderboard
               </button>
+              </div>
             </div>
+
+            {viewSlideIndex < liveSlideIndex ? (
+              <button
+                type="button"
+                className="frost-chip absolute bottom-3 left-3 z-40 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-[background-color,transform] duration-200 ease-(--ease-smooth) outline-none hover:bg-white/80 focus-visible:ring-4 focus-visible:ring-white/50 active:scale-[0.98] sm:bottom-4 sm:left-4 [&_svg]:size-4"
+                onClick={() => onNavigate(liveSlideIndex)}
+              >
+                Back to live
+                <ChevronRight aria-hidden />
+              </button>
+            ) : null}
 
             <AnimatePresence initial={false}>
             {activeSlide?.interactiveError ? (

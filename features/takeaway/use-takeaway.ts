@@ -2,6 +2,7 @@
 
 import { useCallback } from "react"
 import { useQuery } from "convex/react"
+import type { FunctionReturnType } from "convex/server"
 
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -122,6 +123,40 @@ export function useTakeaway(takeawayId: string | null | undefined) {
     []
   )
   return useMappedQuery(doc, map, null as TakeawayDoc | null, !!takeawayId)
+}
+
+export type SavedTakeawaySummary = FunctionReturnType<
+  typeof api.savedTakeaways.listMine
+>[number]
+export type SavedTakeawayDoc = NonNullable<
+  FunctionReturnType<typeof api.savedTakeaways.getMine>
+>
+
+function identity<T>(value: T): T {
+  return value
+}
+
+/** The student's own "Saved" TakeAways (one per deck), newest first. */
+export function useSavedTakeaways() {
+  const rows = useQuery(api.savedTakeaways.listMine)
+  return useMappedQuery(
+    rows,
+    identity<SavedTakeawaySummary[]>,
+    EMPTY_ARRAY as SavedTakeawaySummary[]
+  )
+}
+
+export function useSavedTakeaway(savedTakeawayId: string | null | undefined) {
+  const doc = useQuery(
+    api.savedTakeaways.getMine,
+    savedTakeawayId ? { savedTakeawayId } : "skip"
+  )
+  return useMappedQuery(
+    doc,
+    identity<SavedTakeawayDoc | null>,
+    null as SavedTakeawayDoc | null,
+    !!savedTakeawayId
+  )
 }
 
 export function useMemberships(_uid?: string | null) {

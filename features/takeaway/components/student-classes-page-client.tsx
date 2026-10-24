@@ -2,8 +2,12 @@
 
 import { GraduationCap } from "@react-zero-ui/icon-sprite"
 
-import { useJoinedClasses } from "@/features/takeaway/use-takeaway"
+import {
+  useJoinedClasses,
+  useSavedTakeaways,
+} from "@/features/takeaway/use-takeaway"
 import { JoinClassDialog } from "@/features/takeaway/components/join-class-dialog"
+import { SavedFolderCard } from "@/features/takeaway/components/saved-folder-card"
 import { StudentClassCard } from "@/features/takeaway/components/student-class-card"
 import { StudentTakeawayShell } from "@/features/takeaway/components/student-takeaway-shell"
 import {
@@ -18,6 +22,7 @@ const GRID = "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
 
 export function StudentClassesPageClient() {
   const classes = useJoinedClasses()
+  const saved = useSavedTakeaways()
 
   const heading = (
     <div className="mb-8 space-y-2">
@@ -48,7 +53,7 @@ export function StudentClassesPageClient() {
           <AlertTitle>Could not load classes</AlertTitle>
           <AlertDescription>{classes.error.message}</AlertDescription>
         </Alert>
-      ) : classes.data.length === 0 ? (
+      ) : classes.data.length === 0 && saved.data.length === 0 ? (
         <EmptyState
           className="border-white/70 bg-white/30 text-[#1c2740] backdrop-blur-xl [&_p:not(:first-of-type)]:text-[#1c2740]/65"
           icon={<GraduationCap className="size-8 text-[#1c2740]/70" aria-hidden />}
@@ -63,6 +68,9 @@ export function StudentClassesPageClient() {
         />
       ) : (
         <div className={GRID}>
+          {saved.data.length > 0 ? (
+            <SavedFolderCard count={saved.data.length} />
+          ) : null}
           {classes.data.map((klass) => (
             <StudentClassCard key={klass.id} klass={klass} />
           ))}

@@ -230,6 +230,34 @@ export default defineSchema({
     markdown: v.string(),
   }).index("by_takeawayId", ["takeawayId"]),
 
+  /** A student's "Saved" TakeAway for one deck: questions saved in live sessions. */
+  savedTakeaways: defineTable({
+    uid: v.string(),
+    /** Session `deckId` (snapshot string, like `liveSessions.deckId`). */
+    deckId: v.string(),
+    deckTitle: v.string(),
+    questionCount: v.number(),
+    createdAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_uid_and_updatedAt", ["uid", "updatedAt"])
+    .index("by_uid_and_deckId", ["uid", "deckId"]),
+
+  /** One saved question: the slide's Markdown as the teacher wrote it (notes stripped). */
+  savedQuestions: defineTable({
+    savedTakeawayId: v.id("savedTakeaways"),
+    questionKey: v.string(),
+    slideIndex: v.number(),
+    title: v.string(),
+    body: v.string(),
+    savedAt: v.string(),
+  })
+    .index("by_savedTakeawayId_and_slideIndex", ["savedTakeawayId", "slideIndex"])
+    .index("by_savedTakeawayId_and_questionKey", [
+      "savedTakeawayId",
+      "questionKey",
+    ]),
+
   /**
    * A student's school ID, set once: derived from their school email, or
    * typed in when the email doesn't carry it. Links Gradrr results to them.

@@ -58,10 +58,25 @@ function JoinLiveSessionView({
         : [],
     [markdown]
   )
-  // Students only tally the poll on the host's current slide, so subscribe
-  // to that poll's votes alone instead of every vote in the session.
+  // Students may page back through slides the host has shown, never ahead.
+  // `pinnedIndex` is where they stopped; null follows the host's slide.
   const activeSlideIndex = sessionState.data?.activeSlideIndex ?? 0
-  const activePollKey = slides[activeSlideIndex]?.poll?.pollKey ?? null
+  const [pinnedIndex, setPinnedIndex] = useState<number | null>(null)
+  // Host moved back to (or behind) the pinned slide: follow again, so a
+  // later advance doesn't snap the student back to the stale pin.
+  if (pinnedIndex != null && pinnedIndex >= activeSlideIndex) {
+    setPinnedIndex(null)
+  }
+  const viewSlideIndex = pinnedIndex ?? activeSlideIndex
+  const navigateSlide = useCallback(
+    (index: number) => {
+      setPinnedIndex(index < activeSlideIndex ? Math.max(0, index) : null)
+    },
+    [activeSlideIndex]
+  )
+  // Students only tally the poll on the slide they are viewing, so subscribe
+  // to that poll's votes alone instead of every vote in the session.
+  const activePollKey = slides[viewSlideIndex]?.poll?.pollKey ?? null
   const collections = useLiveSessionCollections(sessionId, {
     activePollKey,
     skipPollVotes: activePollKey == null,
@@ -219,7 +234,9 @@ function JoinLiveSessionView({
         displayName={displayName}
         deckTitle={session.deckTitle}
         slides={slides}
-        activeSlideIndex={session.activeSlideIndex}
+        liveSlideIndex={session.activeSlideIndex}
+        viewSlideIndex={viewSlideIndex}
+        onNavigate={navigateSlide}
         bundle={bundle}
       />
     </SlideErrorBoundary>

@@ -412,6 +412,42 @@ export function optimisticPollVote(
   }
 }
 
+/** Save a seen question slide into the student's "Saved" TakeAway for the deck. */
+export async function saveQuestionToTakeaway(
+  db: Db,
+  sessionIdValue: string,
+  args: { slideIndex: number; questionKey: string }
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!db) return { ok: false, error: NOT_CONNECTED }
+  try {
+    await db.mutation(api.savedTakeaways.saveQuestion, {
+      sessionId: sessionId(sessionIdValue),
+      slideIndex: args.slideIndex,
+      questionKey: args.questionKey,
+    })
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: toErrorMessage(e) ?? "Could not save this question." }
+  }
+}
+
+export async function unsaveQuestionFromTakeaway(
+  db: Db,
+  sessionIdValue: string,
+  questionKey: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!db) return { ok: false, error: NOT_CONNECTED }
+  try {
+    await db.mutation(api.savedTakeaways.unsaveQuestion, {
+      sessionId: sessionId(sessionIdValue),
+      questionKey,
+    })
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: toErrorMessage(e) ?? "Could not remove this question." }
+  }
+}
+
 export async function upsertPollVote(
   db: Db,
   sessionIdValue: string,

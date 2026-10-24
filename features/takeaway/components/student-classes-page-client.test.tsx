@@ -42,8 +42,21 @@ const classOne = {
   updatedAt: new Date().toISOString(),
 }
 
+const saved = vi.hoisted(() => ({
+  data: [] as {
+    id: string
+    deckTitle: string
+    questionCount: number
+    updatedAt: string
+  }[],
+  loading: false,
+  error: null as Error | null,
+  retry: vi.fn(),
+}))
+
 vi.mock("@/features/takeaway/use-takeaway", () => ({
   useJoinedClasses: () => joined,
+  useSavedTakeaways: () => saved,
 }))
 
 import { StudentClassesPageClient } from "@/features/takeaway/components/student-classes-page-client"
@@ -73,5 +86,25 @@ describe("StudentClassesPageClient", () => {
     expect(
       screen.getByRole("link", { name: /WS_Algebra_26/i })
     ).toHaveAttribute("href", "/takeaway/class-1")
+  })
+
+  it("shows the Saved folder once a question is saved, even with no classes", () => {
+    joined.data = []
+    saved.data = [
+      {
+        id: "saved-1",
+        deckTitle: "Week 3",
+        questionCount: 2,
+        updatedAt: new Date().toISOString(),
+      },
+    ]
+    render(<StudentClassesPageClient />)
+
+    expect(screen.queryByText("No classes yet")).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /saved/i })).toHaveAttribute(
+      "href",
+      "/takeaway/saved"
+    )
+    saved.data = []
   })
 })

@@ -93,6 +93,7 @@ import type * as players from "../players.js";
 import type * as polls from "../polls.js";
 import type * as questions from "../questions.js";
 import type * as reviews from "../reviews.js";
+import type * as savedTakeaways from "../savedTakeaways.js";
 import type * as studentNames from "../studentNames.js";
 import type * as studentProfiles from "../studentProfiles.js";
 import type * as takeaway from "../takeaway.js";
@@ -192,6 +193,7 @@ declare const fullApi: ApiFromModules<{
   polls: typeof polls;
   questions: typeof questions;
   reviews: typeof reviews;
+  savedTakeaways: typeof savedTakeaways;
   studentNames: typeof studentNames;
   studentProfiles: typeof studentProfiles;
   takeaway: typeof takeaway;

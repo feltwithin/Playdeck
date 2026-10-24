@@ -40,7 +40,8 @@ export type McqBlock = {
   type: "mcq"
   title?: string
   prompt: string
-  options: [string, string, string, string, string]
+  /** Five from lesson Markdown; questions saved from a live deck keep their 2–6. */
+  options: string[]
   /** The correct option; for a multi-select, the first of `correctIndices`. */
   correctIndex: number
   /** Set only on a "select all that apply" MCQ: every correct option, ascending (2+). */
@@ -416,7 +417,7 @@ function parseMcqSegment(
     type: "mcq",
     ...(title != null ? { title } : {}),
     prompt,
-    options: options as [string, string, string, string, string],
+    options,
     correctIndex,
     ...(correctIndices.length > 1 ? { correctIndices } : {}),
     explanation,

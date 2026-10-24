@@ -8,7 +8,7 @@ export function itemToLessonBlock(item: ParsedItem): LessonBlock {
       type: "mcq",
       ...(item.title != null ? { title: item.title } : {}),
       prompt: item.prompt,
-      options: item.options!.map((o) => o.markdown) as [string, string, string, string, string],
+      options: item.options!.map((o) => o.markdown),
       correctIndex: item.correctIndex!,
       ...(item.correctIndices ? { correctIndices: item.correctIndices } : {}),
       explanation: item.explanation,

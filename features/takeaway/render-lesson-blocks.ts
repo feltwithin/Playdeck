@@ -19,7 +19,7 @@ export type RenderedMcqBlock = {
   type: "mcq"
   titleHtml: string
   promptHtml: string
-  optionHtml: [string, string, string, string, string]
+  optionHtml: string[]
   explanationHtml: string
   /** Every correct option, ascending: one, or several for a multi-select. */
   answerKey: number[]
@@ -93,13 +93,7 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
     type: "mcq",
     titleHtml: htmlFor(block.title ?? ""),
     promptHtml: htmlFor(block.prompt),
-    optionHtml: block.options.map(htmlFor) as [
-      string,
-      string,
-      string,
-      string,
-      string,
-    ],
+    optionHtml: block.options.map(htmlFor),
     explanationHtml: htmlFor(block.explanation),
     answerKey: mcqAnswerKey(block),
     multi: (block.correctIndices?.length ?? 0) > 1,
