@@ -7,11 +7,13 @@ import {
   type ExamExposure,
   examsInPrep,
   INTERLEAVE_RUN,
+  type NextActivityInput,
   REVIEW_RUN,
 } from "../engine/select"
 import { kpReviewDueMs } from "../engine/retention"
 import type { EngineKp, Mode } from "../engine/types"
-import { rowToCard } from "../lib/courseModel"
+import { type CourseModel, rowToCard } from "../lib/courseModel"
+import { settingsRow } from "../lib/daily"
 
 /** ≤ 400 KPs per course (data-model.md §6). */
 const MAX_STATES = 401
@@ -199,6 +201,31 @@ export function reviewDueFn(
       nowMs,
       view.settings.fsrsRequestRetention
     )
+  }
+}
+
+/**
+ * Learn First (engine.md §4c), on unless the student turned it off: the
+ * `nextActivity` input, with the KPs whose topic has an enabled full lesson.
+ */
+export async function loadLearnFirst(
+  ctx: AppCtx,
+  uid: string,
+  view: Pick<CourseView, "settings">,
+  model: Pick<CourseModel, "engineKps" | "lessons">
+): Promise<{ learnFirst?: NonNullable<NextActivityInput["learnFirst"]> }> {
+  const settings = await settingsRow(ctx, uid)
+  if (settings?.learnFirst === false) return {}
+  const lessonTopics = new Set(
+    model.lessons.filter((l) => l.kind === "full" && l.enabled).map((l) => l.topicId)
+  )
+  return {
+    learnFirst: {
+      lessonKpIds: new Set(
+        model.engineKps.filter((k) => lessonTopics.has(k.topicId)).map((k) => k.id)
+      ),
+      passMinAttempts: view.settings.passMinAttempts,
+    },
   }
 }
 

@@ -816,6 +816,8 @@ export default defineSchema({
     dailyGoalXp: v.optional(v.number()),
     /** All XP ever earned: daily XP plus quest bonuses. */
     totalXp: v.optional(v.number()),
+    /** Learn First (engine.md §4c): new topics open with their lesson. Unset = on. */
+    learnFirst: v.optional(v.boolean()),
   }).index("by_uid", ["uid"]),
 
   /** Lesson-check / lesson-viewed exposure. Never holds correctness. */

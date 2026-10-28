@@ -39,6 +39,12 @@ type Report = {
 const file = process.env.DOJO_VALIDATE_FILE ?? ""
 const outlinePath = process.env.DOJO_VALIDATE_OUTLINE ?? ""
 const out = process.env.DOJO_VALIDATE_OUT ?? ""
+/** Pool floor per KP; a course may lower it in `dojo/<course>/dojo.json` (`dojo.mjs check` passes it). */
+const pool = {
+  items: Number(process.env.DOJO_VALIDATE_MIN_ITEMS) || MIN_ACTIVE_ITEMS_PER_KP,
+  easy: Number(process.env.DOJO_VALIDATE_MIN_EASY) || 3,
+  hard: Number(process.env.DOJO_VALIDATE_MIN_HARD) || 3,
+}
 /** The split's other topics: they replace their committed sources and drafts. */
 const withSources = (JSON.parse(process.env.DOJO_VALIDATE_WITH || "[]") as string[]).flatMap((f) => {
   const markdown = fs.readFileSync(f, "utf8")
@@ -249,11 +255,15 @@ it("validates the topic", async () => {
         low: items.filter((i) => i.difficulty <= 2).length,
         high: items.filter((i) => i.difficulty >= 4).length,
       })
-      if (items.length < MIN_ACTIVE_ITEMS_PER_KP) {
-        r.errors.push(`KP ${kp.key}: ${items.length} active items; the skill writes at least ${MIN_ACTIVE_ITEMS_PER_KP}.`)
+      if (items.length < pool.items) {
+        r.errors.push(`KP ${kp.key}: ${items.length} active items; the skill writes at least ${pool.items}.`)
       }
-      if (items.filter((i) => i.difficulty <= 2).length < 3) r.errors.push(`KP ${kp.key}: fewer than 3 items at d ≤ 2.`)
-      if (items.filter((i) => i.difficulty >= 4).length < 3) r.errors.push(`KP ${kp.key}: fewer than 3 items at d ≥ 4.`)
+      if (items.filter((i) => i.difficulty <= 2).length < pool.easy) {
+        r.errors.push(`KP ${kp.key}: fewer than ${pool.easy} items at d ≤ 2.`)
+      }
+      if (items.filter((i) => i.difficulty >= 4).length < pool.hard) {
+        r.errors.push(`KP ${kp.key}: fewer than ${pool.hard} items at d ≥ 4.`)
+      }
     }
 
     // Compile with the course's other sources: prerequisites, cycles, id clashes.

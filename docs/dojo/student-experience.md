@@ -51,7 +51,12 @@ One item per screen:
   show "Done" and can't be picked. Students never pick a single topic. The choice is saved
   on the server. When a group is finished, the screen says "⟨group⟩ is done" with **Back to
   Auto** and **Pick another focus** (engine.md §4b). Without groups, the dialog shows Auto
-  only.
+  only. Below the choices is the **Lesson before questions** switch (Learn First, on by
+  default).
+- **Learn First card** (engine.md §4c): a new topic opens with "New topic · ⟨KP⟩. A short
+  lesson first, about N min: n worked examples, m quick checks." The card has **Start
+  lesson** and **Questions first**. After the lesson, a few easier questions on that KP
+  come first, then Continue interleaves.
 - Item: the prompt (KaTeX). Input: the existing math input. MCQ: the 5 answer tiles reused from
   TakeAway.
 - Actions: **Submit**, **Skip**, **I don't know**. "I don't know" is always

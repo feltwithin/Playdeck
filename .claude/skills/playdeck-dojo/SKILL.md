@@ -76,6 +76,10 @@ So put the teaching an example needs **after** the previous example's checks, ne
 
 ## Pool size and question types
 
+**A course may set a smaller pool.** If `dojo/<course>/dojo.json` has `"pool": { "items", "easy", "hard" }`, that
+floor replaces the numbers below (`dojo.mjs check` enforces it), and the course's `PLAN.md` says what to write.
+Linear Algebra uses 10 / 2 / 2: teacher items first, one item per MA ask, variants only to reach the floor.
+
 **Pool per KP: 20–25 active items**, in roughly this spread: **~9 at d1–2, ~9 at d3, ~6 at d4–5**.
 The validator's hard floor is still ≥ 15, ≥ 3 easy, ≥ 3 hard, but that is a minimum, not the
 target. Extra items are new variants of MA's asks (new numbers, contexts, forms), never new kinds

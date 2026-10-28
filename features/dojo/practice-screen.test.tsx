@@ -21,6 +21,7 @@ const h = vi.hoisted(() => {
     advance: vi.fn(),
     submit: vi.fn(),
     setFocus: vi.fn(),
+    setLearnFirst: vi.fn(),
     replace: vi.fn(),
   }
 })
@@ -41,6 +42,8 @@ vi.mock("convex-helpers/react/cache/hooks", async () => {
       if (name.endsWith(":courseIdForSlug")) return null
       if (name.endsWith(":getCurrent")) return current
       if (name.endsWith(":getDaily")) return h.daily
+      // Warmed by the Learn First card; the screen never reads it.
+      if (name.endsWith(":getLessonSlice")) return undefined
       throw new Error(`Unexpected query ${name}`)
     },
   }
@@ -84,6 +87,7 @@ vi.mock("convex/react", async () => {
       if (name.endsWith(":serveNext")) return serveNext
       if (name.endsWith(":advance")) return advance
       if (name.endsWith(":setFocus")) return setFocus
+      if (name.endsWith(":setLearnFirst")) return h.setLearnFirst
       return submitAttempt
     },
   }
@@ -163,6 +167,7 @@ beforeEach(() => {
     .mockResolvedValue({ kind: "item", item: { ...mcqItem, itemId: "item2", servedAtMs: 2000 } })
   h.submit.mockReset()
   h.setFocus.mockReset().mockResolvedValue(null)
+  h.setLearnFirst.mockReset().mockResolvedValue(null)
   h.replace.mockReset()
 })
 
@@ -386,15 +391,47 @@ describe("DojoPracticeScreen", () => {
     expect(h.submit).not.toHaveBeenCalled()
   })
 
-  it("Change focus offers Auto only, with an advanced-settings note", async () => {
+  it("Change focus offers Auto only, and the Learn First switch", async () => {
+    h.map = { ...map, learnFirst: true }
     await showItem()
     fireEvent.click(screen.getByRole("button", { name: "Change focus" }))
     expect(await screen.findByText("Auto (recommended)")).toBeInTheDocument()
     expect(screen.getByText("Keep going: Using the complement")).toBeInTheDocument()
-    expect(screen.getByText("Advanced Settings Coming Soon")).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /Probability at a point/ })
     ).not.toBeInTheDocument()
+
+    const lessonFirst = screen.getByRole("switch", { name: /Lesson before questions/ })
+    expect(lessonFirst).toHaveAttribute("aria-checked", "true")
+    fireEvent.click(lessonFirst)
+    expect(h.setLearnFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ on: false })
+    )
+  })
+
+  it("Learn First: a new topic shows its lesson card; Questions first serves it", async () => {
+    h.serve.mockResolvedValueOnce({
+      kind: "lesson",
+      kpId: "kp3",
+      kpTitle: "Variance of a binomial",
+      lessonKey: "binomial-lesson",
+      estMinutes: 12,
+      examples: 3,
+      checks: 6,
+    })
+    render(<DojoPracticeScreen slug="statistics" />)
+    expect(await screen.findByText("Variance of a binomial")).toBeInTheDocument()
+    expect(screen.getByText(/3 worked examples, 6 quick checks/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Start lesson" })).toHaveAttribute(
+      "href",
+      "/dojo/statistics/lesson/binomial-lesson?kp=kp3&lf=1"
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Questions first" }))
+    await screen.findByText(/what is/i)
+    expect(h.serve).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kpId: "kp3" })
+    )
   })
 
   const focusGroups = {

@@ -1,6 +1,13 @@
 "use client"
 
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
 import { Check, Lock, X } from "@react-zero-ui/icon-sprite"
 
 import {
@@ -103,6 +110,55 @@ function shuffledQuestionRows(
 
 /** Stagger step for tiles rising in on reveal. */
 const RISE_STEP_MS = 25
+
+/** Option shortcuts by key position: 1-9, A S D F G and Q W E R T all pick option 1, 2, 3... */
+const OPTION_KEY_ROWS = [
+  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG"],
+  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT"],
+]
+
+function optionIndexForKey(code: string): number | null {
+  const digit = /^(?:Digit|Numpad)([1-9])$/.exec(code)
+  if (digit) return Number(digit[1]) - 1
+  for (const row of OPTION_KEY_ROWS) {
+    const index = row.indexOf(code)
+    if (index >= 0) return index
+  }
+  return null
+}
+
+/** Calls `onPick(displayIndex)` for an option shortcut while `active`. */
+function useOptionShortcuts(
+  active: boolean,
+  optionCount: number,
+  onPick: (displayIndex: number) => void
+) {
+  const onPickRef = useRef(onPick)
+  useEffect(() => {
+    onPickRef.current = onPick
+  }, [onPick])
+
+  useEffect(() => {
+    if (!active) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.repeat || e.isComposing) return
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      const el = e.target as HTMLElement | null
+      if (
+        el?.closest(
+          "input, textarea, select, math-field, [contenteditable], [role=dialog]"
+        )
+      )
+        return
+      const index = optionIndexForKey(e.code)
+      if (index == null || index >= optionCount) return
+      e.preventDefault()
+      onPickRef.current(index)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [active, optionCount])
+}
 
 function riseDelay(index: number): CSSProperties {
   return { "--rise-delay": `${index * RISE_STEP_MS}ms` } as CSSProperties
@@ -756,6 +812,12 @@ export function QuestionSlideCard({
   const multi =
     !block.input && block.options.filter((o) => o.isCorrect).length > 1
   const [picks, setPicks] = useState<number[]>([])
+  const togglePick = (canonicalIndex: number) =>
+    setPicks((prev) =>
+      prev.includes(canonicalIndex)
+        ? prev.filter((i) => i !== canonicalIndex)
+        : [...prev, canonicalIndex]
+    )
   const hasAnswered = myAnswer != null || myAnswers != null
   const isMine = (canonicalIndex: number) =>
     myAnswers ? myAnswers.includes(canonicalIndex) : myAnswer === canonicalIndex
@@ -776,6 +838,21 @@ export function QuestionSlideCard({
     state === "open" &&
     hasAnswered &&
     !showAudienceSelfResult
+  useOptionShortcuts(
+    showAudienceSelection && !block.input,
+    variant === "audience" ? audienceAnswerRows.length : orderedRows.length,
+    (displayIndex) => {
+      const rows = variant === "audience" ? audienceAnswerRows : orderedRows
+      const row = rows[displayIndex]
+      if (!row || !accountReady || submitPending) return
+      if (multi) {
+        if (!onSubmitMany) return
+        togglePick(row.canonicalIndex)
+      } else {
+        onSubmit?.(row.canonicalIndex)
+      }
+    }
+  )
   const showPresenterQuestion = variant === "presenter" && state === "open"
   const showPresenterIdle = variant === "presenter" && state === "idle"
   const totalAnswers = counts.reduce((sum, count) => sum + count, 0)
@@ -981,13 +1058,7 @@ export function QuestionSlideCard({
                         aria-pressed={ticked}
                         aria-label={`Option ${displayIndex + 1}`}
                         data-tone={ticked ? "selected" : undefined}
-                        onClick={() =>
-                          setPicks((prev) =>
-                            prev.includes(row.canonicalIndex)
-                              ? prev.filter((i) => i !== row.canonicalIndex)
-                              : [...prev, row.canonicalIndex]
-                          )
-                        }
+                        onClick={() => togglePick(row.canonicalIndex)}
                         className={cn(
                           "answer-tile",
                           submitDisabled && "cursor-not-allowed"

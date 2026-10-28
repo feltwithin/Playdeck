@@ -123,8 +123,8 @@ export function OfferPanel({
           body: "That lesson didn't click. Here's a different take on the same idea.",
         }
       : {
-          title: "This one's tough",
-          body: "Go through the solution above, then keep going or take a break.",
+          title: "This is a hard one, and you're powering through",
+          body: "Take a look at the solution above, then keep going.",
         }
     if (offer.alternativeLessonKey) {
       primary = (

@@ -131,8 +131,8 @@ function Standings({
   const me = board.rows.find((r) => r.isMe) ?? board.me
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-7 pt-6">
-      <header className="flex flex-col items-center gap-2 text-center">
+    <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-7 pt-6">
+      <header className="flex shrink-0 flex-col items-center gap-2 text-center">
         <p className="text-xs font-bold tracking-[0.14em] text-[#2c55a0] uppercase">
           Weekly leaderboard
         </p>
@@ -171,7 +171,7 @@ function Standings({
           </p>
         </div>
       ) : (
-        <ol className="divide-y divide-[#1c2740]/8 overflow-hidden rounded-3xl bg-white/70 shadow-[0_12px_40px_-16px_rgb(40_60_120/0.3)]">
+        <ol className="min-h-0 divide-y divide-[#1c2740]/8 overflow-y-auto overscroll-contain rounded-3xl bg-white/70 shadow-[0_12px_40px_-16px_rgb(40_60_120/0.3)]">
           {board.rows.map((row) => (
             <ListRow key={`${row.rank}:${row.username}`} row={row} />
           ))}
@@ -191,7 +191,7 @@ function Standings({
         </ol>
       )}
 
-      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-[#1c2740]/65">
+      <p className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-[#1c2740]/65">
         You appear as{" "}
         <span className="font-bold text-[#1c2740]">{username}</span>
         <button

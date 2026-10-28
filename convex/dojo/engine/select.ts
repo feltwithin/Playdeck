@@ -173,6 +173,8 @@ export type Activity =
     }
   /** Exam prep on a passed KP: extra varied problems, no status at stake. */
   | { kind: "consolidate"; kpId: string; examMs: number }
+  /** Learn First (engine.md §4c): a new KP's lesson before its questions. */
+  | { kind: "lesson"; kpId: string }
   | { kind: "caught_up"; nextReviewMs?: number }
 
 export type NextActivityInput = {
@@ -203,6 +205,11 @@ export type NextActivityInput = {
    * these topics plus their unpassed prerequisites. Reviews stay course-wide.
    */
   focus?: { topicIds: ReadonlySet<string> }
+  /**
+   * Learn First (engine.md §4c): new KPs open with their lesson, one fresh
+   * KP at a time. `lessonKpIds`: KPs whose topic has an enabled full lesson.
+   */
+  learnFirst?: { lessonKpIds: ReadonlySet<string>; passMinAttempts: number }
   /** Breaks ties when rotating, e.g. `${uid}:${nowMs}`. */
   seed?: string
 }
@@ -440,6 +447,9 @@ export function nextActivity(input: NextActivityInput): Activity {
   const scope = input.focus ? focusScope(input.focus, enabled, states, kpById) : null
   const practicable = scope ? enabled.filter((kp) => scope.has(kp.id)) : enabled
 
+  // A lesson finished on a KP not yet answered counts as touching it, so
+  // the KP isn't lost between the lesson and its first item.
+  const touchedMs = (s: KpModel) => s.lastAttemptMs ?? s.lastLessonCompletedMs
   const byRecent = (status: (s: KpModel) => boolean, withinMs = Infinity) =>
     practicable
       .map((kp) => ({ kp, s: states.get(kp.id) }))
@@ -447,9 +457,9 @@ export function nextActivity(input: NextActivityInput): Activity {
         ({ s }) =>
           s !== undefined &&
           status(s) &&
-          (s.lastAttemptMs ?? -Infinity) > nowMs - withinMs
+          (touchedMs(s) ?? -Infinity) > nowMs - withinMs
       )
-      .sort((a, b) => (b.s!.lastAttemptMs ?? 0) - (a.s!.lastAttemptMs ?? 0))
+      .sort((a, b) => (touchedMs(b.s!) ?? 0) - (touchedMs(a.s!) ?? 0))
 
   // With an exam in the prep window, new topics outside it wait behind exam
   // prep (engine.md §11a); "Change focus" still opens them, and a picked
@@ -475,7 +485,7 @@ export function nextActivity(input: NextActivityInput): Activity {
   // aren't frontier (they have a state), and their subtree waits on them.
   const stale = byRecent(
     (s) => s.status === "learning" || s.status === "needs_lesson"
-  ).filter(({ s }) => (s!.lastAttemptMs ?? -Infinity) <= nowMs - RECENT_LEARNING_MS)
+  ).filter(({ s }) => (touchedMs(s!) ?? -Infinity) <= nowMs - RECENT_LEARNING_MS)
   const frontier = practicable
     .filter(
       (kp) =>
@@ -488,10 +498,24 @@ export function nextActivity(input: NextActivityInput): Activity {
         a.topicOrder - b.topicOrder ||
         a.order - b.order
     )
+  // Learn First: each new KP costs a lesson, so one opens at a time, and none
+  // while a KP learned from its lesson has fewer than passMinAttempts answers.
+  const learnFirst = input.learnFirst
+  const fresh =
+    learnFirst !== undefined &&
+    practicable.some((kp) => {
+      const s = states.get(kp.id)
+      return (
+        s?.status === "learning" &&
+        s.lastLessonCompletedMs !== undefined &&
+        s.nAttempts < learnFirst.passMinAttempts
+      )
+    })
+  const opening = learnFirst ? (fresh ? [] : frontier.slice(0, 1)) : frontier
   const later: { kp: EngineKp; why: Why }[] = []
   const open: { kp: EngineKp; why: Why }[] = [
     ...stale.map(({ kp }) => ({ kp, why: "learning" as const })),
-    ...frontier.map((kp) => ({ kp, why: "frontier" as const })),
+    ...opening.map((kp) => ({ kp, why: "frontier" as const })),
   ]
   for (const entry of open) {
     if (deferred(entry.kp)) {
@@ -533,9 +557,25 @@ export function nextActivity(input: NextActivityInput): Activity {
 
   const streakTopicId = enabled.find((k) => k.id === input.streak?.kpId)?.topicId
   const seed = input.seed ?? `${nowMs}`
+  // Learn First: a new KP with a lesson starts with it, once due reviews are
+  // done (old material before a long block of new).
+  const practiceOrLesson = (pick: { kp: EngineKp; why: Why }): Activity => {
+    if (pick.why !== "frontier" || !learnFirst?.lessonKpIds.has(pick.kp.id)) {
+      return { kind: "practice", kpId: pick.kp.id, why: pick.why }
+    }
+    return due.length > 0
+      ? { kind: "review", kpId: due[0].kp.id }
+      : { kind: "lesson", kpId: pick.kp.id }
+  }
   if (pool.length > 0) {
-    const pick = choosePracticeKp(pool, input.streak, streakTopicId, seed)
-    return { kind: "practice", kpId: pick.kp.id, why: pick.why }
+    // Learn First: the easier items right after a lesson come in a row.
+    const afterLesson = learnFirst
+      ? pool.find((p) => (states.get(p.kp.id)?.easyRemaining ?? 0) > 0)
+      : undefined
+    if (afterLesson) {
+      return { kind: "practice", kpId: afterLesson.kp.id, why: afterLesson.why }
+    }
+    return practiceOrLesson(choosePracticeKp(pool, input.streak, streakTopicId, seed))
   }
   if (prep.length > 0) {
     // Mixed every item: an exam asks which method, not just how.
@@ -552,8 +592,7 @@ export function nextActivity(input: NextActivityInput): Activity {
     return { kind: "consolidate", kpId: pick.kp.id, examMs: pick.examMs }
   }
   if (later.length > 0) {
-    const pick = choosePracticeKp(later, input.streak, streakTopicId, seed)
-    return { kind: "practice", kpId: pick.kp.id, why: pick.why }
+    return practiceOrLesson(choosePracticeKp(later, input.streak, streakTopicId, seed))
   }
 
   const nextDue = enabled

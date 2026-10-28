@@ -128,7 +128,9 @@ export const triggerReasonValidator = v.union(
   v.literal("model"),
   v.literal("review_lapse"),
   v.literal("routed_prereq"),
-  v.literal("manual")
+  v.literal("manual"),
+  /** Learn First (engine.md §4c): a new KP's lesson before its questions. */
+  v.literal("learn_first")
 )
 
 /** Mirrors `InputResponse` (features/math-input/math-equivalence.ts): one per answer field. */

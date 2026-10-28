@@ -22,6 +22,7 @@ import {
 
 import {
   loadExamExposure,
+  loadLearnFirst,
   loadStreak,
   loadStudentState,
   reviewDueFn,
@@ -96,6 +97,7 @@ export const getCourse = query({
       states,
       args.nowMs
     )
+    const learnFirst = await loadLearnFirst(ctx, user.uid, view, model)
     const activity = nextActivity({
       kps: model.engineKps,
       states: engineStates,
@@ -104,6 +106,7 @@ export const getCourse = query({
       nowMs: args.nowMs,
       settings: view.settings,
       examExposure,
+      ...learnFirst,
       ...(await loadStreak(ctx, user.uid, states)),
     })
     const examPrep = examPrepProgress(
@@ -142,6 +145,12 @@ export const getCourse = query({
             : activity.why === "relearning"
               ? `Refresh: ${title}`
               : `Keep going: ${title}`,
+      }
+    } else if (activity.kind === "lesson") {
+      next = {
+        kind: "practice",
+        kpId: activity.kpId as Id<"dojoKps">,
+        label: `Lesson: ${kpTitle.get(activity.kpId) ?? "this topic"}`,
       }
     } else if (activity.kind === "consolidate") {
       next = {
@@ -258,6 +267,8 @@ export const getCourse = query({
       /** Exam-prep progress (engine.md §11a); null without an upcoming exam. */
       examPrep,
       focus,
+      /** Learn First (engine.md §4c): the student's switch in Change focus. */
+      learnFirst: learnFirst.learnFirst !== undefined,
     }
   },
 })

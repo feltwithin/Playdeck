@@ -81,7 +81,7 @@ async function progressFor(
   return rows.filter((r) => r.lessonId === lessonId)
 }
 
-async function hasCompletedAnySlice(
+export async function hasCompletedAnySlice(
   ctx: QueryCtx | MutationCtx,
   uid: string,
   lessonId: Id<"dojoLessons">
@@ -192,7 +192,11 @@ const lessonArgs = {
 
 /** `offered → started`; inserts a `started` row when opened from the map. */
 export const startLesson = mutation({
-  args: lessonArgs,
+  args: {
+    ...lessonArgs,
+    /** Opened from the Learn First card (engine.md §4c). */
+    learnFirst: v.optional(v.boolean()),
+  },
   handler: async (ctx, args) => {
     const user = await requireDojoStudent(ctx)
     const { view } = await lessonAccess(ctx, user.uid, args.courseId, args.lessonId, args.kpId)
@@ -220,7 +224,8 @@ export const startLesson = mutation({
       )
       .take(401)
     const reason =
-      state.find((s) => s.kpId === args.kpId)?.pendingTriggerReason ?? "manual"
+      state.find((s) => s.kpId === args.kpId)?.pendingTriggerReason ??
+      (args.learnFirst ? "learn_first" : "manual")
     await ctx.db.insert("dojoLessonProgress", {
       uid: user.uid,
       courseId: view.progressCourseId,

@@ -73,6 +73,8 @@ async function next(
 async function answerOne(s: Setup, student: string, atMs: number) {
   const as = s.t.withIdentity({ tokenIdentifier: student })
   vi.setSystemTime(atMs)
+  // Questions before lessons (Learn First would open with a lesson card).
+  await as.mutation(api.dojo.student.focus.setLearnFirst, { on: false })
   const served = await as.mutation(api.dojo.student.practice.serveNext, {
     courseId: s.courseId,
   })

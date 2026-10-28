@@ -30,6 +30,7 @@ import { attemptXp } from "@/convex/dojo/engine/xp"
 
 import { localDay } from "./day"
 import { FocusHeader, type FocusInfo } from "./focus-header"
+import { LearnFirstCard } from "./learn-first-card"
 import { LeaderboardView } from "./leaderboard-view"
 import { OfferPanel } from "./offer-panel"
 import { XpPill } from "./xp-pill"
@@ -173,6 +174,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const advance = useMutation(api.dojo.student.practice.advance)
   const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
   const setFocus = useMutation(api.dojo.student.focus.setFocus)
+  const setLearnFirst = useMutation(api.dojo.student.focus.setLearnFirst)
 
   const focusParam = params.get("kp") as Id<"dojoKps"> | null
   // `?start=` (after a lesson) serves that KP once and is then dropped, so it
@@ -548,6 +550,31 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     }
   }
 
+  // Learn First's "Questions first": serve the new KP once, without its
+  // lesson. The answer opens the KP, so its lesson card doesn't return.
+  async function questionsFirst(kpId: Id<"dojoKps">) {
+    if (!courseId) return
+    setMoving(true)
+    try {
+      const result = await serveNext({ courseId, kpId })
+      setEnded(result.kind === "item" ? null : result)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    } finally {
+      setMoving(false)
+    }
+  }
+
+  async function changeLearnFirst(on: boolean) {
+    try {
+      await setLearnFirst({ on, ...(courseId ? { courseId } : {}) })
+      // A lesson card on screen was picked under the old setting.
+      if (ended?.kind === "lesson") setEnded(null)
+    } catch (e) {
+      setServeError(errorMessage(e))
+    }
+  }
+
   /**
    * Auto (null) or a focus group, saved on the server. Its unanswered item is
    * dropped there, so the serve effect picks again for the new focus.
@@ -877,6 +904,13 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                             </button>
                           </div>
                         </>
+                      ) : ended?.kind === "lesson" ? (
+                        <LearnFirstCard
+                          lesson={ended}
+                          slug={slug}
+                          disabled={moving}
+                          onQuestionsFirst={() => void questionsFirst(ended.kpId)}
+                        />
                       ) : ended?.kind === "caught_up" ? (
                         <div className="flex flex-col items-center gap-4 py-4 text-center">
                           <div className="flex size-16 items-center justify-center rounded-full bg-white/70 shadow-[0_8px_24px_-8px_rgba(60,100,200,0.45)] ring-1 ring-white/80">
@@ -1036,6 +1070,7 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
         map={map}
         current={focusParam ? undefined : (map.focus?.current ?? null)}
         onPick={(key) => void changeFocus(key)}
+        onLearnFirstChange={(on) => void changeLearnFirst(on)}
       />
     </div>
   )

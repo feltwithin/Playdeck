@@ -4,7 +4,7 @@ import { contentCourseIdsOf } from "./access"
 import { courseGraph, type ModelKp, type ModelTopic } from "./courseModel"
 
 /** Same bounds as `courseModel.ts` (+1 so overflow is detectable). */
-const MAX_TOPICS = 151
+const MAX_TOPICS = 301
 const MAX_KPS = 401
 const MAX_LESSONS = 501
 

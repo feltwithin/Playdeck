@@ -97,12 +97,33 @@ function normalizeDelimiters(latex: string): string {
     .replace(/\\right\s*([)\]])/g, "$1")
 }
 
+/**
+ * A slip in the math field can leave a superscript with no base, e.g.
+ * `\frac{\sin x}{^{x^2+1}}`, which renders as a small denominator. Drop the
+ * stray `^` at the start of the input or of a group.
+ */
+function dropBaselessSuperscripts(latex: string): string {
+  return latex.replace(/(^|[{(])\s*\^/g, "$1")
+}
+
+/**
+ * Compute Engine reads `\ln 2\cdot 2^x` as `\ln(2\cdot 2^x)`, but writers mean
+ * `(\ln 2)\cdot 2^x`. Parenthesize a bare number or letter argument that is
+ * followed by an explicit product.
+ */
+function parenthesizeBareArguments(latex: string): string {
+  return latex.replace(
+    /\\(ln|log|exp|sin|cos|tan)\s*(\d+(?:\.\d+)?|[a-zA-Z])\s*(?=\\cdot|\\times)/g,
+    "\\$1($2)"
+  )
+}
+
 function parse(ce: ComputeEngine, latex: string): Expression | null {
-  const trimmed = latex.trim()
+  const trimmed = parenthesizeBareArguments(latex.trim())
   if (!trimmed) return null
   const expr = ce.parse(trimmed)
   if (!hasError(expr)) return expr
-  const normalized = normalizeDelimiters(trimmed)
+  const normalized = dropBaselessSuperscripts(normalizeDelimiters(trimmed))
   if (normalized === trimmed) return null
   const retry = ce.parse(normalized)
   return hasError(retry) ? null : retry

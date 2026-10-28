@@ -218,6 +218,40 @@ The practice screen says the group is done and lets the student pick Auto or ano
 Nothing switches on its own. A `?kp=` / `?start=` KP wins over the group. A group that is
 deleted or turned off falls back to Auto.
 
+## 4c. Learn First (decided 2026-10-23)
+
+A student setting (`dojoStudentSettings.learnFirst`, unset = **on**, switch in Change
+focus). Novices learn more from a worked example before practice than from failing first,
+so a new KP opens with its lesson. Off, the flow is §4–§6 unchanged. `nextActivity` gets
+`learnFirst: { lessonKpIds, passMinAttempts }`. `lessonKpIds` holds the KPs whose topic has
+an enabled `full` lesson.
+
+1. **Only new KPs.** When the practice pick is a frontier KP in `lessonKpIds`, Continue
+   returns `{ kind: "lesson" }`. `serveNext` returns the card (KP, lesson key, ≈ minutes,
+   examples and checks in the KP's slice) and writes **no** `dojoServed` row. An empty
+   slice falls back to practice. Started, passed and inferred KPs keep the usual flow, and
+   help mid-practice is still the section offer (§6–7).
+2. **Reviews first.** While any review is due, it is served before the lesson.
+3. **One fresh KP at a time.** A KP is *fresh* when it is `learning`, has a completed
+   lesson, and has fewer than `passMinAttempts` graded answers. While one is fresh, no
+   frontier KP joins the pool, and otherwise at most one does. Gating on answers rather
+   than on a pass means a stuck student still reaches the next lesson. Rules A–C catch them.
+4. **Easier items in a row.** A pool KP with `easyRemaining > 0` (the
+   `postLessonEasyCount` items after a lesson) is served before rotating.
+5. **Questions first.** The card's second button serves the KP once (`serveNext({ kpId })`).
+   The answer gives the KP a state, so it is no longer frontier and the card doesn't return.
+   Rule A stays the safety net.
+
+Lesson progress from the card is recorded with `triggerReason = learn_first`.
+`byRecent` counts a finished lesson as touching a KP (`lastAttemptMs ??
+lastLessonCompletedMs`), so a KP between its lesson and its first answer isn't dropped
+from the pool.
+
+A typical hour, with about 2 reviews due: reviews (≈5 min) → lesson 1 (≈14 min, with ~6
+checks) → 3 easy items → interleaved practice until KP 1 has 5 answers → lesson 2 → its
+easy items. That is roughly 45% lessons and 55% questions, 2 new KPs, and retrieval
+throughout.
+
 ## 4a. Implicit credit
 
 Every new student starts at the roots and passes each one (`passMinAttempts` answers)

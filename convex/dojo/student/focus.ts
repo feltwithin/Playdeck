@@ -5,6 +5,7 @@ import { fail } from "../../lib/identity"
 import { nowIso } from "../../lib/time"
 import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import { loadCourseModel } from "../lib/courseModel"
+import { settingsRow } from "../lib/daily"
 import { focusRow, resolveGroups } from "../lib/focusGroups"
 
 /**
@@ -51,6 +52,49 @@ export const setFocus = mutation({
       )
       .first()
     if (served && !served.answered) await ctx.db.delete("dojoServed", served._id)
+    return null
+  },
+})
+
+/**
+ * Learn First (engine.md §4c): new topics open with their lesson. On by
+ * default. An unanswered first question on a new KP was picked under the old
+ * setting, so it's dropped and the next serve picks again (a lesson card, or
+ * the question).
+ */
+export const setLearnFirst = mutation({
+  args: { on: v.boolean(), courseId: v.optional(v.id("dojoCourses")) },
+  handler: async (ctx, args) => {
+    const user = await requireDojoStudent(ctx)
+    const settings = await settingsRow(ctx, user.uid)
+    if ((settings?.learnFirst !== false) === args.on) return null
+    if (settings) {
+      await ctx.db.patch("dojoStudentSettings", settings._id, {
+        learnFirst: args.on ? undefined : false,
+      })
+    } else if (!args.on) {
+      await ctx.db.insert("dojoStudentSettings", { uid: user.uid, learnFirst: false })
+    }
+
+    const courseId = args.courseId
+    if (!courseId) return null
+    const view = await effectiveCourseView(ctx, user.uid, courseId)
+    if (!view) return null
+    const served = await ctx.db
+      .query("dojoServed")
+      .withIndex("by_uid_and_courseId", (q) =>
+        q.eq("uid", user.uid).eq("courseId", courseId)
+      )
+      .first()
+    if (!served || served.answered || served.mode !== "practice" || served.probe) {
+      return null
+    }
+    const states = await ctx.db
+      .query("dojoKpStates")
+      .withIndex("by_uid_and_kpId", (q) => q.eq("uid", user.uid).eq("kpId", served.kpId))
+      .take(10)
+    const state = states.find((s) => s.courseId === view.progressCourseId)
+    if ((state?.nAttempts ?? 0) === 0) await ctx.db.delete("dojoServed", served._id)
     return null
   },
 })

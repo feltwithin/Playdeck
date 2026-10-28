@@ -14,6 +14,7 @@ import { effectiveCourseView, requireDojoStudent } from "../lib/access"
 import type { CourseView } from "../lib/access"
 import {
   isServable,
+  lessonBlocks,
   loadActiveItems,
   loadCourseModel,
   modelToFields,
@@ -29,7 +30,7 @@ import { addDaily } from "../lib/daily"
 import { implicitReviews, inferredCredit } from "../engine/credit"
 import { pPass } from "../engine/pass"
 import { pickProbeItem } from "../engine/probe"
-import { MAX_PREREQ_PROBES, routeLesson } from "../engine/routing"
+import { lessonSlice, MAX_PREREQ_PROBES, routeLesson } from "../engine/routing"
 import type { Offer } from "../engine/routing"
 import {
   EXAM_PREP_TARGET,
@@ -49,8 +50,10 @@ import type {
 } from "../engine/types"
 import { attemptResponseValidator, responseTypeValidator } from "../validators"
 
+import { hasCompletedAnySlice } from "./lessons"
 import {
   loadExamExposure,
+  loadLearnFirst,
   loadStreak,
   loadStudentState,
   reviewDueFn,
@@ -185,6 +188,16 @@ export type ServeResult =
   | { kind: "no_items"; kpId: Id<"dojoKps"> }
   /** Every KP of the student's focus group is passed; they choose what's next. */
   | { kind: "focus_done"; groupKey: string; title: string }
+  /** Learn First (engine.md §4c): a new KP opens with its lesson slice. */
+  | {
+      kind: "lesson"
+      kpId: Id<"dojoKps">
+      kpTitle: string
+      lessonKey: string
+      estMinutes: number
+      examples: number
+      checks: number
+    }
 
 async function requireView(
   ctx: MutationCtx,
@@ -418,6 +431,7 @@ async function pickAndServe(
       extraPrep: args.extraPrep === true,
       reviewsFirst: args.reviewsFirst === true,
       ...(focus ? { focus } : {}),
+      ...(await loadLearnFirst(ctx, uid, view, model)),
       ...(await loadStreak(ctx, uid, states)),
     })
     if (activity.kind === "caught_up") {
@@ -434,6 +448,12 @@ async function pickAndServe(
     }
     if (activity.kind === "served") fail("Unexpected served activity.")
     kpId = activity.kpId as Id<"dojoKps">
+    if (activity.kind === "lesson") {
+      // Nothing is served: the lesson card is recomputed until the student
+      // takes the lesson or picks "Questions first" (`?start=`).
+      const card = await learnFirstCard(ctx, uid, model, kpId)
+      if (card) return card
+    }
     if (activity.kind === "review") mode = "review"
     if (activity.kind === "consolidate") examPrep = true
   }
@@ -493,6 +513,40 @@ async function pickAndServe(
   })
   await touchEnrollment(ctx, uid, view, nowMs)
   return { kind: "item", item: payload(item, served, served.review) }
+}
+
+/**
+ * The Learn First card for a new KP: its topic's full lesson, cut to the KP's
+ * slice. Null when the slice is empty, and the KP is practised instead.
+ */
+async function learnFirstCard(
+  ctx: MutationCtx,
+  uid: string,
+  model: CourseModel,
+  kpId: Id<"dojoKps">
+): Promise<ServeResult | null> {
+  const kp = model.kps.find((k) => k._id === kpId)
+  const entry = model.lessons.find(
+    (l) => l.topicId === kp?.topicId && l.kind === "full" && l.enabled
+  )
+  const lesson = entry ? await ctx.db.get("dojoLessons", entry.id as Id<"dojoLessons">) : null
+  if (!kp || !lesson) return null
+  const all = await lessonBlocks(ctx, lesson)
+  const part = lessonSlice(
+    all.map((b, index) => ({ ...b, index, kpId: b.kpId as string | undefined })),
+    kpId,
+    await hasCompletedAnySlice(ctx, uid, lesson._id)
+  )
+  if (part.length === 0) return null
+  return {
+    kind: "lesson",
+    kpId,
+    kpTitle: kp.title,
+    lessonKey: lesson.key,
+    estMinutes: Math.max(1, Math.round((lesson.estMinutes * part.length) / all.length)),
+    examples: part.filter((b) => b.role === "example").length,
+    checks: part.filter((b) => b.checkKey).length,
+  }
 }
 
 export type SubmitResult = {

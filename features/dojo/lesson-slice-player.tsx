@@ -183,6 +183,8 @@ export function DojoLessonSlicePlayer({
   const params = useSearchParams()
   const kpId = params.get("kp") as Id<"dojoKps"> | null
   const section = params.get("ex") ?? undefined
+  // Opened from the Learn First card (engine.md §4c).
+  const learnFirst = params.get("lf") === "1"
   const sound = useSound("player")
 
   // The student first picks how much to take in: the worked example that goes
@@ -237,10 +239,11 @@ export function DojoLessonSlicePlayer({
       courseId: slice.courseId,
       lessonId: slice.lessonId,
       kpId: slice.kpId,
+      ...(learnFirst ? { learnFirst } : {}),
     }).catch(() => {
       // Starting is bookkeeping; completion creates the row if it's missing.
     })
-  }, [slice, startLesson])
+  }, [slice, startLesson, learnFirst])
 
   if (!kpId || slice === null) {
     return (

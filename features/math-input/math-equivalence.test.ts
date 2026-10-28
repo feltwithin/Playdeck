@@ -20,8 +20,10 @@ describe("expressionsEquivalent", () => {
     ["\\frac{1}{2}", "50\\%"],
     ["-3", "−3"],
     ["12", "3\\cdot 4"],
+    ["5\\ln 2\\cdot 2^x-3e^x+2x", "5\\ln\\left(2\\right)2^x-3e^x+2x"],
     ["9+k", "k+9"],
     ["\\frac{k(k+9)}{2}", "\\frac{\\left.k\\left(9+k\\right.\\right)}{2}"],
+    ["\\frac{\\sin x}{x^2+1}", "\\frac{\\sin\\left(x\\right)}{^{x^2+1}}"],
   ])("accepts %s ≡ %s", async (expected, student) => {
     expect(await expressionsEquivalent(expected, student)).toBe(true)
   })

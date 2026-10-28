@@ -16,6 +16,7 @@ export type TriggerReason =
   | "review_lapse"
   | "routed_prereq"
   | "manual"
+  | "learn_first"
 
 export type EngineItem = {
   id: string

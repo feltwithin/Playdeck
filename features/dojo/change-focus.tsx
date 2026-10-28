@@ -32,6 +32,7 @@ export function ChangeFocusDialog({
   map,
   current,
   onPick,
+  onLearnFirstChange,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -39,8 +40,10 @@ export function ChangeFocusDialog({
   /** The picked group's key, null for Auto, undefined while `?kp=` pins a KP. */
   current: string | null | undefined
   onPick: (groupKey: string | null) => void
+  onLearnFirstChange: (on: boolean) => void
 }) {
   const groups = map.focus?.groups ?? []
+  const learnFirst = map.learnFirst
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-xl">
@@ -68,6 +71,8 @@ export function ChangeFocusDialog({
             {groups.map((g) => {
               const done = g.passed >= g.total
               const on = current === g.key
+              const pct =
+                g.total > 0 ? Math.min(g.passed / g.total, 1) * 100 : 0
               return (
                 <button
                   key={g.key}
@@ -75,21 +80,95 @@ export function ChangeFocusDialog({
                   disabled={done && !on}
                   onClick={() => onPick(g.key)}
                   aria-pressed={on}
-                  className={cn(choiceClass, on ? onClass : offClass)}
+                  className={cn(
+                    choiceClass,
+                    "relative overflow-hidden",
+                    done
+                      ? on
+                        ? "border-[#2f9e6b] bg-[#2f9e6b]/15"
+                        : "border-[#2f9e6b]/45 bg-[#2f9e6b]/10 disabled:opacity-100"
+                      : on
+                        ? onClass
+                        : offClass
+                  )}
                 >
-                  <span className="min-w-0 font-bold">{g.title}</span>
-                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-                    {done ? "Done" : `${g.passed}/${g.total} passed`}
+                  {pct > 0 ? (
+                    <span
+                      role="progressbar"
+                      aria-label={`${g.passed} of ${g.total} passed`}
+                      aria-valuemin={0}
+                      aria-valuemax={g.total}
+                      aria-valuenow={g.passed}
+                      className={cn(
+                        "pointer-events-none absolute inset-y-0 left-0 bg-linear-to-r transition-[width] duration-700 ease-(--ease-out) motion-reduce:transition-none",
+                        done
+                          ? "from-[#5cc79a]/20 to-[#2f9e6b]/30"
+                          : "from-[#8db4ee]/10 to-[#4a7fd4]/25"
+                      )}
+                      style={{ width: `${pct}%` }}
+                    >
+                      {done ? null : (
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-0 right-0 w-px bg-[#4a7fd4]/40"
+                        />
+                      )}
+                    </span>
+                  ) : null}
+                  <span
+                    className={cn(
+                      "relative min-w-0 font-bold",
+                      done && "text-[#1d6b49]"
+                    )}
+                  >
+                    {g.title}
+                  </span>
+                  <span
+                    className={cn(
+                      "relative shrink-0 text-sm tabular-nums",
+                      done
+                        ? "font-semibold text-[#1d6b49]"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {done ? "Done ✓" : `${g.passed}/${g.total} passed`}
                   </span>
                 </button>
               )
             })}
           </div>
-        ) : (
-          <p className="text-center text-sm text-muted-foreground">
-            Advanced Settings Coming Soon
-          </p>
-        )}
+        ) : null}
+
+        {/* Learn First (engine.md §4c): a student setting, not a focus. */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={learnFirst}
+          onClick={() => onLearnFirstChange(!learnFirst)}
+          className={cn(choiceClass, "mt-2", offClass)}
+        >
+          <span>
+            <span className="block font-bold">Lesson before questions</span>
+            <span className="text-sm text-muted-foreground">
+              New topics open with a short lesson. Turn off to try questions
+              first.
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className={cn(
+              "relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200",
+              learnFirst ? "bg-[#4a7fd4]" : "bg-muted-foreground/30"
+            )}
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200 ease-(--ease-out) motion-reduce:transition-none",
+                learnFirst && "translate-x-4"
+              )}
+            />
+          </span>
+        </button>
       </DialogContent>
     </Dialog>
   )

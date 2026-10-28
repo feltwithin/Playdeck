@@ -84,16 +84,39 @@ function validateDeck(md: string, r: Report) {
       } else seenKeys.set(q.questionKey, i + 1)
       if (!q.explanation) r.warnings.push(`${at}: question has no **Explain:**.`)
       checkMath(`${at} prompt`, q.prompt, r)
+      if (q.explanation) checkMath(`${at} explanation`, q.explanation, r)
       if (q.input) {
-        bump(r, "typed")
-        for (const [n, a] of q.input.answers.entries()) {
+        const { input } = q
+        const widget = input.boxplot
+          ? "boxplot"
+          : input.plot
+            ? "plot"
+            : input.venn
+              ? "venn"
+              : input.tree
+                ? "tree"
+                : input.template
+                  ? "template"
+                  : input.fields.length > 1
+                    ? "multi-input"
+                    : input.fields[0]?.answers[0]?.kind === "matrix"
+                      ? "matrix"
+                      : "typed"
+        bump(r, widget)
+        // Widget answers are encodings checked by their own parsers, not math.
+        if (input.boxplot || input.plot || input.venn) return
+        if (input.template) checkMath(`${at} template`, `$$${input.template}$$`, r)
+        input.fields.forEach((f, n) => {
+          if (f.label) checkMath(`${at} input ${n + 1} label`, f.label, r)
+        })
+        for (const [n, a] of input.fields.flatMap((f) => f.answers).entries()) {
           checkMath(`${at} answer ${n + 1}`, answerToMarkdown(a), r)
           pendingAnswerChecks.push({ where: `${at} answer ${n + 1}`, answer: a })
         }
       } else {
+        bump(r, "mcq")
         q.options.forEach((o, n) => checkMath(`${at} answer ${n + 1}`, o.text, r))
       }
-      if (q.explanation) checkMath(`${at} explanation`, q.explanation, r)
       return
     }
     if (/\{correct\}/i.test(body)) {
@@ -139,7 +162,7 @@ async function validateLesson(md: string, r: Report) {
     } else if (b.type === "input") {
       checkMath(`${at} prompt`, b.prompt, r)
       checkMath(`${at} explanation`, b.explanation, r)
-      for (const [n, a] of b.answers.entries()) {
+      for (const [n, a] of b.fields.flatMap((f) => f.answers).entries()) {
         checkMath(`${at} answer ${n + 1}`, answerToMarkdown(a), r)
         if (!(await answerParses(a))) {
           r.errors.push(

@@ -331,6 +331,97 @@ describe("nextActivity", () => {
     })
   })
 
+  describe("learn first", () => {
+    // a, b in t0 have a lesson; c in t1 doesn't. Nothing has prerequisites.
+    const lkps = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0)]
+    const learnFirst = {
+      lessonKpIds: new Set(["a", "b"]),
+      passMinAttempts: settings.passMinAttempts,
+    }
+    const lbase = { ...base, kps: lkps, learnFirst }
+    const learned = (nAttempts: number, easyRemaining = 0): KpModel => ({
+      ...state("learning", NOW - 1000),
+      lastLessonCompletedMs: NOW - 60_000,
+      nAttempts,
+      easyRemaining,
+    })
+
+    test("a new KP with a lesson opens with it; off, it opens with practice", () => {
+      expect(nextActivity(lbase)).toEqual({ kind: "lesson", kpId: "a" })
+      expect(nextActivity({ ...lbase, learnFirst: undefined })).toMatchObject({
+        kind: "practice",
+        kpId: "a",
+        why: "frontier",
+      })
+    })
+
+    test("a new KP without a lesson is practised", () => {
+      const states = new Map([
+        ["a", state("passed")],
+        ["b", state("passed")],
+      ])
+      expect(nextActivity({ ...lbase, states })).toMatchObject({
+        kind: "practice",
+        kpId: "c",
+        why: "frontier",
+      })
+    })
+
+    test("due reviews come before a lesson", () => {
+      const due = initCard(NOW - 30 * DAY_MS, settings.fsrsRequestRetention)
+      const states = new Map([["c", state("passed")]])
+      const cards = new Map([["c", { ...due, dueMs: NOW - 1 }]])
+      // Not urgent: without Learn First the frontier would interleave first.
+      expect(
+        nextActivity({ ...lbase, states, cards, recentModes: ["review", "review"] })
+      ).toEqual({ kind: "review", kpId: "c" })
+    })
+
+    test("the easier items after a lesson come in a row", () => {
+      const states = new Map([
+        ["a", learned(1, 2)],
+        ["c", state("learning", NOW - 2000)],
+      ])
+      const next = nextActivity({ ...lbase, states, streak: { kpId: "a", count: 5 } })
+      expect(next).toMatchObject({ kind: "practice", kpId: "a" })
+    })
+
+    test("a KP right after its lesson, not yet answered, is practised (not lost)", () => {
+      const states = new Map([
+        ["a", { ...learned(0, settings.postLessonEasyCount), lastAttemptMs: undefined }],
+      ])
+      expect(nextActivity({ ...lbase, states })).toMatchObject({ kind: "practice", kpId: "a" })
+      // Off too: the lesson counts as touching the KP.
+      expect(nextActivity({ ...lbase, states, learnFirst: undefined })).toMatchObject({
+        kind: "practice",
+        kpId: "a",
+      })
+    })
+
+    test("no second lesson while a learned KP has fewer than passMinAttempts answers", () => {
+      const fresh = new Map([["a", learned(settings.passMinAttempts - 1)]])
+      for (let i = 0; i < 10; i++) {
+        expect(
+          nextActivity({ ...lbase, states: fresh, streak: { kpId: "a", count: 2 }, seed: `${i}` })
+        ).toMatchObject({ kind: "practice", kpId: "a" })
+      }
+      // Enough answers, passed or not: the next KP's lesson can open.
+      const done = new Map([["a", learned(settings.passMinAttempts)]])
+      expect(
+        nextActivity({ ...lbase, states: done, streak: { kpId: "a", count: 2 } })
+      ).toEqual({ kind: "lesson", kpId: "b" })
+    })
+
+    test("one new KP opens at a time", () => {
+      const seen = new Set<string>()
+      for (let i = 0; i < 20; i++) {
+        const next = nextActivity({ ...lbase, seed: `${i}` })
+        if (next.kind === "lesson" || next.kind === "practice") seen.add(next.kpId)
+      }
+      expect([...seen]).toEqual(["a"])
+    })
+  })
+
   describe("interleaving", () => {
     // Topic t0 holds a, b; t1 holds c, d. Nothing has prerequisites.
     const ikps = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0), kp("d", 1, 1)]

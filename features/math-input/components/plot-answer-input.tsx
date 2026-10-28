@@ -103,7 +103,7 @@ export const PlotView = memo(function PlotView({
   const { x, y } = spec
   const xt = useMemo(() => ticks(x, 12), [x])
   const yt = useMemo(() => ticks(y, 9), [y])
-  const addedClass = tone === "correct" ? "fill-success stroke-card" : "fill-brand stroke-card"
+  const addedClass = tone === "correct" ? "fill-success stroke-foreground" : "fill-brand stroke-foreground"
   return (
     <svg
       ref={svgRef}
@@ -185,8 +185,8 @@ export const PlotView = memo(function PlotView({
           cx={xPx(x, px)}
           cy={yPx(y, py)}
           r={6}
-          className="fill-muted-foreground stroke-card"
-          strokeWidth={1.5}
+          className="fill-card stroke-foreground"
+          strokeWidth={2.5}
         />
       ))}
 
@@ -326,7 +326,7 @@ export function PlotAnswerInput({ spec, onChange, needed, disabled = false, clas
             : `All ${needed} point${needed === 1 ? "" : "s"} added`}
         </span>
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <span className="inline-block size-3 rounded-full bg-muted-foreground" aria-hidden /> given
+          <span className="inline-block size-3 rounded-full border-2 border-foreground bg-card" aria-hidden /> given
         </span>
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <span className="inline-block size-3 rounded-full bg-brand" aria-hidden /> yours

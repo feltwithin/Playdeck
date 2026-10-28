@@ -53,6 +53,13 @@ async function setup() {
     courseId,
     expectedSourceHashes: preview.sourceHashes,
   })
+  // These tests drive the practice loop: "student" answers before lessons.
+  // Learn First is tested on its own student ("learner").
+  await t.run(async (ctx) => {
+    for (const uid of ["student", "admin"]) {
+      await ctx.db.insert("dojoStudentSettings", { uid, learnFirst: false })
+    }
+  })
   return { t, asAdmin, courseId }
 }
 

@@ -287,28 +287,29 @@ answer opens its `section=`)
 | 276 `empirical-rule` (68–95–99.7) | 73: 3594 | standardizing |
 | 277 `normal-modeling` (is it normal, find a probability or an unknown parameter) | 73: 788 | standardizing, normal-percentiles |
 
-**280 `normal-approximation`**: Normal Approximation to the Binomial and Poisson
+**280–282 `normal-approximation`**: split into one-MA-lesson topics (280 `continuity-correction` and 281 `normal-approx-binomial` uploaded as drafts 2026-10-16, group `lecture5-normal-approximation`; 282 `normal-approx-poisson` uploaded as a draft 2026-10-16)
 | KP | MA | Prerequisites |
 |---|---|---|
 | `continuity-correction` (the four boundary cases) | 73: 2994 | → cdf |
 | `normal-approx-binomial` (np > 5 and n(1 − p) > 5, then Φ) | 73: 1633 | continuity-correction, → standardizing, → binomial-mean-variance |
 | `normal-approx-poisson` (λ > 5) | 73: 2993 | continuity-correction, → standardizing, → poisson-mean-variance |
 
-**290 `exponential`**: The Exponential Distribution
+**290–292 `exponential`**: split per MA lesson (290, 291 and 292 uploaded as drafts 2026-10-16, group `lecture5-exponential`; next is 300 gamma)
 | KP | MA | Prerequisites |
 |---|---|---|
-| `exponential-probabilities` (cdf, survival, between, λ from the mean) | 73: 3074, 3353 | → continuous-cdf, → poisson-pmf |
-| `exponential-mean-variance` | 73: 3275 | exponential-probabilities, → continuous-variance |
-| `exponential-memoryless` | ours | exponential-probabilities, → conditional-probability |
+| 290 `exponential-probabilities` (less, greater, between) | 73: 3074 | → pdf-infinite-domains, → improper-exponential-integrals |
+| 290 `exponential-memoryless` | 73: 3074 | exponential-probabilities, → conditional-probability |
+| 291 `exponential-modeling` (identify, bounded and unbounded intervals, memoryless in context, λ from the mean) | 73: 3353 | exponential-probabilities, exponential-memoryless, → poisson-pmf |
+| 292 `exponential-mean-variance` | 73: 3275 | exponential-probabilities, → continuous-variance |
 
-**300 `erlang-and-gamma`**: Erlang and Gamma Distributions
-| KP | MA | Prerequisites |
+**300–302 `erlang-and-gamma`**: Erlang and Gamma Distributions, split per MA lesson (uploaded as drafts 2026-10-16, group `lecture5-gamma`; next is 310 Weibull/lognormal/beta)
+| Topic and KP | MA | Prerequisites |
 |---|---|---|
-| `gamma-function` (Γ(n) = (n − 1)!, recurrence, Γ(½) = √π) | 73: 3289 | → permutations |
-| `erlang-probabilities` (P(T > x) = P(fewer than r events in [0, x])) | ours (from the derivation slide) | → exponential-probabilities, → poisson-cumulative |
-| `gamma-mean-variance` (μ = r/λ, σ² = r/λ²) | 73: 3075 | gamma-function, → exponential-mean-variance |
+| 300 `gamma-function` (Γ(z) integral forms, Γ(n) = (n − 1)!, recurrence, Γ(½) = √π) | 73: 3289 | → permutations, → improper-integrals |
+| 301 `gamma-distribution` (density constant, probability as an integral, μ = α/λ, σ² = α/λ², modeling with the integral given) | 73: 3075 | gamma-function, → exponential-mean-variance, → exponential-modeling |
+| 302 `erlang-probabilities` (P(T > x) = P(fewer than r events in [0, x]), complement, intervals) | ours (from the derivation slide) | gamma-distribution, → poisson-cumulative, → exponential-probabilities |
 
-**310 `weibull-lognormal-beta`**: Weibull, Lognormal and Beta Distributions
+**310–312 `weibull-lognormal-beta`**: split per KP into topics 310 `weibull` (uploaded as a draft 2026-10-16, group `lecture5-weibull-lognormal-beta`), 311 `lognormal`, 312 `beta` (next: 311)
 | KP | MA | Prerequisites |
 |---|---|---|
 | `weibull` (survival and cdf probabilities, mean via Γ, β = 1 is exponential) | ours | → gamma-function, → exponential-probabilities |
@@ -389,6 +390,140 @@ Lecture 6 conventions (defaults until changed):
 - **Conceptual slides** (Ex 8 ρ = 0 vs independence, Ex 12 margin of error shrinks with n) become MCQs, not free text.
 - **n, not p**, for the sample size in 363. The slides use p, which clashes with probabilities.
 
+### Lecture 7 (planned 2026-10-22)
+
+Point estimation and sampling distributions (slides 23/10 and 30/10/2026). One topic per MA lesson where MA has one
+(course 73, Unit 6 "Parametric Inference"). MA has no lesson on bias, MSE, relative efficiency, the difference of two
+sample means or Bayesian estimation, so those topics are **ours**, written from the slides and the spec below.
+History slides (Pearson, Fisher) and proofs stay out. The Vantage Sensors case closes topic 401.
+
+**Sources.** The slide text is `.sources/lecture07-slides.txt` (slide numbers below are its `n / 93` page marks).
+Every MA brief is saved in `.sources/` as `<name-slug>-<id>.md` and listed in `.sources/manifest.json`.
+
+**380–382: Point estimates** (slides 12–21)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 380 `point-estimates` (statistic vs estimator Θ̂ vs estimate θ̂; identify statistics; x̄, s², p̂ from data) | 73: 3864 | → sample-mean, → variance-sd-range, → sample-proportion |
+| 381 `sample-mean-unbiased` (x̄ estimates μ, E(X̄) = μ) | 73: 2980 | point-estimates, → expectation-of-sums |
+| 382 `sample-variance-unbiased` (why n − 1, the alternative formula, E(S²) = σ²) | 73: 3820 | sample-mean-unbiased, → variance-of-sample-mean |
+
+**390–395: Sampling distributions and the CLT** (slides 23–35)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 390 `iid-normals` (sums and means of i.i.d. normals) | 73: 3859 | → combining-normals |
+| 391 `sample-mean-normal-population` (X̄ ~ N(μ, σ²/n) exactly, then Φ) | 73: 3067 | iid-normals, → variance-of-sample-mean, → standardizing |
+| 392 `central-limit-theorem` (n ≥ 30, P(X̄ > a), sums) | 73: 359 | sample-mean-normal-population, → continuous-variance |
+| 393 `clt-applications` (uniform, binomial, geometric, Poisson populations) | 73: 3862 | central-limit-theorem, → continuous-uniform-mean-variance, → binomial-mean-variance, → geometric-mean-variance, → poisson-mean-variance |
+| 394 `clt-proportions` (P̂ ≈ N(p, p(1 − p)/n), when it applies) | 73: 3932 | central-limit-theorem, → sample-proportion, → normal-approx-binomial |
+| 395 `difference-of-sample-means` (X̄₁ − X̄₂) | ours | central-limit-theorem, → combining-two-normals |
+
+**400–403: Judging an estimator** (slides 37–61)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 400 `estimator-bias` | ours | sample-variance-unbiased, → expectation-of-sums |
+| 401 `estimator-standard-error` | ours | estimator-bias, → variance-of-independent-sums, → variance-of-sample-mean |
+| 402 `mean-squared-error` | ours | estimator-standard-error |
+| 403 `relative-efficiency` | ours | mean-squared-error |
+
+**410–411: Method of moments** (slides 64–67)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 410 `method-of-moments` (Bernoulli, Poisson, geometric, exponential; add Uniform(0, θ) from Exercise 15 as an ours item) | 73: 4945 | point-estimates, → bernoulli-mean-variance, → poisson-mean-variance, → geometric-mean-variance, → exponential-mean-variance |
+| 411 `method-of-moments-two-parameter` (uniform(a, b), binomial(n, p), normal) | 73: 5363 | method-of-moments, → continuous-uniform-mean-variance |
+
+**414–416: Calculus for likelihoods** (bare drill items, like the 221–238 toolkit)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 414 `product-notation` (∏: evaluate, write, simplify) | 73: 3081 | — |
+| 415 `log-derivatives` (d/dx ln x = 1/x, with constants and sums) | 105: 1116 | → power-rule-derivatives |
+| 416 `log-chain-rule` (d/dp ln(1 − p), ln(ax + b)) | 105: 1036 | log-derivatives |
+
+**420–425: Likelihood and maximum likelihood** (slides 70–80)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 420 `likelihood-discrete` (Bernoulli, binomial, Poisson L(θ)) | 73: 3603 | product-notation, point-estimates, → binomial-pmf, → poisson-pmf |
+| 421 `log-likelihood-discrete` (ln L; the log laws ln(ab) = ln a + ln b and ln aᵇ = b ln a stated in the tutorial) | 73: 4124 | likelihood-discrete |
+| 422 `likelihood-continuous` (a given pdf, exponential, normal) | 73: 4123 | likelihood-discrete, → exponential-probabilities, → standardizing |
+| 423 `log-likelihood-continuous` | 73: 4125 | likelihood-continuous, log-likelihood-discrete |
+| 424 `maximum-likelihood` (set d ln L/dθ = 0; slide Ex 1 Bernoulli, Ex 2 normal μ̂ and σ̂², Exercises 16–17 as ours items) | 73: 3077 | log-likelihood-continuous, log-chain-rule |
+| 425 `mle-properties` | ours | maximum-likelihood, estimator-bias |
+
+**430: Bayesian estimation** (slides 82–89)
+| Topic · KP | MA | Prerequisites |
+|---|---|---|
+| 430 `bayesian-estimation` | ours | maximum-likelihood, → bayes-two-events |
+
+**Where the slide examples go** (as worked examples or ours items in MA topics; change every number):
+- 380: slide 14 (cycle times: x̄, s²), slide 16–18 (the N = 20 server log: parameter vs statistic), Exercises 1–2.
+- 382: slides 17–19 (÷n vs ÷(n − 1) on the same sample; the missing n(x̄ − μ)² term as a tutorial).
+- 392: slides 27–28 (cereal boxes, P(X̄ > 365)), Exercises 3–4 (one-sided and two-sided).
+- 410: slide 65 (exponential λ̂ = 1/x̄), Exercises 14–15.
+- 424: slides 71, 74–75, Exercises 16–17.
+
+**Spec for the ours topics.** Each is one KP, 3–4 worked examples, 20–25 items. `links.json` marks every
+example and item `ours`. Asks are only the kinds listed here.
+
+- **395 `difference-of-sample-means`** (slides 31–35). Tutorial: X̄₁ − X̄₂ ≈ N(μ₁ − μ₂, σ₁²/n₁ + σ₂²/n₂) for
+  independent samples with n₁, n₂ ≥ 30 (exact when both populations are normal); means subtract, variances add.
+  Examples: (1) mean and SE of X̄₁ − X̄₂; (2) P(X̄₁ − X̄₂ > c), slide 33–34 fill times; (3) P(X̄_A < X̄_B), i.e.
+  P(X̄_A − X̄_B < 0), Exercise 5; (4) a two-sided P(a < X̄₁ − X̄₂ < b). Asks: the mean, the variance, the SE, a probability.
+- **400 `estimator-bias`** (slides 37–40, 45). Tutorial: Bias(Θ̂) = E(Θ̂) − θ, unbiased when it is 0 for every θ.
+  Examples: (1) is a linear estimator unbiased for μ (½(X₁ + X₂), (2X₁ − X₆ + X₄)/2, (X₁ + 2X₂)/4, …) by linearity;
+  (2) the constant c that makes cX₁ + (1 − c)…, or cΣXᵢ, unbiased; (3) bias of the ÷n variance, −σ²/n
+  (Exercise 9: n = 10, σ² = 25 gives −2.5, biased low); (4) bias of a scaled estimator such as 0.9X̄, −0.1μ.
+  Asks: E(Θ̂) as an expression in μ (typed), the bias (typed), the constant (typed), unbiased or not (MCQ), biased high or low (MCQ).
+- **401 `estimator-standard-error`** (slides 41–44, 91–92). Tutorial: SE(Θ̂) = √V(Θ̂); SE(X̄) = σ/√n; estimated
+  SE s/√n when σ is unknown; multiplying n by k divides SE by √k. Examples: (1) V and SE of a linear estimator
+  (½(X₁ + X₂) has σ²/2 vs X̄'s σ²/n, Exercise 6 second half); (2) estimated SE from s and n (Exercise 7: s = 12,
+  n = 64 gives 1.5); (3) the n needed for a target SE, and the factor for a new n; (4) Vantage Sensors (n = 40,
+  x̄ = 0.38, s = 0.09: μ̂, σ̂², SE ≈ 0.01423, and X̄ ≈ N(0.38, 0.01423²) by the CLT). One MCQ on the bootstrap steps
+  (slide 43) and one on why SE shrinks slowly (Exercise 8). Asks: variance, SE, n, factor (typed); the MCQs above.
+- **402 `mean-squared-error`** (slides 47–48, 54–55, 58–61). Tutorial: MSE = V + Bias²; a biased estimator wins
+  when V_unbiased − V_biased > Bias²; bias doesn't average out, variance does. Examples: (1) MSE from a given bias and
+  variance and pick the smaller (Exercises 10–11); (2) the shrunken mean 0.9X̄: bias −0.1μ, variance 0.81σ²/n, MSE
+  for a given μ, and how the winner flips as μ grows (Exercise 13: n = 16, σ² = 100, μ = 10 vs 20); (3) the bias that
+  makes two MSEs equal. One MCQ on the dartboard (which panel is low bias, high variance), as a static figure.
+  Asks: MSE (typed), the better estimator (MCQ), the break-even bias or μ (typed).
+- **403 `relative-efficiency`** (slides 49–53, 56–57, 60). Tutorial: RE(Θ̂₁, Θ̂₂) = MSE₁/MSE₂ (= V₁/V₂ when both are
+  unbiased); RE < 1 means Θ̂₁ is better; the MVUE has the least variance among unbiased estimators; 1/RE is the
+  sample-size factor. Examples: (1) RE of X̄ vs X₁ and vs the median (πσ²/(2n)), slides 52–53; (2) RE of X̄ vs a
+  linear estimator (Exercise 12: n = 7); (3) the sample-size reading (the median needs n/0.637 observations);
+  (4) the S² vs ÷n vs ÷(n + 1) table for a given n (slide 56–57 formulas; n = 10 values to check against).
+  Asks: RE (typed, 3 dp), the sample size (typed), the more efficient estimator (MCQ), which estimator is the MVUE (MCQ).
+- **425 `mle-properties`** (slides 73, 75–78). Tutorial: invariance (the MLE of h(θ) is h(θ̂)); the normal σ̂² divides
+  by n, so E(σ̂²) = (n − 1)σ²/n; the five large-sample properties; CRLB = 1/(n·E[(∂ ln f/∂θ)²]) only for Bernoulli
+  (p(1 − p)/n) and Poisson (λ/n). Examples: (1) an MLE by invariance (σ̂ = √σ̂², the MLE of 1/λ, of p², of P(X = 0) = e^(−λ̂));
+  (2) σ̂² vs s² from data (slide 75: shaft diameters); (3) the CRLB for a Bernoulli or Poisson sample and whether p̂ or
+  λ̂ = x̄ reaches it. MCQs on the properties and caveats (slide 78). Asks: the value (typed), the bias (typed), the CRLB
+  (typed), true statements (MCQ, multi-select allowed).
+- **430 `bayesian-estimation`** (slides 82–89). Tutorial: frequentist θ is fixed, Bayesian θ has a prior;
+  posterior ∝ likelihood × prior (Bayes' theorem for a parameter); a Beta(a, b) prior with x successes in n trials gives
+  a Beta(a + x, b + n − x) posterior; its mean (a + x)/(a + b + n) is the weighted average
+  (a + b)/(a + b + n) · prior mean + n/(a + b + n) · x/n; more data pulls it to the MLE. "You need not study the Beta
+  curve" (slide 85): only the mean a/(a + b) and the update rule. Examples: (1) prior mean and its "already seen a + b
+  trials" reading; (2) update and posterior mean (welding line: Beta(2, 38), 6 of 60 → Beta(8, 92), 0.08);
+  (3) the weights, and the posterior mean for growing n (slide 88: 0.060, 0.080, 0.097). Exercise 18 as 3 MCQs.
+  No credible-interval computation. Asks: posterior parameters, posterior mean, weight (typed); framework MCQs.
+
+**Lecture 7 conventions** (defaults until changed):
+- **Θ̂ vs θ̂**: lessons keep the slides' distinction (capital = estimator, a random variable; lowercase = the number).
+- **Φ values** are given in the stem or read from the `standard-normal` table. Probabilities take `**Tolerance:**` 0.001.
+- **Derivations** (MLE, MoM, unbiasedness) are typed final answers (λ̂ = 1/x̄ typed as an expression such as
+  `\frac{1}{\bar{x}}`) or `**Template:**` blanks for the key step (d ln L/dλ = n/λ − Σxᵢ). The grader can't mark a proof.
+- **Conceptual slides** (Exercises 8 and 18, the bias–variance dartboard, MLE caveats, the bootstrap) become MCQs.
+- **Figures** (static): the sampling distribution narrowing with n, a skewed population next to the normal X̄,
+  the dartboard, L(p) peaking at p̂, prior/likelihood/posterior curves.
+- No new widget.
+
+**Commit order.** 410 needs `exponential-mean-variance` (292) and 394 needs `normal-approx-binomial` (281); both are
+still drafts, so they must be accepted before 410 and 394 commit.
+
+**Generating with Sonnet (or another generator).** One topic per session, in the order above. Prompt:
+"Use the playdeck-dojo skill to write Statistics topic <number> `<key>` from dojo/statistics/PLAN.md, Lecture 7."
+The generator reads this section, its brief (or the spec above for an ours topic) and the slides it names, writes
+`dojo/statistics/<key>/`, and stops when `dojo.mjs check` prints OK (Generator mode in the skill: no upload,
+`<!-- FIGURE: … -->` placeholders). Claude then reviews, draws the figures and uploads (the skill's "Review a generated topic").
+
 ## Widgets
 
 Built and ready (see `/studio/dojo/preview`): fill-in template, box plot, tap-the-grid plot,
@@ -419,7 +554,9 @@ Built and ready (see `/studio/dojo/preview`): fill-in template, box plot, tap-th
 - Lecture 5: integration techniques (calculus): now drilled by the Calculus toolkit (221–238) and topics 321–324.
 - Lecture 6: joint CDFs (73: 3004, 3640), conditional expectation (73: 3053), the covariance matrix (73: 3939),
   linear combinations of binomial and Poisson RVs (73: 3295, 3296), MGFs and change of variables: not asked in the slides.
-  I.I.D normals (73: 3859) and sampling distributions (73: 3864) wait for Lecture 7.
+- Lecture 7: finite population corrections (73: 3137, 3930, 5020), pooled variance (73: 4117, Lecture 13), the sample
+  covariance matrix (73: 3138), logarithmic differentiation (105: 294; MLE differentiates ln L directly): not in the slides.
+  The proof of E(S²) = σ², the general CRLB and credible-interval computation: we state the results.
 
 ## Order of work
 

@@ -168,8 +168,17 @@ try {
         runs.push(["originality", ["originality.mjs", joined, ...ids.map((id) => briefPath(sources, id))]])
         runs.push(["fidelity", ["fidelity.mjs", joined, "--links", path.join(sources, `${topic.topicKey}.links.json`)]])
       }
+      // dojo/<course>/dojo.json may lower the pool floor: { "pool": { "items": 10, "easy": 2, "hard": 2 } }.
+      const settingsFile = path.join(topic.courseDir, "dojo.json")
+      const pool = fs.existsSync(settingsFile) ? (JSON.parse(fs.readFileSync(settingsFile, "utf8")).pool ?? {}) : {}
+      const env = {
+        ...process.env,
+        ...(pool.items ? { DOJO_VALIDATE_MIN_ITEMS: String(pool.items) } : {}),
+        ...(pool.easy ? { DOJO_VALIDATE_MIN_EASY: String(pool.easy) } : {}),
+        ...(pool.hard ? { DOJO_VALIDATE_MIN_HARD: String(pool.hard) } : {}),
+      }
       for (const [name, [script, ...args]] of runs) {
-        const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8" })
+        const res = spawnSync("node", [path.join(scripts, script), ...args], { encoding: "utf8", env })
         if (res.status === 0) {
           // Commit order and warnings still matter when the check passes.
           const extra = res.stdout.split("\n").filter((l) => /^\s+(note|warn)\s/.test(l))

@@ -39,6 +39,8 @@ describe("dojo seed", () => {
     expect(catalog.explore.map((c) => c.slug)).toEqual(["statistics"])
 
     await asStudent.mutation(api.dojo.student.catalog.enroll, { courseId: seeded.courseId })
+    // Questions before lessons (Learn First would open with a lesson card).
+    await asStudent.mutation(api.dojo.student.focus.setLearnFirst, { on: false })
     const served = await asStudent.mutation(api.dojo.student.practice.serveNext, {
       courseId: seeded.courseId,
     })

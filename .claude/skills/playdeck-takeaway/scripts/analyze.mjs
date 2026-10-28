@@ -23,6 +23,7 @@ if (!files.length || files.some((f) => !fs.existsSync(f))) {
 function classify(seg) {
   if (/^\s*\*\*Step:\*\*/m.test(seg)) return "reveal"
   if (/\*\*Correct:\*\*/i.test(seg) || /^Correct:\s*\S/m.test(seg)) return "mcq"
+  if (/^\s*\*\*Answer:\*\*/m.test(seg) && /\*\*Explain:\*\*/i.test(seg)) return "input"
   return "content"
 }
 
@@ -35,16 +36,17 @@ for (const file of files) {
     title: /^##\s+(.+)$/m.exec(s.split("\n")[0] ?? "")?.[1]?.trim() ?? "",
     seg: s,
   }))
-  const count = { content: 0, mcq: 0, reveal: 0 }
+  const count = { content: 0, mcq: 0, input: 0, reveal: 0 }
   for (const c of cards) count[c.kind]++
+  const checks = count.mcq + count.input
   const minutes = Math.round(
-    count.content * 0.75 + count.mcq * 1.25 + count.reveal * 2.5
+    count.content * 0.75 + checks * 1.25 + count.reveal * 2.5
   ) // practice sets: informational only
   const errors = []
   const warns = []
   const practice = count.reveal > cards.length / 2
 
-  if (count.mcq + count.reveal === 0) {
+  if (checks + count.reveal === 0) {
     console.log(`${path.basename(file)} — no MCQ or reveal cards: this looks like a live deck or notes, not a lesson.`)
     failed = true
     continue
@@ -87,10 +89,10 @@ for (const file of files) {
   if (total >= 10 && Math.max(...pos) / total > 0.4) {
     warns.push(`correct answer is option ${pos.indexOf(Math.max(...pos)) + 1} in ${Math.round((Math.max(...pos) / total) * 100)}% of MCQs: vary positions.`)
   }
-  if (count.mcq && count.content / Math.max(count.mcq, 1) > 1.5) warns.push("content-heavy: add more checks.")
+  if (checks && count.content / checks > 1.5) warns.push("content-heavy: add more checks.")
 
   console.log(
-    `${path.basename(file)} — ${cards.length} cards (${count.content} content, ${count.mcq} mcq, ${count.reveal} reveal), ${Math.round(text.length / 1000)}k chars, ~${minutes} min`
+    `${path.basename(file)} — ${cards.length} cards (${count.content} content, ${count.mcq} mcq, ${count.input} input, ${count.reveal} reveal), ${Math.round(text.length / 1000)}k chars, ~${minutes} min`
   )
   if (total) console.log(`  answer positions 1–5: ${pos.join(" / ")}`)
   for (const w of warns) console.log(`  warn  ${w}`)

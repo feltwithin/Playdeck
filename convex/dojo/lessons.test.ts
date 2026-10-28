@@ -203,6 +203,102 @@ async function lessonRows(s: Setup, student: string, kp: Id<"dojoKps">) {
   )
 }
 
+describe("Learn First (engine.md §4c)", () => {
+  async function answer(
+    as: ReturnType<Setup["t"]["withIdentity"]>,
+    s: Setup,
+    item: { itemId: Id<"dojoItems">; answerHash: string; format: "input" | "mcq"; correctIndex?: number }
+  ) {
+    vi.setSystemTime(Date.now() + 3000)
+    return await as.mutation(api.dojo.student.practice.submitAttempt, {
+      courseId: s.courseId,
+      itemId: item.itemId,
+      responseType: "answer",
+      response: correctResponse(item),
+      correct: true,
+      answerHash: item.answerHash,
+    })
+  }
+
+  test("a new KP opens with its lesson, then its easier items in a row", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["learner"])
+    const as = s.t.withIdentity({ tokenIdentifier: "learner" })
+
+    const card = await next(as, { courseId: s.courseId })
+    if (card.kind !== "lesson") throw new Error(`Expected a lesson, got ${card.kind}`)
+    expect(card.examples).toBeGreaterThan(0)
+    expect(card.estMinutes).toBeGreaterThan(0)
+    // Nothing is served, so Continue shows the same card until the student acts.
+    expect(await as.query(api.dojo.student.practice.getCurrent, { courseId: s.courseId })).toBeNull()
+    expect(await next(as, { courseId: s.courseId })).toEqual(card)
+    const map = await as.query(api.dojo.student.course.getCourse, { slug: "statistics", nowMs: Date.now() })
+    expect(map!.learnFirst).toBe(true)
+    expect(map!.next.label).toBe(`Lesson: ${card.kpTitle}`)
+
+    const slice = await as.query(api.dojo.student.lessons.getLessonSlice, {
+      slug: "statistics",
+      lessonKey: card.lessonKey,
+      kpId: card.kpId,
+    })
+    const lesson = { courseId: s.courseId, lessonId: slice!.lessonId, kpId: card.kpId }
+    await as.mutation(api.dojo.student.lessons.startLesson, { ...lesson, learnFirst: true })
+    await as.mutation(api.dojo.student.lessons.completeLesson, lesson)
+    const rows = await lessonRows(s, "learner", card.kpId)
+    expect(rows).toEqual([
+      expect.objectContaining({ status: "completed", triggerReason: "learn_first" }),
+    ])
+
+    // settings.postLessonEasyCount (3) items on the lesson's KP, from plain Continue.
+    for (let i = 0; i < 3; i++) {
+      const served = await next(as, { courseId: s.courseId })
+      if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+      expect(served.item.kpId).toBe(card.kpId)
+      await answer(as, s, served.item)
+    }
+  })
+
+  test("Questions first skips the lesson, and the KP's card doesn't come back", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["skipper"])
+    const as = s.t.withIdentity({ tokenIdentifier: "skipper" })
+
+    const card = await next(as, { courseId: s.courseId })
+    if (card.kind !== "lesson") throw new Error(`Expected a lesson, got ${card.kind}`)
+    const served = await as.mutation(api.dojo.student.practice.serveNext, {
+      courseId: s.courseId,
+      kpId: card.kpId,
+    })
+    if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+    await answer(as, s, served.item)
+
+    const after = await next(as, { courseId: s.courseId })
+    expect(after).not.toMatchObject({ kind: "lesson", kpId: card.kpId })
+  })
+
+  test("turned off, a new KP opens with practice", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await as.mutation(api.dojo.student.focus.setLearnFirst, { on: false })
+    expect(await next(as, { courseId: s.courseId })).toMatchObject({ kind: "item" })
+    const map = await as.query(api.dojo.student.course.getCourse, { slug: "statistics", nowMs: Date.now() })
+    expect(map!.learnFirst).toBe(false)
+  })
+
+  test("switched on over a new KP's unanswered question, the lesson card replaces it", async () => {
+    const s = await setup()
+    await classWith(s, "Period 3", "777777", ["student"])
+    const as = s.t.withIdentity({ tokenIdentifier: "student" })
+    await as.mutation(api.dojo.student.focus.setLearnFirst, { on: false })
+    expect(await next(as, { courseId: s.courseId })).toMatchObject({ kind: "item" })
+
+    await as.mutation(api.dojo.student.focus.setLearnFirst, { on: true, courseId: s.courseId })
+    expect(await as.query(api.dojo.student.practice.getCurrent, { courseId: s.courseId })).toBeNull()
+    expect(await next(as, { courseId: s.courseId })).toMatchObject({ kind: "lesson" })
+  })
+})
+
 describe("lessons, routing and flags (M4)", () => {
   test("routed lesson → complete → practise → pass → back, then the didn't-help path flags", async () => {
     const s = await setup()

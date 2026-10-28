@@ -49,7 +49,11 @@
       "continuous-expected-value", "continuous-moments", "continuous-variance",
       "continuous-uniform", "continuous-uniform-modeling", "continuous-uniform-mean-variance",
       "standard-normal", "standard-normal-symmetry", "z-score", "normal-distribution",
-      "normal-percentiles", "normal-mean-variance", "empirical-rule", "normal-modeling"
+      "normal-percentiles", "normal-mean-variance", "empirical-rule", "normal-modeling",
+      "continuity-correction", "normal-approx-binomial", "normal-approx-poisson",
+      "exponential-distribution", "exponential-mean-variance", "exponential-modeling",
+      "gamma-function", "gamma-distribution", "erlang-probabilities", "weibull",
+      "lognormal", "beta", "choosing-a-distribution"
     ]
   },
   {
@@ -64,6 +68,19 @@
     ]
   },
   {
+    "title": "Lecture 7: Point estimation and sampling distributions",
+    "topics": [
+      "point-estimates", "sample-mean-unbiased", "sample-variance-unbiased",
+      "iid-normals", "sample-mean-normal-population", "central-limit-theorem", "clt-applications",
+      "clt-proportions", "difference-of-sample-means",
+      "estimator-bias", "estimator-standard-error", "mean-squared-error", "relative-efficiency",
+      "method-of-moments", "method-of-moments-two-parameter",
+      "product-notation", "log-derivatives", "log-chain-rule",
+      "likelihood-discrete", "log-likelihood-discrete", "likelihood-continuous", "log-likelihood-continuous",
+      "maximum-likelihood", "mle-properties", "bayesian-estimation"
+    ]
+  },
+  {
     "title": "Calculus toolkit (Lectures 5 and 6)",
     "topics": [
       "antiderivatives", "integral-constant-multiple", "integral-sum-rule", "integrating-exponentials",
@@ -71,7 +88,8 @@
       "ftc-exponentials", "exponential-linear-substitution", "improper-integrals", "improper-exponential-integrals",
       "power-rule-derivatives", "exponential-derivatives", "second-fundamental-theorem",
       "integration-by-parts", "integration-by-parts-twice",
-      "rectangular-double-integrals", "type-i-ii-regions", "type-i-double-integrals", "type-ii-double-integrals"
+      "rectangular-double-integrals", "type-i-ii-regions", "type-i-double-integrals", "type-ii-double-integrals",
+      "product-notation", "log-derivatives", "log-chain-rule"
     ]
   }
 ]
