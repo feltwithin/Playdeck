@@ -30,6 +30,9 @@ import {
   plotForView,
 } from "@/features/math-input/components/plot-answer-input"
 import { TreeView } from "@/features/math-input/components/tree-answer-input"
+import { ChooseAnswerView } from "@/features/math-input/components/choose-answer-input"
+import { decodeChoice } from "@/features/math-input/choose"
+import { choiceSlotsCorrect } from "@/features/math-input/math-equivalence"
 import {
   VennView,
   vennForView,
@@ -397,6 +400,20 @@ function TypedOwnResult({
     who: string
   ) => {
     if (!answers) return null
+    if (input.choose) {
+      const mine = who === "your"
+      return (
+        <ChooseAnswerView
+          spec={input.choose}
+          picks={input.fields.map((_, i) => {
+            const a = answers[i]
+            return a?.kind === "expression" ? decodeChoice(a.latex) : null
+          })}
+          // Mark each of the student's blanks right or wrong; the key is all right.
+          right={mine ? choiceSlotsCorrect(input, answers) : input.fields.map(() => true)}
+        />
+      )
+    }
     if (input.tree) {
       return (
         <TreeView
@@ -458,7 +475,7 @@ function TypedOwnResult({
           ariaLabel={
             correct ? "Your answer — correct" : "Your answer — incorrect"
           }
-          latex={input.tree && myAnswerRaw ? "" : myAnswerLatex}
+          latex={(input.tree || input.choose) && myAnswerRaw ? "" : myAnswerLatex}
           tone={correct ? "correct" : "incorrect"}
           pointsNote={correct ? myResultNote : null}
           plot={drawAnswer(
@@ -473,7 +490,7 @@ function TypedOwnResult({
           label="Answer"
           ariaLabel="Correct answer"
           // A drawn tree already shows every value; its text outline would repeat it.
-          latex={input.tree ? "" : expected}
+          latex={input.tree || input.choose ? "" : expected}
           tone="correct"
           pointsNote={correct ? myResultNote : null}
           plot={drawAnswer(

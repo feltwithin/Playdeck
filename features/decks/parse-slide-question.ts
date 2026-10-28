@@ -69,6 +69,7 @@ export type ParseQuestionResult =
   | { kind: "not-question" }
 
 const CORRECT_MARKER_RE = /\{correct\}/gi
+const CHOICE_SLOT_RE = /\[\[[\s\S]*?\]\]/g
 const EXPLAIN_MARKER_RE = /^(?:\*\*Explain:\*\*|Explain:)\s*(.*)$/i
 
 /** Minimal valid question body for editor snippets. */
@@ -151,7 +152,8 @@ function parseQuestionSegment(args: {
     while (i < lines.length && lines[i].trim() === "") i++
   }
 
-  const hasCorrectMarker = CORRECT_MARKER_RE.test(body)
+  // `{correct}` inside a `**Choose:**` blank marks that blank's option, not an MCQ answer.
+  const hasCorrectMarker = CORRECT_MARKER_RE.test(body.replace(CHOICE_SLOT_RE, ""))
   CORRECT_MARKER_RE.lastIndex = 0
   const titleActivatesQuestion = /^\s*question\b/i.test(slideTitle ?? "")
   const firstLine = lines[i]?.trim() ?? ""
@@ -323,7 +325,7 @@ function parseInputQuestion(args: {
 }): ParseQuestionResult {
   const parsed = parseAnswerSection(args.lines)
   if (!parsed.ok) return invalidQuestion(parsed.reason)
-  const { fields, tolerance, anyOrder, template, boxplot, plot, venn, tree, explanation } =
+  const { fields, tolerance, anyOrder, template, boxplot, plot, venn, tree, choose, explanation } =
     parsed.section
   const input: MathAnswerSpec = {
     fields,
@@ -334,6 +336,7 @@ function parseInputQuestion(args: {
     ...(plot != null ? { plot } : {}),
     ...(venn != null ? { venn } : {}),
     ...(tree != null ? { tree } : {}),
+    ...(choose != null ? { choose } : {}),
   }
   const title = args.slideTitle?.trim() || undefined
   // Single-input keys are unchanged from before inputs existed.
@@ -346,6 +349,7 @@ function parseInputQuestion(args: {
         ...(plot != null ? [`\u0000plot${JSON.stringify(plot)}`] : []),
         ...(venn != null ? [`\u0000venn${JSON.stringify(venn)}`] : []),
         ...(tree != null ? [`\u0000tree${JSON.stringify(tree)}`] : []),
+        ...(choose != null ? [`\u0000choose${JSON.stringify(choose)}`] : []),
         ...fields.map(
           (field) =>
             `${field.label ?? ""}\u001d${field.answers.map(answerToLatex).join("\u001d")}`

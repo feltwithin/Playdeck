@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
 import { parseAnswerSection } from "@/features/math-input/answer"
 import {
+  ChooseAnswerInput,
+  ChooseAnswerView,
+} from "@/features/math-input/components/choose-answer-input"
+import {
   TreeAnswerInput,
   TreeView,
 } from "@/features/math-input/components/tree-answer-input"
@@ -100,6 +104,40 @@ export const TreeCorrectAnswer: Story = {
       <TreeView
         spec={treeSection.section.tree}
         values={["0.02", "0.006", "0.7"]}
+      />
+    )
+  },
+}
+
+const chooseSection = parseAnswerSection([
+  "**Choose:**",
+  "| $A$ | $B$ | $\\neg (A \\land B)$ | $\\neg A \\lor \\neg B$ |",
+  "| --- | --- | --- | --- |",
+  "| T | T | F | [[T / F {correct}]] |",
+  "| T | F | T | [[F / T {correct}]] |",
+  "| F | T | [[F / T {correct}]] | T |",
+  "",
+  "So $\\neg (A \\land B)$ [[$\\equiv$ {correct} / $\\not\\equiv$]] $\\neg A \\lor \\neg B$.",
+  "**Explain:** x",
+])
+
+export const Choose: Story = {
+  render: () => {
+    if (!chooseSection.ok || !chooseSection.section.choose)
+      throw new Error("bad choose story")
+    return <ChooseAnswerInput spec={chooseSection.section.choose} onChange={() => {}} />
+  },
+}
+
+export const ChooseMarkedAnswer: Story = {
+  render: () => {
+    if (!chooseSection.ok || !chooseSection.section.choose)
+      throw new Error("bad choose story")
+    return (
+      <ChooseAnswerView
+        spec={chooseSection.section.choose}
+        picks={[0, 1, 1, 0]}
+        right={[false, true, true, true]}
       />
     )
   },

@@ -1,5 +1,17 @@
 import { slideMarkdownToSafeHtml } from "@/features/decks/render-slide-markdown"
-import { expectedAnswerLatex } from "@/features/math-input/answer"
+import { expectedAnswerLatex, type MathAnswerSpec } from "@/features/math-input/answer"
+import { decodeChoice, fillChooseBody } from "@/features/math-input/choose"
+
+/** A `**Choose:**` body with each blank's correct option filled in, in bold. */
+function chooseAnswerMarkdown(spec: MathAnswerSpec): string {
+  const choose = spec.choose
+  if (!choose) return ""
+  return fillChooseBody(choose.body, (i) => {
+    const want = spec.fields[i]?.answers[0]
+    const index = want?.kind === "expression" ? decodeChoice(want.latex) : null
+    return index != null ? `**${choose.options[i][index]}**` : "?"
+  })
+}
 import {
   mcqAnswerKey,
   type ContentBlock,
@@ -77,7 +89,10 @@ export function renderLessonBlock(block: LessonBlock): RenderedLessonBlock {
       titleHtml: htmlFor(block.title ?? ""),
       promptHtml: htmlFor(block.prompt),
       explanationHtml: htmlFor(block.explanation),
-      answerHtml: htmlFor(`$$${expectedAnswerLatex(block)}$$`),
+      // A choose block reads best as its own text with the right options filled in.
+      answerHtml: block.choose
+        ? htmlFor(chooseAnswerMarkdown(block))
+        : htmlFor(`$$${expectedAnswerLatex(block)}$$`),
     }
   }
   if (block.type === "reveal") {

@@ -83,6 +83,10 @@ Matrix answer — the student chooses the rows × columns themselves (getting th
 - Grading is exact (to 1e-9) unless `**Tolerance:**` is given — add one when the prompt says
   "to 2 decimal places", otherwise `0.33` is wrong for $\frac13$.
 - Prefer input cards over MCQs when the answer is a computed value; MCQs suit conceptual choices.
+- **Fill in from choices**: put a `**Choose:**` block (Markdown, tables OK) in place of the
+  `**Answer:**` lines, with each blank written `[[a / b {correct}]]` (2–6 options, max 12 blanks),
+  then the required `**Explain:**`. The student picks an option per blank; graded all or nothing.
+  Syntax and rules are the same as in decks (`deck-format.md` → "Fill in the blanks from choices").
 
 ## Content card
 ```

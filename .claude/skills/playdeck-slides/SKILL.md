@@ -33,7 +33,8 @@ explanations that walk through the steps (`We are given the system` → coloured
    would write on paper (`deck-format.md` → "Question types at a glance"): a number or
    expression → typed; a matrix → typed matrix; several unknowns → several inputs; "find all"
    → `**Order:** any`; a formula with gaps → template; "which form/statement is right" → MCQ or
-   Roman-numeral MCQ; a drawing → box plot / plot / Venn / tree. Show the plan only if the
+   Roman-numeral MCQ; blanks with a few fixed choices (truth-table T/F cells, is/isn't, ≡/≢)
+   → `**Choose:**`; a drawing → box plot / plot / Venn / tree. Show the plan only if the
    request was ambiguous or the source is huge.
 3. **Write** following `my-style.md` and `deck-format.md` exactly. Copy shapes from the example deck.
 4. **Validate** — always, before reporting done:

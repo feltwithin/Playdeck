@@ -10,7 +10,9 @@ import {
   type MathAnswerSpec,
 } from "@/features/math-input/answer"
 import { BoxplotAnswerInput } from "@/features/math-input/components/boxplot-answer-input"
+import { ChooseAnswerInput } from "@/features/math-input/components/choose-answer-input"
 import { PlotAnswerInput } from "@/features/math-input/components/plot-answer-input"
+import { encodeChoice } from "@/features/math-input/choose"
 import { decodePlot } from "@/features/math-input/plot"
 import { LatexMath } from "@/features/math-input/components/latex-math"
 import { MathAnswerInput } from "@/features/math-input/components/math-answer-input"
@@ -92,6 +94,21 @@ export function MathAnswerFields({
         onChange={(latex) => setAt(0, latex ? { kind: "expression", latex } : null)}
         disabled={disabled}
         className={className}
+      />
+    )
+  }
+
+  if (spec.choose) {
+    return (
+      <ChooseAnswerInput
+        spec={spec.choose}
+        onChange={(values) =>
+          setResponses(
+            values.map((v) => (v == null ? null : { kind: "expression", latex: encodeChoice(v) }))
+          )
+        }
+        disabled={disabled}
+        className={cn("text-lg", className)}
       />
     )
   }

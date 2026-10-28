@@ -30,6 +30,7 @@ If this file disagrees with the code, trust the code and fix this file.
 | Plot the points | `**Plot:**` grid + one `**Answer:**` | taps the missing points |
 | Shade a Venn | `**Venn:**` sets + one `**Answer:**` | taps regions |
 | Fill in a tree | `**Tree:**` branches with `\blank{…}` | types into branch/node blanks |
+| Fill in from choices | `**Choose:**` Markdown with `[[a / b {correct}]]` blanks (max 12) | picks an option in each blank |
 | Poll (ungraded) | `1.` … `n.` (2–5), no `{correct}`, nothing after | votes |
 
 There is **no multi-select** in decks (exactly one `{correct}`). For "which statements are
@@ -146,6 +147,23 @@ Two or three single capital letters. Operators: `\cap` `\cup` `\setminus` `'` / 
 ```
 `- branch label => node label`, two spaces per level (max depth 4, 24 nodes). Answers live in
 `\blank{…}`; no `**Answer:**` lines.
+
+## Fill in the blanks from choices
+```
+**Choose:**
+| $A$ | $B$ | $A \lor B$ |
+| --- | --- | --- |
+| T | F | [[T {correct} / F]] |
+| F | F | [[T / F {correct}]] |
+
+So $\neg(A \land B)$ [[$\equiv$ {correct} / $\not\equiv$]] $\neg A \lor \neg B$.
+```
+The `**Choose:**` body is Markdown (text, tables, inline math). Each `[[…]]` blank lists 2–6
+options separated by ` / `, exactly one marked `{correct}`, shown in author order; up to 12
+blanks. The student taps each blank and picks an option; it's graded all or nothing, and the
+reveal marks each blank right or wrong. A blank can't sit inside `$…$`: put it between two math
+spans. Nothing but `**Explain:**` may follow (no `**Answer:**`/`**Input:**`/`**Order:**`).
+Use it for Math Academy "choose" fill-ins: truth-table cells, is / isn't, ≡ / ≢, which law.
 
 ## Poll (ungraded audience vote)
 ```

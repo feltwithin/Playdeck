@@ -235,6 +235,11 @@ Allowed formats:
     lines. The node label may be empty (`- 0.5 =>`). Use it for probability trees: branch
     probabilities, the complement branch, and the path products that feed the total-probability and
     Bayes rules. Leave some labels given so the student fills only the informative ones.
+  - **Fill in from choices**: a `**Choose:**` block of Markdown (text, tables, inline math) whose
+    `[[a / b {correct}]]` blanks each list 2–6 options separated by ` / `, exactly one `{correct}`,
+    up to 12 blanks, no `**Answer:**` lines. Graded all or nothing; the reveal marks each blank.
+    A blank can't sit inside `$…$`. Use it for truth-table cells, is / isn't, ≡ / ≢ and similar
+    fixed-choice fill-ins, never for a value the student should compute and type.
 - **multi-select mcq** ("select all that apply"): the same block with a list,
   `**Correct:** 1, 3` (or `A, C`). Two or more correct options and at least one wrong one;
   still exactly 5 options. Graded all or nothing: the student must tick exactly the correct

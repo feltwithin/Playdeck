@@ -87,7 +87,9 @@ function validateDeck(md: string, r: Report) {
       if (q.explanation) checkMath(`${at} explanation`, q.explanation, r)
       if (q.input) {
         const { input } = q
-        const widget = input.boxplot
+        const widget = input.choose
+          ? "choose"
+          : input.boxplot
           ? "boxplot"
           : input.plot
             ? "plot"
@@ -104,6 +106,13 @@ function validateDeck(md: string, r: Report) {
                       : "typed"
         bump(r, widget)
         // Widget answers are encodings checked by their own parsers, not math.
+        if (input.choose) {
+          checkMath(`${at} choose body`, input.choose.body, r)
+          input.choose.options.forEach((opts, n) =>
+            opts.forEach((o) => checkMath(`${at} blank ${n + 1} option`, o, r))
+          )
+          return
+        }
         if (input.boxplot || input.plot || input.venn) return
         if (input.template) checkMath(`${at} template`, `$$${input.template}$$`, r)
         input.fields.forEach((f, n) => {

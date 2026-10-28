@@ -26,8 +26,17 @@
  *
  * Fill in a tree: a `**Tree:**` block of branches whose labels hold
  * `\blank{answer}`s, graded in place like a template; see `tree.ts`.
+ *
+ * Fill in the blanks from choices: a `**Choose:**` Markdown block whose
+ * `[[a / b {correct}]]` slots the student picks from; see `choose.ts`.
  */
 
+import {
+  decodeChoice,
+  encodeChoice,
+  parseChooseBody,
+  type ChooseSpec,
+} from "@/features/math-input/choose"
 import {
   boxplotAnswerToLatex,
   isBoxplotLatex,
@@ -80,6 +89,8 @@ export type MathAnswerSpec = {
   venn?: VennSpec
   /** A tree with blanks in its labels (`\blank{i}`); blank i is field i, graded in place. */
   tree?: TreeSpec
+  /** Markdown with choice slots (`[[i]]`); slot i is field i, its answer the encoded option. */
+  choose?: ChooseSpec
 }
 
 export const MAX_INPUT_FIELDS = 6
@@ -92,6 +103,7 @@ const BOXPLOT_RE = /^\*\*Boxplot:\*\*\s*(.*)$/
 const PLOT_RE = /^\*\*Plot:\*\*\s*(.*)$/
 const VENN_RE = /^\*\*Venn:\*\*\s*(.*)$/
 const TREE_RE = /^\*\*Tree:\*\*\s*(.*)$/
+const CHOOSE_RE = /^\*\*Choose:\*\*\s*(.*)$/
 const ORDER_RE = /^\*\*Order:\*\*\s*(.*)$/
 const TOLERANCE_RE = /^\*\*Tolerance:\*\*\s*(.*)$/
 const EXPLAIN_RE = /^(?:\*\*Explain:\*\*|Explain:)\s*(.*)$/i
@@ -100,7 +112,7 @@ const MATRIX_ENV_RE = /^\\begin\{([pbBvV]?matrix)\}([\s\S]*)\\end\{\1\}$/
 
 /** True when a block has an `**Answer:**` or `**Template:**` marker at the start of a line. */
 export function hasAnswerMarker(text: string): boolean {
-  return /^\s*\*\*(?:Answer|Template|Boxplot|Plot|Venn|Tree):\*\*/m.test(text)
+  return /^\s*\*\*(?:Answer|Template|Boxplot|Plot|Venn|Tree|Choose):\*\*/m.test(text)
 }
 
 /** True for a line that starts the answer section or follows it. */
@@ -113,6 +125,7 @@ export function isAnswerSectionMarker(line: string): boolean {
     PLOT_RE.test(tr) ||
     VENN_RE.test(tr) ||
     TREE_RE.test(tr) ||
+    CHOOSE_RE.test(tr) ||
     INPUT_RE.test(tr) ||
     ORDER_RE.test(tr) ||
     TOLERANCE_RE.test(tr) ||
@@ -198,7 +211,8 @@ export function isSingleInput(spec: MathAnswerSpec): boolean {
     !spec.boxplot &&
     !spec.plot &&
     !spec.venn &&
-    !spec.tree
+    !spec.tree &&
+    !spec.choose
   )
 }
 
@@ -357,6 +371,16 @@ export function fieldsToLatex(
       ? vennAnswerToLatex(spec.venn, a.latex)
       : "\\text{(nothing shaded)}"
   }
+  if (spec.choose) {
+    const choose = spec.choose
+    return answers
+      .map((answer, i) => {
+        const index = answer?.kind === "expression" ? decodeChoice(answer.latex) : null
+        const option = index != null ? choose.options[i]?.[index] : undefined
+        return `(${i + 1})\\ ${option != null ? labelToLatex(option) : "\\text{?}"}`
+      })
+      .join(",\\quad ")
+  }
   if (spec.tree) {
     return treeToLatex(spec.tree, (label) =>
       fillTemplate(label, (i) =>
@@ -404,6 +428,7 @@ export function parseAnswerSection(
   let plotRaw: string | undefined
   let vennRaw: string | undefined
   let treeRaw: string | undefined
+  let chooseRaw: string | undefined
   let toleranceRaw: string | undefined
   let orderRaw: string | undefined
   let explanation: string | undefined
@@ -424,6 +449,7 @@ export function parseAnswerSection(
     const plotMatch = PLOT_RE.exec(tr)
     const vennMatch = VENN_RE.exec(tr)
     const treeMatch = TREE_RE.exec(tr)
+    const chooseMatch = CHOOSE_RE.exec(tr)
     const inputMatch = INPUT_RE.exec(tr)
     const orderMatch = ORDER_RE.exec(tr)
     const toleranceMatch = TOLERANCE_RE.exec(tr)
@@ -434,6 +460,7 @@ export function parseAnswerSection(
       plotMatch ??
       vennMatch ??
       treeMatch ??
+      chooseMatch ??
       inputMatch ??
       orderMatch ??
       toleranceMatch
@@ -480,6 +507,11 @@ export function parseAnswerSection(
         return { ok: false, reason: "Only one **Tree:** is allowed." }
       }
       treeRaw = joined
+    } else if (chooseMatch) {
+      if (chooseRaw != null) {
+        return { ok: false, reason: "Only one **Choose:** is allowed." }
+      }
+      chooseRaw = joined
     } else if (inputMatch) {
       if (rawFields.length > 0 && !usesInputs) {
         return {
@@ -508,8 +540,27 @@ export function parseAnswerSection(
   let plot: PlotSpec | undefined
   let venn: VennSpec | undefined
   let tree: TreeSpec | undefined
+  let choose: ChooseSpec | undefined
   const fields: MathInputField[] = []
-  if (vennRaw != null) {
+  if (chooseRaw != null) {
+    if (
+      vennRaw != null || treeRaw != null || plotRaw != null || boxplotRaw != null ||
+      templateRaw != null || rawFields.length > 0 || orderRaw != null || toleranceRaw != null
+    ) {
+      return {
+        ok: false,
+        reason: "A **Choose:** holds its answers in [[…]] blanks; drop the other answer lines (only **Explain:** may follow).",
+      }
+    }
+    const parsed = parseChooseBody(chooseRaw, MAX_TEMPLATE_BLANKS)
+    if (!parsed.ok) return parsed
+    choose = parsed.spec
+    fields.push(
+      ...parsed.correct.map((index) => ({
+        answers: [{ kind: "expression" as const, latex: encodeChoice(index) }],
+      }))
+    )
+  } else if (vennRaw != null) {
     if (plotRaw != null || boxplotRaw != null || templateRaw != null || treeRaw != null || usesInputs || orderRaw != null) {
       return {
         ok: false,
@@ -654,6 +705,7 @@ export function parseAnswerSection(
       ...(plot != null ? { plot } : {}),
       ...(venn != null ? { venn } : {}),
       ...(tree != null ? { tree } : {}),
+      ...(choose != null ? { choose } : {}),
       ...(explanation != null ? { explanation } : {}),
     },
   }

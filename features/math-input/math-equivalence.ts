@@ -6,6 +6,7 @@ import type {
   MathInputField,
 } from "@/features/math-input/answer"
 import { gradeBoxplot, isBoxplotLatex } from "@/features/math-input/boxplot"
+import { decodeChoice, isChoiceLatex } from "@/features/math-input/choose"
 import { gradePlot, isPlotLatex } from "@/features/math-input/plot"
 import { gradeVenn, isVennLatex } from "@/features/math-input/venn"
 
@@ -264,6 +265,9 @@ export async function gradeInput(
       ? "correct"
       : "incorrect"
   }
+  if (spec.choose) {
+    return gradeChoices(spec, responses) ? "correct" : "incorrect"
+  }
   if (spec.venn) {
     const want = spec.fields[0].answers[0]
     const got = responses[0]
@@ -282,12 +286,31 @@ export async function gradeInput(
   return ok ? "correct" : "incorrect"
 }
 
+/** Per slot of a `**Choose:**`: did the student pick the right option? */
+export function choiceSlotsCorrect(
+  spec: MathAnswerSpec,
+  responses: readonly (InputResponse | null | undefined)[]
+): boolean[] {
+  return spec.fields.map((field, i) => {
+    const want = field.answers[0]
+    const got = responses[i]
+    if (want?.kind !== "expression" || got?.kind !== "expression") return false
+    const index = decodeChoice(got.latex)
+    return index != null && index === decodeChoice(want.latex)
+  })
+}
+
+function gradeChoices(spec: MathAnswerSpec, responses: readonly InputResponse[]): boolean {
+  return choiceSlotsCorrect(spec, responses).every(Boolean)
+}
+
 /** Authoring check: does an expected answer parse cleanly? */
 export async function answerParses(answer: MathAnswer): Promise<boolean> {
   // A box-plot answer is checked when it is authored (`parseBoxplotAnswer`), not by the CAS.
   if (answer.kind === "expression" && isBoxplotLatex(answer.latex)) return true
   if (answer.kind === "expression" && isPlotLatex(answer.latex)) return true
   if (answer.kind === "expression" && isVennLatex(answer.latex)) return true
+  if (answer.kind === "expression" && isChoiceLatex(answer.latex)) return true
   const ce = await loadComputeEngine()
   const cells =
     answer.kind === "expression" ? [answer.latex] : answer.rows.flat()

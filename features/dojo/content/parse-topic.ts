@@ -762,6 +762,7 @@ function parseItemChunk(
       ...(block.plot != null ? { plot: block.plot } : {}),
       ...(block.venn != null ? { venn: block.venn } : {}),
       ...(block.tree != null ? { tree: block.tree } : {}),
+      ...(block.choose != null ? { choose: block.choose } : {}),
     }
     return { ...base, format: "input", answerSpec }
   }

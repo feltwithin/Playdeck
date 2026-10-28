@@ -47,6 +47,7 @@ export const mathAnswerSpecValidator = v.object({
       nodes: v.array(v.object({ parent: v.number(), edge: v.string(), node: v.string() })),
     })
   ),
+  choose: v.optional(v.object({ body: v.string(), options: v.array(v.array(v.string())) })),
 })
 
 /** Mirrors `LessonBlock` (features/takeaway/parse-lesson-blocks.ts). */
