@@ -11,6 +11,10 @@ import {
 } from "@/features/math-input/answer"
 import { BoxplotAnswerInput } from "@/features/math-input/components/boxplot-answer-input"
 import { ChooseAnswerInput } from "@/features/math-input/components/choose-answer-input"
+import { KmapAnswerInput } from "@/features/math-input/components/kmap-answer-input"
+import { LogicAnswerInput } from "@/features/math-input/components/logic-answer-input"
+import { TruthTableAnswerInput } from "@/features/math-input/components/truth-table-answer-input"
+import { decodeLogicTable } from "@/features/math-input/logic"
 import { PlotAnswerInput } from "@/features/math-input/components/plot-answer-input"
 import { encodeChoice } from "@/features/math-input/choose"
 import { decodePlot } from "@/features/math-input/plot"
@@ -24,6 +28,8 @@ type Props = {
   spec: MathAnswerSpec
   /** One response per field, or null while any field is still empty. */
   onChange: (responses: MathAnswer[] | null) => void
+  /** The answer has been shown: mark the student's wrong cells (truth tables, K-maps). */
+  reveal?: boolean
   disabled?: boolean
   className?: string
 }
@@ -36,6 +42,7 @@ type Props = {
 export function MathAnswerFields({
   spec,
   onChange,
+  reveal = false,
   disabled = false,
   className,
 }: Props) {
@@ -92,6 +99,41 @@ export function MathAnswerFields({
       <VennAnswerInput
         spec={spec.venn}
         onChange={(latex) => setAt(0, latex ? { kind: "expression", latex } : null)}
+        disabled={disabled}
+        className={className}
+      />
+    )
+  }
+
+  if (spec.logic) {
+    const logic = spec.logic
+    const toAnswer = (latex: string | null): MathAnswer | null => (latex ? { kind: "expression", latex } : null)
+    const expected = spec.fields.map((f) => {
+      const a = f.answers[0]
+      return a?.kind === "expression" ? decodeLogicTable(a.latex) : null
+    })
+    if (logic.mode === "table") {
+      return (
+        <TruthTableAnswerInput
+          spec={logic}
+          marks={reveal ? expected : undefined}
+          onChange={(values) => setResponses(values.map(toAnswer))}
+          disabled={disabled}
+          className={className}
+        />
+      )
+    }
+    if (logic.mode === "expr") {
+      return (
+        <LogicAnswerInput spec={logic} onChange={(latex) => setAt(0, toAnswer(latex))} disabled={disabled} className={className} />
+      )
+    }
+    return (
+      <KmapAnswerInput
+        spec={logic}
+        given={logic.mode === "group" ? (expected[0] ?? undefined) : undefined}
+        marks={reveal && logic.mode === "kmap" ? expected[0] : undefined}
+        onChange={(latex) => setAt(0, toAnswer(latex))}
         disabled={disabled}
         className={className}
       />

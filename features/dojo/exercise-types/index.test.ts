@@ -46,6 +46,18 @@ describe("exercise type samples", () => {
     expect(await gradeInput(spec, [r("venn:10,11")])).toBe("incorrect")
   })
 
+  it("grades the logic samples", async () => {
+    const r = (latex: string) => ({ kind: "expression" as const, latex })
+    const spec = (id: string) =>
+      parseTopic(sampleTopicMarkdown(EXERCISE_TYPES.find((t) => t.id === id)!.sample)).topic!.items[0].answerSpec!
+    expect(await gradeInput(spec("logic"), [r("logic:=CD + AB")])).toBe("correct")
+    expect(await gradeInput(spec("logic"), [r("logic:=AB + CD + ABC")])).toBe("incorrect")
+    expect(await gradeInput(spec("truth-table"), [r("logic:00010111")])).toBe("correct")
+    expect(await gradeInput(spec("kmap"), [spec("kmap").fields[0].answers[0]])).toBe("correct")
+    expect(await gradeInput(spec("kmap-group"), [r("logic:loops:0,2,8,10;7,15")])).toBe("correct")
+    expect(await gradeInput(spec("kmap-group"), [r("logic:loops:0,2,8,10;15")])).toBe("incorrect")
+  })
+
   it("grades the tree sample", async () => {
     const type = EXERCISE_TYPES.find((t) => t.id === "tree")!
     const item = parseTopic(sampleTopicMarkdown(type.sample)).topic!.items[0]

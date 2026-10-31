@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="314" height="216" viewBox="0 0 314 216">
+<g font-family="ui-monospace, Menlo, monospace" fill="#1a1a1a">
+<text x="62" y="22" text-anchor="end" font-family="serif" font-style="italic" font-size="15">A\BC</text>
+<text x="98.0" y="38" text-anchor="middle" font-size="14" fill="#666">00</text>
+<text x="154.0" y="38" text-anchor="middle" font-size="14" fill="#666">01</text>
+<text x="210.0" y="38" text-anchor="middle" font-size="14" fill="#666">11</text>
+<text x="266.0" y="38" text-anchor="middle" font-size="14" fill="#666">10</text>
+<text x="60" y="81.0" text-anchor="end" font-size="14" fill="#666">0</text>
+<text x="60" y="137.0" text-anchor="end" font-size="14" fill="#666">1</text>
+<text x="74" y="60" font-size="10" fill="#9a9a9a">0</text>
+<text x="98.0" y="83.0" text-anchor="middle" font-size="20" font-weight="400" fill="#c4c4c4">1</text>
+<text x="130" y="60" font-size="10" fill="#9a9a9a">1</text>
+<text x="154.0" y="83.0" text-anchor="middle" font-size="20" font-weight="400" fill="#c4c4c4">1</text>
+<text x="186" y="60" font-size="10" fill="#9a9a9a">3</text>
+<text x="210.0" y="83.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1a1a">0</text>
+<text x="242" y="60" font-size="10" fill="#9a9a9a">2</text>
+<text x="266.0" y="83.0" text-anchor="middle" font-size="20" font-weight="400" fill="#c4c4c4">1</text>
+<text x="74" y="116" font-size="10" fill="#9a9a9a">4</text>
+<text x="98.0" y="139.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1a1a">0</text>
+<text x="130" y="116" font-size="10" fill="#9a9a9a">5</text>
+<text x="154.0" y="139.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1a1a">0</text>
+<text x="186" y="116" font-size="10" fill="#9a9a9a">7</text>
+<text x="210.0" y="139.0" text-anchor="middle" font-size="20" font-weight="700" fill="#1a1a1a">0</text>
+<text x="242" y="116" font-size="10" fill="#9a9a9a">6</text>
+<text x="266.0" y="139.0" text-anchor="middle" font-size="20" font-weight="400" fill="#c4c4c4">1</text>
+<line x1="70" y1="104" x2="294" y2="104" stroke="#d0d0d0" stroke-width="1"/>
+<line x1="126" y1="48" x2="126" y2="160" stroke="#d0d0d0" stroke-width="1"/>
+<line x1="182" y1="48" x2="182" y2="160" stroke="#d0d0d0" stroke-width="1"/>
+<line x1="238" y1="48" x2="238" y2="160" stroke="#d0d0d0" stroke-width="1"/>
+<rect x="70" y="48" width="224" height="112" rx="10" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+<clipPath id="ex2-3e-map"><rect x="70" y="48" width="224" height="112"/></clipPath>
+<g clip-path="url(#ex2-3e-map)">
+<rect x="186" y="52" width="48" height="104" rx="12" fill="#3b5bdb" fill-opacity="0.08" stroke="#3b5bdb" stroke-width="2.5"/>
+<rect x="77" y="111" width="98" height="42" rx="12" fill="#2f9e44" fill-opacity="0.08" stroke="#2f9e44" stroke-width="2.5"/>
+</g>
+<text x="70" y="194" font-family="serif" font-style="italic" font-size="18" fill="#3b5bdb">(B' + C')</text>
+<text x="183" y="194" font-family="serif" font-style="italic" font-size="18" fill="#2f9e44">(A' + B)</text>
+</g></svg>

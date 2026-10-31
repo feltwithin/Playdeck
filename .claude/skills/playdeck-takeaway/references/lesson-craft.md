@@ -12,8 +12,8 @@ Typical concept section: 1–3 content cards, 2 MCQs. Alternate; avoid more than
 1. `## Welcome` — hook, "you will learn to" bullets, how the cards work. Not an MCQ.
 2. Concept sections, easiest/most foundational first (prerequisite order, not source order, if
    they differ).
-3. Optional **mixed practice** block (e.g. `## Battle Royale: Topic`, 5–12 MCQs titled
-   `## Check: Battle Royale`) once the tools exist — interleaving old and new, with at least two
+3. Optional **mixed practice** block (e.g. `## Last Questions: Topic`, 5–12 MCQs titled
+   `## Check: Last Questions`; never "Battle Royale") once the tools exist — interleaving old and new, with at least two
    MCQs that need a *choice* of method. Put one before the Wrap-Up in lessons with 4+ sections.
 4. `## Wrap-Up` — bullet recap (+ `Next up:` for non-final series parts).
 5. `## Check: Final` — one MCQ that exercises the lesson's core skill.

@@ -4,7 +4,9 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Check, X } from "@react-zero-ui/icon-sprite"
 
 import type { MathAnswer } from "@/features/math-input/answer"
+import { KmapAnswerInput } from "@/features/math-input/components/kmap-answer-input"
 import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
+import { decodeLogicTable, minimalLoops } from "@/features/math-input/logic"
 import { gradeInput } from "@/features/math-input/math-equivalence"
 import { LazyLessonCard } from "@/features/takeaway/components/lazy-lesson-card"
 import {
@@ -184,12 +186,31 @@ function ExplanationBox({ html }: { html: string }) {
   )
 }
 
-function AnswerBox({ html }: { html: string }) {
+function AnswerBox({ html, children }: { html: string; children?: React.ReactNode }) {
   return (
     <div className="animate-pop rounded-2xl border-2 border-success/50 bg-success-soft/60 px-4 py-3 in-[.live-frost]:border in-[.live-frost]:border-[rgb(34_168_106/0.5)] in-[.live-frost]:bg-[rgb(222_247_234/0.7)]">
       <p className="mb-1 text-sm font-extrabold text-success-edge">Answer</p>
+      {children}
       <SafeHtml html={html} className={cn("math-scroll-x", MD_SPACED)} />
     </div>
+  )
+}
+
+/** A grouping question's answer drawn as loops on its K-map. */
+function KmapLoopsAnswer({ block }: { block: InputLessonBlock }) {
+  const logic = block.logic
+  const want = block.fields[0]?.answers[0]
+  const table = want?.kind === "expression" ? decodeLogicTable(want.latex) : null
+  if (logic?.mode !== "group" || !table) return null
+  return (
+    <KmapAnswerInput
+      spec={logic}
+      given={table}
+      initialLoops={minimalLoops(logic.vars.length, table, logic.minimal ?? "sop")}
+      onChange={() => {}}
+      disabled
+      className="mb-2"
+    />
   )
 }
 
@@ -569,7 +590,12 @@ const InputCard = memo(function InputCard({
     >
       <SafeHtml html={rendered.promptHtml} className={MD_PROMPT} />
 
-      <MathAnswerFields spec={block} onChange={setResponse} disabled={locked} />
+      <MathAnswerFields
+        spec={block}
+        onChange={setResponse}
+        reveal={status === "incorrect" && meta.answerShown}
+        disabled={locked}
+      />
 
       {answered ? null : !submitted ? (
         <div className="flex justify-end">
@@ -638,7 +664,9 @@ const InputCard = memo(function InputCard({
       )}
 
       {answered || (status === "incorrect" && meta.answerShown) ? (
-        <AnswerBox html={rendered.answerHtml} />
+        <AnswerBox html={rendered.answerHtml}>
+          <KmapLoopsAnswer block={block} />
+        </AnswerBox>
       ) : null}
       {rendered.explanationHtml &&
       (answered ||

@@ -87,6 +87,11 @@ Matrix answer — the student chooses the rows × columns themselves (getting th
   `**Answer:**` lines, with each blank written `[[a / b {correct}]]` (2–6 options, max 12 blanks),
   then the required `**Explain:**`. The student picks an option per blank; graded all or nothing.
   Syntax and rules are the same as in decks (`deck-format.md` → "Fill in the blanks from choices").
+- **Boolean logic**: a `**Logic:**` (typed expression, optional `minimal sop|pos`), `**TruthTable:**`
+  (tap the output cells) or `**KMap:**` (tap cells; `group` = loop a minimal cover) line before the
+  `**Answer:**` line(s), then the required `**Explain:**`. Rules: `deck-format.md` → "Boolean logic".
+  The other widgets (`**Input:**`, `**Template:**`, `**Venn:**`, `**Tree:**`, `**Plot:**`, `**Boxplot:**`)
+  work in lessons too, exactly as in decks.
 
 ## Content card
 ```

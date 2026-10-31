@@ -31,6 +31,9 @@ If this file disagrees with the code, trust the code and fix this file.
 | Shade a Venn | `**Venn:**` sets + one `**Answer:**` | taps regions |
 | Fill in a tree | `**Tree:**` branches with `\blank{…}` | types into branch/node blanks |
 | Fill in from choices | `**Choose:**` Markdown with `[[a / b {correct}]]` blanks (max 12) | picks an option in each blank |
+| Boolean expression | `**Logic:**` variables (+ `minimal sop`/`pos`) + one `**Answer:**` | types e.g. `A'B + CD` |
+| Truth table | `**TruthTable:** x, y -> F, G` + one `**Answer:**` per output | taps output cells 0/1(/X) |
+| K-map | `**KMap:**` variables (+ `dontcare`, `group`) + one `**Answer:**` | taps cells, or loops groups |
 | Poll (ungraded) | `1.` … `n.` (2–5), no `{correct}`, nothing after | votes |
 
 There is **no multi-select** in decks (exactly one `{correct}`). For "which statements are
@@ -134,6 +137,38 @@ prompt). Every point, given or answered, must lie on the grid (multiples of each
 **Answer:** (A \cup B) \cap C'
 ```
 Two or three single capital letters. Operators: `\cap` `\cup` `\setminus` `'` / `^c`, parentheses.
+
+## Boolean logic (expression, truth table, K-map)
+```
+**Logic:** A, B, C, D minimal sop
+**Answer:** AB + CD
+```
+```
+**TruthTable:** x, y, z -> A, B, C
+**Answer:** A = m(2,3,7)
+**Answer:** B = m(0,1,5,6)
+**Answer:** C = m(1,3,4,6)
+```
+```
+**KMap:** A, B, C, D dontcare
+**Answer:** m(2,8,10,15) d(0,1,3,7)
+```
+```
+**KMap:** A, B, C, D group
+**Answer:** m(2,8,10,15) d(0,1,3,7)
+```
+- Variables: 2–4 single letters, the first is the MSB (row $i$ of the table spells $i$ in binary).
+- A function is `m(…)` (minterms), `M(…)` (maxterms), with an optional `d(…)` (don't cares), or an
+  expression: `'` or `\overline{…}` NOT, letters side by side (or `\cdot`) AND, `+` OR, `\oplus`.
+  Precedence NOT > AND > XOR > OR.
+- `**Logic:**` is graded by truth table. `minimal sop` / `minimal pos` also require that form with
+  the fewest terms, then literals; a non-minimal key is a parse error (the message gives a minimal one).
+- `**TruthTable:**` takes one `**Answer:**` per output, in order (`A = …` names are checked). Add
+  `dontcare` to let students enter X; then the key's X cells must be X.
+- `**KMap:**` uses Gray order. 4 variables put AB across the top and CD down the side (Lec 5's
+  worked examples); `rows=wx cols=yz` overrides. 3 variables put the first down the side.
+  `dontcare` allows X. `group` shows the answer's map and the student loops the 1s (`group pos`:
+  the 0s); graded as a minimal cover (valid rectangles, every 1 covered, fewest loops and literals).
 
 ## Fill in a tree
 ```

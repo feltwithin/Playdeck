@@ -23,7 +23,7 @@ if (!files.length || files.some((f) => !fs.existsSync(f))) {
 function classify(seg) {
   if (/^\s*\*\*Step:\*\*/m.test(seg)) return "reveal"
   if (/\*\*Correct:\*\*/i.test(seg) || /^Correct:\s*\S/m.test(seg)) return "mcq"
-  if (/^\s*\*\*Answer:\*\*/m.test(seg) && /\*\*Explain:\*\*/i.test(seg)) return "input"
+  if (/^\s*\*\*(?:Answer|Template|Tree|Choose):\*\*/m.test(seg) && /\*\*Explain:\*\*/i.test(seg)) return "input"
   return "content"
 }
 
@@ -64,7 +64,7 @@ for (const file of files) {
   // Concept-section estimate: distinct content titles that aren't examples/framing.
   const sections = new Set(
     cards
-      .filter((c) => c.kind === "content" && !/worked example|example|continued|step \d|welcome|wrap-?up|battle|back to basics|extra practice|part \d|exam /i.test(c.title))
+      .filter((c) => c.kind === "content" && !/worked example|example|continued|step \d|welcome|wrap-?up|battle|last questions|back to basics|extra practice|part \d|exam /i.test(c.title))
       .map((c) => c.title)
   ).size
   if (!practice && sections > 12) warns.push(`~${sections} distinct concept cards: check this isn't two lessons.`)

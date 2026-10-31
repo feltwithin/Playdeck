@@ -7,6 +7,7 @@ import type {
 } from "@/features/math-input/answer"
 import { gradeBoxplot, isBoxplotLatex } from "@/features/math-input/boxplot"
 import { decodeChoice, isChoiceLatex } from "@/features/math-input/choose"
+import { gradeLogic, isLogicLatex } from "@/features/math-input/logic"
 import { gradePlot, isPlotLatex } from "@/features/math-input/plot"
 import { gradeVenn, isVennLatex } from "@/features/math-input/venn"
 
@@ -277,6 +278,16 @@ export async function gradeInput(
       ? "correct"
       : "incorrect"
   }
+  if (spec.logic) {
+    const logic = spec.logic
+    return spec.fields.every((field, i) => {
+      const want = field.answers[0]
+      const got = responses[i]
+      return want?.kind === "expression" && got.kind === "expression" && gradeLogic(logic, want.latex, got.latex)
+    })
+      ? "correct"
+      : "incorrect"
+  }
   const ce = await loadComputeEngine()
   const ok = spec.anyOrder
     ? matchAnyOrder(ce, spec.fields, responses, spec.tolerance)
@@ -311,6 +322,7 @@ export async function answerParses(answer: MathAnswer): Promise<boolean> {
   if (answer.kind === "expression" && isPlotLatex(answer.latex)) return true
   if (answer.kind === "expression" && isVennLatex(answer.latex)) return true
   if (answer.kind === "expression" && isChoiceLatex(answer.latex)) return true
+  if (answer.kind === "expression" && isLogicLatex(answer.latex)) return true
   const ce = await loadComputeEngine()
   const cells =
     answer.kind === "expression" ? [answer.latex] : answer.rows.flat()

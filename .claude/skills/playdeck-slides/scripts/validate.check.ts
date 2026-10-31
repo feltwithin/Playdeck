@@ -87,7 +87,9 @@ function validateDeck(md: string, r: Report) {
       if (q.explanation) checkMath(`${at} explanation`, q.explanation, r)
       if (q.input) {
         const { input } = q
-        const widget = input.choose
+        const widget = input.logic
+          ? `logic-${input.logic.mode}`
+          : input.choose
           ? "choose"
           : input.boxplot
           ? "boxplot"
@@ -113,7 +115,8 @@ function validateDeck(md: string, r: Report) {
           )
           return
         }
-        if (input.boxplot || input.plot || input.venn) return
+        // Logic keys (incl. "minimal" ones) are checked by parseLogicAnswers when parsed.
+        if (input.boxplot || input.plot || input.venn || input.logic) return
         if (input.template) checkMath(`${at} template`, `$$${input.template}$$`, r)
         input.fields.forEach((f, n) => {
           if (f.label) checkMath(`${at} input ${n + 1} label`, f.label, r)

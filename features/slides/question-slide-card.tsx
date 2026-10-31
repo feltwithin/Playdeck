@@ -712,6 +712,14 @@ function TypedAnswerBody({
           ? "Students add the missing points to the grid on their device."
           : input.venn
             ? "Students shade the regions of the Venn diagram on their device."
+            : input.logic
+            ? input.logic.mode === "expr"
+              ? "Students type a Boolean expression on their device."
+              : input.logic.mode === "table"
+                ? "Students fill in the truth table on their device."
+                : input.logic.mode === "kmap"
+                  ? "Students fill in the K-map on their device."
+                  : "Students loop the groups of the K-map on their device."
             : input.template || input.tree
               ? `Students fill in ${input.fields.length} blanks on their device.`
               : !isSingleInput(input)

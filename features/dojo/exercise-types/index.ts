@@ -189,6 +189,68 @@ The step at $x = 0$ is drawn. Add the points for $x = 1, 2, 3$ to build the CDF 
 **Step:** The branch after A is $P(D \\mid A) = 0.02$.
 **Step:** Multiply along the path: $P(A \\cap D) = 0.3 \\cdot 0.02 = 0.006$.`,
   },
+  {
+    id: "logic",
+    label: "Type a Boolean expression",
+    syntax:
+      "`**Logic:** A, B, C, D` lists the variables (2–4 letters, first = MSB); add `minimal sop` or `minimal pos` to require a minimal form (fewest terms, then literals). `**Answer:**` is an expression (`'` for NOT, `+` OR, letters side by side AND, `\\oplus`) or `m(…) d(…)` / `M(…)`. Graded by truth table; don't cares go either way.",
+    sample: `:: id=sample-logic kp=sample d=3
+? Simplify $F(A, B, C, D) = \\sum m(3, 7, 11, 12, 13, 14, 15)$ to a minimal sum of products.
+
+**Logic:** A, B, C, D minimal sop
+**Answer:** AB + CD
+
+**Solution:**
+**Step:** On the K-map, $m_{12}, m_{13}, m_{14}, m_{15}$ fill the column $AB = 11$, a quad that gives $AB$.
+**Step:** $m_3, m_7, m_{11}, m_{15}$ fill the row $CD = 11$, a quad that gives $CD$.
+**Step:** Every 1 is in one of the two quads, so $F = AB + CD$.`,
+  },
+  {
+    id: "truth-table",
+    label: "Fill in a truth table (tap cells)",
+    syntax:
+      "`**TruthTable:** x, y, z -> A, B, C` draws the input rows; the student taps each output cell (add `dontcare` to allow X). One `**Answer:**` per output, in order, e.g. `A = m(2,3,7)` (also `M(…)`, `d(…)` or an expression).",
+    sample: `:: id=sample-truth-table kp=sample d=2
+? A circuit has inputs $x, y, z$ and output $F$, which is $1$ when at least two of the inputs are $1$. Fill in the truth table.
+
+**TruthTable:** x, y, z -> F
+**Answer:** F = m(3, 5, 6, 7)
+
+**Solution:**
+**Step:** Count the 1s in each row: rows $011$, $101$, $110$ have two and row $111$ has three.
+**Step:** So $F = 1$ in rows $3, 5, 6, 7$ and $0$ elsewhere.`,
+  },
+  {
+    id: "kmap",
+    label: "Fill in a K-map (tap cells)",
+    syntax:
+      "`**KMap:** A, B, C, D` draws the map (rows and columns in Gray order; 4 variables put AB across the top and CD down the side unless `rows=… cols=…` says otherwise; 3 put the first down the side). Add `dontcare` to allow X. `**Answer:**` is the function, e.g. `m(2,8,10,15) d(0,1,3,7)`.",
+    sample: `:: id=sample-kmap kp=sample d=2
+? Plot $F(A, B, C, D) = \\sum m(2, 8, 10, 15) + \\sum d(0, 1, 3, 7)$ on the K-map.
+
+**KMap:** A, B, C, D dontcare
+**Answer:** m(2, 8, 10, 15) d(0, 1, 3, 7)
+
+**Solution:**
+**Step:** Each minterm's number in binary is $ABCD$: $m_2 = 0010$ sits in column $AB = 00$, row $CD = 10$.
+**Step:** Enter 1 for $m_2, m_8, m_{10}, m_{15}$ and X for $m_0, m_1, m_3, m_7$.`,
+  },
+  {
+    id: "kmap-group",
+    label: "Loop the groups of a K-map",
+    syntax:
+      "`**KMap:** A, B, C, D group` shows the map of the `**Answer:**` function and the student loops the 1s (`group pos`: the 0s). Graded as a minimal cover: every loop a rectangle of 1, 2, 4 or 8 cells, every 1 covered, and as few loops and literals as possible.",
+    sample: `:: id=sample-kmap-group kp=sample d=3
+? Loop the groups for a minimal sum of products of $F = \\sum m(2, 8, 10, 15) + \\sum d(0, 1, 3, 7)$.
+
+**KMap:** A, B, C, D group
+**Answer:** m(2, 8, 10, 15) d(0, 1, 3, 7)
+
+**Solution:**
+**Step:** The four corners $m_0, m_2, m_8, m_{10}$ form one quad, using the don't care $m_0$: it gives $\\overline{B}\\,\\overline{D}$.
+**Step:** $m_{15}$ pairs with the don't care $m_7$: it gives $BCD$.
+**Step:** The other don't cares are not needed, so $F = \\overline{B}\\,\\overline{D} + BCD$.`,
+  },
 ]
 
 /** A one-KP topic around an item block, so `parseTopic` reads it as practice. */

@@ -48,6 +48,17 @@ export const mathAnswerSpecValidator = v.object({
     })
   ),
   choose: v.optional(v.object({ body: v.string(), options: v.array(v.array(v.string())) })),
+  logic: v.optional(
+    v.object({
+      mode: v.union(v.literal("expr"), v.literal("table"), v.literal("kmap"), v.literal("group")),
+      vars: v.array(v.string()),
+      outputs: v.optional(v.array(v.string())),
+      rows: v.optional(v.array(v.string())),
+      cols: v.optional(v.array(v.string())),
+      dontcare: v.optional(v.boolean()),
+      minimal: v.optional(v.union(v.literal("sop"), v.literal("pos"))),
+    })
+  ),
 })
 
 /** Mirrors `LessonBlock` (features/takeaway/parse-lesson-blocks.ts). */

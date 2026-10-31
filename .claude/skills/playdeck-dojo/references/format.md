@@ -227,6 +227,11 @@ Allowed formats:
     exactly the shaded set. Set names are single capitals; define them in the prompt ("let $A$ be
     the chips that fail the heat test"). Use it for event operations, De Morgan, and addition-rule
     setups, not for reading counts off a diagram (use a figure and a typed answer for that).
+  - **Boolean logic**: `**Logic:** A, B, C, D` (+ `minimal sop`/`minimal pos`) for a typed
+    expression, `**TruthTable:** x, y, z -> A, B` (one `**Answer:**` per output) for tapping a
+    truth table, `**KMap:** A, B, C, D` (+ `dontcare`, `rows=… cols=…`) for filling a K-map, and
+    `**KMap:** … group` (or `group pos`) for looping a minimal cover. Answers are `m(…) d(…)`,
+    `M(…)` or an expression. Full rules: `playdeck-slides/references/deck-format.md` → "Boolean logic".
   - **Fill in a tree**: a `**Tree:**` block, one `- branch label => node label` per line, indented
     two spaces per level. Always label the root after the marker with what the tree starts from
     (`**Tree:** \text{Unit}`, `**Tree:** \text{Chip}`); without one it draws a bare dot. Write

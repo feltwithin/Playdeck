@@ -5,6 +5,7 @@ import {
   ChooseAnswerInput,
   ChooseAnswerView,
 } from "@/features/math-input/components/choose-answer-input"
+import { MathAnswerFields } from "@/features/math-input/components/math-answer-fields"
 import {
   TreeAnswerInput,
   TreeView,
@@ -142,3 +143,26 @@ export const ChooseMarkedAnswer: Story = {
     )
   },
 }
+
+const logicStory = (lines: string[]): Story => ({
+  render: () => {
+    const parsed = parseAnswerSection([...lines, "**Explain:** x"])
+    if (!parsed.ok) throw new Error(parsed.reason)
+    return <MathAnswerFields spec={parsed.section} onChange={() => {}} />
+  },
+})
+
+export const LogicExpression = logicStory(["**Logic:** A, B, C, D minimal sop", "**Answer:** AB + CD"])
+
+export const LogicTruthTable = logicStory([
+  "**TruthTable:** x, y, z -> A, B, C",
+  "**Answer:** A = m(2,3,7)",
+  "**Answer:** B = m(0,1,5,6)",
+  "**Answer:** C = m(1,3,4,6)",
+])
+
+export const LogicKmapFill = logicStory(["**KMap:** A, B, C, D dontcare", "**Answer:** m(2,8,10,15) d(0,1,3,7)"])
+
+export const LogicKmapGroup = logicStory(["**KMap:** A, B, C, D group", "**Answer:** m(2,8,10,15) d(0,1,3,7)"])
+
+export const LogicKmapGroupPos = logicStory(["**KMap:** A, B, C, D group pos", "**Answer:** m(0,1,2,3,5,7,8,9,10,11)"])

@@ -29,6 +29,9 @@
  *
  * Fill in the blanks from choices: a `**Choose:**` Markdown block whose
  * `[[a / b {correct}]]` slots the student picks from; see `choose.ts`.
+ *
+ * Boolean logic: a `**Logic:**`, `**TruthTable:**` or `**KMap:**` line (the
+ * variables) plus its `**Answer:**` function(s); see `logic.ts`.
  */
 
 import {
@@ -51,6 +54,13 @@ import {
   plotAnswerToLatex,
   type PlotSpec,
 } from "@/features/math-input/plot"
+import {
+  isLogicLatex,
+  logicAnswersToLatex,
+  parseLogicAnswers,
+  parseLogicSpec,
+  type LogicSpec,
+} from "@/features/math-input/logic"
 import { treeToLatex, parseTreeSpec, type TreeSpec } from "@/features/math-input/tree"
 import {
   isVennLatex,
@@ -91,6 +101,8 @@ export type MathAnswerSpec = {
   tree?: TreeSpec
   /** Markdown with choice slots (`[[i]]`); slot i is field i, its answer the encoded option. */
   choose?: ChooseSpec
+  /** A Boolean expression, truth table or K-map; each field's answer is an encoded truth table. */
+  logic?: LogicSpec
 }
 
 export const MAX_INPUT_FIELDS = 6
@@ -104,6 +116,7 @@ const PLOT_RE = /^\*\*Plot:\*\*\s*(.*)$/
 const VENN_RE = /^\*\*Venn:\*\*\s*(.*)$/
 const TREE_RE = /^\*\*Tree:\*\*\s*(.*)$/
 const CHOOSE_RE = /^\*\*Choose:\*\*\s*(.*)$/
+const LOGIC_RE = /^\*\*(?:Logic|TruthTable|KMap):\*\*\s*(.*)$/
 const ORDER_RE = /^\*\*Order:\*\*\s*(.*)$/
 const TOLERANCE_RE = /^\*\*Tolerance:\*\*\s*(.*)$/
 const EXPLAIN_RE = /^(?:\*\*Explain:\*\*|Explain:)\s*(.*)$/i
@@ -112,7 +125,7 @@ const MATRIX_ENV_RE = /^\\begin\{([pbBvV]?matrix)\}([\s\S]*)\\end\{\1\}$/
 
 /** True when a block has an `**Answer:**` or `**Template:**` marker at the start of a line. */
 export function hasAnswerMarker(text: string): boolean {
-  return /^\s*\*\*(?:Answer|Template|Boxplot|Plot|Venn|Tree|Choose):\*\*/m.test(text)
+  return /^\s*\*\*(?:Answer|Template|Boxplot|Plot|Venn|Tree|Choose|Logic|TruthTable|KMap):\*\*/m.test(text)
 }
 
 /** True for a line that starts the answer section or follows it. */
@@ -126,6 +139,7 @@ export function isAnswerSectionMarker(line: string): boolean {
     VENN_RE.test(tr) ||
     TREE_RE.test(tr) ||
     CHOOSE_RE.test(tr) ||
+    LOGIC_RE.test(tr) ||
     INPUT_RE.test(tr) ||
     ORDER_RE.test(tr) ||
     TOLERANCE_RE.test(tr) ||
@@ -212,7 +226,8 @@ export function isSingleInput(spec: MathAnswerSpec): boolean {
     !spec.plot &&
     !spec.venn &&
     !spec.tree &&
-    !spec.choose
+    !spec.choose &&
+    !spec.logic
   )
 }
 
@@ -371,6 +386,12 @@ export function fieldsToLatex(
       ? vennAnswerToLatex(spec.venn, a.latex)
       : "\\text{(nothing shaded)}"
   }
+  if (spec.logic) {
+    return logicAnswersToLatex(
+      spec.logic,
+      answers.map((a) => (a?.kind === "expression" && isLogicLatex(a.latex) ? a.latex : undefined))
+    )
+  }
   if (spec.choose) {
     const choose = spec.choose
     return answers
@@ -429,6 +450,7 @@ export function parseAnswerSection(
   let vennRaw: string | undefined
   let treeRaw: string | undefined
   let chooseRaw: string | undefined
+  let logicRaw: { marker: "Logic" | "TruthTable" | "KMap"; body: string } | undefined
   let toleranceRaw: string | undefined
   let orderRaw: string | undefined
   let explanation: string | undefined
@@ -450,6 +472,7 @@ export function parseAnswerSection(
     const vennMatch = VENN_RE.exec(tr)
     const treeMatch = TREE_RE.exec(tr)
     const chooseMatch = CHOOSE_RE.exec(tr)
+    const logicMatch = LOGIC_RE.exec(tr)
     const inputMatch = INPUT_RE.exec(tr)
     const orderMatch = ORDER_RE.exec(tr)
     const toleranceMatch = TOLERANCE_RE.exec(tr)
@@ -461,6 +484,7 @@ export function parseAnswerSection(
       vennMatch ??
       treeMatch ??
       chooseMatch ??
+      logicMatch ??
       inputMatch ??
       orderMatch ??
       toleranceMatch
@@ -472,7 +496,7 @@ export function parseAnswerSection(
       return {
         ok: false,
         reason:
-          "Expected **Input:**, **Answer:**, **Template:**, **Order:**, **Tolerance:** or **Explain:**.",
+          "Expected **Input:**, **Answer:**, **Template:**, **Logic:**, **Order:**, **Tolerance:** or **Explain:**.",
       }
     }
     const body = [match[1]]
@@ -512,6 +536,12 @@ export function parseAnswerSection(
         return { ok: false, reason: "Only one **Choose:** is allowed." }
       }
       chooseRaw = joined
+    } else if (logicMatch) {
+      if (logicRaw != null) {
+        return { ok: false, reason: "Only one **Logic:**, **TruthTable:** or **KMap:** is allowed." }
+      }
+      const marker = /^\*\*(\w+):/.exec(tr)![1] as "Logic" | "TruthTable" | "KMap"
+      logicRaw = { marker, body: joined }
     } else if (inputMatch) {
       if (rawFields.length > 0 && !usesInputs) {
         return {
@@ -541,8 +571,26 @@ export function parseAnswerSection(
   let venn: VennSpec | undefined
   let tree: TreeSpec | undefined
   let choose: ChooseSpec | undefined
+  let logic: LogicSpec | undefined
   const fields: MathInputField[] = []
-  if (chooseRaw != null) {
+  if (logicRaw != null) {
+    if (
+      chooseRaw != null || vennRaw != null || treeRaw != null || plotRaw != null || boxplotRaw != null ||
+      templateRaw != null || usesInputs || orderRaw != null || toleranceRaw != null
+    ) {
+      return {
+        ok: false,
+        reason: `A **${logicRaw.marker}:** takes only its **Answer:** line(s) (and **Explain:**).`,
+      }
+    }
+    const spec = parseLogicSpec(logicRaw.marker, logicRaw.body)
+    if (!spec.ok) return spec
+    const parsed = parseLogicAnswers(spec.value, rawFields[0]?.answers ?? [])
+    if (!parsed.ok) return parsed
+    logic = spec.value
+    rawFields.length = 0
+    fields.push(...parsed.value.map((latex) => ({ answers: [{ kind: "expression" as const, latex }] })))
+  } else if (chooseRaw != null) {
     if (
       vennRaw != null || treeRaw != null || plotRaw != null || boxplotRaw != null ||
       templateRaw != null || rawFields.length > 0 || orderRaw != null || toleranceRaw != null
@@ -706,6 +754,7 @@ export function parseAnswerSection(
       ...(venn != null ? { venn } : {}),
       ...(tree != null ? { tree } : {}),
       ...(choose != null ? { choose } : {}),
+      ...(logic != null ? { logic } : {}),
       ...(explanation != null ? { explanation } : {}),
     },
   }
