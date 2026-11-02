@@ -299,18 +299,33 @@ describe("nextActivity", () => {
       })
     })
 
-    test("an unpassed prerequisite outside the group comes in first", () => {
+    test("an untouched prerequisite outside the group is assumed known", () => {
       const chain = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0, ["a"])]
       expect(nextActivity({ ...base, kps: chain, focus })).toMatchObject({
+        kind: "practice",
+        kpId: "c",
+        why: "frontier",
+      })
+    })
+
+    test("a prerequisite with a gap comes in and blocks", () => {
+      const chain = [kp("a", 0, 0), kp("b", 0, 1), kp("c", 1, 0, ["a"])]
+      const states = new Map([["a", state("needs_lesson", NOW - DAY_MS)]])
+      expect(nextActivity({ ...base, kps: chain, states, focus })).toMatchObject({
         kind: "practice",
         kpId: "a",
       })
       // Passed, it drops out of scope; `b` (outside, not a prerequisite) never opens.
-      const states = new Map([["a", state("passed", NOW - DAY_MS)]])
-      expect(nextActivity({ ...base, kps: chain, states, focus })).toMatchObject({
+      const passed = new Map([["a", state("passed", NOW - DAY_MS)]])
+      expect(nextActivity({ ...base, kps: chain, states: passed, focus })).toMatchObject({
         kind: "practice",
         kpId: "c",
       })
+    })
+
+    test("a prerequisite inside the group still blocks", () => {
+      const chain = [kp("a", 1, 0), kp("c", 1, 1, ["a"])]
+      expect(nextActivity({ ...base, kps: chain, focus })).toMatchObject({ kpId: "a" })
     })
 
     test("due reviews outside the group still come", () => {
@@ -323,11 +338,28 @@ describe("nextActivity", () => {
       })
     })
 
-    test("focusScope adds only unpassed ancestors", () => {
-      const chain = [kp("a", 0, 0), kp("b", 0, 1, ["a"]), kp("c", 1, 0, ["b"])]
+    test("focusScope adds only ancestors with a gap", () => {
+      const chain = [
+        kp("a", 0, 0),
+        kp("b", 0, 1, ["a"]),
+        kp("s", 0, 2, ["b"]),
+        kp("r", 0, 3, ["s"]),
+        kp("u", 0, 4, ["r"]),
+        kp("c", 1, 0, ["u"]),
+      ]
       const byId = new Map(chain.map((k) => [k.id, k]))
-      const states = new Map([["a", state("passed")]])
-      expect([...focusScope(focus, chain, states, byId)].sort()).toEqual(["b", "c"])
+      const states = new Map([
+        ["a", state("passed")],
+        ["b", state("learning", NOW - DAY_MS)],
+        ["s", state("learning", NOW - 30 * DAY_MS)],
+        ["r", state("relearning", NOW - 30 * DAY_MS)],
+      ])
+      // b: learning this week; r: relearning; s: stale learning; u: untouched.
+      expect([...focusScope(focus, chain, states, byId, NOW)].sort()).toEqual([
+        "b",
+        "c",
+        "r",
+      ])
     })
   })
 

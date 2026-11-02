@@ -210,6 +210,31 @@ describe("routeLesson", () => {
         kpId: "a",
       })
     })
+
+    test("an assumed foundation with no question left is skipped, not followed", () => {
+      const assumed = () => true
+      expect(probing({}, { probesLeft: 0, assumed })).toEqual({
+        kind: "lesson",
+        lessonId: "full-c",
+        kpId: "c",
+        reason: "new_topic",
+      })
+      // A miss still goes down one level, where z gets its own question...
+      expect(probing({ a: true, b: false }, { probesLeft: 1, assumed })).toMatchObject({
+        kind: "probe",
+        kpId: "z",
+      })
+      // ...and with none left, z is assumed and b's lesson comes.
+      expect(probing({ a: true, b: false }, { probesLeft: 0, assumed })).toMatchObject({
+        kind: "lesson",
+        kpId: "b",
+      })
+      // A known gap is never assumed.
+      expect(probing({}, { probesLeft: 0, assumed }, { a: "needs_lesson" })).toMatchObject({
+        kind: "lesson",
+        kpId: "a",
+      })
+    })
   })
 
   test("survives a cycle in bad data", () => {

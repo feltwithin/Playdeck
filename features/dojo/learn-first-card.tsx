@@ -22,11 +22,17 @@ export function LearnFirstCard({
   lesson,
   slug,
   onQuestionsFirst,
+  onNotReady,
+  ready = false,
   disabled = false,
 }: {
   lesson: LearnFirst
   slug: string
   onQuestionsFirst: () => void
+  /** "I'm not ready": check the foundations this topic builds on. */
+  onNotReady: () => void
+  /** The check found nothing missing below this topic. */
+  ready?: boolean
   disabled?: boolean
 }) {
   // Warm the slice the player asks for first (the part for this KP), so
@@ -75,6 +81,21 @@ export function LearnFirstCard({
           Questions first
         </Button>
       </div>
+      {ready ? (
+        <p className="max-w-md text-sm text-balance text-[#1c2740]/70" role="status">
+          You&apos;ve got what this builds on. Start the lesson when you&apos;re set.
+        </p>
+      ) : (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onNotReady}
+          title="Dojo asks a quick question or two on what this builds on"
+          className="text-sm font-semibold text-[#1c2740]/60 underline-offset-2 outline-none hover:text-[#1c2740] hover:underline focus-visible:ring-4 focus-visible:ring-white/50 disabled:opacity-50"
+        >
+          I&apos;m not ready
+        </button>
+      )}
     </div>
   )
 }

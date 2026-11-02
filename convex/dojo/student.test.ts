@@ -1449,7 +1449,8 @@ describe("focus groups (student-experience.md §2)", () => {
       { key: "chapter-2-binomial", title: "Chapter 2: Binomial", passed: 0, total: 4 },
     ])
 
-    // Binomial needs the formula first: it comes in as an unpassed prerequisite.
+    // Binomial builds on the formula (Chapter 1), which the student hasn't
+    // touched: it's assumed known, so the chapter opens at once.
     const point = await kpId(s, "binom-point")
     await as.mutation(api.dojo.student.practice.serveNext, { courseId: s.courseId, kpId: point })
     await as.mutation(api.dojo.student.focus.setFocus, {
@@ -1459,7 +1460,7 @@ describe("focus groups (student-experience.md §2)", () => {
     expect(await as.query(api.dojo.student.practice.getCurrent, { courseId: s.courseId })).toBeNull()
     const served = await next(as, { courseId: s.courseId })
     if (served.kind !== "item") throw new Error("expected an item")
-    expect(served.item.kpId).toBe(await kpId(s, "comb-formula"))
+    expect(served.item.kpId).toBe(point)
     expect((await map())!.focus!.current).toBe("chapter-2-binomial")
 
     await as.mutation(api.dojo.student.focus.setFocus, { courseId: s.courseId, groupKey: null })
@@ -1485,6 +1486,93 @@ describe("focus groups (student-experience.md §2)", () => {
     await as.mutation(api.dojo.student.focus.setFocus, { courseId: s.courseId, groupKey: null })
     const served = await next(as, { courseId: s.courseId })
     expect(served.kind).toBe("item")
+  })
+
+  describe("I'm not ready", () => {
+    async function focused(s: Setup) {
+      await classWith(s, "Period 3", "161616", ["student"])
+      await withGroups(s)
+      const as = s.t.withIdentity({ tokenIdentifier: "student" })
+      await as.mutation(api.dojo.student.focus.setFocus, {
+        courseId: s.courseId,
+        groupKey: "chapter-2-binomial",
+      })
+      return as
+    }
+
+    async function answerCurrent(
+      s: Setup,
+      as: ReturnType<Setup["t"]["withIdentity"]>,
+      correct: boolean
+    ) {
+      const current = await as.query(api.dojo.student.practice.getCurrent, {
+        courseId: s.courseId,
+      })
+      const item = current!.item
+      return await as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: item.itemId,
+        ...(correct
+          ? { responseType: "answer" as const, response: correctResponse(item), correct: true }
+          : { responseType: "dont_know" as const }),
+        answerHash: item.answerHash,
+      })
+    }
+
+    test("asks a foundation question on the direct prerequisite", async () => {
+      const s = await setup()
+      const as = await focused(s)
+      const point = await kpId(s, "binom-point")
+      const formula = await kpId(s, "comb-formula")
+      expect(
+        await as.mutation(api.dojo.student.practice.notReady, { courseId: s.courseId, kpId: point })
+      ).toEqual({ kind: "probe", kpId: formula, thenKpId: point })
+      const current = await as.query(api.dojo.student.practice.getCurrent, {
+        courseId: s.courseId,
+      })
+      expect(current!.item).toMatchObject({ kpId: formula, probe: { forKpId: point } })
+    })
+
+    test("a miss sends the student to the prerequisite's lesson", async () => {
+      const s = await setup()
+      const as = await focused(s)
+      const point = await kpId(s, "binom-point")
+      const formula = await kpId(s, "comb-formula")
+      await as.mutation(api.dojo.student.practice.notReady, { courseId: s.courseId, kpId: point })
+      const result = await answerCurrent(s, as, false)
+      expect(result.offer).toMatchObject({ kind: "lesson", kpId: formula })
+      // The gap now blocks the chapter: practice goes to the formula.
+      const formulaState = await s.t.run(async (ctx) =>
+        ctx.db
+          .query("dojoKpStates")
+          .withIndex("by_uid_and_kpId", (q) => q.eq("uid", "student").eq("kpId", formula))
+          .first()
+      )
+      expect(formulaState?.status).toBe("needs_lesson")
+    })
+
+    test("a right answer goes back to the topic's own lesson", async () => {
+      const s = await setup()
+      const as = await focused(s)
+      const point = await kpId(s, "binom-point")
+      await as.mutation(api.dojo.student.practice.notReady, { courseId: s.courseId, kpId: point })
+      const result = await answerCurrent(s, as, true)
+      expect(result.offer).toMatchObject({ kind: "lesson", kpId: point, reason: "not_ready" })
+    })
+
+    test("nothing below: ready, with no offer or flag written", async () => {
+      const s = await setup()
+      const as = await focused(s)
+      const formula = await kpId(s, "comb-formula")
+      expect(
+        await as.mutation(api.dojo.student.practice.notReady, {
+          courseId: s.courseId,
+          kpId: formula,
+        })
+      ).toEqual({ kind: "ready" })
+      const rows = await s.t.run(async (ctx) => ctx.db.query("dojoLessonProgress").collect())
+      expect(rows).toEqual([])
+    })
   })
 
   test("a deleted group or turning groups off falls back to Auto", async () => {

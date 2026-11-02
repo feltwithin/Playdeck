@@ -444,7 +444,7 @@ export function nextActivity(input: NextActivityInput): Activity {
 
   // A focus group narrows practice to its KPs and their unpassed
   // prerequisites (engine.md §4b); reviews above stay course-wide.
-  const scope = input.focus ? focusScope(input.focus, enabled, states, kpById) : null
+  const scope = input.focus ? focusScope(input.focus, enabled, states, kpById, nowMs) : null
   const practicable = scope ? enabled.filter((kp) => scope.has(kp.id)) : enabled
 
   // A lesson finished on a KP not yet answered counts as touching it, so
@@ -490,7 +490,11 @@ export function nextActivity(input: NextActivityInput): Activity {
     .filter(
       (kp) =>
         !states.has(kp.id) &&
-        kp.prerequisiteIds.every((p) => states.get(p)?.status === "passed")
+        // In a focus, a prerequisite outside the scope (untouched, earlier
+        // chapter) is assumed known; routing checks it if the student struggles.
+        kp.prerequisiteIds.every(
+          (p) => states.get(p)?.status === "passed" || (scope !== null && !scope.has(p))
+        )
     )
     .sort(
       (a, b) =>
@@ -604,22 +608,32 @@ export function nextActivity(input: NextActivityInput): Activity {
 }
 
 /**
- * A focus group's practice scope (engine.md §4b): its enabled KPs plus every
- * prerequisite of theirs not yet passed, so a chapter is never blocked by an
- * earlier one the student skipped.
+ * A focus group's practice scope (engine.md §4b): its enabled KPs plus the
+ * prerequisites of theirs that have shown a gap: waiting on a lesson,
+ * relearning, or being learned this week (a routed prerequisite). Untouched
+ * earlier KPs stay out, so a late chapter opens at once instead of at its
+ * roots; routing checks them when the student struggles or isn't ready.
  */
 export function focusScope(
   focus: { topicIds: ReadonlySet<string> },
   enabled: readonly EngineKp[],
   states: ReadonlyMap<string, KpModel>,
-  kpById: ReadonlyMap<string, EngineKp>
+  kpById: ReadonlyMap<string, EngineKp>,
+  nowMs: number
 ): Set<string> {
+  const gap = (s: KpModel | undefined) =>
+    s !== undefined &&
+    (s.status === "needs_lesson" ||
+      s.status === "relearning" ||
+      (s.status === "learning" &&
+        (s.lastAttemptMs ?? s.lastLessonCompletedMs ?? -Infinity) >
+          nowMs - RECENT_LEARNING_MS))
   const scope = new Set<string>()
   for (const kp of enabled) {
     if (!focus.topicIds.has(kp.topicId)) continue
     scope.add(kp.id)
     for (const id of ancestorsOf(kp.id, kpById)) {
-      if (states.get(id)?.status !== "passed") scope.add(id)
+      if (gap(states.get(id))) scope.add(id)
     }
   }
   return scope

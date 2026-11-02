@@ -50,6 +50,11 @@ export type RoutingInput = {
   probed?: ReadonlyMap<string, boolean>
   /** Foundation questions still allowed for this trigger. */
   probesLeft?: number
+  /**
+   * Untouched KPs taken as known when no question can be asked on them (a
+   * focus group's earlier chapters, engine.md §4b): skipped, not followed down.
+   */
+  assumed?: (kpId: string) => boolean
 }
 
 /**
@@ -91,6 +96,10 @@ export function routeLesson(
         }
         if (answer === undefined && canProbe(p)) {
           return { kind: "probe", kpId: p, thenKpId: targetKpId, reason }
+        }
+        if (answer === undefined && input.status(p) === undefined && input.assumed?.(p)) {
+          checked.add(p)
+          continue
         }
         return route(p, "routed_prereq")
       }

@@ -206,9 +206,16 @@ A course can offer **focus groups**: the author's chapters or lectures, each a s
 (studio.md §2.2c). A student picks Auto or one group, never a single topic. The choice is
 saved per student and course (`dojoFocus`) and holds until they change it.
 
-With a group picked, `nextActivity` gets `focus` and narrows practice to its **scope**: the
-group's enabled KPs plus every prerequisite of theirs that isn't passed (`focusScope`), so an
-earlier chapter the student skipped never blocks this one. The scope restricts relearning,
+With a group picked, `nextActivity` gets `focus` and narrows practice to its **scope**
+(`focusScope`, changed 2026-11-02): the group's enabled KPs plus the prerequisites of theirs
+that **have shown a gap**: `needs_lesson`, `relearning`, or `learning` touched in the last
+week (a routed prerequisite). Untouched earlier KPs stay out and are **assumed known**: in a
+focus, a frontier KP waits only on prerequisites that are in scope and not passed. So a late
+chapter opens at once instead of at its roots (Lecture 7 of Statistics used to pull in 87
+earlier KPs, up to nine levels down). Routing checks the assumption when the student
+struggles (§6) or presses "I'm not ready" (§6), with foundation questions on the direct
+prerequisites, and goes deeper only under a miss (§7, `assumed`). Passing a group KP credits
+its ancestors as usual (§4a). Test on the real graph: `engine/focusReplay.test.ts`. The scope restricts relearning,
 learning, stale, frontier and exam-prep KPs. The exam-prep deferral of new topics doesn't
 apply, because the student chose. **Reviews stay course-wide** (follow-ups, urgent and
 interleaved), so retention keeps working.
@@ -329,6 +336,13 @@ matching rule:
 | **B. Repeated report** | `consecutiveDontKnow ≥ 2` | `repeated_dont_know` |
 | **C. Model estimate** | `nAttempts ≥ 3` and `pBelow(post, kp.entryB) ≥ 0.7` | `model` |
 
+**"I'm not ready"** (`not_ready`, decided 2026-11-02): a button on the Learn First card and
+inside a lesson. `practice.notReady({ courseId, kpId })` runs routing (§7) from that KP as
+a trigger would, with no attempt. It returns one of: a foundation question, served at once;
+a prerequisite's lesson (left pending on that KP; a lesson left this way is abandoned, so
+its offer stays pending); `review_first`; or `ready` when nothing below is missing. Then no
+offer row or "didn't help" flag is written, and the student goes on with the KP's lesson.
+
 `entryB` = 25th percentile of b over active items in the KP (computed at publish).
 `pBelow = Σ post[i] for GRID[i] < entryB`.
 
@@ -386,7 +400,10 @@ placement.
   - Missed: routing descends into p. p's own unpassed prerequisites get
     questions, then p's lesson is offered.
 - At most `MAX_PREREQ_PROBES` (3) questions per trigger. After that, or with
-  nothing to ask, routing falls back to deepest-first lessons.
+  nothing to ask, routing falls back to deepest-first lessons. In a focus group,
+  an untouched KP outside the group with no question left is **assumed**
+  (`RoutingInput.assumed`): skipped, not followed down (§4b). A known gap is
+  never assumed.
 - A skipped question ends the chain without an offer.
 - A lesson routed to a KP other than the one answered is stored as **that
   KP's** pending lesson, because lesson completion clears it there.

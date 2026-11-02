@@ -175,6 +175,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
   const submitAttempt = useMutation(api.dojo.student.practice.submitAttempt)
   const setFocus = useMutation(api.dojo.student.focus.setFocus)
   const setLearnFirst = useMutation(api.dojo.student.focus.setLearnFirst)
+  const notReady = useMutation(api.dojo.student.practice.notReady)
+  const [readyKpId, setReadyKpId] = useState<Id<"dojoKps"> | null>(null)
 
   const focusParam = params.get("kp") as Id<"dojoKps"> | null
   // `?start=` (after a lesson) serves that KP once and is then dropped, so it
@@ -565,6 +567,31 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
     }
   }
 
+  // "I'm not ready" on the lesson card: a foundation question is served (the
+  // serve effect shows it), a prerequisite's lesson opens, or nothing is
+  // missing and the card says so.
+  async function checkFoundations(kpId: Id<"dojoKps">) {
+    if (!courseId) return
+    setMoving(true)
+    try {
+      const result = await notReady({ courseId, kpId })
+      if (result.kind === "probe") setEnded(null)
+      else if (result.kind === "ready") setReadyKpId(kpId)
+      else if (result.kind === "review_first") {
+        setEnded(null)
+        await startReview(result.kpId)
+      } else {
+        router.push(
+          `/dojo/${slug}/lesson/${encodeURIComponent(result.lessonKey)}?kp=${result.kpId}`
+        )
+      }
+    } catch (e) {
+      setServeError(errorMessage(e))
+    } finally {
+      setMoving(false)
+    }
+  }
+
   async function changeLearnFirst(on: boolean) {
     try {
       await setLearnFirst({ on, ...(courseId ? { courseId } : {}) })
@@ -910,6 +937,8 @@ export function DojoPracticeScreen({ slug }: { slug: string }) {
                           slug={slug}
                           disabled={moving}
                           onQuestionsFirst={() => void questionsFirst(ended.kpId)}
+                          onNotReady={() => void checkFoundations(ended.kpId)}
+                          ready={readyKpId === ended.kpId}
                         />
                       ) : ended?.kind === "caught_up" ? (
                         <div className="flex flex-col items-center gap-4 py-4 text-center">

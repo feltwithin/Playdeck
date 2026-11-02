@@ -142,7 +142,9 @@ export const triggerReasonValidator = v.union(
   v.literal("routed_prereq"),
   v.literal("manual"),
   /** Learn First (engine.md §4c): a new KP's lesson before its questions. */
-  v.literal("learn_first")
+  v.literal("learn_first"),
+  /** "I'm not ready" on a lesson card or in a lesson (engine.md §6). */
+  v.literal("not_ready")
 )
 
 /** Mirrors `InputResponse` (features/math-input/math-equivalence.ts): one per answer field. */

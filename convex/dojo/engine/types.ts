@@ -17,6 +17,7 @@ export type TriggerReason =
   | "routed_prereq"
   | "manual"
   | "learn_first"
+  | "not_ready"
 
 export type EngineItem = {
   id: string

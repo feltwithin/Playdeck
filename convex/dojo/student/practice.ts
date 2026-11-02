@@ -882,6 +882,97 @@ export const submitAttempt = mutation({
   },
 })
 
+export type NotReadyResult =
+  /** A foundation question is served now; the practice screen shows it. */
+  | { kind: "probe"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
+  /** A prerequisite needs its lesson first. */
+  | { kind: "lesson"; lessonKey: string; kpId: Id<"dojoKps"> }
+  | { kind: "review_first"; kpId: Id<"dojoKps">; thenKpId: Id<"dojoKps"> }
+  /** Nothing below is missing: go on with the KP's own lesson. */
+  | { kind: "ready" }
+
+/**
+ * "I'm not ready" (engine.md §6) on a KP's lesson card or inside its lesson:
+ * prerequisite routing from that KP, as a trigger would run it. The
+ * foundation questions are on its direct prerequisites, and routing goes
+ * deeper only under one the student misses.
+ */
+export const notReady = mutation({
+  args: { courseId: v.id("dojoCourses"), kpId: v.id("dojoKps") },
+  handler: async (ctx, args): Promise<NotReadyResult> => {
+    const user = await requireDojoStudent(ctx)
+    const view = await requireView(ctx, user.uid, args.courseId)
+    const limited = await rateLimiter.limit(ctx, "dojoServe", { key: user.uid })
+    if (!limited.ok) fail("Too many requests. Wait a moment.")
+    const nowMs = Date.now()
+    const model = await loadCourseModel(ctx, view)
+    if (!model.engineKpById.has(args.kpId)) fail("That topic isn't available.")
+    const { states, cards } = await loadStudentState(ctx, user.uid, view.progressCourseId)
+
+    const { offer, next } = await routeAndOffer(ctx, {
+      uid: user.uid,
+      view,
+      model,
+      states,
+      cards,
+      targetKpId: args.kpId,
+      reason: "not_ready",
+      results: [],
+      answered: { kpId: args.kpId, status: rowToModel(states.get(args.kpId) ?? null).status },
+      nowMs,
+    })
+
+    if (next) {
+      // The question replaces whatever was on screen (it was never answered
+      // for this KP, or the student has moved past it).
+      const served = await servedRowOf(ctx, user.uid, args.courseId)
+      if (served) await ctx.db.delete("dojoServed", served._id)
+      await ctx.db.insert("dojoServed", {
+        uid: user.uid,
+        courseId: args.courseId,
+        kpId: next.kpId,
+        itemId: next.itemId,
+        targetP: 0.5,
+        mode: "practice",
+        servedAtMs: nowMs,
+        probe: next.probe,
+      })
+      await touchEnrollment(ctx, user.uid, view, nowMs)
+      return { kind: "probe", kpId: next.kpId, thenKpId: args.kpId }
+    }
+    if (offer.kpId === args.kpId) return { kind: "ready" }
+    if (offer.kind === "review_first") {
+      return {
+        kind: "review_first",
+        kpId: offer.kpId as Id<"dojoKps">,
+        thenKpId: args.kpId,
+      }
+    }
+    const lessonId =
+      offer.kind === "lesson"
+        ? offer.lessonId
+        : offer.kind === "didnt_help"
+          ? offer.alternativeLessonId
+          : undefined
+    // A prerequisite whose lesson was just taken: practise it instead.
+    if (!lessonId) return { kind: "review_first", kpId: offer.kpId as Id<"dojoKps">, thenKpId: args.kpId }
+    await setPendingLesson(ctx, {
+      uid: user.uid,
+      courseId: view.progressCourseId,
+      kpId: offer.kpId as Id<"dojoKps">,
+      row: states.get(offer.kpId as Id<"dojoKps">) ?? null,
+      lessonId: lessonId as Id<"dojoLessons">,
+      reason: offer.kind === "lesson" ? offer.reason : "not_ready",
+      sectionKey: undefined,
+    })
+    return {
+      kind: "lesson",
+      lessonKey: await lessonKeyOf(ctx, lessonId),
+      kpId: offer.kpId as Id<"dojoKps">,
+    }
+  },
+})
+
 async function lessonKeyOf(
   ctx: MutationCtx,
   lessonId: string
@@ -1048,6 +1139,14 @@ async function routeAndOffer(
       atMs: p.completedAtMs ?? p.offeredAtMs,
     }))
 
+  // In a focus group, earlier chapters the student hasn't touched are taken
+  // as known once the foundation questions run out (engine.md §4b, §7).
+  const focus = await resolveFocus(ctx, uid, view, model)
+  const assumed = (id: string) => {
+    const topicId = model.engineKpById.get(id)?.topicId
+    return focus !== null && topicId !== undefined && !focus.topicIds.has(topicId)
+  }
+
   // A KP picked for a question but without one to ask is routed past.
   const noItems = new Set<string>()
   const route = () =>
@@ -1066,6 +1165,7 @@ async function routeAndOffer(
         !noItems.has(id) && (model.engineKpById.get(id)?.enabled ?? false),
       probed: new Map(input.results.map((r) => [r.kpId as string, r.correct])),
       probesLeft: MAX_PREREQ_PROBES - input.results.length,
+      assumed,
     })
   let offer = route()
   while (offer.kind === "probe") {
@@ -1103,6 +1203,17 @@ async function routeAndOffer(
         },
       },
     }
+  }
+
+  // "I'm not ready" with nothing missing below: the student goes on with the
+  // target, so no offer row and no "lesson didn't help" flag.
+  if (
+    input.reason === "not_ready" &&
+    input.results.length === 0 &&
+    offer.kpId === targetKpId &&
+    (offer.kind === "lesson" || offer.kind === "didnt_help")
+  ) {
+    return { offer }
   }
 
   if (offer.kind === "lesson") {

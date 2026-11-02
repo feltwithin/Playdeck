@@ -201,12 +201,13 @@ export function DojoLessonSlicePlayer({
   const startLesson = useMutation(api.dojo.student.lessons.startLesson)
   const completeLesson = useMutation(api.dojo.student.lessons.completeLesson)
   const abandonLesson = useMutation(api.dojo.student.lessons.abandonLesson)
+  const notReady = useMutation(api.dojo.student.practice.notReady)
 
   const state = useLessonBlockState({
     onResult: (correct) => sound.play(correct ? "correct" : "wrong"),
   })
   const [step, setStep] = useState(0)
-  const [pending, setPending] = useState<"complete" | "abandon" | null>(null)
+  const [pending, setPending] = useState<"complete" | "abandon" | "not_ready" | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reportIndex, setReportIndex] = useState<number | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
@@ -305,6 +306,36 @@ export function DojoLessonSlicePlayer({
     }
   }
 
+  // "I'm not ready": leave this lesson unfinished (its offer stays pending)
+  // and check the foundations it builds on. Stays here if none are missing.
+  async function checkFoundations() {
+    if (!slice) return
+    setPending("not_ready")
+    setError(null)
+    const args = { courseId: slice.courseId, lessonId: slice.lessonId, kpId: slice.kpId }
+    try {
+      const result = await notReady({ courseId: slice.courseId, kpId: slice.kpId })
+      if (result.kind === "ready") {
+        toast.success("You've got what this builds on. Carry on with the lesson.")
+        setPending(null)
+        return
+      }
+      await abandonLesson(args)
+      if (result.kind === "lesson") {
+        router.replace(
+          `/dojo/${slug}/lesson/${encodeURIComponent(result.lessonKey)}?kp=${result.kpId}`
+        )
+      } else if (result.kind === "review_first") {
+        router.replace(`/dojo/${slug}?kp=${result.kpId}`)
+      } else {
+        router.replace(`/dojo/${slug}`)
+      }
+    } catch (e) {
+      setError(errorMessage(e))
+      setPending(null)
+    }
+  }
+
   return (
     <div className="live-frost relative flex h-svh min-h-[32rem] flex-col">
       <ClearSkyBackground />
@@ -338,6 +369,15 @@ export function DojoLessonSlicePlayer({
                   : slice.kpTitle}
             </p>
           </div>
+          <button
+            type="button"
+            disabled={pending !== null}
+            onClick={() => void checkFoundations()}
+            title="Dojo asks a quick question or two on what this builds on"
+            className="relative text-sm font-semibold whitespace-nowrap text-[#1c2740]/70 underline-offset-2 hover:underline disabled:opacity-50"
+          >
+            I&apos;m not ready
+          </button>
           <button
             type="button"
             disabled={pending !== null}
