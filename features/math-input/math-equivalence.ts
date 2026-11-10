@@ -110,14 +110,17 @@ function dropBaselessSuperscripts(latex: string): string {
 
 /**
  * Compute Engine reads `\ln 2\cdot 2^x` as `\ln(2\cdot 2^x)`, but writers mean
- * `(\ln 2)\cdot 2^x`. Parenthesize a bare number or letter argument that is
- * followed by an explicit product.
+ * `(\ln 2)\cdot 2^x`, and `\cos x\ln x` as `\cos(x\ln x)`. Parenthesize a bare
+ * number or letter argument that is followed by an explicit product or by
+ * another function.
  */
+const BARE_FN = "ln|log|exp|sin|cos|tan|sec|csc|cot"
+const BARE_ARGUMENT = new RegExp(
+  `\\\\(${BARE_FN})(\\^(?:\\d|\\{[^{}]*\\}))?\\s*(\\d+(?:\\.\\d+)?|[a-zA-Z])\\s*(?=\\\\cdot|\\\\times|\\\\(?:${BARE_FN}|arc\\w+|sqrt)(?![a-zA-Z]))`,
+  "g"
+)
 function parenthesizeBareArguments(latex: string): string {
-  return latex.replace(
-    /\\(ln|log|exp|sin|cos|tan)\s*(\d+(?:\.\d+)?|[a-zA-Z])\s*(?=\\cdot|\\times)/g,
-    "\\$1($2)"
-  )
+  return latex.replace(BARE_ARGUMENT, "\\$1$2($3)")
 }
 
 function parse(ce: ComputeEngine, latex: string): Expression | null {
