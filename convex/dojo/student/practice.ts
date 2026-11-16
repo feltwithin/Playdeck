@@ -42,7 +42,7 @@ import {
   pickItem,
 } from "../engine/select"
 import { stepAttempt } from "../engine/step"
-import { attemptXp, PASS_XP, trustedDay } from "../engine/xp"
+import { attemptXp, passXp, trustedDay } from "../engine/xp"
 import type {
   KpModel,
   Mode,
@@ -691,7 +691,7 @@ export const submitAttempt = mutation({
     // ── Writes ──
     const xp =
       attemptXp({ responseType: args.responseType, correct }) +
-      (result.passedNow ? PASS_XP : 0)
+      passXp(result.passedNow, stateRow?.passedAtMs !== undefined)
     await addDaily(ctx, {
       uid: user.uid,
       day: trustedDay(args.day, nowMs),

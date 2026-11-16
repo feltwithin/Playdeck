@@ -1,8 +1,10 @@
 /**
  * XP and the daily goal. Every correct answer earns 1 XP, however fast or
- * hard; lessons earn their minutes and passing a topic a bonus. XP is fixed
- * when it's earned (stored on the attempt or lesson row), so tuning these
- * never rewrites history.
+ * hard; lessons earn their minutes and passing a topic a bonus. Progress pays
+ * once: a topic's pass bonus and a lesson's minutes are paid the first time
+ * only, so missing on purpose and redoing the work never earns more. XP is
+ * fixed when it's earned (stored on the attempt or lesson row), so tuning
+ * these never rewrites history.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -36,9 +38,14 @@ export function attemptXp(input: {
   return input.responseType === "answer" && input.correct === true ? 1 : 0
 }
 
-/** XP for finishing a lesson slice: its estimated minutes. */
-export function lessonXp(estMinutes: number): number {
-  return Math.max(1, Math.round(estMinutes))
+/** The pass bonus, on a topic's first pass only (a relearned topic passing again earns nothing). */
+export function passXp(passedNow: boolean, passedBefore: boolean): number {
+  return passedNow && !passedBefore ? PASS_XP : 0
+}
+
+/** XP for finishing a lesson slice: its estimated minutes, the first time only. */
+export function lessonXp(estMinutes: number, completedBefore = false): number {
+  return completedBefore ? 0 : Math.max(1, Math.round(estMinutes))
 }
 
 /**

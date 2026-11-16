@@ -489,6 +489,20 @@ describe("lessons, routing and flags (M4)", () => {
     })
     const kp = map!.topics.flatMap((t) => t.kps).find((k) => k.id === complement)!
     expect(kp.pendingLessonKey).toBe("binom-A1")
+
+    // Each KP's slice of binom-L1 paid its minutes once; taking one again pays nothing.
+    await as.mutation(api.dojo.student.lessons.startLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    await as.mutation(api.dojo.student.lessons.completeLesson, { courseId: s.courseId, lessonId, kpId: upper })
+    const paid = async (point: Id<"dojoKps">) =>
+      (await lessonRows(s, "student", point))
+        .filter((r) => r.lessonId === lessonId && r.status === "completed")
+        .map((r) => r.xp!)
+        .sort((a, b) => b - a)
+    const upperPaid = await paid(upper)
+    expect(upperPaid).toHaveLength(2)
+    expect(upperPaid[0]).toBeGreaterThan(0)
+    expect(upperPaid[1]).toBe(0)
+    expect((await paid(complement))[0]).toBeGreaterThan(0)
   })
 
   test("a missed item's offer opens its worked example's section, the whole lesson one choice away", async () => {

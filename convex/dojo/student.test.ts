@@ -849,6 +849,37 @@ describe("reviews", () => {
     expect(miss2.offer).not.toBeNull()
   })
 
+  test("passing a relearned KP again pays no second pass bonus", async () => {
+    const s = await setup()
+    const { as, point } = await dueStudent(s, "student")
+    let at = T0 + REVIEW_AT
+    // The lapse comes from the due review; after it, practise the KP directly.
+    const answer = async (right: boolean, kpId?: Id<"dojoKps">) => {
+      at += 3000
+      vi.setSystemTime(at)
+      const served = await next(as, { courseId: s.courseId, ...(kpId ? { kpId } : {}) })
+      if (served.kind !== "item") throw new Error(`Expected an item, got ${served.kind}`)
+      return await as.mutation(api.dojo.student.practice.submitAttempt, {
+        courseId: s.courseId,
+        itemId: served.item.itemId,
+        responseType: "answer",
+        response: right ? correctResponse(served.item) : wrongResponse(served.item),
+        correct: right,
+        answerHash: served.item.answerHash,
+      })
+    }
+    // Lapse it on purpose, then answer right until it passes again.
+    await answer(false)
+    expect((await answer(false)).status).toBe("relearning")
+    for (let i = 0; i < 30; i++) {
+      const result = await answer(true, point)
+      // 1 XP for the right answer, and no second pass bonus.
+      expect(result.xp).toBe(1)
+      if (result.passedNow) return
+    }
+    throw new Error("Never passed again")
+  })
+
   test("a review can be skipped twice, not three times", async () => {
     const s = await setup()
     const { as } = await dueStudent(s, "student")

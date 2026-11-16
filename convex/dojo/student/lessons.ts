@@ -278,7 +278,11 @@ export const completeLesson = mutation({
       user.uid,
       lesson._id
     )
-    const xp = lessonXp(lesson.estMinutes)
+    // A slice paid once (any KP's first slice still pays).
+    const xp = lessonXp(
+      lesson.estMinutes,
+      rows.some((r) => r.status === "completed")
+    )
     await addDaily(ctx, {
       uid: user.uid,
       day: trustedDay(args.day, nowMs),
