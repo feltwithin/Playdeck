@@ -97,6 +97,18 @@ describe("applyAttempt", () => {
   })
 })
 
+describe("lesson trigger on a correct answer", () => {
+  test("a correct practice answer doesn't offer a lesson, even if the model is still low", () => {
+    // 8 misses keep the posterior low enough that rule C fires on the next answer.
+    const misses = Array.from({ length: 8 }, () => answer(false))
+    const r = run({ model: initialModel() }, [...misses, answer(true)])
+    expect(r.model.nAttempts).toBe(9)
+    expect(r.trigger).toBeNull()
+    const miss = run({ model: initialModel() }, [...misses, answer(false)])
+    expect(miss.trigger).not.toBeNull()
+  })
+})
+
 describe("pass rule", () => {
   test("needs min attempts, P(θ ≥ passB) and a correct latest answer", () => {
     const m = confident()

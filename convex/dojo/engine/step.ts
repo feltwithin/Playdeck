@@ -103,8 +103,12 @@ export function stepAttempt(
 
   // A passed KP only leaves `passed` through rule R (review mode). A missed
   // foundation question is the gap routing was looking for.
+  // A correct answer never offers a lesson: rule C reads the whole history, so
+  // it fired right after a right answer and read as "you were wrong".
   const trigger =
-    passedNow || (attempt.mode === "practice" && model.status === "passed")
+    passedNow ||
+    correct ||
+    (attempt.mode === "practice" && model.status === "passed")
       ? null
       : attempt.probe
         ? correct
